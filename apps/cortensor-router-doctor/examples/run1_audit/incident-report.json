@@ -1,0 +1,49 @@
+{
+  "overall_status": "critical",
+  "summary": "The agent uses an inline API key in the providers configuration, which is insecure, and there are multiple timeout issues in the logs.",
+  "findings": [
+    {
+      "code": "INLINE_PROVIDER_SECRET",
+      "severity": "critical",
+      "component": "providers.cortensor",
+      "summary": "Inline api_key detected in providers.cortensor; use env var CORTENSOR_API_KEY instead.",
+      "recommendation": "Clear providers.cortensor.api_key in agents.json and export CORTENSOR_API_KEY in your environment."
+    },
+    {
+      "code": "CORTENSOR_TIMEOUT_UNDER_PRECOMMIT",
+      "severity": "high",
+      "component": "providers.cortensor",
+      "summary": "timeout_seconds (120.0s) is smaller than precommit_timeout_seconds (300.0s) + transport_timeout_buffer_seconds (30.0s).",
+      "recommendation": "Raise providers.cortensor.timeout_seconds to at least 360s."
+    },
+    {
+      "code": "CORTENSOR_LOW_WAIT_ATTEMPTS",
+      "severity": "medium",
+      "component": "providers.cortensor",
+      "summary": "result_wait_attempts is 1; decentralized miner consensus may fail transiently.",
+      "recommendation": "Set result_wait_attempts to 3 or higher with result_wait_interval_seconds >= 2.0."
+    },
+    {
+      "code": "CORTENSOR_SESSION_POOL_EXHAUSTED",
+      "severity": "high",
+      "component": "providers.cortensor",
+      "summary": "session_pool is 'dedicated' but dedicated_session_ids is empty.",
+      "recommendation": "Populate dedicated_session_ids or switch session_pool to 'auto'."
+    },
+    {
+      "code": "PRECOMMIT_TIMEOUT",
+      "severity": "high",
+      "component": "providers.cortensor",
+      "summary": "precommit timeout after 120s (expected <= 300s).",
+      "recommendation": "Set providers.cortensor.precommit_timeout_seconds to 300s or higher."
+    }
+  ],
+  "immediate_actions": [
+    "Clear providers.cortensor.api_key in agents.json and export CORTENSOR_API_KEY in your environment.",
+    "Raise providers.cortensor.timeout_seconds to at least 360s.",
+    "Set result_wait_attempts to 3 or higher with result_wait_interval_seconds >= 2.0.",
+    "Populate dedicated_session_ids or switch session_pool to 'auto'.",
+    "Set providers.cortensor.precommit_timeout_seconds to 300s or higher."
+  ],
+  "confidence": 0.92
+}
