@@ -1,0 +1,32 @@
+{
+  "default_agent": "cortensor-node-ops",
+  "gateway": {
+    "api_turn_timeout_seconds": 45,
+    "host": "127.0.0.1",
+    "port": 18789
+  },
+  "agents": {
+    "cortensor-node-ops": {
+      "name": "cortensor-node-ops",
+      "provider": "cortensor",
+      "permission_mode": "full_access",
+      "default_channel": "console"
+    }
+  },
+  "providers": {
+    "cortensor": {
+      "api_key": "sk-cortensor-DEMO-DO-NOT-COMMIT-123456",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "base_url": "http://127.0.0.1:8080/completions",
+      "model": "gpt-oss-20b",
+      "precommit_timeout_seconds": 300,
+      "transport_timeout_buffer_seconds": 30,
+      "timeout_seconds": 120,
+      "result_wait_attempts": 1,
+      "result_wait_interval_seconds": 2.0,
+      "session_pool": "dedicated",
+      "dedicated_session_ids": [],
+      "ephemeral_session_ids": []
+    }
+  }
+}
