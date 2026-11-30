@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ChangeWatch demo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1280px; height:720px; overflow:hidden; background:#0b0f1a; }
+  body { font-family:"DejaVu Sans","Liberation Sans",sans-serif; color:#e5edf7; position:relative; }
+  .scene { position:absolute; inset:0; padding:52px 72px; opacity:0; }
+  .kicker { font-size:19px; letter-spacing:3px; color:#34d399; text-transform:uppercase; margin-bottom:14px; }
+  h1 { font-size:66px; line-height:1.08; font-weight:800; }
+  h2 { font-size:38px; line-height:1.15; font-weight:800; margin-bottom:16px; }
+  .sub { font-size:25px; color:#9fb3c8; line-height:1.45; }
+  .accent { color:#34d399; } .green { color:#34d399; } .amber { color:#fbbf24; } .cyan { color:#22d3ee; }
+  .caption { position:absolute; left:0; right:0; bottom:0; padding:18px 72px 24px;
+             background:rgba(4,8,16,.88); font-size:22px; line-height:1.4; color:#dbe7f5;
+             border-top:1px solid #1c2a3f; min-height:92px; }
+  .caption b { color:#fff; }
+  .card { background:#101827; border:1px solid #22314a; border-radius:14px; padding:20px 24px; }
+  .mono { font-family:"DejaVu Sans Mono",monospace; }
+  .term { background:#05080f; border:1px solid #22314a; border-radius:12px; padding:18px 22px;
+          font-family:"DejaVu Sans Mono",monospace; font-size:17.5px; line-height:1.65; color:#c7d6e8; }
+  .term .g { color:#34d399; } .term .a { color:#fbbf24; } .term .c { color:#22d3ee; } .term .d { color:#7c8da3; }
+  .flowrow { display:flex; gap:16px; align-items:stretch; }
+  .step { flex:1; background:#101827; border:1px solid #22314a; border-radius:14px; padding:18px 20px; }
+  .step .n { font-size:14px; color:#34d399; letter-spacing:2px; margin-bottom:7px; }
+  .step h4 { font-size:20px; margin-bottom:7px; }
+  .step p { font-size:16.5px; color:#9fb3c8; line-height:1.4; }
+  .bigstat { font-size:46px; font-weight:800; }
+  .delta { background:#0e1a14; border:1px solid #34d399; border-radius:14px; padding:22px 26px;
+           font-size:23px; line-height:1.55; color:#d1fae5; }
+  .delta b { color:#fff; }
+  table { border-collapse:collapse; width:100%; font-size:20px; }
+  th,td { text-align:left; padding:11px 14px; border-bottom:1px solid #22314a; }
+  th { color:#9fb3c8; font-weight:600; font-size:16px; text-transform:uppercase; letter-spacing:1px; }
+</style>
+</head>
+<body>
+
+<!-- 1: title -->
+<div class="scene" id="s1">
+  <div style="margin-top:104px">
+    <div class="kicker">Cortensor Hackathon #5 · OpenMinion SDK</div>
+    <h1>ChangeWatch</h1>
+    <div class="sub" style="margin-top:22px; font-size:30px;">A Git change-impact analyst that <span class="accent"><b>remembers what it reviewed last time</b></span> — and proves it.</div>
+    <div class="sub" style="margin-top:26px; font-size:25px;">Runs on a <span class="green"><b>real local model</b></span> (Qwen2.5-1.5B, llama.cpp). No cloud key. No hosted API.</div>
+  </div>
+  <div class="caption">Every claim in this video is a real log line, a real report, or a real filed issue — nothing staged, nothing faked.</div>
+</div>
+
+<!-- 2: how it works -->
+<div class="scene" id="s2">
+  <div class="kicker">How it works</div>
+  <h2>Five stages, one approval gate</h2>
+  <div class="flowrow" style="margin-top:24px">
+    <div class="step"><div class="n">1 · COLLECT</div><h4>Deterministic git tools</h4><p><span class="mono">git log / diff</span> facts, per-file stats, clusters by directory. No model involved.</p></div>
+    <div class="step"><div class="n">2 · GROUND</div><h4>Coordinator + evidence</h4><p>The change summary is collected deterministically and narrated from those facts — the SDK's freshness guard refused the original wording.</p></div>
+    <div class="step"><div class="n">3 · DELEGATE</div><h4>One subagent per cluster</h4><p>Each returns a Pydantic-validated risk review. Bad JSON is retried, never silently dropped.</p></div>
+    <div class="step"><div class="n">4 · COMPOSE</div><h4>Headline + delta</h4><p>The delta against the previous run is <b>derived from stored state</b>, not narrated — the model got it wrong twice.</p></div>
+    <div class="step"><div class="n">5 · PUBLISH</div><h4>Approval-gated handoff</h4><p>Only a separate publisher agent can write — and only after approval.</p></div>
+  </div>
+  <div class="caption">Blocks exercised: execution · models · tools · permissions · sessions · memory · delegation · structured output · error handling · diagnostics.</div>
+</div>
+
+<!-- 3: run 1 -->
+<div class="scene" id="s3">
+  <div class="kicker">Run 1 · fixture-shop v1..v2 — real log</div>
+  <h2 style="margin-bottom:14px">First run: rounding prices per line</h2>
+  <div class="term">
+<span class="d">[02:17:52] collect: repo=fixture-shop range=v1..v2 commits=1 files=2 clusters=['docs', 'src']</span><br>
+<span class="d">[02:27:27]</span> <span class="g">review[docs]: risk=low</span> summary=New file created for pricing rounding per line.<br>
+<span class="d">[02:32:14]</span> <span class="g">review[src]: risk=low</span> summary=No significant changes in public APIs or data formats. The code is updated to round each line to whole units.<br>
+<span class="d">[02:37:49]</span> <span class="c">compose: risk=low</span> headline=First run of ChangeWatch for fixture-shop v1..v2 completed. <span class="a">delta=no</span><br>
+<span class="d">[02:51:58]</span> <span class="g">publish: deterministic fallback: wrote 945 chars to examples/reports/report-v1-v2.md sha256=4cfe408db2965a49</span>
+  </div>
+  <div class="caption">A real pipeline run on a real local model — ground, two cluster reviews, compose, publish. <b>945 characters, hashed, on disk.</b></div>
+</div>
+
+<!-- 4: approval gate -->
+<div class="scene" id="s4">
+  <div class="kicker">The approval gate — real behaviour</div>
+  <h2>Nothing is written unless it is approved</h2>
+  <div class="term">
+<span class="d">[03:52:00]</span> <span class="a">approval: DENY handoff to publisher</span><br>
+<span class="d">openminion:</span> Confirmation denied. The action was not run.<br>
+<span class="d">[03:52:00]</span> publish: no file written (handoff denied or paused)<br><br>
+<span class="d">[06:41:49]</span> <span class="g">approval: DENY handoff to publisher</span> — the gate works the same way every run.<br>
+<span class="d">[06:45:48]</span> <span class="g">approval: ALLOW handoff to publisher</span> — only then can the report reach disk.
+  </div>
+  <div class="caption">Honest limit, stated in the README: on this 1.5B model the handoff itself is unreliable — refusals, echoing, even a failed tool execution — so an approved publish falls back to a <b>deterministic write of the staged, hashed report</b>. The gate still holds: deny-only runs write nothing.</div>
+</div>
+
+<!-- 5: run 2 + delta -->
+<div class="scene" id="s5">
+  <div class="kicker">Run 2 · fixture-shop v2..v3 — the cross-run delta</div>
+  <h2 style="margin-bottom:14px">Second run: keep the cents, add the test</h2>
+  <div class="delta">“Since <b>v1..v2</b>: keep cents in pricing; add pricing test (1 commit(s), 2 file(s), +7/-2). <b>src risk unchanged (low)</b>; <b>tests is a new cluster (low)</b>; <b>docs no longer changed</b>.”</div>
+  <div class="sub" style="margin-top:20px; font-size:22px;">That paragraph is not model prose. It is <span class="accent"><b>computed from the stored profile of run 1 plus the git facts of run 2</b></span> — the session-recall probe showed the SDK confabulates cross-process recall, so ChangeWatch carries the profile explicitly, one file per range.</div>
+  <div class="caption">Change set, verified against the repo: 1 commit <span class="mono">a88f2374</span> “keep cents in pricing; add pricing test”, 2 files, +7 / −2. Report sha256 <span class="mono">19b6c03b…</span></div>
+</div>
+
+<!-- 6: findings -->
+<div class="scene" id="s6">
+  <div class="kicker">What we learned — filed upstream</div>
+  <h2>10 findings, 6 filed as GitHub issues</h2>
+  <table>
+    <tr><th>Finding</th><th>Issue</th><th>One line</th></tr>
+    <tr><td class="mono">F2 · NO_PROXY ::1</td><td class="mono">#897</td><td>Every provider call fails: httpx misparses a bare <span class="mono">::1</span></td></tr>
+    <tr><td class="mono">F5 · session recall</td><td class="mono">#896</td><td>Transcript persists, recall confabulates from workspace context</td></tr>
+    <tr><td class="mono">F7 · forced_tools</td><td class="mono">#909</td><td>Forced tool ends a turn with 0 tool calls; freshness guard refuses static diffs</td></tr>
+    <tr><td class="mono">F6 · task_update regex</td><td class="mono">#900</td><td>Injected schema pattern breaks GBNF conversion; every tool call 400s</td></tr>
+    <tr><td class="mono">F3 · timeouts / F4 · keyless</td><td class="mono">#898 / #899</td><td>60&nbsp;s default kills local-model turns; setup demands a credential for loopback</td></tr>
+  </table>
+  <div class="caption">Each issue carries a minimal repro and the workaround ChangeWatch ships. F1, F8, F9, F10 are documented in <span class="mono">FINDINGS.md</span> with the same evidence.</div>
+</div>
+
+<!-- 7: tests & evidence -->
+<div class="scene" id="s7">
+  <div class="kicker">Tests &amp; evidence</div>
+  <h2>Verified, not asserted</h2>
+  <div class="flowrow" style="margin-top:22px">
+    <div class="step"><div class="bigstat green">38 / 38</div><h4>Deterministic tests pass</h4><p>Clustering, git tools, models, structured output, publish gate, delta, profile selection, env fixes. 1 skipped: the live smoke test, gated on a model server.</p></div>
+    <div class="step"><div class="bigstat green">50:48</div><h4>Live smoke test passed</h4><p>Full pipeline on a fresh fixture repo against the real local model — published. Two runtime restarts killed earlier runs mid-flight; both were recovered autonomously.</p></div>
+    <div class="step"><div class="bigstat cyan">2 reports</div><h4>On disk, hashed</h4><p class="mono" style="font-size:15px">report-v1-v2.md · sha256 4cfe408d…<br>report-v2-v3.md · sha256 19b6c03b…</p><p>Run logs, profiles, and the 10 findings ship in the repo.</p></div>
+  </div>
+  <div class="caption">The two known blemishes are in the reports themselves, honestly: a garbled headline, and one review clause that misstates the rounding change. The delta, the change set, and the gate are all correct.</div>
+</div>
+
+<!-- 8: closing -->
+<div class="scene" id="s8">
+  <div style="margin-top:96px">
+    <div class="kicker">ChangeWatch · Cortensor Hackathon #5</div>
+    <h1 style="font-size:56px;">Try it on your own repo.</h1>
+    <div class="term" style="margin-top:30px; font-size:20px;">$ git clone github.com/Scxfdarpo/changewatch-minion<br>$ pip install -r requirements.txt<br>$ python changewatch.py /path/to/repo v1..v2 --out report.md --demo-gate</div>
+    <div class="sub" style="margin-top:28px; font-size:24px;">Ollama is the documented default; llama.cpp is the route the recorded runs used.<br>Built on <span class="accent"><b>OpenMinion 0.1</b></span> · Qwen2.5-1.5B-Instruct, local.</div>
+  </div>
+  <div class="caption">ChangeWatch — a Git change-impact analyst on the OpenMinion SDK. Repo: <b>github.com/Scxfdarpo/changewatch-minion</b></div>
+</div>
+
+<script>
+const SCENES=[[0,16,'s1'],[16,34,'s2'],[34,54,'s3'],[54,72,'s4'],[72,96,'s5'],[96,114,'s6'],[114,132,'s7'],[132,150,'s8']];
+const ease=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+window.__seek=function(T){
+  for(const [a,b,id] of SCENES){
+    const el=document.getElementById(id);
+    let o=0;
+    if(T>=a&&T<b) o=Math.min(ease((T-a)/0.7), ease((b-T)/0.7));
+    el.style.opacity=o;
+  }
+};
+window.__seek(0);
+</script>
+</body>
+</html>

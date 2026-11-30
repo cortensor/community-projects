@@ -1,0 +1,68 @@
+[06:10:01] collect: repo=fixture-shop range=v2..v3 commits=1 files=2 clusters=['src', 'tests']
+[06:10:11] ground: deterministic evidence collected (179 chars, 1 commits, 2 files)
+[06:15:09] ground: openminion: The change set includes a single commit for the fixture-shop repository covering the range v2..v3. The commit message "Fixture: keep cents in pricing; add pricing test" is associated with these changes. The file src/pricing.py was modified with 2 additions and 2 deletions, while tests/te
+[06:15:09] ground stats: {"input_tokens": 5789, "output_tokens": 209, "cache_read_tokens": 0, "llm_calls": 3, "tool_calls": 0, "tool_errors": 0, "duration_ms": 293334}
+[06:19:46] review[src]: risk=low summary=No significant changes in public APIs, data formats, deletions, or missing tests. The rounding of values remains the sam
+[06:24:14] review[tests]: risk=low summary=New test file added for the `total` function.
+[06:24:14] compose: previous profile loaded (newest stored profile for another range)
+[06:37:49] compose: delta computed deterministically from stored profile + git facts
+[06:37:49] compose: profile saved to runs/profiles/fixture-shop-v2..v3.json
+[06:37:49] compose: risk=low headline=No significant changes in tests or tests added. delta=yes
+[06:41:49] approval: DENY handoff to publisher (togq6cnc8Zh3s5cYwgHjnFWoesc5wI0J)
+[06:41:49] publish(allow=False): respond_kind=policy_confirmation_prompt text=openminion: Confirmation denied. The action was not run.
+[06:41:49] publish: stale file present (sha mismatch), ignoring
+[06:41:49] publish: no file written (handoff denied or paused)
+[06:45:48] approval: ALLOW handoff to publisher (cYoi42IFwtlV2BWYb3kcFfCcpiCzSxT2)
+[06:57:17] publish(allow=True): respond_kind=assistant text=openminion: Tool execution failed
+[06:57:17] publish: stale file present (sha mismatch), ignoring
+[06:57:17] publish: no file written (handoff denied or paused)
+[07:01:11] approval: ALLOW handoff to publisher (aZl8ceJvYdMnIc50ie3JJbEl0D05AafZ)
+[07:10:36] publish(allow=True): respond_kind=assistant text=openminion: Tool execution failed
+[07:10:36] publish: stale file present (sha mismatch), ignoring
+[07:10:36] publish: no file written (handoff denied or paused)
+[07:14:42] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current finance answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer.. 
+[07:14:42] publish: stale file present (sha mismatch), ignoring
+[07:14:42] publish: no file written (handoff denied or paused)
+[07:14:42] publish: deterministic fallback: wrote 1170 chars to examples/reports/report-v2-v3.md sha256=19b6c03b93b5849c
+[07:14:42] publish: fallback file present, exact_match=True chars=1170
+[07:14:42] done in 3882.0s published=True
+{
+ "published": true,
+ "log": "runs/run-20261130-061000.log",
+ "session_id": "changewatch-fixture-shop",
+ "report": {
+  "repo_name": "fixture-shop",
+  "range": "v2..v3",
+  "headline": "No significant changes in tests or tests added.",
+  "overall_risk": "low",
+  "delta_since_last_run": "Since v1..v2: keep cents in pricing; add pricing test (1 commit(s), 2 file(s), +7/-2). src risk unchanged (low); tests is a new cluster (low); docs no longer changed.",
+  "cluster_reviews": [
+   {
+    "cluster": "src",
+    "summary": "No significant changes in public APIs, data formats, deletions, or missing tests. The rounding of values remains the same.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": []
+   },
+   {
+    "cluster": "tests",
+    "summary": "New test file added for the `total` function.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "tests/test_pricing.py"
+    ]
+   }
+  ],
+  "recommendations": []
+ },
+ "markdown_sha256": "19b6c03b93b5849c3eeac2ace118768e67e39dcddd7cc1abf3f19db80d33ead9",
+ "published_via": "deterministic-fallback",
+ "published_exact_match": true,
+ "seconds": 3882.0,
+ "errors": []
+}

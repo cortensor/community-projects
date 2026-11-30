@@ -1,0 +1,63 @@
+[03:14:14] collect: repo=fixture-shop range=v2..v3 commits=1 files=2 clusters=['src', 'tests']
+[03:14:23] ground: deterministic evidence collected (179 chars, 1 commits, 2 files)
+[03:20:05] ground: openminion: Repository fixture-shop underwent a small change in version 2 to version 3, with a single commit. The commit message "Fixture: keep cents in pricing; add pricing test" introduced a new functionality related to pricing, including a test case. The changes include 2 additions and 2 deletion
+[03:20:05] ground stats: {"input_tokens": 5735, "output_tokens": 278, "cache_read_tokens": 0, "llm_calls": 3, "tool_calls": 0, "tool_errors": 0, "duration_ms": 338062}
+[03:25:29] review[src]: risk=low summary=The diff only contains minor changes in the implementation details of the `total` function without any public API or dat
+[03:30:02] review[tests]: risk=low summary=New test file added for `total` function
+[03:30:02] compose: previous profile loaded from runs/profiles/fixture-shop.json
+[03:46:48] compose: profile saved to runs/profiles/fixture-shop.json
+[03:46:48] compose: risk=low headline=No significant changes in public APIs or data formats. The code is updated to round each line to whole units. delta=yes
+[03:52:00] publish(allow=False): respond_kind=assistant text=openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.
+[03:52:00] publish: no file written (handoff denied or paused)
+[03:55:58] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current finance answer because Missing live-data evidence for a freshness-sensitive answer.. Please retry with live data available so I can answer with source
+[03:55:58] publish: no file written (handoff denied or paused)
+[03:59:55] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current finance answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer.. 
+[03:59:55] publish: no file written (handoff denied or paused)
+[04:04:45] approval: ALLOW handoff to publisher (QiOCPNrWprqACaeLXtQaymeiu7nQdlDN)
+[04:15:43] publish(allow=True): respond_kind=assistant text=openminion: Tool execution failed
+[04:15:43] publish: no file written (handoff denied or paused)
+[04:15:43] publish: deterministic fallback: wrote 1193 chars to examples/reports/report-v2-v3.md sha256=81936acfbc79a1d2
+[04:15:43] publish: fallback file present, exact_match=True chars=1193
+[04:15:43] done in 3689.8s published=True
+{
+ "published": true,
+ "log": "runs/run-20261130-031414.log",
+ "session_id": "changewatch-fixture-shop",
+ "report": {
+  "repo_name": "fixture-shop",
+  "range": "v2..v3",
+  "headline": "No significant changes in public APIs or data formats. The code is updated to round each line to whole units.",
+  "overall_risk": "low",
+  "delta_since_last_run": "No changes in the `total` function implementation details or public API data formats.",
+  "cluster_reviews": [
+   {
+    "cluster": "src",
+    "summary": "The diff only contains minor changes in the implementation details of the `total` function without any public API or data-format changes.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "src/pricing.py"
+    ]
+   },
+   {
+    "cluster": "tests",
+    "summary": "New test file added for `total` function",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "tests/test_pricing.py"
+    ]
+   }
+  ],
+  "recommendations": []
+ },
+ "markdown_sha256": "81936acfbc79a1d2c6cd6beac90414de8e39611a7b712c60f5eea8eeb93d3002",
+ "published_via": "deterministic-fallback",
+ "published_exact_match": true,
+ "seconds": 3689.8,
+ "errors": []
+}

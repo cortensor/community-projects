@@ -1,0 +1,54 @@
+[04:17:29] collect: repo=fixture-shop range=v2..v3 commits=1 files=2 clusters=['src', 'tests']
+[04:17:39] ground: deterministic evidence collected (179 chars, 1 commits, 2 files)
+[04:22:22] ground: openminion: The pricing system has been updated in the fixture-shop repository. The changes include adding a new pricing test and keeping cents in pricing. There are 1 commit in the range v2..v3.
+[04:22:22] ground stats: {"input_tokens": 5791, "output_tokens": 212, "cache_read_tokens": 0, "llm_calls": 3, "tool_calls": 0, "tool_errors": 0, "duration_ms": 280111}
+[04:26:20] review[src]: risk=low summary=No significant changes in public APIs or data formats.
+[04:30:53] review[tests]: risk=low summary=New test file created with no associated test.
+[04:30:54] compose: previous profile loaded from runs/profiles/fixture-shop.json
+[04:45:37] compose: profile saved to runs/profiles/fixture-shop.json
+[04:45:37] compose: risk=low headline=No significant changes in public APIs or data formats. delta=yes
+[04:49:40] publish(allow=False): respond_kind=assistant text=openminion: I couldn't provide a grounded current news answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer.. Ple
+[04:49:40] publish: file present, exact_match=False chars=1193
+[04:49:40] done in 1931.8s published=True
+{
+ "published": true,
+ "log": "runs/run-20261130-041729.log",
+ "session_id": "changewatch-fixture-shop",
+ "report": {
+  "repo_name": "fixture-shop",
+  "range": "v2..v3",
+  "headline": "No significant changes in public APIs or data formats.",
+  "overall_risk": "low",
+  "delta_since_last_run": "No new risk areas have been identified.",
+  "cluster_reviews": [
+   {
+    "cluster": "src",
+    "summary": "No significant changes in public APIs or data formats.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "src/pricing.py"
+    ]
+   },
+   {
+    "cluster": "tests",
+    "summary": "New test file created with no associated test.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "tests/test_pricing.py"
+    ]
+   }
+  ],
+  "recommendations": []
+ },
+ "markdown_sha256": "7b5a667d1457e89404125f08ff1eaa9ea75bee252212878fb03af9db12bdcc88",
+ "published_via": "handoff",
+ "published_exact_match": false,
+ "seconds": 1931.8,
+ "errors": []
+}
