@@ -1,0 +1,62 @@
+[02:17:52] collect: repo=fixture-shop range=v1..v2 commits=1 files=2 clusters=['docs', 'src']
+[02:18:01] ground: deterministic evidence collected (146 chars, 1 commits, 2 files)
+[02:22:52] ground: openminion: The change set includes a single commit modifying fixture-shop. The commit introduces round prices per line in the docs/notes.md file. The src/pricing.py file has been updated by adding +2 to +1, with no significant change in src/pricing.py.
+[02:22:52] ground stats: {"input_tokens": 5742, "output_tokens": 215, "cache_read_tokens": 0, "llm_calls": 3, "tool_calls": 0, "tool_errors": 0, "duration_ms": 288034}
+[02:27:27] review[docs]: risk=low summary=New file created for pricing rounding per line.
+[02:32:14] review[src]: risk=low summary=No significant changes in public APIs or data formats. The code is updated to round each line to whole units.
+[02:37:49] compose: profile saved to runs/profiles/fixture-shop.json
+[02:37:49] compose: risk=low headline=First run of ChangeWatch for fixture-shop v1..v2 completed. delta=no
+[02:42:14] publish(allow=True): respond_kind=assistant text=openminion: Transfer the report to the publisher.
+
+Message: Publish the completed ChangeWatch report for fixture-shop v1..v2. Hand off to the publisher.
+Task Update: start
+Operation: start
+Expected Re
+[02:42:14] publish: no file written (handoff denied or paused)
+[02:47:01] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current regulation answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer
+[02:47:01] publish: no file written (handoff denied or paused)
+[02:51:58] publish(allow=True): respond_kind=assistant text=openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.
+[02:51:58] publish: no file written (handoff denied or paused)
+[02:51:58] publish: deterministic fallback: wrote 945 chars to examples/reports/report-v1-v2.md sha256=4cfe408db2965a49
+[02:51:58] publish: fallback file present, exact_match=True chars=945
+[02:51:58] done in 2046.9s published=True
+{
+ "published": true,
+ "log": "runs/run-20261130-021751.log",
+ "session_id": "changewatch-fixture-shop",
+ "report": {
+  "repo_name": "fixture-shop",
+  "range": "v1..v2",
+  "headline": "First run of ChangeWatch for fixture-shop v1..v2 completed.",
+  "overall_risk": "low",
+  "delta_since_last_run": "",
+  "cluster_reviews": [
+   {
+    "cluster": "docs",
+    "summary": "New file created for pricing rounding per line.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": [
+     "docs/notes.md"
+    ]
+   },
+   {
+    "cluster": "src",
+    "summary": "No significant changes in public APIs or data formats. The code is updated to round each line to whole units.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [],
+    "tests_missing": [],
+    "notable_files": []
+   }
+  ],
+  "recommendations": []
+ },
+ "markdown_sha256": "4cfe408db2965a494989204e8acb3d2adf16909b918fb58d0186ea024217c7b2",
+ "published_via": "deterministic-fallback",
+ "published_exact_match": true,
+ "seconds": 2046.9,
+ "errors": []
+}

@@ -1,0 +1,73 @@
+[05:19:30] collect: repo=fixture-shop range=v2..v3 commits=1 files=2 clusters=['src', 'tests']
+[05:19:38] ground: deterministic evidence collected (179 chars, 1 commits, 2 files)
+[05:25:19] ground: openminion: I couldn't provide a grounded current general answer because Missing exact-date evidence for an exact-date freshness answer.. Please retry with live data available so I can answer with sources and an exact date.
+[05:25:19] ground stats: {"input_tokens": 5743, "output_tokens": 255, "cache_read_tokens": 0, "llm_calls": 3, "tool_calls": 0, "tool_errors": 0, "duration_ms": 338063}
+[05:30:34] review[src]: risk=low summary=No significant changes in public APIs or data formats.
+[05:35:06] review[tests]: risk=low summary=New file `tests/test_pricing.py` added.
+[05:35:06] compose: previous profile loaded from runs/profiles/fixture-shop.json
+[05:51:20] compose: delta computed deterministically from stored profile + git facts
+[05:51:20] compose: headline echoed the previous run; replaced with the deterministic headline
+[05:51:21] compose: profile saved to runs/profiles/fixture-shop.json
+[05:51:21] compose: risk=low headline=fixture-shop v2..v3: 2 cluster(s) reviewed, highest risk low delta=yes
+[05:56:07] approval: DENY handoff to publisher (7hDggGYHGkE1NGuNoYFTgVCgIIbE2Q4K)
+[05:56:08] publish(allow=False): respond_kind=policy_confirmation_prompt text=openminion: Confirmation denied. The action was not run.
+[05:56:08] publish: stale file present (sha mismatch), ignoring
+[05:56:08] publish: no file written (handoff denied or paused)
+[05:59:51] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current regulation answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer
+[05:59:51] publish: stale file present (sha mismatch), ignoring
+[05:59:51] publish: no file written (handoff denied or paused)
+[06:03:54] publish(allow=True): respond_kind=assistant text=openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.
+[06:03:54] publish: stale file present (sha mismatch), ignoring
+[06:03:54] publish: no file written (handoff denied or paused)
+[06:08:25] publish(allow=True): respond_kind=assistant text=openminion: I couldn't provide a grounded current finance answer because Missing live-data evidence for a freshness-sensitive answer.; Missing exact-date evidence for an exact-date freshness answer.. 
+[06:08:25] publish: stale file present (sha mismatch), ignoring
+[06:08:25] publish: no file written (handoff denied or paused)
+[06:08:25] publish: deterministic fallback: wrote 1182 chars to examples/reports/report-v2-v3.md sha256=f48394d838c8c372
+[06:08:25] publish: fallback file present, exact_match=True chars=1182
+[06:08:25] done in 2934.8s published=True
+{
+ "published": true,
+ "log": "runs/run-20261130-051930.log",
+ "session_id": "changewatch-fixture-shop",
+ "report": {
+  "repo_name": "fixture-shop",
+  "range": "v2..v3",
+  "headline": "fixture-shop v2..v3: 2 cluster(s) reviewed, highest risk low",
+  "overall_risk": "low",
+  "delta_since_last_run": "Since v2..v3: keep cents in pricing; add pricing test (1 commit(s), 2 file(s), +7/-2). src risk unchanged (low); tests risk unchanged (low).",
+  "cluster_reviews": [
+   {
+    "cluster": "src",
+    "summary": "No significant changes in public APIs or data formats.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [
+     "src/pricing.py"
+    ],
+    "tests_missing": [],
+    "notable_files": [
+     "src/pricing.py"
+    ]
+   },
+   {
+    "cluster": "tests",
+    "summary": "New file `tests/test_pricing.py` added.",
+    "risk_level": "low",
+    "behavior_changes": [],
+    "tests_touched": [
+     "tests/test_pricing.py"
+    ],
+    "tests_missing": [],
+    "notable_files": [
+     "tests/test_pricing.py"
+    ]
+   }
+  ],
+  "recommendations": []
+ },
+ "markdown_sha256": "f48394d838c8c3729009269f402f55b5c166c154c79456ce2ae0c64e5bd54452",
+ "published_via": "deterministic-fallback",
+ "published_exact_match": true,
+ "seconds": 2934.8,
+ "errors": []
+}
