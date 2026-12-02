@@ -67,13 +67,14 @@ export function loadConfig(): GatewayConfig {
   if (!Number.isInteger(port) || port <= 0 || port > 65535) {
     throw new Error(`PORT must be a valid port number, got ${process.env.PORT}`);
   }
+  const venvCommand = process.platform === "win32" ? ["Scripts", "issue-triage.exe"] : ["bin", "issue-triage"];
   return {
     serviceAddress,
     facilitatorAddress,
     facilitatorPrivateKey,
     port,
     triageBin:
-      process.env.ISSUE_TRIAGE_BIN ?? path.join(REPO_ROOT, ".venv", "bin", "issue-triage"),
+      process.env.ISSUE_TRIAGE_BIN ?? path.join(REPO_ROOT, ".venv", ...venvCommand),
     triageTimeoutMs: Number(process.env.TRIAGE_TIMEOUT_MS ?? "600000"),
   };
 }

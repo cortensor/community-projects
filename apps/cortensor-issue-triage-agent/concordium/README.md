@@ -92,7 +92,8 @@ memory. The gateway refuses to start without the three gateway vars.
 cd concordium
 npm install
 cp .env.example .env   # fill in the three gateway vars (testnet only)
-npm run build          # tsc; or npm run typecheck for --noEmit
+npm run build          # compile the gateway, or use npm run typecheck for types only
+npm test               # offline Python CLI bridge tests
 npm start              # listens on :4021 (PORT)
 # dev (no build): npm run dev
 ```
@@ -132,7 +133,7 @@ CCDExplorer testnet link, then the triage report. A paid run takes
 | `src/gateway.ts` | Express app + `paymentMiddleware` (`POST /triage`, upfront flow) |
 | `src/facilitator.ts` | Self-hosted in-process facilitator (signer + scheme + wrapper) |
 | `src/config.ts` | Env-only config; testnet constants; refuses to start without keys |
-| `src/triage.ts` | Spawns `.venv/bin/issue-triage`, returns the snapshot JSON |
+| `src/triage.ts` | Runs the virtual environment's `issue-triage` and reads the saved snapshot. Set `ISSUE_TRIAGE_BIN` to use another executable. |
 | `scripts/test-buyer.ts` | `@x402/fetch` buyer; prints the settled tx hash |
 | `package.json` / `tsconfig.json` | Pinned to the verified `@x402/*` 2.31.0 |
 | `.env.example` | Placeholders only — never a real key |

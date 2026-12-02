@@ -81,14 +81,18 @@ function runCli(
   timeoutMs: number,
 ): Promise<{ stdout: string; stderr: string; code: number | null }> {
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { cwd: REPO_ROOT, timeout: timeoutMs });
+    const child = spawn(bin, args, {
+      cwd: REPO_ROOT,
+      timeout: timeoutMs,
+      env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+    });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (d: Buffer) => {
-      stdout += d.toString("utf-8");
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout += chunk;
     });
-    child.stderr.on("data", (d: Buffer) => {
-      stderr += d.toString("utf-8");
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr += chunk;
     });
     child.on("error", reject);
     child.on("close", (code) => resolve({ stdout, stderr, code }));
