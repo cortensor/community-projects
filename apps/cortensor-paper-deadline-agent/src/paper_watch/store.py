@@ -15,13 +15,14 @@ an upcoming-deadline list.
 from __future__ import annotations
 
 import csv
+import os
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
 
 from .dates import earliest_future
 
-__all__ = ["Deadline", "VenueStore", "VERIFIED", "CYCLE_NOT_ANNOUNCED", "NOT_FOUND", "DATE_UNCLEAR"]
+__all__ = ["Deadline", "VenueStore", "default_data_dir", "VERIFIED", "CYCLE_NOT_ANNOUNCED", "NOT_FOUND", "DATE_UNCLEAR"]
 
 VERIFIED = "verified"
 CYCLE_NOT_ANNOUNCED = "cycle_not_announced"
@@ -29,6 +30,15 @@ NOT_FOUND = "not_found"
 DATE_UNCLEAR = "date_unclear"
 
 _KNOWN_STATUSES = {VERIFIED, CYCLE_NOT_ANNOUNCED, NOT_FOUND}
+
+
+def default_data_dir() -> Path:
+    override = os.environ.get("PAPER_WATCH_DATA")
+    if override:
+        return Path(override)
+    package = Path(__file__).resolve().parent
+    bundled = package / "data"
+    return bundled if bundled.is_dir() else package.parents[1] / "data"
 
 
 @dataclass(frozen=True)

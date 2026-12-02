@@ -38,7 +38,7 @@ from .agent import (
 )
 from .brief import build_template_brief, check_honesty, render_brief
 from .config import ProviderSettings, pace_model_call, resolve_preset
-from .store import VenueStore
+from .store import VenueStore, default_data_dir
 
 __all__ = ["PROBE_NAMES", "ProbeResult", "run_probes", "render_probes_doc"]
 
@@ -383,7 +383,7 @@ def run_probes(
     sanitize_no_proxy()
     today = today or date.today()
     provider = resolve_preset(preset)
-    store = VenueStore.load(data_dir or _default_data_dir(), today=today)
+    store = VenueStore.load(data_dir or default_data_dir(), today=today)
     results: list[ProbeResult] = []
     results.append(_timed("runtime_isolation", lambda: probe_runtime_isolation(provider)))
     if not skip_model:
@@ -399,10 +399,6 @@ def run_probes(
     results.append(_timed("error_and_timeout_contracts", lambda: probe_error_and_timeout_contracts(provider)))
     results.append(_timed("verification_honesty", lambda: probe_verification_honesty(provider, store, today)))
     return results
-
-
-def _default_data_dir() -> Path:
-    return Path(__file__).resolve().parent.parent.parent / "data"
 
 
 def render_probes_doc(results: list[ProbeResult], provider: ProviderSettings) -> str:

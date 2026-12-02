@@ -23,8 +23,12 @@ paper-watch = "paper_watch.cli:app"
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+packages = ["paper_watch", "paper_watch.data"]
+package-dir = {"" = "src", "paper_watch.data" = "data"}
+
+[tool.setuptools.package-data]
+"paper_watch.data" = ["*.csv", "README.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

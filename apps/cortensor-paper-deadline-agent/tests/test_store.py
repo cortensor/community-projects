@@ -3,7 +3,7 @@
 from datetime import date
 
 from conftest import TODAY
-from paper_watch.store import DATE_UNCLEAR, VenueStore
+from paper_watch.store import DATE_UNCLEAR, VenueStore, default_data_dir
 
 
 def test_load_counts(store):
@@ -53,16 +53,15 @@ def test_memory_key_is_stable(store):
     assert d.memory_key == "CVPR|2026-11-27|full"
 
 
-def test_real_data_spot_counts():
+def test_data_directory_override(monkeypatch, data_dir):
+    monkeypatch.setenv("PAPER_WATCH_DATA", str(data_dir))
+    assert default_data_dir() == data_dir
+
+
+def test_real_data_spot_counts(monkeypatch):
     # The real tables: 390 conf + 295 journals + 24 law rows load cleanly.
-    from pathlib import Path
-
-    real = Path(__file__).resolve().parent.parent / "data"
-    if not (real / "deadlines-all-conferences.csv").exists():
-        import pytest
-
-        pytest.skip("real data/ not copied yet")
-    store = VenueStore.load(real, today=TODAY)
+    monkeypatch.delenv("PAPER_WATCH_DATA", raising=False)
+    store = VenueStore.load(default_data_dir(), today=TODAY)
     # 709 rows, minus 1 exact cross-file duplicate (CLSR in journals + law)
     assert len(store.deadlines) + len(store.unclear) == 709 - 1
     rows = store.upcoming(120, TODAY)

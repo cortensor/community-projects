@@ -21,21 +21,12 @@ from .brief import render_brief
 from .config import resolve_preset
 from .memory import RemindedMemory
 from .probe import PROBE_NAMES, render_probes_doc, run_probes
-from .store import Deadline, VenueStore
+from .store import Deadline, VenueStore, default_data_dir
 from .topics import match_topic
 
 app = typer.Typer(help="Paper Deadline Watch: CCF venue deadlines + research briefs.")
 memory_app = typer.Typer(help="Inspect, export and import the reminded-set.")
 app.add_typer(memory_app, name="memory")
-
-
-def _data_dir() -> Path:
-    import os
-
-    override = os.environ.get("PAPER_WATCH_DATA")
-    if override:
-        return Path(override)
-    return Path(__file__).resolve().parent.parent.parent / "data"
 
 
 def _today() -> date:
@@ -52,7 +43,7 @@ def deadlines(
 ) -> None:
     """List submission deadlines in the next N days (default 120)."""
     today = _today()
-    store = VenueStore.load(_data_dir(), today=today)
+    store = VenueStore.load(default_data_dir(), today=today)
     rows = store.upcoming(within_days, today)
     memory = RemindedMemory()
     fresh = [d for d in rows if d.memory_key not in memory]
@@ -88,7 +79,7 @@ def brief(
 ) -> None:
     """Write a short research brief for a topic (model synthesis + citations)."""
     today = _today()
-    store = VenueStore.load(_data_dir(), today=today)
+    store = VenueStore.load(default_data_dir(), today=today)
     if no_model:
         from .brief import build_template_brief
 
@@ -123,7 +114,7 @@ def probe(
     """Run the building-block probe suite (only blocks this agent uses)."""
     provider = resolve_preset(preset)
     typer.echo(f"Probing with preset {provider.preset} / model {provider.model} ...")
-    results = run_probes(preset, skip_model=skip_model, data_dir=_data_dir())
+    results = run_probes(preset, skip_model=skip_model)
     for r in results:
         typer.echo(f"[{r.status}] {r.name} ({r.duration_ms / 1000:.1f}s): {r.evidence}")
     passed = sum(1 for r in results if r.status == "pass")
