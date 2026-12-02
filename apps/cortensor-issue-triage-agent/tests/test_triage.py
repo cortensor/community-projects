@@ -1,6 +1,7 @@
 """Triage orchestrator with stubbed LLM + stubbed GitHub."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -210,8 +211,9 @@ def test_run_via_sdk_waits_for_fresh_window(llm_client, github_client, tmp_path,
     assert 45.0 in clock.slept  # the pacing wait before the SDK turn
 
 
-def test_context_from_fixture(tmp_path):
-    raw = json.loads(open("fixtures/openminion-issue-778.json").read())
+def test_context_from_fixture():
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "openminion-issue-778.json"
+    raw = json.loads(fixture.read_text(encoding="utf-8"))
     ctx = TriageEngine.context_from_fixture("openminion/openminion", raw)
     assert ctx.number == 778
     assert ctx.existing_labels == ["bug", "area:brain", "status:maintainer-investigation"]
