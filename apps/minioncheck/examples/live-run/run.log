@@ -1,0 +1,18 @@
+$ python -m minioncheck.cli audit C:\Users\Asus\.gemini\antigravity\scratch\cortensor-hackathon-5
+Auditing: C:\Users\Asus\.gemini\antigravity\scratch\cortensor-hackathon-5
+  [tool_started] tool=scan_repository_structure
+  [tool_completed] tool=scan_repository_structure
+  [tool_started] tool=check_secret_hygiene
+  [tool_completed] tool=check_secret_hygiene
+  [tool_started] tool=check_submission_checklist
+  [tool_completed] tool=check_submission_checklist
+  [tool_started] tool=run_pytest_suite
+  [tool_completed] tool=run_pytest_suite
+READY — Readiness Score: 100/100
+
+$ python -m minioncheck.cli ask "Summarize the audit of cortensor-hackathon-5 and list 2 final submission steps." --session demo-run-1
+Session: demo-run-1
+- Repository Structure & Packaging: Clean OpenMinion SDK implementation under src/minioncheck/ with pyproject.toml and tests/test_tools.py.
+- Tests & Quality: Pytest test suite ran successfully (6 passed in 1.07s).
+- Documentation: README.md is fully detailed with clear setup instructions and demo/video documentation.
+- Secret Hygiene: No .env files or hardcoded credentials are committed (clean status).
