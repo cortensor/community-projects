@@ -1,0 +1,111 @@
+{
+  "version": "0.1.0",
+  "openminion_version": "0.1.24",
+  "provider": "offline",
+  "model": "solaudit-deterministic-local",
+  "mode": "offline-local-http",
+  "session_id": "solaudit-cortensorstakingvault",
+  "contract_path": "samples/CortensorStakingVault_v2_fixed.sol",
+  "contract_sha256": "64fca3c531ea2892192618b10b10793d8bb3e4e147480fed320b542d27cc72eb",
+  "verdict": {
+    "contract_name": "CortensorStakingVault",
+    "risk_rating": "REVIEW_REQUIRED",
+    "executive_summary": "Pre-triage of `CortensorStakingVault` identified 1 grounded finding(s) (0 CRITICAL, 0 HIGH, 1 MEDIUM); verdict=REVIEW_REQUIRED.",
+    "findings": [
+      {
+        "finding_id": "SOL-01",
+        "rule_id": "SOL-PREC-01",
+        "title": "Precision Loss in `previewReward`",
+        "severity": "MEDIUM",
+        "function_name": "previewReward",
+        "line_number": 94,
+        "summary": "`previewReward` divides into `wholeUnits` before multiplying (line 95), truncating sub-unit balances to zero.",
+        "exploit_scenario": "Stakers depositing `< 1e18` wei earn `0` rewards in `previewReward` due to floor division prior to multiplication.",
+        "recommendation": "Multiply before dividing (`(stakedBalance[staker] * rewardRatePerSecond * elapsed) / 1e18`) in `previewReward`.",
+        "invariant_assertion": "invariant_nonzero_sub_unit_reward_previewReward: stake > 0 with elapsed > 0 and rate > 0 yields reward > 0 when numerator >= 1e18."
+      }
+    ],
+    "invariants": [
+      "invariant_nonzero_sub_unit_reward_previewReward: stake > 0 with elapsed > 0 and rate > 0 yields reward > 0 when numerator >= 1e18."
+    ]
+  },
+  "grounding": {
+    "passed": true,
+    "verified_findings": 1,
+    "rejected_findings": [],
+    "missed_static_rules": []
+  },
+  "remediation_delta": {
+    "previous_run_sha256": "7c1880e9a893284200b49eed823735c4b483ed0e80437d4d921e0ed922396091",
+    "fixed_rules": [
+      "SOL-AC-01",
+      "SOL-REENT-01",
+      "SOL-RET-01",
+      "SOL-TXORIGIN-01"
+    ],
+    "persisting_rules": [
+      "SOL-PREC-01"
+    ],
+    "new_rules": [],
+    "summary": "Since sha256:7c1880e9a893: 4 FIXED (SOL-AC-01, SOL-REENT-01, SOL-RET-01, SOL-TXORIGIN-01), 1 PERSISTING (SOL-PREC-01), 0 NEW (none)."
+  },
+  "approvals": [
+    {
+      "approval_id": "call_345268",
+      "tool_name": "write_audit_artifacts",
+      "decision": "DENY",
+      "reason": "denied:artifact_write_not_approved",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    },
+    {
+      "approval_id": "call_346529",
+      "tool_name": "write_audit_artifacts",
+      "decision": "ALLOW_ONCE",
+      "reason": "allowed_once:artifact_report_write_approved",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    },
+    {
+      "approval_id": "call_348502",
+      "tool_name": "write_audit_artifacts",
+      "decision": "DENY",
+      "reason": "denied:single_use_write_allowance_already_consumed",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    },
+    {
+      "approval_id": "call_349851",
+      "tool_name": "write_remediation_patch",
+      "decision": "DENY",
+      "reason": "denied:destructive_source_mutation_blocked_by_default",
+      "args_keys": [
+        "contract_path",
+        "patched_source"
+      ]
+    }
+  ],
+  "stream_chunk_count": 3,
+  "stream_chunk_kinds": [
+    "status",
+    "final_text",
+    "status"
+  ],
+  "report_path": "examples/offline_demo/run2_v2_delta/cortensorstakingvault_v2_fixed_audit_report.md",
+  "invariant_test_path": "examples/offline_demo/run2_v2_delta/CortensorStakingVaultInvariant.t.sol",
+  "memory_bundle_path": "runs/demo_state/memory/cortensorstakingvault_bundle.json",
+  "coordinator_run_state": "completed",
+  "specialist_run_state": "completed",
+  "publisher_deny_verified": true,
+  "publisher_allow_verified": true,
+  "publisher_replay_blocked": true,
+  "destructive_patch_blocked": true,
+  "elapsed_ms": 9965,
+  "errors": []
+}
