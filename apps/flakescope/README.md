@@ -13,7 +13,7 @@ A single green run of an agent proves little. Probing the three-line README agen
 - [openminion#927](https://github.com/openminion/openminion/issues/927): a model-filled `question_quote` on a first turn always fails the task update, and the user gets "restate the task".
 - [openminion#928](https://github.com/openminion/openminion/issues/928): runtime signal trailers such as `<confident_complete>` leak into the user's answer when two of them arrive in the "wrong" order. FlakeScope's own reviewer spotted this one in a probe.
 
-FlakeScope turns that manual hunt into one command.
+FlakeScope turns that manual hunt into one command. Run the same probe against a fix branch to check the fix. On `dev`, the #926 fix took its symptom from 8/8 runs to 0/8, and the #927 fix took user-visible refusals from 2/8 to 0/8.
 
 ## How it works
 
@@ -64,6 +64,8 @@ The output goes to `runs/<timestamp>/`:
 - `summary.json`
 - `trials.json`, with per-run symptoms, telemetry counts and contract facts
 - one folder per run holding that run's OpenMinion data
+
+`examples/fix-checks/` holds the two 8-run `--no-agent` probes of the #926 and #927 fix branches.
 
 To probe your own agent, point `--target` at any script that builds an OpenMinion `Agent` with `config_path=".openminion/agents.json"` and prints its reply. FlakeScope runs it with that folder as the working directory.
 
