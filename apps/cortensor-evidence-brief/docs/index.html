@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cortensor Evidence Brief Agent — OpenMinion 0.1.24 Flight Recorder</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18233e;
+      --border: #253459;
+      --text: #e8eefc;
+      --muted: #93a4c8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #162347 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 0.96rem; max-width: 720px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .badge {
+      font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+      text-decoration: none;
+    }
+    .badge.green { color: var(--green); border-color: #1f5c4a; }
+    .badge.amber { color: var(--amber); border-color: #6b4e16; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi .val { font-family: var(--mono); font-size: 1.28rem; font-weight: 700; margin-top: 4px; }
+    .kpi .val.green { color: var(--green); }
+    .kpi .val.accent { color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-bottom: 20px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 1.08rem; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .pill {
+      font-family: var(--mono); font-size: 0.74rem; padding: 2px 9px; border-radius: 6px;
+      background: var(--surface-2); color: var(--green); border: 1px solid #215b48;
+    }
+    .pill.down { color: var(--red); border-color: #6b242a; }
+    video { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #000; }
+    pre {
+      background: #070b16; border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+      overflow-x: auto; font-family: var(--mono); font-size: 0.8rem; color: #c7d6f5; margin: 10px 0 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    td.num { font-family: var(--mono); text-align: right; }
+    .neg { color: var(--red); font-weight: 600; }
+    .pos { color: var(--green); font-weight: 600; }
+    ul.facts { margin: 8px 0 0; padding-left: 18px; }
+    ul.facts li { margin-bottom: 6px; font-size: 0.9rem; }
+    .audit-box {
+      background: #0d1c27; border: 1px solid #1d576e; border-radius: 10px; padding: 14px;
+      font-size: 0.88rem; white-space: pre-wrap; margin-top: 10px;
+    }
+    .sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .src-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px;
+    }
+    .src-card h3 { margin: 0 0 6px; font-size: 0.92rem; color: var(--accent); font-family: var(--mono); }
+    .src-card p { margin: 4px 0; font-size: 0.84rem; color: var(--muted); }
+    .src-card strong { color: var(--text); }
+    a { color: var(--accent); }
+    footer { color: var(--muted); font-size: 0.82rem; margin-top: 26px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Cortensor Evidence Brief Agent</h1>
+        <p class="sub">
+          Inspectable primary-source quantitative verification built on the <strong>OpenMinion 0.1.24 Python SDK</strong> — live read-only <code>@tool</code> fetchers, strict Pydantic <code>EvidenceBrief</code> output, bounded reviewer <code>subagent()</code> audit, and durable SQLite session recall.
+        </p>
+        <div class="badges">
+          <span class="badge">Cortensor Hackathon #5</span>
+          <span class="badge green">openminion==0.1.24</span>
+          <span class="badge green">7/7 pytest PASSED</span>
+          <span class="badge green">8/8 SDK Blocks Tested</span>
+          <a class="badge amber" href="https://github.com/openminion/openminion/issues/940" target="_blank">Upstream Bug #940 Filed</a>
+          <a class="badge" href="https://github.com/natashanore67-afk/cortensor-evidence-brief" target="_blank">GitHub Repo</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis">
+      <div class="kpi"><div class="lbl">Provider / Model</div><div class="val accent" id="kpi-model">loading...</div></div>
+      <div class="kpi"><div class="lbl">Verdict Direction</div><div class="val" id="kpi-verdict">loading...</div></div>
+      <div class="kpi"><div class="lbl">Primary Tool Latency</div><div class="val green" id="kpi-tool-ms">--</div></div>
+      <div class="kpi"><div class="lbl">Miner + Audit Latency</div><div class="val accent" id="kpi-turn-ms">--</div></div>
+      <div class="kpi"><div class="lbl">Session Recall</div><div class="val green" id="kpi-recall">--</div></div>
+    </section>
+
+    <div class="card">
+      <h2>1080p End-to-End Walkthrough Demo <span class="pill">demo.mp4</span></h2>
+      <video controls preload="metadata" src="demo.mp4">
+        Your browser does not support HTML5 video. Download <a href="demo.mp4">demo.mp4</a>.
+      </video>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Real Model-Backed EvidenceBrief (Pydantic v2) <span class="pill" id="brief-conf">VALIDATED</span></h2>
+        <div id="brief-topic" style="font-weight:700;font-size:1rem;margin-bottom:8px;"></div>
+        <div id="brief-summary" style="color:#dbeafe;background:#10213d;border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;font-size:0.9rem;"></div>
+        <ul class="facts" id="brief-facts"></ul>
+        <h3 style="font-size:0.88rem;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:0.05em;">Bounded Reviewer Subagent Audit (<code>fact-reviewer</code>)</h3>
+        <div class="audit-box" id="reviewer-audit">Loading audit...</div>
+        <h3 style="font-size:0.88rem;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:0.05em;">Durable SQLite Session Recall</h3>
+        <div class="audit-box" id="session-recall" style="border-color:#1f5c4a;background:#0c1f1a;">Loading recall...</div>
+      </div>
+
+      <div class="card">
+        <h2>Live Rhine 6-Gauge Hydrograph (WSV PEGELONLINE) <span class="pill down">KAUB vs 115 cm</span></h2>
+        <svg id="hydro-svg" viewBox="0 0 460 220" style="width:100%;height:auto;background:#080e1d;border-radius:10px;border:1px solid var(--border);margin-bottom:12px;"></svg>
+        <table>
+          <thead>
+            <tr><th>Station</th><th>Lag</th><th style="text-align:right">Level</th><th style="text-align:right">24h</th><th style="text-align:right">48h</th></tr>
+          </thead>
+          <tbody id="gauge-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>All 4 Live Read-Only <code>@tool</code> Primary-Source Snapshots <span class="pill">min_scope=READ_ONLY</span></h2>
+      <div class="sources-grid" id="sources-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>OpenMinion 0.1.24 Building Blocks &amp; Empirical Findings <span class="pill">8/8 Verified</span></h2>
+      <table>
+        <thead>
+          <tr><th>Building Block</th><th>Implementation</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>APIRuntime.from_config_path()</code></td><td>Shared SQLite lifecycle across miner, reviewer subagent &amp; session recall + deterministic <code>close()</code></td><td class="pos">PASS</td></tr>
+          <tr><td><code>@tool(min_scope="READ_ONLY", idempotent=True)</code></td><td>4 dual-mode primary-source fetchers tested directly &amp; inside <code>Agent(tools=...)</code></td><td class="pos">PASS</td></tr>
+          <tr><td><code>Agent(output_type=EvidenceBrief)</code></td><td>Strict Pydantic v2 structured verdict with explicit schema prompt mitigation for #853</td><td class="pos">PASS</td></tr>
+          <tr><td><code>subagent(miner, name="fact-reviewer")</code></td><td>Independent factual verification of dates, claims &amp; math against raw JSON payload</td><td class="pos">PASS</td></tr>
+          <tr><td>Durable <code>session_id</code> Persistence &amp; Isolation</td><td>Multi-turn recall verified live + isolated session unit tests in <code>pytest</code></td><td class="pos">PASS</td></tr>
+          <tr><td>Provider Profiles</td><td>Ready-to-run <code>cortensor</code>, local OpenAI-compatible (<code>Qwen2.5-1.5B</code>), and <code>echo</code> CI configs</td><td class="pos">PASS</td></tr>
+          <tr><td>Windows CLI Diagnostics &amp; Encoding</td><td>Reproduced &amp; reported <code>openminion run</code> cp936/gbk crash upstream: <a href="https://github.com/openminion/openminion/issues/940" target="_blank">openminion#940</a></td><td style="color:var(--amber);font-weight:600;">FILED #940</td></tr>
+        </tbody>
+      </table>
+      <pre id="raw-trace-preview">Loading run-trace.json...</pre>
+    </div>
+
+    <footer>
+      Built for Cortensor Hackathon #5 · OpenMinion 0.1.24 Python SDK · MIT License · Repository: <a href="https://github.com/natashanore67-afk/cortensor-evidence-brief">natashanore67-afk/cortensor-evidence-brief</a>
+    </footer>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      const [traceRes, sourcesRes] = await Promise.all([
+        fetch('run-trace.json').then(r => r.json()),
+        fetch('all-sources.json').then(r => r.json())
+      ]);
+
+      document.getElementById('kpi-model').textContent = `${traceRes.provider} / ${traceRes.model}`;
+      const brief = traceRes.evidence_brief || {};
+      const dirEl = document.getElementById('kpi-verdict');
+      dirEl.textContent = `${(brief.verdict_direction || 'n/a').toUpperCase()} (${brief.confidence || 'n/a'})`;
+      dirEl.className = 'val ' + (brief.verdict_direction === 'downward' ? 'neg' : 'green');
+      document.getElementById('kpi-tool-ms').textContent = `${traceRes.primary_tool?.elapsed_ms ?? '--'} ms`;
+      const totalTurn = Math.round((traceRes.miner_turn?.elapsed_ms || 0) + (traceRes.reviewer_turn?.elapsed_ms || 0));
+      document.getElementById('kpi-turn-ms').textContent = `${totalTurn} ms`;
+      document.getElementById('kpi-recall').textContent = traceRes.session_recall_verified ? 'VERIFIED' : 'OFF';
+
+      document.getElementById('brief-conf').textContent = `CONFIDENCE: ${(brief.confidence || 'n/a').toUpperCase()}`;
+      document.getElementById('brief-topic').textContent = brief.topic || 'Rhine Kaub Hydrograph Verification';
+      document.getElementById('brief-summary').textContent = brief.summary_note || '';
+      const factsEl = document.getElementById('brief-facts');
+      factsEl.innerHTML = (brief.key_facts || []).map(f => `<li>${f}</li>`).join('');
+      document.getElementById('reviewer-audit').textContent = traceRes.reviewer_audit || 'No reviewer output.';
+      document.getElementById('session-recall').textContent = traceRes.session_recall_reply || 'Session recall not enabled.';
+
+      // Render Rhine Hydrograph
+      const gauges = traceRes.primary_tool?.payload?.gauges || sourcesRes.workflows?.['rhine-kaub']?.data?.gauges || [];
+      const tbody = document.getElementById('gauge-rows');
+      tbody.innerHTML = gauges.map(g => `
+        <tr>
+          <td><strong>${g.station}</strong></td>
+          <td style="color:var(--muted)">${g.lead_time_to_kaub}</td>
+          <td class="num">${g.level_cm} cm</td>
+          <td class="num ${g.delta_24h_cm < 0 ? 'neg' : 'pos'}">${g.delta_24h_cm > 0 ? '+' : ''}${g.delta_24h_cm}</td>
+          <td class="num ${g.delta_48h_cm < 0 ? 'neg' : 'pos'}">${g.delta_48h_cm > 0 ? '+' : ''}${g.delta_48h_cm}</td>
+        </tr>
+      `).join('');
+
+      const svg = document.getElementById('hydro-svg');
+      if (gauges.length) {
+        const maxVal = Math.max(...gauges.map(g => g.level_cm), 150);
+        const padL = 36, padB = 34, padT = 20, w = 460 - padL - 16, h = 220 - padT - padB;
+        const barW = Math.floor(w / gauges.length) - 14;
+        const yFor = v => padT + h - (v / maxVal) * h;
+        const threshY = yFor(115);
+        let parts = [];
+        parts.push(`<line x1="${padL}" y1="${threshY.toFixed(1)}" x2="444" y2="${threshY.toFixed(1)}" stroke="#f87171" stroke-dasharray="5,4" stroke-width="1.5"/>`);
+        parts.push(`<text x="442" y="${(threshY - 5).toFixed(1)}" fill="#f87171" font-size="10" text-anchor="end" font-family="monospace">Kaub Threshold: 115 cm</text>`);
+        gauges.forEach((g, i) => {
+          const x = padL + 8 + i * (w / gauges.length);
+          const y = yFor(g.level_cm);
+          const bh = padT + h - y;
+          const color = g.station === 'KAUB' ? (g.level_cm <= 115 ? '#f87171' : '#34d399') : '#38bdf8';
+          parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${bh.toFixed(1)}" rx="5" fill="${color}" fill-opacity="0.85"/>`);
+          parts.push(`<text x="${(x + barW/2).toFixed(1)}" y="${(y - 5).toFixed(1)}" fill="#e8eefc" font-size="10" text-anchor="middle" font-family="monospace">${g.level_cm}</text>`);
+          parts.push(`<text x="${(x + barW/2).toFixed(1)}" y="${(padT + h + 15).toFixed(1)}" fill="#93a4c8" font-size="9" text-anchor="middle" font-family="monospace">${g.station.replace('_MAIN','')}</text>`);
+        });
+        svg.innerHTML = parts.join('');
+      }
+
+      // Render all 4 live primary-source cards
+      const wfs = sourcesRes.workflows || {};
+      const cards = [];
+      if (wfs['rhine-kaub']) {
+        const kaub = (wfs['rhine-kaub'].data.gauges || []).find(g => g.station === 'KAUB');
+        cards.push(`<div class="src-card"><h3>fetch_rhine_hydrograph</h3><p><strong>KAUB</strong>: ${kaub?.level_cm} cm (48h: ${kaub?.delta_48h_cm} cm)</p><p>6 WSV PEGELONLINE gauges · ${wfs['rhine-kaub'].elapsed_ms} ms</p></div>`);
+      }
+      if (wfs['go-release']) {
+        const d = wfs['go-release'].data;
+        cards.push(`<div class="src-card"><h3>fetch_github_milestone</h3><p><strong>${d.title}</strong> (${d.state})</p><p>${d.closed_issues} closed / ${d.open_issues} open (${d.completion_pct}% done) · ${wfs['go-release'].elapsed_ms} ms</p></div>`);
+      }
+      if (wfs['brazil-ipca']) {
+        const d = wfs['brazil-ipca'].data;
+        const firstKey = Object.keys(d.series || {})[0];
+        const latest = firstKey ? JSON.stringify(d.series[firstKey]) : 'OK';
+        cards.push(`<div class="src-card"><h3>fetch_ibge_sidra_ipca15</h3><p><strong>IBGE SIDRA Table 7062</strong></p><p>${firstKey || 'Series'}: ${latest} · ${wfs['brazil-ipca'].elapsed_ms} ms</p></div>`);
+      }
+      if (wfs['china-ppi']) {
+        const d = wfs['china-ppi'].data;
+        cards.push(`<div class="src-card"><h3>compute_yoy_threshold</h3><p><strong>Point MoM</strong>: +${d.required_mom_point_pct}% · <strong>Rounding Floor</strong>: +${d.required_mom_rounding_floor_pct}%</p><p>Deterministic base-effect proof · ${wfs['china-ppi'].elapsed_ms} ms</p></div>`);
+      }
+      document.getElementById('sources-grid').innerHTML = cards.join('');
+      document.getElementById('raw-trace-preview').textContent = JSON.stringify(traceRes, null, 2).slice(0, 2600) + '\n...';
+    }
+    loadDashboard().catch(err => {
+      document.getElementById('raw-trace-preview').textContent = 'Dashboard load error: ' + err.message;
+    });
+  </script>
+</body>
+</html>

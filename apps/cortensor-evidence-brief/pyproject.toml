@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortensor-evidence-brief"
+version = "0.1.0"
+description = "Inspectable OpenMinion 0.1 agent for primary-source quantitative evidence research briefs"
+requires-python = ">=3.11"
+dependencies = [
+    "openminion>=0.1.24",
+    "httpx>=0.27",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+evidence-brief = "evidence_brief_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

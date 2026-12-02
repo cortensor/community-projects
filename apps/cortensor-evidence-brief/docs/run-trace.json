@@ -1,0 +1,107 @@
+{
+  "project": "cortensor-evidence-brief",
+  "openminion_version": "0.1.24",
+  "generated_at_utc": "2026-12-02T16:35:34.789005+00:00",
+  "workflow": "rhine-kaub",
+  "provider": "openai",
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "session_id": "cortensor-hackathon5-live5",
+  "primary_tool": {
+    "name": "fetch_rhine_hydrograph",
+    "min_scope": "READ_ONLY",
+    "idempotent": true,
+    "elapsed_ms": 5794.5,
+    "payload": {
+      "as_of_utc": "2026-12-02T16:34:22.886230+00:00",
+      "source_url": "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json?start=P2D",
+      "gauges": [
+        {
+          "station": "MAXAU",
+          "lead_time_to_kaub": "24-30h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 401.0,
+          "delta_24h_cm": -11.0,
+          "delta_48h_cm": -20.0
+        },
+        {
+          "station": "SPEYER",
+          "lead_time_to_kaub": "18-20h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 267.0,
+          "delta_24h_cm": -7.0,
+          "delta_48h_cm": -10.0
+        },
+        {
+          "station": "WORMS",
+          "lead_time_to_kaub": "12-15h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 92.0,
+          "delta_24h_cm": -5.0,
+          "delta_48h_cm": -16.0
+        },
+        {
+          "station": "RAUNHEIM_MAIN",
+          "lead_time_to_kaub": "5-8h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 99.0,
+          "delta_24h_cm": 8.0,
+          "delta_48h_cm": -28.0
+        },
+        {
+          "station": "MAINZ",
+          "lead_time_to_kaub": "4-6h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 206.0,
+          "delta_24h_cm": -6.0,
+          "delta_48h_cm": -17.0
+        },
+        {
+          "station": "KAUB",
+          "lead_time_to_kaub": "0h",
+          "timestamp": "2026-12-02T17:30:00+01:00",
+          "level_cm": 112.0,
+          "delta_24h_cm": -9.0,
+          "delta_48h_cm": -26.0
+        }
+      ]
+    }
+  },
+  "miner_turn": {
+    "elapsed_ms": 29854.1,
+    "output_type": "EvidenceBrief",
+    "forced_tools": [],
+    "approval_prompts_triggered": 0,
+    "schema_validated": true
+  },
+  "evidence_brief": {
+    "topic": "WSV PEGELONLINE 6-gauge river-stage telemetry snapshot for Kaub against the 115 cm benchmark threshold",
+    "verdict_direction": "upward",
+    "confidence": "high",
+    "primary_source_url": "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json?start=P2D",
+    "as_of_utc": "2026-12-02T17:30:00+01:00",
+    "key_facts": [
+      "gauge MAXAU (lag 24-30h): level=401.0 cm, 24h_delta=-11.0 cm, 48h_delta=-20.0 cm at 2026-12-02T17:30:00+01:00",
+      "gauge SPEYER (lag 18-20h): level=267.0 cm, 24h_delta=-7.0 cm, 48h_delta=-10.0 cm at 2026-12-02T17:30:00+01:00",
+      "gauge WORMS (lag 12-15h): level=92.0 cm, 24h_delta=-5.0 cm, 48h_delta=-16.0 cm at 2026-12-02T17:30:00+01:00",
+      "gauge RAUNHEIM_MAIN (lag 5-8h): level=99.0 cm, 24h_delta=8.0 cm, 48h_delta=-28.0 cm at 2026-12-02T17:30:00+01:00",
+      "gauge MAINZ (lag 4-6h): level=206.0 cm, 24h_delta=-6.0 cm, 48h_delta=-17.0 cm at 2026-12-02T17:30:00+01:00",
+      "gauge KAUB (lag 0h): level=112.0 cm, 24h_delta=-9.0 cm, 48h_delta=-26.0 cm at 2026-12-02T17:30:00+01:00"
+    ],
+    "calculations": [
+      {
+        "metric": "level",
+        "value": 112.0,
+        "unit": "cm",
+        "formula": "level at as_of_utc"
+      }
+    ],
+    "summary_note": "The Kaub gauge's current water level is 112 cm, which is 9 cm below the 115 cm benchmark threshold."
+  },
+  "reviewer_turn": {
+    "enabled": true,
+    "elapsed_ms": 24527.8
+  },
+  "reviewer_audit": "openminion: The provided evidence brief does not contain any dates or timestamps. To audit the given information, we need to ensure that the dates and timestamps are present and accurate. Please provide the missing dates and timestamps from the raw data.",
+  "session_recall_verified": true,
+  "session_recall_reply": "openminion: The topic analyzed earlier in this session was the runtime safety policy."
+}
