@@ -1,0 +1,33 @@
+{
+  "default_agent": "openminion",
+  "agents": {
+    "openminion": {
+      "name": "openminion",
+      "default_channel": "console",
+      "provider": "openai",
+      "model_connections": {
+        "openai": {
+          "default": true,
+          "display_name": "OpenAI",
+          "provider": "openai",
+          "models": ["gpt-4.1-mini"],
+          "provider_config_overrides": {
+            "api_key": "",
+            "api_key_env": "OPENAI_API_KEY",
+            "base_url": "https://api.openai.com/v1"
+          }
+        }
+      }
+    }
+  },
+  "providers": {
+    "openai": {
+      "model": "gpt-4.1-mini",
+      "api_key": "",
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "temperature": 0.2,
+      "tool_call_strategy": "hybrid"
+    }
+  }
+}

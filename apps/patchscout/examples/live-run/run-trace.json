@@ -1,0 +1,232 @@
+{
+  "project": "PatchScout",
+  "version": "0.1.0",
+  "openminion_version": "0.1.24",
+  "provider_label": "openai",
+  "model_label": "gpt-4.1-mini",
+  "target_repo": "patchscout-demo-pr",
+  "generated_at": "2026-12-02T10:59:35.593430+00:00",
+  "capability_matrix": [
+    {
+      "profile_id": "active-openai",
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "json": true,
+      "tools": true,
+      "vision": false,
+      "streaming": true,
+      "prompt_caching": true,
+      "cost": false,
+      "auth": true
+    },
+    {
+      "profile_id": "cortensor-portal",
+      "provider": "cortensor",
+      "model": "gpt-oss-20b",
+      "json": true,
+      "tools": true,
+      "vision": false,
+      "streaming": false,
+      "prompt_caching": false,
+      "cost": false,
+      "auth": true
+    },
+    {
+      "profile_id": "local-ollama",
+      "provider": "ollama",
+      "model": "llama3.1",
+      "json": true,
+      "tools": true,
+      "vision": false,
+      "streaming": true,
+      "prompt_caching": false,
+      "cost": false,
+      "auth": false
+    }
+  ],
+  "tool_invocations": [
+    {
+      "tool": "inspect_git_diff",
+      "args": {
+        "repo_path": "patchscout-demo-pr",
+        "base_ref": "HEAD~1"
+      },
+      "summary": "3 stat lines, 1002 diff chars"
+    },
+    {
+      "tool": "scan_hazard_patterns",
+      "args": {
+        "repo_path": "patchscout-demo-pr"
+      },
+      "summary": "scanned 2 files, found 4 hazards"
+    },
+    {
+      "tool": "check_test_pairing",
+      "args": {
+        "repo_path": "patchscout-demo-pr"
+      },
+      "summary": "2 src / 1 tests / 1 unpaired"
+    }
+  ],
+  "triage_report": {
+    "decision": "BLOCK",
+    "risk_score": 85,
+    "summary": "The repository contains multiple high severity security hazards, including unsafe eval usage, command injection risk, and disabled TLS verification, requiring blocking action.",
+    "findings": [
+      {
+        "severity": "HIGH",
+        "file_path": "src/billing_sync.py:4",
+        "category": "dynamic-eval",
+        "evidence": "return float(eval(expr))",
+        "recommendation": "Remove eval()/exec(); replace with ast.literal_eval or an explicit parser."
+      },
+      {
+        "severity": "HIGH",
+        "file_path": "src/webhook.py:13",
+        "category": "command-injection",
+        "evidence": "return subprocess.check_output(hook_cmd, shell=True, text=True)",
+        "recommendation": "Avoid shell=True with dynamic arguments; pass an argument list instead."
+      },
+      {
+        "severity": "HIGH",
+        "file_path": "src/webhook.py:8",
+        "category": "tls-verification-disabled",
+        "evidence": "resp = httpx.post(url, json=payload, timeout=10.0, verify=False)",
+        "recommendation": "Never disable TLS certificate verification in outbound HTTP calls."
+      },
+      {
+        "severity": "MEDIUM",
+        "file_path": "src/webhook.py:14",
+        "category": "bare-except",
+        "evidence": "except:",
+        "recommendation": "Catch explicit exception subclasses rather than swallowing BaseException."
+      }
+    ],
+    "required_checks": [
+      "Security review of eval usage",
+      "Validation of subprocess call parameterization",
+      "Enable TLS certificate verification",
+      "Exception handling improvement"
+    ]
+  },
+  "stages": [
+    {
+      "stage": "1. Tool-Backed PR Discovery",
+      "building_blocks": [
+        "APIRuntime",
+        "Agent",
+        "@tool(READ_ONLY)",
+        "forced_tools",
+        "session_id"
+      ],
+      "status": "ok",
+      "duration_ms": 29981,
+      "session_id": "patchscout-scan-20261202T105732Z",
+      "run_id": "17f11f62966d41ca8fb2a78906c40ba3",
+      "output_preview": "openminion: Audit Summary for Repository /tmp/patchscout-demo-pr against base_ref HEAD~1:\n\nChanges:\n- 2 files changed: src/billing_sync.py (new file), src/webhook.py (modified)\n- 14 insertions, 2 deletions\n\nSecurity and Reliability Hazards Found:\n1. src/billing_sync.py line 4: Use of dynamic eval\n- Evidence: return float(eval(expr))\n- Risk: High - dynamic eval is dangerous and can lead to code injection.\n- Recommendation: Remove eval/exec usage and replace with safer alternatives like ast.litera",
+      "details": {
+        "tool_calls_recorded": 3,
+        "stats": {
+          "input_tokens": 19509,
+          "output_tokens": 1915,
+          "cache_read_tokens": 3584,
+          "llm_calls": 7,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "duration_ms": 29688
+        }
+      }
+    },
+    {
+      "stage": "2. Structured Pydantic Verdict",
+      "building_blocks": [
+        "Agent(output_type=BaseModel)",
+        "Pydantic v2 Validation",
+        "JSON Schema Contract"
+      ],
+      "status": "ok",
+      "duration_ms": 31605,
+      "session_id": "36d364a74a624072a74506c381ea747e",
+      "run_id": "b1489ff13da6460b8ef474549610741c",
+      "output_preview": "{\n  \"decision\": \"BLOCK\",\n  \"risk_score\": 85,\n  \"summary\": \"The repository contains multiple high severity security hazards, including unsafe eval usage, command injection risk, and disabled TLS verification, requiring blocking action.\",\n  \"findings\": [\n    {\n      \"severity\": \"HIGH\",\n      \"file_path\": \"src/billing_sync.py:4\",\n      \"category\": \"dynamic-eval\",\n      \"evidence\": \"return float(eval(expr))\",\n      \"recommendation\": \"Remove eval()/exec(); replace with ast.literal_eval or an explicit",
+      "details": {
+        "decision": "BLOCK",
+        "risk_score": 85,
+        "finding_count": 4
+      }
+    },
+    {
+      "stage": "3. Session Continuity & Isolation Proof",
+      "building_blocks": [
+        "Durable Session Store",
+        "Shared session_id + thread_id",
+        "Isolated session_id"
+      ],
+      "status": "blocked_as_expected",
+      "duration_ms": 16605,
+      "session_id": "patchscout-memory-20261202T105732Z",
+      "run_id": "52f03397a7554d3e87eedc3a5e5a1804",
+      "output_preview": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+      "details": {
+        "shared_thread_id": "patchscout-memory-20261202T105732Z:c1f0e6b8fc9642e48767eae04fc10025",
+        "shared_thread_action": "resume_thread",
+        "shared_history_available": true,
+        "shared_recalled_code": false,
+        "isolated_session_id": "patchscout-isolated-20261202T105732Z",
+        "isolated_history_available": false,
+        "isolated_no_leak": true,
+        "isolated_preview": "openminion: The \"release decision code\" typically refers to a specific piece of code or a module in software development that determines whether a software release is approved or not. However, your question is quite broad and lacks context such as th",
+        "sdk_note": "Shared thread resumed (session_history_available=true, thread_decision_action=resume_thread), then openminion==0.1.24 task_entry raised ValueError on multi-turn recall (documented in WHAT_WE_LEARNED.md #2/#3)."
+      }
+    },
+    {
+      "stage": "4. Handoff Approval Gate (Deny + Allow-Once)",
+      "building_blocks": [
+        "Handoff",
+        "approval_callback",
+        "Policy Confirmation Gate"
+      ],
+      "status": "ok",
+      "duration_ms": 37965,
+      "session_id": "patchscout-handoff-allow-20261202T105732Z",
+      "run_id": "1669e563b8064d6fb9fa2ae6738b14f3",
+      "output_preview": "openminion: Here is a concise 3-step remediation plan for patchscout-demo-pr addressing the high severity security hazards:\n\n1. Replace unsafe eval usage with secure parsing or evaluation methods.\n- Avoid dynamic code execution.\n- Use strict input validation.\n- Prefer safer alternatives like JSON parsing or sandboxed evaluation.\n\n2. Mitigate command injection risk by sanitizing and validating all inputs to system commands.\n- Use parameterized API",
+      "details": {
+        "deny_respond_kind": "policy_confirmation_prompt",
+        "deny_preview": "openminion: Confirmation denied. The action was not run.",
+        "deny_decisions": [
+          {
+            "approval_id": "call_87gkNH2kQAWiQUALtaSftFm8",
+            "tool": "transfer_to_remediation_writer",
+            "allowed": false,
+            "reason": "operator denied"
+          }
+        ],
+        "allow_decisions": [
+          {
+            "approval_id": "call_yjzVMRnPSBL5220nIScWmtyF",
+            "tool": "transfer_to_remediation_writer",
+            "allowed": true,
+            "reason": "operator allow_once granted",
+            "message_preview": "The repository patchscout-demo-pr contains high severity security hazards such as unsafe eval usage, command injection r"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "5. Bounded Subagent Executive Review",
+      "building_blocks": [
+        "subagent()",
+        "Bounded Timeout"
+      ],
+      "status": "ok",
+      "duration_ms": 5951,
+      "session_id": "32f0fd343fb54505b8959c0899b8d99d",
+      "run_id": "d8c6b03f4a2048e693a3fb7b491ddaec",
+      "output_preview": "openminion: I recommend blocking the current pull request due to critical security flaws including unsafe eval usage, potential for command injection, and disabled TLS verification. Immediate remediation should focus on replacing eval with safe parsing methods, sanitizing all command inputs, and enabling proper TLS validation to secure communication channels.",
+      "details": {}
+    }
+  ],
+  "remediation_plan": "openminion: Here is a concise 3-step remediation plan for patchscout-demo-pr addressing the high severity security hazards:\n\n1. Replace unsafe eval usage with secure parsing or evaluation methods.\n- Avoid dynamic code execution.\n- Use strict input validation.\n- Prefer safer alternatives like JSON parsing or sandboxed evaluation.\n\n2. Mitigate command injection risk by sanitizing and validating all inputs to system commands.\n- Use parameterized APIs or libraries designed to execute commands safely.\n- Avoid concatenation of user inputs into shell commands.\n- Apply strict filtering and escaping of special characters.\n\n3. Enable TLS verification to ensure secure communication.\n- Remove any configurations that disable SSL/TLS certificate validation.\n- Use updated and trusted CA certificates.\n- Implement proper error handling to block connections with unverified certificates.\n\nThis blocking action plan stops unsafe behaviors, mitigates command injections, and ensures secure transport layer security.",
+  "executive_summary": "openminion: I recommend blocking the current pull request due to critical security flaws including unsafe eval usage, potential for command injection, and disabled TLS verification. Immediate remediation should focus on replacing eval with safe parsing methods, sanitizing all command inputs, and enabling proper TLS validation to secure communication channels."
+}

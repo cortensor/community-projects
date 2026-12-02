@@ -1,0 +1,45 @@
+{
+  "default_agent": "openminion",
+  "agents": {
+    "openminion": {
+      "name": "openminion",
+      "default_channel": "console",
+      "provider": "openai",
+      "model_connections": {
+        "gemini": {
+          "default": true,
+          "display_name": "Gemini",
+          "provider": "openai",
+          "models": ["gemini-flash-lite-latest"],
+          "provider_config_overrides": {
+            "api_key": "",
+            "api_key_env": "GEMINI_API_KEY",
+            "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "provider_identity": {
+              "model_family": "gemini",
+              "service_vendor": "gemini",
+              "transport_adapter": "openai_chat",
+              "wire_protocol_family": "openai_chat_completions"
+            }
+          }
+        }
+      }
+    }
+  },
+  "providers": {
+    "openai": {
+      "model": "gemini-flash-lite-latest",
+      "api_key": "",
+      "api_key_env": "GEMINI_API_KEY",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+      "temperature": 0.2,
+      "tool_call_strategy": "hybrid",
+      "provider_identity": {
+        "model_family": "gemini",
+        "service_vendor": "gemini",
+        "transport_adapter": "openai_chat",
+        "wire_protocol_family": "openai_chat_completions"
+      }
+    }
+  }
+}
