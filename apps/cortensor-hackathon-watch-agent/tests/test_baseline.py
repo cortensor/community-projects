@@ -1,12 +1,13 @@
 from pathlib import Path
 
 from hackathon_watch.baseline import load_baseline, parse_baseline_text
+from hackathon_watch.cli import _baseline_dir
 
 REPO = Path(__file__).resolve().parents[1]
 
 
 def test_open_list_parses_100_main_plus_supplement():
-    text = (REPO / "data" / "open-list-20261116.md").read_text()
+    text = (REPO / "data" / "open-list-20261116.md").read_text(encoding="utf-8")
     entries = parse_baseline_text(text)
     # 100 main entries + K/D supplementary entries (Kaggle + global).
     assert len(entries) >= 130
@@ -17,7 +18,7 @@ def test_open_list_parses_100_main_plus_supplement():
 
 
 def test_full_recheck_names_not_truncated():
-    text = (REPO / "data" / "full-recheck-20261116.md").read_text()
+    text = (REPO / "data" / "full-recheck-20261116.md").read_text(encoding="utf-8")
     entries = parse_baseline_text(text)
     assert len(entries) == 19
     names = [e.name for e in entries]
@@ -26,7 +27,7 @@ def test_full_recheck_names_not_truncated():
 
 
 def test_verified_file_headings_parse():
-    text = (REPO / "data" / "full-recheck-20261116-verified.md").read_text()
+    text = (REPO / "data" / "full-recheck-20261116-verified.md").read_text(encoding="utf-8")
     entries = parse_baseline_text(text)
     assert len(entries) == 19
     by_name = {e.name: e for e in entries}
@@ -35,7 +36,7 @@ def test_verified_file_headings_parse():
 
 
 def test_load_baseline_dedupes_aggregator_urls():
-    entries, stats = load_baseline(REPO / "data")
+    entries, stats = load_baseline(_baseline_dir(None))
     # Tracker states 171 open; we parse 177 lines and dedupe to ~170
     # (one same-name to_verify duplicate survives by design).
     assert stats["parsed"] == 177

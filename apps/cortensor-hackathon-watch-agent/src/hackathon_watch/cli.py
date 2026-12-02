@@ -21,20 +21,24 @@ app = typer.Typer(help="Hackathon Watch — spot newly listed hackathons "
 DEFAULT_SOURCES = "dorahacks,devfolio,kaggle"
 
 
-def _repo_root() -> Path:
-    return Path(__file__).resolve().parents[2]
+def _checkout_root() -> Path | None:
+    src = Path(__file__).resolve().parent.parent
+    if src.name == "src" and (src.parent / "pyproject.toml").is_file():
+        return src.parent
+    return None
 
 
 def _memory_path(state_dir: str | None) -> Path:
     if state_dir:
         return Path(state_dir) / "memory.json"
-    return _repo_root() / "state" / "memory.json"
+    return (_checkout_root() or Path.cwd()) / "state" / "memory.json"
 
 
 def _baseline_dir(baseline_dir: str | None) -> Path:
     if baseline_dir:
         return Path(baseline_dir)
-    return _repo_root() / "data"
+    checkout = _checkout_root()
+    return checkout / "data" if checkout else Path(__file__).with_name("data")
 
 
 @app.command()
@@ -109,7 +113,7 @@ def probe(
         doc = render_building_blocks_doc(results, provider,
                                          live_calls=live_calls,
                                          live_tokens=live_tokens)
-        out = _repo_root() / "docs" / "BUILDING_BLOCKS_TESTED.md"
+        out = (_checkout_root() or Path.cwd()) / "docs" / "BUILDING_BLOCKS_TESTED.md"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(doc, encoding="utf-8")
         rprint(f"Wrote {out}")
