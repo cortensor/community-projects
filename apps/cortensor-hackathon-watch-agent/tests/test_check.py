@@ -1,4 +1,5 @@
 import httpx
+import pytest
 
 from hackathon_watch.check import run_check, seed_memory_from_baseline
 from hackathon_watch.config import resolve_provider
@@ -23,6 +24,11 @@ DEVFOLIO_HTML = """
 """
 
 KAGGLE_WALL = "<html><head><base href=\"https://www.google.com/recaptcha/challengepage/\"></head></html>"
+
+UNSURE_HTML = "".join(
+    f'<a href="https://event-{i}.devfolio.co/"><h3>Community Meet {i}</h3></a>'
+    for i in range(4)
+)
 
 
 def _overrides():
@@ -87,3 +93,63 @@ def test_check_live_classify_uses_stub_model(tmp_state):
     assert report.model_tokens == 120
     verdict = report.verdicts
     assert any(v.label == "preliminary" for v in verdict.values())
+
+
+@pytest.mark.parametrize(
+    ("failure", "budget", "tokens"),
+    [("invalid-verdict", 1, 5), ("rate-limit", 1, 0), ("rate-limit", 3, 0),
+     ("transport", 1, 0), ("invalid-response", 1, 0)],
+)
+def test_failed_attempts_respect_run_budget(tmp_state, failure, budget, tokens):
+    calls = []
+    clock = FakeClock()
+    invalid_verdict = llm_stub_handler(tool_calls=False, content_json=False)
+
+    def handler(request):
+        calls.append(request)
+        if failure == "rate-limit":
+            return httpx.Response(402, text="Retry after 45s")
+        if failure == "transport":
+            raise httpx.ConnectError("connection unavailable", request=request)
+        if failure == "invalid-response":
+            return httpx.Response(200, text="invalid response")
+        return invalid_verdict(request)
+
+    client = DirectClient(resolve_provider("openai-compatible"), min_interval_sec=0,
+                          transport=httpx.MockTransport(handler), sleep=clock.sleep,
+                          clock=clock.time)
+    for state_name in ("first", "second"):
+        before = len(calls)
+        report = run_check(["devfolio"], WatchMemory(tmp_state / state_name),
+                           live_classify=True, max_model_calls=budget, client=client,
+                           html_overrides={"devfolio": UNSURE_HTML})
+        assert len(report.new_entries) == 4
+        assert {v.label for v in report.verdicts.values()} == {"unsure"}
+        assert len(calls) - before == report.model_calls == budget
+        assert report.model_tokens == tokens
+    if failure == "rate-limit":
+        assert len(clock.slept) == 2 * (budget // 2)
+
+
+def test_successful_retry_uses_last_attempt(tmp_state):
+    calls = []
+    clock = FakeClock()
+    good = llm_stub_handler()
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            return httpx.Response(402, text="Retry after 45s")
+        return good(request)
+
+    client = DirectClient(resolve_provider("openai-compatible"), min_interval_sec=0,
+                          transport=httpx.MockTransport(handler), sleep=clock.sleep,
+                          clock=clock.time)
+    report = run_check(["devfolio"], WatchMemory(tmp_state / "memory.json"),
+                       live_classify=True, max_model_calls=2, client=client,
+                       html_overrides={"devfolio": UNSURE_HTML})
+
+    assert len(calls) == report.model_calls == 2
+    assert report.model_tokens == 120
+    assert len(report.alerts) == 1
+    assert clock.slept == [47]

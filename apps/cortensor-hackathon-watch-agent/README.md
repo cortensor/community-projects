@@ -51,7 +51,7 @@ sources.py  -- parse (regex/HTML, no model) --> check.py -- diff by normalised U
         +--> suitability.py -- rule screen (deterministic, free)
         |         |
         |         +-- unsure only --> llm_client.py -- DirectClient
-        |         |                   (1 call/entry, paced >=45 s,
+        |         |                   (requests paced >=45 s,
         |         |                    tool_calls first, text JSON second,
         |         |                    both validated by Pydantic)
         |         v
@@ -61,8 +61,10 @@ sources.py  -- parse (regex/HTML, no model) --> check.py -- diff by normalised U
 
 - **Deterministic first.** Fetching, parsing, normalising, deduping and
   the rule screen never touch the model. The model only classifies
-  entries the rules left `unsure`, one short call each, capped per run
-  (default 5). A normal check costs 0–5 calls and a few thousand tokens.
+  entries the rules left `unsure`. Each HTTP attempt, including a failed
+  request or a rate-limit retry, counts toward `--max-model-calls`
+  (default 5 per check). The report includes tokens reported by the provider
+  even when its reply cannot be used.
 - **Main road vs SDK road.** `DirectClient` (one HTTP call per step,
   paced) is the main road, because one native SDK turn fires several
   consecutive model calls and the Pollinations free tier allows 1 reply

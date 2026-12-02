@@ -32,7 +32,7 @@ _AGENT_ID_PREFIX_RE = re.compile(r"^\s*agent_id\s*:\s*", re.IGNORECASE | re.MULT
 
 
 class RateLimitedError(RuntimeError):
-    """Raised when the provider still answers 402 after the backoff retry."""
+    """Raised when the provider returns 402 and no retry remains."""
 
     def __init__(self, message: str, retry_after: int | None = None):
         super().__init__(message)
@@ -146,8 +146,9 @@ class DirectClient:
 
     def complete(self, messages: list[dict[str, str]],
                  tools: list[dict[str, Any]] | None = None,
-                 response_format_json: bool = True) -> LLMCallResult:
-        """One chat completion. Retries once after a 402, honouring Retry-After."""
+                 response_format_json: bool = True, *,
+                 retry_on_rate_limit: bool = True) -> LLMCallResult:
+        """One chat completion with an optional retry after a 402."""
         self._pace()
         url = self.provider.base_url.rstrip("/") + "/chat/completions"
         payload: dict[str, Any] = {
@@ -165,6 +166,7 @@ class DirectClient:
             try:
                 with httpx.Client(transport=self._transport,
                                   timeout=self.timeout_sec) as client:
+                    self.calls_made += 1
                     resp = client.post(
                         url,
                         headers={"Authorization": f"Bearer {self.provider.api_key}"},
@@ -172,21 +174,26 @@ class DirectClient:
                     )
             except httpx.HTTPError as exc:
                 raise RuntimeError(f"model request failed: {exc}") from exc
+            finally:
+                self._last_call_at = self._clock()
             latency_ms = int((self._clock() - started) * 1000)
-            self._last_call_at = self._clock()
-            self.calls_made += 1
             if resp.status_code == 402:
                 retry_after = self._retry_after(resp.text) or 45
                 last_error = RateLimitedError(
                     f"HTTP 402: {resp.text[:200]}", retry_after=retry_after)
-                if attempt == 0:
+                if attempt == 0 and retry_on_rate_limit:
                     self._sleep(retry_after + 2)
                     continue
                 raise last_error
             if resp.status_code >= 400:
                 raise RuntimeError(
                     f"model request HTTP {resp.status_code}: {resp.text[:300]}")
-            data = resp.json()
+            try:
+                data = resp.json()
+            except ValueError as exc:
+                raise VerdictParseError("model endpoint returned invalid JSON") from exc
+            if not isinstance(data, dict):
+                raise VerdictParseError("expected a JSON object from the model endpoint")
             usage = data.get("usage") or {}
             self.tokens_used += int(usage.get("total_tokens") or 0)
             choice = (data.get("choices") or [{}])[0]
@@ -202,7 +209,8 @@ class DirectClient:
         raise last_error or RuntimeError("model request failed")
 
     def classify(self, model_cls: type[BaseModel], messages: list[dict[str, str]],
-                 tools: list[dict[str, Any]] | None = None) -> BaseModel:
+                 tools: list[dict[str, Any]] | None = None, *,
+                 retry_on_rate_limit: bool = True) -> BaseModel:
         """Complete once and parse the answer into ``model_cls``.
 
         Tries the tool_calls channel first, then plain-text JSON.
@@ -210,7 +218,7 @@ class DirectClient:
         VerdictParseError (the caller decides whether to retry or fall
         back to the rule screen — never to invent a label).
         """
-        result = self.complete(messages, tools=tools)
+        result = self.complete(messages, tools=tools, retry_on_rate_limit=retry_on_rate_limit)
         if result.tool_calls:
             try:
                 return parse_tool_calls(result.tool_calls, model_cls)

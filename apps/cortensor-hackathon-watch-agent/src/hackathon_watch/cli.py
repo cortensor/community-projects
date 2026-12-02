@@ -50,9 +50,9 @@ def check(
     preset: str = typer.Option("openai-compatible", "--preset"),
     live_classify: bool = typer.Option(
         False, "--live-classify",
-        help="Call the model for new entries the rule screen left unsure "
-             "(max --max-model-calls, one short call each). Off = rules only."),
-    max_model_calls: int = typer.Option(5, "--max-model-calls"),
+        help="Call the model for new entries the rule screen left unsure. Off = rules only."),
+    max_model_calls: int = typer.Option(5, "--max-model-calls",
+                                       help="Maximum model requests per check, including failed attempts and retries."),
     no_seed: bool = typer.Option(False, "--no-seed",
                                  help="Do not seed empty memory from baseline."),
 ) -> None:

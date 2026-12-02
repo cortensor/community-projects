@@ -1,10 +1,10 @@
 """Check orchestration: fetch -> diff vs memory -> screen -> alert.
 
 Deterministic work (fetch, parse, normalise, dedupe, rule screen) never
-touches the model. The model is only called for entries the rule screen
-left ``unsure`` (or, with --model-all, for every new entry), at most
-``max_model_calls`` per run, one short call each. First run with empty
-memory seeds memory from the baseline so the 171 known entries are not
+touches the model. Live classification consults the model for entries
+the rules leave ``unsure``. The per-run ``max_model_calls`` limit counts
+HTTP attempts, including retries. The first run with empty
+memory seeds memory from the baseline so the known entries are not
 all reported as "new" at once.
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import suitability
 from .baseline import dedupe_key, load_baseline
-from .llm_client import DirectClient, RateLimitedError, VerdictParseError
+from .llm_client import DirectClient
 from .memory import WatchMemory
 from .models import CheckReport, HackathonEntry, SourceFetchResult, SuitabilityVerdict, utcnow_iso
 from .normalize import entry_key
@@ -98,20 +98,22 @@ def run_check(sources: list[str], memory: WatchMemory,
         key = entry_key(entry.url, entry.name)
         rule_verdict = suitability.rule_screen(entry)
         verdict = rule_verdict
-        if model_budget > 0 and rule_verdict.label == "unsure":
+        remaining = model_budget - report.model_calls
+        if client is not None and remaining > 0 and rule_verdict.label == "unsure":
             # Model only for entries the rule screen could not decide;
             # a model failure falls back to the rule verdict, never to
             # an invented label.
+            calls_before, tokens_before = client.calls_made, client.tokens_used
             try:
                 verdict = client.classify(
                     SuitabilityVerdict,
                     suitability.build_classify_messages(entry),
-                    tools=suitability.verdict_tool_schema())
-                model_budget -= 1
-                report.model_calls = client.calls_made
-                report.model_tokens = client.tokens_used
-            except (RateLimitedError, VerdictParseError, RuntimeError):
+                    tools=suitability.verdict_tool_schema(),
+                    retry_on_rate_limit=remaining > 1)
+            except RuntimeError:
                 verdict = rule_verdict
+            report.model_calls += client.calls_made - calls_before
+            report.model_tokens += client.tokens_used - tokens_before
         report.verdicts[key] = verdict
         memory.record(key, entry.name, entry.url, source=entry.source,
                       first_seen=report.checked_at,
