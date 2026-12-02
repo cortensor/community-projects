@@ -1,0 +1,337 @@
+{
+  "action_policy": {
+    "affirmative_tokens": [
+      "yes",
+      "y",
+      "proceed",
+      "go",
+      "confirm",
+      "sure",
+      "affirmative",
+      "sounds good"
+    ],
+    "allow_read_only_without_prompt": true,
+    "default_action": "require_confirm",
+    "mode": "auto",
+    "negative_tokens": [
+      "no",
+      "n",
+      "cancel",
+      "stop",
+      "abort",
+      "not now"
+    ],
+    "rules": []
+  },
+  "agents": {
+    "openminion": {
+      "default_channel": "console",
+      "name": "openminion",
+      "provider": "openai",
+      "role": "",
+      "system_prompt": "",
+      "thinking": ""
+    }
+  },
+  "channel_authenticity": {
+    "allowed_algorithms": [
+      "hmac-sha256"
+    ],
+    "max_age_seconds": 300,
+    "mode": "warn",
+    "required_channels": [],
+    "secret_env_by_channel": {},
+    "trusted_channels": [
+      "console"
+    ]
+  },
+  "channel_policy": {
+    "dm_allowlist": [],
+    "dm_policy": "pairing",
+    "group_allowlist": [],
+    "group_policy": "disabled",
+    "paired_dm_senders": []
+  },
+  "channels": {},
+  "context": {
+    "identity_budget": null
+  },
+  "enabled_channels": [
+    "console"
+  ],
+  "enabled_plugins": [
+    "validate"
+  ],
+  "gateway": {
+    "api_turn_timeout_seconds": 45,
+    "brain_integration_mode": "contextctl_authoritative",
+    "host": "127.0.0.1",
+    "port": 18789
+  },
+  "identity": {
+    "bundle_root": "",
+    "db_path": "",
+    "root": ""
+  },
+  "providers": {
+    "anthropic": {
+      "api_key": "",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "api_version": "2023-06-01",
+      "base_url": "https://api.anthropic.com/v1",
+      "enable_vision_input": false,
+      "http_connection_reuse_enabled": true,
+      "max_tokens": 1024,
+      "model": "claude-sonnet-5",
+      "temperature": 0.2,
+      "timeout_seconds": 60,
+      "tool_call_strategy": "native"
+    },
+    "cerebras": {
+      "api_key": "",
+      "api_key_env": "CEREBRAS_API_KEY",
+      "base_url": "https://api.cerebras.ai/v1",
+      "http_connection_reuse_enabled": true,
+      "model": "gpt-oss-120b",
+      "temperature": 0.2,
+      "timeout_seconds": 120,
+      "tool_call_strategy": "hybrid"
+    },
+    "cortensor": {
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "api_mode": "auto",
+      "base_url": "http://127.0.0.1:8080/api/v2/completions",
+      "dedicated_session_ids": [],
+      "ephemeral_session_ids": [],
+      "frequency_penalty": 0.0,
+      "http_connection_reuse_enabled": true,
+      "max_tokens": 4096,
+      "model": "gpt-oss-20b",
+      "node_type": 0,
+      "precommit_timeout_seconds": 300,
+      "presence_penalty": 0.0,
+      "privacy_level": "high",
+      "prompt_type": 1,
+      "result_wait_attempts": 3,
+      "result_wait_interval_seconds": 2.0,
+      "session_id": 1,
+      "session_ids": [],
+      "session_parallel_requests": 1,
+      "session_pool": "auto",
+      "session_retry_rounds": 1,
+      "stream": false,
+      "temperature": 0.2,
+      "timeout_seconds": 420,
+      "tool_call_strategy": "hybrid",
+      "top_k": 0,
+      "top_p": 1.0,
+      "transport_timeout_buffer_seconds": 30
+    },
+    "groq": {
+      "api_key": "",
+      "api_key_env": "GROQ_API_KEY",
+      "base_url": "https://api.groq.com/openai/v1",
+      "http_connection_reuse_enabled": true,
+      "model": "llama-3.3-70b-versatile",
+      "temperature": 0.2,
+      "timeout_seconds": 120,
+      "tool_call_strategy": "hybrid"
+    },
+    "ollama": {
+      "api_key": "",
+      "api_key_env": "OLLAMA_API_KEY",
+      "base_url": "http://127.0.0.1:11434",
+      "enable_vision_input": false,
+      "http_connection_reuse_enabled": true,
+      "model": "llama3.1",
+      "provider_identity": {},
+      "temperature": 0.2,
+      "timeout_seconds": 60,
+      "tool_call_strategy": "fallback"
+    },
+    "openai": {
+      "api_key": "",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "base_url": "https://api.deepseek.com/v1",
+      "enable_vision_input": false,
+      "http_connection_reuse_enabled": true,
+      "max_tokens": 0,
+      "model": "deepseek-flash",
+      "provider_identity": {},
+      "temperature": 0.2,
+      "timeout_seconds": 120,
+      "tool_call_strategy": "hybrid"
+    },
+    "openrouter": {
+      "api_key": "",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "app_name": "openminion",
+      "app_url": "",
+      "base_url": "https://openrouter.ai/api/v1",
+      "enable_vision_input": false,
+      "http_connection_reuse_enabled": true,
+      "max_tokens": 2048,
+      "model": "openai/gpt-4.1-mini",
+      "temperature": 0.2,
+      "timeout_seconds": 60,
+      "tool_call_strategy": "hybrid"
+    }
+  },
+  "runtime": {
+    "agent_loop_max_steps": 100,
+    "agent_loop_tool_result_max_chars": 4000,
+    "brain_turn_timeout_seconds": 300,
+    "chat_turn_timeout_seconds": 90.0,
+    "clarify_llm_max_tokens": 256,
+    "clarify_llm_model": "",
+    "clarify_llm_provider": "",
+    "clarify_llm_temperature": 0.0,
+    "complex_request_plan_policy": "balanced",
+    "daemon_auto_start": true,
+    "daemon_log_file": "",
+    "daemon_pid_file": "",
+    "debug_api_enabled": true,
+    "debug_chat_enabled": true,
+    "debug_cli_enabled": true,
+    "debug_enabled": true,
+    "debug_module_probes_enabled": true,
+    "demo_mode": false,
+    "env": {},
+    "ipc_host": "127.0.0.1",
+    "ipc_port": 18789,
+    "ipc_token": "",
+    "log_level": "INFO",
+    "mcp_discovery_cache_ttl_seconds": 0.0,
+    "mcp_publish": {
+      "enabled": false,
+      "exclude_tools": [],
+      "include_tools": [],
+      "name_prefix": "openminion.tool.",
+      "transport": "stdio"
+    },
+    "mcp_sampling_mode": "disabled",
+    "mcp_servers": [],
+    "memory_capsule_strategy": "dynamic_turn",
+    "memory_dynamic_retrieval_enabled": false,
+    "memory_enabled": true,
+    "memory_lock_acquire_timeout_seconds": 5,
+    "memory_lock_ttl_seconds": 30,
+    "memory_log_retention_days": 30,
+    "memory_max_facts": 200,
+    "memory_max_todos": 200,
+    "memory_patch_retention_count": 200,
+    "memory_provider": "memory_v2",
+    "memory_retrieval_max_chars": 2000,
+    "memory_root_path": "",
+    "menu_pairing_enabled": true,
+    "ops": {},
+    "process_mode": "daemon",
+    "provider_retry_max_attempts": 3,
+    "reactions_default_policy": "allow",
+    "reactions_enabled": true,
+    "session_archive_enabled": true,
+    "session_archive_ref_limit": 3,
+    "session_archive_root_path": "",
+    "session_context_chars_per_token": 4.0,
+    "session_context_token_budget": 0,
+    "session_keep_recent_messages": 20,
+    "session_max_compact_per_turn": 100,
+    "session_summary_enrichment_enabled": false,
+    "session_summary_max_chars": 8000,
+    "session_thread_ttl_seconds": 0,
+    "session_writer_lease_seconds": 0,
+    "telemetry_db_path": "",
+    "telemetry_enabled": false,
+    "telemetry_exporter": {
+      "backend": "",
+      "enabled": false,
+      "endpoint": "",
+      "headers": {},
+      "include_assistant_body": false,
+      "include_input_messages": false,
+      "include_local_content": false,
+      "include_output_messages": false,
+      "include_tool_content": false,
+      "noncritical_queue_capacity": 1024,
+      "protocol": "http",
+      "queue_flush_timeout_seconds": 2.0,
+      "sample_rate": 1.0,
+      "service_name": "openminion"
+    },
+    "tool_selection": {
+      "allow_runtime_direct_fallback": true,
+      "bindings": {},
+      "bindings_fallback": {},
+      "capabilities": {},
+      "enforce_required_tool_call": true,
+      "max_tools_per_turn": 6,
+      "mode": "typed",
+      "runtime_binding_selection_strategy": "ordered",
+      "runtime_bindings": {},
+      "runtime_fallback_on": [
+        "tool_unavailable",
+        "transient_network_error",
+        "provider_empty",
+        "validation_exhausted",
+        "rate limit",
+        "timeout",
+        "not found",
+        "unavailable",
+        "failed to reach",
+        "connection refused",
+        "connection error",
+        "executable doesn't exist",
+        "backend_error",
+        "temporarily"
+      ],
+      "runtime_no_fallback_on": [
+        "policy_denied",
+        "permission",
+        "forbidden",
+        "auth",
+        "unauthorized",
+        "approval",
+        "safety",
+        "blocked",
+        "quota_exceeded"
+      ],
+      "schema_exposure": "stub_first",
+      "tool_prompt_token_budget": 600,
+      "validation_retry_max": 1
+    },
+    "tool_workspace_root": "",
+    "tools": {},
+    "turn_usage_display": "total"
+  },
+  "security": {
+    "tool_policy": {
+      "default_required_scopes": [
+        "tool.execute"
+      ],
+      "internal_actor_scopes": [],
+      "max_budget_cost_per_run": 320,
+      "max_calls_per_run": 160,
+      "max_calls_per_tool": 80
+    }
+  },
+  "self_improvement": {
+    "activation_threshold": 2,
+    "application_mode": "automatic",
+    "auto_capture_tool_failures": true,
+    "enabled": true,
+    "max_applied_notes": 3,
+    "min_token_overlap": 1,
+    "notes_path": ""
+  },
+  "storage": {
+    "backend": "sqlite",
+    "path": "D:\\workspace\\AI\u94fe\u4e0a\u91d1\u5e01\\claude-opus\\cortensor\\work\\.openminion\\state\\openminion.db",
+    "postgres_pool_max": 5,
+    "postgres_pool_min": 1,
+    "postgres_url": ""
+  },
+  "system": {
+    "runtime": {}
+  }
+}
