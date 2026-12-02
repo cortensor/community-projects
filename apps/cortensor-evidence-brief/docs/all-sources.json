@@ -1,0 +1,119 @@
+{
+  "openminion_version": "0.1.24",
+  "generated_at_utc": "2026-12-02T16:05:46.882223+00:00",
+  "workflows": {
+    "go-release": {
+      "tool": "fetch_github_milestone",
+      "elapsed_ms": 3598.4,
+      "artifact": "go-release.json",
+      "data": {
+        "as_of_utc": "2026-12-02T16:05:50.478809+00:00",
+        "source_url": "https://github.com/golang/go/milestone/457",
+        "title": "Go1.27.5",
+        "state": "open",
+        "open_issues": 4,
+        "closed_issues": 32,
+        "completion_pct": 88.9,
+        "release_blocker_numbers": [],
+        "updated_at": "2026-12-01T20:55:17Z"
+      }
+    },
+    "brazil-ipca": {
+      "tool": "fetch_ibge_sidra_ipca15",
+      "elapsed_ms": 2894.1,
+      "artifact": "brazil-ipca.json",
+      "data": {
+        "as_of_utc": "2026-12-02T16:05:53.373157+00:00",
+        "source_url": "https://servicodados.ibge.gov.br/api/v3/agregados/7062/periodos/202609|202610|202611/variaveis/355|356|1120?localidades=N1[all]",
+        "series": {
+          "IPCA15 - Variação mensal": {
+            "202609": "0.70",
+            "202610": "0.32",
+            "202611": "0.22"
+          },
+          "IPCA15 - Variação acumulada no ano": {
+            "202609": "3.82",
+            "202610": "4.15",
+            "202611": "4.38"
+          },
+          "IPCA15 - Variação acumulada em 12 meses": {
+            "202609": "4.47",
+            "202610": "4.62",
+            "202611": "4.64"
+          }
+        }
+      }
+    },
+    "rhine-kaub": {
+      "tool": "fetch_rhine_hydrograph",
+      "elapsed_ms": 5642.6,
+      "artifact": "rhine-kaub.json",
+      "data": {
+        "as_of_utc": "2026-12-02T16:05:59.016463+00:00",
+        "source_url": "https://pegelonline.wsv.de/webservices/rest-api/v2/stations/1d26e504-7f9e-480a-b52c-5932be6549ab/W/measurements.json?start=P2D",
+        "gauges": [
+          {
+            "station": "MAXAU",
+            "lead_time_to_kaub": "24-30h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 401.0,
+            "delta_24h_cm": -11.0,
+            "delta_48h_cm": -18.0
+          },
+          {
+            "station": "SPEYER",
+            "lead_time_to_kaub": "18-20h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 268.0,
+            "delta_24h_cm": -7.0,
+            "delta_48h_cm": -10.0
+          },
+          {
+            "station": "WORMS",
+            "lead_time_to_kaub": "12-15h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 93.0,
+            "delta_24h_cm": -4.0,
+            "delta_48h_cm": -16.0
+          },
+          {
+            "station": "RAUNHEIM_MAIN",
+            "lead_time_to_kaub": "5-8h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 93.0,
+            "delta_24h_cm": 2.0,
+            "delta_48h_cm": -31.0
+          },
+          {
+            "station": "MAINZ",
+            "lead_time_to_kaub": "4-6h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 206.0,
+            "delta_24h_cm": -7.0,
+            "delta_48h_cm": -18.0
+          },
+          {
+            "station": "KAUB",
+            "lead_time_to_kaub": "0h",
+            "timestamp": "2026-12-02T17:00:00+01:00",
+            "level_cm": 113.0,
+            "delta_24h_cm": -6.0,
+            "delta_48h_cm": -25.0
+          }
+        ]
+      }
+    },
+    "china-ppi": {
+      "tool": "compute_yoy_threshold",
+      "elapsed_ms": 0.0,
+      "artifact": "china-ppi.json",
+      "data": {
+        "prev_month_yoy_pct": 5.7,
+        "prior_year_same_month_mom_pct": 0.1,
+        "target_yoy_pct": 6.0,
+        "required_mom_point_pct": 0.3841,
+        "required_mom_rounding_floor_pct": 0.2392
+      }
+    }
+  }
+}

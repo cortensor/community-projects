@@ -1,0 +1,36 @@
+{
+  "action_policy": {
+    "allow_read_only_without_prompt": true,
+    "default_action": "require_confirm",
+    "mode": "auto",
+    "rules": []
+  },
+  "agents": {
+    "openminion": {
+      "default_channel": "console",
+      "name": "openminion",
+      "provider": "openai",
+      "role": "Quantitative primary-source research analyst",
+      "system_prompt": "",
+      "thinking": ""
+    }
+  },
+  "enabled_channels": ["console"],
+  "enabled_plugins": ["validate"],
+  "providers": {
+    "openai": {
+      "api_key": "local-llama-cpp",
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "http://127.0.0.1:8088/v1",
+      "max_tokens": 1024,
+      "model": "qwen2.5-1.5b-instruct-q4_k_m",
+      "temperature": 0.1,
+      "timeout_seconds": 180,
+      "tool_call_strategy": "hybrid"
+    }
+  },
+  "runtime": {
+    "memory_enabled": true,
+    "process_mode": "direct"
+  }
+}
