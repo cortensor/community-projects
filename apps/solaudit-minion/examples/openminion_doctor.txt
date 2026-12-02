@@ -1,0 +1,34 @@
+﻿doctor: OK (ok=20 warn=6 fail=0)
+[OK] config.exists: Config file found at runs\doctor_state\agents.json
+[WARN] identity.bundle: Identity profile is missing in IdentityCtl for agent 'solaudit'.
+  remediation: Create/import a profile via `openminion identity upsert ...` or configure bundle import at startup.
+[OK] storage.ready: Storage schema is ready at runs\doctor_state\state\openminion.db
+[OK] provider.supported: Configured provider 'openrouter' is supported
+[OK] provider.openrouter.key: OpenRouter API key is configured via env:OPENROUTER_API_KEY
+[OK] skill.module.available: openminion.modules.skill module is available
+[OK] channels.enabled: Enabled channels list is present
+[OK] channels.default_in_enabled: Default channel 'console' is enabled
+[OK] plugins.enabled: Enabled plugins list is present
+[OK] runtime.bootstrap: Runtime context bootstrapped successfully
+[OK] security.gateway.bind_posture: Gateway host `127.0.0.1` is local-only.
+[OK] security.gateway.auth_posture: Gateway auth posture relies on local-only bind + protocol authz baseline.
+[OK] security.gateway.auth_rate_limit_posture: Auth rate-limit risk is low for local-only gateway bind.
+[OK] security.gateway.origin_policy_posture: Origin policy risk is low for local-only gateway bind.
+[OK] security.channel.dm_policy: DM policy is `pairing`.
+[OK] security.channel.group_policy: Group policy is `disabled`.
+[OK] security.channel.authenticity_policy: Inbound authenticity policy mode is `warn` (no external channels enabled).
+[WARN] security.filesystem.config_permissions: Path is world-writable: runs\doctor_state\agents.json
+  remediation: Restrict permissions (for example chmod 750 on dirs, 640 on files).
+[WARN] security.filesystem.storage_permissions: Path is world-writable: runs\doctor_state\state
+  remediation: Restrict permissions (for example chmod 750 on dirs, 640 on files).
+[OK] security.memory.retention_posture: Memory retention and compaction posture is bounded.
+[WARN] security.filesystem.memory_permissions: Path is world-writable: runs\doctor_state\memory
+  remediation: Restrict permissions (for example chmod 750 on dirs, 640 on files).
+[OK] security.plugins.trust_posture: Plugin trust tiers and provenance posture are acceptable.
+[OK] security.secrets.redaction_posture: No inline provider API secrets detected in config.
+[WARN] security.untrusted_content.boundary_posture: External content surfaces are enabled and require explicit boundary wrappers.
+  remediation: Ensure untrusted-content wrappers are applied before model/tool execution.
+[OK] security.execution.boundary.policy: Execution-boundary policy adapter is enforced for tool execution.
+[WARN] security.validate.summary: Security validate summary: critical=0, warn=4, info=11
+  remediation: Address critical and warning findings in security validation report.
+

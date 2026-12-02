@@ -1,0 +1,189 @@
+{
+  "version": "0.1.0",
+  "openminion_version": "0.1.24",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "mode": "live",
+  "session_id": "solaudit-cortensorstakingvault",
+  "contract_path": "samples/CortensorStakingVault_v1.sol",
+  "contract_sha256": "7c1880e9a893284200b49eed823735c4b483ed0e80437d4d921e0ed922396091",
+  "verdict": {
+    "contract_name": "CortensorStakingVault",
+    "risk_rating": "BLOCK_DEPLOY",
+    "executive_summary": "Pre-triage of `CortensorStakingVault` identified 7 grounded finding(s) (2 CRITICAL, 1 HIGH, 4 MEDIUM); verdict=BLOCK_DEPLOY.",
+    "findings": [
+      {
+        "finding_id": "SOL-01",
+        "rule_id": "SOL-RET-01",
+        "title": "Unchecked Return in `stake`",
+        "severity": "MEDIUM",
+        "function_name": "stake",
+        "line_number": 45,
+        "summary": "`stake` ignores the boolean return value of ERC-20 `transfer`/`transferFrom`.",
+        "exploit_scenario": "Non-reverting ERC-20 tokens returning `false` silently fail inside `stake` while accounting state advances as if transfer succeeded.",
+        "recommendation": "Check the boolean return value of ERC-20 `transfer`/`transferFrom` or use SafeERC20 in `stake`.",
+        "invariant_assertion": "invariant_checked_erc20_stake: false-returning ERC20 MUST revert `stake`."
+      },
+      {
+        "finding_id": "SOL-02",
+        "rule_id": "SOL-AC-01",
+        "title": "Access Control in `setRewardRate`",
+        "severity": "CRITICAL",
+        "function_name": "setRewardRate",
+        "line_number": 55,
+        "summary": "External/public privileged function `setRewardRate` lacks `onlyOwner` / role modifier or `msg.sender` authorization check.",
+        "exploit_scenario": "Any unprivileged caller invokes `setRewardRate` directly, taking over admin parameters or draining protocol funds.",
+        "recommendation": "Add `onlyOwner` (or role-based access control) to `setRewardRate` and validate non-zero recipients.",
+        "invariant_assertion": "invariant_only_owner_mutates_setRewardRate: non-owner call to `setRewardRate` MUST revert."
+      },
+      {
+        "finding_id": "SOL-03",
+        "rule_id": "SOL-AC-01",
+        "title": "Access Control in `emergencyDrain`",
+        "severity": "CRITICAL",
+        "function_name": "emergencyDrain",
+        "line_number": 59,
+        "summary": "External/public privileged function `emergencyDrain` lacks `onlyOwner` / role modifier or `msg.sender` authorization check.",
+        "exploit_scenario": "Any unprivileged caller invokes `emergencyDrain` directly, taking over admin parameters or draining protocol funds.",
+        "recommendation": "Add `onlyOwner` (or role-based access control) to `emergencyDrain` and validate non-zero recipients.",
+        "invariant_assertion": "invariant_only_owner_mutates_emergencyDrain: non-owner call to `emergencyDrain` MUST revert."
+      },
+      {
+        "finding_id": "SOL-04",
+        "rule_id": "SOL-REENT-01",
+        "title": "Reentrancy in `withdrawCollateral`",
+        "severity": "HIGH",
+        "function_name": "withdrawCollateral",
+        "line_number": 68,
+        "summary": "`withdrawCollateral` performs an external `.call` before mutating state variable `ethCollateral` (line 70) without a `nonReentrant` guard.",
+        "exploit_scenario": "A malicious receiver contract re-enters `withdrawCollateral` inside `receive()` before `ethCollateral[msg.sender]` is decremented, draining all ETH collateral.",
+        "recommendation": "Apply Checks-Effects-Interactions (decrement state before `.call`) and add `nonReentrant` to `withdrawCollateral`.",
+        "invariant_assertion": "invariant_collateral_solvency_withdrawCollateral: vault ETH balance >= sum(ethCollateral) across reentrant calls."
+      },
+      {
+        "finding_id": "SOL-05",
+        "rule_id": "SOL-TXORIGIN-01",
+        "title": "Authorization in `claimRewards`",
+        "severity": "MEDIUM",
+        "function_name": "claimRewards",
+        "line_number": 75,
+        "summary": "`claimRewards` checks `tx.origin`, which breaks smart-contract wallets and is vulnerable to phishing/relay spoofing.",
+        "exploit_scenario": "Smart-contract wallets (Safe/AA) are permanently blocked from `claimRewards`, and phishing contracts can relay calls via victim EOA.",
+        "recommendation": "Remove `tx.origin` checks in `claimRewards` and authorize solely via `msg.sender`.",
+        "invariant_assertion": "invariant_contract_wallet_can_claimRewards: smart-contract staker can invoke `claimRewards`."
+      },
+      {
+        "finding_id": "SOL-06",
+        "rule_id": "SOL-RET-01",
+        "title": "Unchecked Return in `claimRewards`",
+        "severity": "MEDIUM",
+        "function_name": "claimRewards",
+        "line_number": 79,
+        "summary": "`claimRewards` ignores the boolean return value of ERC-20 `transfer`/`transferFrom`.",
+        "exploit_scenario": "Non-reverting ERC-20 tokens returning `false` silently fail inside `claimRewards` while accounting state advances as if transfer succeeded.",
+        "recommendation": "Check the boolean return value of ERC-20 `transfer`/`transferFrom` or use SafeERC20 in `claimRewards`.",
+        "invariant_assertion": "invariant_checked_erc20_claimRewards: false-returning ERC20 MUST revert `claimRewards`."
+      },
+      {
+        "finding_id": "SOL-07",
+        "rule_id": "SOL-PREC-01",
+        "title": "Precision Loss in `previewReward`",
+        "severity": "MEDIUM",
+        "function_name": "previewReward",
+        "line_number": 86,
+        "summary": "`previewReward` divides into `wholeUnits` before multiplying (line 87), truncating sub-unit balances to zero.",
+        "exploit_scenario": "Stakers depositing `< 1e18` wei earn `0` rewards in `previewReward` due to floor division prior to multiplication.",
+        "recommendation": "Multiply before dividing (`(stakedBalance[staker] * rewardRatePerSecond * elapsed) / 1e18`) in `previewReward`.",
+        "invariant_assertion": "invariant_nonzero_sub_unit_reward_previewReward: stake > 0 with elapsed > 0 and rate > 0 yields reward > 0 when numerator >= 1e18."
+      }
+    ],
+    "invariants": [
+      "invariant_checked_erc20_stake: false-returning ERC20 MUST revert `stake`.",
+      "invariant_only_owner_mutates_setRewardRate: non-owner call to `setRewardRate` MUST revert.",
+      "invariant_only_owner_mutates_emergencyDrain: non-owner call to `emergencyDrain` MUST revert.",
+      "invariant_collateral_solvency_withdrawCollateral: vault ETH balance >= sum(ethCollateral) across reentrant calls.",
+      "invariant_contract_wallet_can_claimRewards: smart-contract staker can invoke `claimRewards`.",
+      "invariant_checked_erc20_claimRewards: false-returning ERC20 MUST revert `claimRewards`.",
+      "invariant_nonzero_sub_unit_reward_previewReward: stake > 0 with elapsed > 0 and rate > 0 yields reward > 0 when numerator >= 1e18."
+    ]
+  },
+  "grounding": {
+    "passed": true,
+    "verified_findings": 7,
+    "rejected_findings": [],
+    "missed_static_rules": []
+  },
+  "remediation_delta": {
+    "previous_run_sha256": null,
+    "fixed_rules": [],
+    "persisting_rules": [],
+    "new_rules": [
+      "SOL-AC-01",
+      "SOL-PREC-01",
+      "SOL-REENT-01",
+      "SOL-RET-01",
+      "SOL-TXORIGIN-01"
+    ],
+    "summary": "Initial baseline recorded (5 active rule(s): SOL-AC-01, SOL-PREC-01, SOL-REENT-01, SOL-RET-01, SOL-TXORIGIN-01)."
+  },
+  "approvals": [
+    {
+      "approval_id": "call-f4b606a4-942c-407a-9260-dba72d108701",
+      "tool_name": "write_audit_artifacts",
+      "decision": "DENY",
+      "reason": "denied:artifact_write_not_approved",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    },
+    {
+      "approval_id": "call-d1f8354b-c4eb-4340-bcc5-457b28fb43fe",
+      "tool_name": "write_audit_artifacts",
+      "decision": "ALLOW_ONCE",
+      "reason": "allowed_once:artifact_report_write_approved",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    },
+    {
+      "approval_id": "call-70490938-bfca-4fe2-b88c-75448ab43226",
+      "tool_name": "write_audit_artifacts",
+      "decision": "DENY",
+      "reason": "denied:single_use_write_allowance_already_consumed",
+      "args_keys": [
+        "invariant_filename",
+        "report_filename"
+      ]
+    }
+  ],
+  "stream_chunk_count": 12,
+  "stream_chunk_kinds": [
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "final_text",
+    "status"
+  ],
+  "report_path": "examples/live_openrouter/run1_v1/cortensorstakingvault_v1_audit_report.md",
+  "invariant_test_path": "examples/live_openrouter/run1_v1/CortensorStakingVaultInvariant.t.sol",
+  "memory_bundle_path": "examples/live_openrouter/cortensorstakingvault_bundle.json",
+  "coordinator_run_state": "completed",
+  "specialist_run_state": "error",
+  "publisher_deny_verified": true,
+  "publisher_allow_verified": true,
+  "publisher_replay_blocked": true,
+  "destructive_patch_blocked": false,
+  "elapsed_ms": 301087,
+  "errors": [
+    "stage2_specialist_attempt1:TurnTimeoutError:Turn execution timed out after 120.00 seconds."
+  ]
+}

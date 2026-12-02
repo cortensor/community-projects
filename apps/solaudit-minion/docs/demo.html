@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolAuditMinion — Cortensor Hackathon #5 Demo (OpenMinion 0.1.24)</title>
+  <meta name="description" content="Bounded multi-agent Solidity security pre-triage & Foundry invariant generator built natively on OpenMinion 0.1.24 for Cortensor Hackathon #5." />
+  <meta property="og:title" content="SolAuditMinion — Bounded Solidity Audit Agent on OpenMinion 0.1.24" />
+  <meta property="og:description" content="14/14 pytest, 20/20 openminion doctor, live $0 OpenRouter execution receipt, and upstream OpenMinion PRs #919 & #920." />
+  <meta property="og:image" content="https://ngominhtam1998.github.io/solaudit-minion/cover.png" />
+  <style>
+    :root {
+      --bg: #0a0f1e;
+      --card: #11192e;
+      --border: #2b3c60;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --indigo: #818cf8;
+      --text: #f4f7fe;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 85% 10%, rgba(56,189,248,0.12), transparent 38%),
+                  radial-gradient(circle at 10% 90%, rgba(129,140,248,0.12), transparent 38%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 40px 24px 72px; }
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--cyan);
+      background: rgba(56,189,248,0.1);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    h1 { font-size: clamp(32px, 5vw, 52px); margin: 16px 0 8px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 18px; max-width: 760px; margin-bottom: 28px; }
+    .player-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      background: #060a14;
+      display: block;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); background: #16213c; color: var(--text);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .btn.primary { background: rgba(56,189,248,0.16); border-color: var(--cyan); color: var(--cyan); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .stat .k { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-size: 28px; font-weight: 800; margin: 4px 0; }
+    .stat .d { font-size: 13px; color: var(--muted); }
+    .c-em { color: var(--emerald); }
+    .c-cy { color: var(--cyan); }
+    .c-in { color: var(--indigo); }
+    .c-am { color: var(--amber); }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 24px; margin-bottom: 20px;
+    }
+    .panel h2 { font-size: 18px; margin-bottom: 12px; color: var(--cyan); }
+    pre {
+      background: #080d1a; border: 1px solid #233252; border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; font-size: 13px; color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    ul { padding-left: 20px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    a { color: var(--cyan); }
+    footer { margin-top: 36px; text-align: center; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">CORTENSOR HACKATHON #5 · OPENMINION 0.1.24</span>
+    <h1>SolAuditMinion</h1>
+    <p class="sub">
+      Bounded multi-agent Solidity security pre-triage &amp; Foundry invariant verification pipeline —
+      deterministic AST grounding, Pydantic <code>AuditVerdict</code>, fail-closed single-use <code>PolicyCtl</code> writes,
+      <code>submit_turn()</code> streaming, and cross-run <code>MemoryBundle</code> remediation deltas.
+    </p>
+
+    <div class="player-card">
+      <video controls preload="metadata" poster="./cover.png">
+        <source src="https://github.com/ngominhtam1998/solaudit-minion/releases/download/v0.1.0/solaudit_minion_demo_1080p.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video.
+        <a href="https://github.com/ngominhtam1998/solaudit-minion/releases/download/v0.1.0/solaudit_minion_demo_1080p.mp4">Download the 1080p MP4 demo</a>.
+      </video>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/ngominhtam1998/solaudit-minion">View Source on GitHub</a>
+        <a class="btn" href="https://github.com/ngominhtam1998/solaudit-minion/releases/download/v0.1.0/solaudit_minion_demo_1080p.mp4">Direct 1080p MP4 (v0.1.0)</a>
+        <a class="btn" href="https://github.com/openminion/openminion/pull/920">Upstream PR #920 (CortensorProvider)</a>
+        <a class="btn" href="https://github.com/openminion/openminion/pull/919">Upstream PR #919 (Agent.__init__)</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="k">openminion doctor</div>
+        <div class="v c-em">20 / 20 OK</div>
+        <div class="d">fail=0 · critical=0 · zero inline secrets</div>
+      </div>
+      <div class="stat">
+        <div class="k">Automated Tests</div>
+        <div class="v c-cy">14 / 14 PASS</div>
+        <div class="d">analyzer · policy · MemoryBundle · E2E · SDK bugs</div>
+      </div>
+      <div class="stat">
+        <div class="k">Live OpenRouter ($0)</div>
+        <div class="v c-in">HTTP 200</div>
+        <div class="d">nvidia/nemotron-3.5-lightning:free · 12 TurnChunks</div>
+      </div>
+      <div class="stat">
+        <div class="k">Upstream OpenMinion</div>
+        <div class="v c-am">#919 &amp; #920</div>
+        <div class="d">Issues #917/#918 assigned · GHSA-jm47-pq7f-v8f9</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>One-Command Verification ($0, Zero API Keys)</h2>
+      <pre>git clone https://github.com/ngominhtam1998/solaudit-minion
+cd solaudit-minion
+pip install -r requirements.txt
+
+# 10-second deterministic v1 -> v2 Remediation Delta on real OpenMinion 0.1.24
+python run_demo.py
+
+# Live $0 OpenRouter run (or --provider cortensor / ollama)
+python run_demo.py --provider openrouter --model nvidia/nemotron-3.5-lightning:free
+
+# Run full test suite (14/14 PASS)
+pytest -v</pre>
+    </div>
+
+    <div class="panel">
+      <h2>Upstream <code>openminion/openminion</code> Engineering Contributions</h2>
+      <ul>
+        <li><strong>Issue <a href="https://github.com/openminion/openminion/issues/917">#917</a> → PR <a href="https://github.com/openminion/openminion/pull/920">#920</a></strong> (assigned to <code>@ngominhtam1998</code> by <code>@wireindevice</code>): Fixes <code>CortensorProvider</code> completion <code>tool_call_strategy</code>, <code>empty_result_max_attempts &lt;= 0</code> crash, and unreachable <code>EMPTY_PAYLOAD</code> exhaustion diagnostics (<code>150 passed + 36 subtests</code>; <code>complete()</code> ratcheted <code>169 → 153</code> LOC).</li>
+        <li><strong>Issue <a href="https://github.com/openminion/openminion/issues/918">#918</a> → PR <a href="https://github.com/openminion/openminion/pull/919">#919</a></strong> (assigned to <code>@ngominhtam1998</code> by <code>@wireindevice</code>): Deduplicates identical <code>@tool</code> references and rejects <code>@tool</code>/<code>Handoff</code> name collisions early in <code>Agent.__init__</code> (<code>129 passed</code>).</li>
+        <li><strong>Private Security Advisory <code>GHSA-jm47-pq7f-v8f9</code>:</strong> Responsibly disclosed <code>PolicyCtl</code> grant expiry offset bypass under <code>SECURITY.md</code>.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Built by <a href="https://github.com/ngominhtam1998">@ngominhtam1998</a> · MIT License · Pinned to <code>openminion==0.1.24</code>
+    </footer>
+  </div>
+</body>
+</html>
