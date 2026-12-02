@@ -1,0 +1,107 @@
+{
+  "model": "openai-fast",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year."
+    },
+    {
+      "role": "system",
+      "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+    },
+    {
+      "role": "user",
+      "content": "User message: \"Triage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_output",
+        "description": "Submit the structured output",
+        "parameters": {
+          "$defs": {
+            "FreshnessAnswerMode": {
+              "enum": [
+                "local_only",
+                "browse_then_answer"
+              ],
+              "title": "FreshnessAnswerMode",
+              "type": "string"
+            },
+            "FreshnessDomain": {
+              "enum": [
+                "general",
+                "finance",
+                "news",
+                "weather",
+                "regulation",
+                "shopping",
+                "sports",
+                "other"
+              ],
+              "title": "FreshnessDomain",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "intent": {
+              "default": "",
+              "title": "Intent",
+              "type": "string"
+            },
+            "domain": {
+              "$ref": "#/$defs/FreshnessDomain",
+              "default": "general"
+            },
+            "time_sensitive": {
+              "default": false,
+              "title": "Time Sensitive",
+              "type": "boolean"
+            },
+            "needs_live_data": {
+              "default": false,
+              "title": "Needs Live Data",
+              "type": "boolean"
+            },
+            "needs_sources": {
+              "default": false,
+              "title": "Needs Sources",
+              "type": "boolean"
+            },
+            "needs_exact_date": {
+              "default": false,
+              "title": "Needs Exact Date",
+              "type": "boolean"
+            },
+            "answer_mode": {
+              "$ref": "#/$defs/FreshnessAnswerMode",
+              "default": "local_only"
+            },
+            "reason": {
+              "default": "",
+              "title": "Reason",
+              "type": "string"
+            },
+            "confidence": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number",
+              "title": "Confidence"
+            }
+          },
+          "title": "FreshnessContract",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "function": {
+      "name": "submit_output"
+    }
+  }
+}

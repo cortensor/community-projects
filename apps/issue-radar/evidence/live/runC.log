@@ -1,0 +1,19 @@
+2026-12-02 09:03:48,372 WARNING openminion.gateway.default: gateway turn failed channel=console target=api-user session_id=issue-radar:openminion-openminion:release run_id=e4a6b6d7c68d495e9648a81a071f604e request_id=56f1f0e513084310ab7d2b1601482e4e error=PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 413: Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long p...). Please retry or switch models.
+# openminion/openminion — v0.1.22
+
+## Highlights
+- Runtime audit events are persisted, including kill-switch interventions (#914).
+- A manual `memctl consolidate` command runs one memory-consolidation cycle (#916).
+- Approval requests are durable and include a restart-safe pending list (#911).
+
+## Added
+- Persist runtime audit events and kill-switch interventions
+- Add manual memory consolidation
+- Persist approval requests
+
+## Fixed
+- Fail fast on cross-thread shared-runtime handoff tool registration
+- Fail closed when the closure judge raises
+- Remove Pyodide from the sandbox registry and mark it untrusted
+
+[artifact] artifacts/release-notes-v0.1.22.md

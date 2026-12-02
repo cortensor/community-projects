@@ -1,0 +1,107 @@
+{
+  "model": "openai-fast",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year."
+    },
+    {
+      "role": "system",
+      "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+    },
+    {
+      "role": "user",
+      "content": "User message: \"Write release notes for openminion/openminion (version v0.1.22) from these 6 merged pull requests.\n\nEvery claim must come from the list below; never invent a PR or a breaking change.\nCall submit_release_notes once, then reply in one sentence.\n\n===== MERGED PRs =====\nPR #914 — feat(runtime): persist audit events and record kill-switch interventions\n  ## Summary Persists runtime audit events and records kill-switch interventions. Addresses #913. ## Behavior - `ControlPlaneAuditLog` implements the runtime `AuditLog` over the existing `cp_audit_events` owner; typed fiel\nPR #916 — feat(memory): add a manual memctl consolidate command\n  ## Summary Adds `memctl consolidate` for one direct, manual memory-consolidation cycle. Addresses #915. ## Behavior - Reuses `run_consolidation_cycle`, `ConsolidationConfig`, eligibility, extraction, merge, write and aud\nPR #911 — feat(api): persist durable approval requests and add a pending list\n  ## Summary Adds durable approval records and a restart-safe pending list. Addresses #910. ## Behavior - The runtime daemon (`services/runtime/daemon.py::_approval_callback_for_turn`) is the single canonical approval prod\nPR #374 — Fail fast on cross-thread shared-runtime handoff tool registration\n  ## Summary A shared-runtime SDK handoff child waited indefinitely on the parent's tool-registry registration lock when its decorated tools were registered from a worker thread while the parent's turn was still open (the \nPR #906 — fix(brain): fail closed when the closure judge raises\n  ## Summary Addresses the fail-open closure path in #905. `ActLoopFinalizationMixin._finalize_success` caught every exception from `evaluate_turn_closure`/`apply_closure_judgment`, set `judgment=None`, and continued to a \nPR #908 — fix(runtime): remove Pyodide from the sandbox registry and mark it untrusted\n  ## Summary Addresses #907. `PyodideSandboxAdapter` was selectable through the runtime sandbox factory and exported from both sandbox packages, while its `exec` path runs `deno run --allow-all -` with user source and load\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_output",
+        "description": "Submit the structured output",
+        "parameters": {
+          "$defs": {
+            "FreshnessAnswerMode": {
+              "enum": [
+                "local_only",
+                "browse_then_answer"
+              ],
+              "title": "FreshnessAnswerMode",
+              "type": "string"
+            },
+            "FreshnessDomain": {
+              "enum": [
+                "general",
+                "finance",
+                "news",
+                "weather",
+                "regulation",
+                "shopping",
+                "sports",
+                "other"
+              ],
+              "title": "FreshnessDomain",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "intent": {
+              "default": "",
+              "title": "Intent",
+              "type": "string"
+            },
+            "domain": {
+              "$ref": "#/$defs/FreshnessDomain",
+              "default": "general"
+            },
+            "time_sensitive": {
+              "default": false,
+              "title": "Time Sensitive",
+              "type": "boolean"
+            },
+            "needs_live_data": {
+              "default": false,
+              "title": "Needs Live Data",
+              "type": "boolean"
+            },
+            "needs_sources": {
+              "default": false,
+              "title": "Needs Sources",
+              "type": "boolean"
+            },
+            "needs_exact_date": {
+              "default": false,
+              "title": "Needs Exact Date",
+              "type": "boolean"
+            },
+            "answer_mode": {
+              "$ref": "#/$defs/FreshnessAnswerMode",
+              "default": "local_only"
+            },
+            "reason": {
+              "default": "",
+              "title": "Reason",
+              "type": "string"
+            },
+            "confidence": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number",
+              "title": "Confidence"
+            }
+          },
+          "title": "FreshnessContract",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "function": {
+      "name": "submit_output"
+    }
+  }
+}
