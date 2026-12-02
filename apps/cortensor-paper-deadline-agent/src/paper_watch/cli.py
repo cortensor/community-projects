@@ -21,8 +21,7 @@ from .brief import render_brief
 from .config import resolve_preset
 from .memory import RemindedMemory
 from .probe import PROBE_NAMES, render_probes_doc, run_probes
-from .store import Deadline, VenueStore, default_data_dir
-from .topics import match_topic
+from .store import VenueStore, default_data_dir
 
 app = typer.Typer(help="Paper Deadline Watch: CCF venue deadlines + research briefs.")
 memory_app = typer.Typer(help="Inspect, export and import the reminded-set.")
@@ -80,17 +79,9 @@ def brief(
     """Write a short research brief for a topic (model synthesis + citations)."""
     today = _today()
     store = VenueStore.load(default_data_dir(), today=today)
-    if no_model:
-        from .brief import build_template_brief
-
-        rows = store.upcoming(within_days, today)
-        matched = match_topic(topic, rows)
-        unclear = [d for d in store.unclear if match_topic(topic, [d])]
-        result = build_template_brief(topic, matched, unclear_count=len(unclear))
-        typer.echo(render_brief(result))
-        return
     record: dict = {}
-    result = run_brief(topic, store, within_days=within_days, preset=preset, today=today, record=record)
+    result = run_brief(topic, store, within_days=within_days, preset=preset,
+                       use_model=not no_model, today=today, record=record)
     typer.echo(render_brief(result))
     if record.get("reminder_text"):
         typer.echo("")
@@ -101,7 +92,7 @@ def brief(
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
         typer.echo(f"\n[run record saved to {dest}]")
-    elif record.get("path") == "template":
+    elif not no_model and record.get("path") == "template":
         typer.echo(f"\n[model unavailable — template brief shown; reason: {record.get('fallback_reason', '')}]")
 
 

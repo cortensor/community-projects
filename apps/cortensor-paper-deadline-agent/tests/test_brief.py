@@ -1,5 +1,9 @@
 """Topics + brief: matching, template honesty, no invented venues."""
 
+import json
+
+from typer.testing import CliRunner
+
 from conftest import TODAY
 from paper_watch.brief import (
     build_template_brief,
@@ -7,6 +11,45 @@ from paper_watch.brief import (
     render_brief,
 )
 from paper_watch.topics import match_topic
+
+
+def test_no_model_brief_saves_requested_record(data_dir, monkeypatch, tmp_path):
+    from paper_watch import agent, cli
+
+    def unexpected_provider(*args, **kwargs):
+        raise AssertionError("An offline brief must not resolve a model provider")
+
+    monkeypatch.setattr(agent, "resolve_preset", unexpected_provider)
+    monkeypatch.setattr(cli, "_today", lambda: TODAY)
+    monkeypatch.setenv("PAPER_WATCH_DATA", str(data_dir))
+    dest = tmp_path / "logs" / "brief.json"
+    result = CliRunner().invoke(
+        cli.app, ["brief", "--topic", "人工智能", "--no-model", "--save-record", str(dest)]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "JTEST" in result.output
+    record = json.loads(dest.read_text(encoding="utf-8"))
+    assert record["topic"] == "人工智能"
+    assert record["path"] == "template"
+    assert record.get("model") is None
+    assert "disabled" in record["fallback_reason"]
+
+
+def test_brief_returns_template_when_runtime_cannot_start(store, tmp_path):
+    from paper_watch.agent import run_brief
+
+    workdir = tmp_path / "occupied"
+    workdir.write_text("existing file", encoding="utf-8")
+    record = {}
+    brief = run_brief("vision", store, today=TODAY, preset="openai-compatible",
+                      workdir=workdir, record=record)
+
+    assert brief.synthesis_source == "template"
+    assert brief.nearest.abbreviation == "CVPR"
+    assert record["path"] == "template"
+    assert "occupied" in record["fallback_reason"]
+    assert workdir.read_text(encoding="utf-8") == "existing file"
 
 
 def test_chinese_topic_matches_field(store):

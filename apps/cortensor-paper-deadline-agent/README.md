@@ -45,7 +45,7 @@ paper-watch deadlines --within-days 120 --include-reminded   # see old ones too
 
 # Research brief for a topic (Chinese or English)
 paper-watch brief --topic 人工智能
-paper-watch brief --topic vision --no-model   # template only, no model call
+paper-watch brief --topic vision --no-model --save-record brief.json  # offline brief and run record
 
 # Building-block probes (only blocks this agent actually uses)
 paper-watch probe --export-docs docs/BUILDING_BLOCKS_TESTED.md

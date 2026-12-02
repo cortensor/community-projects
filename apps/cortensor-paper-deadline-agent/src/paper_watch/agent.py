@@ -256,6 +256,7 @@ def run_brief(
     *,
     within_days: int = 120,
     preset: str | None = None,
+    use_model: bool = True,
     today: date | None = None,
     workdir: str | Path | None = None,
     record: dict[str, Any] | None = None,
@@ -271,9 +272,16 @@ def run_brief(
     matched = match_topic(topic, rows)
     unclear = [d for d in store.unclear if match_topic(topic, [d])]
     template = build_template_brief(topic, matched, unclear_count=len(unclear))
+    if record is not None:
+        record["topic"] = topic
+    if not use_model:
+        if record is not None:
+            record.update(path="template", model=None, fallback_reason="model disabled by request")
+        return template
+
     provider = resolve_preset(preset)
     if record is not None:
-        record.update({"preset": provider.preset, "model": provider.model, "topic": topic})
+        record.update({"preset": provider.preset, "model": provider.model})
     if not provider.available:
         if record is not None:
             record["path"] = "template"
@@ -285,13 +293,14 @@ def run_brief(
             record["fallback_reason"] = "no matching deadlines; nothing to synthesise"
         return template
 
-    from openminion import Agent, Handoff, subagent
-
-    tmp = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="paper-watch-"))
-    tmp.mkdir(parents=True, exist_ok=True)
-    runtime = build_runtime(provider, tmp / "home", tmp / "data")
     started = time.monotonic()
+    runtime = None
     try:
+        from openminion import Agent, Handoff, subagent
+
+        tmp = Path(workdir) if workdir else Path(tempfile.mkdtemp(prefix="paper-watch-"))
+        tmp.mkdir(parents=True, exist_ok=True)
+        runtime = build_runtime(provider, tmp / "home", tmp / "data")
         tools = _tools_for(store, today)
         reminder_agent = Agent(
             instructions=REMINDER_INSTRUCTIONS, runtime=runtime, name="reminder-formatter"
@@ -409,12 +418,13 @@ def run_brief(
     except Exception as exc:
         if record is not None:
             record["path"] = "template"
-            record["fallback_reason"] = f"agent run failed: {exc!r}"
+            record["fallback_reason"] = f"agent run failed: {type(exc).__name__}: {exc}"
         return template
     finally:
-        try:
-            runtime.close()
-        except Exception:
-            pass
+        if runtime is not None:
+            try:
+                runtime.close()
+            except Exception:
+                pass
         if record is not None:
             record["total_seconds"] = round(time.monotonic() - started, 1)
