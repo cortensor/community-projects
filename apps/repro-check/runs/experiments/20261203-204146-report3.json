@@ -1,0 +1,36 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-477c5c5c253d",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "Runs `openminion doctor --check-turn` once and records the time of each request the stub receives.",
+    "expected": "A bounded number of requests with a growing delay between them.",
+    "actual": "Nine requests, 0.3 to 0.6 seconds apart.",
+    "evidence": "provider requests: 9\nseconds after the first request: [0.0, 0.3, 0.9, 1.3, 1.6, 2.2, 2.7, 3.0, 3.6]",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Consider submitting the issue as-is, as no existing issues appear to cover this specific retry behavior in doctor --check-turn.",
+  "searches": [
+    {
+      "query": "doctor check-turn retry",
+      "hits": 2
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The bug report draft is ready to be filed. My search confirms there are no existing issues regarding the excessive retry behavior on 503 errors for `doctor --check-turn`. The report is clear, provides a reproducible test case, and includes sufficient diagnostic details. You may proceed with submitting this report."
+}

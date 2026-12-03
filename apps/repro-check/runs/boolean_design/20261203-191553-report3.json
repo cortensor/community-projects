@@ -1,0 +1,36 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-2f2332e0be4c",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "missing": [],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "The bug report is ready to file as-is.",
+  "searches": [
+    {
+      "query": "doctor check turn 503",
+      "hits": 0
+    },
+    {
+      "query": "doctor check turn",
+      "hits": 5
+    },
+    {
+      "query": "retry",
+      "hits": 5
+    }
+  ],
+  "attempts": {
+    "search": 1,
+    "verdict": 1
+  },
+  "search_turn_text": "openminion: Here is the pre-flight assessment for your report:\n\n### Strengths\n- **Clear Reproduction:** Pointing to an external script or stub method makes it trivial for maintainers to verify without needing real API keys.\n- **Precise Timing and Metrics:** Including exact request counts, timestamps, and exit codes helps isolate the retry-storm behavior.\n- **Contrast with 429:** Contrasting the 503 behavior against 429 (`Retry-After: 20`) highlights the discrepancy in retry handling.\n\n### Relevant Existing Issues\nBefore posting, you may want to cross-reference these related open issues:\n- **#717** — *Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn*\n- **#759** — *llm: add a provider cooldown registry and honour Retry-After instead of a constant retry backoff*\n\n### Suggested Tweaks\n- If possible, briefly mention whether the same 9-request burst happens with other commands (like a regular `openminion run` or `--check-provider`), or if it is strictly localized to `doctor --check-turn`. This clarifies whether the issue lies in the doctor command's validation harness or the underlying provider client retry configuration.\n\nOverall, the report is ready to submit!"
+}
