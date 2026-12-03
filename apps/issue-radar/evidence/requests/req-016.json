@@ -1,0 +1,106 @@
+{
+  "model": "openai-fast",
+  "messages": [
+    {
+      "role": "system",
+      "content": "[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are a duplicate auditor. You receive two issues from the same repository.\nDecide whether they describe the same underlying defect or request, not merely\nsimilar words. Be conservative: a false merge hides a real report.\n\nReturn exactly this JSON object: {{\"same_problem\": true, \"canonical\": 123, \"reason\": \"...\", \"confidence\": 0.0}}\ncanonical is the number that should stay open; reason <=40 words; confidence 0-1.\n\n## Runtime Grounding\nfacts:\n- cwd: /root/issue-radar\n- workspace_root: /root/issue-radar\n- enabled_tools: agent.get, agent.list, browser, code.grep, code.patch, code.repo_index, code.repo_map, code.symbol_find, exec.clear, exec.kill, exec.list, exec.paste, exec.poll, exec.run, exec.send_keys, exec.submit, file.edit, file.find, file.list_dir, file.read, file.read_range, file.search, file.trash, file.write, git.add, git.blame, git.branch, git.checkout, git.c\n...[truncated]\n\nYou are the agent described above. Apply this persona to all responses — voice, tone, and name — unconditionally. Do not describe yourself using information outside this profile.\n\n[TOOL RESULT FORMAT]\nWhen presenting tool results, apply your identity tone and style.\nSurface only what the user needs. Never expose raw JSON, provider metadata,\nsource URLs, or license information in your response. Specific guidance:\n- weather: temperature, condition, and location only\n- time: time and timezone in one sentence\n- web.search: brief summary, cite the source\n- file/exec: confirm the action or surface the output directly\n- Default: respond naturally in your established voice\n\n[TASK HEADER]\npurpose: reflect\nquery: ISSUE A\n#922 config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n**Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux.\n\n**What happens**\n\nIf an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run()` without `timeout_seconds` raises:\n\n```\nopenminion.base.config.base.UnknownProfileError: Unknown agent profile 'Release Bot'. Valid profiles: 'main'.\n```\n\nThe message points at a profile id that does not exist in the config, so the cause is hard to see.\n\n**Minimal reproduction** (echo provider, no credentials)\n\n```python\nimport json, os\nfrom openminion import Agent\n\ncfg = os.path.abspath(\"agents.json\")\njson.dump({\"default_agent\": \"main\",\n           \"agents\": {\"main\": {\"name\": \"Release Bot\", \"provider\": \"echo\",\n                               \"default_channel\": \"console\", \"system_prompt\": \"\", \"thinking\": \"\"}},\n           \"enabled_channels\": [\"console\"]}, open(cfg, \"w\"))\n\nwith Agent(config_path=cfg) as agent:\n    print(agent.run(\"hello\").text)   # raises UnknownProfileError: 'Release Bot'\n```\n\nWith `\"name\": \"main\"` it works. Passing `timeout_seconds=...` to `run()` also avoids it, because the failing lookup is only on the def\n\nISSUE B\n#918 [0.1.24] Agent.__init__ accepts duplicate decorated @tool functions and @tool/Handoff name collisions, crashing later at Agent.run()\n### Environment\n- OpenMinion version: `0.1.24` (PyPI) and verified on `dev` HEAD (`f1e0e1d5`)\n- File: `src/openminion/api/agent.py` (lines 93–138)\n- Python: `3.12.10` (Windows 11)\n\n### Summary\n`Agent.__init__` validates handoff name uniqueness against other handoffs (`_validate_unique_resolved_names(self.handoffs)`), but has two gaps when registering decorated `@tool` functions:\n\n1. **Duplicate identical `@tool` in `tools=[...]`:**\n   When composing tool lists (e.g. `Agent(runtime=rt, tools=COMMON_TOOLS + SPECIALIST_TOOLS)` where `read_sol` appears twice), `Agent.__init__` deduplicates `self.tools` (`if tool_name not in self.tools:`), yet unconditionally appends `family_builder` to `self._tool_family_builders` on every occurrence. Construction succeeds, then `Agent.run()` crashes inside `_register_tools_for_run()` with `ToolRuntimeError: Tool already registered: <name>`.\n2. **Distinct `@tool` name collisions & `@tool`/`Handoff` name collisions:**\n   Passing two distinct `@tool` functions sharing the same `name`, or a `Handoff` whose resolved name matches a decorated `@tool` name, passes `Agent.__init__` silently and only fails later at `Agent.run()` with `ToolRuntimeError`.\n\n### Mi\n\nReturn only the JSON verdict.\ncurrent_datetime: 2026-12-02T09:13:57.698122+08:00\nstyle_overrides: {\"auto_fact_extraction_contract\": \"Extract at most 5 candidate facts, user preferences, or tasks from the user's message. Return UserMessageCandidateReport with an `items` list; do NOT emit `session_id` or `agent_id`; those are runtime-owned transport fields and will be injected after your response. Only extract things the user explicitly stated or requested do not infer or paraphrase. For each item, provide a bounded normalized_key of the form '<kind>:<slug>' where kind is one of: fact, user_preference, task. Example keys: 'fact:user_name', 'user_preference:response_style', 'task:deploy_auth_service'. Keep title under 200 chars and content under 600 chars. If nothing worth extracting, return an empty items list.\"}\n\nActive state: {\"state_ref\":null,\"task_id\":null,\"task_description\":null,\"status\":\"active\",\"last_result\":null,\"open_questions\":[],\"declared_sub_intents\":[],\"intent_execution_states\":[],\"plan_progress\":null,\"metadata\":{\"active_goal_id\":null,\"active_mode_name\":null,\"active_skill_id\":null,\"active_skill_ids\":[],\"active_skill_version_hash\":null,\"active_workflow_kind\":null,\"active_workflow_name\":null,\"adaptive_satisfied_intent_ids\":[],\"agent_id\":\"default\",\"awaiting_continuation_reply\":false,\"budgets_remaining\":{\"a2a_calls\":2,\"ticks\":100,\"time_ms\":300000,\"tokens\":100000,\"tool_calls\":160},\"capture_event_id\":\"turn.outcome:f4cd842b00db352281a0e14f601aa3a11831c845af01f3ccffbba03601712301\",\"capture_id\":\"capture:f4cd842b00db352281a0e14f601aa3a11831c845af01f3ccffbba03601712301\",\"child_task_order\":[],\"child_tasks\":{},\"clarify_resume_cursor\":null,\"consecutive_step_failures\":0,\"constraints\":[],\"continuation_guard_command_signature\":null,\"continuation_guard_reason\":\"\",\"decision_capability_category\":null,\"decision_context_pack_version\":null,\"decision_context_recorded_at\":null,\"decision_feasibility_report\":null,\"decision_feasibility_state\":{},\"decision_memory_refs\":[],\"decision_rationale\":\"\",\"decision_reason_code\":\"\",\"decision_success_criteria\":{},\"delegation_goal\":\"\",\"delegation_job_id\":null,\"delegation_synthesize_result\":false,\"delegation_target_agent_id\":null,\"delegation_task_id\":null,\"freshness_contract\":null,\"freshness_diagnostics\":null,\"freshness_obligations\":null,\"gateway_system_context\":\"\",\"goal\":null,\"idempotency_cache\":{},\"inherited_task_conditions\":{},\"last_adaptive_revision_checkpoint\":null,\"last_checkpoint_cursor\":-1,\"last_command_id\":null,\"last_progress_checkpoint\":null,\"last_step_risk_assessment\":null,\"last_user_input\":\"\",\"llm_calls_max\":32,\"llm_calls_used\":0,\"local_confirmation_command_ids\":[],\"memory_candidates\":[],\"memory_capture_report\":{\"items\":[]},\"memory_capture_report_root_turn_id\":\"3993f52eb9914ec1ac67121aa83e853e\",\"meta_logs\":[],\"meta_state\":\"NORMAL\",\"mission\":null,\"mode\":\"gui\n\n[CONSTRAINTS & POLICY]\nRespond directly and stay within requested purpose.\nDo not invent unavailable facts; cite uncertainty when needed.\n\n[BUDGET TELEMETRY]\n{\n  \"budget_envelope_status\": \"comfortable\",\n  \"iteration_max\": 100,\n  \"iteration_remaining\": 100,\n  \"iteration_used\": 0,\n  \"tool_calls_max\": 160,\n  \"tool_calls_remaining\": 160,\n  \"tool_calls_used\": 0\n}"
+    },
+    {
+      "role": "system",
+      "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+    },
+    {
+      "role": "user",
+      "content": "ISSUE A\n#922 config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n**Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux.\n\n**What happens**\n\nIf an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run()` without `timeout_seconds` raises:\n\n```\nopenminion.base.config.base.UnknownProfileError: Unknown agent profile 'Release Bot'. Valid profiles: 'main'.\n```\n\nThe message points at a profile id that does not exist in the config, so the cause is hard to see.\n\n**Minimal reproduction** (echo provider, no credentials)\n\n```python\nimport json, os\nfrom openminion import Agent\n\ncfg = os.path.abspath(\"agents.json\")\njson.dump({\"default_agent\": \"main\",\n           \"agents\": {\"main\": {\"name\": \"Release Bot\", \"provider\": \"echo\",\n                               \"default_channel\": \"console\", \"system_prompt\": \"\", \"thinking\": \"\"}},\n           \"enabled_channels\": [\"console\"]}, open(cfg, \"w\"))\n\nwith Agent(config_path=cfg) as agent:\n    print(agent.run(\"hello\").text)   # raises UnknownProfileError: 'Release Bot'\n```\n\nWith `\"name\": \"main\"` it works. Passing `timeout_seconds=...` to `run()` also avoids it, because the failing lookup is only on the def\n\nISSUE B\n#918 [0.1.24] Agent.__init__ accepts duplicate decorated @tool functions and @tool/Handoff name collisions, crashing later at Agent.run()\n### Environment\n- OpenMinion version: `0.1.24` (PyPI) and verified on `dev` HEAD (`f1e0e1d5`)\n- File: `src/openminion/api/agent.py` (lines 93–138)\n- Python: `3.12.10` (Windows 11)\n\n### Summary\n`Agent.__init__` validates handoff name uniqueness against other handoffs (`_validate_unique_resolved_names(self.handoffs)`), but has two gaps when registering decorated `@tool` functions:\n\n1. **Duplicate identical `@tool` in `tools=[...]`:**\n   When composing tool lists (e.g. `Agent(runtime=rt, tools=COMMON_TOOLS + SPECIALIST_TOOLS)` where `read_sol` appears twice), `Agent.__init__` deduplicates `self.tools` (`if tool_name not in self.tools:`), yet unconditionally appends `family_builder` to `self._tool_family_builders` on every occurrence. Construction succeeds, then `Agent.run()` crashes inside `_register_tools_for_run()` with `ToolRuntimeError: Tool already registered: <name>`.\n2. **Distinct `@tool` name collisions & `@tool`/`Handoff` name collisions:**\n   Passing two distinct `@tool` functions sharing the same `name`, or a `Handoff` whose resolved name matches a decorated `@tool` name, passes `Agent.__init__` silently and only fails later at `Agent.run()` with `ToolRuntimeError`.\n\n### Mi\n\nReturn only the JSON verdict."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_output",
+        "description": "Submit the structured output",
+        "parameters": {
+          "$defs": {
+            "UserMessageCandidateItem": {
+              "additionalProperties": false,
+              "description": "A typed fact, preference, or task candidate extracted from a user message.",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "fact",
+                    "user_preference",
+                    "task"
+                  ],
+                  "title": "Kind",
+                  "type": "string"
+                },
+                "normalized_key": {
+                  "description": "Deterministic identity key for same-key reinforcement, e.g. 'fact:user_name', 'user_preference:response_style', 'task:deploy_auth_service'. Validated against the bounded category set by runtime.",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "title": "Normalized Key",
+                  "type": "string"
+                },
+                "title": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "title": "Title",
+                  "type": "string"
+                },
+                "content": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "title": "Content",
+                  "type": "string"
+                },
+                "tags": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Tags",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "normalized_key",
+                "title",
+                "content"
+              ],
+              "title": "UserMessageCandidateItem",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Bounded schema for AFE extraction output.",
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "title": "Session Id"
+            },
+            "agent_id": {
+              "type": "string",
+              "title": "Agent Id"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/UserMessageCandidateItem"
+              },
+              "title": "Items",
+              "type": "array"
+            }
+          },
+          "title": "UserMessageCandidateReport",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "function": {
+      "name": "submit_output"
+    }
+  }
+}

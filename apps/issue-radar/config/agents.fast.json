@@ -1,0 +1,47 @@
+{
+  "providers": {
+    "openai": {
+      "model": "openai-fast",
+      "base_url": "http://127.0.0.1:8765/v1",
+      "api_key": "not-needed-for-pollinations",
+      "api_key_env": "OPENAI_API_KEY",
+      "timeout_seconds": 180,
+      "temperature": 0.2
+    }
+  },
+  "agents": {
+    "default": {
+      "provider": "openai",
+      "default_channel": "console",
+      "action_policy": {
+        "mode": "auto",
+        "default_action": "require_confirm",
+        "rules": [
+          {
+            "match": {
+              "tool_name": "submit_triage"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "submit_release_notes"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "propose_label"
+            },
+            "mode": "ask"
+          }
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "provider_retry_max_attempts": 1,
+    "memory_enabled": false,
+    "log_level": "WARNING"
+  }
+}

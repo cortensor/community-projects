@@ -1,0 +1,40 @@
+{
+  "providers": {
+    "openai": {
+      "model": "gpt-6.1-mini",
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "",
+      "api_key_env": "OPENAI_API_KEY",
+      "timeout_seconds": 120
+    }
+  },
+  "agents": {
+    "default": {
+      "provider": "openai",
+      "default_channel": "console",
+      "action_policy": {
+        "mode": "auto",
+        "rules": [
+          {
+            "match": {
+              "tool_name": "submit_triage"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "submit_release_notes"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "propose_label"
+            },
+            "mode": "ask"
+          }
+        ]
+      }
+    }
+  }
+}
