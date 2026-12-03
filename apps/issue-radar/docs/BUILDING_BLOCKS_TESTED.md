@@ -1,10 +1,29 @@
 # Building blocks tested
 
 **Project:** Issue Radar — a repeatable issue-triage and release-notes agent.
-**SDK:** `openminion==0.1.22` (Python 3.12, Linux x86_64). The whole suite was
-re-run on `openminion==0.1.24` with the same ten verdicts on 2026-12-02, and the 18
-offline tests pass there too, so every finding below still holds on the current
-release.
+**SDK:** `openminion>=0.1.22,<0.2` (Python 3.12, Linux x86_64). The suite was re-run
+on **0.1.22, 0.1.24 and 0.1.25** (0.1.25 on 2026-12-03) and the 23 offline tests pass
+on all three.
+
+**What changed between releases — read this before trusting a verdict:**
+
+| Verdict | 0.1.22 | 0.1.24 | 0.1.25 |
+|---|---|---|---|
+| confirmed-bug | 5 | 5 | **3** |
+| improvement | 3 | 3 | 3 |
+| pass | 2 | 2 | 4 |
+
+P02 (a turn without `default_channel` is refused) and P03 (a failed turn binds the
+session to `channel=''` for good) **were fixed in 0.1.25** by
+[PR #864](https://github.com/openminion/openminion/pull/864) — the profile now falls
+back to `console`. Both probes pass there and fail on 0.1.22/0.1.24, which is why the
+probe suite now prints and stores the version it ran on
+(`evidence/probes/versions/0.1.25/probes.meta.json`). Three findings still reproduce on the
+latest release: P04, P09 and P10. P07 and P08 are recorded as rough edges rather than
+defects, because measuring the full turn showed a well-formed call is not lost: the
+runtime repairs the injected control key before dispatch, and `forced_tools` only
+narrows the *entry* request (§2, §3).
+
 **Method:** ten deterministic probes (`probes/run_probes.py`, ≈10 s, no model
 calls) plus real model-backed runs recorded under `evidence/`. Every claim below
 has a command that reproduces it.
@@ -19,16 +38,16 @@ Verdicts: **works** = behaved as documented; **bug** = reproducible defect;
 | # | Building block | What Issue Radar does with it | Verdict | Finding |
 |---|---|---|---|---|
 | 1 | `APIRuntime` + `Agent` execution loop | one runtime, two agents, per-batch sessions | works (costly) | 6 model calls per trivial turn (§1.1) |
-| 2 | `@tool` + typed args | 1 triage tool, 1 release tool, nested Pydantic | bug | `task_update` collision (P07), invalid value discards the call (P10) |
-| 3 | `forced_tools` | not used in production (see finding) | bug | shortlists the toolset (P08) |
+| 2 | `@tool` + typed args | 1 triage tool, 1 release tool, nested Pydantic | bug | invalid `task_update` discards the call (P10, #719); schema/instruction mismatch (P07) |
+| 3 | `forced_tools` | not used in production (see finding) | rough | narrows the entry request to the forced tool (P08) |
 | 4 | `output_type` | attempted for release notes and duplicate verdict | bug | schema never sent (P09); agent-id prefix breaks JSON (#567) |
-| 5 | Sessions | stable per-repo session, per-batch isolation | bug | failed turn poisons session (P03) |
+| 5 | Sessions | stable per-repo session, per-batch isolation | bug on ≤0.1.24, fixed in 0.1.25 | failed turn poisoned the session (P03) |
 | 6 | Memory | SQLite decisions keyed by issue revision + runtime memory | rough | 1,600-char capsule, silent truncation |
 | 7 | Action policy / approvals | `submit_triage` auto, `propose_label` asks a human | works | — |
 | 8 | Delegation | `subagent()` duplicate auditor (verified live) | rough | `Handoff` unbounded (#774), so not wired |
 | 9 | Cortensor Portal | preset + config included, not exercised | not tested | no access — documented honestly |
 | 10 | Diagnostics | `runtime_posture`, `capability_report`, `tool_inventory_report` | works | undocumented shapes (P01) |
-| 11 | Config / profiles | `agents.json`, `default_channel`, action rules | bug | channel required (P02) |
+| 11 | Config / profiles | `agents.json`, `default_channel`, action rules | bug on ≤0.1.24, fixed in 0.1.25 | channel required (P02) |
 | 12 | Provider failures | 402/413 handling with retry + proxy | rough | opaque `ProviderError` |
 
 ---
@@ -62,27 +81,34 @@ reflect for a programmatic, tool-driven agent. A `lean` profile would cut ~3× c
   other (P04, known #918). A constructor-time check would prevent it.
 - **`forced_tools` accepts an unregistered name** (P05) — the mistake surfaces only
   at run time.
-- **`task_update` collision (P07).** The runtime injects a `task_update` property
-  into entry tool schemas and instructs the model to send it; `@tool` builds an
-  `extra="forbid"` args model, so the call is rejected before the handler runs.
-  Declaring the argument is also refused (*reserved entry argument*). This is the
-  single highest-impact finding for any builder: it silently blocks custom tools on
-  the first turn.
+- **The `task_update` contract is stated three different ways (P07, rough).** The
+  entry instruction tells the model to include `task_update` in the tool arguments;
+  `@tool` builds an `extra="forbid"` args model, so the key is not part of any tool's
+  declared contract and a direct `handler({..., "task_update": ...})` raises; and a
+  tool that *declares* the argument is refused outright before any model call
+  (*“The selected tool uses the reserved entry argument task_update”*).
 
-  **Live evidence:** `evidence/requests/req-003.resp.json` — a correct
-  `submit_triage` call carrying `task_update`; the store stayed empty and the
-  workflow had to retry.
+  Probe P07 measures all three facets in one run, because only one of them is a bug:
 
-  **Second facet (P10).** The runtime validates `task_update` *before* the tool:
-  omitted → the decision is stored; valid → stored; invalid `user_quote` → the turn
-  answers “I could not safely update the task conditions” and the tool never runs.
-  A correct-looking tool call can therefore vanish.
+  | Facet | Measured result | Consequence |
+  |---|---|---|
+  | args model | `ValidationError: task_update` | the SDK's own contract excludes the key |
+  | real turn, valid `task_update` | **tool ran** | the runtime repairs the payload before dispatch |
+  | tool declares the key | turn refused, 0 provider calls | a builder cannot make the contract explicit |
 
-  **Workaround:** the prompt tells the model to omit `task_update`, and
-  `src/issue_radar/sdk_tools.py::permissive_tool` builds the same
-  `ToolDecl`/`ToolFamilySpec` but strips runtime control keys before validation, so a
-  valid value does not reach the args model. This is the SDK's own extension point,
-  not a patch.
+  So a well-formed call is not lost — the cost is diagnoseability plus one refusal path
+  that cannot be discovered from the docs. We keep `sdk_tools.permissive_tool` (the
+  same `ToolDecl`/`ToolFamilySpec` with runtime keys stripped) as defence in depth, and
+  the prompt tells the model not to send the key.
+
+  **P10 is the user-visible half of this story, and it is a real defect.** The runtime
+  validates `task_update` *before* the tool: omitted → the decision is stored; valid →
+  stored; invalid (`operation: start` with no objective, or a `user_quote` that does
+  not match the latest message) → the turn answers “I could not safely update the task
+  conditions” and the tool never runs. A correct-looking tool call vanishes, and the
+  model cannot know which quote the validator wants. Reproduced on 0.1.22, 0.1.24 and
+  0.1.25 with the same three-variant script (`evidence/review/` in the submission
+  package; upstream #719 describes the same failure).
 
 ---
 
@@ -91,13 +117,18 @@ reflect for a programmatic, tool-driven agent. A `lean` profile would cut ~3× c
 Probe P08 records the exact `tools` array per call:
 
 ```
-tools per call: [['alpha_tool'], ['submit_output'], ['submit_output']]
+tools per call: [['alpha_tool'], ['submit_output'], ['submit_output'],
+                 ['alpha_tool', 'beta_tool'], ['alpha_tool', 'beta_tool'],
+                 ['submit_output'], ['submit_output']]
 ```
 
 An Agent built with `tools=[alpha, beta], forced_tools=["alpha_tool"]` sends **only**
-`alpha_tool`. A model that needs a lookup after the forced call cannot use it. We
-removed `forced_tools` from production and put the instruction in the prompt.
-**Finding:** §2.
+`alpha_tool` on the entry call, and the call after the tool result carries the full set
+again. So the forced tool is guaranteed without permanently hiding the rest — the
+limitation is that the model cannot choose a different tool *on the entry call*, for
+example to fetch detail before submitting. We removed `forced_tools` from production
+and put the instruction in the prompt instead, which also avoids the extra narrowing.
+**Finding:** §2 (documented, not a defect).
 
 ---
 
@@ -128,10 +159,12 @@ on this version.
   `issue-radar-b<n>-<run>` so a long batch never drags the whole history.
 - **Isolation works:** a second `Agent` with a fresh id cannot see the first one's
   messages (`session_history_available=false` on a new id).
-- **Bug (P03):** a turn rejected for a missing `default_channel` persists a session
-  row bound to `channel=''`. After fixing the config, the same `session_id` raises
-  `ValueError: Session '…' belongs to channel '', not 'console'`. The operator must
-  invent a new id — losing exactly the continuity sessions promise.
+- **Bug (P03, fixed in 0.1.25):** a turn rejected for a missing `default_channel`
+  persisted a session row bound to `channel=''`. After fixing the config, the same
+  `session_id` raised `ValueError: Session '…' belongs to channel '', not 'console'`.
+  The operator had to invent a new id — losing exactly the continuity sessions
+  promise. On 0.1.25 the same probe passes; the recorded failure on 0.1.22/0.1.24 is
+  in `evidence/probes/versions/`.
 
 Reproduce: `probes/run_probes.py --only P03`.
 
@@ -223,7 +256,8 @@ probe evidence.
 
 ## 11. Config and profiles
 
-- A profile needs `default_channel` (P02, #874). Our config sets `console`.
+- A profile needs `default_channel` on 0.1.22 and 0.1.24 (P02, #874); 0.1.25 falls
+  back to `console`. Our config sets it explicitly so it behaves the same everywhere.
 - Action-policy rules match the exact tool name; `"record_triage"` vs
   `"record-triage"` silently fails open to "ask" (covered by tests).
 - `runtime.log_level=WARNING` is necessary for readable CLI output; the default
@@ -253,8 +287,10 @@ probe evidence.
 
 | Evidence | Path |
 |---|---|
-| Probe results (JSON + Markdown) | `evidence/probes/probes.json`, `probes.md` |
+| Probe results (JSON + Markdown), current pin | `evidence/probes/probes.json`, `probes.md` |
+| Probe results per release, with the version each ran on | `evidence/probes/versions/{0.1.22,0.1.24,0.1.25}/` |
 | Raw request/response for the live run | `evidence/requests/` |
 | Provider call log (status, latency, sizes) | `evidence/provider-calls.jsonl` |
 | Run report + decisions | `artifacts/triage-*.md`, `.json` |
-| Unit tests | `tests/` (18 tests, no model) |
+| Unit tests | `tests/` (23 tests, no model) |
+| The 2026-12-03 measurements behind the re-scoped findings | `evidence/review/measure_variants.py` |

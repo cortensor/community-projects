@@ -1,88 +1,83 @@
-# Patch proposal — let tools ignore runtime control arguments
+# Patch proposal — do not drop a turn's tool calls for a bad optional `task_update`
 
-**Target:** `openminion/tools/decorator.py` (openminion 0.1.22)
-**Related:** `docs/WHAT_WE_LEARNED.md` §1, probes P07 and P10
-**Status:** prepared locally, **not submitted**. The hackathon asks for the team to
-acknowledge a report before a fix PR; the issue and PR will be opened once that
-acknowledgement comes.
+**Target:** `openminion/modules/brain/loop/context/task_entry.py::apply_entry_task_context`
+(0.1.22 / 0.1.24 / 0.1.25 — same `except ValueError` branch)
+**Upstream report:** #719 (open) describes the same first-turn failure; #895 is the
+neighbouring "canned clarify replaces the turn's tool calls" case.
+**Status:** prepared locally, **not submitted**. The hackathon asks the team to
+acknowledge a report before a fix PR, and this one overlaps #719, so it should only go
+up with the user's approval and against the existing issue.
 
-## Problem
+## What we measured first (and got wrong in an earlier draft)
 
-The brain injects a reserved `task_update` property into every entry tool schema and
-tells the model to include it. `@tool` builds its arguments model with
-`extra="forbid"`, so the call fails validation before the handler. Declaring the
-argument is refused as reserved, and an *invalid* `task_update` makes the runtime
-discard the call with “I could not safely update the task conditions”.
+Our first reading of this was "`@tool`'s `extra="forbid"` rejects the injected
+`task_update`, so the tool never runs". Three measurements show that is **not** what
+happens in a real turn on 0.1.22, 0.1.24 or 0.1.25:
 
-## Minimal fix (argument tolerance)
+| Facet | Result |
+|---|---|
+| `tool_args_model.model_validate({... "task_update": {...}})` | `ValidationError` (true, but it is a unit-level call) |
+| a real turn whose tool call carries a **valid** `task_update` | the tool runs (the runtime repairs the payload before dispatch) |
+| a tool that **declares** `task_update` | the whole turn is refused: *The selected tool uses the reserved entry argument task_update…* |
 
-```diff
---- a/openminion/tools/decorator.py
-+++ b/openminion/tools/decorator.py
-@@ -176,6 +176,9 @@
- def _decorate(
-@@
- ) -> Callable[..., Any]:
-     from openminion.modules.tool.exposure import ToolExposureProfile
-     from openminion.modules.tool.framework import ToolDecl, ToolFamilySpec
- 
-+    # Arguments owned by the runtime, not by the tool's own contract. The brain
-+    # injects task_update into entry tool schemas and validates it itself.
-+    runtime_control_args = frozenset({"task_update", "task_id"})
-+
-     resolved_name = (name or func.__name__).strip()
-@@
-     def _handler(
-         args: BaseModel | Mapping[str, Any],
-         context: Any = None,
-     ) -> Any:
-         del context
-+        raw = args.model_dump() if isinstance(args, BaseModel) else dict(args)
-+        raw = {
-+            key: value
-+            for key, value in raw.items()
-+            if key not in runtime_control_args
-+        }
-         validated = (
-             args
-             if isinstance(args, args_model)
--            else validate_args(
--                args.model_dump() if isinstance(args, BaseModel) else dict(args)
--            )
-+            else validate_args(raw)
-         )
-```
+So a schema-level patch in `tools/decorator.py` is **not needed** — the runtime already
+strips runtime-owned keys. What is left is the defect below.
 
-This matches behaviour the codebase already has on the command path:
-`brain/tools/executor/arguments.py::sanitize_tool_command_args` strips keys that are
-not in the tool's schema before validation.
+## The defect
 
-## Test to add
+In `apply_entry_task_context`, resolving the model's `task_update` raises `ValueError`
+when the update is incomplete (`operation: start` with no resolved `objective`) or when
+its `user_quote` does not match the latest user message. The handler then:
+
+1. sets `state.task_context_needs_update = True`,
+2. logs `brain.task_context.rejected`, and
+3. **returns a `RespondDecision` that replaces the whole turn** with
+   “I could not safely update the task conditions…” — every tool call in the response
+   is discarded, including a perfectly valid one.
+
+The model cannot see which quote or field the validator wanted, so this repeats on the
+next turn or turns into a loop. Measured with three variants of the same scripted turn
+(omitted → tool ran, valid → tool ran, invalid → dropped), on all three releases.
+
+## Proposed change (small, behaviourally visible — discuss first)
+
+Execute the tool calls and treat an invalid *optional* update as a warning attached to
+the run, instead of replacing the response. Sketch:
 
 ```python
-def test_tool_ignores_runtime_control_arguments() -> None:
-    @tool(name="echo_value", min_scope="READ_ONLY", idempotent=True)
-    def echo_value(value: str) -> str:
-        return value
-
-    result = echo_value.tool_decl.handler(
-        {"value": "ok", "task_update": {"operation": "start"}}
-    )
-    assert result == "ok"
+    except ValueError:
+        state.task_context_needs_update = True
+        logger.emit(
+            "brain.task_context.rejected",
+            {"reason": "invalid_or_missing_update", "deferred": True},
+            trace_id=state.trace_id,
+            status="warning",
+        )
+        return None  # keep the turn's tool calls; the task revision simply does not advance
 ```
 
-## Secondary fix (do not discard a call for a bad optional update)
+The trade-off is real: the task revision would no longer match what the tool did. A
+safer variant is to keep the drop for `operation: replace`, and defer only for the
+common case the model volunteers implicitly (`start` without `objective`). We would
+rather hear which of the two the maintainers want before sending a PR.
 
-In `brain/loop/context/task_entry.py`, a `task_update` that fails validation currently
-ends the turn with a clarification message before the tool runs. A safer order is:
-execute the tool, then report the task-update problem as a separate warning. That is
-a larger behavioural change and should be discussed with the maintainers; the
-argument-tolerance patch above is enough to unblock custom tools.
+## A second, smaller proposal (undiscoverable refusal)
+
+`entry_task_tool_specs` raises when a tool's schema already contains `task_update`, and
+the whole turn becomes a text answer. A tool author cannot discover this from the docs,
+and the error names no tool. Dropping the property from the generated schema with a
+warning would degrade gracefully; refusing the request does not.
 
 ## Evidence in this repository
 
-- `probes/run_probes.py` P07: `@tool` rejects `task_update`; `permissive_tool`
-  accepts the call after stripping it.
-- `probes/run_probes.py` P10: omitted → stored, valid → stored, invalid → discarded.
-- `evidence/requests/req-003.resp.json`: a real model call with `task_update` and an
-  empty store as the result.
+- `probes/run_probes.py` → P07 (three facets, one run) and P10 (omitted / valid /
+  invalid, three turns).
+- `evidence/probes/versions/{0.1.22,0.1.24,0.1.25}/` — the same verdicts, with the
+  version recorded next to them.
+- `evidence/review/measure_variants.py` re-runs the variant table (and the P02/P03 and P08 measurements) in one command, offline.
+
+## What we are not claiming
+
+- Not a security issue.
+- Not original: #719 already covers the first-turn form; #895 covers the neighbouring
+  discard. Any PR should reference them rather than open another issue.

@@ -1,105 +1,109 @@
 # What we learned
 
 Actionable feedback from building **Issue Radar**, a two-tool maintainer agent, on
-OpenMinion `0.1.22` (2026-12-02). Every item has a reproduction we ran ourselves
-and an evidence file. Items marked **new** were not in the upstream issue tracker
-when we checked; known ones are cross-referenced.
+OpenMinion `0.1.22` (2026-12-02), re-checked on `0.1.24` and on **`0.1.25`
+(2026-12-03)**. Every item has a reproduction we ran ourselves and an evidence file.
+Items marked **new** were not in the upstream issue tracker when we checked; known ones
+are cross-referenced.
 
-Environment: Python 3.12, `openminion==0.1.22`, OpenAI-compatible provider
-(Pollinations free tier) behind a 45 s throttle proxy, Linux x86_64. Every probe
-was re-run on `0.1.24` on 2026-12-02 with identical verdicts; the fixes suggested
-below are still absent at that release.
+**Status on 0.1.25:** two of the findings below were fixed upstream between 0.1.24 and
+0.1.25 — §3 (missing `default_channel` refused the turn) by
+[PR #864](https://github.com/openminion/openminion/pull/864), which also cured §4 (the
+poisoned session), because the turn no longer fails before the session is bound.
+Both probes now pass on 0.1.25. The remaining findings still reproduce on 0.1.25; the
+per-release verdicts are in `evidence/probes/versions/`.
+
+Environment: Python 3.12, OpenAI-compatible provider (Pollinations free tier) behind a
+45 s throttle proxy, Linux x86_64. Every probe was re-run on `0.1.24` and `0.1.25`; the
+fixes suggested below are still absent from those releases except where noted.
 
 ---
 
-## 1. `task_update` is both required and forbidden — the highest-impact rough edge (**new**)
+## 1. An imperfect optional `task_update` throws away a correct tool call (known #719, still present)
 
-**What happens.** At the first turn of a session the runtime injects a
-`task_update` property into every model-facing tool schema and tells the model
-(via a system message) to include it in the entry tool call. But `@tool` builds
-its arguments model with `extra="forbid"`, so a call that follows the instruction
-fails validation and the tool never runs. The turn either loops (the model
-retries) or ends with an ungrounded answer.
+**What happens.** On the first turn of a session `task_update` is optional in the tool
+schema, and the system message invites the model to include it. When the model
+volunteers one that the entry validator dislikes — `operation: start` without a
+resolved `objective`, or a `user_quote` that does not match the latest user message —
+the runtime validates it **before** the tool runs and answers instead:
 
-Worse, the runtime validates `task_update` **before** the tool runs: a value whose
-`user_quote` does not match the latest user message makes the turn answer
-*“I could not safely update the task conditions…”* and the tool never executes. The
-model has no way to know which quote the validator wants, so this is a silent
-failure with a correct-looking tool call (probe P10).
+> I could not safely update the task conditions. Please restate the current task and its required conditions.
 
-Declaring `task_update` yourself does not help: the runtime refuses the whole
-request with
+The tool call is discarded. The model has no way to know which quote the validator
+wants, so a correct-looking call disappears and the caller only sees the canned
+sentence (probe P10).
 
-> `The selected tool uses the reserved entry argument task_update. Its schema must be adjusted before this request can run safely.`
+**Evidence (measured, three variants of the same turn on 0.1.22, 0.1.24 and 0.1.25).**
 
-**Evidence.**
-- `probes/run_probes.py` → P07: `model_validate` rejects a payload that contains
-  `task_update` (`extra_forbidden`), and P10: omitted → stored, valid → stored,
-  invalid → discarded.
-- `evidence/requests/req-002.json`: a real act request where the model called
-  `record_triage` with a correct decision **plus** `task_update`; the tool never
-  stored anything.
-- `evidence/requests/req-002.resp.json`: the refusal above, produced by the guard
-  in `modules/brain/loop/context/task_entry.py`.
+| `task_update` in the call | Tool ran? |
+|---|---|
+| omitted | yes |
+| valid (`objective` + matching `user_quote` + conditions) | yes |
+| `start` with no `objective`, or a mismatched quote | **no** — canned answer, call dropped |
 
-**Why it matters.** Every custom `@tool` is exposed to this at the entry turn. A
-builder who follows the system instructions literally cannot call their own tool.
+**Why it matters.** The failure is indistinguishable from a model that ignored the
+tool, and it only appears on runs where the model volunteers a partial patch. Our
+report records a fallback decision when a call is lost, so the damage is visible, but
+the cause is not.
 
-**Suggested fix (small, local).** Strip runtime control keys before validating
-arguments, e.g. in `openminion/tools/decorator.py::_handler`:
+**Suggested fix.** Run the tool, then apply the task update; or downgrade a bad
+*optional* update to a warning and let the call through. Upstream #719 proposes the
+same shape for the first-turn case.
 
-```python
-RESERVED = {"task_update", "task_id"}
-payload = {k: v for k, v in mapping.items() if k not in RESERVED}
-validated = validate_args(payload)
-```
-
-or do the same in `brain/tools/executor/arguments.py::sanitize_tool_command_args`,
-which already strips unknown keys for command-style calls but is not on the native
-tool-call path. A unit test that feeds `{**valid_args, "task_update": {...}}` to a
-decorated tool would lock it in. A patch is prepared in
-`docs/PATCH_PROPOSAL.md`.
+**Related contract confusion (P07, rough, not a defect).** The same key is described
+three ways: the entry instruction asks for it, `@tool`'s `extra="forbid"` args model
+excludes it, and a tool that *declares* it is refused before any model call
+(*“The selected tool uses the reserved entry argument task_update”*). We measured a
+real turn with a valid `task_update` and the tool ran — the runtime repairs the
+payload before dispatch — so the cost is diagnoseability, not a lost call. One place
+that describes the key, and a schema that shows it, would remove the whole trap. The
+`reserved entry argument` refusal is the part we would most like documented: it is
+undiscoverable and it fails the entire turn, not the one tool.
 
 **Workaround used here.** Two layers: the prompt tells the model not to send
-`task_update` at all (omitting it is valid), and `sdk_tools.permissive_tool` strips
-it before validation if it appears anyway. The batch itself is one
-`submit_triage(decisions=[...])` call, and the workflow treats the tool result — not
-the model text — as the source of truth, so a discarded call is visible as a
-fallback in the report.
+`task_update` at all (omitting it is valid), and `sdk_tools.permissive_tool` strips it
+before validation if it appears anyway — defence in depth, since the runtime also
+repairs the payload. The batch itself is one `submit_triage(decisions=[...])` call, and
+the workflow treats the tool result — not the model text — as the source of truth, so
+a discarded call is visible as a fallback in the report.
+
+## 2. `forced_tools` narrows the entry request, then restores the toolset (rough edge)
+
+**What happens.** `forced_tools=["alpha_tool"]` sends an entry request whose `tools`
+array contains **only** `alpha_tool`; the other registered tools are absent from that
+call. The call *after* the tool result carries the full set again, so a model can still
+look things up — but it cannot choose a different tool on the entry call, for example
+to fetch detail before submitting. That narrowness is not documented next to
+"guarantees the first call is a tool".
+
+**Evidence.** Probe P08, one full turn against a mock provider:
+
+```
+tools per call: [['alpha_tool'], ['submit_output'], ['submit_output'],
+                 ['alpha_tool', 'beta_tool'], ['alpha_tool', 'beta_tool'],
+                 ['submit_output'], ['submit_output']]
+```
+
+**Suggested fix.** Document the narrowing, or keep the full toolset and force the first
+call with the provider's `tool_choice`. A warning when `forced_tools` is a strict
+subset of `tools` would name the trade-off at construction time.
 
 ---
-
-## 2. `forced_tools` also shortlists the toolset (**new nuance on #909**)
-
-**What happens.** `forced_tools=["alpha_tool"]` sends a request whose `tools`
-array contains **only** `alpha_tool`; the six other registered tools disappear.
-The model then cannot look anything up after the forced call, which reads like
-"the model ignored the tools".
-
-**Evidence.** Probe P08 (`evidence/probes/probes.json`):
-`tools per call: [['alpha_tool'], ['submit_output'], ...]` for an Agent built with
-`tools=[alpha, beta], forced_tools=["alpha_tool"]`.
-
-**Suggested fix.** Either document it as a shortlist API
-(`tool_choice=required, tools=[...]`), or keep the full toolset and use the
-provider's `tool_choice` to force the first call. A warning when
-`forced_tools` is a strict subset of `tools` would already prevent the confusion.
-
----
-
-## 3. A missing `default_channel` fails the turn even in `warn` mode (known #874, still present)
+## 3. A missing `default_channel` fails the turn even in `warn` mode (known #874 — **fixed in 0.1.25**)
 
 `Agent.run()` with a config whose profile has no `default_channel` raises
 `RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)`
-**before** any model call. The mode says warn; the code denies. The Python SDK
-quickstart does not mention `default_channel`, so a copy-paste config cannot run.
+**before** any model call on 0.1.22 and 0.1.24. The mode says warn; the code denies.
+The Python SDK quickstart does not mention `default_channel`, so a copy-paste config
+could not run.
 
-**Evidence.** Probe P02. **Fix:** treat `invalid_channel` as a warning under
-`mode=warn`, or default SDK-originated turns to the `console` channel.
+**Evidence.** Probe P02, recorded for 0.1.22 and 0.1.24 in
+`evidence/probes/versions/`. **Fixed upstream** in 0.1.25 (PR #864): the profile now
+falls back to `console` and the same probe passes.
 
 ---
 
-## 4. A rejected turn poisons the session id for later reuse (**new**)
+## 4. A rejected turn poisons the session id for later reuse (**new** — fixed in 0.1.25)
 
 **What happens.** After the failure in #3, the session row is already persisted
 with `channel=''`. Fixing the config and reusing the same `session_id` raises:
@@ -111,7 +115,8 @@ sessions exist to provide.
 
 **Evidence.** Probe P03 (`evidence/probes/probes.json`). **Fix:** resolve the
 channel before persisting the session, or allow an explicit channel migration when
-the stored channel is empty.
+the stored channel is empty. On 0.1.25 the turn no longer fails before the session is
+bound, so the probe passes there.
 
 ---
 
@@ -188,6 +193,7 @@ tools are deterministic) would cut cost by ~3× without changing correctness.
 
 | Finding | Evidence | Suggested fix |
 |---|---|---|
+| The `reserved entry argument` guard is undiscoverable and refuses the whole turn when a tool declares `task_update` | P07 facet 3 | drop the property from the generated schema and warn, instead of refusing the request |
 | Two different `@tool` functions may share one name in a single Agent and silently shadow each other (known #918) | P04 | fail at `Agent.__init__` and list both functions |
 | `forced_tools` accepts a name that is not registered (P05) | P05 | validate against the run-scoped registry at construction |
 | Nested Pydantic models survive `@tool`, but only through `$defs` | P06 | document the required conversion for GBNF/flat-schema providers |
@@ -198,10 +204,12 @@ tools are deterministic) would cut cost by ~3× without changing correctness.
 
 ## What we would change in the SDK if we had one week
 
-1. Make the tool-call argument path tolerant of runtime control keys (item 1) —
-   it is a two-line fix with an outsized effect on every builder.
-2. A `lean` run profile (item 8) and honest provider error codes (item 6).
-3. Send the `output_type` schema to the model (item 5) and stop duplicating tool
+1. Make a failed *optional* `task_update` a warning instead of a dropped tool call
+   (item 1) — the failure mode is invisible unless the caller reconciles the store.
+2. State the `task_update` contract in one place, and let a tool declare (or at least
+   see) the key instead of refusing the request (`reserved entry argument`).
+3. A `lean` run profile (item 8) and honest provider error codes (item 6).
+4. Send the `output_type` schema to the model (item 5) and stop duplicating tool
    schemas in the prompt (item 7).
 
 None of these require architectural change; each is a contained patch with a

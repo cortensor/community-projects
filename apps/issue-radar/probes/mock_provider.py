@@ -10,12 +10,19 @@ from __future__ import annotations
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from typing import Any, Callable
 
 
 class MockProvider:
-    def __init__(self, responses: list[dict[str, Any]] | None = None) -> None:
+    def __init__(
+        self,
+        responses: list[dict[str, Any]] | None = None,
+        responder: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    ) -> None:
         self.responses = list(responses or [])
+        # Optional: decide the reply from the request itself, for flows that make
+        # internal housekeeping calls before the one that matters.
+        self.responder = responder
         self.requests: list[dict[str, Any]] = []
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -34,7 +41,9 @@ class MockProvider:
                 length = int(self.headers.get("Content-Length") or 0)
                 payload = json.loads(self.rfile.read(length) or b"{}")
                 provider.requests.append(payload)
-                if provider.responses:
+                if provider.responder is not None:
+                    message = provider.responder(payload)
+                elif provider.responses:
                     message = provider.responses.pop(0)
                 else:
                     message = {"role": "assistant", "content": "ok"}

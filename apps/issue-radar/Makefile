@@ -1,9 +1,12 @@
-.PHONY: demo demo-full test probes lint clean
+.PHONY: demo demo-offline demo-full test probes lint clean
 
 PY := .venv/bin/python
 
 demo:
 	./scripts/demo.sh
+
+demo-offline:
+	PYTHONPATH=src:probes $(PY) scripts/demo_offline.py
 
 demo-full:
 	./scripts/demo.sh --limit 2

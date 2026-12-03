@@ -23,7 +23,7 @@ from openminion import tool
 
 from .models import IssueSnapshot, ReleaseNote, SubmitReleaseArgs, SubmitTriageArgs, TriageDecision, utc_now
 from .sdk_tools import permissive_tool
-from .signals import IssueIndex, format_issue_brief, label_taxonomy
+from .signals import LABEL_VALUES, IssueIndex, format_issue_brief, label_taxonomy
 from .store import Store
 
 BRIEF_BODY_CHARS = 260
@@ -109,6 +109,12 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
         def propose_label(number: int, label: str) -> str:
             """Propose a label write; requires operator approval, never writes to GitHub."""
 
+            # A closed vocabulary, so text inside an issue cannot talk the agent into
+            # proposing a label that does not exist in the project's taxonomy.
+            if label not in LABEL_VALUES:
+                raise ValueError(
+                    f"unknown label {label!r}; choose one of: {', '.join(sorted(LABEL_VALUES))}"
+                )
             ctx.log("propose_label", number=number, label=label)
             ctx.applied.append({"number": str(number), "label": label})
             return f"queued label {label!r} for #{number} in the review plan"

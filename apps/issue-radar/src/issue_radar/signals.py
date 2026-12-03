@@ -155,6 +155,19 @@ def label_taxonomy() -> str:
     )
 
 
+LABEL_VALUES: frozenset[str] = frozenset(
+    {
+        # category axis
+        "bug", "feature", "docs", "question", "chore",
+        # severity axis
+        "P0", "P1", "P2", "P3",
+        # area axis
+        "runtime", "providers", "tools", "sessions-memory", "config", "brain",
+        "approvals", "security", "cli", "packaging", "ui", "other",
+    }
+)
+
+
 def format_issue_brief(issue: IssueSnapshot, *, body_chars: int = 700) -> str:
     signals = heuristic_signals(issue)
     body = " ".join(issue.body.split())

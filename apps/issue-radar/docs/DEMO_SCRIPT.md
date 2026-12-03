@@ -83,10 +83,11 @@ Point at:
 
 **Screen:** `docs/WHAT_WE_LEARNED.md` table, or `probes/probes.md`.
 
-> “Ten probes, seven confirmed-bug verdicts over six distinct defects. The big one: the runtime tells the model to
-> send `task_update`, but `@tool` forbids extra arguments, and an invalid value
-> silently discards the whole tool call. We reproduced it three ways and shipped a
-> workaround plus a patch proposal.”
+> “Ten probes, six confirmed defects on this release. The one that costs a real call:
+> the model volunteers a `task_update` that the entry validator dislikes — a partial
+> `start`, a quote that does not match — and the runtime throws the tool call away and
+> answers ‘I could not safely update the task conditions’. We reproduced it three
+> ways, on three releases, and shipped a workaround plus a patch proposal.”
 
 ## 4:40–5:00 — close
 

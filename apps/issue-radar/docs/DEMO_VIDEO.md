@@ -15,8 +15,12 @@ H.264, no audio track.
    stored, and the report says so.
 3. The report that run wrote: `evidence/demo/triage-e7197432f859.md` — a real
    model decision (#922, P1, confidence 0.94) with a suggested reply.
-4. The probe suite output: 10 probes — seven confirmed-bug verdicts covering six
-   distinct defects on `openminion==0.1.24`.
+4. The probe suite output as captured on 2026-12-02: 10 probes, seven confirmed-bug
+   verdicts. On 2026-12-03 the suite was re-run on 0.1.25 and P07 was re-scoped from
+   "defect" to "rough edge" after measuring a real turn, so the current suite reports
+   **six** confirmed-bug verdicts on the same release (P02, P03, P04, P08, P09, P10).
+   The on-screen probe text in this recording predates that re-scoping; the run
+   footage above it is untouched.
 5. A closing card with the repository link.
 
 ## How it was produced
