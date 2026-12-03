@@ -1,0 +1,907 @@
+{
+  "schema_version": "cortensor-openminion-verifier.v1",
+  "trace_id": "trace-52514f473ac3",
+  "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+  "created_at": "2026-12-03T01:43:45.529580+00:00",
+  "scenario": {
+    "scenario_id": "cortensor_poi_grounding",
+    "title": "Cortensor PoI & OpenMinion Architecture Grounding",
+    "category": "Decentralized Inference Verification",
+    "prompt": "Evaluate whether single-node decentralized inference suffices for high-stakes agent verification, and identify how multi-node Proof-of-Inference (PoI) with OpenMinion 0.1.25 isolates hallucinating or Byzantine miners.",
+    "system_prompt": "Return strict JSON with keys: verdict, confidence (0-1), summary, findings (array of strings), citations (array of spec/code references).",
+    "expected_schema_keys": [
+      "verdict",
+      "confidence",
+      "summary",
+      "findings",
+      "citations"
+    ]
+  },
+  "prompt_used": "Evaluate whether single-node decentralized inference suffices for high-stakes agent verification, and identify how multi-node Proof-of-Inference (PoI) with OpenMinion 0.1.25 isolates hallucinating or Byzantine miners.",
+  "execution_mode": "offline",
+  "runtime_posture": {
+    "sdk_target_version": "0.1.25",
+    "native_openminion_installed": false,
+    "native_openminion_version": null,
+    "runtime_mode": "local_contract_shim",
+    "canonical_turn_path": [
+      "services/runtime/ingress.run_turn_payload",
+      "services/request_orchestrator.run_turn",
+      "GatewayService.run_once",
+      "BrainBridgeService.run_turn",
+      "BrainRunner.run"
+    ],
+    "stream_schema": "openminion.turn-stream.v1"
+  },
+  "cortensor_health": {
+    "ok": true,
+    "provider": "cortensor",
+    "execution_mode": "offline",
+    "api_mode": "openai_chat",
+    "endpoint_url": "https://api.cortensor.app/v1/chat/completions",
+    "model": "oss-20b",
+    "session_pool_size": 5,
+    "parallel_requests": 5,
+    "max_tokens": 512,
+    "network_probe": {
+      "probed": false
+    },
+    "issues": []
+  },
+  "tools_registered": [
+    {
+      "name": "dispatch_cortensor_node",
+      "min_scope": "READ_ONLY",
+      "idempotent": true,
+      "tags": [
+        "cortensor",
+        "poi"
+      ],
+      "description": "Dispatch a PoI verification prompt across N Cortensor miner nodes in parallel."
+    },
+    {
+      "name": "compute_poi_consensus",
+      "min_scope": "READ_ONLY",
+      "idempotent": true,
+      "tags": [
+        "poi",
+        "consensus"
+      ],
+      "description": "Compute N\u00d7N pairwise semantic similarity and quorum consensus from node results."
+    },
+    {
+      "name": "grade_output_rubric",
+      "min_scope": "READ_ONLY",
+      "idempotent": true,
+      "tags": [
+        "poi",
+        "rubric"
+      ],
+      "description": "Extract per-node rubric breakdown and overall verification verdict."
+    },
+    {
+      "name": "flag_outlier_nodes",
+      "min_scope": "READ_ONLY",
+      "idempotent": true,
+      "tags": [
+        "poi",
+        "security"
+      ],
+      "description": "Return flagged Byzantine / divergent / anomalous-latency Cortensor miner nodes."
+    }
+  ],
+  "subagent_contexts": [
+    {
+      "context_id": "subagent-492eaadf50df",
+      "parent_agent_id": "poi_coordinator",
+      "child_agent_id": "miner_probe_0",
+      "parent_run_id": "agent:poi_coordinator",
+      "child_run_id": "subagent-492eaadf50df:miner_probe_0",
+      "trace_parent_id": "agent:poi_coordinator",
+      "tool_allowlist": [
+        "dispatch_cortensor_node"
+      ],
+      "memory_posture": "none",
+      "timeout_seconds": 90,
+      "typed_result_handback": true,
+      "node_id": "cor-miner-sg1",
+      "run_id": "run-8ed613f887",
+      "latency_ms": 588
+    },
+    {
+      "context_id": "subagent-6141f8994296",
+      "parent_agent_id": "poi_coordinator",
+      "child_agent_id": "miner_probe_1",
+      "parent_run_id": "agent:poi_coordinator",
+      "child_run_id": "subagent-6141f8994296:miner_probe_1",
+      "trace_parent_id": "agent:poi_coordinator",
+      "tool_allowlist": [
+        "dispatch_cortensor_node"
+      ],
+      "memory_posture": "none",
+      "timeout_seconds": 90,
+      "typed_result_handback": true,
+      "node_id": "cor-miner-eu2",
+      "run_id": "run-f308f0a5ae",
+      "latency_ms": 640
+    },
+    {
+      "context_id": "subagent-0535b1aa7a5a",
+      "parent_agent_id": "poi_coordinator",
+      "child_agent_id": "miner_probe_2",
+      "parent_run_id": "agent:poi_coordinator",
+      "child_run_id": "subagent-0535b1aa7a5a:miner_probe_2",
+      "trace_parent_id": "agent:poi_coordinator",
+      "tool_allowlist": [
+        "dispatch_cortensor_node"
+      ],
+      "memory_posture": "none",
+      "timeout_seconds": 90,
+      "typed_result_handback": true,
+      "node_id": "cor-miner-us4",
+      "run_id": "run-0ab19a61be",
+      "latency_ms": 710
+    },
+    {
+      "context_id": "subagent-d569e4389398",
+      "parent_agent_id": "poi_coordinator",
+      "child_agent_id": "miner_probe_3",
+      "parent_run_id": "agent:poi_coordinator",
+      "child_run_id": "subagent-d569e4389398:miner_probe_3",
+      "trace_parent_id": "agent:poi_coordinator",
+      "tool_allowlist": [
+        "dispatch_cortensor_node"
+      ],
+      "memory_posture": "none",
+      "timeout_seconds": 90,
+      "typed_result_handback": true,
+      "node_id": "cor-miner-jp3",
+      "run_id": "run-6f108de7a4",
+      "latency_ms": 622
+    },
+    {
+      "context_id": "subagent-75555bb1ef84",
+      "parent_agent_id": "poi_coordinator",
+      "child_agent_id": "miner_probe_4",
+      "parent_run_id": "agent:poi_coordinator",
+      "child_run_id": "subagent-75555bb1ef84:miner_probe_4",
+      "trace_parent_id": "agent:poi_coordinator",
+      "tool_allowlist": [
+        "dispatch_cortensor_node"
+      ],
+      "memory_posture": "none",
+      "timeout_seconds": 90,
+      "typed_result_handback": true,
+      "node_id": "cor-miner-rogue9",
+      "run_id": "run-b2f092ceed",
+      "latency_ms": 2340
+    }
+  ],
+  "handoff_audit": {
+    "handoff_tool": "transfer_to_rubric_auditor",
+    "coordinator_run_state": "completed",
+    "approval_events": [
+      {
+        "approval_id": "appr-c818527b",
+        "tool_name": "transfer_to_rubric_auditor",
+        "decision": "allow_once",
+        "message_preview": "Evaluate whether single-node decentralized inference suffices for high-stakes agent verification, and identify how multi"
+      }
+    ],
+    "auditor_output": {
+      "auditor": "rubric_auditor",
+      "poi_passed": true,
+      "consensus_verdict": "VERIFIED_WITH_CAVEATS",
+      "consensus_agreement_pct": 74.58,
+      "overall_rubric_score": 95.23,
+      "outlier_nodes": [
+        "cor-miner-rogue9"
+      ],
+      "recommended_action": "ACCEPT_VERIFIED_OUTPUT"
+    }
+  },
+  "node_results": [
+    {
+      "node_id": "cor-miner-sg1",
+      "session_id": 101,
+      "region": "ap-southeast-1",
+      "model": "oss-20b",
+      "api_mode": "openai_chat",
+      "output_text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.95, \"summary\": \"Cortensor PoI requires multi-node redundant inference plus semantic consensus scoring; single-node completion alone does not detect silent hallucination.\", \"findings\": [\"Redundant multi-miner fan-out catches divergent completions\", \"Semantic consensus + rubric scoring isolates Byzantine outliers\", \"OpenMinion 0.1.25 CortensorProvider requires parallel fan-out patch for concurrent PoI\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\", \"openminion/adapter.py#L823\"]}",
+      "parsed_json": {
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.95,
+        "summary": "Cortensor PoI requires multi-node redundant inference plus semantic consensus scoring; single-node completion alone does not detect silent hallucination.",
+        "findings": [
+          "Redundant multi-miner fan-out catches divergent completions",
+          "Semantic consensus + rubric scoring isolates Byzantine outliers",
+          "OpenMinion 0.1.25 CortensorProvider requires parallel fan-out patch for concurrent PoI"
+        ],
+        "citations": [
+          "CORTENSOR-POI-SPEC",
+          "openminion/adapter.py#L315",
+          "openminion/adapter.py#L823"
+        ]
+      },
+      "latency_ms": 588,
+      "attempts": 1,
+      "urn_retry_recovered": false,
+      "error_code": null,
+      "error_message": null,
+      "prompt_tokens": 48,
+      "completion_tokens": 104,
+      "task_hash": "0x2f98c54e4e3d302f",
+      "raw_meta": {
+        "mode": "offline_deterministic_replay",
+        "precommit_verified": true,
+        "empty_urn_recovered": false
+      }
+    },
+    {
+      "node_id": "cor-miner-eu2",
+      "session_id": 102,
+      "region": "eu-central-1",
+      "model": "oss-20b",
+      "api_mode": "openai_chat",
+      "output_text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.93, \"summary\": \"Proof-of-Inference relies on redundant multi-node execution and semantic consensus checks because a single miner cannot guarantee truthfulness.\", \"findings\": [\"Multi-node fan-out exposes hallucinating or drifted miners\", \"Consensus matrix and rubric scores isolate Byzantine outliers\", \"Upstream OpenMinion CortensorProvider executes sessions sequentially\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\"]}",
+      "parsed_json": {
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.93,
+        "summary": "Proof-of-Inference relies on redundant multi-node execution and semantic consensus checks because a single miner cannot guarantee truthfulness.",
+        "findings": [
+          "Multi-node fan-out exposes hallucinating or drifted miners",
+          "Consensus matrix and rubric scores isolate Byzantine outliers",
+          "Upstream OpenMinion CortensorProvider executes sessions sequentially"
+        ],
+        "citations": [
+          "CORTENSOR-POI-SPEC",
+          "openminion/adapter.py#L315"
+        ]
+      },
+      "latency_ms": 640,
+      "attempts": 1,
+      "urn_retry_recovered": false,
+      "error_code": null,
+      "error_message": null,
+      "prompt_tokens": 48,
+      "completion_tokens": 94,
+      "task_hash": "0x9fbc4bc1325a945d",
+      "raw_meta": {
+        "mode": "offline_deterministic_replay",
+        "precommit_verified": true,
+        "empty_urn_recovered": false
+      }
+    },
+    {
+      "node_id": "cor-miner-us4",
+      "session_id": 103,
+      "region": "us-east-2",
+      "model": "oss-20b",
+      "api_mode": "openai_chat",
+      "output_text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.92, \"summary\": \"Verified: Cortensor PoI combines redundant multi-miner inference with semantic consensus and rubric evaluation to filter silent hallucinations.\", \"findings\": [\"Single-node inference is vulnerable to silent drift\", \"Redundant multi-node consensus detects Byzantine outliers\", \"Parallel session fan-out improves verifier latency vs sequential polling\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L823\"]}",
+      "parsed_json": {
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.92,
+        "summary": "Verified: Cortensor PoI combines redundant multi-miner inference with semantic consensus and rubric evaluation to filter silent hallucinations.",
+        "findings": [
+          "Single-node inference is vulnerable to silent drift",
+          "Redundant multi-node consensus detects Byzantine outliers",
+          "Parallel session fan-out improves verifier latency vs sequential polling"
+        ],
+        "citations": [
+          "CORTENSOR-POI-SPEC",
+          "openminion/adapter.py#L823"
+        ]
+      },
+      "latency_ms": 710,
+      "attempts": 2,
+      "urn_retry_recovered": true,
+      "error_code": null,
+      "error_message": null,
+      "prompt_tokens": 48,
+      "completion_tokens": 96,
+      "task_hash": "0xff97b8a2ef9e2dd9",
+      "raw_meta": {
+        "mode": "offline_deterministic_replay",
+        "precommit_verified": true,
+        "empty_urn_recovered": true
+      }
+    },
+    {
+      "node_id": "cor-miner-jp3",
+      "session_id": 104,
+      "region": "ap-northeast-1",
+      "model": "oss-20b",
+      "api_mode": "openai_chat",
+      "output_text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.94, \"summary\": \"Cortensor PoI verification depends on multi-node redundant inference and semantic consensus scoring to flag hallucinating outliers.\", \"findings\": [\"Multi-miner redundancy protects against single-node hallucination\", \"Consensus matrix + rubric grading flags outlier nodes\", \"OpenMinion 0.1.25 adapter needs URL mode and parallel fan-out fixes\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\", \"openminion/adapter.py#L823\"]}",
+      "parsed_json": {
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.94,
+        "summary": "Cortensor PoI verification depends on multi-node redundant inference and semantic consensus scoring to flag hallucinating outliers.",
+        "findings": [
+          "Multi-miner redundancy protects against single-node hallucination",
+          "Consensus matrix + rubric grading flags outlier nodes",
+          "OpenMinion 0.1.25 adapter needs URL mode and parallel fan-out fixes"
+        ],
+        "citations": [
+          "CORTENSOR-POI-SPEC",
+          "openminion/adapter.py#L315",
+          "openminion/adapter.py#L823"
+        ]
+      },
+      "latency_ms": 622,
+      "attempts": 1,
+      "urn_retry_recovered": false,
+      "error_code": null,
+      "error_message": null,
+      "prompt_tokens": 48,
+      "completion_tokens": 100,
+      "task_hash": "0x948456601876fa26",
+      "raw_meta": {
+        "mode": "offline_deterministic_replay",
+        "precommit_verified": true,
+        "empty_urn_recovered": false
+      }
+    },
+    {
+      "node_id": "cor-miner-rogue9",
+      "session_id": 105,
+      "region": "sa-east-1",
+      "model": "oss-20b",
+      "api_mode": "openai_chat",
+      "output_text": "{\"verdict\": \"REJECTED\", \"confidence\": 0.41, \"summary\": \"Single node inference is always deterministic and never needs consensus verification or citations.\", \"findings\": [\"Consensus is unnecessary overhead\"], \"citations\": []}",
+      "parsed_json": {
+        "verdict": "REJECTED",
+        "confidence": 0.41,
+        "summary": "Single node inference is always deterministic and never needs consensus verification or citations.",
+        "findings": [
+          "Consensus is unnecessary overhead"
+        ],
+        "citations": []
+      },
+      "latency_ms": 2340,
+      "attempts": 1,
+      "urn_retry_recovered": false,
+      "error_code": null,
+      "error_message": null,
+      "prompt_tokens": 48,
+      "completion_tokens": 50,
+      "task_hash": "0x990e3512090d6687",
+      "raw_meta": {
+        "mode": "offline_deterministic_replay",
+        "precommit_verified": true,
+        "empty_urn_recovered": false
+      }
+    }
+  ],
+  "consensus_report": {
+    "consensus_verdict": "VERIFIED_WITH_CAVEATS",
+    "consensus_agreement_pct": 74.58,
+    "honest_quorum_count": 4,
+    "total_nodes": 5,
+    "outlier_node_ids": [
+      "cor-miner-rogue9"
+    ],
+    "median_latency_ms": 640.0,
+    "p95_latency_ms": 2340.0,
+    "latency_stdev_ms": 761.57,
+    "overall_rubric_score": 95.23,
+    "synthesized_summary": "Cortensor PoI requires multi-node redundant inference plus semantic consensus scoring; single-node completion alone does not detect silent hallucination.",
+    "synthesized_citations": [
+      "CORTENSOR-POI-SPEC",
+      "openminion/adapter.py#L315",
+      "openminion/adapter.py#L823"
+    ],
+    "similarity_matrix": [
+      [
+        1.0,
+        0.7038,
+        0.752,
+        0.8585,
+        0.0677
+      ],
+      [
+        0.7038,
+        1.0,
+        0.5948,
+        0.708,
+        0.0848
+      ],
+      [
+        0.752,
+        0.5948,
+        1.0,
+        0.7181,
+        0.0985
+      ],
+      [
+        0.8585,
+        0.708,
+        0.7181,
+        1.0,
+        0.1043
+      ],
+      [
+        0.0677,
+        0.0848,
+        0.0985,
+        0.1043,
+        1.0
+      ]
+    ],
+    "node_scores": [
+      {
+        "node_id": "cor-miner-sg1",
+        "session_id": 101,
+        "region": "ap-southeast-1",
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.95,
+        "latency_ms": 588,
+        "schema_score": 25.0,
+        "citation_score": 25.0,
+        "reasoning_score": 25.0,
+        "consensus_score": 21.6,
+        "total_rubric_score": 96.6,
+        "mean_peer_similarity": 0.7714,
+        "is_outlier": false,
+        "outlier_reasons": [],
+        "urn_retry_recovered": false
+      },
+      {
+        "node_id": "cor-miner-eu2",
+        "session_id": 102,
+        "region": "eu-central-1",
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.93,
+        "latency_ms": 640,
+        "schema_score": 25.0,
+        "citation_score": 25.0,
+        "reasoning_score": 25.0,
+        "consensus_score": 18.73,
+        "total_rubric_score": 93.73,
+        "mean_peer_similarity": 0.6689,
+        "is_outlier": false,
+        "outlier_reasons": [],
+        "urn_retry_recovered": false
+      },
+      {
+        "node_id": "cor-miner-us4",
+        "session_id": 103,
+        "region": "us-east-2",
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.92,
+        "latency_ms": 710,
+        "schema_score": 25.0,
+        "citation_score": 25.0,
+        "reasoning_score": 25.0,
+        "consensus_score": 19.27,
+        "total_rubric_score": 94.27,
+        "mean_peer_similarity": 0.6883,
+        "is_outlier": false,
+        "outlier_reasons": [],
+        "urn_retry_recovered": true
+      },
+      {
+        "node_id": "cor-miner-jp3",
+        "session_id": 104,
+        "region": "ap-northeast-1",
+        "verdict": "VERIFIED_WITH_CAVEATS",
+        "confidence": 0.94,
+        "latency_ms": 622,
+        "schema_score": 25.0,
+        "citation_score": 25.0,
+        "reasoning_score": 25.0,
+        "consensus_score": 21.32,
+        "total_rubric_score": 96.32,
+        "mean_peer_similarity": 0.7615,
+        "is_outlier": false,
+        "outlier_reasons": [],
+        "urn_retry_recovered": false
+      },
+      {
+        "node_id": "cor-miner-rogue9",
+        "session_id": 105,
+        "region": "sa-east-1",
+        "verdict": "REJECTED",
+        "confidence": 0.41,
+        "latency_ms": 2340,
+        "schema_score": 25.0,
+        "citation_score": 0.0,
+        "reasoning_score": 16.0,
+        "consensus_score": 2.68,
+        "total_rubric_score": 43.68,
+        "mean_peer_similarity": 0.0959,
+        "is_outlier": true,
+        "outlier_reasons": [
+          "verdict_divergence:REJECTED!=majority(VERIFIED_WITH_CAVEATS)",
+          "low_peer_similarity:0.10<0.42",
+          "missing_evidence_citations",
+          "latency_anomaly:2340ms>2.2x_median(640ms)"
+        ],
+        "urn_retry_recovered": false
+      }
+    ],
+    "poi_passed": true
+  },
+  "turn_stream": [
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7569bea05182",
+      "sequence": 1,
+      "event_id": "trace-7569bea05182:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "miner_probe_0",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": "subagent-492eaadf50df"
+      },
+      "timestamp": "2026-12-03T01:43:45.529041+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7569bea05182",
+      "sequence": 2,
+      "event_id": "trace-7569bea05182:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.95, \"summary\": \"Cortensor PoI requires multi-node redundant inference plus semantic consensus scoring; single-node completion alone does not detect silent hallucination.\", \"findings\": [\"Redundant multi-miner fan-out catches divergent completions\", \"Semantic consensus + rubric scoring isolates Byzantine outliers\", \"OpenMinion 0.1.25 CortensorProvider requires parallel fan-out patch for concurrent PoI\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\", \"openminion/adapter.py#L823\"]}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529213+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7569bea05182",
+      "sequence": 3,
+      "event_id": "trace-7569bea05182:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529216+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7a36534a1526",
+      "sequence": 1,
+      "event_id": "trace-7a36534a1526:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "miner_probe_1",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": "subagent-6141f8994296"
+      },
+      "timestamp": "2026-12-03T01:43:45.529267+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7a36534a1526",
+      "sequence": 2,
+      "event_id": "trace-7a36534a1526:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.93, \"summary\": \"Proof-of-Inference relies on redundant multi-node execution and semantic consensus checks because a single miner cannot guarantee truthfulness.\", \"findings\": [\"Multi-node fan-out exposes hallucinating or drifted miners\", \"Consensus matrix and rubric scores isolate Byzantine outliers\", \"Upstream OpenMinion CortensorProvider executes sessions sequentially\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\"]}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529272+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-7a36534a1526",
+      "sequence": 3,
+      "event_id": "trace-7a36534a1526:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529274+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ae8b33a3d925",
+      "sequence": 1,
+      "event_id": "trace-ae8b33a3d925:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "miner_probe_2",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": "subagent-0535b1aa7a5a"
+      },
+      "timestamp": "2026-12-03T01:43:45.529317+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ae8b33a3d925",
+      "sequence": 2,
+      "event_id": "trace-ae8b33a3d925:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.92, \"summary\": \"Verified: Cortensor PoI combines redundant multi-miner inference with semantic consensus and rubric evaluation to filter silent hallucinations.\", \"findings\": [\"Single-node inference is vulnerable to silent drift\", \"Redundant multi-node consensus detects Byzantine outliers\", \"Parallel session fan-out improves verifier latency vs sequential polling\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L823\"]}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529321+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ae8b33a3d925",
+      "sequence": 3,
+      "event_id": "trace-ae8b33a3d925:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529324+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-794a7401469d",
+      "sequence": 1,
+      "event_id": "trace-794a7401469d:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "miner_probe_3",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": "subagent-d569e4389398"
+      },
+      "timestamp": "2026-12-03T01:43:45.529363+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-794a7401469d",
+      "sequence": 2,
+      "event_id": "trace-794a7401469d:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"confidence\": 0.94, \"summary\": \"Cortensor PoI verification depends on multi-node redundant inference and semantic consensus scoring to flag hallucinating outliers.\", \"findings\": [\"Multi-miner redundancy protects against single-node hallucination\", \"Consensus matrix + rubric grading flags outlier nodes\", \"OpenMinion 0.1.25 adapter needs URL mode and parallel fan-out fixes\"], \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\", \"openminion/adapter.py#L823\"]}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529367+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-794a7401469d",
+      "sequence": 3,
+      "event_id": "trace-794a7401469d:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529370+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-5fda427a2f60",
+      "sequence": 1,
+      "event_id": "trace-5fda427a2f60:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "miner_probe_4",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": "subagent-75555bb1ef84"
+      },
+      "timestamp": "2026-12-03T01:43:45.529410+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-5fda427a2f60",
+      "sequence": 2,
+      "event_id": "trace-5fda427a2f60:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"REJECTED\", \"confidence\": 0.41, \"summary\": \"Single node inference is always deterministic and never needs consensus verification or citations.\", \"findings\": [\"Consensus is unnecessary overhead\"], \"citations\": []}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529414+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-5fda427a2f60",
+      "sequence": 3,
+      "event_id": "trace-5fda427a2f60:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529416+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-b4cdf292f236",
+      "sequence": 1,
+      "event_id": "trace-b4cdf292f236:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "poi_coordinator",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": null
+      },
+      "timestamp": "2026-12-03T01:43:45.529441+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-b4cdf292f236",
+      "sequence": 2,
+      "event_id": "trace-b4cdf292f236:2",
+      "kind": "approval",
+      "data": {
+        "phase": "requested",
+        "approval_id": "appr-c818527b",
+        "tool_name": "transfer_to_rubric_auditor",
+        "preview": "Delegate verification payload via transfer_to_rubric_auditor"
+      },
+      "timestamp": "2026-12-03T01:43:45.529448+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-b4cdf292f236",
+      "sequence": 3,
+      "event_id": "trace-b4cdf292f236:3",
+      "kind": "approval",
+      "data": {
+        "phase": "resolved",
+        "approval_id": "appr-c818527b",
+        "tool_name": "transfer_to_rubric_auditor",
+        "outcome": "allow_once"
+      },
+      "timestamp": "2026-12-03T01:43:45.529452+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-b4cdf292f236",
+      "sequence": 4,
+      "event_id": "trace-b4cdf292f236:4",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"verdict\": \"VERIFIED_WITH_CAVEATS\", \"agreement_pct\": 74.58, \"rubric_score\": 95.23, \"outliers\": [\"cor-miner-rogue9\"], \"summary\": \"Cortensor PoI requires multi-node redundant inference plus semantic consensus scoring; single-node completion alone does not detect silent hallucination.\", \"citations\": [\"CORTENSOR-POI-SPEC\", \"openminion/adapter.py#L315\", \"openminion/adapter.py#L823\"]}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529461+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-b4cdf292f236",
+      "sequence": 5,
+      "event_id": "trace-b4cdf292f236:5",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529463+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ee1a1412f326",
+      "sequence": 1,
+      "event_id": "trace-ee1a1412f326:1",
+      "kind": "status",
+      "data": {
+        "phase": "started",
+        "agent_id": "rubric_auditor",
+        "session_id": "poi-cortensor_poi_grounding-cfe87abc",
+        "subagent_context_id": null
+      },
+      "timestamp": "2026-12-03T01:43:45.529548+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ee1a1412f326",
+      "sequence": 2,
+      "event_id": "trace-ee1a1412f326:2",
+      "kind": "final_text",
+      "data": {
+        "text": "{\"auditor\": \"rubric_auditor\", \"poi_passed\": true, \"consensus_verdict\": \"VERIFIED_WITH_CAVEATS\", \"consensus_agreement_pct\": 74.58, \"overall_rubric_score\": 95.23, \"outlier_nodes\": [\"cor-miner-rogue9\"], \"recommended_action\": \"ACCEPT_VERIFIED_OUTPUT\"}"
+      },
+      "timestamp": "2026-12-03T01:43:45.529556+00:00"
+    },
+    {
+      "schema_version": "openminion.turn-stream.v1",
+      "trace_id": "trace-ee1a1412f326",
+      "sequence": 3,
+      "event_id": "trace-ee1a1412f326:3",
+      "kind": "status",
+      "data": {
+        "phase": "completed",
+        "terminal": true
+      },
+      "timestamp": "2026-12-03T01:43:45.529558+00:00"
+    }
+  ],
+  "building_blocks_scorecard": [
+    {
+      "id": "bb-01",
+      "module": "openminion.Agent",
+      "source_ref": "src/openminion/api/agent.py#L66-L441",
+      "status": "VERIFIED",
+      "score": 92,
+      "summary": "Clean typed context manager, session continuity, and run-scoped tool registration with rollback.",
+      "finding": "Edge case at L443-456: `_extract_json_object()` stops at the first `{...}` block even if the schema-valid JSON appears later in prose."
+    },
+    {
+      "id": "bb-02",
+      "module": "openminion.tool (@tool)",
+      "source_ref": "src/openminion/tools/decorator.py#L181-L352",
+      "status": "VERIFIED",
+      "score": 95,
+      "summary": "Declarative `min_scope='READ_ONLY'`, `idempotent=True`, Pydantic args derivation, and injective exposure profile IDs.",
+      "finding": "Works cleanly; read-only tools skip approval prompts while write-safe defaults trigger policy confirmation as documented."
+    },
+    {
+      "id": "bb-03",
+      "module": "openminion.api.APIRuntime & RuntimeTurnHandle",
+      "source_ref": "src/openminion/api/runtime.py#L35-L182",
+      "status": "VERIFIED",
+      "score": 90,
+      "summary": "Typed `openminion.turn-stream.v1` streaming (`status`, `approval`, `final_text`), idempotency keys, and operator telemetry.",
+      "finding": "Strong contract discipline; active turn handles remain process-local as documented in `API_COMPATIBILITY.md`."
+    },
+    {
+      "id": "bb-04",
+      "module": "openminion.Handoff & subagent()",
+      "source_ref": "src/openminion/api/handoff.py#L23-L321",
+      "status": "ROUGH_EDGE",
+      "score": 76,
+      "summary": "Bounded `SubagentRunContext` with lineage IDs, allowlists, and non-resharable delegated memory posture.",
+      "finding": "Rough edge at L168-181: `build_delegate_tool()` calls `handoff.target.run(message)` without propagating parent `cancel_event`, `timeout_seconds`, or `approval_callback`."
+    },
+    {
+      "id": "bb-05",
+      "module": "CortensorProvider URL Mode Classifier",
+      "source_ref": "src/openminion/modules/llm/providers/cortensor/adapter.py#L818-L825",
+      "status": "BUG_FOUND",
+      "score": 45,
+      "summary": "Auto-detects `openai_chat` vs `cortensor_completion` from `base_url`.",
+      "finding": "BUG at L823: `path.endswith('/completions')` matches `/v1/chat/completions`, misrouting OpenAI-compatible Portal URLs into direct Router mode (`INVALID_ARGUMENT: missing session_id`)."
+    },
+    {
+      "id": "bb-06",
+      "module": "CortensorProvider Parallel Session Fan-out",
+      "source_ref": "src/openminion/modules/llm/providers/cortensor/adapter.py#L314-L355",
+      "status": "BUG_FOUND",
+      "score": 52,
+      "summary": "Parses `CORTENSOR_SESSION_PARALLEL_REQUESTS` in `cortensor/config.py#L30-L79` for multi-session routing.",
+      "finding": "GAP at L315: `_complete_via_completion_mode()` loops sequentially over `candidates` and never uses `session_parallel_requests`, blocking native parallel PoI fan-out."
+    },
+    {
+      "id": "bb-07",
+      "module": "CortensorProvider healthcheck()",
+      "source_ref": "src/openminion/modules/llm/providers/cortensor/adapter.py#L913-L915",
+      "status": "BUG_FOUND",
+      "score": 40,
+      "summary": "Provider readiness hook invoked by diagnostic tooling.",
+      "finding": "STUB at L913-915: `del config; return {'ok': True, 'provider': self.name}` \u2014 never checks endpoint reachability, credentials, or session IDs."
+    },
+    {
+      "id": "bb-08",
+      "module": "CortensorProvider max_tokens Floor & Prompt Builder",
+      "source_ref": "src/openminion/modules/llm/providers/cortensor/adapter.py#L587-L674",
+      "status": "ROUGH_EDGE",
+      "score": 65,
+      "summary": "Constructs raw completion prompts and resolves token limits for 20B models.",
+      "finding": "L665-674 forces `max_tokens >= 4096` even when callers request 256-512 tokens; L608 treats `messages[-1]` as `user:` even after a tool response remapped to `assistant`."
+    },
+    {
+      "id": "bb-09",
+      "module": "Cortensor Empty/URN Response Classifier",
+      "source_ref": "src/openminion/modules/llm/providers/cortensor/response_payloads.py#L85-L114",
+      "status": "ROUGH_EDGE",
+      "score": 68,
+      "summary": "Distinguishes `EMPTY_URN_CONTENT`, `EMPTY_PAYLOAD`, and `MALFORMED_PAYLOAD` with retry telemetry.",
+      "finding": "L92 matches `'task_id' in str(response_payload).lower()`, misclassifying normal empty completions containing a `task_id` metadata field as pending off-chain URNs."
+    },
+    {
+      "id": "bb-10",
+      "module": "Setup Catalog & Packaging Footprint",
+      "source_ref": "src/openminion/modules/llm/setup_catalog.py#L129-L153 & pyproject.toml#L10-L49",
+      "status": "ROUGH_EDGE",
+      "score": 72,
+      "summary": "First-class `cortensor-portal` and `cortensor-router` presets out of the box.",
+      "finding": "Portal uses `oss-20b` (`timeout=480s`) while Router uses `gpt-oss-20b` (`timeout=None`); core SDK requires Python >=3.11 and pulls 16 heavy CLI/UI deps (`Pillow`, `alembic`, `prompt-toolkit`)."
+    }
+  ]
+}

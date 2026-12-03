@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cortensor OpenMinion Verifier — PoI Agent Inspector</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1526;
+      --surface-2: #141e35;
+      --border: #223052;
+      --text: #eaf1ff;
+      --muted: #8ea1c7;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 12% 0%, #111c36 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 16px 10px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 13px;
+      background: rgba(14, 21, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 9px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand .sub {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .tab-btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 9px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+    }
+    .kpi .label {
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi .val {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 1px;
+      font-family: var(--font-mono);
+    }
+    .kpi .hint {
+      color: var(--muted);
+      font-size: 10.5px;
+      margin-top: 1px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 10px;
+    }
+    .grid-consensus {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fbff;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill.ok { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+    .pill.warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    .pill.err { background: rgba(251, 113, 133, 0.14); color: var(--rose); border-color: rgba(251, 113, 133, 0.35); }
+    .pill.info { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .stream-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 295px;
+      overflow: hidden;
+    }
+    .stream-row {
+      background: var(--surface-2);
+      border: 1px solid #1d2b4a;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stream-row .seq { color: var(--cyan); min-width: 28px; }
+    .stream-row .kind { color: var(--violet); min-width: 68px; font-weight: 700; }
+    .stream-row .msg { color: #d5e2ff; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .tool-box {
+      background: var(--surface-2);
+      border: 1px solid #1f2e50;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .tool-box .tname { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); font-weight: 700; }
+    .tool-box .tdesc { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(34, 48, 82, 0.55);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .bar-wrap {
+      width: 72px;
+      height: 7px;
+      background: #1a2642;
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid #263963;
+      border-left: 3px solid var(--emerald);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #dbe8ff;
+      line-height: 1.4;
+    }
+    .cite-chip {
+      display: inline-block;
+      margin: 4px 5px 0 0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #d8c8ff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+    }
+    .bb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .bb-card {
+      background: var(--surface-2);
+      border: 1px solid #213154;
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+    .bb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .bb-name { font-weight: 700; font-size: 11.5px; color: #f1f6ff; }
+    .bb-ref { font-family: var(--font-mono); font-size: 9.8px; color: var(--cyan); margin-top: 1px; }
+    .bb-finding { font-size: 10.5px; color: #cbd8f5; margin-top: 3px; line-height: 1.35; }
+    .bb-finding code {
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #93e5ff;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+    .mono { font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">OM</div>
+        <div>
+          <h1>Cortensor OpenMinion Verifier</h1>
+          <div class="sub" id="subtitle">Decentralized Multi-Node Proof-of-Inference (PoI) Agent · OpenMinion 0.1.25 SDK Audit</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="scenarioSelect" aria-label="Verification Scenario">
+          <option value="cortensor_poi_grounding">Scenario: Cortensor PoI Grounding</option>
+          <option value="smart_contract_audit">Scenario: Smart Contract Audit</option>
+          <option value="financial_risk_policy">Scenario: Financial Risk Policy</option>
+        </select>
+        <button class="primary" id="runBtn">Run PoI Verification</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="workflow">1. OpenMinion Workflow &amp; Stream</button>
+      <button class="tab-btn" data-tab="consensus">2. PoI Consensus Matrix &amp; Rubric</button>
+      <button class="tab-btn" data-tab="feedback">3. Building Blocks Tested &amp; Bugs (0.1.25)</button>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="label">Consensus Verdict</div>
+        <div class="val" id="kpiVerdict" style="font-size:15px; color: var(--emerald);">—</div>
+        <div class="hint" id="kpiPoiPass">PoI Quorum Status</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Semantic Agreement</div>
+        <div class="val" id="kpiAgreement" style="color: var(--cyan);">—</div>
+        <div class="hint" id="kpiQuorum">Honest Quorum</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Rubric Score</div>
+        <div class="val" id="kpiRubric" style="color: var(--violet);">—</div>
+        <div class="hint">Schema · Citations · Depth</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Latency Spread</div>
+        <div class="val" id="kpiLatency" style="color: var(--amber);">—</div>
+        <div class="hint" id="kpiStdev">Median / p95 / stdev</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Outliers Flagged</div>
+        <div class="val" id="kpiOutliers" style="color: var(--rose);">—</div>
+        <div class="hint" id="kpiOutlierIds">Byzantine Isolation</div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: WORKFLOW & STREAM -->
+    <section class="panel active" id="panel-workflow">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">OpenMinion 0.1.25 Multi-Node PoI Topology</div>
+            <span class="pill info" id="badgeMode">offline · openai_chat</span>
+          </div>
+          <svg id="workflowSvg" viewBox="0 0 680 250" width="100%" height="232" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="tools-grid" id="toolsGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">openminion.turn-stream.v1 Event Trace</div>
+            <span class="pill ok" id="badgeHandoff">Handoff: allow_once</span>
+          </div>
+          <div class="stream-list" id="streamList"></div>
+          <div class="summary-box" id="workflowSummary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: CONSENSUS MATRIX & RUBRIC -->
+    <section class="panel" id="panel-consensus">
+      <div class="grid-consensus">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">N×N Pairwise Semantic Similarity Matrix</div>
+            <span class="pill ok" id="matrixLegend">0.00 → 1.00</span>
+          </div>
+          <svg id="matrixSvg" viewBox="0 0 410 286" width="100%" height="278" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="summary-box" id="synthesizedBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Per-Node Rubric Breakdown &amp; Outlier Diagnostics</div>
+            <span class="pill err" id="outlierBadge">1 Outlier Isolated</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Node / Session</th>
+                <th>Verdict</th>
+                <th>Rubric (/100)</th>
+                <th>Peer Sim</th>
+                <th>Latency</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="nodeTableBody"></tbody>
+          </table>
+          <div class="summary-box" style="border-left-color: var(--amber); margin-top: 12px;" id="outlierDiagBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: BUILDING BLOCKS TESTED & FEEDBACK -->
+    <section class="panel" id="panel-feedback">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">OpenMinion 0.1.25 Building Blocks Tested — Verified Source Audit &amp; Bug Reports</div>
+          <div style="display:flex; gap:6px;">
+            <span class="pill ok">3 Verified Clean</span>
+            <span class="pill warn">4 Rough Edges</span>
+            <span class="pill err">3 Confirmed Bugs</span>
+          </div>
+        </div>
+        <div class="bb-grid" id="bbGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentTrace = null;
+
+    function setActiveTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.panel').forEach(p => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+
+    function heatColor(val) {
+      if (val >= 0.80) return '#059669';
+      if (val >= 0.65) return '#0d9488';
+      if (val >= 0.45) return '#0284c7';
+      if (val >= 0.25) return '#b45309';
+      return '#be123c';
+    }
+
+    function renderWorkflowSvg(trace) {
+      const svg = document.getElementById('workflowSvg');
+      const nodes = trace.consensus_report.node_scores;
+      const ys = [26, 72, 118, 164, 210];
+      let edges = '';
+      let minerBoxes = '';
+
+      nodes.forEach((n, i) => {
+        const y = ys[i] || (26 + i * 44);
+        const isOut = n.is_outlier;
+        const stroke = isOut ? '#fb7185' : '#34d399';
+        const fill = isOut ? 'rgba(251,113,133,0.12)' : 'rgba(52,211,153,0.10)';
+        edges += `<path d="M 162 125 C 210 125, 215 ${y + 15}, 256 ${y + 15}" stroke="${stroke}" stroke-width="1.8" fill="none" stroke-dasharray="${isOut ? '4 3' : ''}"/>`;
+        edges += `<path d="M 432 ${y + 15} C 468 ${y + 15}, 472 125, 504 125" stroke="${stroke}" stroke-width="1.8" fill="none" opacity="${isOut ? '0.5' : '0.95'}"/>`;
+        minerBoxes += `
+          <rect x="256" y="${y}" width="176" height="31" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.3"/>
+          <text x="266" y="${y + 13}" fill="#eef5ff" font-size="10.5" font-weight="700" font-family="monospace">${n.node_id}</text>
+          <text x="266" y="${y + 25}" fill="#9ab0d9" font-size="9.5" font-family="monospace">s=${n.session_id} · ${n.latency_ms}ms · ${n.total_rubric_score}/100</text>
+          <circle cx="420" cy="${y + 15}" r="4.5" fill="${stroke}"/>
+        `;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="coordGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0284c7" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+        ${edges}
+        <rect x="10" y="78" width="152" height="94" rx="10" fill="url(#coordGrad)" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="22" y="101" fill="#38bdf8" font-size="10" font-weight="700" font-family="monospace">OPENMINION AGENT</text>
+        <text x="22" y="119" fill="#ffffff" font-size="12.5" font-weight="700">poi_coordinator</text>
+        <text x="22" y="137" fill="#b7c8ea" font-size="10" font-family="monospace">4 @tool READ_ONLY</text>
+        <text x="22" y="153" fill="#b7c8ea" font-size="10" font-family="monospace">5 parallel subagent()</text>
+
+        <text x="258" y="14" fill="#8ea1c7" font-size="9.5" font-weight="700" font-family="monospace">PARALLEL CORTENSOR MINER SUBAGENTS</text>
+        ${minerBoxes}
+
+        <rect x="504" y="74" width="166" height="102" rx="10" fill="rgba(167,139,250,0.14)" stroke="#a78bfa" stroke-width="1.6"/>
+        <text x="516" y="96" fill="#c4b5fd" font-size="9.5" font-weight="700" font-family="monospace">HANDOFF + APPROVAL</text>
+        <text x="516" y="114" fill="#ffffff" font-size="12.5" font-weight="700">rubric_auditor</text>
+        <text x="516" y="133" fill="#34d399" font-size="10.5" font-weight="700" font-family="monospace">PoI: ${trace.consensus_report.poi_passed ? 'PASSED' : 'FAILED'}</text>
+        <text x="516" y="149" fill="#cbd5f5" font-size="10" font-family="monospace">Quorum: ${trace.consensus_report.honest_quorum_count}/${trace.consensus_report.total_nodes}</text>
+        <text x="516" y="164" fill="#fb7185" font-size="10" font-family="monospace">Outliers: ${trace.consensus_report.outlier_node_ids.length}</text>
+      `;
+    }
+
+    function renderMatrixSvg(trace) {
+      const svg = document.getElementById('matrixSvg');
+      const nodes = trace.consensus_report.node_scores;
+      const mat = trace.consensus_report.similarity_matrix;
+      const n = nodes.length;
+      const cell = 49;
+      const left = 112;
+      const top = 34;
+      let html = '';
+
+      nodes.forEach((node, i) => {
+        const shortName = node.node_id.replace('cor-miner-', '');
+        html += `<text x="${left + i * cell + cell / 2}" y="${top - 10}" text-anchor="middle" fill="${node.is_outlier ? '#fb7185' : '#9fb4dd'}" font-size="10.5" font-weight="700" font-family="monospace">${shortName}</text>`;
+        html += `<text x="${left - 10}" y="${top + i * cell + cell / 2 + 4}" text-anchor="end" fill="${node.is_outlier ? '#fb7185' : '#cbd8f5'}" font-size="10.5" font-weight="700" font-family="monospace">${node.node_id}</text>`;
+        for (let j = 0; j < n; j++) {
+          const val = mat[i][j];
+          const x = left + j * cell;
+          const y = top + i * cell;
+          const bg = heatColor(val);
+          html += `
+            <rect x="${x + 2}" y="${y + 2}" width="${cell - 4}" height="${cell - 4}" rx="6" fill="${bg}" fill-opacity="${i === j ? '0.92' : '0.82'}" stroke="#0b1222" stroke-width="1"/>
+            <text x="${x + cell / 2}" y="${y + cell / 2 + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="monospace">${val.toFixed(2)}</text>
+          `;
+        }
+      });
+      svg.innerHTML = html;
+    }
+
+    function formatInlineCode(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function renderTrace(trace) {
+      currentTrace = trace;
+      const r = trace.consensus_report;
+
+      document.getElementById('kpiVerdict').textContent = r.consensus_verdict;
+      document.getElementById('kpiPoiPass').textContent = r.poi_passed ? 'PoI Quorum: PASSED' : 'PoI Quorum: REVIEW';
+      document.getElementById('kpiAgreement').textContent = r.consensus_agreement_pct.toFixed(1) + '%';
+      document.getElementById('kpiQuorum').textContent = `${r.honest_quorum_count} of ${r.total_nodes} honest nodes`;
+      document.getElementById('kpiRubric').textContent = `${r.overall_rubric_score.toFixed(1)}/100`;
+      document.getElementById('kpiLatency').textContent = `${Math.round(r.median_latency_ms)}ms`;
+      document.getElementById('kpiStdev').textContent = `p95 ${Math.round(r.p95_latency_ms)}ms · σ ${Math.round(r.latency_stdev_ms)}ms`;
+      document.getElementById('kpiOutliers').textContent = String(r.outlier_node_ids.length);
+      document.getElementById('kpiOutlierIds').textContent = r.outlier_node_ids.join(', ') || 'None detected';
+
+      document.getElementById('badgeMode').textContent =
+        `${trace.execution_mode} · ${trace.cortensor_health.api_mode} · ${trace.cortensor_health.model}`;
+      const appr = (trace.handoff_audit.approval_events || [])[0];
+      document.getElementById('badgeHandoff').textContent =
+        `Handoff: ${appr ? appr.decision : trace.handoff_audit.coordinator_run_state}`;
+
+      renderWorkflowSvg(trace);
+      renderMatrixSvg(trace);
+
+      // Tools grid
+      document.getElementById('toolsGrid').innerHTML = trace.tools_registered.map(t => `
+        <div class="tool-box">
+          <div class="tname">@tool ${t.name} <span style="color:#34d399">[${t.min_scope}]</span></div>
+          <div class="tdesc">${t.description}</div>
+        </div>
+      `).join('');
+
+      // Turn stream: show the most recent 9 events (including handoff approval + auditor sign-off)
+      const tailEvents = trace.turn_stream.slice(-9);
+      document.getElementById('streamList').innerHTML = tailEvents.map((ev, idx) => {
+        const preview = ev.kind === 'approval'
+          ? `${ev.data.phase} ${ev.data.tool_name} -> ${ev.data.outcome || 'pending'}`
+          : ev.kind === 'status'
+          ? `phase=${ev.data.phase} agent=${ev.data.agent_id || 'terminal'}`
+          : String(ev.data.text || '').slice(0, 76);
+        const kindColor = ev.kind === 'approval' ? 'var(--amber)' : (ev.kind === 'final_text' ? 'var(--emerald)' : 'var(--violet)');
+        return `
+          <div class="stream-row">
+            <span class="seq">#${String(trace.turn_stream.length - tailEvents.length + idx + 1).padStart(2, '0')}</span>
+            <span class="kind" style="color:${kindColor}">${ev.kind}</span>
+            <span class="msg">${preview.replace(/</g, '&lt;')}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('workflowSummary').innerHTML = `
+        <strong>Synthesized Quorum Conclusion (${trace.scenario.title}):</strong><br/>
+        ${r.synthesized_summary}
+        <div>${r.synthesized_citations.map(c => `<span class="cite-chip">${c}</span>`).join('')}</div>
+      `;
+
+      document.getElementById('synthesizedBox').innerHTML = `
+        <strong>Verified Consensus Output:</strong> ${r.synthesized_summary}
+        <div>${r.synthesized_citations.map(c => `<span class="cite-chip">${c}</span>`).join('')}</div>
+      `;
+
+      // Node table
+      document.getElementById('outlierBadge').textContent =
+        `${r.outlier_node_ids.length} Outlier${r.outlier_node_ids.length === 1 ? '' : 's'} Isolated`;
+      document.getElementById('nodeTableBody').innerHTML = r.node_scores.map(s => {
+        const barColor = s.is_outlier ? '#fb7185' : '#34d399';
+        const statusPill = s.is_outlier
+          ? `<span class="pill err">OUTLIER</span>`
+          : (s.urn_retry_recovered ? `<span class="pill warn">QUORUM · URN RETRY</span>` : `<span class="pill ok">QUORUM</span>`);
+        return `
+          <tr>
+            <td class="mono"><strong>${s.node_id}</strong><br/><span style="color:var(--muted);font-size:10px;">s=${s.session_id} · ${s.region}</span></td>
+            <td class="mono" style="color:${s.is_outlier ? 'var(--rose)' : 'var(--emerald)'};font-weight:700;">${s.verdict}</td>
+            <td class="mono">
+              <div class="bar-wrap"><div class="bar-fill" style="width:${s.total_rubric_score}%;background:${barColor};"></div></div>
+              ${s.total_rubric_score.toFixed(1)}
+            </td>
+            <td class="mono">${s.mean_peer_similarity.toFixed(2)}</td>
+            <td class="mono" style="color:${s.latency_ms > 1500 ? 'var(--rose)' : '#d5e2ff'};">${s.latency_ms}ms</td>
+            <td>${statusPill}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const outliers = r.node_scores.filter(s => s.is_outlier);
+      document.getElementById('outlierDiagBox').innerHTML = outliers.length
+        ? `<strong>Outlier Quarantine Diagnostics:</strong> ` + outliers.map(o =>
+            `<span class="mono" style="color:var(--rose)">${o.node_id}</span> flagged for: <span class="mono">${o.outlier_reasons.join(' | ')}</span>`
+          ).join('<br/>')
+        : `<strong>All worker nodes passed consensus &amp; rubric gates.</strong>`;
+
+      // Building blocks grid
+      document.getElementById('bbGrid').innerHTML = trace.building_blocks_scorecard.map(bb => {
+        const cls = bb.status === 'VERIFIED' ? 'ok' : (bb.status === 'BUG_FOUND' ? 'err' : 'warn');
+        return `
+          <div class="bb-card">
+            <div class="bb-top">
+              <div class="bb-name">${bb.module}</div>
+              <span class="pill ${cls}">${bb.status} · ${bb.score}</span>
+            </div>
+            <div class="bb-ref">${bb.source_ref}</div>
+            <div class="bb-finding">${formatInlineCode(bb.finding)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadLatest() {
+      const res = await fetch('/api/trace/latest');
+      const data = await res.json();
+      document.getElementById('scenarioSelect').value = data.scenario.scenario_id;
+      renderTrace(data);
+    }
+
+    document.getElementById('runBtn').addEventListener('click', async () => {
+      const scenarioId = document.getElementById('scenarioSelect').value;
+      const btn = document.getElementById('runBtn');
+      btn.textContent = 'Running 5 Nodes...';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scenario_id: scenarioId, nodes: 5, mode: 'auto' })
+        });
+        const trace = await res.json();
+        renderTrace(trace);
+      } finally {
+        btn.textContent = 'Run PoI Verification';
+        btn.disabled = false;
+      }
+    });
+
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab && ['workflow', 'consensus', 'feedback'].includes(urlTab)) {
+      setActiveTab(urlTab);
+    }
+    loadLatest();
+  </script>
+</body>
+</html>
