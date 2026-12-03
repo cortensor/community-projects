@@ -1,0 +1,161 @@
+{
+  "run_id": "run-69aa9f604d",
+  "session_id": "sentinel-83127e39d3b6",
+  "provider_label": "local-llama-cpp-openai",
+  "model_name": "qwen2.5-1.5b-instruct",
+  "agent_text": "sentinel: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.",
+  "subagent_review": "sentinel: The sweep summary indicates that the Arbitrum-Sepolia-Cortensor-L2 node is in a healthy state with a latency of 815.45 ms and a SHA-256 hash of 26ef2068af76. The Base-Sepolia-Standby-RPC node is also healthy with a latency of 887.75 ms and a SHA-256 hash of 9634e926faac. However, the Degraded-Edge-Router-Canary node is marked as CRITICAL with a latency of 2300.59 ms and the same SHA-256 hash.",
+  "probes": [
+    {
+      "name": "Arbitrum-Sepolia-Cortensor-L2",
+      "url": "https://sepolia-rollup.arbitrum.io/rpc",
+      "kind": "evm_rpc",
+      "reachable": true,
+      "http_status": 200,
+      "latency_ms": 815.45,
+      "block_or_version": "block #334682113",
+      "chain_id_match": true,
+      "severity": "OK",
+      "evidence_sha256": "26ef2068af76c8c29d69899771593439a9a36a602898f0c92489933b16767589",
+      "checked_at_utc": "2026-12-03T10:39:55Z",
+      "error": ""
+    },
+    {
+      "name": "Base-Sepolia-Standby-RPC",
+      "url": "https://sepolia.base.org",
+      "kind": "evm_rpc",
+      "reachable": true,
+      "http_status": 200,
+      "latency_ms": 887.75,
+      "block_or_version": "block #66862851",
+      "chain_id_match": true,
+      "severity": "OK",
+      "evidence_sha256": "9634e926faac1d91f5f05102de378de553209d936cef41a395579b3a48a14edc",
+      "checked_at_utc": "2026-12-03T10:40:38Z",
+      "error": ""
+    },
+    {
+      "name": "Degraded-Edge-Router-Canary",
+      "url": "http://127.0.0.1:19999/v1",
+      "kind": "evm_rpc",
+      "reachable": false,
+      "http_status": 0,
+      "latency_ms": 2300.59,
+      "block_or_version": "",
+      "chain_id_match": true,
+      "severity": "CRITICAL",
+      "evidence_sha256": "bb2656ee40f2d9c1dace7c5a05c69cf6cce35ad246ef7c4507564c50203000e1",
+      "checked_at_utc": "2026-12-03T10:40:45Z",
+      "error": "ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"
+    }
+  ],
+  "verdicts": [
+    {
+      "target_name": "Arbitrum-Sepolia-Cortensor-L2",
+      "severity": "OK",
+      "summary": "evm_rpc status=200 latency=815.45ms block #334682113",
+      "recommended_action": "Keep active in primary routing pool",
+      "evidence_sha256": "26ef2068af76c8c29d69899771593439a9a36a602898f0c92489933b16767589"
+    },
+    {
+      "target_name": "Base-Sepolia-Standby-RPC",
+      "severity": "OK",
+      "summary": "evm_rpc status=200 latency=887.75ms block #66862851",
+      "recommended_action": "Keep active in primary routing pool",
+      "evidence_sha256": "9634e926faac1d91f5f05102de378de553209d936cef41a395579b3a48a14edc"
+    },
+    {
+      "target_name": "Degraded-Edge-Router-Canary",
+      "severity": "CRITICAL",
+      "summary": "evm_rpc status=0 latency=2300.59ms ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。",
+      "recommended_action": "Drain traffic and stage backup RPC failover",
+      "evidence_sha256": "bb2656ee40f2d9c1dace7c5a05c69cf6cce35ad246ef7c4507564c50203000e1"
+    }
+  ],
+  "failover_plan": {
+    "incident_id": "inc-5fa32eb459",
+    "degraded_endpoint": "Degraded-Edge-Router-Canary (http://127.0.0.1:19999/v1)",
+    "backup_endpoint": "Arbitrum-Sepolia-Cortensor-L2 (https://sepolia-rollup.arbitrum.io/rpc)",
+    "reason": "ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接.",
+    "evidence_sha256": "bb2656ee40f2d9c1dace7c5a05c69cf6cce35ad246ef7c4507564c50203000e1",
+    "operator_approved": true,
+    "staged_path": "D:\\赏金项目\\cortensor-sentinel-minion\\artifacts\\failover-inc-5fa32eb459.json",
+    "created_at_utc": "2026-12-03T10:42:50Z"
+  },
+  "approval_events": [
+    {
+      "tool_name": "stage_failover_plan",
+      "approval_id": "call_fc59f27db83a484db947a9940f92e638_1",
+      "args": {
+        "degraded_endpoint": "Degraded-Edge-Router-Canary (http://127.0.0.1:19999/v1)",
+        "backup_endpoint": "Arbitrum-Sepolia-Cortensor-L2 (https://sepolia-rollup.arbitrum.io/rpc)",
+        "reason": "ConnectError: [WinError 10061] 由于目标计算机积极拒绝，无法连接.",
+        "evidence_sha256": "bb2656ee40f2d9c1dace7c5a05c69cf6cce35ad246ef7c4507564c50203000e1"
+      },
+      "approved": true
+    }
+  ],
+  "runtime_diagnostics": {
+    "openminion_visible_tool_count": 106,
+    "sample_visible_tools": [
+      "agent.get",
+      "agent.list",
+      "browser",
+      "code.grep",
+      "code.patch",
+      "code.repo_index",
+      "code.repo_map",
+      "code.symbol_find"
+    ],
+    "subagent_context": {
+      "context_id": "subagent-55034efab714",
+      "parent_agent_id": "sentinel_coordinator",
+      "child_agent_id": "remediation_auditor",
+      "parent_run_id": "agent:sentinel_coordinator",
+      "child_run_id": "subagent-55034efab714:remediation_auditor",
+      "trace_parent_id": "agent:sentinel_coordinator",
+      "tool_allowlist": [],
+      "memory_posture": "none",
+      "memory_grant_id": null,
+      "delegated_memory_ancestor": false,
+      "timeout_seconds": 150,
+      "typed_result_handback": true,
+      "parent_transcript_inherited": false,
+      "hidden_reasoning_inherited": false,
+      "implicit_memory_write": false,
+      "cancelled": false
+    },
+    "coordinator_run_id": "22b31792b7f6406ca65b554893e8f0ea",
+    "coordinator_run_state": "completed"
+  },
+  "stats": {
+    "coordinator": {
+      "input_tokens": 33820,
+      "output_tokens": 1184,
+      "cache_read_tokens": 13849,
+      "llm_calls": 11,
+      "tool_calls": 3,
+      "tool_errors": 0,
+      "duration_ms": 170808
+    },
+    "failover_turn": {
+      "input_tokens": 18825,
+      "output_tokens": 797,
+      "cache_read_tokens": 4431,
+      "llm_calls": 8,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 111415
+    },
+    "auditor_subagent": {
+      "input_tokens": 4684,
+      "output_tokens": 460,
+      "cache_read_tokens": 646,
+      "llm_calls": 4,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "duration_ms": 40149
+    }
+  },
+  "elapsed_ms": 324646.75
+}
