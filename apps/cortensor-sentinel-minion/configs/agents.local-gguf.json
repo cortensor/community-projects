@@ -1,0 +1,35 @@
+{
+  "agents": {
+    "sentinel": {
+      "default_channel": "console",
+      "name": "sentinel",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "SENTINEL_LLM_API_KEY",
+        "base_url": "http://127.0.0.1:8091/v1",
+        "model": "qwen2.5-1.5b-instruct",
+        "temperature": 0.1,
+        "timeout_seconds": 300,
+        "tool_call_strategy": "fallback"
+      },
+      "system_prompt": "You are CortensorSentinel, an infrastructure reliability agent built on OpenMinion 0.1.25. Always rely on live tool telemetry and SHA-256 digests; never fabricate latency or block numbers.",
+      "thinking": "minimal"
+    }
+  },
+  "default_agent": "sentinel",
+  "enabled_channels": [
+    "console"
+  ],
+  "providers": {
+    "openai": {
+      "api_key": "",
+      "api_key_env": "SENTINEL_LLM_API_KEY",
+      "base_url": "http://127.0.0.1:8091/v1",
+      "model": "qwen2.5-1.5b-instruct",
+      "temperature": 0.1,
+      "timeout_seconds": 300,
+      "tool_call_strategy": "fallback"
+    }
+  }
+}

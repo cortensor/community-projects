@@ -1,0 +1,53 @@
+{
+  "sdk_version": "0.1.25",
+  "upstream_issue": "https://github.com/openminion/openminion/issues/973",
+  "upstream_fix_pr": "https://github.com/openminion/openminion/pull/974",
+  "probe_count": 6,
+  "probes": [
+    {
+      "probe_id": "P01",
+      "block": "@tool exposure & cleanup",
+      "verdict": "PASS",
+      "visible_during_run": [
+        "read_block"
+      ],
+      "leaked_after_run": []
+    },
+    {
+      "probe_id": "P02",
+      "block": "output_type JSON extraction & validation",
+      "verdict": "PASS",
+      "extracted": {
+        "severity": "CRITICAL",
+        "digest": "abc123"
+      }
+    },
+    {
+      "probe_id": "P03",
+      "block": "subagent() bounded isolation",
+      "verdict": "PASS",
+      "tool_allowlist": []
+    },
+    {
+      "probe_id": "P04",
+      "block": "ActionPolicy @tool(dangerous=True) destructive risk scoping",
+      "verdict": "PASS",
+      "observed_risk_during_run": [
+        "destructive"
+      ]
+    },
+    {
+      "probe_id": "P05",
+      "block": "Shared @tool across Parent + Handoff on single APIRuntime (Issue #973 / PR #974)",
+      "verdict": "CONFIRMED_UPSTREAM_BUG_973",
+      "detail": "Tool already registered: shared_lookup"
+    },
+    {
+      "probe_id": "P06",
+      "block": "Session continuity & per-turn override",
+      "verdict": "PASS",
+      "default_session": "sentinel-fixed-session",
+      "override_session": "sentinel-override-session"
+    }
+  ]
+}
