@@ -1,0 +1,19 @@
+MinionMesh recorded run (desk v2: plain Agents, native tool strategy) — 2026-12-03T03:47:11+00:00
+Host: Linux 7.0.0-44-generic x86_64, CPUs: 4, Python: Python 3.12.3
+OpenMinion: 0.1.24 | Provider: ollama (local, 127.0.0.1:11434) | Model: qwen2.5:1.5b | tool_call_strategy: native
+Command: python -m minionmesh.desk  (proxy env vars unset / NO_PROXY=127.0.0.1,localhost)
+Earlier recorded attempts kept for the feedback notes:
+ - examples/run1_fallback_transcript.txt: subagent() pipeline, default 'fallback' tool
+   strategy. Researcher never called a tool (answered from memory, with errors);
+   Critic was refused by the runtime freshness gate. Full 4-stage run, 935 s.
+ - examples/run2_native_subagent_partial.txt: subagent() pipeline, native strategy.
+   Researcher again answered without tools (403 s); run stopped during the Critic.
+ - a forced_tools=['list_sources','read_source'] test was stopped after 20 min with
+   no tool event recorded.
+ - a first desk-v2 attempt was interrupted by a sandbox restart during stage 1.
+This run constructs the three agents as plain Agent objects with imperative
+tool-first prompts — the pattern that did produce verified tool calls in a
+standalone test (researcher quoted 01_origins.md verbatim, 758 s).
+
+===== QUESTION =====
+How did the modern bicycle emerge, why is it stable and efficient, and which popular claims about bicycles should be treated with caution?

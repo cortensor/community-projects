@@ -1,0 +1,27 @@
+===== PROBE 1: run_stream =====
+run_stream raised:
+Traceback (most recent call last):
+  File "/home/hatch/workspace/hackathons/cortensor/minionmesh/examples/probes.py", line 48, in probe_streaming
+    for event in agent.run_stream("What is a draisine? One sentence."):
+TypeError: 'AgentRunResult' object is not iterable
+
+elapsed: 130s
+
+===== PROBE 2: non-existent model (error handling) =====
+exception type: openminion.modules.llm.providers.contracts.ProviderError
+exception message: PROVIDER_ERROR: The configured model provider failed before it could return a decision (ollama request failed with HTTP 404: model 'qwen2.5:99b-does-not-exist' not found). Please retry or switch models.
+
+===== PROBE 3: tool error (missing source file) =====
+direct call raised FileNotFoundError: source '99_missing.md' not found. Available sources: 01_origins.md, 02_physics.md, 03_city_use.md, 04_common_claims.md
+agent result: "researcher: The requested file '99_missing.md' could not be found. Please ensure the file name is correct and the file exists within the corpus. If the file is within the corpus, check the spelling and file path."
+
+--- Verification note (added by the MinionMesh authors, not probe output) ---
+State-store check (openminion/.openminion/state/openminion.db):
+- Session "minionmesh-probe-toolerror" contains a run.waiting_tool event:
+  the agent really called read_source, received the FileNotFoundError,
+  and relayed it in its answer above.
+- Session "minionmesh-probe-stream" ends with run.completed: run_stream
+  executed the full run and returned the finished AgentRunResult object;
+  it is the iteration over it that raises TypeError.
+- Session "minionmesh-probe-badmodel" ends with run.failed.
+Total probes wall time: ~10 minutes on CPU (qwen2.5:1.5b).
