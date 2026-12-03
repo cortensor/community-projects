@@ -1,0 +1,107 @@
+MinionMesh — recorded runs (evidence file)
+==========================================
+Date: 2026-12-03 (UTC)
+Host: Linux x86_64, 4 CPUs, Python 3.12.3
+OpenMinion: 0.1.24 (pip, local venv)
+Provider: ollama (local server 0.40.19 at 127.0.0.1:11434)
+Model: qwen2.5:1.5b (Q4_K_M, 986 MB) — a real, locally-running model.
+       The credential-free echo provider was NOT used for any run below.
+Environment note: the sandbox's proxy variables had to be unset and
+NO_PROXY=127.0.0.1,localhost set, otherwise OpenMinion's provider client
+failed with InvalidURL errors caused by bracketed IPv6 entries in the
+inherited no_proxy value (see README, "What We Learned").
+
+This file records what actually ran, including the failures. Summary:
+ - Section A: a verified GROUNDED tool-use run (tools executed, source
+   quoted verbatim). Runnable as examples/grounded_tool_test.py.
+ - Section B: a plain single-agent Q&A run (no tools).
+ - Section C: the full three-agent pipeline runs (subagent() design) —
+   completed end-to-end, but the Researcher did not ground its claims.
+   Full transcripts in run1_fallback_transcript.txt and
+   run2_native_subagent_partial.txt.
+ - Section D: attempts that were stopped, and why (the stopped desk-v2
+   attempt's own header is kept in run3_deskv2_stopped.txt).
+
+----------------------------------------------------------------------
+SECTION A — Grounded tool test (VERIFIED tool execution)
+----------------------------------------------------------------------
+Setup: plain openminion.Agent, profile "researcher",
+tool_call_strategy="native", tools=[list_sources, read_source],
+session_id="minionmesh-tooltest".
+Prompt: "Use your tools now: list the sources, read 01_origins.md, and
+quote its first fact."
+
+Recorded output (verbatim):
+    OK 758 s
+    researcher: The first fact from the '01_origins.md' source document is:
+
+    In 1817, Karl Drais demonstrated a wooden two-wheeled machine in
+    Mannheim, Germany. Riders pushed themselves along with their feet.
+    It had no pedals and is usually called the draisine or
+    "running machine".
+
+Verification: the quote matches the first bullet of corpus/01_origins.md
+exactly. Independently, OpenMinion's state store
+(openminion/.openminion/state/openminion.db) contains a
+"run.waiting_tool" event for session "minionmesh-tooltest"
+(run started 2026-12-03T02:25:17Z, tool phase completed
+2026-12-03T02:37:51Z) — i.e. the runtime really dispatched the tools.
+
+----------------------------------------------------------------------
+SECTION B — Single-agent smoke test (no tools)
+----------------------------------------------------------------------
+Setup: plain openminion.Agent, profile "coordinator", one short factual
+question about the draisine. Elapsed: 175 s.
+
+Recorded answer (verbatim):
+    coordinator: A draisine was an early form of the bicycle, invented
+    by Baron Karl von Drais in 1817.
+
+(Correct — but note the answer text is prefixed with "coordinator: ",
+the profile name, in every AgentRunResult we saw.)
+
+----------------------------------------------------------------------
+SECTION C — Full pipeline runs (subagent() design)
+----------------------------------------------------------------------
+C1. examples/run1_fallback_transcript.txt — COMPLETE 4-stage run,
+    935 s, default tool_call_strategy="fallback".
+    * Researcher returned 8 "claims" + SUMMARY written from parametric
+      memory — it never called a tool (the state store shows ZERO
+      tool-call events for the whole run). Several claims are
+      hallucinations (e.g. a "safety bicycle in 1889", an 1870
+      "handlebar inventor", carbon-fibre bicycles).
+    * Critic never produced verdicts: the runtime's freshness gate
+      refused the task ("Missing live-data evidence for a
+      freshness-sensitive answer...") even though the task is offline
+      historical fact-checking.
+    * Coordinator therefore merged the unfiltered Researcher text; the
+      brief in output/brief.md is that merge. The same-session
+      follow-up answer was gibberish ("UNS CONTRACTED").
+
+C2. examples/run2_native_subagent_partial.txt — same pipeline with
+    tool_call_strategy="native". Researcher again answered without
+    tools (403 s; generic text, no citations). Run stopped during the
+    Critic stage.
+
+----------------------------------------------------------------------
+SECTION D — Stopped attempts
+----------------------------------------------------------------------
+D1. forced_tools test: plain researcher Agent with
+    forced_tools=["list_sources", "read_source"] and the full research
+    prompt. Stopped after 20 minutes: no tool event had been recorded
+    and the run had not returned.
+D2. Desk v2 (plain Agents, native strategy, imperative prompts — the
+    code shipped in minionmesh/desk.py): stage 1 (Researcher, 4 tool
+    calls requested) did not complete within 18 minutes on two
+    attempts; one attempt was also interrupted by a sandbox restart.
+    The pattern that DID complete is the smaller Section A test.
+
+----------------------------------------------------------------------
+Bottom line: on a 1.5B local model, OpenMinion runs are real but slow
+(each agent.run makes several internal model calls), and tool grounding
+is unreliable: it worked in the small focused test (Section A) and
+failed silently — plausible text, no error — in the larger pipeline
+runs. The Critic's job exists precisely because of failure mode C1;
+making the desk trustworthy at this model size needs either a larger
+model or the runtime forcing tool execution. Details and suggestions
+are in README.md, "What We Learned".
