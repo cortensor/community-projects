@@ -1,0 +1,865 @@
+{
+ "type": "item",
+ "id": "14b221b496",
+ "page": "examples/providers/README.md",
+ "line": 63,
+ "kind": "shell",
+ "code": "python examples/sdk/provider_switching.py --agent default \"Explain why provider-neutral application code is useful.\"",
+ "preamble": [
+  "export OPENAI_API_KEY='...'",
+  "export ANTHROPIC_API_KEY='...'",
+  "export OPENROUTER_API_KEY='...'",
+  "export CORTENSOR_API_KEY='...'"
+ ],
+ "run": {
+  "id": "14b221b496",
+  "exit_code": 1,
+  "seconds": 5.34,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"/tmp/docsrun-e6de08452d26-goikbtf1/work/examples/sdk/provider_switching.py\", line 30, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"/tmp/docsrun-e6de08452d26-goikbtf1/work/examples/sdk/provider_switching.py\", line 19, in main\n    result = agent.run(args.prompt)\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/api/agent.py\", line 394, in run\n    return self._run_once(\n           ^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/api/agent.py\", line 348, in _run_once\n    raw = runtime.run_turn(\n          ^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/api/runtime.py\", line 147, in run_turn\n    return run_turn_payload(\n           ^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/services/runtime/ingress/__init__.py\", line 82, in run_turn_payload\n    request = runtime_turn_request_from_payload(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/services/runtime/ingress/requests.py\", line 97, in runtime_turn_request_from_payload\n    agent_resolution = resolve_agent_identity(runtime.config, requested_agent_id)\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/base/config/core.py\", line 455, in resolve_agent_identity\n    profile = resolve_agent_config(config, requested_agent_id or None)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/base/config/core.py\", line 407, in resolve_agent_config\n    raise UnknownProfileError(\nopenminion.base.config.base.UnknownProfileError: Unknown agent profile 'default'. Valid profiles: 'openminion'.\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "14b221b496",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The example requests `--agent default`, but its setup does not create or configure an agent named `default`. As a result, the run fails while resolving the requested agent. Change the example to use an agent ID that setup actually creates, or add instructions to create/configure `default` before running it.",
+   "evidence": "The failure trace reaches `resolve_agent_identity(..., requested_agent_id)` and `resolve_agent_config(config, requested_agent_id or None)` when `agent.run()` is called. The documented setup creates the configured agent profile, while the example explicitly requests `default`.",
+   "fixed_code": ""
+  },
+  "first_fix_check": null,
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The docs setup creates the `openminion` profile, but the example requests `--agent default`, which does not exist. Use `--agent openminion`. This addresses the profile error, but the corrected command was not verified to complete because the configured Cortensor provider refused the connection.",
+   "evidence": "Observed error: `Unknown agent profile 'default'. Valid profiles: 'openminion'.` On rerun with the profile corrected: `Cortensor request failed ... [Errno 111] Connection refused`.",
+   "fixed_code": "Replace `--agent default` with `--agent openminion`."
+  },
+  "raw_text": "openminion: {\"category\":\"doc_bug\",\"explanation\":\"The docs setup creates the `openminion` profile, but the example requests `--agent default`, which does not exist. Use `--agent openminion`. This addresses the profile error, but the corrected command was not verified to complete because the configured Cortensor provider refused the connection.\",\"evidence\":\"Observed error: `Unknown agent profile 'default'. Valid profiles: 'openminion'.` On rerun with the profile corrected: `Cortensor request failed ... [Errno 111] Connection refused`.\",\"fixed_code\":\"Replace `--agent default` with `--agent openminion`.\"}",
+  "stats": {
+   "input_tokens": 88988,
+   "output_tokens": 1634,
+   "cache_read_tokens": 11652,
+   "llm_calls": 24,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "duration_ms": 66623
+  },
+  "run_id": "79afd79543964f4e928697bcdb3b7eaf",
+  "fix_check": {
+   "exit_code": 127,
+   "seconds": 0.03,
+   "timed_out": false,
+   "output": "bash: line 2: --agent: command not found\nbash: line 2: --agent: command not found\nbash: line 2: Replace: command not found\n",
+   "ok": false,
+   "runs_example": false
+  },
+  "seconds": 103.7,
+  "help_text": "",
+  "changed_files": [
+   "./.openminion/agents.json (new)",
+   "./.openminion/artifact/index.db (new)",
+   "./.openminion/authored_tools/store.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110617018772Z-0-none.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110622266913Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110627405045Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110632828500Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110638397490Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110644085849Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T110649653011Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/identity/identity.db (new)",
+   "./.openminion/memory/memory.db (new)",
+   "./.openminion/ops/evidence.db (new)",
+   "./.openminion/ops/jobs.db (new)",
+   "./.openminion/ops/plans.db (new)",
+   "./.openminion/policy/policy.db (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110616453291Z-0-none.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110621868203Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110627014344Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110632408803Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110637989496Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110643696352Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T110649189099Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/retrieve/retrieve.db (new)",
+   "./.openminion/state/openminion.db (new)",
+   "./.openminion/telemetry/telemetry.db (new)"
+  ],
+  "setup_log": [
+   {
+    "line": "export OPENAI_API_KEY='...'",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export ANTHROPIC_API_KEY='...'",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENROUTER_API_KEY='...'",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export CORTENSOR_API_KEY='...'",
+    "exit_code": 0,
+    "output": ""
+   }
+  ],
+  "trace": [
+   {
+    "t": 1796296015.24,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296020.34,
+    "event": "read_docs",
+    "path": "examples/providers/README.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796296021.46,
+    "event": "read_docs",
+    "path": "examples/providers/README.md",
+    "lines": "39-68"
+   },
+   {
+    "t": 1796296022.85,
+    "event": "search_source",
+    "pattern": "provider_switching|--agent",
+    "hits": 15
+   },
+   {
+    "t": 1796296025.06,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296026.9,
+    "event": "cli_help",
+    "subcommand": "llm",
+    "exit_code": 2
+   },
+   {
+    "t": 1796296031.9,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_Ul2MBi9feBPVnCaA6Ye80Vxx"
+   },
+   {
+    "t": 1796296038.11,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python examples/sdk/provider_switching.py --agent default \"Explain why provider-neutral application code is useful.\"",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796296039.38,
+    "event": "search_source",
+    "pattern": "def resolve_agent_identity|resolve_agent_config|default_agent",
+    "hits": 15
+   },
+   {
+    "t": 1796296040.3,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296041.67,
+    "event": "budget",
+    "calls": 7
+   },
+   {
+    "t": 1796296046.71,
+    "event": "revise",
+    "reason": "it gave no fixed_code"
+   },
+   {
+    "t": 1796296050.91,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296056.29,
+    "event": "read_docs",
+    "path": "examples/sdk/provider_switching.py",
+    "lines": "1-30"
+   },
+   {
+    "t": 1796296056.3,
+    "event": "read_docs",
+    "path": "examples/providers/README.md",
+    "lines": "55-68"
+   },
+   {
+    "t": 1796296073.26,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296078.67,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296079.76,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_eXlvI8kcd7By4d67kVv1bOFd"
+   },
+   {
+    "t": 1796296086.7,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python examples/sdk/provider_switching.py --agent default \"Explain why provider-neutral application code is useful.\"",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796296091.97,
+    "event": "read_docs",
+    "path": "examples/providers/README.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796296100.32,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_X41h4rZkGPHSfGuo7GZLjXEe"
+   },
+   {
+    "t": 1796296107.4,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python examples/sdk/provider_switching.py --agent openminion \"Explain why provider-neutral application code is useful.\"",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796296108.43,
+    "event": "get_case"
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796296012.13,
+    "seconds": 1.28,
+    "status": 200,
+    "request_id": "req_491a1bf8ea8347dd8516a744999e09bf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2328,
+     63
+    ]
+   },
+   {
+    "t": 1796296013.43,
+    "seconds": 1.54,
+    "status": 200,
+    "request_id": "req_142b21032793436ca40f449eb3f7f2e6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     130
+    ]
+   },
+   {
+    "t": 1796296015.28,
+    "seconds": 0.9,
+    "status": 200,
+    "request_id": "req_0652f0bae5a84cfbb3459f1ebfd468c4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3143,
+     13
+    ]
+   },
+   {
+    "t": 1796296016.21,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_bc0bfb9604544661b888e589694a46a9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     389,
+     51
+    ]
+   },
+   {
+    "t": 1796296017.51,
+    "seconds": 1.2,
+    "status": 200,
+    "request_id": "req_09ace8805e7a4a5cb7e63a4c3a4fb5ee",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2477,
+     66
+    ]
+   },
+   {
+    "t": 1796296018.83,
+    "seconds": 1.34,
+    "status": 200,
+    "request_id": "req_e15862a8148e4323bee82e364087800a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3724,
+     31
+    ]
+   },
+   {
+    "t": 1796296020.38,
+    "seconds": 1.02,
+    "status": 200,
+    "request_id": "req_8063887bcca84e968379c8089983401c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3058,
+     31
+    ]
+   },
+   {
+    "t": 1796296021.49,
+    "seconds": 1.19,
+    "status": 200,
+    "request_id": "req_9e261590d6ff48109b67b7c0e4a0bed6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3435,
+     22
+    ]
+   },
+   {
+    "t": 1796296022.92,
+    "seconds": 2.1,
+    "status": 200,
+    "request_id": "req_294c3dc573dc4d67b50b7b1e50a75990",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3915,
+     13
+    ]
+   },
+   {
+    "t": 1796296025.1,
+    "seconds": 1.38,
+    "status": 200,
+    "request_id": "req_03f15c7c5c704e3c884b050f4f9043a1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4305,
+     19
+    ]
+   },
+   {
+    "t": 1796296026.95,
+    "seconds": 0.94,
+    "status": 200,
+    "request_id": "req_497c77c94ea640259e3bb7da06b85403",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4752,
+     13
+    ]
+   },
+   {
+    "t": 1796296027.93,
+    "seconds": 0.76,
+    "status": 200,
+    "request_id": "req_28d55cdecb4d4ea998d5389e5b5bdf8f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     1304,
+     12
+    ]
+   },
+   {
+    "t": 1796296028.88,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_efda81ec1628412ea7722074e7c6f718",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2875,
+     83
+    ]
+   },
+   {
+    "t": 1796296030.5,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_f119ee725f0a48b8a280f0efe1cee8da",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6574,
+     40
+    ]
+   },
+   {
+    "t": 1796296038.16,
+    "seconds": 1.05,
+    "status": 200,
+    "request_id": "req_ef0b3bbb882e4f03a1641cfe30e655f2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5920,
+     27
+    ]
+   },
+   {
+    "t": 1796296039.41,
+    "seconds": 0.85,
+    "status": 200,
+    "request_id": "req_144d32c562dd4d4195ed7f7f35946f9c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6340,
+     13
+    ]
+   },
+   {
+    "t": 1796296040.34,
+    "seconds": 1.28,
+    "status": 200,
+    "request_id": "req_d0a584115e29410dbc188c85bda2e0b2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6730,
+     32
+    ]
+   },
+   {
+    "t": 1796296041.7,
+    "seconds": 2.37,
+    "status": 200,
+    "request_id": "req_23b9aba22e5e44b0a24a8e4b7a60f368",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6816,
+     183
+    ]
+   },
+   {
+    "t": 1796296044.22,
+    "seconds": 2.21,
+    "status": 200,
+    "request_id": "req_7d9ce3f2390c40a89011557ce8b400cd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2924,
+     210
+    ]
+   },
+   {
+    "t": 1796296047.7,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_5ab6aa55d41945b38e7240db89f449fc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2359,
+     93
+    ]
+   },
+   {
+    "t": 1796296048.95,
+    "seconds": 1.35,
+    "status": 200,
+    "request_id": "req_539d9839081a473e80a7685f1a26b246",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     95
+    ]
+   },
+   {
+    "t": 1796296050.95,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_7190c0b2e091458bb76b8e6ce22314c5",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3229,
+     13
+    ]
+   },
+   {
+    "t": 1796296051.98,
+    "seconds": 1.16,
+    "status": 200,
+    "request_id": "req_dc88fe192782485c814c9292655caafc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     401,
+     59
+    ]
+   },
+   {
+    "t": 1796296053.28,
+    "seconds": 1.51,
+    "status": 200,
+    "request_id": "req_c7aa7975fd874311934778400d8ed48f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2476,
+     69
+    ]
+   },
+   {
+    "t": 1796296054.91,
+    "seconds": 1.15,
+    "status": 200,
+    "request_id": "req_0c2683809cdf4990afe2700676f3b8ff",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3765,
+     76
+    ]
+   },
+   {
+    "t": 1796296072.18,
+    "seconds": 1.02,
+    "status": 200,
+    "request_id": "req_64e91c67314a4a0ab737641bd2023864",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3225,
+     13
+    ]
+   },
+   {
+    "t": 1796296073.48,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_36eb800eff7b4241a2921955e80c531b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3615,
+     13
+    ]
+   },
+   {
+    "t": 1796296075.33,
+    "seconds": 1.16,
+    "status": 200,
+    "request_id": "req_a53ebf4c131b457d9c921d331d44f425",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     811,
+     60
+    ]
+   },
+   {
+    "t": 1796296076.61,
+    "seconds": 1.03,
+    "status": 200,
+    "request_id": "req_953ce41f17004a6ab11b96b35ce63353",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2752,
+     80
+    ]
+   },
+   {
+    "t": 1796296077.8,
+    "seconds": 0.71,
+    "status": 200,
+    "request_id": "req_088ae8cbaa59494cb6e11d4459012f2b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5429,
+     13
+    ]
+   },
+   {
+    "t": 1796296078.88,
+    "seconds": 0.85,
+    "status": 200,
+    "request_id": "req_c1309fa9723f4b5ebad3e49133337a8e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4694,
+     40
+    ]
+   },
+   {
+    "t": 1796296086.76,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_f296f31c27684b5cbd819f8ef6bd796d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5141,
+     13
+    ]
+   },
+   {
+    "t": 1796296087.79,
+    "seconds": 1.21,
+    "status": 200,
+    "request_id": "req_6759b5c73f3d423e93f510df370c94f7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     632,
+     52
+    ]
+   },
+   {
+    "t": 1796296089.14,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_248b4dbd4b50498e8e61f1d083104325",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2621,
+     61
+    ]
+   },
+   {
+    "t": 1796296090.66,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_0915c4a3c97e43408cdb1b102df56fd9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6996,
+     31
+    ]
+   },
+   {
+    "t": 1796296092.02,
+    "seconds": 2.31,
+    "status": 200,
+    "request_id": "req_e2220fcad6b64c6ca3ae10744cbd297a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6306,
+     175
+    ]
+   },
+   {
+    "t": 1796296094.38,
+    "seconds": 1.52,
+    "status": 200,
+    "request_id": "req_30dc8f619b244edf90ffc774c6fb626d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6374,
+     103
+    ]
+   },
+   {
+    "t": 1796296095.93,
+    "seconds": 1.21,
+    "status": 200,
+    "request_id": "req_93440755c48e4bb99f5fc4a4e5120510",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     1595,
+     62
+    ]
+   },
+   {
+    "t": 1796296097.36,
+    "seconds": 1.49,
+    "status": 200,
+    "request_id": "req_5acddb2f9fb941b7ab0fc8e3add1aab9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2626,
+     72
+    ]
+   },
+   {
+    "t": 1796296099.06,
+    "seconds": 1.15,
+    "status": 200,
+    "request_id": "req_0c50f484b0454333803574d2b86091b5",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7415,
+     42
+    ]
+   },
+   {
+    "t": 1796296107.45,
+    "seconds": 0.89,
+    "status": 200,
+    "request_id": "req_fca24e32fb694e38bafd2a087afb738b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6430,
+     13
+    ]
+   },
+   {
+    "t": 1796296108.47,
+    "seconds": 2.18,
+    "status": 200,
+    "request_id": "req_e799e27f0810477bb065d51fc33703e8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6820,
+     173
+    ]
+   },
+   {
+    "t": 1796296110.78,
+    "seconds": 3.28,
+    "status": 200,
+    "request_id": "req_0da716e37a774a3dbb2803aa63c3274d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2711,
+     213
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "doc_bug",
+  "explanation": "The docs setup creates the `openminion` profile, but the example requests `--agent default`, which does not exist. Use `--agent openminion`. This addresses the profile error, but the corrected command was not verified to complete because the configured Cortensor provider refused the connection.",
+  "evidence": "Observed error: `Unknown agent profile 'default'. Valid profiles: 'openminion'.` On rerun with the profile corrected: `Cortensor request failed ... [Errno 111] Connection refused`.",
+  "fixed_code": "Replace `--agent default` with `--agent openminion`.",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "14b221b496",
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The command explicitly requests an agent profile named `default`, but the preceding setup steps leave only the `openminion` profile configured. Change the example to select that existing profile so it runs after the documented setup.",
+   "evidence": "`Unknown agent profile 'default'. Valid profiles: 'openminion'.`",
+   "fixed_code": "python examples/sdk/provider_switching.py --agent openminion \"Explain why provider-neutral application code is useful.\""
+  },
+  "raw_text": "{\"category\":\"doc_bug\",\"explanation\":\"The command explicitly requests an agent profile named `default`, but the preceding setup steps leave only the `openminion` profile configured. Change the example to select that existing profile so it runs after the documented setup.\",\"evidence\":\"`Unknown agent profile 'default'. Valid profiles: 'openminion'.`\",\"fixed_code\":\"python examples/sdk/provider_switching.py --agent openminion \\\"Explain why provider-neutral application code is useful.\\\"\"}",
+  "request_id": "req_585b854b8eff4c50acf6db25ead49577",
+  "usage": {
+   "prompt_tokens": 2123,
+   "completion_tokens": 101,
+   "total_tokens": 2224,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 2120,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.6,
+  "model_calls": [
+   {
+    "t": 1796296114.43,
+    "seconds": 1.55,
+    "status": 200,
+    "request_id": "req_585b854b8eff4c50acf6db25ead49577",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     2123,
+     101
+    ]
+   }
+  ],
+  "fix_check": {
+   "exit_code": 1,
+   "seconds": 6.69,
+   "timed_out": false,
+   "output": "provider failed: PROVIDER_ERROR: The configured model provider failed before it could return a decision (Cortensor request failed: session_id=1: cortensor request failed: [Errno 111] Connection refused). Please retry or switch models.\n",
+   "ok": false,
+   "runs_example": true
+  }
+ },
+ "author_label": {
+  "category": "doc_bug",
+  "note": "setup creates profile \"openminion\"; --agent default -> UnknownProfileError"
+ }
+}

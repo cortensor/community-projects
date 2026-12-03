@@ -1,0 +1,558 @@
+{
+ "type": "item",
+ "id": "2113fb2750",
+ "page": "docs/guides/skill-bundle-export.md",
+ "line": 53,
+ "kind": "shell",
+ "code": "python -m openminion.modules.skill.cli --config destination-skill.yaml ingest --name my-skill --file ./shared-skill/SKILL.md",
+ "preamble": [],
+ "run": {
+  "id": "2113fb2750",
+  "exit_code": 1,
+  "seconds": 3.08,
+  "timed_out": false,
+  "output": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"PATH_NOT_FOUND\",\n    \"message\": \"File does not exist\",\n    \"details\": {\n      \"path\": \"shared-skill/SKILL.md\"\n    }\n  }\n}\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "2113fb2750",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The import command expects `./shared-skill/SKILL.md`, but the preceding export and portability test both exited with code 1, so that file was never created. Correct the documentation flow so those prerequisite steps succeed before running the import example.",
+   "evidence": "The observed error was `PATH_NOT_FOUND: File does not exist` for `shared-skill/SKILL.md`; both the earlier export and portability test exited with code 1.",
+   "fixed_code": "python -m openminion.modules.skill.cli --config destination-skill.yaml ingest --name my-skill --file ./shared-skill/SKILL.md"
+  },
+  "first_fix_check": {
+   "exit_code": 1,
+   "seconds": 2.41,
+   "timed_out": false,
+   "output": "{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"PATH_NOT_FOUND\",\n    \"message\": \"File does not exist\",\n    \"details\": {\n      \"path\": \"shared-skill/SKILL.md\"\n    }\n  }\n}\n",
+   "ok": false,
+   "runs_example": true
+  },
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The example uses the relative config path `skill.yaml`, but the page does not create that file. In the clean sandbox, the command therefore points to a missing configuration file.",
+   "evidence": "The case was run from the docs tree as the working directory, and the documented command refers to `skill.yaml` without first creating it. The page describes exporting a stored skill but does not establish that config file.",
+   "fixed_code": "Use a valid existing skill configuration file in the command, or create `skill.yaml` before running the export command."
+  },
+  "raw_text": "openminion: {\"category\":\"doc_bug\",\"explanation\":\"The example uses the relative config path `skill.yaml`, but the page does not create that file. In the clean sandbox, the command therefore points to a missing configuration file.\",\"evidence\":\"The case was run from the docs tree as the working directory, and the documented command refers to `skill.yaml` without first creating it. The page describes exporting a stored skill but does not establish that config file.\",\"fixed_code\":\"Use a valid existing skill configuration file in the command, or create `skill.yaml` before running the export command.\"}",
+  "stats": {
+   "input_tokens": 36023,
+   "output_tokens": 735,
+   "cache_read_tokens": 7240,
+   "llm_calls": 13,
+   "tool_calls": 5,
+   "tool_errors": 0,
+   "duration_ms": 29885
+  },
+  "run_id": "75799f1e42bb464f9c125e182bd9921b",
+  "fix_check": {
+   "exit_code": 127,
+   "seconds": 0.09,
+   "timed_out": false,
+   "output": "bash: line 2: skill.yaml: command not found\nbash: line 2: Use: command not found\n",
+   "ok": false,
+   "runs_example": false
+  },
+  "seconds": 66.7,
+  "help_text": "",
+  "changed_files": [
+   "./.openminion/skill/skills.db (new)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796295129.54,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295135.03,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796295136.19,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "25-65"
+   },
+   {
+    "t": 1796295137.4,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "50-75"
+   },
+   {
+    "t": 1796295138.76,
+    "event": "search_source",
+    "pattern": "ingest.*--file|--file",
+    "hits": 12
+   },
+   {
+    "t": 1796295139.77,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295141.17,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_frN14wH0waWt0Q7gMe73yQ7d"
+   },
+   {
+    "t": 1796295144.07,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python -m openminion.modules.skill.cli --config destination-skill.yaml ingest --name my-skill --file ./shared-skill/SKILL.md",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796295159.32,
+    "event": "revise",
+    "reason": "docsrun ran your fixed_code: exit 1. Last output:\n{\n  \"ok\": false,\n  \"error\": {\n    \"code\": \"PATH_NOT_FOUND\",\n    \"message\": \"File does not exist\",\n    \"details\": {\n      \"path\": \"shared-skill/SKILL.md\"\n    }\n  }\n}\n"
+   },
+   {
+    "t": 1796295163.67,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295169.14,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796295172.06,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295174.41,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "35-60"
+   },
+   {
+    "t": 1796295175.98,
+    "event": "search_source",
+    "pattern": "ingest|--config|skill.yaml|destination-skill",
+    "hits": 15
+   },
+   {
+    "t": 1796295178.59,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "1-41"
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796295126.15,
+    "seconds": 1.34,
+    "status": 200,
+    "request_id": "req_35cc908658734474a50016704a594b44",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2319,
+     67
+    ]
+   },
+   {
+    "t": 1796295127.55,
+    "seconds": 1.59,
+    "status": 200,
+    "request_id": "req_5052b76a56da474d92817bdbf7f30281",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     109
+    ]
+   },
+   {
+    "t": 1796295129.59,
+    "seconds": 1.03,
+    "status": 200,
+    "request_id": "req_23f2be77dc8b4885a89131edfd9c5222",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3144,
+     13
+    ]
+   },
+   {
+    "t": 1796295130.67,
+    "seconds": 1.25,
+    "status": 200,
+    "request_id": "req_fe211715baaa4dd2bf722cee436abcf8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     394,
+     54
+    ]
+   },
+   {
+    "t": 1796295132.1,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_2cc9dbb8cc944fefb8d25db980389201",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2463,
+     71
+    ]
+   },
+   {
+    "t": 1796295133.59,
+    "seconds": 1.2,
+    "status": 200,
+    "request_id": "req_f5ea24f1e93b4aa5ba81e27c7d634e46",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3518,
+     36
+    ]
+   },
+   {
+    "t": 1796295135.09,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_a269444e2cd245638e631c673146133a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2838,
+     36
+    ]
+   },
+   {
+    "t": 1796295136.24,
+    "seconds": 1.09,
+    "status": 200,
+    "request_id": "req_0a0a2475f94841bf95320947ed630fa3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3236,
+     36
+    ]
+   },
+   {
+    "t": 1796295137.46,
+    "seconds": 1.1,
+    "status": 200,
+    "request_id": "req_37d8c407f395410ba2e04113faa83f1a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3664,
+     24
+    ]
+   },
+   {
+    "t": 1796295138.82,
+    "seconds": 0.89,
+    "status": 200,
+    "request_id": "req_f9bc8501a3d345dbb222b511fee46710",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4131,
+     13
+    ]
+   },
+   {
+    "t": 1796295139.82,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_757516c17e454e20b3f033a5e2807f3a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4521,
+     51
+    ]
+   },
+   {
+    "t": 1796295150.1,
+    "seconds": 1.96,
+    "status": 200,
+    "request_id": "req_c310c7a3f3ac46feaaa783899c59ecc8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4680,
+     127
+    ]
+   },
+   {
+    "t": 1796295152.15,
+    "seconds": 2.13,
+    "status": 200,
+    "request_id": "req_dc3d8f4bf31d4c128fdcf1bc2ab765e8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4748,
+     205
+    ]
+   },
+   {
+    "t": 1796295154.54,
+    "seconds": 2.01,
+    "status": 200,
+    "request_id": "req_1a85807cd0d4438dad1391ef33ba120c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2943,
+     218
+    ]
+   },
+   {
+    "t": 1796295160.36,
+    "seconds": 1.48,
+    "status": 200,
+    "request_id": "req_abac0501a50e4938a85aafb8aebfaff8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2366,
+     105
+    ]
+   },
+   {
+    "t": 1796295161.86,
+    "seconds": 1.51,
+    "status": 200,
+    "request_id": "req_a586fc214bb34ca7a68149390a69ed9a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     109
+    ]
+   },
+   {
+    "t": 1796295163.74,
+    "seconds": 0.81,
+    "status": 200,
+    "request_id": "req_59af0c9af2714857bbffcc404eee3051",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3246,
+     13
+    ]
+   },
+   {
+    "t": 1796295164.59,
+    "seconds": 0.95,
+    "status": 200,
+    "request_id": "req_a9a1f4f007164464b6082c1d6344d077",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     406,
+     39
+    ]
+   },
+   {
+    "t": 1796295165.72,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_25f2dc9691b0486788e7a25169749aff",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2484,
+     66
+    ]
+   },
+   {
+    "t": 1796295167.11,
+    "seconds": 1.84,
+    "status": 200,
+    "request_id": "req_ef0770793e2e41e785e6b61ab0ccb49a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3760,
+     26
+    ]
+   },
+   {
+    "t": 1796295171.06,
+    "seconds": 0.94,
+    "status": 200,
+    "request_id": "req_7f5bcbe230a94f14999766de007c6d06",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3041,
+     13
+    ]
+   },
+   {
+    "t": 1796295172.79,
+    "seconds": 1.54,
+    "status": 200,
+    "request_id": "req_3aa64da9d0034abc9ccc9ce3232883f6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3431,
+     36
+    ]
+   },
+   {
+    "t": 1796295174.67,
+    "seconds": 1.08,
+    "status": 200,
+    "request_id": "req_19287530692f490cac2ebfac09457da1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3776,
+     28
+    ]
+   },
+   {
+    "t": 1796295177.34,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_d30b0b79643543338c2552b683cbaf4c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4207,
+     36
+    ]
+   },
+   {
+    "t": 1796295179.3,
+    "seconds": 0.88,
+    "status": 200,
+    "request_id": "req_ed86c164d4dd4b4baa0f7ded8ffcc0c2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4628,
+     13
+    ]
+   },
+   {
+    "t": 1796295186.2,
+    "seconds": 1.34,
+    "status": 200,
+    "request_id": "req_7f7ab0194a344a6dad1d91f2d604e2b9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     1206,
+     76
+    ]
+   },
+   {
+    "t": 1796295187.77,
+    "seconds": 1.92,
+    "status": 200,
+    "request_id": "req_eacfce1be1714abc9e80766f17b31d98",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2907,
+     175
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "doc_bug",
+  "explanation": "The example uses the relative config path `skill.yaml`, but the page does not create that file. In the clean sandbox, the command therefore points to a missing configuration file.",
+  "evidence": "The case was run from the docs tree as the working directory, and the documented command refers to `skill.yaml` without first creating it. The page describes exporting a stored skill but does not establish that config file.",
+  "fixed_code": "Use a valid existing skill configuration file in the command, or create `skill.yaml` before running the export command.",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "2113fb2750",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The import command expects `./shared-skill/SKILL.md`, but the earlier examples created only `./.openminion/skill/skills.db`. Run the export successfully first so it creates the shared-skill directory and file, then run this import command.",
+   "evidence": "The error reports `PATH_NOT_FOUND` for `shared-skill/SKILL.md`; the earlier export exited 1 and created no such file.",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"depends_on_earlier\",\"explanation\":\"The import command expects `./shared-skill/SKILL.md`, but the earlier examples created only `./.openminion/skill/skills.db`. Run the export successfully first so it creates the shared-skill directory and file, then run this import command.\",\"evidence\":\"The error reports `PATH_NOT_FOUND` for `shared-skill/SKILL.md`; the earlier export exited 1 and created no such file.\",\"fixed_code\":\"\"}",
+  "request_id": "req_4b5ee4071f514e788b76a43441d12a63",
+  "usage": {
+   "prompt_tokens": 850,
+   "completion_tokens": 107,
+   "total_tokens": 957,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.5,
+  "model_calls": [
+   {
+    "t": 1796295190.55,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_4b5ee4071f514e788b76a43441d12a63",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     850,
+     107
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "needs ./shared-skill from the export"
+ }
+}

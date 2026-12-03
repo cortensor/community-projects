@@ -1,0 +1,27 @@
+{
+ "type": "item",
+ "id": "c3a6c6f942",
+ "page": "docs/a2a-remote.md",
+ "line": 71,
+ "kind": "python",
+ "code": "from openminion.modules.a2a.models import Envelope\nfrom openminion.modules.a2a.transport import HTTPTransport\n\ntransport = HTTPTransport(\"http://A:18790\", token=\"<secret>\")\nresult = transport.call(\n    Envelope.new(\n        from_agent=\"client\",\n        to_agent=\"agent.echo\",\n        to_capability=None,\n        type=\"call\",\n        method=\"echo.hello\",\n        params={\"text\": \"hi\"},\n        idempotency_key=\"unique-key\",\n    )\n)",
+ "preamble": [],
+ "run": {
+  "id": "c3a6c6f942",
+  "exit_code": 1,
+  "seconds": 0.9,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"<venv>/lib/python3.12/site-packages/httpx/_transports/default.py\", line 101, in map_httpcore_exceptions\n    yield\n  File \"<venv>/lib/python3.12/site-packages/httpx/_transports/default.py\", line 250, in handle_request\n    resp = self._pool.handle_request(req)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py\", line 256, in handle_request\n    raise exc from None\n  File \"<venv>/lib/python3.12/site-packages/httpcore/_sync/connection_pool.py\", line 236, in handle_request\n    response = connection.handle_request(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpcore/_sync/connection.py\", line 101, in handle_request\n    raise exc\n  File \"<venv>/lib/python3.12/site-packages/httpcore/_sync/connection.py\", line 78, in handle_request\n    stream = self._connect(request)\n             ^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpcore/_sync/connection.py\", line 124, in _connect\n    stream = self._netwo\n...[1464 characters cut]...\n    return self.send(request, auth=auth, follow_redirects=follow_redirects)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpx/_client.py\", line 914, in send\n    response = self._send_handling_auth(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpx/_client.py\", line 942, in _send_handling_auth\n    response = self._send_handling_redirects(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpx/_client.py\", line 979, in _send_handling_redirects\n    response = self._send_single_request(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpx/_client.py\", line 1014, in _send_single_request\n    response = transport.handle_request(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/httpx/_transports/default.py\", line 249, in handle_request\n    with map_httpcore_exceptions():\n  File \"/usr/lib/python3.12/contextlib.py\", line 158, in __exit__\n    self.gen.throw(value)\n  File \"<venv>/lib/python3.12/site-packages/httpx/_transports/default.py\", line 118, in map_httpcore_exceptions\n    raise mapped_exc(message) from exc\nhttpx.ConnectError: [Errno -2] Name or service not known\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/tmp/docsrun-575f138c0f04-sftwqt61/work/_docsrun_c06b8403.py\", line 5, in <module>\n    result = transport.call(\n             ^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/modules/a2a/transport/http.py\", line 25, in call\n    payload = self._post(\n              ^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/modules/a2a/transport/http.py\", line 66, in _post\n    raise A2AError(\nopenminion.modules.a2a.errors.A2AError: INTERNAL_ERROR: A2A HTTP request to http://A:18790/a2a/call failed: [Errno -2] Name or service not known\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "needs_service",
+  "explanation": "Needs a credential, an optional extra or a network service the sandbox does not have.",
+  "evidence": "httpx.ConnectError: [Errno -2] Name or service not known",
+  "by": "rule:needs_service"
+ },
+ "author_label": {
+  "category": "needs_service",
+  "note": "A2A host A:18790 must be running"
+ }
+}

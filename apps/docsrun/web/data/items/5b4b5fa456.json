@@ -1,0 +1,27 @@
+{
+ "type": "item",
+ "id": "5b4b5fa456",
+ "page": "docs/runtime-surfaces.md",
+ "line": 125,
+ "kind": "python",
+ "code": "first = agent.run(\"Remember that I write code in Iosevka 14.\")\nif first.metadata.get(\"respond_kind\") == \"policy_confirmation_prompt\":\n    # Answer the confirmation on the thread that is waiting for it.\n    answer = agent.run(\"yes\", thread_id=first.thread_id)",
+ "preamble": [],
+ "run": {
+  "id": "5b4b5fa456",
+  "exit_code": 1,
+  "seconds": 0.06,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"/tmp/docsrun-eba10ea43dce-hpeq_2tx/work/_docsrun_5363b3b1.py\", line 1, in <module>\n    first = agent.run(\"Remember that I write code in Iosevka 14.\")\n            ^^^^^\nNameError: name 'agent' is not defined. Did you mean: 'anext'?\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "fragment",
+  "by": "rule:fragment",
+  "explanation": "A partial snippet: it uses 'agent' without creating it, so it shows a pattern rather than a runnable example.",
+  "evidence": "NameError: name 'agent' is not defined. Did you mean: 'anext'?"
+ },
+ "author_label": {
+  "category": "fragment",
+  "note": "agent undefined"
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "type": "item",
+ "id": "00ec339430",
+ "page": "docs/getting-started.md",
+ "line": 335,
+ "kind": "shell",
+ "code": "openminion setup",
+ "preamble": [
+  "export OPENMINION_HOME=.",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+  "runtime_root=\"$PWD/.openminion-room\"",
+  "config_path=\"$HOME/.openminion/agents.json\"",
+  "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+  "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+  "export CORTENSOR_API_KEY=\"...\""
+ ],
+ "run": {
+  "id": "00ec339430",
+  "exit_code": 130,
+  "seconds": 0.64,
+  "timed_out": false,
+  "output": "Choose your model provider:\n  1. OpenAI (OpenAI API)\n  2. Anthropic (Anthropic Messages API)\n  3. OpenRouter (OpenAI-compatible via OpenRouter)\n  4. MiniMax (OpenAI-compatible)\n  5. Ollama (Ollama local chat)\n  6. More providers or a custom endpoint\n  7. Import an existing OpenMinion config\n> Setup cancelled; configuration not written.\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "needs_terminal",
+  "explanation": "Needs an interactive terminal; the sandbox has none.",
+  "evidence": "> Setup cancelled; configuration not written.",
+  "by": "rule:needs_terminal"
+ },
+ "author_label": {
+  "category": "needs_terminal",
+  "note": "interactive setup menu, no TTY"
+ }
+}

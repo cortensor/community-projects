@@ -1,0 +1,25 @@
+{
+ "type": "item",
+ "id": "56b729882e",
+ "page": "docs/getting-started.md",
+ "line": 309,
+ "kind": "shell",
+ "code": "openminion setup --provider cortensor-router --agent cortensor-router --no-focus",
+ "preamble": [
+  "export OPENMINION_HOME=.",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+  "runtime_root=\"$PWD/.openminion-room\"",
+  "config_path=\"$HOME/.openminion/agents.json\"",
+  "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+  "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+  "export CORTENSOR_API_KEY=\"...\""
+ ],
+ "run": {
+  "id": "56b729882e",
+  "exit_code": 0,
+  "seconds": 7.74,
+  "timed_out": false,
+  "output": "Configuration saved at /tmp/docsrun-4491f7303749-n0zlyl08/work/.openminion/agents.json (provider: Cortensor Router (direct))\n  support: advanced direct Router connection\nConnection not tested; no provider request was made.\nInteractive launch skipped because it was disabled for this setup.\n",
+  "ok": true
+ }
+}

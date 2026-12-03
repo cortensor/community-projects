@@ -1,0 +1,35 @@
+{
+ "type": "item",
+ "id": "c4d1a33eb6",
+ "page": "docs/getting-started.md",
+ "line": 440,
+ "kind": "shell",
+ "code": "openminion setup --provider custom-openai-compatible --api-format openai-compatible --base-url https://example.test/v1 --model provider-model-id --agent custom-openai --no-focus",
+ "preamble": [
+  "export OPENMINION_HOME=.",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+  "runtime_root=\"$PWD/.openminion-room\"",
+  "config_path=\"$HOME/.openminion/agents.json\"",
+  "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+  "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+  "export CORTENSOR_API_KEY=\"...\""
+ ],
+ "run": {
+  "id": "c4d1a33eb6",
+  "exit_code": 2,
+  "seconds": 0.62,
+  "timed_out": false,
+  "output": "Setup failed: Missing credential for Custom OpenAI-compatible endpoint. Export OPENAI_COMPATIBLE_API_KEY or confirm local config storage interactively.\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "needs_service",
+  "explanation": "Needs a credential, an optional extra or a network service the sandbox does not have.",
+  "evidence": "Setup failed: Missing credential for Custom OpenAI-compatible endpoint. Export OPENAI_COMPATIBLE_API_KEY or confirm local config storage interactively.",
+  "by": "rule:needs_service"
+ },
+ "author_label": {
+  "category": "needs_service",
+  "note": "custom endpoint key; example.test is a placeholder host"
+ }
+}

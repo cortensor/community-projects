@@ -1,0 +1,32 @@
+{
+ "type": "item",
+ "id": "93494b703e",
+ "page": "docs/security-scanning.md",
+ "line": 127,
+ "kind": "shell",
+ "code": "openminion autonomy start --goal \"Prepare the selected reviewed local repair\" --workspace PATCH_DIR --repository PATCH_DIR --verify-command \"python -B verify.py\" --max-iterations 6 --max-tool-calls 28 --max-wall-clock-ms 600000 --security-source-task-id TASK_ID --security-review-ref REVIEW_REF --security-finding-id FINDING_ID --security-write-path app.py",
+ "preamble": [
+  "export OPENMINION_SECURITY_SEMGREP_CONFIG=/absolute/path/to/semgrep-rules.yml",
+  "export OPENMINION_SECURITY_SEMGREP_EXECUTABLE=semgrep",
+  "export OPENMINION_SECURITY_TRIVY_EXECUTABLE=trivy",
+  "export OPENMINION_SECURITY_ALLOWED_ROOTS=/approved/root"
+ ],
+ "run": {
+  "id": "93494b703e",
+  "exit_code": 1,
+  "seconds": 5.01,
+  "timed_out": false,
+  "output": "openminion: internal error: ValueError: workspace boundary is unavailable: /tmp/docsrun-4babec505a36-9od1bndc/work/PATCH_DIR (rerun with --verbosity verbose for a traceback)\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "placeholder",
+  "explanation": "Contains the placeholder 'TASK_ID', which the reader replaces.",
+  "evidence": "TASK_ID",
+  "by": "rule:placeholder"
+ },
+ "author_label": {
+  "category": "placeholder",
+  "note": "PATCH_DIR / TASK_ID"
+ }
+}

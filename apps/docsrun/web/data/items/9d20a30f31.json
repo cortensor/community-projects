@@ -1,0 +1,406 @@
+{
+ "type": "item",
+ "id": "9d20a30f31",
+ "page": "README.md",
+ "line": 220,
+ "kind": "shell",
+ "code": "openminion config init --provider echo",
+ "preamble": [
+  "cd openminion",
+  "export OPENMINION_HOME=\"$PWD\"",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+ ],
+ "run": {
+  "id": "9d20a30f31",
+  "exit_code": 2,
+  "seconds": 0.35,
+  "timed_out": false,
+  "output": "openminion: Config already exists at /tmp/docsrun-44bc43c00980-7ybzqrnm/work/.openminion/agents.json. Use --force to overwrite.\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "9d20a30f31",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The example fails only after an earlier example has created `./.openminion/agents.json`; `config init` refuses to overwrite an existing config unless `--force` is supplied. In a clean run, the command can create the echo config, so this is an order-dependent failure rather than a broken example.",
+   "evidence": "`openminion config init --help` documents `--force` as the option to overwrite an existing config. Reproducing the example in the already-initialized docs directory exited with code 2 and reported: `Config already exists .../.openminion/agents.json. Use --force to overwrite.`",
+   "fixed_code": "",
+   "set_aside_fix": "openminion config init --provider echo --force"
+  },
+  "raw_text": "openminion: {\"category\":\"depends_on_earlier\",\"explanation\":\"The example fails only after an earlier example has created `./.openminion/agents.json`; `config init` refuses to overwrite an existing config unless `--force` is supplied. In a clean run, the command can create the echo config, so this is an order-dependent failure rather than a broken example.\",\"evidence\":\"`openminion config init --help` documents `--force` as the option to overwrite an existing config. Reproducing the example in the already-initialized docs directory exited with code 2 and reported: `Config already exists .../.openminion/agents.json. Use --force to overwrite.`\",\"fixed_code\":\"openminion config init --provider echo --force\"}",
+  "stats": {
+   "input_tokens": 29905,
+   "output_tokens": 841,
+   "cache_read_tokens": 5792,
+   "llm_calls": 11,
+   "tool_calls": 4,
+   "tool_errors": 0,
+   "duration_ms": 17616
+  },
+  "run_id": "bdd22b43bb35452c877e51e3877bca74",
+  "seconds": 28.5,
+  "help_text": "$ openminion config init --help\nusage: openminion config init [-h] [--force]\n                              [--provider {echo,openai,anthropic,claude,openrouter,cerebras,groq,ollama,cortensor}]\n                              [--storage-location {config,home}]\n                              [--storage-path STORAGE_PATH]\n\noptions:\n  -h, --help            show this help message and exit\n  --force               Overwrite config if it exists\n  --provider {echo,openai,anthropic,claude,openrouter,cerebras,groq,ollama,cortensor}\n                        Default agent provider for new config\n  --storage-location {config,home}\n                        Storage path strategy when creating config: `config`\n                        uses <data-root>/state/openminion.db (default:\n                        <OPENMINION_HOME>/.openminion), `home` uses\n                        ~/.openminion/state/openminion.db\n  --storage-path STORAGE_PATH\n                        Explicit storage DB path override (takes precedence\n                        over --storage-location)\n",
+  "changed_files": [
+   "./.openminion/agents.json (new)",
+   "./.openminion/artifact/index.db (new)",
+   "./.openminion/artifact/index.db-shm (new)",
+   "./.openminion/artifact/index.db-wal (new)",
+   "./.openminion/authored_tools/store.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite-shm (new)",
+   "./.openminion/authored_tools/store.sqlite-wal (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T102925995755Z-0-none.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103001418227Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103009724173Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103029666736Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103037422725Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/identity/identity.db (new)",
+   "./.openminion/identity/identity.db-shm (new)",
+   "./.openminion/identity/identity.db-wal (new)",
+   "./.openminion/logs/interactive.log (new)",
+   "./.openminion/logs/openminiond.log (new)",
+   "./.openminion/memory/memory.audit.db (new)",
+   "./.openminion/memory/memory.audit.db-shm (new)",
+   "./.openminion/memory/memory.audit.db-wal (new)",
+   "./.openminion/memory/memory.db (new)",
+   "./.openminion/ops/evidence.db (new)",
+   "./.openminion/ops/jobs.db (new)",
+   "./.openminion/ops/plans.db (new)",
+   "./.openminion/policy/policy.db (new)",
+   "./.openminion/policy/policy.db-shm (new)",
+   "./.openminion/policy/policy.db-wal (new)",
+   "./.openminion/policy/policy.db.bak/20261203T102925123191Z-0-none.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T103000857841Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T103009158465Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "... and 26 more"
+  ],
+  "setup_log": [
+   {
+    "line": "cd openminion",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENMINION_HOME=\"$PWD\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+    "exit_code": 0,
+    "output": ""
+   }
+  ],
+  "trace": [
+   {
+    "t": 1796293868.1,
+    "event": "invalid_output",
+    "raw": "openminion: [act] repeated identical tool calls detected without reaching a final answer."
+   },
+   {
+    "t": 1796293868.1,
+    "event": "retry",
+    "reason": ""
+   },
+   {
+    "t": 1796293871.59,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293876.57,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "200-240"
+   },
+   {
+    "t": 1796293878.11,
+    "event": "cli_help",
+    "subcommand": "config",
+    "exit_code": 0
+   },
+   {
+    "t": 1796293879.03,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293880.53,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_XDgDBzJI8Ljy6mlsSroU7Qm1"
+   },
+   {
+    "t": 1796293881.28,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "openminion config init --help && printf '\\n--- run exact ---\\n' && openminion config init --provider echo",
+    "exit_code": 2,
+    "timed_out": false
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796293861.51,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_2196e04e3e29438992ff06a6c85f634f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2401,
+     71
+    ]
+   },
+   {
+    "t": 1796293862.99,
+    "seconds": 1.63,
+    "status": 200,
+    "request_id": "req_fdc395f23b1b4668a57e2e0fe4beda44",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     97
+    ]
+   },
+   {
+    "t": 1796293865.1,
+    "seconds": 0.77,
+    "status": 200,
+    "request_id": "req_cc3e66c403db4ba188d563134e620be3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3071,
+     13
+    ]
+   },
+   {
+    "t": 1796293865.91,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_81af53ea30c1477c8ebd772171056f6d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3119,
+     13
+    ]
+   },
+   {
+    "t": 1796293866.76,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_082b3fa8b7e74277a5f130ab671eaf8d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2455,
+     65
+    ]
+   },
+   {
+    "t": 1796293868.36,
+    "seconds": 1.16,
+    "status": 200,
+    "request_id": "req_bdd70a8d269445eca933362303a59321",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2414,
+     64
+    ]
+   },
+   {
+    "t": 1796293869.54,
+    "seconds": 1.75,
+    "status": 200,
+    "request_id": "req_a0cf66643eae435cbb4ba02a119e4676",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     123
+    ]
+   },
+   {
+    "t": 1796293871.63,
+    "seconds": 0.7,
+    "status": 200,
+    "request_id": "req_eab3a9d956cc4fca94b02416bc2b821c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3266,
+     13
+    ]
+   },
+   {
+    "t": 1796293872.37,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_87985171fd4a413f888335cf9354b5fc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     390,
+     51
+    ]
+   },
+   {
+    "t": 1796293873.8,
+    "seconds": 1.5,
+    "status": 200,
+    "request_id": "req_321ff974e0054cc0899aff047c9c8eaf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2593,
+     66
+    ]
+   },
+   {
+    "t": 1796293875.44,
+    "seconds": 1.0,
+    "status": 200,
+    "request_id": "req_8e1d54ac23eb4af09c4495e5d3408684",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3814,
+     28
+    ]
+   },
+   {
+    "t": 1796293876.62,
+    "seconds": 0.99,
+    "status": 200,
+    "request_id": "req_602b3adac2d540678e9137cf1cba54a0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3039,
+     18
+    ]
+   },
+   {
+    "t": 1796293878.16,
+    "seconds": 0.77,
+    "status": 200,
+    "request_id": "req_ffaa32290e164ec3a447bc0e5d0b593d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3209,
+     13
+    ]
+   },
+   {
+    "t": 1796293879.08,
+    "seconds": 1.42,
+    "status": 200,
+    "request_id": "req_3302e0d9da4944c7991e8ed2951b14f4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3599,
+     47
+    ]
+   },
+   {
+    "t": 1796293881.33,
+    "seconds": 2.04,
+    "status": 200,
+    "request_id": "req_ee740459ece74ba099b0820c0591216b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3964,
+     192
+    ]
+   },
+   {
+    "t": 1796293883.52,
+    "seconds": 2.22,
+    "status": 200,
+    "request_id": "req_090dd8cd98e6441a9090584d598af003",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     3068,
+     226
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "depends_on_earlier",
+  "explanation": "The example fails only after an earlier example has created `./.openminion/agents.json`; `config init` refuses to overwrite an existing config unless `--force` is supplied. In a clean run, the command can create the echo config, so this is an order-dependent failure rather than a broken example.",
+  "evidence": "`openminion config init --help` documents `--force` as the option to overwrite an existing config. Reproducing the example in the already-initialized docs directory exited with code 2 and reported: `Config already exists .../.openminion/agents.json. Use --force to overwrite.`",
+  "fixed_code": "",
+  "set_aside_fix": "openminion config init --provider echo --force",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "9d20a30f31",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "Earlier Quick Start commands already created `./.openminion/agents.json`, so `config init` refuses to overwrite it. Add `--force` to this command if the intent is to replace the existing project config with the echo/demo config.",
+   "evidence": "`openminion: Config already exists at /tmp/docsrun-44bc43c00980-7ybzqrnm/work/.openminion/agents.json. Use --force to overwrite.`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"depends_on_earlier\",\"explanation\":\"Earlier Quick Start commands already created `./.openminion/agents.json`, so `config init` refuses to overwrite it. Add `--force` to this command if the intent is to replace the existing project config with the echo/demo config.\",\"evidence\":\"`openminion: Config already exists at /tmp/docsrun-44bc43c00980-7ybzqrnm/work/.openminion/agents.json. Use --force to overwrite.`\",\"fixed_code\":\"\"}",
+  "request_id": "req_b73ba86fc70b4d67813083fbcc3822cc",
+  "usage": {
+   "prompt_tokens": 1867,
+   "completion_tokens": 115,
+   "total_tokens": 1982,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1864,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.5,
+  "model_calls": [
+   {
+    "t": 1796293886.04,
+    "seconds": 1.51,
+    "status": 200,
+    "request_id": "req_b73ba86fc70b4d67813083fbcc3822cc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1867,
+     115
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "config init earlier on the page already created the config; --force needed only because of page order"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "item",
+ "id": "ad2366c5ec",
+ "page": "docs/building-agentic-applications.md",
+ "line": 33,
+ "kind": "python",
+ "code": "from openminion import Agent, ProviderError, TurnTimeoutError\n\n\ndef answer(prompt: str, *, session_id: str) -> str:\n    with Agent(session_id=session_id) as agent:\n        try:\n            return agent.run(prompt, timeout_seconds=120).text\n        except (ProviderError, TurnTimeoutError):\n            raise",
+ "preamble": [],
+ "run": {
+  "id": "ad2366c5ec",
+  "exit_code": 0,
+  "seconds": 4.54,
+  "timed_out": false,
+  "output": "",
+  "ok": true
+ }
+}

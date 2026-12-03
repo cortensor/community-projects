@@ -1,0 +1,1110 @@
+{
+ "type": "item",
+ "id": "c30fcf228c",
+ "page": "docs/terminal-surfaces.md",
+ "line": 127,
+ "kind": "shell",
+ "code": "openminion plugins health example.plugin --root ./src/openminion/extensions/custom",
+ "preamble": [],
+ "run": {
+  "id": "c30fcf228c",
+  "exit_code": 2,
+  "seconds": 4.22,
+  "timed_out": false,
+  "output": "openminion: Installed plugin not found: example.plugin\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "c30fcf228c",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The documented install command installs `./my-plugin`, but the subsequent health check targets `example.plugin`. Unless the installed plugin actually declares that ID, the command fails because it checks a different plugin. Set the health command's plugin_id to the ID declared by the plugin in `./my-plugin`.",
+   "evidence": "The CLI help shows `openminion plugins health` requires a positional `plugin_id` (`usage: openminion plugins health [-h] [--root ROOT] plugin_id`). The docs install `./my-plugin` and then pass `example.plugin`; the example does not establish that this is the installed plugin's ID.",
+   "fixed_code": "openminion plugins health <plugin_id-declared-by-./my-plugin>"
+  },
+  "first_fix_check": {
+   "exit_code": 2,
+   "seconds": 0.03,
+   "timed_out": false,
+   "output": "bash: -c: line 2: syntax error near unexpected token `newline'\nbash: -c: line 2: `openminion plugins health <plugin_id-declared-by-./my-plugin>'\n",
+   "ok": false,
+   "runs_example": true
+  },
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The health command syntax and --root option are valid in OpenMinion 0.1.25. The example fails because the health check requests example.plugin, but that plugin is not installed at the specified root. The preceding install step requires the actual bundle digest returned by preview; the placeholder digest is not a usable value. Use the preview digest and the installed plugin's actual ID.",
+   "evidence": "CLI help confirms: openminion plugins health [-h] [--root ROOT] plugin_id. The attempted example exits with: openminion: Installed plugin not found: example.plugin.",
+   "fixed_code": "openminion plugins preview ./my-plugin\nopenminion plugins install ./my-plugin \\\n  --expected-digest <bundle-digest-from-preview> \\\n  --root ./src/openminion/extensions/custom\nopenminion plugins health <installed-plugin-id> \\\n  --root ./src/openminion/extensions/custom"
+  },
+  "raw_text": "openminion: {\"category\":\"doc_bug\",\"explanation\":\"The health command syntax and --root option are valid in OpenMinion 0.1.25. The example fails because the health check requests example.plugin, but that plugin is not installed at the specified root. The preceding install step requires the actual bundle digest returned by preview; the placeholder digest is not a usable value. Use the preview digest and the installed plugin's actual ID.\",\"evidence\":\"CLI help confirms: openminion plugins health [-h] [--root ROOT] plugin_id. The attempted example exits with: openminion: Installed plugin not found: example.plugin.\",\"fixed_code\":\"openminion plugins preview ./my-plugin\\nopenminion plugins install ./my-plugin \\\\\\n  --expected-digest <bundle-digest-from-preview> \\\\\\n  --root ./src/openminion/extensions/custom\\nopenminion plugins health <installed-plugin-id> \\\\\\n  --root ./src/openminion/extensions/custom\"}",
+  "stats": {
+   "input_tokens": 69231,
+   "output_tokens": 1329,
+   "cache_read_tokens": 10136,
+   "llm_calls": 20,
+   "tool_calls": 6,
+   "tool_errors": 0,
+   "duration_ms": 48041
+  },
+  "run_id": "ac7b5c4b551b4f60898e2d898c579b59",
+  "fix_check": {
+   "exit_code": 1,
+   "seconds": 4.34,
+   "timed_out": false,
+   "output": "openminion: Expected one plugin manifest under /tmp/docsrun-fe6d33dd5b11-p1al5008/work/my-plugin.\nbash: line 3: bundle-digest-from-preview: No such file or directory\nbash: line 6: installed-plugin-id: No such file or directory\n",
+   "ok": false,
+   "runs_example": true
+  },
+  "seconds": 161.8,
+  "help_text": "$ openminion plugins health --help\nusage: openminion plugins health [-h] [--root ROOT] plugin_id\n\npositional arguments:\n  plugin_id\n\noptions:\n  -h, --help   show this help message and exit\n  --root ROOT  Plugin install root. Defaults to the first configured plugin\n               path.\n",
+  "changed_files": [
+   "~/.openminion/artifact/index.db-shm (new)",
+   "~/.openminion/artifact/index.db-wal (new)",
+   "~/.openminion/authored_tools/store.sqlite (changed)",
+   "~/.openminion/authored_tools/store.sqlite-shm (new)",
+   "~/.openminion/authored_tools/store.sqlite-wal (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105904718192Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105925982087Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105948705949Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T110008621140Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/logs/interactive.log (new)",
+   "~/.openminion/policy/policy.db (changed)",
+   "~/.openminion/policy/policy.db-shm (new)",
+   "~/.openminion/policy/policy.db-wal (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105904219365Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105925442794Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105945692346Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T110007918442Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/retrieve/retrieve.db-shm (new)",
+   "~/.openminion/retrieve/retrieve.db-wal (new)",
+   "~/.openminion/state/openminion.db (changed)",
+   "~/.openminion/state/openminion.db-shm (new)",
+   "~/.openminion/state/openminion.db-wal (new)",
+   "~/.openminion/telemetry/telemetry.db (changed)",
+   "~/.openminion/telemetry/telemetry.db-shm (new)",
+   "~/.openminion/telemetry/telemetry.db-wal (new)",
+   "~/.openminion/update-check.json (new)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796295639.25,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295645.25,
+    "event": "search_source",
+    "pattern": "plugins.*health|health.*plugin",
+    "hits": 6
+   },
+   {
+    "t": 1796295645.27,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "110-135"
+   },
+   {
+    "t": 1796295647.38,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295651.09,
+    "event": "cli_help",
+    "subcommand": "plugins health",
+    "exit_code": 0
+   },
+   {
+    "t": 1796295651.22,
+    "event": "search_source",
+    "pattern": "def (install_plugin|health_plugin)|--root|plugin_id",
+    "hits": 15
+   },
+   {
+    "t": 1796295652.66,
+    "event": "search_source",
+    "pattern": "health_plugin|install_plugin|plugin.*install root|installed plugin",
+    "hits": 3
+   },
+   {
+    "t": 1796295653.83,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295655.26,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "118-148"
+   },
+   {
+    "t": 1796295657.16,
+    "event": "budget",
+    "calls": 7
+   },
+   {
+    "t": 1796295669.16,
+    "event": "revise",
+    "reason": "docsrun ran your fixed_code: exit 2. Last output:\nbash: -c: line 2: syntax error near unexpected token `newline'\nbash: -c: line 2: `openminion plugins health <plugin_id-declared-by-./my-plugin>'\n"
+   },
+   {
+    "t": 1796295677.15,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295683.11,
+    "event": "search_source",
+    "pattern": "plugins health|plugin.*health",
+    "hits": 6
+   },
+   {
+    "t": 1796295684.74,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295693.85,
+    "event": "cli_help",
+    "subcommand": "plugins",
+    "exit_code": 0
+   },
+   {
+    "t": 1796295695.0,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295702.36,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "110-140"
+   },
+   {
+    "t": 1796295703.58,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295714.08,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295722.14,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295739.5,
+    "event": "invalid_output",
+    "raw": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn."
+   },
+   {
+    "t": 1796295739.5,
+    "event": "retry",
+    "reason": ""
+   },
+   {
+    "t": 1796295742.79,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295747.89,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295756.78,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295759.02,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "115-140"
+   },
+   {
+    "t": 1796295765.01,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295766.93,
+    "event": "search_source",
+    "pattern": "plugins.*health|health.*root",
+    "hits": 2
+   },
+   {
+    "t": 1796295773.2,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295776.88,
+    "event": "cli_help",
+    "subcommand": "plugins health",
+    "exit_code": 0
+   },
+   {
+    "t": 1796295776.9,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "120-150"
+   },
+   {
+    "t": 1796295778.29,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_igwp5an36KmC631FoOZyjCAd"
+   },
+   {
+    "t": 1796295781.94,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "openminion plugins health example.plugin --root ./src/openminion/extensions/custom",
+    "exit_code": 2,
+    "timed_out": false
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796295635.81,
+    "seconds": 1.47,
+    "status": 200,
+    "request_id": "req_88940fed09eb4ebeb874ae84481ca674",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2319,
+     67
+    ]
+   },
+   {
+    "t": 1796295637.3,
+    "seconds": 1.65,
+    "status": 200,
+    "request_id": "req_b0a9d794555243119c7f82d8b531fe24",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     113
+    ]
+   },
+   {
+    "t": 1796295639.28,
+    "seconds": 1.61,
+    "status": 200,
+    "request_id": "req_4cfa9215b6234808be14a771c8876ae0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3140,
+     13
+    ]
+   },
+   {
+    "t": 1796295640.94,
+    "seconds": 1.14,
+    "status": 200,
+    "request_id": "req_865d9d26c96e423fafc91e545073c807",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     392,
+     48
+    ]
+   },
+   {
+    "t": 1796295642.2,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_9110577a36a343128f08a46c35ca0a0b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2455,
+     71
+    ]
+   },
+   {
+    "t": 1796295643.8,
+    "seconds": 1.13,
+    "status": 200,
+    "request_id": "req_1f805993fb3f4102bae48fc7ad1db2e9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3712,
+     68
+    ]
+   },
+   {
+    "t": 1796295645.32,
+    "seconds": 1.95,
+    "status": 200,
+    "request_id": "req_5cf795a4fe414666885d265c27dcf7d7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3219,
+     72
+    ]
+   },
+   {
+    "t": 1796295651.29,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_3a34dfe3ed754429ac65bf42bbb6a232",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4155,
+     29
+    ]
+   },
+   {
+    "t": 1796295652.71,
+    "seconds": 1.06,
+    "status": 200,
+    "request_id": "req_ef3efccc26b24f568054e207f5ab4d4b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4285,
+     13
+    ]
+   },
+   {
+    "t": 1796295653.9,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_3b636c17f25545289a1b8a0ddc704b77",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4675,
+     32
+    ]
+   },
+   {
+    "t": 1796295655.3,
+    "seconds": 1.32,
+    "status": 200,
+    "request_id": "req_f391f9f09e354f1b8073c5f0c5c397a2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5083,
+     32
+    ]
+   },
+   {
+    "t": 1796295657.19,
+    "seconds": 3.59,
+    "status": 200,
+    "request_id": "req_9a273330c0b54359a47d48feb351fca0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5166,
+     213
+    ]
+   },
+   {
+    "t": 1796295660.91,
+    "seconds": 2.16,
+    "status": 200,
+    "request_id": "req_7f35887ac20741a2820bb99e7c61cf50",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2943,
+     212
+    ]
+   },
+   {
+    "t": 1796295673.55,
+    "seconds": 1.52,
+    "status": 200,
+    "request_id": "req_10aec967c84746e2b778977f343a92e2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2356,
+     90
+    ]
+   },
+   {
+    "t": 1796295675.1,
+    "seconds": 1.42,
+    "status": 200,
+    "request_id": "req_e54a752703ba4258a3a3879fae4ccbe7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     112
+    ]
+   },
+   {
+    "t": 1796295677.18,
+    "seconds": 0.96,
+    "status": 200,
+    "request_id": "req_0822ebafc6044756a8b298fcabd0a827",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3222,
+     13
+    ]
+   },
+   {
+    "t": 1796295678.18,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_4e6cb5dc2b6541158cb446867515c87f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     399,
+     38
+    ]
+   },
+   {
+    "t": 1796295679.48,
+    "seconds": 1.86,
+    "status": 200,
+    "request_id": "req_c491f89df1d545ada5c5b01ae6ee0d8d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2459,
+     72
+    ]
+   },
+   {
+    "t": 1796295681.5,
+    "seconds": 1.36,
+    "status": 200,
+    "request_id": "req_e356e9f082604831a8721a73d4b7a768",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3733,
+     22
+    ]
+   },
+   {
+    "t": 1796295683.15,
+    "seconds": 1.53,
+    "status": 200,
+    "request_id": "req_55b8b9a6996745d391a1652c9b1b9a41",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2833,
+     13
+    ]
+   },
+   {
+    "t": 1796295684.78,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_2cb78cee3109408b9cd1e96ae4b41bbe",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3223,
+     13
+    ]
+   },
+   {
+    "t": 1796295685.83,
+    "seconds": 1.03,
+    "status": 200,
+    "request_id": "req_331fd03853ef4d679b16d16e8a2f87ae",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     595,
+     47
+    ]
+   },
+   {
+    "t": 1796295687.06,
+    "seconds": 1.15,
+    "status": 200,
+    "request_id": "req_d15ae220c4b748928af8fd6cfa1fab1e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2599,
+     76
+    ]
+   },
+   {
+    "t": 1796295688.35,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_9a20e2bcbbb34a7fb340e0eee9059704",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5011,
+     18
+    ]
+   },
+   {
+    "t": 1796295693.9,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_5b2d4ad29daa440999dec306a64be68f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4082,
+     13
+    ]
+   },
+   {
+    "t": 1796295695.86,
+    "seconds": 1.18,
+    "status": 200,
+    "request_id": "req_0cddbc5d1b7445ee9d66ba16ee05efff",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4472,
+     13
+    ]
+   },
+   {
+    "t": 1796295697.35,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_d9edb1c319124b45bafa7211e1f09f6d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     568,
+     54
+    ]
+   },
+   {
+    "t": 1796295699.33,
+    "seconds": 1.45,
+    "status": 200,
+    "request_id": "req_9acd4324878c4d5fa09d4bcab32286cf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2596,
+     79
+    ]
+   },
+   {
+    "t": 1796295700.98,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_356b0eac171a48ccafc37ca799052bf0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6260,
+     32
+    ]
+   },
+   {
+    "t": 1796295702.42,
+    "seconds": 1.05,
+    "status": 200,
+    "request_id": "req_e718ebd41efe4d7e935884b2babe3b23",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5559,
+     13
+    ]
+   },
+   {
+    "t": 1796295703.85,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_557bb77f47a54ae0b249403e03eb0294",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5949,
+     13
+    ]
+   },
+   {
+    "t": 1796295705.37,
+    "seconds": 0.99,
+    "status": 200,
+    "request_id": "req_2f4738aeb2ad45c8bfc5f759ac2ecb2c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     579,
+     12
+    ]
+   },
+   {
+    "t": 1796295711.34,
+    "seconds": 1.42,
+    "status": 200,
+    "request_id": "req_7d1407d99ad14d09a6fc3670c46ac326",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2547,
+     79
+    ]
+   },
+   {
+    "t": 1796295713.02,
+    "seconds": 0.91,
+    "status": 200,
+    "request_id": "req_91f23508d8f64db2bc83961f12c83b69",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7819,
+     13
+    ]
+   },
+   {
+    "t": 1796295714.12,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_fdf0e999693e4ede85438fcd9af6c97a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7101,
+     13
+    ]
+   },
+   {
+    "t": 1796295715.35,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_ccd0c900355e4748a8e0a5deb73b849b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     399,
+     36
+    ]
+   },
+   {
+    "t": 1796295717.24,
+    "seconds": 1.41,
+    "status": 200,
+    "request_id": "req_dfc85f4637394493a268f016a6394de1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2474,
+     79
+    ]
+   },
+   {
+    "t": 1796295720.96,
+    "seconds": 0.95,
+    "status": 200,
+    "request_id": "req_0cbacd21427146de8892587962bc0534",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "final",
+    "tokens": [
+     8339,
+     13
+    ]
+   },
+   {
+    "t": 1796295733.6,
+    "seconds": 0.89,
+    "status": 200,
+    "request_id": "req_59bdf7d333fd43a69129078d001757ad",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8186,
+     13
+    ]
+   },
+   {
+    "t": 1796295735.15,
+    "seconds": 1.03,
+    "status": 200,
+    "request_id": "req_7751975127554c9481a0f8ae4211859e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     399,
+     36
+    ]
+   },
+   {
+    "t": 1796295737.23,
+    "seconds": 1.21,
+    "status": 200,
+    "request_id": "req_e88c2ca5ef264d05b9f37eab50bd5819",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2473,
+     68
+    ]
+   },
+   {
+    "t": 1796295739.76,
+    "seconds": 1.37,
+    "status": 200,
+    "request_id": "req_e0c48d6825d7407692dee220999e02a1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2353,
+     112
+    ]
+   },
+   {
+    "t": 1796295741.16,
+    "seconds": 1.39,
+    "status": 200,
+    "request_id": "req_feeaf45383e54ccb940d80a78cbd3285",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     106
+    ]
+   },
+   {
+    "t": 1796295742.84,
+    "seconds": 0.86,
+    "status": 200,
+    "request_id": "req_10c7e478b29a47d3854aff1dfcb7519a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3245,
+     13
+    ]
+   },
+   {
+    "t": 1796295743.73,
+    "seconds": 1.31,
+    "status": 200,
+    "request_id": "req_fd9e1f5fa33c4c1ebce64107ad7b0a30",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     412,
+     45
+    ]
+   },
+   {
+    "t": 1796295745.21,
+    "seconds": 1.54,
+    "status": 200,
+    "request_id": "req_2e932a49f1a540ad80f65de4fc35f3d3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2484,
+     65
+    ]
+   },
+   {
+    "t": 1796295746.92,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_5afcbd8c44024eb5a496b7a7b3c39c8f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3748,
+     13
+    ]
+   },
+   {
+    "t": 1796295747.93,
+    "seconds": 0.91,
+    "status": 200,
+    "request_id": "req_e859c92deb5343369ed57168847c75a8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3014,
+     13
+    ]
+   },
+   {
+    "t": 1796295748.88,
+    "seconds": 1.7,
+    "status": 200,
+    "request_id": "req_e629ecc0a79e4164b8384308f7fa72dd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     412,
+     52
+    ]
+   },
+   {
+    "t": 1796295753.95,
+    "seconds": 1.66,
+    "status": 200,
+    "request_id": "req_69829aeee3c6401384fe2f86106fb0b7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2500,
+     78
+    ]
+   },
+   {
+    "t": 1796295755.91,
+    "seconds": 0.76,
+    "status": 200,
+    "request_id": "req_c85563cd6ff4460a939247761920024a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4835,
+     13
+    ]
+   },
+   {
+    "t": 1796295757.4,
+    "seconds": 1.5,
+    "status": 200,
+    "request_id": "req_0734e2423f7d43608890de4da61b5a33",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4099,
+     32
+    ]
+   },
+   {
+    "t": 1796295759.38,
+    "seconds": 1.47,
+    "status": 200,
+    "request_id": "req_0db45c40f41240c6bd238bcf52f72ae0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4506,
+     13
+    ]
+   },
+   {
+    "t": 1796295761.03,
+    "seconds": 1.15,
+    "status": 200,
+    "request_id": "req_da5e256de7ce48989efcd4d7e0d950ee",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     617,
+     62
+    ]
+   },
+   {
+    "t": 1796295762.47,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_6b4b54f73ad644e4984a88aa445983c0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2625,
+     75
+    ]
+   },
+   {
+    "t": 1796295763.91,
+    "seconds": 0.91,
+    "status": 200,
+    "request_id": "req_5f007b265abe466982edf95cac8efdc4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6303,
+     13
+    ]
+   },
+   {
+    "t": 1796295765.42,
+    "seconds": 1.35,
+    "status": 200,
+    "request_id": "req_489ad60c6eac49fd845a51253638c50f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5569,
+     23
+    ]
+   },
+   {
+    "t": 1796295771.39,
+    "seconds": 1.64,
+    "status": 200,
+    "request_id": "req_b9dc06626e6148ed8d8fdb7bf520063a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5682,
+     75
+    ]
+   },
+   {
+    "t": 1796295776.96,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_a98dd2f3703d4e0f8921510d6d23d287",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6593,
+     36
+    ]
+   },
+   {
+    "t": 1796295781.99,
+    "seconds": 2.68,
+    "status": 200,
+    "request_id": "req_bc8fc05a7e1e44a2835b9db52c3e80a1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6685,
+     221
+    ]
+   },
+   {
+    "t": 1796295784.97,
+    "seconds": 2.48,
+    "status": 200,
+    "request_id": "req_27ea2161342d4c68bec5dabed257518a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2984,
+     269
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "doc_bug",
+  "explanation": "The health command syntax and --root option are valid in OpenMinion 0.1.25. The example fails because the health check requests example.plugin, but that plugin is not installed at the specified root. The preceding install step requires the actual bundle digest returned by preview; the placeholder digest is not a usable value. Use the preview digest and the installed plugin's actual ID.",
+  "evidence": "CLI help confirms: openminion plugins health [-h] [--root ROOT] plugin_id. The attempted example exits with: openminion: Installed plugin not found: example.plugin.",
+  "fixed_code": "openminion plugins preview ./my-plugin\nopenminion plugins install ./my-plugin \\\n  --expected-digest <bundle-digest-from-preview> \\\n  --root ./src/openminion/extensions/custom\nopenminion plugins health <installed-plugin-id> \\\n  --root ./src/openminion/extensions/custom",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "c30fcf228c",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The health command is valid, but it checks an installed plugin named `example.plugin`. The earlier preview and install steps did not create that plugin, so install an actual plugin with that ID before checking its health.",
+   "evidence": "`openminion: Installed plugin not found: example.plugin`; the earlier install example used `./my-plugin` and exited 1.",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"depends_on_earlier\",\"explanation\":\"The health command is valid, but it checks an installed plugin named `example.plugin`. The earlier preview and install steps did not create that plugin, so install an actual plugin with that ID before checking its health.\",\"evidence\":\"`openminion: Installed plugin not found: example.plugin`; the earlier install example used `./my-plugin` and exited 1.\",\"fixed_code\":\"\"}",
+  "request_id": "req_383d5c80ad994a9089f2e348eaefa8ff",
+  "usage": {
+   "prompt_tokens": 1458,
+   "completion_tokens": 93,
+   "total_tokens": 1551,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1455,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.4,
+  "model_calls": [
+   {
+    "t": 1796295792.14,
+    "seconds": 1.38,
+    "status": 200,
+    "request_id": "req_383d5c80ad994a9089f2e348eaefa8ff",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1458,
+     93
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "plugin never installed because preview/install need the reader plugin"
+ }
+}
