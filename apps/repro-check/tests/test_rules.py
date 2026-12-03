@@ -171,6 +171,54 @@ def test_an_elided_quote_passes_only_if_every_part_is_in_the_draft():
     assert bad["actual"] is False
 
 
+EMPTY_SECTIONS = """# Crash on start
+
+OpenMinion 0.1.25, Windows 11.
+
+## Steps
+
+1. Run `openminion doctor --check-turn`.
+
+## Expected
+
+## Actual
+
+It exits with code 1 and prints status=fail.
+
+## Evidence
+"""
+
+
+def test_a_section_heading_alone_does_not_prove_the_item():
+    headings = verdict(expected_passage="## Expected", evidence_passage="## Evidence")
+    result, unverified = rc.verify_quotes(headings, EMPTY_SECTIONS)
+    assert result["expected"] is False
+    assert result["evidence"] is False
+    assert unverified == ["expected", "evidence"]
+    assert rc.settle(headings, {}, result)[0] == "needs_work"
+
+
+def test_the_parts_of_an_elided_quote_must_be_in_the_order_of_the_draft():
+    swapped = verdict(actual_passage="prints status=fail ... It exits with code 1")
+    result, unverified = rc.verify_quotes(swapped, DRAFT)
+    assert result["actual"] is False
+    assert unverified == ["actual"]
+
+
+def test_a_missing_configuration_is_two_lines_and_exit_code_5(monkeypatch, capsys):
+    draft = pathlib.Path(__file__).resolve().parents[1] / "samples" / "report1.md"
+
+    def no_config(*args, **kwargs):
+        raise rc.ConfigManagerError("config file not found: .openminion/agents.json")
+
+    monkeypatch.setattr(rc, "check", no_config)
+    monkeypatch.setattr(sys, "argv", ["repro_check.py", str(draft)])
+    assert rc.main() == 5
+    out = capsys.readouterr().out
+    assert out.startswith("no OpenMinion configuration: config file not found")
+    assert "openminion setup" in out
+
+
 def submit(**overrides):
     args = dict(
         **FULL,
@@ -388,3 +436,92 @@ def test_run_turn_does_not_retry_when_the_tool_ran():
     replies, log = [CANNED], []
     _, attempts = rc.run_turn(lambda sid: FakeAgent(replies, log, sid), "m", session_id="s", timeout=5, done=lambda: True)
     assert attempts == 1
+
+
+# ---- rules added after a review of the submission ----
+
+
+@pytest.mark.parametrize("name", rc.CORE_CHECKS)
+def test_ready_does_not_survive_any_failed_core_check(name):
+    assert rc.settle(verdict(), SEEN, checks(**{name: False}))[0] == "needs_work"
+
+
+def test_ready_with_something_the_model_listed_as_missing_becomes_needs_work():
+    assert rc.settle(verdict(missing=["the exact command line"]), {}, ALL_OK)[0] == "needs_work"
+    assert rc.settle(verdict(missing=["version and platform"]), {}, ALL_OK)[0] == "ready"
+
+
+def test_text_already_accepted_for_one_item_does_not_count_again_in_part():
+    reused = verdict(expected_passage="Run openminion ... doctor --check-turn.")
+    result, unverified = rc.verify_quotes(reused, DRAFT)
+    assert result["steps"] is True
+    assert result["expected"] is False
+    assert unverified == ["expected"]
+
+
+def http_403(request, timeout):
+    raise urllib.error.HTTPError(request.full_url, 403, "rate limit", None, None)
+
+
+def test_a_failed_search_does_not_count_towards_the_search_rule(monkeypatch):
+    monkeypatch.setattr(rc.urllib.request, "urlopen", http_403)
+    for _ in range(2):
+        assert call(rc.search_issues, query="doctor retry") == "search failed with HTTP 403"
+    assert submit().startswith("rejected: the issue search has found nothing yet (0 completed search)")
+    assert rc._state["verdict"] is None
+
+
+def test_a_failed_any_keyword_search_keeps_the_all_keyword_results(monkeypatch):
+    def fake_urlopen(request, timeout):
+        if " OR " in urllib.parse.unquote(request.full_url):
+            return http_403(request, timeout)
+        payload = {"items": [{"number": 719, "title": "T", "state": "open", "html_url": "u"}]}
+        return FakeResponse(json.dumps(payload).encode())
+
+    monkeypatch.setattr(rc.urllib.request, "urlopen", fake_urlopen)
+    assert call(rc.search_issues, query="task conditions") == "#719 [open] T"
+    assert 719 in rc._state["seen"]
+    assert rc._state["calls"] == [{"query": "task conditions", "any_keyword_error": 403, "hits": 1}]
+
+
+def fake_turns(monkeypatch, *, calls, seen, model_verdict):
+    """Replace the model turns: the state is what the tools would have left."""
+
+    def run_turn(make_agent, message, *, session_id, timeout, done):
+        rc._state.update(calls=list(calls), seen=dict(seen), verdict=model_verdict)
+        return FakeResult("done"), 1
+
+    monkeypatch.setattr(rc, "run_turn", run_turn)
+
+
+def test_no_verdict_when_every_search_failed(monkeypatch, capsys):
+    failed = [{"query": "a b", "error": 403}] * rc.MAX_SEARCHES
+    fake_turns(monkeypatch, calls=failed, seen={}, model_verdict=verdict())
+    with pytest.raises(rc.SearchUnavailable):
+        rc.check(DRAFT, repo="openminion/openminion", agent_id=None, timeout=5)
+    draft = pathlib.Path(__file__).resolve().parents[1] / "samples" / "report1.md"
+    monkeypatch.setattr(sys, "argv", ["repro_check.py", str(draft)])
+    assert rc.main() == 6
+    assert capsys.readouterr().out.startswith("no verdict: the issue search failed (403, 403, 403, 403)")
+
+
+def test_the_next_step_follows_the_final_verdict_when_the_application_changed_it(monkeypatch):
+    model = verdict(
+        possible_duplicates=[rc.Duplicate(number=719, why="same failure")],
+        next_step="File the report noting that it complements #719.",
+    )
+    fake_turns(monkeypatch, calls=[{"query": "a b", "hits": 1}], seen=SEEN, model_verdict=model)
+    result = rc.check(DRAFT, repo="openminion/openminion", agent_id=None, timeout=5)
+    assert (result["model_verdict"], result["verdict"]) == ("ready", "likely_duplicate")
+    assert result["next_step"].startswith("Read #719 before filing.")
+    assert result["model_next_step"] == "File the report noting that it complements #719."
+    shown = rc.render(result)
+    assert "next step: Read #719 before filing." in shown
+    assert 'written for its own verdict "ready"' in shown
+
+
+def test_the_models_next_step_is_kept_when_the_verdict_was_not_changed(monkeypatch):
+    fake_turns(monkeypatch, calls=[{"query": "a b", "hits": 1}], seen=SEEN, model_verdict=verdict())
+    result = rc.check(DRAFT, repo="openminion/openminion", agent_id=None, timeout=5)
+    assert (result["verdict"], result["next_step"]) == ("ready", "File it.")
+    assert "written for its own verdict" not in rc.render(result)

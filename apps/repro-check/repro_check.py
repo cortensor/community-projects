@@ -16,8 +16,9 @@ for it. On the models tested, plain turns and `output_type` turns were
 answered by the runtime's clarify message instead of the model (see
 FINDINGS.md).
 
-The application, not the model, decides which duplicates are real: an issue
-number the search tool never returned is dropped and reported.
+The application checks that every issue number the model names came from this
+run's search; a number the search tool never returned is dropped and reported.
+Whether a listed issue is the same problem is for the reader to decide.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from openminion import Agent, ProviderError, TurnTimeoutError, tool
+from openminion.base.config.manager import ConfigManagerError
 
 DEFAULT_REPO = "openminion/openminion"
 MAX_SEARCHES = 4
@@ -86,20 +88,25 @@ def search_issues(query: str) -> str:
         # issues match, the application adds issues that match any keyword
         # (GitHub's best-match order) and labels them.
         strict = _github_search(" ".join(words))
-        loose = []
-        if len(strict) < PER_SEARCH and len(words) > 1:
-            known = {int(item["number"]) for item in strict}
-            loose = [
-                item
-                for item in _github_search(" OR ".join(words))
-                if int(item["number"]) not in known
-            ][: MAX_LINES - len(strict)]
     except urllib.error.HTTPError as exc:
         _state["calls"].append({**call, "error": exc.code})
         return f"search failed with HTTP {exc.code}"
     except (urllib.error.URLError, TimeoutError) as exc:
         _state["calls"].append({**call, "error": str(exc)})
         return "search failed: network error"
+    loose = []
+    if len(strict) < PER_SEARCH and len(words) > 1:
+        known = {int(item["number"]) for item in strict}
+        try:
+            loose = [
+                item
+                for item in _github_search(" OR ".join(words))
+                if int(item["number"]) not in known
+            ][: MAX_LINES - len(strict)]
+        except (urllib.error.URLError, TimeoutError) as exc:
+            # The all-keyword results are kept; the run records that the
+            # wider search did not happen.
+            call["any_keyword_error"] = getattr(exc, "code", None) or str(exc)
 
     def line(item: dict) -> str:
         number = int(item["number"])
@@ -121,6 +128,12 @@ def search_issues(query: str) -> str:
         lines += [line(item) for item in loose]
     _state["calls"].append({**call, "hits": len(strict) + len(loose)})
     return "\n".join(lines) if lines else "no matching issues"
+
+
+def _completed_searches() -> list[dict]:
+    """Searches that got an answer from GitHub; a failed request is not one."""
+
+    return [call for call in _state["calls"] if "error" not in call]
 
 
 class Duplicate(BaseModel):
@@ -155,30 +168,74 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _body_map(draft: str) -> tuple[str, list[bool]]:
+    """Normalised draft, and for each character whether it is body text."""
+
+    pieces, flags = [], []
+    for line in draft.splitlines():
+        text = _normalize(line)
+        if not text:
+            continue
+        if pieces:
+            pieces.append(" ")
+            flags.append(False)
+        pieces.append(text)
+        flags.extend([not line.lstrip().startswith("#")] * len(text))
+    return "".join(pieces), flags
+
+
+def _find_body_passage(haystack: str, is_body: list[bool], part: str, start: int) -> tuple[int, int] | None:
+    """(start, end) of the first occurrence of part at or after start that has
+    enough body text, or None."""
+
+    at = haystack.find(part, start)
+    while at >= 0:
+        end = at + len(part)
+        if sum(is_body[at:end]) >= MIN_QUOTE_CHARS:
+            return at, end
+        at = haystack.find(part, at + 1)
+    return None
+
+
 def verify_quotes(verdict: Verdict, draft: str) -> tuple[dict[str, bool], list[str]]:
     """Check each quote against the draft.
 
     Returns (check name -> passed, names of checks whose quote was given but
     not accepted). A quote passes if every part of it (parts are separated by
-    "..." or "…") has at least MIN_QUOTE_CHARS characters after normalisation
-    and occurs in the draft. Case, whitespace and Markdown marks are ignored.
-    One passage proves one item: a passage already accepted for an earlier
-    item does not count again.
+    "..." or "…") occurs in the draft, the parts occur in the order given, and
+    each part has at least MIN_QUOTE_CHARS characters of body text after
+    normalisation. Text on a Markdown heading line ("## Expected") is not body
+    text: a heading says a section exists, not that it has content. Case,
+    whitespace and Markdown marks are ignored.
+
+    One passage proves one item. Two passages count as different only if one
+    of them has at least MIN_QUOTE_CHARS characters of the draft that the
+    other does not cover; otherwise the later item is not accepted. A log
+    line quoted for "evidence" may therefore lie inside a longer sentence
+    quoted for "actual", but the same sentence cut two ways proves one item.
     """
 
-    haystack = _normalize(draft)
-    checks, unverified, used = {}, [], set()
+    haystack, is_body = _body_map(draft)
+    checks, unverified, accepted = {}, [], []
     for name in CHECKS:
         quote = getattr(verdict, f"{name}_passage").strip()
         parts = [_normalize(part) for part in re.split(r"\.\.\.|…", quote)]
         parts = [part for part in parts if part]
-        ok = bool(parts) and all(
-            len(part) >= MIN_QUOTE_CHARS and part in haystack for part in parts
-        )
-        if ok and tuple(parts) in used:
+        ok = bool(parts)
+        position, covered = 0, set()
+        for part in parts:
+            span = _find_body_passage(haystack, is_body, part, position)
+            if span is None:
+                ok = False
+                break
+            covered.update(index for index in range(*span) if is_body[index])
+            position = span[1]
+        if ok and any(
+            max(len(covered - other), len(other - covered)) < MIN_QUOTE_CHARS for other in accepted
+        ):
             ok = False
         if ok:
-            used.add(tuple(parts))
+            accepted.append(covered)
         checks[name] = ok
         if quote and not ok:
             unverified.append(name)
@@ -218,15 +275,16 @@ def submit_verdict(
     next_step: one sentence the reporter can act on.
     """
 
-    searches = len(_state["calls"])
+    searches = len(_completed_searches())
     if (
         not _state["fallback"]
         and not _state["seen"]
-        and searches < min(MIN_SEARCHES_WITHOUT_HITS, MAX_SEARCHES)
+        and searches < MIN_SEARCHES_WITHOUT_HITS
+        and len(_state["calls"]) < MAX_SEARCHES
     ):
         return (
             "rejected: the issue search has found nothing yet "
-            f"({searches} search). Call search_issues again with 2 or 3 "
+            f"({searches} completed search). Call search_issues again with 2 or 3 "
             "different keywords, then submit the verdict."
         )
     reasons = list(duplicate_reasons) + [""] * len(duplicate_numbers)
@@ -330,6 +388,10 @@ def run_turn(make_agent, message: str, *, session_id: str, timeout: int, done) -
     return result, MAX_ATTEMPTS
 
 
+class SearchUnavailable(RuntimeError):
+    """No issue search got an answer, so duplicates were not checked."""
+
+
 class VerdictNotSubmitted(RuntimeError):
     """The model finished the verdict turn without a valid submit_verdict call."""
 
@@ -345,7 +407,9 @@ def settle(verdict: Verdict, seen: dict, checks: dict[str, bool]) -> tuple[str, 
     - ready with a confirmed duplicate becomes likely_duplicate: the model
       listed an issue as possibly the same, so a person reads it first.
     - ready with a failed core check (steps, expected, actual, evidence) is
-      downgraded to needs_work.
+      downgraded to needs_work. So is ready when the model itself listed
+      something as missing, other than the version or platform: the two
+      statements contradict each other, and a person should look.
     """
 
     confirmed, dropped = [], []
@@ -356,15 +420,28 @@ def settle(verdict: Verdict, seen: dict, checks: dict[str, bool]) -> tuple[str, 
         else:
             dropped.append(duplicate.number)
 
-    core_ok = all(checks[name] for name in CORE_CHECKS)
+    blocking = [item for item in verdict.missing if not re.search(r"version|platform", item.lower())]
+    complete = all(checks[name] for name in CORE_CHECKS) and not blocking
     final = verdict.verdict
     if final == "likely_duplicate" and not confirmed:
-        final = "ready" if core_ok and not verdict.missing else "needs_work"
+        final = "ready" if complete else "needs_work"
     if final == "ready" and confirmed:
         final = "likely_duplicate"
-    if final == "ready" and not core_ok:
+    if final == "ready" and not complete:
         final = "needs_work"
     return final, confirmed, dropped
+
+
+def next_step_for(final: str, confirmed: list[dict], missing: list[str]) -> str:
+    """The next step when the application changed the model's verdict; the
+    model's own sentence was written for a different verdict."""
+
+    if final == "likely_duplicate":
+        numbers = ", ".join(f"#{item['number']}" for item in confirmed)
+        return f"Read {numbers} before filing. If one describes the same problem, add your data there instead of opening a new issue."
+    if final == "needs_work":
+        return "Add what is listed under \"missing\" to the draft, then run the check again."
+    return "No duplicate was confirmed in the search results and the core items are present; read the draft once more and file it."
 
 
 def check(draft: str, *, repo: str, agent_id: str | None, timeout: int, debug: bool = False) -> dict:
@@ -373,8 +450,8 @@ def check(draft: str, *, repo: str, agent_id: str | None, timeout: int, debug: b
     request = f"{FIRST_LINE}\n\nRepository: {repo}\n\nDraft bug report:\n\n{draft}"
 
     # Main turn: two tools, first call forced to search_issues. The runtime
-    # adds its task_update argument only to the first tool call of a turn;
-    # later calls in the same turn, including submit_verdict, do not carry it.
+    # handles its task_update argument in the model's first response of a
+    # turn; submit_verdict comes in a later response and did not carry it.
     main_turn, main_attempts = run_turn(
         lambda sid: Agent(
             agent_id=agent_id,
@@ -418,6 +495,9 @@ def check(draft: str, *, repo: str, agent_id: str | None, timeout: int, debug: b
             done=lambda: _state["verdict"] is not None,
         )
 
+    if not _completed_searches():
+        errors = ", ".join(str(call.get("error")) for call in _state["calls"]) or "the model never searched"
+        raise SearchUnavailable(errors)
     verdict: Verdict | None = _state["verdict"]
     if verdict is None:
         raise VerdictNotSubmitted(_state["verdict_error"] or last_turn.text)
@@ -439,7 +519,8 @@ def check(draft: str, *, repo: str, agent_id: str | None, timeout: int, debug: b
         "missing": missing,
         "duplicates": confirmed,
         "dropped_unverified_issue_numbers": dropped,
-        "next_step": verdict.next_step,
+        "next_step": verdict.next_step if final == verdict.verdict else next_step_for(final, confirmed, missing),
+        "model_next_step": verdict.next_step,
         "searches": _state["calls"],
         "attempts": {"main": main_attempts, "fallback": fallback_attempts},
         "main_turn_text": main_turn.text,
@@ -460,6 +541,8 @@ def render(result: dict) -> str:
     lines += ["", f"searches: {len(result['searches'])}"]
     for call in result["searches"]:
         note = f" ({call['all_keywords']} with all keywords)" if call.get("any_keyword") else ""
+        if call.get("any_keyword_error"):
+            note += f" (the any-keyword search failed: {call['any_keyword_error']})"
         lines.append(f"  - {call['query']!r}: {call.get('hits', call.get('error'))}{note}")
     if result["duplicates"]:
         lines += ["", "possible duplicates (verified against the search results):"]
@@ -470,6 +553,8 @@ def render(result: dict) -> str:
         lines += ["", "dropped (the model named issues the search never returned): " + ", ".join(f"#{n}" for n in result["dropped_unverified_issue_numbers"])]
     attempts = result["attempts"]
     lines += ["", f"next step: {result['next_step']}"]
+    if result.get("model_next_step") and result["model_next_step"] != result["next_step"]:
+        lines += [f"  (the model's sentence, written for its own verdict \"{result['model_verdict']}\": {result['model_next_step']})"]
     lines += [f"turn attempts: main {attempts['main']}, fallback verdict turn {attempts['fallback']}", f"session: {result['session_id']}"]
     return "\n".join(lines)
 
@@ -494,6 +579,10 @@ def main() -> int:
 
     try:
         result = check(draft, repo=args.repo, agent_id=args.agent, timeout=args.timeout, debug=args.debug)
+    except ConfigManagerError as exc:
+        print(f"no OpenMinion configuration: {exc}")
+        print("Run `openminion setup --provider gemini --model <model> --no-chat` in this directory first (it needs a provider key). See README, Setup.")
+        return 5
     except ProviderError as exc:
         print(f"provider failed: {exc.code}: {exc.message}")
         return 1
@@ -503,6 +592,9 @@ def main() -> int:
     except VerdictNotSubmitted as exc:
         print(f"the model did not submit a valid verdict: {exc}")
         return 4
+    except SearchUnavailable as exc:
+        print(f"no verdict: the issue search failed ({exc}), so duplicates were not checked. Try again later.")
+        return 6
 
     print(render(result))
     args.runs_dir.mkdir(parents=True, exist_ok=True)

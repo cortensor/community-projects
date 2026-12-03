@@ -62,7 +62,7 @@ Each entry: what I ran, what I saw, what I have not checked yet. Nothing here is
 
 ## 2026-12-03 19:13–19:27 JST: the boolean checklist was wrong once, replaced by passages
 
-Times are from the names of the files in `runs/`. All output from before 19:20 is now in `runs/boolean_design/`.
+Times are from the names of the files in `runs/`. All output from before 19:20 is now in `runs/boolean_design/`, except the three runs of 18:54–18:55, which are in `runs/reverted_design/`.
 
 - 19:18. Recording the demo transcript, `samples/report1.md` (no Expected section) came back `ready` with `expected yes`. The same draft was `needs_work` at 18:41 and 18:59. The design at that time asked the model for five booleans, and the application trusted them. Output kept in `runs/boolean_design/`.
 - Change: `submit_verdict` now takes one passage per checklist item, copied from the draft, or an empty string. `verify_quotes` marks an item "yes" only if the passage is in the draft. 5 new tests, 19 in total.
@@ -171,3 +171,29 @@ At 20:50 I ran the same keywords by hand. All keywords: #834, #488. Any keyword:
 **Rule added after the recording (31 tests):** a `missing` item that only says "None", "n/a" or "nothing" is dropped. The transcript therefore shows `30 passed` and a `- None` line.
 
 **Counts.** 19 saved runs of the one-turn design since 20:07 (17 on `gemini-3.1-flash-lite`, 2 on `gemini-3-flash-preview`): every one finished in the first attempt of the main turn, with no fallback turn. Not saved: one turn timeout (20:19) and the four rate-limited runs (20:31–20:37). `samples/report5.md` on `gemini-3.1-flash-lite`: `ready` at 20:21 and 21:00 (wrong), `needs_work` at 20:49 and 21:14.
+
+## 2026-12-03 22:47 JST: corrections after a review of the submission
+
+I submitted without a review. Three reviewers then read the repository (two Claude agents, one GPT model through the Codex CLI); they changed nothing. I checked each finding myself. What was wrong, and what I changed:
+
+**In the rules (45 tests; they were 31).**
+
+- A failed search request counted as a search, so after two HTTP 403 answers the model could submit `ready` with no search done. Now only a search that GitHub answered counts; if none did, the tool prints no verdict and exits with code 6. If the any-keyword request fails, the all-keyword results are kept (they were thrown away).
+- A passage that was only a section heading (`## Expected` over an empty section) was accepted. Heading lines no longer count as body text.
+- The parts of a passage shortened with "..." could be in any order, and the same sentence cut two ways proved two items. Parts must now be in the draft's order, and two passages are different only if one has at least 8 characters the other does not cover. I replayed the 26 saved runs that recorded their passages against the new rule: 25 give the same checklist; the 20:09 run differs because it was made before the backslash-n rule existed.
+- When the application changed the verdict it still printed the model's "next step", written for the other verdict. The saved 21:08 run says `likely_duplicate` and "File the report noting that it complements #717 and #759". The application now writes that line itself and prints the model's sentence below it. The transcript and the video show the old output.
+- `ready` survived when the model itself listed something as missing. It is now `needs_work`, unless the only thing listed is the version or platform.
+- Only one of the four core checks had a test for "a failed core check blocks ready". All four have one now.
+- With no configuration the tool printed a Python traceback. It now prints two lines and exits with code 5.
+
+**In what I wrote.**
+
+- Heading of the first entry: the nine requests against the real provider took 25 seconds (18:16:48 to 18:17:13), not 30.
+- The entry of 18:33 says #719 was "already reported". I learned that at 18:42, from this tool's run on my draft (`runs/boolean_design/20261203-184255-report2.json`), and then read the issue; the line was added to that entry afterwards.
+- Row 19:44–19:47 of the table says "one wrong verdict". Two of the three were wrong: `report2` and `report3` both came out `ready` (`runs/experiments/20261203-194544-report2.json`, `...-194750-report3.json`). The row of 19:50–19:52 leaves out a run that did finish, `...-195028-report2.json`: `ready`, also wrong.
+- "The runtime adds `task_update` only to the first tool call of a turn" is not what the installed source says. `modules/brain/loop/context/task_entry.py` adds the argument to every tool of the model's first response to a new user input, and `task_context.py` accepts exactly one update from that response. What I observed stands: `submit_verdict`, called in a later response after the search result, was not rejected for it.
+- "Constant backoff" is the wording of #759's title. In `modules/llm/runtime/flow.py` the wait doubles inside one retry loop; my nine requests show 0.3 s and 0.6 s three times over, so the loop is repeated.
+- "17 of 17" first search calls accepted: 15 with the fixed first line and 2 before that design. Not every one of those runs saved a per-call log, so part of this count rests on my notes at the time.
+- The README said the repository had 215 open issues. I cannot reproduce that number. The search API gave 165 open issues at 22:45; `open_issues_count` was 219 then, and it includes pull requests.
+- The README said `examples/sdk/sessions.py` and `structured_output.py` failed. I ran `repro/second_turn.py`, which repeats their shape, not the example files.
+- "Six manual searches at 20:30 found no report" of the config path means: none of the searches I made found one.

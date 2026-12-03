@@ -41,6 +41,7 @@ OUT = "_local/video"
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
 frames = []  # (file name, seconds)
+starts = []  # seconds at which each scene begins
 
 
 def save(img, seconds):
@@ -177,7 +178,8 @@ def find(path, needle):
 pytest_out = subprocess.run(
     [sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
     capture_output=True, text=True).stdout.strip().split("\n")
-assert "31 passed" in pytest_out[-1], pytest_out
+pytest_count = re.search(r"(\d+) passed", pytest_out[-1]).group(1)
+assert " failed" not in pytest_out[-1] and " error" not in pytest_out[-1], pytest_out
 report2 = io.open("samples/report2.md", encoding="utf-8").read().split("\n")
 report5 = io.open("samples/report5.md", encoding="utf-8").read().rstrip("\n").split("\n")
 readme = io.open("README.md", encoding="utf-8").read()
@@ -185,6 +187,7 @@ learned = re.findall(r"^(\d+)\. \*\*(.+?)\*\*", readme, flags=re.M)
 assert len(learned) == 8, len(learned)
 
 # ---- scene 1 ----
+starts.append(sum(seconds for _, seconds in frames))
 card("repro-check", [("Pre-flight a bug report before you file it.", FG),
                      ("", FG),
                      ("Cortensor Hackathon #5  ·  OpenMinion SDK 0.1.25", GREY)], 6)
@@ -198,6 +201,7 @@ card("", [("Cortensor Hackathon #5 asks builders to test OpenMinion", FG),
           ("One OpenMinion Agent, one turn, two tools.", GREY)], 10)
 
 # ---- scene 2: report2 -> #719 ----
+starts.append(sum(seconds for _, seconds in frames))
 head2 = [piece for line in report2 for piece in wrap(line)][: ROWS - 1]
 play("type samples\\report2.md", head2,
      ["This draft is a real bug I hit on the first day of building. I wrote it up as a new report."], [8])
@@ -209,10 +213,11 @@ play("python repro_check.py samples/report2.md", out,
      [11, 7], wait=sec)
 
 # ---- scene 3: 503 -> #717, #759 ----
+starts.append(sum(seconds for _, seconds in frames))
 out, sec = block("python repro/provider_503.py 503")
 play("python repro/provider_503.py 503", out,
      ["My second finding: when the provider answers 503, one \"doctor --check-turn\" sends nine requests in "
-      "under four seconds. I had searched the issues by hand twice and found no report."], [10], wait=sec)
+      "under four seconds. I had searched the issues by hand twice, seen #717, judged it different, and missed #759."], [10], wait=sec)
 out, sec = block("python repro_check.py samples/report3.md")
 play("python repro_check.py samples/report3.md", out,
      ["The agent's keywords matched only two issues. The tool then adds issues that match any of the keywords, "
@@ -222,6 +227,7 @@ play("python repro_check.py samples/report3.md", out,
      [11, 10], wait=sec)
 
 # ---- scene 4: config path -> ready ----
+starts.append(sum(seconds for _, seconds in frames))
 out, sec = block("python repro/setup_config_path.py")
 play("python repro/setup_config_path.py", out,
      ["The third finding: \"setup --no-chat\" writes the config into the current directory. "
@@ -232,6 +238,7 @@ play("python repro_check.py samples/report4.md", out,
       "the results. Verdict: ready. It is now filed as openminion issue #976."], [11], wait=sec)
 
 # ---- scene 5: careless draft ----
+starts.append(sum(seconds for _, seconds in frames))
 play("type samples\\report5.md", [piece for line in report5 for piece in wrap(line)],
      ["The same finding, written carelessly: no version and no expected result."], [7])
 out, sec = block("python repro_check.py samples/report5.md")
@@ -243,22 +250,25 @@ play("python repro_check.py samples/report5.md", out,
      [9, 10], wait=sec)
 
 # ---- scene 6: code ----
+starts.append(sum(seconds for _, seconds in frames))
 code("repro_check.py", find("repro_check.py", "# Main turn: two tools"), 20,
      "One turn, one OpenMinion Agent, two tools. The first call is forced to be the search: the runtime attaches "
-     "its own task_update argument to the first tool call of a turn, and small models fill it wrongly on a tool "
+     "its own task_update argument to the model's first response in a turn, and the small models I used filled it wrongly on a tool "
      "with many arguments.", 11, mark=("forced_tools", "tools=[search_issues, submit_verdict]"))
 code("repro_check.py", find("repro_check.py", "def verify_quotes"), 10,
      "The model copies passages. The application checks that each passage is really in the draft, "
      "and one passage proves only one item.", 8, mark=("def verify_quotes",))
 code("repro_check.py", find("repro_check.py", "def settle"), 14,
      "The application owns the final verdict: issue numbers must come from the search results, and \"ready\" "
-     "does not survive a failed check or a confirmed duplicate.", 9, mark=("def settle",))
+     "does not survive a failed core check or a confirmed duplicate.", 9, mark=("def settle",))
 
 # ---- scene 7: tests ----
+starts.append(sum(seconds for _, seconds in frames))
 play("python -m pytest tests -q", pytest_out,
-     ["Thirty-one tests for the application's rules. No model, no network."], [6])
+     [f"{pytest_count} tests for the application's rules. No model, no network."], [6])
 
 # ---- scene 8: what I learned ----
+starts.append(sum(seconds for _, seconds in frames))
 img, d = base("Eight things I learned about the SDK. Each has a script or a recorded run behind it, in the README.")
 d.text((X0, Y0), "README.md  ·  What I learned", font=MONOB, fill=GREY)
 y = Y0 + 2 * LH
@@ -284,6 +294,7 @@ with io.open(os.path.join(OUT, "list.txt"), "w", encoding="utf-8", newline="\n")
     fh.write(f"file '{frames[-1][0]}'\n")
 total = sum(seconds for _, seconds in frames)
 print("frames", len(frames), "seconds", round(total, 1), "rows", ROWS, "cols", COLS)
+print("scene starts", [f"{int(t // 60)}:{int(t % 60):02d}" for t in starts])
 result = subprocess.run(
     ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "list.txt",
      "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",

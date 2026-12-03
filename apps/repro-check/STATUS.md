@@ -8,7 +8,7 @@
 
 - Command-line tool: `python repro_check.py <draft.md>` prints `ready`, `needs_work` or `likely_duplicate` with the passages and issue numbers behind it, and saves the run as JSON.
 - One turn, one OpenMinion `Agent`, two tools (`search_issues`, `submit_verdict`), `forced_tools=["search_issues"]`, pinned to `openminion==0.1.25`.
-- 31 tests for the application's rules (`python -m pytest tests -q`), no model and no network needed.
+- 45 tests for the application's rules (`python -m pytest tests -q`), no model and no network needed.
 - Recorded session on `gemini-3.1-flash-lite` (free tier), 2026-12-03 21:02-21:14 JST: four drafts, four correct verdicts (`demo/transcript.txt`, `runs/`).
 - Three findings about OpenMinion while building it. Two were already reported (#719; #717 and #759), found by this tool before filing; I added measurements as comments on #719 and #759. The third is filed as openminion/openminion#976.
 
