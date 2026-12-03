@@ -1,0 +1,27 @@
+{
+ "type": "item",
+ "id": "e131f1e5a3",
+ "page": "docs/provider-capabilities.md",
+ "line": 63,
+ "kind": "python",
+ "code": "from openminion.modules.llm.orchestration import provider_capability_matrix\n\nfor row in provider_capability_matrix(catalog):\n    print(row.as_dict())",
+ "preamble": [],
+ "run": {
+  "id": "e131f1e5a3",
+  "exit_code": 1,
+  "seconds": 1.09,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"/tmp/docsrun-9db975c7626a-ca989imu/work/_docsrun_c8220b97.py\", line 3, in <module>\n    for row in provider_capability_matrix(catalog):\n                                          ^^^^^^^\nNameError: name 'catalog' is not defined\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "fragment",
+  "by": "rule:fragment",
+  "explanation": "A partial snippet: it uses 'catalog' without creating it, so it shows a pattern rather than a runnable example.",
+  "evidence": "NameError: name 'catalog' is not defined"
+ },
+ "author_label": {
+  "category": "fragment",
+  "note": "catalog undefined"
+ }
+}

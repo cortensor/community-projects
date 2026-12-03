@@ -1,0 +1,32 @@
+{
+ "type": "item",
+ "id": "593ed1837e",
+ "page": "examples/graph-viewer/README.md",
+ "line": 15,
+ "kind": "shell",
+ "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph status",
+ "preamble": [
+  "graph_home=\"$(mktemp -d)\"",
+  "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+ ],
+ "run": {
+  "id": "593ed1837e",
+  "exit_code": 0,
+  "seconds": 4.16,
+  "timed_out": false,
+  "output": "GraphFakos installed: yes (0.0.14)\nSecond brain: openminion-memory [viewer ready, active]\n    Adapter: sophiagraph-sqlite\n    Memory database will be created on first use.\n    Status: memory_db_missing \u2014 Memory graph is ready; the database appears after first use.\n    Sample records: 0\n    Next: openminion graph view --current\nConfigured graph sources:\n  - Source: repo_graph [viewer ready, active]\n    Adapter: graphify\n    Status: ready \u2014 Ready to open visually.\n    Next: openminion graph view --brain third --provider repo_graph\nNext commands:\n  openminion graph view --current\n  openminion graph view --brain third --provider repo_graph\n",
+  "ok": true,
+  "setup": [
+   {
+    "line": "graph_home=\"$(mktemp -d)\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\"",
+    "exit_code": 0,
+    "output": ""
+   }
+  ]
+ }
+}

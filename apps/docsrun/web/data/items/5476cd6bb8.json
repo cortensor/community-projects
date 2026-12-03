@@ -1,0 +1,315 @@
+{
+ "type": "item",
+ "id": "5476cd6bb8",
+ "page": "docs/guides/skill-bundle-export.md",
+ "line": 43,
+ "kind": "shell",
+ "code": "openminion skill test ./shared-skill --require-portable",
+ "preamble": [],
+ "run": {
+  "id": "5476cd6bb8",
+  "exit_code": 1,
+  "seconds": 2.29,
+  "timed_out": false,
+  "output": "{\n  \"ok\": false,\n  \"report\": {\n    \"skill_id\": \"./shared-skill\",\n    \"scenarios\": [],\n    \"harness_report_ref\": \"harness:./shared-skill:0/0\",\n    \"harness_summary\": {\n      \"ok\": false,\n      \"total_skills\": 0,\n      \"passed_skills\": 0,\n      \"warning_count\": 0,\n      \"error_count\": 1\n    },\n    \"bundle_results\": [],\n    \"regression_refs\": [],\n    \"outcome\": \"skipped\",\n    \"generated_at\": \"2026-12-03T10:51:25Z\"\n  }\n}\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "5476cd6bb8",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The earlier export command failed, so it did not create `./shared-skill`; the later test therefore had no exported skill directory to test. Rerun the export successfully with a real admitted skill version before running the portability check.",
+   "evidence": "The case reports that the earlier export exited with code 1 and created only `./.openminion/skill/skills.db`. The test report identifies `./shared-skill`, with `total_skills: 0` and `outcome: skipped`.",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"depends_on_earlier\",\"explanation\":\"The earlier export command failed, so it did not create `./shared-skill`; the later test therefore had no exported skill directory to test. Rerun the export successfully with a real admitted skill version before running the portability check.\",\"evidence\":\"The case reports that the earlier export exited with code 1 and created only `./.openminion/skill/skills.db`. The test report identifies `./shared-skill`, with `total_skills: 0` and `outcome: skipped`.\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 42064,
+   "output_tokens": 1074,
+   "cache_read_tokens": 8756,
+   "llm_calls": 13,
+   "tool_calls": 7,
+   "tool_errors": 0,
+   "duration_ms": 29144
+  },
+  "run_id": "76a5fbd87ee54f5483aed3abe90b30bc",
+  "seconds": 33.7,
+  "help_text": "$ openminion skill test --help\nusage: openminion skill test [-h] [--regression-ref REGRESSION_REF]\n                             [--require-portable] [--config CONFIG]\n                             skill_root\n\npositional arguments:\n  skill_root            Filesystem skill root containing SKILL.md\n\noptions:\n  -h, --help            show this help message and exit\n  --regression-ref REGRESSION_REF\n                        Regression reference (repeatable).\n  --require-portable    Exit nonzero when Agent Skills front matter is not\n                        portable.\n  --config CONFIG       Path to skill config\n",
+  "changed_files": [
+   "./.openminion/skill/skills.db (new)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796295093.46,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295099.24,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796295102.08,
+    "event": "cli_help",
+    "subcommand": "skill test",
+    "exit_code": 0
+   },
+   {
+    "t": 1796295103.66,
+    "event": "read_docs",
+    "path": "docs/guides/skill-bundle-export.md",
+    "lines": "35-75"
+   },
+   {
+    "t": 1796295103.9,
+    "event": "search_source",
+    "pattern": "harness_summary|skill_root|require_portable|SKILL.md",
+    "hits": 15
+   },
+   {
+    "t": 1796295105.54,
+    "event": "search_source",
+    "pattern": "HarnessReport|total_skills|error_count|def test|diagnostic.*skill",
+    "hits": 15
+   },
+   {
+    "t": 1796295110.96,
+    "event": "search_source",
+    "pattern": "require_portable|harness_report_ref|outcome.*skipped|skill test",
+    "hits": 9
+   },
+   {
+    "t": 1796295112.67,
+    "event": "budget",
+    "calls": 7
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796295090.05,
+    "seconds": 1.48,
+    "status": 200,
+    "request_id": "req_437370dfac4f4704aa83caa8cbd9fd23",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2335,
+     63
+    ]
+   },
+   {
+    "t": 1796295091.59,
+    "seconds": 1.56,
+    "status": 200,
+    "request_id": "req_027e79a27f3141e98ed4a661be5507ca",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     112
+    ]
+   },
+   {
+    "t": 1796295093.51,
+    "seconds": 1.05,
+    "status": 200,
+    "request_id": "req_8ff8a0b42b7645518bde0d4b4ba9c4ca",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3158,
+     13
+    ]
+   },
+   {
+    "t": 1796295094.61,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_eb99b38323aa456eae373dfa764bd80e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     393,
+     51
+    ]
+   },
+   {
+    "t": 1796295096.07,
+    "seconds": 1.33,
+    "status": 200,
+    "request_id": "req_2a0d94f2155a4d8dad8888085d3d1ce6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2479,
+     73
+    ]
+   },
+   {
+    "t": 1796295097.69,
+    "seconds": 1.19,
+    "status": 200,
+    "request_id": "req_1e0dce11a41f454a901aa771a1f1df04",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3718,
+     58
+    ]
+   },
+   {
+    "t": 1796295102.17,
+    "seconds": 1.34,
+    "status": 200,
+    "request_id": "req_a2ad7d839eff48629172d06e25bcfe4f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3196,
+     79
+    ]
+   },
+   {
+    "t": 1796295104.0,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_108e7ed7502d4fe790be1a1d7272bc6c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4072,
+     33
+    ]
+   },
+   {
+    "t": 1796295105.64,
+    "seconds": 5.05,
+    "status": 200,
+    "request_id": "req_5f1f6b568be347cdbbb7705fc6db447f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4512,
+     33
+    ]
+   },
+   {
+    "t": 1796295111.01,
+    "seconds": 1.49,
+    "status": 200,
+    "request_id": "req_7a3fe4e9425c4fd7ad7e4cd89c551bcd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4816,
+     40
+    ]
+   },
+   {
+    "t": 1796295112.74,
+    "seconds": 1.83,
+    "status": 200,
+    "request_id": "req_75ee6305f4bd48489687b9b813dede85",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4910,
+     152
+    ]
+   },
+   {
+    "t": 1796295114.62,
+    "seconds": 2.47,
+    "status": 200,
+    "request_id": "req_92df5e69247a4c54a599470be0ae2163",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4978,
+     187
+    ]
+   },
+   {
+    "t": 1796295117.29,
+    "seconds": 1.55,
+    "status": 200,
+    "request_id": "req_ec79b703ca8f4efca51fb4292ac2c63f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2948,
+     180
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "depends_on_earlier",
+  "explanation": "The earlier export command failed, so it did not create `./shared-skill`; the later test therefore had no exported skill directory to test. Rerun the export successfully with a real admitted skill version before running the portability check.",
+  "evidence": "The case reports that the earlier export exited with code 1 and created only `./.openminion/skill/skills.db`. The test report identifies `./shared-skill`, with `total_skills: 0` and `outcome: skipped`.",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "5476cd6bb8",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The test command and `--require-portable` flag are valid in OpenMinion 0.1.25. The earlier export failed and created only the skills database, not `./shared-skill`, so the test has no skill root to inspect.",
+   "evidence": "The earlier export exited 1; the only created file was `./.openminion/skill/skills.db`. The test report has `\"total_skills\": 0` and `\"error_count\": 1`.",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"depends_on_earlier\",\"explanation\":\"The test command and `--require-portable` flag are valid in OpenMinion 0.1.25. The earlier export failed and created only the skills database, not `./shared-skill`, so the test has no skill root to inspect.\",\"evidence\":\"The earlier export exited 1; the only created file was `./.openminion/skill/skills.db`. The test report has `\\\"total_skills\\\": 0` and `\\\"error_count\\\": 1`.\",\"fixed_code\":\"\"}",
+  "request_id": "req_3be7a43ce45644d58a4f30b65fd48b2c",
+  "usage": {
+   "prompt_tokens": 1101,
+   "completion_tokens": 122,
+   "total_tokens": 1223,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1098,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.5,
+  "model_calls": [
+   {
+    "t": 1796295119.25,
+    "seconds": 1.45,
+    "status": 200,
+    "request_id": "req_3be7a43ce45644d58a4f30b65fd48b2c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1101,
+     122
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "export step failed (placeholder hash) so ./shared-skill is missing"
+ }
+}

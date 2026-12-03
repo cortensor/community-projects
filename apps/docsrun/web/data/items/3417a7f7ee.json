@@ -1,0 +1,1444 @@
+{
+ "type": "item",
+ "id": "3417a7f7ee",
+ "page": "README.md",
+ "line": 253,
+ "kind": "shell",
+ "code": "openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" --agent writer --session \"$room_id\" --dir \"$PWD\"",
+ "preamble": [
+  "cd openminion",
+  "export OPENMINION_HOME=\"$PWD\"",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+  "runtime_root=\"$PWD/.openminion-room\"",
+  "config_path=\"$HOME/.openminion/agents.json\"",
+  "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+  "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+ ],
+ "run": {
+  "id": "3417a7f7ee",
+  "exit_code": 2,
+  "seconds": 0.55,
+  "timed_out": false,
+  "output": "openminion: error \u2014 Config file does not exist: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json. The value came from the explicit `--config` argument.\n",
+  "ok": false,
+  "setup": [
+   {
+    "line": "runtime_root=\"$PWD/.openminion-room\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "config_path=\"$HOME/.openminion/agents.json\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+    "exit_code": 1,
+    "output": "openminion room: startup error \u2014 config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json\n"
+   },
+   {
+    "line": "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+    "exit_code": 0,
+    "output": ""
+   }
+  ],
+  "tty_run": {
+   "exit_code": 2,
+   "seconds": 0.59,
+   "timed_out": false,
+   "output": "openminion: error \u2014 Config file does not exist: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json. The value came from the explicit `--config` argument.\n",
+   "ok": false
+  }
+ },
+ "agent": {
+  "id": "3417a7f7ee",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The example fails as written because `openminion room` requires `~/.openminion/agents.json`, but the documented setup does not create that file. The command exits with code 1 in a clean sandbox.",
+   "evidence": "Observed error: `config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json`.",
+   "fixed_code": "Create `~/.openminion/agents.json` with the room\u2019s agent definitions before running `openminion room`."
+  },
+  "first_fix_check": {
+   "exit_code": 127,
+   "seconds": 0.39,
+   "timed_out": false,
+   "output": "bash: line 2: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json: No such file or directory\nusage: openminion room [-h] {create,invite} ...\nopenminion room: error: the following arguments are required: room_command\nbash: line 2: Create: command not found\n",
+   "ok": false,
+   "runs_example": true
+  },
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The example fails as written because `openminion room` requires `~/.openminion/agents.json`, but the documented setup does not create that file. The command exits with code 1 in a clean sandbox.",
+   "evidence": "Observed error: `config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json`.",
+   "fixed_code": "Create `~/.openminion/agents.json` with the room\u2019s agent definitions before running `openminion room`."
+  },
+  "raw_text": "openminion: {\"category\":\"doc_bug\",\"explanation\":\"The example fails as written because `openminion room` requires `~/.openminion/agents.json`, but the documented setup does not create that file. The command exits with code 1 in a clean sandbox.\",\"evidence\":\"Observed error: `config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json`.\",\"fixed_code\":\"Create `~/.openminion/agents.json` with the room\u2019s agent definitions before running `openminion room`.\"}",
+  "stats": {
+   "input_tokens": 85893,
+   "output_tokens": 1469,
+   "cache_read_tokens": 13100,
+   "llm_calls": 23,
+   "tool_calls": 3,
+   "tool_errors": 0,
+   "duration_ms": 35577
+  },
+  "run_id": "12733eafe28340eaaf2cc1932b7aab7b",
+  "fix_check": {
+   "exit_code": 127,
+   "seconds": 0.39,
+   "timed_out": false,
+   "output": "bash: line 2: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json: No such file or directory\nusage: openminion room [-h] {create,invite} ...\nopenminion room: error: the following arguments are required: room_command\nbash: line 2: Create: command not found\n",
+   "ok": false,
+   "runs_example": true
+  },
+  "seconds": 192.0,
+  "help_text": "$ openminion --help\nusage: openminion [-h] [--version] [--home-root HOME_ROOT]\n                  [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT]\n                  [--config CONFIG] [--no-interactive]\n                  [--allow-unsandboxed-exec] [--profile AGENT]\n                  [--session SESSION] [--resume RESUME_NAME] [--dir DIR]\n                  [--add-dir ADD_DIR] [--theme THEME]\n                  [--color {auto,always,never}] [--demo] [--no-context]\n                  [--no-update-check]\n                  [--animation-provider ANIMATION_PROVIDER]\n                  [--animation ANIMATION] [--verbo\n...\n--animation ANIMATION\n                        Activity animation preset, or provider:preset\n                        shorthand\n  --verbosity {quiet,normal,verbose}\n                        Tool-block rendering verbosity. quiet hides tool\n                        blocks (end-of-turn summary still shown); normal\n                        truncates to 6 lines with /expand affordance\n                        (default); verbose shows full output up to a 200-line\n                        cap. Same effect as OPENMINION_VERBOSITY=<level>.\n  --progress {full,minimal,off}\n                        In-flight chrome level. full shows phase spinner +\n                        elapsed counter (default on TTY); minimal drops verb\n                        rotation but keeps elapsed; off suppresses all chrome.\n                        Auto-detects to off when stdin or stdout is piped.\n                        Same effect as OPENMINION_PROGRESS=<level>.\n  --no-progress         Shortcut for --progress off.\n  --no-activity-indicator\n                        Shortcut for --progress off.\n  --plain-spinner       Shortcut for --progress minimal. Drops verb rotation\n                        but keeps the elapsed counter.\n",
+  "changed_files": [
+   "./.openminion/agents.json (new)",
+   "./.openminion/artifact/index.db (new)",
+   "./.openminion/artifact/index.db-shm (new)",
+   "./.openminion/artifact/index.db-wal (new)",
+   "./.openminion/authored_tools/store.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite-shm (new)",
+   "./.openminion/authored_tools/store.sqlite-wal (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T102925995755Z-0-none.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103001418227Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103009724173Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103029666736Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103037422725Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T103139365108Z-0-0001_baseline.sqlite (new)",
+   "./.openminion/identity/identity.db (new)",
+   "./.openminion/identity/identity.db-shm (new)",
+   "./.openminion/identity/identity.db-wal (new)",
+   "./.openminion/logs/interactive.log (new)",
+   "./.openminion/logs/openminiond.log (new)",
+   "./.openminion/memory/memory.audit.db (new)",
+   "./.openminion/memory/memory.audit.db-shm (new)",
+   "./.openminion/memory/memory.audit.db-wal (new)",
+   "./.openminion/memory/memory.db (new)",
+   "./.openminion/ops/evidence.db (new)",
+   "./.openminion/ops/jobs.db (new)",
+   "./.openminion/ops/plans.db (new)",
+   "./.openminion/policy/policy.db (new)",
+   "./.openminion/policy/policy.db-shm (new)",
+   "./.openminion/policy/policy.db-wal (new)",
+   "./.openminion/policy/policy.db.bak/20261203T102925123191Z-0-none.sqlite (new)",
+   "./.openminion/policy/policy.db.bak/20261203T103000857841Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "... and 28 more"
+  ],
+  "setup_log": [
+   {
+    "line": "cd openminion",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENMINION_HOME=\"$PWD\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "runtime_root=\"$PWD/.openminion-room\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "config_path=\"$HOME/.openminion/agents.json\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+    "exit_code": 1,
+    "output": "openminion room: startup error \u2014 config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json\n"
+   },
+   {
+    "line": "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+    "exit_code": 0,
+    "output": ""
+   }
+  ],
+  "trace": [
+   {
+    "t": 1796293924.58,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293929.23,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293933.5,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293934.83,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "225-265"
+   },
+   {
+    "t": 1796293936.32,
+    "event": "cli_help",
+    "subcommand": "",
+    "exit_code": 0
+   },
+   {
+    "t": 1796293938.05,
+    "event": "search_source",
+    "pattern": "room create|--session|Focus room|room_id",
+    "hits": 15
+   },
+   {
+    "t": 1796293943.27,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293944.82,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_VszKcUMfeM1LfySUgL5b8Wt3"
+   },
+   {
+    "t": 1796293948.79,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "openminion --home-root \"$PWD/.openminion-room/home\" --data-root \"$PWD/.openminion-room/data\" --config \"$HOME/.openminion/agents.json\" room create --name 'Review room' --human owner-local --agent writer --agent reviewer --channel console --target focus",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796293949.95,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "200-240"
+   },
+   {
+    "t": 1796293957.82,
+    "event": "revise",
+    "reason": "docsrun ran your fixed_code: exit 127. Last output:\nbash: line 2: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json: No such file or directory\nusage: openminion room [-h] {create,invite} ...\nopenminion room: error: the following arguments are required: room_command\nbash: line 2: Create"
+   },
+   {
+    "t": 1796293962.59,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293983.04,
+    "event": "search_source",
+    "pattern": "failed fix|fix result|doc_bug|fixed_code",
+    "hits": 0
+   },
+   {
+    "t": 1796293988.55,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "240-265"
+   },
+   {
+    "t": 1796293989.54,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293994.85,
+    "event": "get_case"
+   },
+   {
+    "t": 1796293996.54,
+    "event": "cli_help",
+    "subcommand": "",
+    "exit_code": 0
+   },
+   {
+    "t": 1796294001.79,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294009.9,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294019.35,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294021.51,
+    "event": "search_source",
+    "pattern": "room create|--session|focus|home-root|room_id",
+    "hits": 15
+   },
+   {
+    "t": 1796294045.84,
+    "event": "invalid_output",
+    "raw": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn."
+   },
+   {
+    "t": 1796294045.84,
+    "event": "retry",
+    "reason": ""
+   },
+   {
+    "t": 1796294049.3,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294054.43,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294059.68,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294064.7,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294066.09,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "235-275"
+   },
+   {
+    "t": 1796294074.55,
+    "event": "read_docs",
+    "path": "README.md",
+    "lines": "180-220"
+   },
+   {
+    "t": 1796294076.17,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294103.3,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294105.34,
+    "event": "cli_help",
+    "subcommand": "room",
+    "exit_code": 0
+   },
+   {
+    "t": 1796294111.91,
+    "event": "invalid_output",
+    "raw": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn."
+   },
+   {
+    "t": 1796294111.91,
+    "event": "retry",
+    "reason": ""
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796293921.82,
+    "seconds": 1.14,
+    "status": 200,
+    "request_id": "req_0fdff9e1f83f4b57a04809496b4bb4fc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2402,
+     63
+    ]
+   },
+   {
+    "t": 1796293922.97,
+    "seconds": 1.36,
+    "status": 200,
+    "request_id": "req_983576aaa6c4488bb7b1479aa42d8ffa",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     114
+    ]
+   },
+   {
+    "t": 1796293924.61,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_6e42d33bbd4444c1aee63d188bca6c13",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3260,
+     13
+    ]
+   },
+   {
+    "t": 1796293925.36,
+    "seconds": 1.0,
+    "status": 200,
+    "request_id": "req_97f921e06d574a398904ca8e3cba5cea",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     390,
+     41
+    ]
+   },
+   {
+    "t": 1796293926.5,
+    "seconds": 1.28,
+    "status": 200,
+    "request_id": "req_87ed37acc6144d768ceb0db0784d056b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2570,
+     68
+    ]
+   },
+   {
+    "t": 1796293928.16,
+    "seconds": 0.94,
+    "status": 200,
+    "request_id": "req_6676845126a1469d8a6db9b4cb448a5d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3819,
+     13
+    ]
+   },
+   {
+    "t": 1796293929.27,
+    "seconds": 0.79,
+    "status": 200,
+    "request_id": "req_40f33bab8a2846969579f08e1b87bdcf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3027,
+     13
+    ]
+   },
+   {
+    "t": 1796293930.08,
+    "seconds": 0.93,
+    "status": 200,
+    "request_id": "req_b20cfae37fbd4e71828fa467d4f2291e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     390,
+     41
+    ]
+   },
+   {
+    "t": 1796293931.16,
+    "seconds": 1.25,
+    "status": 200,
+    "request_id": "req_275e06049fd74bc9aa79cc0e4caa5602",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2580,
+     65
+    ]
+   },
+   {
+    "t": 1796293932.6,
+    "seconds": 0.77,
+    "status": 200,
+    "request_id": "req_e77c29a8482349f4bb433bebc7b841fa",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4934,
+     13
+    ]
+   },
+   {
+    "t": 1796293933.53,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_c56af25895944cd8b516a459922e727a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4141,
+     28
+    ]
+   },
+   {
+    "t": 1796293934.86,
+    "seconds": 1.05,
+    "status": 200,
+    "request_id": "req_7f9cee07a0504b33a0bafa55d2ef9f09",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4659,
+     18
+    ]
+   },
+   {
+    "t": 1796293936.39,
+    "seconds": 1.44,
+    "status": 200,
+    "request_id": "req_27c4a8874c244b1bbc04302b635558dd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5035,
+     27
+    ]
+   },
+   {
+    "t": 1796293938.09,
+    "seconds": 0.94,
+    "status": 200,
+    "request_id": "req_850034bbe63d44d7851cf5d496240c98",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5488,
+     13
+    ]
+   },
+   {
+    "t": 1796293939.05,
+    "seconds": 1.47,
+    "status": 200,
+    "request_id": "req_967ecbf776534b3985aac0f71d625a6e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     1040,
+     111
+    ]
+   },
+   {
+    "t": 1796293940.69,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_29098cf6fa354798816ccfc949deffee",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     3018,
+     77
+    ]
+   },
+   {
+    "t": 1796293942.31,
+    "seconds": 0.85,
+    "status": 200,
+    "request_id": "req_c37dea84f773427ab5797351da41c6aa",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7374,
+     13
+    ]
+   },
+   {
+    "t": 1796293943.31,
+    "seconds": 1.5,
+    "status": 200,
+    "request_id": "req_8f1957fbc6934a2ba9d4a7b1c4ee11cd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6582,
+     83
+    ]
+   },
+   {
+    "t": 1796293948.85,
+    "seconds": 1.02,
+    "status": 200,
+    "request_id": "req_ce3f8c5a9d834ce68e592c15151b4c4d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6748,
+     28
+    ]
+   },
+   {
+    "t": 1796293949.99,
+    "seconds": 2.94,
+    "status": 200,
+    "request_id": "req_f4d2836333224177af10c43bcd45e56c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7172,
+     347
+    ]
+   },
+   {
+    "t": 1796293952.99,
+    "seconds": 0.78,
+    "status": 200,
+    "request_id": "req_4d3496db6a0a4c89a228bbd686e1d54e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7240,
+     13
+    ]
+   },
+   {
+    "t": 1796293953.83,
+    "seconds": 1.28,
+    "status": 200,
+    "request_id": "req_9a47bc3c80374b13b904eb474e299e43",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     672,
+     77
+    ]
+   },
+   {
+    "t": 1796293955.23,
+    "seconds": 1.88,
+    "status": 200,
+    "request_id": "req_ea7c4e72b8c84626b1dd76fbbec30bec",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2803,
+     190
+    ]
+   },
+   {
+    "t": 1796293958.83,
+    "seconds": 1.57,
+    "status": 200,
+    "request_id": "req_10e8a4571319494daaf4b17edc3b0258",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2358,
+     124
+    ]
+   },
+   {
+    "t": 1796293960.43,
+    "seconds": 1.37,
+    "status": 200,
+    "request_id": "req_b7d0b7c5e1d74e479e50c151501e970b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     95
+    ]
+   },
+   {
+    "t": 1796293981.87,
+    "seconds": 0.96,
+    "status": 200,
+    "request_id": "req_12f68ad8274743eead35e1b40ff7f2ed",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3260,
+     27
+    ]
+   },
+   {
+    "t": 1796293983.1,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_61163c8e0e98477f982b317990f6a42b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3325,
+     13
+    ]
+   },
+   {
+    "t": 1796293984.66,
+    "seconds": 1.09,
+    "status": 200,
+    "request_id": "req_c0fe00081cad48e1bcd5f3aa8bdc3f73",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     465,
+     39
+    ]
+   },
+   {
+    "t": 1796293985.94,
+    "seconds": 1.2,
+    "status": 200,
+    "request_id": "req_f0f199ba444148cd969dce663f5b0a2a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2516,
+     71
+    ]
+   },
+   {
+    "t": 1796293987.35,
+    "seconds": 0.99,
+    "status": 200,
+    "request_id": "req_65a7d5e884574f8cad55957c68cc1bb6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3858,
+     28
+    ]
+   },
+   {
+    "t": 1796293988.61,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_e0e232421ac24a22a714de33262f6d91",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3070,
+     13
+    ]
+   },
+   {
+    "t": 1796293989.63,
+    "seconds": 0.83,
+    "status": 200,
+    "request_id": "req_a66ca356bdb34afb9cb7701bb47c08af",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3460,
+     13
+    ]
+   },
+   {
+    "t": 1796293990.52,
+    "seconds": 1.43,
+    "status": 200,
+    "request_id": "req_7197932f2fdc4855a1f08014f17495c4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     689,
+     83
+    ]
+   },
+   {
+    "t": 1796293992.09,
+    "seconds": 1.28,
+    "status": 200,
+    "request_id": "req_8dcdd760415040959ca50733d74e7c3a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2693,
+     64
+    ]
+   },
+   {
+    "t": 1796293993.6,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_c3802ef165af4887bb2079b0fb6c8d9a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5329,
+     13
+    ]
+   },
+   {
+    "t": 1796293994.98,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_726300daa4c94defae0ec95424f20016",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4561,
+     18
+    ]
+   },
+   {
+    "t": 1796293996.62,
+    "seconds": 0.87,
+    "status": 200,
+    "request_id": "req_4dc5f2da5bd143d49b2e01df31424808",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4937,
+     13
+    ]
+   },
+   {
+    "t": 1796293997.56,
+    "seconds": 1.09,
+    "status": 200,
+    "request_id": "req_b5b6b422160f4c89811f7ec2e72808ea",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     617,
+     39
+    ]
+   },
+   {
+    "t": 1796293998.84,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_b10c3436681746f9bdddfeea4697f8d6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2624,
+     70
+    ]
+   },
+   {
+    "t": 1796294000.38,
+    "seconds": 0.81,
+    "status": 200,
+    "request_id": "req_853afbd3642d410fa14ba9519ea81625",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6811,
+     13
+    ]
+   },
+   {
+    "t": 1796294001.85,
+    "seconds": 0.91,
+    "status": 200,
+    "request_id": "req_0dfc5793bbc14bbfa49a513023c939c9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6047,
+     13
+    ]
+   },
+   {
+    "t": 1796294002.81,
+    "seconds": 0.9,
+    "status": 200,
+    "request_id": "req_3f8d561bbc9e443c959e952eeff95223",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     417,
+     37
+    ]
+   },
+   {
+    "t": 1796294003.95,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_ef94c49db44b49f0ab00685351a4d1bd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2504,
+     65
+    ]
+   },
+   {
+    "t": 1796294008.91,
+    "seconds": 0.78,
+    "status": 200,
+    "request_id": "req_6a24f123e60f487f8c014484babbf6b8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7931,
+     13
+    ]
+   },
+   {
+    "t": 1796294010.04,
+    "seconds": 0.79,
+    "status": 200,
+    "request_id": "req_431667c3e43d4674a5e4bba3752df923",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7161,
+     13
+    ]
+   },
+   {
+    "t": 1796294013.04,
+    "seconds": 0.99,
+    "status": 200,
+    "request_id": "req_af454526b4954bbe88ce93eaad8db1cf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     417,
+     35
+    ]
+   },
+   {
+    "t": 1796294015.2,
+    "seconds": 1.68,
+    "status": 200,
+    "request_id": "req_4eea35ed1ae04846b10c3f30cd444324",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2508,
+     70
+    ]
+   },
+   {
+    "t": 1796294017.96,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_9f4902092e4f4342b7e9f352981abf79",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "final",
+    "tokens": [
+     8007,
+     13
+    ]
+   },
+   {
+    "t": 1796294019.42,
+    "seconds": 1.82,
+    "status": 200,
+    "request_id": "req_99ce3806208b4a1bb60511abd045e955",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8275,
+     29
+    ]
+   },
+   {
+    "t": 1796294021.59,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_982d17c9d6284561a692cf02fd6cf671",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8718,
+     13
+    ]
+   },
+   {
+    "t": 1796294041.92,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_8dbc0a1834fd455e97ee4a54b78d356d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     633,
+     54
+    ]
+   },
+   {
+    "t": 1796294043.35,
+    "seconds": 1.27,
+    "status": 200,
+    "request_id": "req_1a4850d34fae4c06869dd17aff15c977",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2641,
+     71
+    ]
+   },
+   {
+    "t": 1796294046.1,
+    "seconds": 1.54,
+    "status": 200,
+    "request_id": "req_838bce5000204c398f88b7dfd8bb2d83",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2352,
+     104
+    ]
+   },
+   {
+    "t": 1796294047.72,
+    "seconds": 1.25,
+    "status": 200,
+    "request_id": "req_b177dab398ba493cac5ecd2d5aa99242",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     88
+    ]
+   },
+   {
+    "t": 1796294049.37,
+    "seconds": 1.04,
+    "status": 200,
+    "request_id": "req_248c3405535b4f1998cb5023452bd6dd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3226,
+     13
+    ]
+   },
+   {
+    "t": 1796294050.45,
+    "seconds": 1.16,
+    "status": 200,
+    "request_id": "req_5c1ead86bc9c45feadaf18426d0a7850",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     403,
+     38
+    ]
+   },
+   {
+    "t": 1796294051.79,
+    "seconds": 1.45,
+    "status": 200,
+    "request_id": "req_15b1224dcc82417db5d90015eba07844",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2439,
+     76
+    ]
+   },
+   {
+    "t": 1796294053.46,
+    "seconds": 0.8,
+    "status": 200,
+    "request_id": "req_8ee9bb52d98b4a968811421fb8f69446",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3785,
+     13
+    ]
+   },
+   {
+    "t": 1796294054.53,
+    "seconds": 0.74,
+    "status": 200,
+    "request_id": "req_9ad758eb64904bf8a2c5e65b5bfbebcc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3043,
+     13
+    ]
+   },
+   {
+    "t": 1796294055.3,
+    "seconds": 1.06,
+    "status": 200,
+    "request_id": "req_6a6bb209094144cba65fd83310706766",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     403,
+     38
+    ]
+   },
+   {
+    "t": 1796294056.62,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_bb70919b6e0245f182024c962ebb4d19",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2476,
+     70
+    ]
+   },
+   {
+    "t": 1796294058.53,
+    "seconds": 0.95,
+    "status": 200,
+    "request_id": "req_b0daa5cf846d4a598e6b47dcbe177e4a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4898,
+     13
+    ]
+   },
+   {
+    "t": 1796294059.76,
+    "seconds": 0.92,
+    "status": 200,
+    "request_id": "req_aeded0a64caf4596bf8ff33a2bd15580",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4157,
+     13
+    ]
+   },
+   {
+    "t": 1796294060.73,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_24945db2f43a47a3a284b17e9402f24c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     403,
+     38
+    ]
+   },
+   {
+    "t": 1796294062.03,
+    "seconds": 1.27,
+    "status": 200,
+    "request_id": "req_7ba0dfaf88494f01978d2e54723b975b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2475,
+     84
+    ]
+   },
+   {
+    "t": 1796294063.5,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_d50bc90173204b1eb92070aec1914bcd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6011,
+     13
+    ]
+   },
+   {
+    "t": 1796294064.84,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_e6902e091e104fdc88d7a12377b858e3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5271,
+     28
+    ]
+   },
+   {
+    "t": 1796294066.16,
+    "seconds": 0.85,
+    "status": 200,
+    "request_id": "req_be2550b4ed6e43e3958f23bf74f8550b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5777,
+     13
+    ]
+   },
+   {
+    "t": 1796294068.96,
+    "seconds": 1.06,
+    "status": 200,
+    "request_id": "req_7b952a15b3ee47c4aea6781386c120a7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     660,
+     40
+    ]
+   },
+   {
+    "t": 1796294070.23,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_69914b41e3d24124aaf5ffd355fecac8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2604,
+     74
+    ]
+   },
+   {
+    "t": 1796294073.09,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_8030494272f84a5c919f1d6cb46ffbe6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7621,
+     28
+    ]
+   },
+   {
+    "t": 1796294075.25,
+    "seconds": 0.83,
+    "status": 200,
+    "request_id": "req_384ccd93b73644628d436af3c83fa140",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6921,
+     13
+    ]
+   },
+   {
+    "t": 1796294078.01,
+    "seconds": 0.96,
+    "status": 200,
+    "request_id": "req_87671ef6a5ff4e568b235b63ea28618f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7311,
+     13
+    ]
+   },
+   {
+    "t": 1796294079.47,
+    "seconds": 0.97,
+    "status": 200,
+    "request_id": "req_b9567e252d8a4972bf85b79a924769ef",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     602,
+     36
+    ]
+   },
+   {
+    "t": 1796294081.64,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_b2d8bccf1d6d419c9611a61085bc220d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2573,
+     77
+    ]
+   },
+   {
+    "t": 1796294101.97,
+    "seconds": 1.04,
+    "status": 200,
+    "request_id": "req_b4c1b3502540455884da07f8c16eec17",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "final",
+    "tokens": [
+     8245,
+     13
+    ]
+   },
+   {
+    "t": 1796294103.44,
+    "seconds": 1.2,
+    "status": 200,
+    "request_id": "req_a98ca7bcf98e4ad29928844567a01fec",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8542,
+     18
+    ]
+   },
+   {
+    "t": 1796294106.15,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_e4fd886b8b394444bec9b82c639ecdc1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8662,
+     13
+    ]
+   },
+   {
+    "t": 1796294107.77,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_ae825ab9a9744805b385a8369c23c776",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     515,
+     40
+    ]
+   },
+   {
+    "t": 1796294109.42,
+    "seconds": 1.19,
+    "status": 200,
+    "request_id": "req_e822f26e153d4a75a55f3c0465ceecff",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2574,
+     72
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "doc_bug",
+  "explanation": "The example fails as written because `openminion room` requires `~/.openminion/agents.json`, but the documented setup does not create that file. The command exits with code 1 in a clean sandbox.",
+  "evidence": "Observed error: `config file not found: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json`.",
+  "fixed_code": "Create `~/.openminion/agents.json` with the room\u2019s agent definitions before running `openminion room`.",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "3417a7f7ee",
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The setup creates the agent config at `$HOME/.openminion/agents.json`, but `--home-root \"$runtime_root/home\"` makes the CLI look for its default config under that separate home root. Set `config_path` to the file under the explicit runtime home before creating the room and running the agent.",
+   "evidence": "`Config file does not exist: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json. The value came from the explicit --config argument.`",
+   "fixed_code": "config_path=\"$runtime_root/home/.openminion/agents.json\"\nopenminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" --agent writer --session \"$room_id\" --dir \"$PWD\""
+  },
+  "raw_text": "{\"category\":\"doc_bug\",\"explanation\":\"The setup creates the agent config at `$HOME/.openminion/agents.json`, but `--home-root \\\"$runtime_root/home\\\"` makes the CLI look for its default config under that separate home root. Set `config_path` to the file under the explicit runtime home before creating the room and running the agent.\",\"evidence\":\"`Config file does not exist: /tmp/docsrun-44bc43c00980-7ybzqrnm/home/.openminion/agents.json. The value came from the explicit --config argument.`\",\"fixed_code\":\"config_path=\\\"$runtime_root/home/.openminion/agents.json\\\"\\nopenminion --home-root \\\"$runtime_root/home\\\" --data-root \\\"$runtime_root/data\\\" --config \\\"$config_path\\\" --agent writer --session \\\"$room_id\\\" --dir \\\"$PWD\\\"\"}",
+  "request_id": "req_2e9f8d4f850c4cb6bc8198c85820a0b5",
+  "usage": {
+   "prompt_tokens": 2258,
+   "completion_tokens": 181,
+   "total_tokens": 2439,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 2255,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.6,
+  "model_calls": [
+   {
+    "t": 1796294112.01,
+    "seconds": 1.62,
+    "status": 200,
+    "request_id": "req_2e9f8d4f850c4cb6bc8198c85820a0b5",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     2258,
+     181
+    ]
+   }
+  ],
+  "fix_check": {
+   "exit_code": 2,
+   "seconds": 0.82,
+   "timed_out": false,
+   "output": "openminion: error \u2014 Config file does not exist: /tmp/docsrun-44bc43c00980-7ybzqrnm/work/.openminion-room/home/.openminion/agents.json. The value came from the explicit `--config` argument.\n",
+   "ok": false,
+   "runs_example": true
+  }
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "needs ~/.openminion/agents.json with writer/reviewer agents from an interactive setup the sandbox cannot do"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "type": "item",
+ "id": "b2ef3c10cf",
+ "page": "README.md",
+ "line": 270,
+ "kind": "python",
+ "code": "from openminion import Agent, ProviderError, tool\n\n@tool(min_scope=\"READ_ONLY\", idempotent=True)\ndef lookup_order(order_id: str) -> str:\n    return f\"order {order_id}: ready\"\n\ntry:\n    with Agent(\n        instructions=\"Answer briefly.\",\n        tools=[lookup_order],\n        session_id=\"customer-42\",\n    ) as agent:\n        result = agent.run(\"Check order A-104\")\n        print(result.text, result.session_id)\nexcept ProviderError as exc:\n    print(f\"provider failed: {exc}\")",
+ "preamble": [
+  "cd openminion",
+  "export OPENMINION_HOME=\"$PWD\"",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+  "runtime_root=\"$PWD/.openminion-room\"",
+  "config_path=\"$HOME/.openminion/agents.json\"",
+  "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+  "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+ ],
+ "run": {
+  "id": "b2ef3c10cf",
+  "exit_code": 0,
+  "seconds": 7.54,
+  "timed_out": false,
+  "output": "openminion: Check order A-104 customer-42\n",
+  "ok": true
+ }
+}

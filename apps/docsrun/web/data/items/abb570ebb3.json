@@ -1,0 +1,80 @@
+{
+ "type": "item",
+ "id": "abb570ebb3",
+ "page": "docs/guides/blockchain-tools.md",
+ "line": 380,
+ "kind": "shell",
+ "code": "openminion skill ingest --name blockchain-evm --file docs/skills/blockchain-evm/SKILL.md",
+ "preamble": [
+  "OPENMINION_ROOT=\"$(git rev-parse --show-toplevel)\"",
+  "ATTEMPT_PARENT=\"$(dirname \"$OPENMINION_ROOT\")/workspace-tmp/blockchain-testnet-write-$ATTEMPT_ID\"",
+  "WRITE_CONFIG=\"$ATTEMPT_PARENT/testnet-write.json\"",
+  "ATTEMPT_ROOT=\"$ATTEMPT_PARENT/$ATTEMPT_ID\"",
+  "mkdir -p \"$ATTEMPT_PARENT\"",
+  "cp tests/e2e/fixtures/blockchain/testnet_write.example.json \"$WRITE_CONFIG\"",
+  "chmod 700 \"$ATTEMPT_PARENT\"",
+  "chmod 600 \"$WRITE_CONFIG\"",
+  "PY=.venv/bin/python3.11",
+  "export OPENMINION_BLOCKCHAIN_TESTNET_WRITE_CONFIG=\"$WRITE_CONFIG\""
+ ],
+ "run": {
+  "id": "abb570ebb3",
+  "exit_code": 0,
+  "seconds": 2.67,
+  "timed_out": false,
+  "output": "{\n  \"ok\": true,\n  \"skill_id\": \"blockchain_evm\",\n  \"version_hash\": \"8fb7e4cb7bfe568fc39734ed63b307aac9694a4f593cfc264e1b8eb6558e7fe9\",\n  \"warnings\": [\n    \"parse.warning:companion_metadata_unavailable\",\n    \"admission.pending\"\n  ],\n  \"repository_root\": null\n}\n",
+  "ok": true,
+  "setup": [
+   {
+    "line": "OPENMINION_ROOT=\"$(git rev-parse --show-toplevel)\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "ATTEMPT_PARENT=\"$(dirname \"$OPENMINION_ROOT\")/workspace-tmp/blockchain-testnet-write-$ATTEMPT_ID\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "WRITE_CONFIG=\"$ATTEMPT_PARENT/testnet-write.json\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "ATTEMPT_ROOT=\"$ATTEMPT_PARENT/$ATTEMPT_ID\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "mkdir -p \"$ATTEMPT_PARENT\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "cp tests/e2e/fixtures/blockchain/testnet_write.example.json \"$WRITE_CONFIG\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "chmod 700 \"$ATTEMPT_PARENT\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "chmod 600 \"$WRITE_CONFIG\"",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "PY=.venv/bin/python3.11",
+    "exit_code": 0,
+    "output": ""
+   },
+   {
+    "line": "export OPENMINION_BLOCKCHAIN_TESTNET_WRITE_CONFIG=\"$WRITE_CONFIG\"",
+    "exit_code": 0,
+    "output": ""
+   }
+  ]
+ }
+}

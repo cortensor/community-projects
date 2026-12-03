@@ -1,0 +1,1888 @@
+[
+ {
+  "id": "cb3b8ae0be",
+  "page": "API_COMPATIBILITY.md",
+  "line": 125,
+  "kind": "python",
+  "code": "from openminion import ProviderError\n\ntry:\n    result = agent.run(\"Hello\")\nexcept ProviderError as error:\n    print(error.code, error.message)",
+  "heading": "Application turn contract",
+  "context": "An `idempotency_key` applies to one exact request. Exact reuse returns the recorded result; conflicting reuse raises an error or returns the matching structured transport error. It is not an application-record uniqueness or external-effect guarantee. Active handles and stream reattachment remain process-local. Persisted session/task records support later lookup and later turns, not resurrection of an uncertain side effect.",
+  "preamble": []
+ },
+ {
+  "id": "dce6c5fd33",
+  "page": "README.md",
+  "line": 78,
+  "kind": "shell",
+  "code": "openminion config init",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "1f3f392fce",
+  "page": "README.md",
+  "line": 79,
+  "kind": "shell",
+  "code": "openminion setup --list-providers",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "5665284dec",
+  "page": "README.md",
+  "line": 80,
+  "kind": "shell",
+  "code": "openminion setup --list-providers --json",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "1fecdb4968",
+  "page": "README.md",
+  "line": 81,
+  "kind": "shell",
+  "code": "openminion run \"hello\"",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "357afd04a6",
+  "page": "README.md",
+  "line": 82,
+  "kind": "shell",
+  "code": "openminion",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "8cd5308961",
+  "page": "README.md",
+  "line": 83,
+  "kind": "shell",
+  "code": "openminion tools list",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "271bc72e9d",
+  "page": "README.md",
+  "line": 84,
+  "kind": "shell",
+  "code": "openminion doctor --check-turn --json",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "40019f1cb6",
+  "page": "README.md",
+  "line": 86,
+  "kind": "shell",
+  "code": "openminion acp",
+  "heading": "Common Commands",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "6dd7b61e59",
+  "page": "README.md",
+  "line": 92,
+  "kind": "shell",
+  "code": "openminion agent ls",
+  "heading": "Common Commands",
+  "context": "Useful operator surfaces:",
+  "preamble": []
+ },
+ {
+  "id": "71fc5de850",
+  "page": "README.md",
+  "line": 93,
+  "kind": "shell",
+  "code": "openminion agent status --agent-id default",
+  "heading": "Common Commands",
+  "context": "Useful operator surfaces:",
+  "preamble": []
+ },
+ {
+  "id": "557b3e0d17",
+  "page": "README.md",
+  "line": 94,
+  "kind": "shell",
+  "code": "openminion agent logs",
+  "heading": "Common Commands",
+  "context": "Useful operator surfaces:",
+  "preamble": []
+ },
+ {
+  "id": "60f566b9f5",
+  "page": "README.md",
+  "line": 95,
+  "kind": "shell",
+  "code": "openminion agent inspect --agent-id default --json",
+  "heading": "Common Commands",
+  "context": "Useful operator surfaces:",
+  "preamble": []
+ },
+ {
+  "id": "dab809747b",
+  "page": "README.md",
+  "line": 149,
+  "kind": "shell",
+  "code": "openminion --version",
+  "heading": "Quick Start",
+  "context": "For a real model-backed session, start with the bare command:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "13675e9c9b",
+  "page": "README.md",
+  "line": 150,
+  "kind": "shell",
+  "code": "openminion --dir \"$PWD\"",
+  "heading": "Quick Start",
+  "context": "For a real model-backed session, start with the bare command:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "8dd4bcb5d3",
+  "page": "README.md",
+  "line": 167,
+  "kind": "shell",
+  "code": "openminion --dir \"$PWD\" --add-dir ../shared",
+  "heading": "Quick Start",
+  "context": "above for the current human-readable or machine-readable catalog. An explicit `--dir` trusts that workspace for the current process. A bare launch also trusts an ordinary Git worktree; another implicit directory starts Read only. Launching from your home directory or a filesystem root requires an explicit `--dir PATH`. Add another existing directory for the current process with repeatable `--add-dir PATH` options:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "9d20a30f31",
+  "page": "README.md",
+  "line": 220,
+  "kind": "shell",
+  "code": "openminion config init --provider echo",
+  "heading": "Quick Start",
+  "context": "Direct `openminion mcp ...` commands use `./.openminion/agents.json` when `--config` is omitted, matching the Python SDK's project-scoped default. Pass `--config ~/.openminion/agents.json` to manage the interactive setup config instead. MCP commands that change configuration report the exact `config_path` they wrote. For a credential-free product tour, create an explicit echo/demo config:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "cc6cff889b",
+  "page": "README.md",
+  "line": 221,
+  "kind": "shell",
+  "code": "openminion run \"hello\"",
+  "heading": "Quick Start",
+  "context": "Direct `openminion mcp ...` commands use `./.openminion/agents.json` when `--config` is omitted, matching the Python SDK's project-scoped default. Pass `--config ~/.openminion/agents.json` to manage the interactive setup config instead. MCP commands that change configuration report the exact `config_path` they wrote. For a credential-free product tour, create an explicit echo/demo config:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "81364573f1",
+  "page": "README.md",
+  "line": 222,
+  "kind": "shell",
+  "code": "openminion status readiness",
+  "heading": "Quick Start",
+  "context": "Direct `openminion mcp ...` commands use `./.openminion/agents.json` when `--config` is omitted, matching the Python SDK's project-scoped default. Pass `--config ~/.openminion/agents.json` to manage the interactive setup config instead. MCP commands that change configuration report the exact `config_path` they wrote. For a credential-free product tour, create an explicit echo/demo config:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "34d426a585",
+  "page": "README.md",
+  "line": 232,
+  "kind": "shell",
+  "code": "openminion --dir \"$PWD\"",
+  "heading": "Quick Start",
+  "context": "Demo mode exercises configuration, storage, sessions, and CLI plumbing, but it does not call a model or prove provider-backed task quality. Readiness reports label this state `demo`, not `ready`. Open the interactive CLI:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "3417a7f7ee",
+  "page": "README.md",
+  "line": 253,
+  "kind": "shell",
+  "code": "openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" --agent writer --session \"$room_id\" --dir \"$PWD\"",
+  "heading": "Quick Start",
+  "context": "Run two configured agents in one Focus room with explicit runtime roots:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+  ]
+ },
+ {
+  "id": "b2ef3c10cf",
+  "page": "README.md",
+  "line": 270,
+  "kind": "python",
+  "code": "from openminion import Agent, ProviderError, tool\n\n@tool(min_scope=\"READ_ONLY\", idempotent=True)\ndef lookup_order(order_id: str) -> str:\n    return f\"order {order_id}: ready\"\n\ntry:\n    with Agent(\n        instructions=\"Answer briefly.\",\n        tools=[lookup_order],\n        session_id=\"customer-42\",\n    ) as agent:\n        result = agent.run(\"Check order A-104\")\n        print(result.text, result.session_id)\nexcept ProviderError as exc:\n    print(f\"provider failed: {exc}\")",
+  "heading": "Quick Start",
+  "context": "Inside Focus, use `/participants` to inspect the room, `/routing broadcast` or `/routing sequential` to change its mode, and address one agent with `@reviewer`. Room mutations require the local owner; participants can post and observers cannot. Embed an isolated agent session from Python:",
+  "preamble": [
+   "cd openminion",
+   "export OPENMINION_HOME=\"$PWD\"",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+  ]
+ },
+ {
+  "id": "c3a6c6f942",
+  "page": "docs/a2a-remote.md",
+  "line": 71,
+  "kind": "python",
+  "code": "from openminion.modules.a2a.models import Envelope\nfrom openminion.modules.a2a.transport import HTTPTransport\n\ntransport = HTTPTransport(\"http://A:18790\", token=\"<secret>\")\nresult = transport.call(\n    Envelope.new(\n        from_agent=\"client\",\n        to_agent=\"agent.echo\",\n        to_capability=None,\n        type=\"call\",\n        method=\"echo.hello\",\n        params={\"text\": \"hi\"},\n        idempotency_key=\"unique-key\",\n    )\n)",
+  "heading": "Two-machine walkthrough",
+  "context": "`--agent` is an alias for `--to-agent` and `--payload-json` is an alias for `--params`. The response Envelope is printed as JSON. Without `--url`, `call` keeps its existing in-process behavior. The same endpoints are reachable from Python:",
+  "preamble": []
+ },
+ {
+  "id": "ad2366c5ec",
+  "page": "docs/building-agentic-applications.md",
+  "line": 33,
+  "kind": "python",
+  "code": "from openminion import Agent, ProviderError, TurnTimeoutError\n\n\ndef answer(prompt: str, *, session_id: str) -> str:\n    with Agent(session_id=session_id) as agent:\n        try:\n            return agent.run(prompt, timeout_seconds=120).text\n        except (ProviderError, TurnTimeoutError):\n            raise",
+  "heading": "Choose a runtime surface",
+  "context": "| Need | Surface | | --- | --- | | One bounded Python call | `openminion.Agent` | | Shared process runtime, streamed progress, cancellation, or approvals | `openminion.api.APIRuntime` | | Another language or process | trusted local HTTP API | `Agent` is the smallest starting point:",
+  "preamble": []
+ },
+ {
+  "id": "d0936568c1",
+  "page": "docs/building-agentic-applications.md",
+  "line": 52,
+  "kind": "python",
+  "code": "from openminion.api import APIRuntime\n\nruntime = APIRuntime.from_config_path(\"agents.json\")\ntry:\n    handle = runtime.submit_turn(\n        payload={\n            \"message\": \"Prepare the release notes.\",\n            \"session_id\": \"app-session-42\",\n            \"agent_id\": \"default\",\n            \"idempotency_key\": \"request-42\",\n        }\n    )\n    for chunk in handle.stream():\n        if chunk.kind == \"status\":\n            render_status(chunk.data)\n        elif chunk.kind == \"approval\":\n            render_approval(chunk.data)\n        elif chunk.kind == \"final_text\":\n            render_text(str(chunk.data.get(\"text\", \"\")))\n        # Future event kinds are additive. Ignore kinds this app does not use.\n    response = handle.result()\nfinally:\n    runtime.close()",
+  "heading": "Choose a runtime surface",
+  "context": "The application creates and stores `session_id`. A later process may create a new `Agent` with that ID and run a new turn. That is session continuity, not resurrection of an active turn. Use one application-owned `APIRuntime` when a process needs the full submitted turn lifecycle:",
+  "preamble": []
+ },
+ {
+  "id": "262cf65fd8",
+  "page": "docs/getting-started.md",
+  "line": 17,
+  "kind": "shell",
+  "code": "openminion",
+  "heading": "Quickstart for users",
+  "context": "An installed package needs no manually managed virtualenv and no checkout: `pipx` and `uv tool install` each place OpenMinion in an isolated environment of their own. Run commands from the workspace you intend to work in.",
+  "preamble": []
+ },
+ {
+  "id": "5f71d2c0b2",
+  "page": "docs/getting-started.md",
+  "line": 84,
+  "kind": "shell",
+  "code": "openminion --version",
+  "heading": "First run",
+  "context": "Start with the bare command:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "f23819f5e6",
+  "page": "docs/getting-started.md",
+  "line": 85,
+  "kind": "shell",
+  "code": "openminion --dir \"$PWD\"",
+  "heading": "First run",
+  "context": "Start with the bare command:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "456bb81de2",
+  "page": "docs/getting-started.md",
+  "line": 119,
+  "kind": "shell",
+  "code": "openminion --dir \"$PWD\" --add-dir ../shared",
+  "heading": "First run",
+  "context": "they wrote. An explicit `--dir` trusts that workspace for the current process. Without it, an ordinary Git worktree is trusted, another directory starts Read only, and a launch from your home directory or a filesystem root stops with `--dir PATH` guidance. To use an existing sibling directory for the same interactive process, add it explicitly:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+  ]
+ },
+ {
+  "id": "4c191de3d8",
+  "page": "docs/getting-started.md",
+  "line": 213,
+  "kind": "shell",
+  "code": "openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" --agent writer --session \"$room_id\" --dir \"$PWD\"",
+  "heading": "Start a local human-plus-agents room",
+  "context": "Use explicit root flags so the room and its telemetry stay under one chosen runtime directory. Replace `writer` and `reviewer` with agent IDs from your config:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+  ]
+ },
+ {
+  "id": "df6f46eeed",
+  "page": "docs/getting-started.md",
+  "line": 272,
+  "kind": "shell",
+  "code": "openminion setup --list-providers",
+  "heading": "Start a local human-plus-agents room",
+  "context": "credential; each provider still uses its own key. Interactive setup may store a pasted key locally only after a hidden prompt, warning, and confirmation. On POSIX systems, setup-owned config directories are tightened to owner-only `0700`, and setup-created config files are owner-only `0600`. The setup catalog is runtime-owned, so use the CLI instead of a copied provider table when choosing or integrating a provider:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+  ]
+ },
+ {
+  "id": "eb60c2db7d",
+  "page": "docs/getting-started.md",
+  "line": 275,
+  "kind": "shell",
+  "code": "openminion setup --list-providers --json",
+  "heading": "Start a local human-plus-agents room",
+  "context": "credential; each provider still uses its own key. Interactive setup may store a pasted key locally only after a hidden prompt, warning, and confirmation. On POSIX systems, setup-owned config directories are tightened to owner-only `0700`, and setup-created config files are owner-only `0600`. The setup catalog is runtime-owned, so use the CLI instead of a copied provider table when choosing or integrating a provider:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\""
+  ]
+ },
+ {
+  "id": "9644586344",
+  "page": "docs/getting-started.md",
+  "line": 301,
+  "kind": "shell",
+  "code": "openminion setup --provider cortensor-portal --agent cortensor-portal --no-focus",
+  "heading": "Start a local human-plus-agents room",
+  "context": "idempotent. Portal currently omits `X-Request-ID` from FastAPI `422` request validation responses; OpenMinion cannot capture a header that is not present. Run initial Portal acceptance serially. Two simultaneous requests assigned to the same Cortensor session can currently surface `router_v4_correlation_mismatch` as a `502 router_error`; OpenMinion reports that failure without retrying it.",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "56b729882e",
+  "page": "docs/getting-started.md",
+  "line": 309,
+  "kind": "shell",
+  "code": "openminion setup --provider cortensor-router --agent cortensor-router --no-focus",
+  "heading": "Start a local human-plus-agents room",
+  "context": "The advanced direct Router path remains separate and keeps its Router session semantics. Use the `cortensor-router` preset. The legacy setup ID `cortensor` resolves only to this direct path.",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "ee9a326963",
+  "page": "docs/getting-started.md",
+  "line": 334,
+  "kind": "shell",
+  "code": "openminion config export --out openminion-config.yaml",
+  "heading": "Start a local human-plus-agents room",
+  "context": "provider can be enabled. See [Commerce Order Care](guides/commerce-order-care.md) for the five-tool lifecycle, exact one-time approval boundaries, recovery, handoff behavior, and the distinction between fixture, live-model, sandbox, and production evidence. To move an existing setup, export it without embedded secrets and import it on the new machine:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "00ec339430",
+  "page": "docs/getting-started.md",
+  "line": 335,
+  "kind": "shell",
+  "code": "openminion setup",
+  "heading": "Start a local human-plus-agents room",
+  "context": "provider can be enabled. See [Commerce Order Care](guides/commerce-order-care.md) for the five-tool lifecycle, exact one-time approval boundaries, recovery, handoff behavior, and the distinction between fixture, live-model, sandbox, and production evidence. To move an existing setup, export it without embedded secrets and import it on the new machine:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "fb167addc4",
+  "page": "docs/getting-started.md",
+  "line": 344,
+  "kind": "shell",
+  "code": "openminion config import openminion-config.yaml",
+  "heading": "Start a local human-plus-agents room",
+  "context": "Choose **Import an existing OpenMinion config**, enter the exported path, and confirm the redacted source/target summary. Imported values replace matching fields while unrelated settings in an existing target config are preserved. The standalone equivalent is:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "d92ecdce2a",
+  "page": "docs/getting-started.md",
+  "line": 391,
+  "kind": "shell",
+  "code": "openminion setup --provider minimax --model MiniMax-M2.7 --agent minimax-m27 --no-focus",
+  "heading": "Start a local human-plus-agents room",
+  "context": "`file.trash` uses the native trash facility through Send2Trash and never substitutes permanent deletion. Native file/directory recovery is verified on macOS; Windows and Linux recovery still require platform-specific qualification. The memory backend rejects trash without removing content because it has no recoverable trash facility. Automation can use the same setup path without prompts:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "8446916aef",
+  "page": "docs/getting-started.md",
+  "line": 422,
+  "kind": "shell",
+  "code": "openminion setup --provider qwen-dashscope --model qwen3.7-plus --agent qwen3.7-plus --no-focus",
+  "heading": "Start a local human-plus-agents room",
+  "context": "`/model add <model>` adds a model to the current connection and selects it for the session immediately; the agent default stays unchanged. `/model setup` uses the same provider presets and config writer inside terminal Focus to add a different connection, review it, save it, and use it without restarting. `openminion setup` remains available for first-run and scripted setup. For another OpenAI-compatible provider, choose the provider preset and model:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "c4d1a33eb6",
+  "page": "docs/getting-started.md",
+  "line": 440,
+  "kind": "shell",
+  "code": "openminion setup --provider custom-openai-compatible --api-format openai-compatible --base-url https://example.test/v1 --model provider-model-id --agent custom-openai --no-focus",
+  "heading": "Start a local human-plus-agents room",
+  "context": "their own environment variables and model ids. Non-interactive setup reads credentials from the provider's environment variable and does not send a remote provider request by default. Add `--check-provider` only when the run is allowed to make one bounded provider request that may consume quota. Custom endpoints are explicit:",
+  "preamble": [
+   "export OPENMINION_HOME=.",
+   "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\"",
+   "runtime_root=\"$PWD/.openminion-room\"",
+   "config_path=\"$HOME/.openminion/agents.json\"",
+   "room_output=\"$(openminion --home-root \"$runtime_root/home\" --data-root \"$runtime_root/data\" --config \"$config_path\" room create --name \"Review room\" --human owner-local --agent writer --agent reviewer --channel console --target focus)\"",
+   "room_id=\"$(printf '%s\\n' \"$room_output\" | sed -n 's/^room=//p')\"",
+   "export CORTENSOR_API_KEY=\"...\""
+  ]
+ },
+ {
+  "id": "f5c05ca80a",
+  "page": "docs/graph-viewer.md",
+  "line": 20,
+  "kind": "shell",
+  "code": "openminion graph status",
+  "heading": "What You Can Inspect",
+  "context": "1. `second` brain: durable OpenMinion memory stored through Sophiagraph-backed SQLite. 2. `third` brain: configured document, code, or artifact graph providers that expose a GraphFakos viewer envelope. Use `status` first:",
+  "preamble": []
+ },
+ {
+  "id": "b8429523c8",
+  "page": "docs/graph-viewer.md",
+  "line": 34,
+  "kind": "shell",
+  "code": "openminion graph view --current",
+  "heading": "Open Current Memory",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "80e3593191",
+  "page": "docs/graph-viewer.md",
+  "line": 61,
+  "kind": "shell",
+  "code": "openminion graph status",
+  "heading": "Open Current Memory",
+  "context": "For an Obsidian-authored Markdown vault backed by SophiaGraph, see [Obsidian Vault Graphs](obsidian-vault-graphs.md). The slash command prints copyable `openminion graph ...` commands. It does not start a browser, write memory, or launch a second viewer process from inside the chat loop. If you are not sure whether there is memory yet, run:",
+  "preamble": []
+ },
+ {
+  "id": "c69cedebb1",
+  "page": "docs/graph-viewer.md",
+  "line": 62,
+  "kind": "shell",
+  "code": "openminion graph view --current --dry-run --json",
+  "heading": "Open Current Memory",
+  "context": "For an Obsidian-authored Markdown vault backed by SophiaGraph, see [Obsidian Vault Graphs](obsidian-vault-graphs.md). The slash command prints copyable `openminion graph ...` commands. It does not start a browser, write memory, or launch a second viewer process from inside the chat loop. If you are not sure whether there is memory yet, run:",
+  "preamble": []
+ },
+ {
+  "id": "d0ab692b7d",
+  "page": "docs/graph-viewer.md",
+  "line": 76,
+  "kind": "shell",
+  "code": "openminion graph view --current --agent openminion",
+  "heading": "Open Current Memory",
+  "context": "or bypass the configured memory backend. `openminion graph status --json` distinguishes a missing memory database from an existing database with no visible records and includes the copyable command for creating memory through OpenMinion. `--current` is the user-facing shortcut for the current second-brain memory graph. Use scope flags when you want a narrower view:",
+  "preamble": []
+ },
+ {
+  "id": "b73c5fec9c",
+  "page": "docs/graph-viewer.md",
+  "line": 77,
+  "kind": "shell",
+  "code": "openminion graph view --current --session my-session",
+  "heading": "Open Current Memory",
+  "context": "or bypass the configured memory backend. `openminion graph status --json` distinguishes a missing memory database from an existing database with no visible records and includes the copyable command for creating memory through OpenMinion. `--current` is the user-facing shortcut for the current second-brain memory graph. Use scope flags when you want a narrower view:",
+  "preamble": []
+ },
+ {
+  "id": "38b3b156e2",
+  "page": "docs/graph-viewer.md",
+  "line": 78,
+  "kind": "shell",
+  "code": "openminion graph view --current --session my-session --agent openminion",
+  "heading": "Open Current Memory",
+  "context": "or bypass the configured memory backend. `openminion graph status --json` distinguishes a missing memory database from an existing database with no visible records and includes the copyable command for creating memory through OpenMinion. `--current` is the user-facing shortcut for the current second-brain memory graph. Use scope flags when you want a narrower view:",
+  "preamble": []
+ },
+ {
+  "id": "82808fd052",
+  "page": "docs/graph-viewer.md",
+  "line": 84,
+  "kind": "shell",
+  "code": "openminion graph view --current --dry-run --json",
+  "heading": "Open Current Memory",
+  "context": "For a no-browser check:",
+  "preamble": []
+ },
+ {
+  "id": "22b98884f7",
+  "page": "docs/graph-viewer.md",
+  "line": 98,
+  "kind": "shell",
+  "code": "openminion graph view --current --dry-run --json",
+  "heading": "Open Current Memory",
+  "context": "metadata, and a `viewer_manifest` summary with viewer-local actions such as search, filtering, node inspection, neighborhood focus, path highlighting, static export, provenance review, and citation copying when those details are present. For application wrappers, treat the dry-run payload as the stable readiness probe:",
+  "preamble": []
+ },
+ {
+  "id": "c541ed268b",
+  "page": "docs/graph-viewer.md",
+  "line": 117,
+  "kind": "shell",
+  "code": "openminion graph view --current --node-kind decision",
+  "heading": "Open Current Memory",
+  "context": "same graph request. Served mode exposes GraphFakos' local `/api/live` event stream. OpenMinion keeps that stream read-only: it refreshes the visual graph from the configured memory backend and does not write, seed, or promote memory from the viewer. The same command accepts viewer filters that map directly to GraphFakos' toolbar controls:",
+  "preamble": []
+ },
+ {
+  "id": "3a0513c082",
+  "page": "docs/graph-viewer.md",
+  "line": 118,
+  "kind": "shell",
+  "code": "openminion graph view --current --tag scope:agent:openminion",
+  "heading": "Open Current Memory",
+  "context": "same graph request. Served mode exposes GraphFakos' local `/api/live` event stream. OpenMinion keeps that stream read-only: it refreshes the visual graph from the configured memory backend and does not write, seed, or promote memory from the viewer. The same command accepts viewer filters that map directly to GraphFakos' toolbar controls:",
+  "preamble": []
+ },
+ {
+  "id": "ccdf69a2dd",
+  "page": "docs/graph-viewer.md",
+  "line": 119,
+  "kind": "shell",
+  "code": "openminion graph view --current --source validated --min-score 0.8",
+  "heading": "Open Current Memory",
+  "context": "same graph request. Served mode exposes GraphFakos' local `/api/live` event stream. OpenMinion keeps that stream read-only: it refreshes the visual graph from the configured memory backend and does not write, seed, or promote memory from the viewer. The same command accepts viewer filters that map directly to GraphFakos' toolbar controls:",
+  "preamble": []
+ },
+ {
+  "id": "fd409c8892",
+  "page": "docs/graph-viewer.md",
+  "line": 120,
+  "kind": "shell",
+  "code": "openminion graph view --current --evidence-filter with_provenance",
+  "heading": "Open Current Memory",
+  "context": "same graph request. Served mode exposes GraphFakos' local `/api/live` event stream. OpenMinion keeps that stream read-only: it refreshes the visual graph from the configured memory backend and does not write, seed, or promote memory from the viewer. The same command accepts viewer filters that map directly to GraphFakos' toolbar controls:",
+  "preamble": []
+ },
+ {
+  "id": "5ad06b6bb3",
+  "page": "docs/graph-viewer.md",
+  "line": 126,
+  "kind": "shell",
+  "code": "openminion graph view --current --html-out viewer.html",
+  "heading": "Open Current Memory",
+  "context": "For a static page:",
+  "preamble": []
+ },
+ {
+  "id": "5bbcd54ef8",
+  "page": "docs/graph-viewer.md",
+  "line": 160,
+  "kind": "shell",
+  "code": "openminion graph view --brain third --provider repo_graph",
+  "heading": "Open A Third-Brain Provider",
+  "context": "Third-brain providers open visually when their `knowledge_graphs.provider` configuration includes `options.viewer_envelope_path`. PragmaGraph providers may also use `options.snapshot_path`; that snapshot path is ready only when the snapshot exists and the `openminion[viewer]` extra has installed PragmaGraph.",
+  "preamble": []
+ },
+ {
+  "id": "25af448c04",
+  "page": "docs/graph-viewer.md",
+  "line": 179,
+  "kind": "shell",
+  "code": "python -m openminion --home-root examples/graph-viewer --config examples/graph-viewer/agents.json graph status",
+  "heading": "Try The Checked-In Example",
+  "context": "From the package root:",
+  "preamble": []
+ },
+ {
+  "id": "9800c62d56",
+  "page": "docs/graph-viewer.md",
+  "line": 184,
+  "kind": "shell",
+  "code": "python -m openminion --home-root examples/graph-viewer --config examples/graph-viewer/agents.json graph view --brain third --provider repo_graph --html-out viewer.html",
+  "heading": "Try The Checked-In Example",
+  "context": "From the package root:",
+  "preamble": []
+ },
+ {
+  "id": "abb570ebb3",
+  "page": "docs/guides/blockchain-tools.md",
+  "line": 380,
+  "kind": "shell",
+  "code": "openminion skill ingest --name blockchain-evm --file docs/skills/blockchain-evm/SKILL.md",
+  "heading": "Ship it to an agent as a skill",
+  "context": "The tools are the capability; the procedure still has to be taught. Ingest the bundled skill so the model reads the write order, the refusal table, and the prohibitions before it touches a chain:",
+  "preamble": [
+   "OPENMINION_ROOT=\"$(git rev-parse --show-toplevel)\"",
+   "ATTEMPT_PARENT=\"$(dirname \"$OPENMINION_ROOT\")/workspace-tmp/blockchain-testnet-write-$ATTEMPT_ID\"",
+   "WRITE_CONFIG=\"$ATTEMPT_PARENT/testnet-write.json\"",
+   "ATTEMPT_ROOT=\"$ATTEMPT_PARENT/$ATTEMPT_ID\"",
+   "mkdir -p \"$ATTEMPT_PARENT\"",
+   "cp tests/e2e/fixtures/blockchain/testnet_write.example.json \"$WRITE_CONFIG\"",
+   "chmod 700 \"$ATTEMPT_PARENT\"",
+   "chmod 600 \"$WRITE_CONFIG\"",
+   "PY=.venv/bin/python3.11",
+   "export OPENMINION_BLOCKCHAIN_TESTNET_WRITE_CONFIG=\"$WRITE_CONFIG\""
+  ]
+ },
+ {
+  "id": "efb79d1148",
+  "page": "docs/guides/skill-bundle-export.md",
+  "line": 8,
+  "kind": "shell",
+  "code": "python -m openminion.modules.skill.cli --config skill.yaml export my-skill --version FULL_VERSION_HASH --destination ./shared-skill",
+  "heading": "Export a Stored Skill Bundle",
+  "context": "Export one exact admitted skill version to a new local directory with the module CLI. Previously admitted versions remain eligible even when another version is active. Pending versions cannot be exported.",
+  "preamble": []
+ },
+ {
+  "id": "5476cd6bb8",
+  "page": "docs/guides/skill-bundle-export.md",
+  "line": 43,
+  "kind": "shell",
+  "code": "openminion skill test ./shared-skill --require-portable",
+  "heading": "Review Before Sharing",
+  "context": "Export does not collect credentials, environment variables, catalog admission, review receipts, or measurement records. However, retained authored Markdown, YAML, and resources can themselves contain private text or secrets. Export does not redact or certify that content. Review every output before sharing. This is retained-content export, not a portability or execution guarantee. Check structural portability separately:",
+  "preamble": []
+ },
+ {
+  "id": "2113fb2750",
+  "page": "docs/guides/skill-bundle-export.md",
+  "line": 53,
+  "kind": "shell",
+  "code": "python -m openminion.modules.skill.cli --config destination-skill.yaml ingest --name my-skill --file ./shared-skill/SKILL.md",
+  "heading": "Import and Admission",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "fb82c42a58",
+  "page": "docs/guides/verified-learning-and-responsibility.md",
+  "line": 166,
+  "kind": "shell",
+  "code": "openminion tasks show TASK --agent-id AGENT --json",
+  "heading": "Keep responsibility finite and visible",
+  "context": "Configure a finite readonly assessment using the [security schedule instructions](../security-scanning.md#finite-recurring-source-audits). The schedule binds agent, repository, checks, expiry, and run allowance. Inspect and control that exact task:",
+  "preamble": []
+ },
+ {
+  "id": "6c0b709605",
+  "page": "docs/guides/verified-learning-and-responsibility.md",
+  "line": 167,
+  "kind": "shell",
+  "code": "openminion tasks pause TASK --agent-id AGENT",
+  "heading": "Keep responsibility finite and visible",
+  "context": "Configure a finite readonly assessment using the [security schedule instructions](../security-scanning.md#finite-recurring-source-audits). The schedule binds agent, repository, checks, expiry, and run allowance. Inspect and control that exact task:",
+  "preamble": []
+ },
+ {
+  "id": "58cc4213dc",
+  "page": "docs/guides/verified-learning-and-responsibility.md",
+  "line": 168,
+  "kind": "shell",
+  "code": "openminion tasks resume TASK --agent-id AGENT",
+  "heading": "Keep responsibility finite and visible",
+  "context": "Configure a finite readonly assessment using the [security schedule instructions](../security-scanning.md#finite-recurring-source-audits). The schedule binds agent, repository, checks, expiry, and run allowance. Inspect and control that exact task:",
+  "preamble": []
+ },
+ {
+  "id": "c7b659592d",
+  "page": "docs/obsidian-vault-graphs.md",
+  "line": 38,
+  "kind": "shell",
+  "code": "openminion --config /absolute/path/to/local-profile.json graph refresh --provider vault_graph",
+  "heading": "Use the vault",
+  "context": "Write or edit Markdown with Obsidian or OpenMinion's existing `file.*` tools. Then explicitly refresh the configured vault graph:",
+  "preamble": []
+ },
+ {
+  "id": "643bf6bf3f",
+  "page": "docs/obsidian-vault-graphs.md",
+  "line": 45,
+  "kind": "shell",
+  "code": "openminion --config /absolute/path/to/local-profile.json graph query \"project marker\" --provider vault_graph",
+  "heading": "Use the vault",
+  "context": "Query and follow links without refreshing implicitly:",
+  "preamble": []
+ },
+ {
+  "id": "afa5b5d4ff",
+  "page": "docs/obsidian-vault-graphs.md",
+  "line": 47,
+  "kind": "shell",
+  "code": "openminion --config /absolute/path/to/local-profile.json graph neighborhood RECORD_ID --provider vault_graph",
+  "heading": "Use the vault",
+  "context": "Query and follow links without refreshing implicitly:",
+  "preamble": []
+ },
+ {
+  "id": "3119840651",
+  "page": "docs/obsidian-vault-graphs.md",
+  "line": 62,
+  "kind": "shell",
+  "code": "openminion --config /absolute/path/to/local-profile.json graph query \"runtime owner\" --provider repo_graph",
+  "heading": "Use the vault",
+  "context": "the neighborhood command. JSON output exposes the same typed record identity. Inside Focus, `/graph` prints the equivalent copyable commands and points to `openminion graph status` for configured Source/Adapter mappings and viewer readiness. The model uses the generic `graph.query`, `graph.neighborhood`, and confirmed `graph.refresh` tools. Every operation targets exactly one Source. Query repository relationships separately:",
+  "preamble": []
+ },
+ {
+  "id": "38f176064a",
+  "page": "docs/provider-capabilities.md",
+  "line": 41,
+  "kind": "python",
+  "code": "from openminion.modules.llm.orchestration import RuntimeLLMRequest\n\nrequest = RuntimeLLMRequest(\n    purpose=\"act\",\n    required_capabilities=[\"tools\", \"streaming\"],\n)",
+  "heading": "Request requirements",
+  "context": "`RuntimeLLMRequest.required_capabilities` accepts explicit capability names:",
+  "preamble": []
+ },
+ {
+  "id": "e131f1e5a3",
+  "page": "docs/provider-capabilities.md",
+  "line": 63,
+  "kind": "python",
+  "code": "from openminion.modules.llm.orchestration import provider_capability_matrix\n\nfor row in provider_capability_matrix(catalog):\n    print(row.as_dict())",
+  "heading": "Inspecting the matrix",
+  "context": "Library callers can build a reproducible matrix from the loaded catalog:",
+  "preamble": []
+ },
+ {
+  "id": "907a4b3f92",
+  "page": "docs/runtime-database-upgrades.md",
+  "line": 515,
+  "kind": "shell",
+  "code": "openminion tasks list --json",
+  "heading": "Memory consolidation jobs from earlier packages",
+  "context": "consolidation job is missing trusted task provenance; it was paused and must be recreated with task.consolidate_memory`. It runs no turn and no capture recovery, and the task is paused with its schedule disabled (a job without a task record is only disabled). Resuming it does not help: its next run fails and pauses it again. To inspect the jobs:",
+  "preamble": []
+ },
+ {
+  "id": "3c04f58a7a",
+  "page": "docs/runtime-database-upgrades.md",
+  "line": 516,
+  "kind": "shell",
+  "code": "openminion tasks show TASK_ID --json",
+  "heading": "Memory consolidation jobs from earlier packages",
+  "context": "consolidation job is missing trusted task provenance; it was paused and must be recreated with task.consolidate_memory`. It runs no turn and no capture recovery, and the task is paused with its schedule disabled (a job without a task record is only disabled). Resuming it does not help: its next run fails and pauses it again. To inspect the jobs:",
+  "preamble": []
+ },
+ {
+  "id": "5c3ee407db",
+  "page": "docs/runtime-database-upgrades.md",
+  "line": 517,
+  "kind": "shell",
+  "code": "openminion tools run task.list --json '{\"limit\": 50}'",
+  "heading": "Memory consolidation jobs from earlier packages",
+  "context": "consolidation job is missing trusted task provenance; it was paused and must be recreated with task.consolidate_memory`. It runs no turn and no capture recovery, and the task is paused with its schedule disabled (a job without a task record is only disabled). Resuming it does not help: its next run fails and pauses it again. To inspect the jobs:",
+  "preamble": []
+ },
+ {
+  "id": "9e5bfdab7a",
+  "page": "docs/runtime-database-upgrades.md",
+  "line": 538,
+  "kind": "shell",
+  "code": "OPENMINION_AGENT_ID=AGENT openminion tools run task.list --runtime-source inproc --json '{\"limit\": 50}'",
+  "heading": "Memory consolidation jobs from earlier packages",
+  "context": "`paused` with `enabled: false`, and its `last_run` failed with the message above. The `tasks` commands act on the default agent's tasks; add `--agent-id AGENT` for another agent's. `openminion tools run` acts as the agent `openminion`, whatever the default agent is. For another agent, set `OPENMINION_AGENT_ID` and run the tool in this process:",
+  "preamble": []
+ },
+ {
+  "id": "0bfd724a51",
+  "page": "docs/runtime-database-upgrades.md",
+  "line": 555,
+  "kind": "shell",
+  "code": "openminion tools run task.consolidate_memory --json '{\"interval_hours\": 12, \"batch_limit\": 8}'",
+  "heading": "Memory consolidation jobs from earlier packages",
+  "context": "`openminion tasks cancel TASK_ID --json`, which also works on a job that its failed run paused. A cancelled job cannot be resumed next to its replacement. `openminion tasks pause TASK_ID --json` also stops a job that has not run yet, but leaves it resumable. 3. Create the replacement through `task.consolidate_memory`, with the same settings:",
+  "preamble": []
+ },
+ {
+  "id": "5b4b5fa456",
+  "page": "docs/runtime-surfaces.md",
+  "line": 125,
+  "kind": "python",
+  "code": "first = agent.run(\"Remember that I write code in Iosevka 14.\")\nif first.metadata.get(\"respond_kind\") == \"policy_confirmation_prompt\":\n    # Answer the confirmation on the thread that is waiting for it.\n    answer = agent.run(\"yes\", thread_id=first.thread_id)",
+  "heading": "2. Python library API",
+  "context": "its metadata, and the call waits on the turn's thread. A later `run()` without a thread starts a new thread, so it does not answer the confirmation. To answer it, pass the earlier result's `thread_id` to `run()` or `run_stream()`: the runtime then resumes that thread. Omitted or blank, `thread_id` changes nothing. A thread id from another session does not answer that session's confirmation, and with `approval_callback` the callback still decides.",
+  "preamble": []
+ },
+ {
+  "id": "6e9265a44d",
+  "page": "docs/security-scanning.md",
+  "line": 125,
+  "kind": "shell",
+  "code": "openminion tasks pause TASK_ID --agent-id SCANNER_AGENT",
+  "heading": "Prepare a repair from a scheduled scan",
+  "context": "report and a review handoff when it contains candidates. Select one independently accepted finding, pause its exact source task, and prepare a clean, separate Git worktree at the reviewed revision. The candidate must share the source Git common directory and stay outside the monitored root. The reproducer and its fixtures must already be tracked at that reviewed revision; keep them outside the approved write paths.",
+  "preamble": [
+   "export OPENMINION_SECURITY_SEMGREP_CONFIG=/absolute/path/to/semgrep-rules.yml",
+   "export OPENMINION_SECURITY_SEMGREP_EXECUTABLE=semgrep",
+   "export OPENMINION_SECURITY_TRIVY_EXECUTABLE=trivy",
+   "export OPENMINION_SECURITY_ALLOWED_ROOTS=/approved/root"
+  ]
+ },
+ {
+  "id": "93494b703e",
+  "page": "docs/security-scanning.md",
+  "line": 127,
+  "kind": "shell",
+  "code": "openminion autonomy start --goal \"Prepare the selected reviewed local repair\" --workspace PATCH_DIR --repository PATCH_DIR --verify-command \"python -B verify.py\" --max-iterations 6 --max-tool-calls 28 --max-wall-clock-ms 600000 --security-source-task-id TASK_ID --security-review-ref REVIEW_REF --security-finding-id FINDING_ID --security-write-path app.py",
+  "heading": "Prepare a repair from a scheduled scan",
+  "context": "report and a review handoff when it contains candidates. Select one independently accepted finding, pause its exact source task, and prepare a clean, separate Git worktree at the reviewed revision. The candidate must share the source Git common directory and stay outside the monitored root. The reproducer and its fixtures must already be tracked at that reviewed revision; keep them outside the approved write paths.",
+  "preamble": [
+   "export OPENMINION_SECURITY_SEMGREP_CONFIG=/absolute/path/to/semgrep-rules.yml",
+   "export OPENMINION_SECURITY_SEMGREP_EXECUTABLE=semgrep",
+   "export OPENMINION_SECURITY_TRIVY_EXECUTABLE=trivy",
+   "export OPENMINION_SECURITY_ALLOWED_ROOTS=/approved/root"
+  ]
+ },
+ {
+  "id": "a2081d2fd7",
+  "page": "docs/security-scanning.md",
+  "line": 214,
+  "kind": "shell",
+  "code": "openminion skill rollback --skill-id security-researcher-readonly --to-version-hash <previous-version-hash> --expected-active-version-hash <current-version-hash> --reason \"Restore the previous approved security procedure\"",
+  "heading": "Safety and proof boundaries",
+  "context": "- change code, dependencies, policies, or suppressions. External capabilities require separately reviewed configuration, policy, and live proof. Roll back the local surface by deactivating `security_readonly` or removing the scanner configuration. Roll back the researcher example by also removing its profile binding and restoring the previously admitted skill version with compare-and-swap:",
+  "preamble": [
+   "export OPENMINION_SECURITY_SEMGREP_CONFIG=/absolute/path/to/semgrep-rules.yml",
+   "export OPENMINION_SECURITY_SEMGREP_EXECUTABLE=semgrep",
+   "export OPENMINION_SECURITY_TRIVY_EXECUTABLE=trivy",
+   "export OPENMINION_SECURITY_ALLOWED_ROOTS=/approved/root"
+  ]
+ },
+ {
+  "id": "a8e6169727",
+  "page": "docs/selected-images.md",
+  "line": 43,
+  "kind": "shell",
+  "code": "openminion run --image ./screenshot.png \"Explain this screen\"",
+  "heading": "Select and send",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "14663c11b7",
+  "page": "docs/selected-images.md",
+  "line": 44,
+  "kind": "shell",
+  "code": "openminion run --image ./screenshot.png",
+  "heading": "Select and send",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "a69d7d2669",
+  "page": "docs/session-timeline.md",
+  "line": 17,
+  "kind": "shell",
+  "code": "openminion sessions timeline <session-id>",
+  "heading": "Usage",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "91cf010e5b",
+  "page": "docs/session-timeline.md",
+  "line": 18,
+  "kind": "shell",
+  "code": "openminion session timeline <session-id> --limit 100",
+  "heading": "Usage",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "7b41796e2a",
+  "page": "docs/session-timeline.md",
+  "line": 19,
+  "kind": "shell",
+  "code": "openminion sessions timeline <session-id> --json",
+  "heading": "Usage",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "b642245dd3",
+  "page": "docs/skill-maintenance.md",
+  "line": 34,
+  "kind": "shell",
+  "code": "openminion skill test /path/to/repository/.agents/skills/my-skill",
+  "heading": "Repository skills",
+  "context": "Store repository-authored bundles under `.agents/skills/<name>/SKILL.md`. Discovery is read-only: placing a file there does not install or approve it. Import and review through the existing operator commands, using the same skill configuration and data root as the runtime:",
+  "preamble": []
+ },
+ {
+  "id": "1e458b28d4",
+  "page": "docs/skill-maintenance.md",
+  "line": 35,
+  "kind": "shell",
+  "code": "openminion skill ingest --config skill.yaml --file /path/to/repository/.agents/skills/my-skill/SKILL.md --scope project --repository-root /path/to/repository",
+  "heading": "Repository skills",
+  "context": "Store repository-authored bundles under `.agents/skills/<name>/SKILL.md`. Discovery is read-only: placing a file there does not install or approve it. Import and review through the existing operator commands, using the same skill configuration and data root as the runtime:",
+  "preamble": []
+ },
+ {
+  "id": "fe01fb114e",
+  "page": "docs/skill-maintenance.md",
+  "line": 38,
+  "kind": "shell",
+  "code": "openminion skill list --config skill.yaml --repository-root /path/to/repository --json",
+  "heading": "Repository skills",
+  "context": "Store repository-authored bundles under `.agents/skills/<name>/SKILL.md`. Discovery is read-only: placing a file there does not install or approve it. Import and review through the existing operator commands, using the same skill configuration and data root as the runtime:",
+  "preamble": []
+ },
+ {
+  "id": "b2fe0d2e13",
+  "page": "docs/skill-maintenance.md",
+  "line": 40,
+  "kind": "shell",
+  "code": "openminion skill admit --config skill.yaml --skill-id RETURNED_ID --version-hash RETURNED_VERSION --expected-active-version-hash none --target-status verified --reason \"Reviewed this repository procedure\"",
+  "heading": "Repository skills",
+  "context": "Store repository-authored bundles under `.agents/skills/<name>/SKILL.md`. Discovery is read-only: placing a file there does not install or approve it. Import and review through the existing operator commands, using the same skill configuration and data root as the runtime:",
+  "preamble": []
+ },
+ {
+  "id": "dd0c48bda9",
+  "page": "docs/system-operations.md",
+  "line": 214,
+  "kind": "shell",
+  "code": "openminion tasks list --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "3e26d13a92",
+  "page": "docs/system-operations.md",
+  "line": 215,
+  "kind": "shell",
+  "code": "openminion tasks show TASK_ID --runs-limit 20 --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "485afe76cc",
+  "page": "docs/system-operations.md",
+  "line": 216,
+  "kind": "shell",
+  "code": "openminion tasks run-now TASK_ID --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "32b9610d7b",
+  "page": "docs/system-operations.md",
+  "line": 217,
+  "kind": "shell",
+  "code": "openminion tasks update TASK_ID --instruction \"New instruction\" --every-ms 3600000 --expected-updated-at SCHEDULE_REVISION --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "ec267bc740",
+  "page": "docs/system-operations.md",
+  "line": 219,
+  "kind": "shell",
+  "code": "openminion tasks pause TASK_ID --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "2a7a2d2064",
+  "page": "docs/system-operations.md",
+  "line": 220,
+  "kind": "shell",
+  "code": "openminion tasks resume TASK_ID --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "f645448fb2",
+  "page": "docs/system-operations.md",
+  "line": 221,
+  "kind": "shell",
+  "code": "openminion tasks cancel TASK_ID --json",
+  "heading": "Scheduled task operations",
+  "context": "Use `openminion tasks` for user-owned one-time and recurring work. The task surface keeps lifecycle state, run history, delivery facts, and scheduler readiness together without exposing raw cron rows:",
+  "preamble": []
+ },
+ {
+  "id": "1946874aa0",
+  "page": "docs/system-operations.md",
+  "line": 239,
+  "kind": "shell",
+  "code": "openminion tasks delete-history TASK_ID --confirm --json",
+  "heading": "Scheduled task operations",
+  "context": "A memory consolidation job created by a package before 0.1.15 is paused on its first run; replace it as in [Memory consolidation jobs from earlier packages](runtime-database-upgrades.md#memory-consolidation-jobs-from-earlier-packages). Terminal history deletion and global scheduler pause/resume are dangerous controls. They require explicit confirmation unless the active policy provides a trusted-operator override:",
+  "preamble": []
+ },
+ {
+  "id": "8468eed002",
+  "page": "docs/system-operations.md",
+  "line": 240,
+  "kind": "shell",
+  "code": "openminion tasks scheduler status --json",
+  "heading": "Scheduled task operations",
+  "context": "A memory consolidation job created by a package before 0.1.15 is paused on its first run; replace it as in [Memory consolidation jobs from earlier packages](runtime-database-upgrades.md#memory-consolidation-jobs-from-earlier-packages). Terminal history deletion and global scheduler pause/resume are dangerous controls. They require explicit confirmation unless the active policy provides a trusted-operator override:",
+  "preamble": []
+ },
+ {
+  "id": "5a48d696ca",
+  "page": "docs/system-operations.md",
+  "line": 241,
+  "kind": "shell",
+  "code": "openminion tasks scheduler pause --reason maintenance --expected-updated-at SCHEDULER_REVISION --confirm --json",
+  "heading": "Scheduled task operations",
+  "context": "A memory consolidation job created by a package before 0.1.15 is paused on its first run; replace it as in [Memory consolidation jobs from earlier packages](runtime-database-upgrades.md#memory-consolidation-jobs-from-earlier-packages). Terminal history deletion and global scheduler pause/resume are dangerous controls. They require explicit confirmation unless the active policy provides a trusted-operator override:",
+  "preamble": []
+ },
+ {
+  "id": "09a9a969bf",
+  "page": "docs/system-operations.md",
+  "line": 243,
+  "kind": "shell",
+  "code": "openminion tasks scheduler resume --expected-updated-at SCHEDULER_REVISION --confirm --json",
+  "heading": "Scheduled task operations",
+  "context": "A memory consolidation job created by a package before 0.1.15 is paused on its first run; replace it as in [Memory consolidation jobs from earlier packages](runtime-database-upgrades.md#memory-consolidation-jobs-from-earlier-packages). Terminal history deletion and global scheduler pause/resume are dangerous controls. They require explicit confirmation unless the active policy provides a trusted-operator override:",
+  "preamble": []
+ },
+ {
+  "id": "0a2ee9fc37",
+  "page": "docs/system-operations.md",
+  "line": 278,
+  "kind": "shell",
+  "code": "openminion autonomy start --goal \"Repair the failing package and verify it\" --workspace /path/to/project --verification-domain coding --verify-command \"python -m pytest -q\" --turn-timeout-seconds 900 --verification-timeout-seconds 900 --max-iterations 4",
+  "heading": "Long-running project execution",
+  "context": "`openminion autonomy start` runs a bounded project through durable task checkpoints. Each cycle loads the latest committed checkpoint, performs one normal agent turn, runs the configured verifier, and commits only through the project-cycle claim. Assistant prose never marks the project complete. Provide a verifier and a cycle limit explicitly:",
+  "preamble": []
+ },
+ {
+  "id": "4742aeac1a",
+  "page": "docs/system-operations.md",
+  "line": 313,
+  "kind": "shell",
+  "code": "openminion autonomy project --task-db /path/to/task.db status TASK_ID",
+  "heading": "Long-running project execution",
+  "context": "at most one deterministic next wake. Foreground execution remains the default. Cancellation closes the task and removes its linked wake. Normal chat and ordinary `agentTurn` cron jobs do not use the project worker. Project status and report commands expose stable run/task/goal/checkpoint IDs, the current milestone, committed and remaining cycles, progress/effect/verifier references, the next wake, blocker, and the latest claim fence:",
+  "preamble": []
+ },
+ {
+  "id": "e7c6ff17e6",
+  "page": "docs/system-operations.md",
+  "line": 314,
+  "kind": "shell",
+  "code": "openminion autonomy project --task-db /path/to/task.db report TASK_ID",
+  "heading": "Long-running project execution",
+  "context": "at most one deterministic next wake. Foreground execution remains the default. Cancellation closes the task and removes its linked wake. Normal chat and ordinary `agentTurn` cron jobs do not use the project worker. Project status and report commands expose stable run/task/goal/checkpoint IDs, the current milestone, committed and remaining cycles, progress/effect/verifier references, the next wake, blocker, and the latest claim fence:",
+  "preamble": []
+ },
+ {
+  "id": "83d8b7f13d",
+  "page": "docs/terminal-surfaces.md",
+  "line": 70,
+  "kind": "shell",
+  "code": "openminion --color auto",
+  "heading": "Terminal color",
+  "context": "The default interactive terminal detects color support automatically. Use the CLI flag when an inherited shell or test runner reports the wrong capability:",
+  "preamble": []
+ },
+ {
+  "id": "a06612438b",
+  "page": "docs/terminal-surfaces.md",
+  "line": 71,
+  "kind": "shell",
+  "code": "openminion --color always",
+  "heading": "Terminal color",
+  "context": "The default interactive terminal detects color support automatically. Use the CLI flag when an inherited shell or test runner reports the wrong capability:",
+  "preamble": []
+ },
+ {
+  "id": "df2d481007",
+  "page": "docs/terminal-surfaces.md",
+  "line": 72,
+  "kind": "shell",
+  "code": "openminion --color never",
+  "heading": "Terminal color",
+  "context": "The default interactive terminal detects color support automatically. Use the CLI flag when an inherited shell or test runner reports the wrong capability:",
+  "preamble": []
+ },
+ {
+  "id": "d2a646122b",
+  "page": "docs/terminal-surfaces.md",
+  "line": 96,
+  "kind": "shell",
+  "code": "openminion --animation-provider unicode --animation helix",
+  "heading": "Interactive activity animation",
+  "context": "Interactive activity animation is presentation chrome, not runtime semantics. OpenMinion always ships `openminion:braille` as the built-in default. Optional providers can be selected only through the presentation-local animation registry, and provider payloads are raw frames plus timing. Useful commands:",
+  "preamble": []
+ },
+ {
+  "id": "ecc9a84548",
+  "page": "docs/terminal-surfaces.md",
+  "line": 123,
+  "kind": "shell",
+  "code": "openminion plugins preview ./my-plugin",
+  "heading": "Local plugins",
+  "context": "Preview a local plugin before installing it, then check its runtime health:",
+  "preamble": []
+ },
+ {
+  "id": "638f7d5f6a",
+  "page": "docs/terminal-surfaces.md",
+  "line": 124,
+  "kind": "shell",
+  "code": "openminion plugins install ./my-plugin --expected-digest <bundle-digest-from-preview> --root ./src/openminion/extensions/custom",
+  "heading": "Local plugins",
+  "context": "Preview a local plugin before installing it, then check its runtime health:",
+  "preamble": []
+ },
+ {
+  "id": "c30fcf228c",
+  "page": "docs/terminal-surfaces.md",
+  "line": 127,
+  "kind": "shell",
+  "code": "openminion plugins health example.plugin --root ./src/openminion/extensions/custom",
+  "heading": "Local plugins",
+  "context": "Preview a local plugin before installing it, then check its runtime health:",
+  "preamble": []
+ },
+ {
+  "id": "3cbbf4f81b",
+  "page": "docs/terminal-surfaces.md",
+  "line": 203,
+  "kind": "shell",
+  "code": "openminion status tokens",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "22f2b901cd",
+  "page": "docs/terminal-surfaces.md",
+  "line": 204,
+  "kind": "shell",
+  "code": "openminion status tokens --session-id <session-id>",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "c9214cf4b6",
+  "page": "docs/terminal-surfaces.md",
+  "line": 205,
+  "kind": "shell",
+  "code": "openminion status tokens --run-id <run-id>",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "294c5f32c7",
+  "page": "docs/terminal-surfaces.md",
+  "line": 206,
+  "kind": "shell",
+  "code": "openminion status tokens --session-id <session-id> --run-id <run-id>",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "ef2c373ec1",
+  "page": "docs/terminal-surfaces.md",
+  "line": 207,
+  "kind": "shell",
+  "code": "openminion status tokens --recent 10",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "d08aab461d",
+  "page": "docs/terminal-surfaces.md",
+  "line": 208,
+  "kind": "shell",
+  "code": "openminion status tokens --recent 10 --agent-id <agent-id>",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "3de121d31b",
+  "page": "docs/terminal-surfaces.md",
+  "line": 209,
+  "kind": "shell",
+  "code": "openminion status tokens --recent 10 --only-warnings",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "fb5fe68847",
+  "page": "docs/terminal-surfaces.md",
+  "line": 210,
+  "kind": "shell",
+  "code": "openminion status tokens --recent 10 --json",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "26efacd2fc",
+  "page": "docs/terminal-surfaces.md",
+  "line": 211,
+  "kind": "shell",
+  "code": "openminion status tokens --session-id <session-id> --json",
+  "heading": "Token Usage Visibility",
+  "context": "event timeline. Exact request and response capture is opt-in: set `OPENMINION_TRACE_REQUESTS=1` before starting the CLI. After a model run, use `/trace list` and `/trace show <relative-path>` for a safe summary. The summary prints the explicit `telemetryctl trace show <relative-path> --raw` command when full local content is needed. For persisted session inspection, use the status surface:",
+  "preamble": []
+ },
+ {
+  "id": "112e6fc281",
+  "page": "docs/tool-dependency-readiness.md",
+  "line": 12,
+  "kind": "shell",
+  "code": "openminion tools list --readiness",
+  "heading": "Check Current Readiness",
+  "context": "Use the structured CLI report for every visible tool:",
+  "preamble": []
+ },
+ {
+  "id": "c9783ccb40",
+  "page": "examples/agents/README.md",
+  "line": 14,
+  "kind": "shell",
+  "code": "openminion config init --provider echo",
+  "heading": "Agent Examples",
+  "context": "`examples/agents/` holds small bundle-style agent examples. Start with: 1. `hello/` for the minimal greeting-oriented identity bundle shape. The bundle demonstrates `AGENT.md`, `SOUL.md`, `SKILLS/`, and `NOTES/`; it is not a pre-registered runtime agent. Import and render it after initializing a local configuration:",
+  "preamble": []
+ },
+ {
+  "id": "6fe854d9d9",
+  "page": "examples/agents/README.md",
+  "line": 15,
+  "kind": "shell",
+  "code": "openminion identity import --from-bundle examples/agents/hello",
+  "heading": "Agent Examples",
+  "context": "`examples/agents/` holds small bundle-style agent examples. Start with: 1. `hello/` for the minimal greeting-oriented identity bundle shape. The bundle demonstrates `AGENT.md`, `SOUL.md`, `SKILLS/`, and `NOTES/`; it is not a pre-registered runtime agent. Import and render it after initializing a local configuration:",
+  "preamble": []
+ },
+ {
+  "id": "e835c4f683",
+  "page": "examples/agents/README.md",
+  "line": 16,
+  "kind": "shell",
+  "code": "openminion identity render hello --purpose act --max-tokens 180",
+  "heading": "Agent Examples",
+  "context": "`examples/agents/` holds small bundle-style agent examples. Start with: 1. `hello/` for the minimal greeting-oriented identity bundle shape. The bundle demonstrates `AGENT.md`, `SOUL.md`, `SKILLS/`, and `NOTES/`; it is not a pre-registered runtime agent. Import and render it after initializing a local configuration:",
+  "preamble": []
+ },
+ {
+  "id": "593ed1837e",
+  "page": "examples/graph-viewer/README.md",
+  "line": 15,
+  "kind": "shell",
+  "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph status",
+  "heading": "Graph Viewer Example",
+  "context": "This example opens OpenMinion's visual graph lens over a small third-brain provider envelope. It is intentionally static: the envelope is a checked-in sample of the shape a document, code, or artifact graph provider can expose to GraphFakos. From the package root, copy the two fixtures into an isolated runtime home so the example does not write state into the tracked examples tree:",
+  "preamble": [
+   "graph_home=\"$(mktemp -d)\"",
+   "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+  ]
+ },
+ {
+  "id": "0a6499c13d",
+  "page": "examples/graph-viewer/README.md",
+  "line": 20,
+  "kind": "shell",
+  "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph view --brain third --provider repo_graph",
+  "heading": "Graph Viewer Example",
+  "context": "This example opens OpenMinion's visual graph lens over a small third-brain provider envelope. It is intentionally static: the envelope is a checked-in sample of the shape a document, code, or artifact graph provider can expose to GraphFakos. From the package root, copy the two fixtures into an isolated runtime home so the example does not write state into the tracked examples tree:",
+  "preamble": [
+   "graph_home=\"$(mktemp -d)\"",
+   "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+  ]
+ },
+ {
+  "id": "543022ec20",
+  "page": "examples/graph-viewer/README.md",
+  "line": 29,
+  "kind": "shell",
+  "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph view --brain third --provider repo_graph --html-out \"$graph_home/viewer.html\"",
+  "heading": "Graph Viewer Example",
+  "context": "For a no-browser proof:",
+  "preamble": [
+   "graph_home=\"$(mktemp -d)\"",
+   "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+  ]
+ },
+ {
+  "id": "fa42a21ade",
+  "page": "examples/graph-viewer/README.md",
+  "line": 38,
+  "kind": "shell",
+  "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph view --brain third --provider repo_graph --dry-run --json",
+  "heading": "Graph Viewer Example",
+  "context": "For host-app integration, start with the JSON probe:",
+  "preamble": [
+   "graph_home=\"$(mktemp -d)\"",
+   "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+  ]
+ },
+ {
+  "id": "acb9aa7a56",
+  "page": "examples/identity/README.md",
+  "line": 11,
+  "kind": "shell",
+  "code": "openminion config init --provider echo",
+  "heading": "Load a sample profile",
+  "context": "From the package root, initialize a local configuration once and load the checked-in profile:",
+  "preamble": []
+ },
+ {
+  "id": "f7b1d74714",
+  "page": "examples/identity/README.md",
+  "line": 12,
+  "kind": "shell",
+  "code": "openminion identity upsert examples/identity/sample.yaml",
+  "heading": "Load a sample profile",
+  "context": "From the package root, initialize a local configuration once and load the checked-in profile:",
+  "preamble": []
+ },
+ {
+  "id": "4b55f97b88",
+  "page": "examples/identity/README.md",
+  "line": 18,
+  "kind": "shell",
+  "code": "openminion identity show sample",
+  "heading": "Verify profile and rendered snippet",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "5914fefc68",
+  "page": "examples/identity/README.md",
+  "line": 19,
+  "kind": "shell",
+  "code": "openminion identity render sample --purpose act --max-tokens 180",
+  "heading": "Verify profile and rendered snippet",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "5b1665b8ea",
+  "page": "examples/providers/README.md",
+  "line": 9,
+  "kind": "shell",
+  "code": "openminion setup --list-providers",
+  "heading": "Provider Examples",
+  "context": "OpenMinion keeps application code provider-neutral. Configure a provider, then run the same SDK program with the resulting agent profile. List the exact presets available in your installed version:",
+  "preamble": []
+ },
+ {
+  "id": "448d686885",
+  "page": "examples/providers/README.md",
+  "line": 18,
+  "kind": "shell",
+  "code": "openminion setup --provider openai --model gpt-4.1-mini --no-chat",
+  "heading": "Hosted providers",
+  "context": "Set the provider credential in your environment, then run setup:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "41403d3328",
+  "page": "examples/providers/README.md",
+  "line": 21,
+  "kind": "shell",
+  "code": "openminion setup --provider anthropic --model claude-sonnet-5 --no-chat",
+  "heading": "Hosted providers",
+  "context": "Set the provider credential in your environment, then run setup:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "d9c0a1906a",
+  "page": "examples/providers/README.md",
+  "line": 24,
+  "kind": "shell",
+  "code": "openminion setup --provider openrouter --model openai/gpt-4.1-mini --no-chat",
+  "heading": "Hosted providers",
+  "context": "Set the provider credential in your environment, then run setup:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'",
+   "export OPENROUTER_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "56280f1c24",
+  "page": "examples/providers/README.md",
+  "line": 36,
+  "kind": "shell",
+  "code": "openminion setup --provider ollama --model llama3.1 --no-chat",
+  "heading": "Local Ollama",
+  "context": "Install Ollama, pull the model, and configure the local preset:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'",
+   "export OPENROUTER_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "35aa3aa114",
+  "page": "examples/providers/README.md",
+  "line": 45,
+  "kind": "shell",
+  "code": "openminion setup --provider cortensor-portal --model oss-20b --no-chat",
+  "heading": "Cortensor",
+  "context": "Portal and direct Router setup are separate presets:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'",
+   "export OPENROUTER_API_KEY='...'",
+   "export CORTENSOR_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "70af6dbe01",
+  "page": "examples/providers/README.md",
+  "line": 46,
+  "kind": "shell",
+  "code": "openminion setup --provider cortensor-router --model gpt-oss-20b --no-chat",
+  "heading": "Cortensor",
+  "context": "Portal and direct Router setup are separate presets:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'",
+   "export OPENROUTER_API_KEY='...'",
+   "export CORTENSOR_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "14b221b496",
+  "page": "examples/providers/README.md",
+  "line": 63,
+  "kind": "shell",
+  "code": "python examples/sdk/provider_switching.py --agent default \"Explain why provider-neutral application code is useful.\"",
+  "heading": "Run the same application",
+  "context": "After setup, select the configured agent without changing the application:",
+  "preamble": [
+   "export OPENAI_API_KEY='...'",
+   "export ANTHROPIC_API_KEY='...'",
+   "export OPENROUTER_API_KEY='...'",
+   "export CORTENSOR_API_KEY='...'"
+  ]
+ },
+ {
+  "id": "a6e452d1c6",
+  "page": "examples/sdk/README.md",
+  "line": 12,
+  "kind": "shell",
+  "code": "openminion setup --no-chat",
+  "heading": "Python SDK Examples",
+  "context": "These programs are copyable references for OpenMinion's public Python API. They expect a configured model provider unless the example says otherwise. Install the current package and configure a provider first:",
+  "preamble": []
+ },
+ {
+  "id": "a65540f058",
+  "page": "examples/sdk/README.md",
+  "line": 13,
+  "kind": "shell",
+  "code": "openminion doctor --check-turn",
+  "heading": "Python SDK Examples",
+  "context": "These programs are copyable references for OpenMinion's public Python API. They expect a configured model provider unless the example says otherwise. Install the current package and configure a provider first:",
+  "preamble": []
+ },
+ {
+  "id": "870e823532",
+  "page": "examples/sdk/README.md",
+  "line": 22,
+  "kind": "shell",
+  "code": "python examples/sdk/tool_agent.py",
+  "heading": "Python SDK Examples",
+  "context": "For a source preview, clone the repository and run `python -m pip install -e .` from that checkout instead of pinning an old commit. Run an example from the repository root:",
+  "preamble": []
+ },
+ {
+  "id": "e276873625",
+  "page": "examples/sdk/README.md",
+  "line": 75,
+  "kind": "shell",
+  "code": "python examples/sdk/delegation.py --mode handoff",
+  "heading": "Handoff approval",
+  "context": "target runs: returning true allows that one invocation; returning false ends the turn with \"Confirmation denied. The action was not run.\"; a callback that raises fails the run with that error. In both failure cases the researcher does not run. The example's `--approval` flag exercises each path; the script prints the operator's view and exits:",
+  "preamble": []
+ },
+ {
+  "id": "8a7fc644fd",
+  "page": "examples/sdk/README.md",
+  "line": 76,
+  "kind": "shell",
+  "code": "python examples/sdk/delegation.py --mode handoff --approval allow_once",
+  "heading": "Handoff approval",
+  "context": "target runs: returning true allows that one invocation; returning false ends the turn with \"Confirmation denied. The action was not run.\"; a callback that raises fails the run with that error. In both failure cases the researcher does not run. The example's `--approval` flag exercises each path; the script prints the operator's view and exits:",
+  "preamble": []
+ },
+ {
+  "id": "09198d0c1e",
+  "page": "examples/sdk/README.md",
+  "line": 77,
+  "kind": "shell",
+  "code": "python examples/sdk/delegation.py --mode handoff --approval deny",
+  "heading": "Handoff approval",
+  "context": "target runs: returning true allows that one invocation; returning false ends the turn with \"Confirmation denied. The action was not run.\"; a callback that raises fails the run with that error. In both failure cases the researcher does not run. The example's `--approval` flag exercises each path; the script prints the operator's view and exits:",
+  "preamble": []
+ },
+ {
+  "id": "1642f6e00d",
+  "page": "examples/security-researcher-local-lab/README.md",
+  "line": 60,
+  "kind": "shell",
+  "code": "openminion skill ingest --file examples/skills/security-researcher-local-lab/SKILL.md --name security-researcher-local-lab --scope agent --agent-id security-researcher-local-lab --trust trusted_local",
+  "heading": "Activate the profile",
+  "context": "Stage the matching skill:",
+  "preamble": [
+   "lab_socket='unix:///absolute/path/to/docker.sock'",
+   "lab_target_image='target-repository@sha256:APPROVED_DIGEST'"
+  ]
+ },
+ {
+  "id": "945d002631",
+  "page": "examples/security-researcher-local-lab/README.md",
+  "line": 72,
+  "kind": "shell",
+  "code": "openminion skill admit --skill-id security-researcher-local-lab --version-hash <version-hash> --expected-active-version-hash none --target-status verified --reason \"Approved synthetic local lab procedure\"",
+  "heading": "Activate the profile",
+  "context": "Record the returned `version_hash` and admit that exact version. Use `none` only for first admission; otherwise supply the current active version hash.",
+  "preamble": [
+   "lab_socket='unix:///absolute/path/to/docker.sock'",
+   "lab_target_image='target-repository@sha256:APPROVED_DIGEST'"
+  ]
+ },
+ {
+  "id": "965b69fb68",
+  "page": "examples/security-researcher-local-lab/README.md",
+  "line": 83,
+  "kind": "shell",
+  "code": "openminion identity upsert examples/identity/security-researcher-local-lab.yaml",
+  "heading": "Activate the profile",
+  "context": "Load the identity and start Focus without project context:",
+  "preamble": [
+   "lab_socket='unix:///absolute/path/to/docker.sock'",
+   "lab_target_image='target-repository@sha256:APPROVED_DIGEST'"
+  ]
+ },
+ {
+  "id": "91cebae9d8",
+  "page": "examples/security-researcher-local-lab/README.md",
+  "line": 84,
+  "kind": "shell",
+  "code": "openminion --profile security-researcher-local-lab --no-context",
+  "heading": "Activate the profile",
+  "context": "Load the identity and start Focus without project context:",
+  "preamble": [
+   "lab_socket='unix:///absolute/path/to/docker.sock'",
+   "lab_target_image='target-repository@sha256:APPROVED_DIGEST'"
+  ]
+ },
+ {
+  "id": "c397e557c0",
+  "page": "examples/security-researcher-readonly/README.md",
+  "line": 14,
+  "kind": "shell",
+  "code": "openminion skill ingest --file examples/skills/security-researcher-readonly/SKILL.md --name security-researcher-readonly --scope agent --agent-id security-researcher-readonly --trust trusted_local",
+  "heading": "Stage and admit the skill",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "357d05a3a2",
+  "page": "examples/security-researcher-readonly/README.md",
+  "line": 26,
+  "kind": "shell",
+  "code": "openminion skill admit --skill-id security-researcher-readonly --version-hash <version-hash> --expected-active-version-hash none --target-status verified --reason \"Approved local readonly security procedure\"",
+  "heading": "Stage and admit the skill",
+  "context": "Record the returned `version_hash`, then admit that exact staged version. Use `none` only when the skill has no active version:",
+  "preamble": []
+ },
+ {
+  "id": "3885552b0f",
+  "page": "examples/security-researcher-readonly/README.md",
+  "line": 37,
+  "kind": "shell",
+  "code": "openminion identity upsert examples/identity/security-researcher-readonly.yaml",
+  "heading": "Load the identity",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "4b82ed016c",
+  "page": "examples/security-researcher-readonly/README.md",
+  "line": 43,
+  "kind": "shell",
+  "code": "openminion --profile security-researcher-readonly --no-context",
+  "heading": "Load the identity",
+  "context": "Start Focus with the configured profile and no project instructions:",
+  "preamble": []
+ },
+ {
+  "id": "a1e5cc0c88",
+  "page": "examples/security-researcher-readonly/README.md",
+  "line": 62,
+  "kind": "shell",
+  "code": "openminion skill rollback --skill-id security-researcher-readonly --to-version-hash <previous-version-hash> --expected-active-version-hash <current-version-hash> --reason \"Restore the previous approved security procedure\"",
+  "heading": "Roll back",
+  "context": "Deactivate `security_readonly`, remove the agent's `skill` binding, and restore a previously admitted version with the exact current and prior hashes:",
+  "preamble": []
+ },
+ {
+  "id": "8138445b15",
+  "page": "examples/security-reviewer-readonly/README.md",
+  "line": 17,
+  "kind": "shell",
+  "code": "openminion skill ingest --file examples/skills/security-reviewer-readonly/SKILL.md --name security-reviewer-readonly --scope agent --agent-id security-reviewer-readonly --trust trusted_local",
+  "heading": "Setup",
+  "context": "Keep your normal provider configuration and default agent. Copy the identity block and reviewer agent entry from [profile.json](profile.json), replacing the example echo provider with your configured provider. Use a different agent ID from the researcher. Enable `structural_tool_results` as shown. Stage the skill, then admit the returned exact version hash:",
+  "preamble": []
+ },
+ {
+  "id": "7c447899d4",
+  "page": "examples/security-reviewer-readonly/README.md",
+  "line": 21,
+  "kind": "shell",
+  "code": "openminion skill admit --skill-id security-reviewer-readonly --version-hash <version-hash> --expected-active-version-hash none --target-status verified --reason \"Approved independent source review\"",
+  "heading": "Setup",
+  "context": "Keep your normal provider configuration and default agent. Copy the identity block and reviewer agent entry from [profile.json](profile.json), replacing the example echo provider with your configured provider. Use a different agent ID from the researcher. Enable `structural_tool_results` as shown. Stage the skill, then admit the returned exact version hash:",
+  "preamble": []
+ },
+ {
+  "id": "41b8fc135b",
+  "page": "examples/security-reviewer-readonly/README.md",
+  "line": 24,
+  "kind": "shell",
+  "code": "openminion identity upsert examples/identity/security-reviewer-readonly.yaml",
+  "heading": "Setup",
+  "context": "Keep your normal provider configuration and default agent. Copy the identity block and reviewer agent entry from [profile.json](profile.json), replacing the example echo provider with your configured provider. Use a different agent ID from the researcher. Enable `structural_tool_results` as shown. Stage the skill, then admit the returned exact version hash:",
+  "preamble": []
+ },
+ {
+  "id": "bdf7586f1d",
+  "page": "examples/security-reviewer-readonly/README.md",
+  "line": 25,
+  "kind": "shell",
+  "code": "openminion --profile security-reviewer-readonly --no-context",
+  "heading": "Setup",
+  "context": "Keep your normal provider configuration and default agent. Copy the identity block and reviewer agent entry from [profile.json](profile.json), replacing the example echo provider with your configured provider. Use a different agent ID from the researcher. Enable `structural_tool_results` as shown. Stage the skill, then admit the returned exact version hash:",
+  "preamble": []
+ },
+ {
+  "id": "f5908fdb26",
+  "page": "examples/security-reviewer-readonly/README.md",
+  "line": 148,
+  "kind": "shell",
+  "code": "openminion --config /path/to/config.json autonomy start --agent CODING_AGENT_ID --session security-repair --workspace /path/to/repository --repository /path/to/repository --goal-file /path/to/handoff.json --verify-command \"python3 -B verify.py\" --verification-timeout-seconds 20 --max-iterations 6 --max-tool-calls 28 --max-wall-clock-ms 600000 --unattended",
+  "heading": "Example handoff and launch",
+  "context": "After completing the checklist, run the existing project CLI with the same configuration/data root used for the artifacts. Select the configured coding agent, not the reviewer: replace `CODING_AGENT_ID` below. The example bounds include the approval/resume cycles; adjust them only within the operator's authorization.",
+  "preamble": []
+ },
+ {
+  "id": "a42f142091",
+  "page": "examples/starter/README.md",
+  "line": 21,
+  "kind": "shell",
+  "code": "openminion config init --provider echo",
+  "heading": "Run the quickstart",
+  "context": "Create a credential-free echo configuration once, then run the example:",
+  "preamble": []
+ },
+ {
+  "id": "7b5874f038",
+  "page": "examples/starter/README.md",
+  "line": 22,
+  "kind": "shell",
+  "code": "python examples/starter/quickstart.py \"Hello from the Python API\"",
+  "heading": "Run the quickstart",
+  "context": "Create a credential-free echo configuration once, then run the example:",
+  "preamble": []
+ },
+ {
+  "id": "2cc1eff1ec",
+  "page": "examples/modules/sample/cli.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/modules/sample/cli.py",
+  "heading": "examples/modules/sample/cli.py",
+  "context": "",
+  "preamble": []
+ },
+ {
+  "id": "50c0fe5d85",
+  "page": "examples/sdk/application_runtime.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/application_runtime.py",
+  "heading": "examples/sdk/application_runtime.py",
+  "context": "Share one application-owned APIRuntime across Agent calls.",
+  "preamble": []
+ },
+ {
+  "id": "3c99715023",
+  "page": "examples/sdk/error_handling.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/error_handling.py",
+  "heading": "examples/sdk/error_handling.py",
+  "context": "Handle provider, turn deadline and structured-output failures explicitly.",
+  "preamble": []
+ },
+ {
+  "id": "8068239cfe",
+  "page": "examples/sdk/sessions.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/sessions.py",
+  "heading": "examples/sdk/sessions.py",
+  "context": "Demonstrate shared and isolated session continuity.",
+  "preamble": []
+ },
+ {
+  "id": "ec96d82312",
+  "page": "examples/sdk/streaming_progress.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/streaming_progress.py",
+  "heading": "examples/sdk/streaming_progress.py",
+  "context": "Observe progress events while running one synchronous Agent turn.",
+  "preamble": []
+ },
+ {
+  "id": "ed9dd5f343",
+  "page": "examples/sdk/structured_output.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/structured_output.py",
+  "heading": "examples/sdk/structured_output.py",
+  "context": "Request and validate a typed result from an Agent.",
+  "preamble": []
+ },
+ {
+  "id": "2957c1305d",
+  "page": "examples/sdk/submitted_stream.py",
+  "line": 1,
+  "kind": "example",
+  "code": "python examples/sdk/submitted_stream.py",
+  "heading": "examples/sdk/submitted_stream.py",
+  "context": "Stream one submitted turn through the public runtime handle.",
+  "preamble": []
+ }
+]

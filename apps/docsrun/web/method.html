@@ -1,0 +1,47 @@
+<h1>Method</h1>
+<p class="lead">docsrun treats a docs tree as a test suite. It runs every example the way a reader would, explains each failure, and counts a fix only after running it.</p>
+
+<h2>What happens to each example</h2>
+<ol>
+<li><b>Extract.</b> Every fenced Python block, every shell line that starts with <code>openminion</code> or runs an example script, and every runnable script under <code>examples/</code>: <span data-n="examples"></span> examples on <span data-n="pages"></span> pages of the OpenMinion 0.1.25 tree (tag <span data-n="subject.tag_commit"></span>).</li>
+<li><b>Run as written.</b> One fresh sandbox per page: a temporary HOME, a copy of the docs tree as the working directory, openminion 0.1.25 installed, a model provider configured unless the page sets one up itself. The examples on a page run in order, so state carries over the way it does for a reader. No edits, no retries.</li>
+<li><b>Explain.</b> Rules take the obvious failures first (a placeholder like <code>&lt;id&gt;</code>, a missing API key, a server that keeps serving, a snippet that uses a name it never defines, a file of the reader's own). A command that only prints its usage, or a bare interactive launch, runs again in a pseudo-terminal: if it then waits for input, it is interactive by design. Everything else goes to an OpenMinion agent.</li>
+<li><b>Prove.</b> When the agent says the docs are wrong, it must give corrected code. docsrun runs that code in the same sandbox. Only a passing re-run that still runs the example itself is a proven fix. If it fails, a fresh agent session sees the result and answers once more.</li>
+</ol>
+
+<h2>The OpenMinion agent</h2>
+<p>One <code>openminion.Agent</code> per failing example, with its own <code>session_id</code> and a <code>Verdict</code> Pydantic model as <code>output_type</code>. Its tools:</p>
+<ul>
+<li><code>get_case</code>, forced as the first call: the example, its output, the earlier runs on the page and the files they created.</li>
+<li><code>read_docs</code>, <code>cli_help</code>, <code>search_source</code>: read-only (<code>min_scope="READ_ONLY"</code>, idempotent), so they run without asking.</li>
+<li><code>run_candidate</code>: runs a candidate fix in the sandbox. It is a write tool, so OpenMinion asks the <code>approval_callback</code> every time; docsrun approves sandbox runs only and records each decision on the example's page.</li>
+</ul>
+<p>Model calls go through a local pacer that keeps under the relay's rate limit, retries 429s and records every request id. Code running in the sandbox gets a local URL and a dummy key; the pacer adds the real key, so docs code never holds it.</p>
+
+<h2>Against what</h2>
+<p>The naive baseline is the docs run as written: <span data-n="ran_as_written"></span> of <span data-n="examples"></span> pass, and the rest come with no explanation at all. The strongest cheap explainer is one model call with the same facts and no tools. docsrun asks it about every example the agent investigated and runs its fixes the same way: the agent proved <span data-n="agent.fixes_verified"></span> of <span data-n="agent.fixes_proposed"></span> fixes, the single call <span data-n="oneshot.fixes_verified"></span> of <span data-n="oneshot.fixes_proposed"></span>.</p>
+
+<h2>Reproduce it</h2>
+<pre>git clone https://github.com/ToukoUrsin/docsrun &amp;&amp; cd docsrun
+python3.12 -m venv .venv &amp;&amp; .venv/bin/pip install openminion==0.1.25
+git clone --depth 1 --branch v0.1.25 https://github.com/openminion/openminion corpus
+export DOCSRUN_MODEL_BASE_URL=https://api.openai.com/v1 DOCSRUN_MODEL_API_KEY=sk-... DOCSRUN_MODEL=gpt-4.1-mini
+.venv/bin/python -m docsrun.cli extract corpus --out items.json
+.venv/bin/python -m docsrun.cli review corpus --items items.json --out review.json
+.venv/bin/python -m docsrun.cli publish review.json --out web/data</pre>
+<p>Any OpenAI-compatible endpoint works, Cortensor Portal included (<code>https://api.cortensor.app/v1</code>). The recorded run used <span data-n="model"></span> for both the examples and the agent, took <span data-n="review_seconds"></span> s and <span data-n="agent.model_calls"></span> agent model calls.</p>
+
+<h2>What is real here</h2>
+<ul>
+<li>Every run, verdict, fix and request id on this site comes from one recorded review of the unmodified 0.1.25 docs. Nothing is simulated.</li>
+<li>Live runs on this site are real too: a fresh sandbox on this server, the same rules and agent, the same capped model relay. They run one example on its own, so an example that needs an earlier step can fail live and pass in the recorded page run.</li>
+<li>The Cortensor Portal measurements on the Findings page are separate runs, listed with their request ids.</li>
+</ul>
+
+<h2>Limits</h2>
+<ul>
+<li>The sandbox is a temporary directory with resource limits, not a container. Fine for a project's own docs; do not point it at untrusted ones.</li>
+<li>Examples that need a terminal, a paid service or a credential are marked, not run further.</li>
+<li>Verdict categories come from a model; the proven-fix count does not, because each fix was run.</li>
+<li>The rules and the agent's instructions were written while looking at this same docs set, so the numbers are not a held-out test.</li>
+</ul>

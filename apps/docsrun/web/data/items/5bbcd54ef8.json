@@ -1,0 +1,659 @@
+{
+ "type": "item",
+ "id": "5bbcd54ef8",
+ "page": "docs/graph-viewer.md",
+ "line": 160,
+ "kind": "shell",
+ "code": "openminion graph view --brain third --provider repo_graph",
+ "preamble": [],
+ "run": {
+  "id": "5bbcd54ef8",
+  "exit_code": 2,
+  "seconds": 5.25,
+  "timed_out": false,
+  "output": "Graph command failed: No active third-brain graph provider named 'repo_graph'\nNext: openminion graph status\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "5bbcd54ef8",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The docs example invokes a graph command that OpenMinion 0.1.25 does not provide, so it fails when run as written.",
+   "evidence": "The installed CLI help lists only `status`, `view`, `query`, `neighborhood`, and `refresh` under `openminion graph`; the example's command is not among them.",
+   "fixed_code": "Replace the unsupported `openminion graph <command>` invocation with the intended supported subcommand (one of `status`, `view`, `query`, `neighborhood`, or `refresh`), matching the example's purpose."
+  },
+  "first_fix_check": {
+   "exit_code": 2,
+   "seconds": 0.04,
+   "timed_out": false,
+   "output": "bash: -c: line 2: syntax error near unexpected token `('\nbash: -c: line 2: `Replace the unsupported `openminion graph <command>` invocation with the intended supported subcommand (one of `status`, `view`, `query`, `neighborhood`, or `refresh`), matching the example's purpose.'\n",
+   "ok": false,
+   "runs_example": false
+  },
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The command requires an active third-brain provider named `repo_graph`, but the page\u2019s earlier examples did not configure one. Follow the provider configuration and readiness requirements before running this command; without that setup, it fails because the provider is absent, not because the command is wrong.",
+   "evidence": "Graph command failed: No active third-brain graph provider named 'repo_graph'",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"depends_on_earlier\",\"explanation\":\"The command requires an active third-brain provider named `repo_graph`, but the page\u2019s earlier examples did not configure one. Follow the provider configuration and readiness requirements before running this command; without that setup, it fails because the provider is absent, not because the command is wrong.\",\"evidence\":\"Graph command failed: No active third-brain graph provider named 'repo_graph'\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 84584,
+   "output_tokens": 1136,
+   "cache_read_tokens": 10136,
+   "llm_calls": 23,
+   "tool_calls": 2,
+   "tool_errors": 0,
+   "duration_ms": 60636
+  },
+  "run_id": "2437457530a34c8da9140f35bf2be68c",
+  "seconds": 90.4,
+  "help_text": "$ openminion graph view --help\nusage: openminion graph view [-h] [--brain {second,third}] [--current]\n                             [--provider PROVIDER] [--agent AGENT_ID]\n                             [--session SESSION_ID] [--node-kind NODE_KIND]\n                             [--edge-kind EDGE_KIND] [--tag TAG]\n                             [--source SOURCE] [--min-score MIN_SCORE]\n                             [--evidence-filter EVIDENCE_FILTER]\n                             [--screen SCREEN] [--query QUERY]\n                             [--focus-node-id FOCUS_NODE_ID]\n                             [--source-node-id SOURCE_NODE\n...\nr viewer nodes by tag.\n  --source SOURCE       Filter viewer nodes by source label.\n  --min-score MIN_SCORE\n                        Filter viewer nodes by minimum score or confidence.\n  --evidence-filter EVIDENCE_FILTER\n                        Filter by evidence state, such as with_provenance,\n                        with_citation, missing_provenance, missing_citation,\n                        or warnings.\n  --screen SCREEN\n  --query QUERY\n  --focus-node-id FOCUS_NODE_ID\n  --source-node-id SOURCE_NODE_ID\n  --target-node-id TARGET_NODE_ID\n  --max-depth MAX_DEPTH\n  --limit LIMIT\n  --render-limit RENDER_LIMIT\n  --render-engine RENDER_ENGINE\n  --theme THEME\n  --layout LAYOUT\n  --host HOST\n  --port PORT\n  --no-open             Serve without opening a browser.\n  --dry-run             Build the graph and print counts without starting the\n                        viewer.\n  --html-out HTML_OUT   Write a static viewer HTML file instead of starting\n                        the local server.\n  --memory-db MEMORY_DB\n                        Second-brain SQLite memory database path. Defaults to\n                        data_root/memory/memory.db.\n  --json                Print machine-readable output\n",
+  "changed_files": [
+   "./.openminion/memory/memory.db (new)",
+   "./viewer.html (new)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796294961.91,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294968.05,
+    "event": "read_docs",
+    "path": "docs/graph-viewer.md",
+    "lines": "130-170"
+   },
+   {
+    "t": 1796294969.56,
+    "event": "read_docs",
+    "path": "docs/graph-viewer.md",
+    "lines": "145-175"
+   },
+   {
+    "t": 1796294969.74,
+    "event": "search_source",
+    "pattern": "viewer_envelope_path|snapshot_path|provider.*graph view|graph view",
+    "hits": 15
+   },
+   {
+    "t": 1796294971.08,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294974.25,
+    "event": "cli_help",
+    "subcommand": "graph",
+    "exit_code": 0
+   },
+   {
+    "t": 1796294978.88,
+    "event": "revise",
+    "reason": "docsrun ran your fixed_code: exit 2; it does not contain the example's own command or calls, so it is not counted. Last output:\nbash: -c: line 2: syntax error near unexpected token `('\nbash: -c: line 2: `Replace the unsupported `openminion graph <command>` invocation with the intended supported subc"
+   },
+   {
+    "t": 1796294983.48,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294988.14,
+    "event": "read_docs",
+    "path": "docs/graph-viewer.md",
+    "lines": "140-170"
+   },
+   {
+    "t": 1796294989.04,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294993.92,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295021.34,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295023.38,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295023.55,
+    "event": "search_source",
+    "pattern": "viewer_envelope_path|graph view|--provider",
+    "hits": 15
+   },
+   {
+    "t": 1796295029.36,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_ra1ImP1PIzIJqtyul2JL9YkE"
+   },
+   {
+    "t": 1796295034.84,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "openminion graph view --brain third --provider repo_graph",
+    "exit_code": 2,
+    "timed_out": false
+   },
+   {
+    "t": 1796295035.82,
+    "event": "get_case"
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796294955.43,
+    "seconds": 4.8,
+    "status": 200,
+    "request_id": "req_a1a10c1c3c8248b28ca64b15812cf4aa",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2318,
+     62
+    ]
+   },
+   {
+    "t": 1796294960.29,
+    "seconds": 1.34,
+    "status": 200,
+    "request_id": "req_f3637476a12d4634b04575d319d561b3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     113
+    ]
+   },
+   {
+    "t": 1796294961.98,
+    "seconds": 0.9,
+    "status": 200,
+    "request_id": "req_c787b4f529634d6e9a37c2573d993578",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3133,
+     13
+    ]
+   },
+   {
+    "t": 1796294963.23,
+    "seconds": 1.35,
+    "status": 200,
+    "request_id": "req_e6055b094af9455f98f02f934df034a2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     389,
+     48
+    ]
+   },
+   {
+    "t": 1796294964.91,
+    "seconds": 1.49,
+    "status": 200,
+    "request_id": "req_367a4ac11f924839b70186545b9b72ba",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2448,
+     74
+    ]
+   },
+   {
+    "t": 1796294966.6,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_ed84f7f4500e4474a5d9ddb6a7293e7f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3672,
+     32
+    ]
+   },
+   {
+    "t": 1796294968.11,
+    "seconds": 1.35,
+    "status": 200,
+    "request_id": "req_7ef4806869ec4052bb8386f144d20a11",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2972,
+     76
+    ]
+   },
+   {
+    "t": 1796294969.82,
+    "seconds": 1.18,
+    "status": 200,
+    "request_id": "req_5b0e0f27f1de4b7a80caf6ed97802e99",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3815,
+     13
+    ]
+   },
+   {
+    "t": 1796294971.13,
+    "seconds": 1.02,
+    "status": 200,
+    "request_id": "req_218bfdf999764225ae86549ce8b2084c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4205,
+     18
+    ]
+   },
+   {
+    "t": 1796294974.31,
+    "seconds": 0.83,
+    "status": 200,
+    "request_id": "req_d72b8165ae6c4752b8e901ad0310bc71",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4374,
+     13
+    ]
+   },
+   {
+    "t": 1796294975.19,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_f45bc87b37c54956a1b3f1885826690f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     1139,
+     63
+    ]
+   },
+   {
+    "t": 1796294976.61,
+    "seconds": 1.9,
+    "status": 200,
+    "request_id": "req_617a36adb07044a9ad60297e77d8ca98",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2839,
+     185
+    ]
+   },
+   {
+    "t": 1796294980.01,
+    "seconds": 1.45,
+    "status": 200,
+    "request_id": "req_ee7b9ec04c5847ef88228c8d9809069b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2358,
+     121
+    ]
+   },
+   {
+    "t": 1796294981.5,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_3dd30c7a90c047dd81e3b43288b77f11",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     101
+    ]
+   },
+   {
+    "t": 1796294983.55,
+    "seconds": 0.67,
+    "status": 200,
+    "request_id": "req_0c2f587824bf4bd9ad2a4775fc8272b9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3268,
+     13
+    ]
+   },
+   {
+    "t": 1796294984.27,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_675feedfb1ca41ae8b3436e9cdf2d5ad",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     421,
+     33
+    ]
+   },
+   {
+    "t": 1796294985.4,
+    "seconds": 1.2,
+    "status": 200,
+    "request_id": "req_36012b49a1284f44bcaa91163909c90e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2493,
+     56
+    ]
+   },
+   {
+    "t": 1796294986.79,
+    "seconds": 1.04,
+    "status": 200,
+    "request_id": "req_7365c8b98dd043fd8f1151bfb94dfd0f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3741,
+     32
+    ]
+   },
+   {
+    "t": 1796294988.21,
+    "seconds": 0.77,
+    "status": 200,
+    "request_id": "req_7aed020ed8d14ba1abceab0fea01665f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2993,
+     13
+    ]
+   },
+   {
+    "t": 1796294989.14,
+    "seconds": 0.8,
+    "status": 200,
+    "request_id": "req_3922624d24404f0da81844b6cdffd1fc",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3383,
+     13
+    ]
+   },
+   {
+    "t": 1796294990.06,
+    "seconds": 1.09,
+    "status": 200,
+    "request_id": "req_97bf6518279043f6864258e55550e691",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     605,
+     31
+    ]
+   },
+   {
+    "t": 1796294991.38,
+    "seconds": 1.14,
+    "status": 200,
+    "request_id": "req_9bf77c540ec640d3a38f725712265ae7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2618,
+     63
+    ]
+   },
+   {
+    "t": 1796294992.78,
+    "seconds": 0.96,
+    "status": 200,
+    "request_id": "req_358cae34de674d5993c17e45f44124f4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5262,
+     13
+    ]
+   },
+   {
+    "t": 1796294993.99,
+    "seconds": 0.76,
+    "status": 200,
+    "request_id": "req_d4098ed90844428dac6c90db3a072149",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4498,
+     13
+    ]
+   },
+   {
+    "t": 1796294994.81,
+    "seconds": 0.98,
+    "status": 200,
+    "request_id": "req_0678d03f9cd14fdaad491d19ff6f05cd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     421,
+     31
+    ]
+   },
+   {
+    "t": 1796295015.48,
+    "seconds": 1.33,
+    "status": 200,
+    "request_id": "req_8d0276816489432f8f9d295be687bd9f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2504,
+     57
+    ]
+   },
+   {
+    "t": 1796295020.34,
+    "seconds": 0.81,
+    "status": 200,
+    "request_id": "req_efe482051c934eb7b4b90b107c7aae6c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6310,
+     13
+    ]
+   },
+   {
+    "t": 1796295022.03,
+    "seconds": 1.21,
+    "status": 200,
+    "request_id": "req_83457ebc3719410c867437d498e6d920",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5547,
+     53
+    ]
+   },
+   {
+    "t": 1796295023.64,
+    "seconds": 0.94,
+    "status": 200,
+    "request_id": "req_90ea859ec8d3493db546d667288f59cf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6403,
+     13
+    ]
+   },
+   {
+    "t": 1796295024.96,
+    "seconds": 1.43,
+    "status": 200,
+    "request_id": "req_458b250019d1459bad9c62d37187279d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     835,
+     63
+    ]
+   },
+   {
+    "t": 1796295026.65,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_814956c6342f432f8114cb2d755e8185",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2775,
+     69
+    ]
+   },
+   {
+    "t": 1796295028.16,
+    "seconds": 1.06,
+    "status": 200,
+    "request_id": "req_98bdee2ad12e4a82a4ff45c2237215e4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8873,
+     28
+    ]
+   },
+   {
+    "t": 1796295034.91,
+    "seconds": 0.84,
+    "status": 200,
+    "request_id": "req_b172eea37fc34ea6ada3d2dbfbc70db4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     7811,
+     13
+    ]
+   },
+   {
+    "t": 1796295035.91,
+    "seconds": 2.66,
+    "status": 200,
+    "request_id": "req_8f23026d5467466ca5309b7a6249014f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     8201,
+     143
+    ]
+   },
+   {
+    "t": 1796295038.79,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_ab13f06e5a064ac8aafd73e9abc4bac6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2699,
+     151
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "depends_on_earlier",
+  "explanation": "The command requires an active third-brain provider named `repo_graph`, but the page\u2019s earlier examples did not configure one. Follow the provider configuration and readiness requirements before running this command; without that setup, it fails because the provider is absent, not because the command is wrong.",
+  "evidence": "Graph command failed: No active third-brain graph provider named 'repo_graph'",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "5bbcd54ef8",
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The command syntax is supported, but the example names a third-brain provider that is not configured or created by the preceding examples. Configure `repo_graph` with the required viewer path before invoking it, or use the name of an actually configured provider.",
+   "evidence": "`Graph command failed: No active third-brain graph provider named 'repo_graph'`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"doc_bug\",\"explanation\":\"The command syntax is supported, but the example names a third-brain provider that is not configured or created by the preceding examples. Configure `repo_graph` with the required viewer path before invoking it, or use the name of an actually configured provider.\",\"evidence\":\"`Graph command failed: No active third-brain graph provider named 'repo_graph'`\",\"fixed_code\":\"\"}",
+  "request_id": "req_8f649bbd96bd41fab6ddc5a3746a9377",
+  "usage": {
+   "prompt_tokens": 1478,
+   "completion_tokens": 89,
+   "total_tokens": 1567,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1475,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.4,
+  "model_calls": [
+   {
+    "t": 1796295040.66,
+    "seconds": 1.37,
+    "status": 200,
+    "request_id": "req_8f649bbd96bd41fab6ddc5a3746a9377",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1478,
+     89
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "repo_graph provider comes from the checked-in example config (examples/graph-viewer), not set up on this page"
+ }
+}

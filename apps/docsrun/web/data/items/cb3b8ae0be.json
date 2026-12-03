@@ -1,0 +1,27 @@
+{
+ "type": "item",
+ "id": "cb3b8ae0be",
+ "page": "API_COMPATIBILITY.md",
+ "line": 125,
+ "kind": "python",
+ "code": "from openminion import ProviderError\n\ntry:\n    result = agent.run(\"Hello\")\nexcept ProviderError as error:\n    print(error.code, error.message)",
+ "preamble": [],
+ "run": {
+  "id": "cb3b8ae0be",
+  "exit_code": 1,
+  "seconds": 0.73,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"/tmp/docsrun-3199a0add309-5tujd5q4/work/_docsrun_5cf2a32a.py\", line 4, in <module>\n    result = agent.run(\"Hello\")\n             ^^^^^\nNameError: name 'agent' is not defined. Did you mean: 'anext'?\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "fragment",
+  "by": "rule:fragment",
+  "explanation": "A partial snippet: it uses 'agent' without creating it, so it shows a pattern rather than a runnable example.",
+  "evidence": "NameError: name 'agent' is not defined. Did you mean: 'anext'?"
+ },
+ "author_label": {
+  "category": "fragment",
+  "note": "uses agent without creating it"
+ }
+}

@@ -1,0 +1,324 @@
+{
+ "type": "item",
+ "id": "3cbbf4f81b",
+ "page": "docs/terminal-surfaces.md",
+ "line": 203,
+ "kind": "shell",
+ "code": "openminion status tokens",
+ "preamble": [],
+ "run": {
+  "id": "3cbbf4f81b",
+  "exit_code": 2,
+  "seconds": 5.37,
+  "timed_out": false,
+  "output": "openminion: No sessions found. Start a session or run `openminion sessions list` to confirm the active data root.\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "3cbbf4f81b",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "The command is valid, but the clean sandbox has no recorded sessions, so there is no session data for the status report. Run a model session first, then run `openminion status tokens` to inspect its token usage.",
+   "evidence": "`openminion status tokens` exits 2 with: \u201cNo sessions found. Start a session or run `openminion sessions list` to confirm the active data root.\u201d",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"depends_on_earlier\",\"explanation\":\"The command is valid, but the clean sandbox has no recorded sessions, so there is no session data for the status report. Run a model session first, then run `openminion status tokens` to inspect its token usage.\",\"evidence\":\"`openminion status tokens` exits 2 with: \u201cNo sessions found. Start a session or run `openminion sessions list` to confirm the active data root.\u201d\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 33937,
+   "output_tokens": 767,
+   "cache_read_tokens": 7240,
+   "llm_calls": 12,
+   "tool_calls": 5,
+   "tool_errors": 0,
+   "duration_ms": 24646
+  },
+  "run_id": "0d14f989c8984ae1a3f987784b3f8678",
+  "seconds": 27.5,
+  "help_text": "$ openminion status tokens --help\nusage: openminion status tokens [-h] [--session-id SESSION_ID]\n                                [--run-id RUN_ID] [--recent RECENT]\n                                [--agent-id AGENT_ID] [--only-warnings]\n                                [--event-limit EVENT_LIMIT] [--json]\n\noptions:\n  -h, --help            show this help message and exit\n  --session-id SESSION_ID\n                        Session identifier (default: newest session, or run\n                        owner with --run-id)\n  --run-id RUN_ID       Optional run identifier\n  --recent RECENT       Recent session count\n  --agent-id AGENT_ID   Limit --recent to one agent\n  --only-warnings       Only show recent sessions with token telemetry\n                        warnings\n  --event-limit EVENT_LIMIT\n                        Maximum token events per session (default: 10000)\n  --json                Print machine-readable output\n",
+  "changed_files": [
+   "~/.openminion/artifact/index.db-shm (new)",
+   "~/.openminion/artifact/index.db-wal (new)",
+   "~/.openminion/authored_tools/store.sqlite (changed)",
+   "~/.openminion/authored_tools/store.sqlite-shm (new)",
+   "~/.openminion/authored_tools/store.sqlite-wal (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105904718192Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105925982087Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T105948705949Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/authored_tools/store.sqlite.bak/20261203T110008621140Z-0-0001_baseline.sqlite (new)",
+   "~/.openminion/logs/interactive.log (new)",
+   "~/.openminion/policy/policy.db (changed)",
+   "~/.openminion/policy/policy.db-shm (new)",
+   "~/.openminion/policy/policy.db-wal (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105904219365Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105925442794Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T105945692346Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/policy/policy.db.bak/20261203T110007918442Z-0-0002_blockchain_confirmations.sqlite (new)",
+   "~/.openminion/retrieve/retrieve.db-shm (new)",
+   "~/.openminion/retrieve/retrieve.db-wal (new)",
+   "~/.openminion/state/brain/sessions.db (new)",
+   "~/.openminion/state/openminion.db (changed)",
+   "~/.openminion/state/openminion.db-shm (new)",
+   "~/.openminion/state/openminion.db-wal (new)",
+   "~/.openminion/telemetry/telemetry.db (changed)",
+   "~/.openminion/telemetry/telemetry.db-shm (new)",
+   "~/.openminion/telemetry/telemetry.db-wal (new)",
+   "~/.openminion/update-check.json (new)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796295805.21,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295810.62,
+    "event": "read_docs",
+    "path": "docs/terminal-surfaces.md",
+    "lines": "183-215"
+   },
+   {
+    "t": 1796295811.98,
+    "event": "get_case"
+   },
+   {
+    "t": 1796295813.99,
+    "event": "cli_help",
+    "subcommand": "status",
+    "exit_code": 0
+   },
+   {
+    "t": 1796295815.38,
+    "event": "search_source",
+    "pattern": "status tokens|tokens.*session|session.*tokens",
+    "hits": 15
+   },
+   {
+    "t": 1796295816.69,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_niA9mQJ4QVzoHcw9iCh5psgi"
+   },
+   {
+    "t": 1796295821.69,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "openminion status tokens",
+    "exit_code": 2,
+    "timed_out": false
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796295801.81,
+    "seconds": 1.5,
+    "status": 200,
+    "request_id": "req_67d5c10d2de245609861345606beb79f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2325,
+     73
+    ]
+   },
+   {
+    "t": 1796295803.33,
+    "seconds": 1.62,
+    "status": 200,
+    "request_id": "req_46f511133b3b4985adde19cd3567fd5d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     118
+    ]
+   },
+   {
+    "t": 1796295805.25,
+    "seconds": 0.92,
+    "status": 200,
+    "request_id": "req_b9ecf0b21c5d4339ab811c42e45eb569",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3154,
+     13
+    ]
+   },
+   {
+    "t": 1796295806.2,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_b8a1c638cbf44cedbf3dd4f67dd6f604",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     396,
+     34
+    ]
+   },
+   {
+    "t": 1796295807.46,
+    "seconds": 1.32,
+    "status": 200,
+    "request_id": "req_8d84386ac50540ec90ab28f2c2eee72d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2461,
+     60
+    ]
+   },
+   {
+    "t": 1796295808.9,
+    "seconds": 1.49,
+    "status": 200,
+    "request_id": "req_49a95da13a7848ddbaec703885d4a109",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3694,
+     32
+    ]
+   },
+   {
+    "t": 1796295810.66,
+    "seconds": 1.27,
+    "status": 200,
+    "request_id": "req_58816a7cf9e14117a8b6ad719dab8fbf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2984,
+     13
+    ]
+   },
+   {
+    "t": 1796295812.02,
+    "seconds": 1.18,
+    "status": 200,
+    "request_id": "req_270f4301ce2049c0967fb0e9321534e7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3374,
+     18
+    ]
+   },
+   {
+    "t": 1796295814.04,
+    "seconds": 1.16,
+    "status": 200,
+    "request_id": "req_426d45b605534f49a56b8ce36030f32a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3709,
+     26
+    ]
+   },
+   {
+    "t": 1796295815.42,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_52a6ba49a30244cca6c132fcd629ccfd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4136,
+     25
+    ]
+   },
+   {
+    "t": 1796295821.74,
+    "seconds": 2.27,
+    "status": 200,
+    "request_id": "req_68f52e6583084d658af46a0b2f8c6970",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4233,
+     169
+    ]
+   },
+   {
+    "t": 1796295824.17,
+    "seconds": 1.88,
+    "status": 200,
+    "request_id": "req_b0739d82eab14deaa90de9c090e5860e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2922,
+     186
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "depends_on_earlier",
+  "explanation": "The command is valid, but the clean sandbox has no recorded sessions, so there is no session data for the status report. Run a model session first, then run `openminion status tokens` to inspect its token usage.",
+  "evidence": "`openminion status tokens` exits 2 with: \u201cNo sessions found. Start a session or run `openminion sessions list` to confirm the active data root.\u201d",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "3cbbf4f81b",
+  "verdict": {
+   "category": "depends_on_earlier",
+   "explanation": "`openminion status tokens` needs a persisted session, but the earlier examples did not start one. Run a session before inspecting token usage, then rerun this command.",
+   "evidence": "`openminion: No sessions found. Start a session or run `openminion sessions list` to confirm the active data root.`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"depends_on_earlier\",\"explanation\":\"`openminion status tokens` needs a persisted session, but the earlier examples did not start one. Run a session before inspecting token usage, then rerun this command.\",\"evidence\":\"`openminion: No sessions found. Start a session or run \\u0060openminion sessions list\\u0060 to confirm the active data root.`\",\"fixed_code\":\"\"}",
+  "request_id": "req_0109bd995a894777b7502f8fa5039306",
+  "usage": {
+   "prompt_tokens": 1677,
+   "completion_tokens": 92,
+   "total_tokens": 1769,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1674,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.4,
+  "model_calls": [
+   {
+    "t": 1796295826.37,
+    "seconds": 1.41,
+    "status": 200,
+    "request_id": "req_0109bd995a894777b7502f8fa5039306",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1677,
+     92
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "depends_on_earlier",
+  "note": "needs an existing session"
+ }
+}

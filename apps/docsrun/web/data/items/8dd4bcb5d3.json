@@ -1,0 +1,38 @@
+{
+ "type": "item",
+ "id": "8dd4bcb5d3",
+ "page": "README.md",
+ "line": 167,
+ "kind": "shell",
+ "code": "openminion --dir \"$PWD\" --add-dir ../shared",
+ "preamble": [
+  "cd openminion",
+  "export OPENMINION_HOME=\"$PWD\"",
+  "export OPENMINION_DATA_ROOT=\"$OPENMINION_HOME/.openminion\""
+ ],
+ "run": {
+  "id": "8dd4bcb5d3",
+  "exit_code": 2,
+  "seconds": 0.7,
+  "timed_out": false,
+  "output": "usage: openminion [-h] [--version] [--home-root HOME_ROOT]\n                  [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT]\n                  [--config CONFIG] [--no-interactive]\n                  [--allow-unsandboxed-exec] [--profile AGENT]\n                  [--session SESSION] [--resume RESUME_NAME] [--dir DIR]\n                  [--add-dir ADD_DIR] [--theme THEME]\n                  [--color {auto,always,never}] [--demo] [--no-context]\n                  [--no-update-check]\n                  [--animation-provider ANIMATION_PROVIDER]\n                  [--animation ANIMATION] [--verbosity {quiet,normal,verbose}]\n                  [--progress {full,minimal,off}] [--no-progress]\n                  [--no-activity-indicator] [--plain-spinner]\n                  {config,api,acp,autonomy,browser,data,daemon,service,run,schedule,room,channel,sessions,sidecar,tools,toolctl,time,gateway,agent,agent-check,message,plugins,doctor,status,tasks,replay,checkpoint,rewind,branch,export,setup,storage,verify,version,scaffold,cron,debug,skill,identity,memory,graph,project-learning,mcp}\n                  ...\nopenminion: error: --add-dir requires a TTY bare interactive launch\n",
+  "ok": false,
+  "tty_run": {
+   "exit_code": 1,
+   "seconds": 0.59,
+   "timed_out": false,
+   "output": "openminion: interactive startup error: added directory does not exist: ../shared\n",
+   "ok": false
+  }
+ },
+ "verdict": {
+  "category": "placeholder",
+  "by": "rule:own_file",
+  "explanation": "It points at ../shared, a file of the reader's own that the docs do not provide, and fails because it is not there.",
+  "evidence": "openminion: interactive startup error: added directory does not exist: ../shared"
+ },
+ "author_label": {
+  "category": "placeholder",
+  "note": "relabelled after the pty run: in a terminal it fails on ../shared, the reader's own directory"
+ }
+}

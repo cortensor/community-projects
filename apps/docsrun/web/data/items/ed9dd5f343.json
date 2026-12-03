@@ -1,0 +1,334 @@
+{
+ "type": "item",
+ "id": "ed9dd5f343",
+ "page": "examples/sdk/structured_output.py",
+ "line": 1,
+ "kind": "example",
+ "code": "python examples/sdk/structured_output.py",
+ "preamble": [],
+ "run": {
+  "id": "ed9dd5f343",
+  "exit_code": 2,
+  "seconds": 10.73,
+  "timed_out": false,
+  "output": "invalid model output: openminion: I can\u2019t approve the demo without evidence that its tests passed. Share the test results or the demo details and I can assess it.\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "ed9dd5f343",
+  "verdict": {
+   "category": "model_output",
+   "explanation": "The Agent call ran, but the configured model asked for clarification instead of giving the expected approval. This indicates an answer-content mismatch, not a docs or runtime defect.",
+   "evidence": "Observed failure: `invalid model output: openminion: I can\u2019t approve it yet because I don\u2019t know which demo or what test results you want me to evaluate. Please provide the demo and evidence that its tests pass.`",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"model_output\",\"explanation\":\"The Agent call ran, but the configured model asked for clarification instead of giving the expected approval. This indicates an answer-content mismatch, not a docs or runtime defect.\",\"evidence\":\"Observed failure: `invalid model output: openminion: I can\u2019t approve it yet because I don\u2019t know which demo or what test results you want me to evaluate. Please provide the demo and evidence that its tests pass.`\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 36227,
+   "output_tokens": 1303,
+   "cache_read_tokens": 5792,
+   "llm_calls": 13,
+   "tool_calls": 1,
+   "tool_errors": 0,
+   "duration_ms": 68026
+  },
+  "run_id": "cbe1741783134ed2b340f0a2eff2dd93",
+  "seconds": 69.6,
+  "help_text": "",
+  "changed_files": [
+   "./.openminion/artifact/index.db (new)",
+   "./.openminion/authored_tools/store.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T111505358491Z-0-none.sqlite (new)",
+   "./.openminion/identity/identity.db (new)",
+   "./.openminion/memory/memory.audit.db (new)",
+   "./.openminion/memory/memory.db (new)",
+   "./.openminion/ops/evidence.db (new)",
+   "./.openminion/ops/jobs.db (new)",
+   "./.openminion/ops/plans.db (new)",
+   "./.openminion/policy/policy.db (new)",
+   "./.openminion/policy/policy.db.bak/20261203T111504698104Z-0-none.sqlite (new)",
+   "./.openminion/retrieve/retrieve.db (new)",
+   "./.openminion/skill/skills.db (new)",
+   "./.openminion/task/task.db (new)",
+   "./.openminion/telemetry/telemetry.db (new)",
+   "~/.openminion/state/brain/brain.db (new)",
+   "~/.openminion/state/brain/memory.db (new)",
+   "~/.openminion/state/brain/sessions.db (new)",
+   "~/.openminion/state/openminion.db (changed)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796296515.96,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296521.5,
+    "event": "read_docs",
+    "path": "examples/sdk/structured_output.py",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796296522.71,
+    "event": "read_docs",
+    "path": "examples/sdk/structured_output.py",
+    "lines": "25-46"
+   },
+   {
+    "t": 1796296524.73,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_d5Ya9nH3NPtjUixe7ciw760T"
+   },
+   {
+    "t": 1796296547.34,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python - <<'PY'\nfrom openminion import Agent, AgentOutputValidationError, ProviderError\nfrom pydantic import BaseModel\nclass Review(BaseModel):\n    decision: str\n    reason: str\ntry:\n    with Agent(instructions='Return JSON with string fields named decision and reason.', output_type=Review) as agent:\n        result=agent.run('Approve a demo with passing tests.')\nexcept AgentOutputValidationError a",
+    "exit_code": 2,
+    "timed_out": false
+   },
+   {
+    "t": 1796296567.36,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_3UyAwjS3P1WrOfHMEcLncf7I"
+   },
+   {
+    "t": 1796296576.66,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python examples/sdk/structured_output.py",
+    "exit_code": 2,
+    "timed_out": false
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796296512.97,
+    "seconds": 1.21,
+    "status": 200,
+    "request_id": "req_90a9dd96df854c6c87faa1441a623f05",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2325,
+     63
+    ]
+   },
+   {
+    "t": 1796296514.2,
+    "seconds": 1.51,
+    "status": 200,
+    "request_id": "req_73a44e185b0542cba00e7f20bc30e215",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     110
+    ]
+   },
+   {
+    "t": 1796296515.99,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_9f23737e6f3c4efa871371b0cf06d5ba",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3136,
+     13
+    ]
+   },
+   {
+    "t": 1796296516.75,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_3bba03f2d257438c99c67a6a984c68ef",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     387,
+     67
+    ]
+   },
+   {
+    "t": 1796296518.07,
+    "seconds": 2.17,
+    "status": 200,
+    "request_id": "req_b893231cd6ee4f40b8df74a64754717f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2465,
+     146
+    ]
+   },
+   {
+    "t": 1796296520.37,
+    "seconds": 0.93,
+    "status": 200,
+    "request_id": "req_464920ff5d854e57b4d262dd5d41458c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3665,
+     22
+    ]
+   },
+   {
+    "t": 1796296521.53,
+    "seconds": 1.12,
+    "status": 200,
+    "request_id": "req_fadf4335f5924e1cb2bf77b2bd790fe0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3034,
+     32
+    ]
+   },
+   {
+    "t": 1796296522.75,
+    "seconds": 1.95,
+    "status": 200,
+    "request_id": "req_2bf4437946ef4b0492ee48fd488e47c9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3315,
+     183
+    ]
+   },
+   {
+    "t": 1796296548.88,
+    "seconds": 2.15,
+    "status": 200,
+    "request_id": "req_f66bead3b5224ff6951e950c9f682412",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3626,
+     154
+    ]
+   },
+   {
+    "t": 1796296551.14,
+    "seconds": 2.16,
+    "status": 200,
+    "request_id": "req_6d61b53c29934812b9e5f78fe282dc8f",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2835,
+     157
+    ]
+   },
+   {
+    "t": 1796296566.01,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_0649c18608df4c59bdd5ff303d69a3ec",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4654,
+     27
+    ]
+   },
+   {
+    "t": 1796296576.73,
+    "seconds": 2.0,
+    "status": 200,
+    "request_id": "req_e2ba4568e84147378e5d8bf26747824e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3670,
+     163
+    ]
+   },
+   {
+    "t": 1796296578.83,
+    "seconds": 1.9,
+    "status": 200,
+    "request_id": "req_00825438ecef44e8a441504f2724adb8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2566,
+     166
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "model_output",
+  "explanation": "The Agent call ran, but the configured model asked for clarification instead of giving the expected approval. This indicates an answer-content mismatch, not a docs or runtime defect.",
+  "evidence": "Observed failure: `invalid model output: openminion: I can\u2019t approve it yet because I don\u2019t know which demo or what test results you want me to evaluate. Please provide the demo and evidence that its tests pass.`",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "ed9dd5f343",
+  "verdict": {
+   "category": "model_output",
+   "explanation": "The script ran and received a model response, but the response did not match the structured result the example expects. This is model behavior rather than evidence of an incorrect example or an OpenMinion failure.",
+   "evidence": "`invalid model output: openminion: I can\u2019t approve the demo without evidence that its tests passed.`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"model_output\",\"explanation\":\"The script ran and received a model response, but the response did not match the structured result the example expects. This is model behavior rather than evidence of an incorrect example or an OpenMinion failure.\",\"evidence\":\"`invalid model output: openminion: I can\u2019t approve the demo without evidence that its tests passed.`\",\"fixed_code\":\"\"}",
+  "request_id": "req_86c0bdc1d53747089bd6947e369f05c3",
+  "usage": {
+   "prompt_tokens": 1006,
+   "completion_tokens": 83,
+   "total_tokens": 1089,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.2,
+  "model_calls": [
+   {
+    "t": 1796296580.96,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_86c0bdc1d53747089bd6947e369f05c3",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1006,
+     83
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "model_output",
+  "note": "model refused instead of JSON; schema never sent (finding 4)"
+ }
+}

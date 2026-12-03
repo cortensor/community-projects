@@ -1,0 +1,30 @@
+{
+ "type": "item",
+ "id": "0a6499c13d",
+ "page": "examples/graph-viewer/README.md",
+ "line": 20,
+ "kind": "shell",
+ "code": "python -m openminion --home-root \"$graph_home\" --config \"$graph_home/agents.json\" graph view --brain third --provider repo_graph",
+ "preamble": [
+  "graph_home=\"$(mktemp -d)\"",
+  "cp examples/graph-viewer/agents.json examples/graph-viewer/repo-viewer-envelope.json \"$graph_home/\""
+ ],
+ "run": {
+  "id": "0a6499c13d",
+  "exit_code": null,
+  "seconds": 60.14,
+  "timed_out": true,
+  "output": "Serving GraphFakos viewer at http://127.0.0.1:8767/explore\n",
+  "ok": false
+ },
+ "verdict": {
+  "category": "needs_terminal",
+  "explanation": "Starts a long-running server; it was still serving when stopped.",
+  "evidence": "Serving GraphFakos viewer at http://127.0.0.1:8767/explore",
+  "by": "rule:server"
+ },
+ "author_label": {
+  "category": "needs_terminal",
+  "note": "graph view starts a server and serves; the setup lines now run, so it works as written"
+ }
+}

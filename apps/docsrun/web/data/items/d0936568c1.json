@@ -1,0 +1,671 @@
+{
+ "type": "item",
+ "id": "d0936568c1",
+ "page": "docs/building-agentic-applications.md",
+ "line": 52,
+ "kind": "python",
+ "code": "from openminion.api import APIRuntime\n\nruntime = APIRuntime.from_config_path(\"agents.json\")\ntry:\n    handle = runtime.submit_turn(\n        payload={\n            \"message\": \"Prepare the release notes.\",\n            \"session_id\": \"app-session-42\",\n            \"agent_id\": \"default\",\n            \"idempotency_key\": \"request-42\",\n        }\n    )\n    for chunk in handle.stream():\n        if chunk.kind == \"status\":\n            render_status(chunk.data)\n        elif chunk.kind == \"approval\":\n            render_approval(chunk.data)\n        elif chunk.kind == \"final_text\":\n            render_text(str(chunk.data.get(\"text\", \"\")))\n        # Future event kinds are additive. Ignore kinds this app does not use.\n    response = handle.result()\nfinally:\n    runtime.close()",
+ "preamble": [],
+ "run": {
+  "id": "d0936568c1",
+  "exit_code": 1,
+  "seconds": 4.5,
+  "timed_out": false,
+  "output": "Traceback (most recent call last):\n  File \"/tmp/docsrun-075570329c0f-ui_lv_4o/work/_docsrun_af9408d9.py\", line 3, in <module>\n    runtime = APIRuntime.from_config_path(\"agents.json\")\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/api/core/bootstrap.py\", line 210, in from_config_path\n    manager = ConfigManager.load(\n              ^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.12/site-packages/openminion/base/config/manager.py\", line 63, in load\n    raise ConfigManagerError(f\"config file not found: {resolved_config_path}\")\nopenminion.base.config.manager.ConfigManagerError: config file not found: /tmp/docsrun-075570329c0f-ui_lv_4o/work/agents.json\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "d0936568c1",
+  "first_verdict": {
+   "category": "doc_bug",
+   "explanation": "The example calls `APIRuntime.from_config_path(\"agents.json\")`, but the docs do not create or provide that file. In a clean sandbox it fails before reaching the turn lifecycle code. Add a runnable configuration setup or show the application creating/providing the config file.",
+   "evidence": "Running the example as written raised `ConfigManagerError: config file not found: /tmp/docsrun-075570329c0f-ui_lv_4o/work/agents.json`. Earlier page examples created no files.",
+   "fixed_code": ""
+  },
+  "first_fix_check": null,
+  "verdict": {
+   "category": "unclear",
+   "explanation": "The case output is truncated before the decisive traceback, and the candidate runs supplied no code, so they do not establish the cause or a working fix. Retrieve the full error and test a runnable correction before classifying this as a documentation or runtime bug.",
+   "evidence": "The available case output ends at `Last output: Traceback (most recent call last): File \"/tmp/docsrun-075570329c0f-ui_lv_4o/w[TRUNCATED 1468 CHARS]`; the candidate run reports only `exit_code=0` with no supplied code.",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"unclear\",\"explanation\":\"The case output is truncated before the decisive traceback, and the candidate runs supplied no code, so they do not establish the cause or a working fix. Retrieve the full error and test a runnable correction before classifying this as a documentation or runtime bug.\",\"evidence\":\"The available case output ends at `Last output: Traceback (most recent call last): File \\\"/tmp/docsrun-075570329c0f-ui_lv_4o/w[TRUNCATED 1468 CHARS]`; the candidate run reports only `exit_code=0` with no supplied code.\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 48677,
+   "output_tokens": 802,
+   "cache_read_tokens": 7240,
+   "llm_calls": 17,
+   "tool_calls": 3,
+   "tool_errors": 0,
+   "duration_ms": 40641
+  },
+  "run_id": "5edadba4d257436ca99262591056150a",
+  "seconds": 76.7,
+  "help_text": "",
+  "changed_files": [],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796294154.64,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294160.05,
+    "event": "search_source",
+    "pattern": "class APIRuntime|def submit_turn|def from_config_path|idempotency_key",
+    "hits": 15
+   },
+   {
+    "t": 1796294161.16,
+    "event": "read_docs",
+    "path": "docs/building-agentic-applications.md",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796294162.94,
+    "event": "cli_help",
+    "subcommand": "api",
+    "exit_code": 0
+   },
+   {
+    "t": 1796294164.03,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294169.16,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294170.49,
+    "event": "search_source",
+    "pattern": "APIRuntime|from_config_path",
+    "hits": 15
+   },
+   {
+    "t": 1796294172.87,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_5UPVWM8807EIjgys0iPvhr58"
+   },
+   {
+    "t": 1796294178.0,
+    "event": "run_candidate",
+    "lang": "python",
+    "code": "from openminion.api import APIRuntime\n\nruntime = APIRuntime.from_config_path(\"agents.json\")\ntry:\n    handle = runtime.submit_turn(payload={\"message\": \"Prepare the release notes.\", \"session_id\": \"app-session-42\", \"agent_id\": \"default\", \"idempotency_key\": \"request-42\"})\n    for chunk in handle.stream():\n        if chunk.kind == \"status\":\n            render_status(chunk.data)\n        elif chunk.kind ",
+    "exit_code": 1,
+    "timed_out": false
+   },
+   {
+    "t": 1796294179.31,
+    "event": "read_docs",
+    "path": "docs/building-agentic-applications.md",
+    "lines": "42-82"
+   },
+   {
+    "t": 1796294184.64,
+    "event": "revise",
+    "reason": "it gave no fixed_code"
+   },
+   {
+    "t": 1796294190.48,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294195.72,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_DzdRLcQiBNnlCID0EjhFVpsb"
+   },
+   {
+    "t": 1796294195.81,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python",
+    "exit_code": 0,
+    "timed_out": false
+   },
+   {
+    "t": 1796294196.8,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294217.24,
+    "event": "get_case"
+   },
+   {
+    "t": 1796294218.14,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_JvS9gRHMGGYL1mOiMhCxh7fR"
+   },
+   {
+    "t": 1796294218.29,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python",
+    "exit_code": 0,
+    "timed_out": false
+   },
+   {
+    "t": 1796294220.12,
+    "event": "cli_help",
+    "subcommand": "",
+    "exit_code": 0
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796294151.57,
+    "seconds": 1.26,
+    "status": 200,
+    "request_id": "req_aca2e388f9b54c4cbed02332883443c6",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2330,
+     73
+    ]
+   },
+   {
+    "t": 1796294152.86,
+    "seconds": 1.46,
+    "status": 200,
+    "request_id": "req_3b16fa03cb814f46b271564a3aa42383",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     98
+    ]
+   },
+   {
+    "t": 1796294154.69,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_5a4f05368a87439184a3376b16434192",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3165,
+     13
+    ]
+   },
+   {
+    "t": 1796294155.45,
+    "seconds": 1.25,
+    "status": 200,
+    "request_id": "req_6410e9ab9b6d48e9816a9f482cc33937",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     399,
+     56
+    ]
+   },
+   {
+    "t": 1796294156.86,
+    "seconds": 1.5,
+    "status": 200,
+    "request_id": "req_3bd8f849dd5b4995840f82b3a7800ff4",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2480,
+     59
+    ]
+   },
+   {
+    "t": 1796294158.55,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_a48d794b2aad46df91597434295f6ab5",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3706,
+     34
+    ]
+   },
+   {
+    "t": 1796294160.11,
+    "seconds": 0.97,
+    "status": 200,
+    "request_id": "req_d01d9491e7474ec3a4c756879ef3e56c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3035,
+     34
+    ]
+   },
+   {
+    "t": 1796294161.2,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_9ec5f469e612409aa6273229e5765569",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3504,
+     18
+    ]
+   },
+   {
+    "t": 1796294163.0,
+    "seconds": 0.91,
+    "status": 200,
+    "request_id": "req_646febbd89b84b06b595cfbe3521a48e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3610,
+     13
+    ]
+   },
+   {
+    "t": 1796294164.46,
+    "seconds": 0.83,
+    "status": 200,
+    "request_id": "req_8df6ca27c9724f6ea583b12243fa7656",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4000,
+     13
+    ]
+   },
+   {
+    "t": 1796294165.33,
+    "seconds": 1.1,
+    "status": 200,
+    "request_id": "req_21052100a0f94950828271d4242432cd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     941,
+     44
+    ]
+   },
+   {
+    "t": 1796294166.58,
+    "seconds": 1.3,
+    "status": 200,
+    "request_id": "req_b2452671109649609e8234d7b6ab26f2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2816,
+     65
+    ]
+   },
+   {
+    "t": 1796294168.05,
+    "seconds": 0.92,
+    "status": 200,
+    "request_id": "req_2b8c15cd4ce44065873afa92b6cf7d7e",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5789,
+     13
+    ]
+   },
+   {
+    "t": 1796294169.21,
+    "seconds": 1.09,
+    "status": 200,
+    "request_id": "req_b2b6781b5ab2462b8ed9c3e326387416",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5036,
+     23
+    ]
+   },
+   {
+    "t": 1796294170.55,
+    "seconds": 2.28,
+    "status": 200,
+    "request_id": "req_734b0977ca664770b369190727bea9ec",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5495,
+     181
+    ]
+   },
+   {
+    "t": 1796294178.09,
+    "seconds": 1.14,
+    "status": 200,
+    "request_id": "req_bbb60d083a5141209b513c106796c2b8",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     5961,
+     34
+    ]
+   },
+   {
+    "t": 1796294179.37,
+    "seconds": 2.67,
+    "status": 200,
+    "request_id": "req_4ae0384b1d894539bd883b4bca1a5e79",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6428,
+     191
+    ]
+   },
+   {
+    "t": 1796294182.21,
+    "seconds": 2.08,
+    "status": 200,
+    "request_id": "req_33a02ff928644a55923116e59b684f9a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2969,
+     186
+    ]
+   },
+   {
+    "t": 1796294185.77,
+    "seconds": 3.12,
+    "status": 200,
+    "request_id": "req_6deace5dc3e547c4b8e10c54d80fd77d",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2354,
+     119
+    ]
+   },
+   {
+    "t": 1796294188.92,
+    "seconds": 1.23,
+    "status": 200,
+    "request_id": "req_a285776a052b4885be7ff41652796c63",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     565,
+     99
+    ]
+   },
+   {
+    "t": 1796294190.53,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_812bd0a0497747c79e770c0c5a7abc47",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3248,
+     13
+    ]
+   },
+   {
+    "t": 1796294191.29,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_ab9ef2d3a1eb410b9c1f5993d5e2281a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     413,
+     32
+    ]
+   },
+   {
+    "t": 1796294192.57,
+    "seconds": 1.14,
+    "status": 200,
+    "request_id": "req_61731494f11e4c4f99543913bfd4c247",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2467,
+     58
+    ]
+   },
+   {
+    "t": 1796294193.88,
+    "seconds": 1.53,
+    "status": 200,
+    "request_id": "req_abd17ba8b0474d5aa02170cb8ffc22ca",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3731,
+     21
+    ]
+   },
+   {
+    "t": 1796294195.87,
+    "seconds": 0.83,
+    "status": 200,
+    "request_id": "req_46bf7a0dc80c477785e413bb1d31f140",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     2649,
+     13
+    ]
+   },
+   {
+    "t": 1796294211.62,
+    "seconds": 0.93,
+    "status": 200,
+    "request_id": "req_1797154ea6ca447ba7b2aabe7f2a0205",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3039,
+     13
+    ]
+   },
+   {
+    "t": 1796294212.92,
+    "seconds": 0.99,
+    "status": 200,
+    "request_id": "req_e165421a7f6c474a8cdcae91383c4004",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     467,
+     39
+    ]
+   },
+   {
+    "t": 1796294214.74,
+    "seconds": 1.43,
+    "status": 200,
+    "request_id": "req_0b578b5a43fe4732b2a49a71f674729c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2545,
+     67
+    ]
+   },
+   {
+    "t": 1796294216.36,
+    "seconds": 0.72,
+    "status": 200,
+    "request_id": "req_881c7ea0e0284fa2bb5607081caaacf2",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4833,
+     13
+    ]
+   },
+   {
+    "t": 1796294217.3,
+    "seconds": 0.81,
+    "status": 200,
+    "request_id": "req_0e06c3961ce2422ea5e5498c77389384",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4072,
+     21
+    ]
+   },
+   {
+    "t": 1796294218.61,
+    "seconds": 1.0,
+    "status": 200,
+    "request_id": "req_ece0c8f4c6594349bb22276967b0df83",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4137,
+     18
+    ]
+   },
+   {
+    "t": 1796294220.18,
+    "seconds": 0.7,
+    "status": 200,
+    "request_id": "req_19dec4c892c4426aa463c9acee5166ba",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4513,
+     13
+    ]
+   },
+   {
+    "t": 1796294221.25,
+    "seconds": 1.02,
+    "status": 200,
+    "request_id": "req_ec205c939a6240329edf28b0a2b82150",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     667,
+     49
+    ]
+   },
+   {
+    "t": 1796294223.05,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_9ed3e59c5f794d508b6cfb0704389edf",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2673,
+     80
+    ]
+   },
+   {
+    "t": 1796294224.48,
+    "seconds": 1.58,
+    "status": 200,
+    "request_id": "req_5a92e96a0f9b481c966887715f1dad79",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     6304,
+     134
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "unclear",
+  "explanation": "The case output is truncated before the decisive traceback, and the candidate runs supplied no code, so they do not establish the cause or a working fix. Retrieve the full error and test a runnable correction before classifying this as a documentation or runtime bug.",
+  "evidence": "The available case output ends at `Last output: Traceback (most recent call last): File \"/tmp/docsrun-075570329c0f-ui_lv_4o/w[TRUNCATED 1468 CHARS]`; the candidate run reports only `exit_code=0` with no supplied code.",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "d0936568c1",
+  "verdict": {
+   "category": "doc_bug",
+   "explanation": "The example loads `agents.json` from the working directory, but this page does not create that file or instruct the reader to provide it. Include a valid configuration file in the example or show how to create one before loading it.",
+   "evidence": "`ConfigManagerError: config file not found: /tmp/docsrun-075570329c0f-ui_lv_4o/work/agents.json`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"doc_bug\",\"explanation\":\"The example loads `agents.json` from the working directory, but this page does not create that file or instruct the reader to provide it. Include a valid configuration file in the example or show how to create one before loading it.\",\"evidence\":\"`ConfigManagerError: config file not found: /tmp/docsrun-075570329c0f-ui_lv_4o/work/agents.json`\",\"fixed_code\":\"\"}",
+  "request_id": "req_4913bd65ad3b4b73934e591ded038f03",
+  "usage": {
+   "prompt_tokens": 1209,
+   "completion_tokens": 98,
+   "total_tokens": 1307,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1206,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.2,
+  "model_calls": [
+   {
+    "t": 1796294226.32,
+    "seconds": 1.22,
+    "status": 200,
+    "request_id": "req_4913bd65ad3b4b73934e591ded038f03",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1209,
+     98
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "fragment",
+  "note": "needs the reader's agents.json and undefined render_* helpers"
+ }
+}

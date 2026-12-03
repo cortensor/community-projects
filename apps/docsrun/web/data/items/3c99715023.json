@@ -1,0 +1,312 @@
+{
+ "type": "item",
+ "id": "3c99715023",
+ "page": "examples/sdk/error_handling.py",
+ "line": 1,
+ "kind": "example",
+ "code": "python examples/sdk/error_handling.py",
+ "preamble": [],
+ "run": {
+  "id": "3c99715023",
+  "exit_code": 2,
+  "seconds": 9.29,
+  "timed_out": false,
+  "output": "invalid output: openminion: OpenMinion is the name of this AI assistant and its runtime environment. It can answer questions and, when appropriate, use tools to research information or perform tasks. The name may also refer to other projects, so if you mean a particular one, share a link or context.\n",
+  "ok": false
+ },
+ "agent": {
+  "id": "3c99715023",
+  "verdict": {
+   "category": "model_output",
+   "explanation": "The script runs and catches the structured-output validation failure as documented; the configured model returned plain prose instead of the requested JSON fields. The failure is therefore the model\u2019s response, not a documentation or runtime defect.",
+   "evidence": "The example prints `invalid output: {exc.raw_text}` and returns 2; the observed raw text is prose beginning `openminion: OpenMinion is the name of this AI assistant...`, not structured JSON.",
+   "fixed_code": ""
+  },
+  "raw_text": "openminion: {\"category\":\"model_output\",\"explanation\":\"The script runs and catches the structured-output validation failure as documented; the configured model returned plain prose instead of the requested JSON fields. The failure is therefore the model\u2019s response, not a documentation or runtime defect.\",\"evidence\":\"The example prints `invalid output: {exc.raw_text}` and returns 2; the observed raw text is prose beginning `openminion: OpenMinion is the name of this AI assistant...`, not structured JSON.\",\"fixed_code\":\"\"}",
+  "stats": {
+   "input_tokens": 34272,
+   "output_tokens": 761,
+   "cache_read_tokens": 5792,
+   "llm_calls": 12,
+   "tool_calls": 4,
+   "tool_errors": 0,
+   "duration_ms": 27876
+  },
+  "run_id": "5cd89a0b81214bf0813999cd752584c1",
+  "seconds": 29.3,
+  "help_text": "",
+  "changed_files": [
+   "./.openminion/artifact/index.db (new)",
+   "./.openminion/authored_tools/store.sqlite (new)",
+   "./.openminion/authored_tools/store.sqlite.bak/20261203T111330519019Z-0-none.sqlite (new)",
+   "./.openminion/identity/identity.db (new)",
+   "./.openminion/memory/memory.audit.db (new)",
+   "./.openminion/memory/memory.db (new)",
+   "./.openminion/ops/evidence.db (new)",
+   "./.openminion/ops/jobs.db (new)",
+   "./.openminion/ops/plans.db (new)",
+   "./.openminion/policy/policy.db (new)",
+   "./.openminion/policy/policy.db.bak/20261203T111329667752Z-0-none.sqlite (new)",
+   "./.openminion/retrieve/retrieve.db (new)",
+   "./.openminion/skill/skills.db (new)",
+   "./.openminion/task/task.db (new)",
+   "./.openminion/telemetry/telemetry.db (new)",
+   "~/.openminion/state/brain/brain.db (new)",
+   "~/.openminion/state/brain/memory.db (new)",
+   "~/.openminion/state/brain/sessions.db (new)",
+   "~/.openminion/state/openminion.db (changed)"
+  ],
+  "setup_log": [],
+  "trace": [
+   {
+    "t": 1796296419.75,
+    "event": "get_case"
+   },
+   {
+    "t": 1796296424.72,
+    "event": "read_docs",
+    "path": "examples/sdk/error_handling.py",
+    "lines": "1-41"
+   },
+   {
+    "t": 1796296425.91,
+    "event": "read_docs",
+    "path": "examples/sdk/error_handling.py",
+    "lines": "28-54"
+   },
+   {
+    "t": 1796296427.24,
+    "event": "search_source",
+    "pattern": "invalid output|AgentOutputValidationError|output_type",
+    "hits": 9
+   },
+   {
+    "t": 1796296428.39,
+    "event": "approval",
+    "tool": "run_candidate",
+    "approved": true,
+    "approval_id": "call_s7IS0Yr72DuGq8BdJoma2Rk9"
+   },
+   {
+    "t": 1796296437.9,
+    "event": "run_candidate",
+    "lang": "shell",
+    "code": "python examples/sdk/error_handling.py",
+    "exit_code": 2,
+    "timed_out": false
+   }
+  ],
+  "model_calls": [
+   {
+    "t": 1796296416.57,
+    "seconds": 1.18,
+    "status": 200,
+    "request_id": "req_b2d87f507a514c5382df28bf78fff73b",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "entry",
+    "tokens": [
+     2332,
+     70
+    ]
+   },
+   {
+    "t": 1796296417.76,
+    "seconds": 1.77,
+    "status": 200,
+    "request_id": "req_d3f33bb2091f4b2a8d7a996bd975d331",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "freshness",
+    "tokens": [
+     549,
+     112
+    ]
+   },
+   {
+    "t": 1796296419.78,
+    "seconds": 1.15,
+    "status": 200,
+    "request_id": "req_018d14bf6d5d4bcab74f07b88706ea6c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3155,
+     13
+    ]
+   },
+   {
+    "t": 1796296420.95,
+    "seconds": 1.04,
+    "status": 200,
+    "request_id": "req_1d15a84fac494004823d775b7daebd4c",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "repeat_nudge",
+    "tokens": [
+     393,
+     46
+    ]
+   },
+   {
+    "t": 1796296422.12,
+    "seconds": 1.29,
+    "status": 200,
+    "request_id": "req_a3b29840c1ca477982136dc7ea3bd43a",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2461,
+     74
+    ]
+   },
+   {
+    "t": 1796296423.52,
+    "seconds": 1.01,
+    "status": 200,
+    "request_id": "req_ee9d304a8da041a68cebb9b320070db0",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3709,
+     22
+    ]
+   },
+   {
+    "t": 1796296424.75,
+    "seconds": 1.11,
+    "status": 200,
+    "request_id": "req_81b8d6127e7c4c4a8d5c616f711e2ee1",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3066,
+     32
+    ]
+   },
+   {
+    "t": 1796296425.94,
+    "seconds": 1.17,
+    "status": 200,
+    "request_id": "req_2c3646d78dac4598bd712e0d3fa283da",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3404,
+     26
+    ]
+   },
+   {
+    "t": 1796296427.28,
+    "seconds": 1.07,
+    "status": 200,
+    "request_id": "req_2f9549701da641568344c494efad1596",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3675,
+     27
+    ]
+   },
+   {
+    "t": 1796296437.94,
+    "seconds": 2.16,
+    "status": 200,
+    "request_id": "req_5cc4ee8cdbc84a51a38da72960b910dd",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     3786,
+     157
+    ]
+   },
+   {
+    "t": 1796296440.23,
+    "seconds": 1.59,
+    "status": 200,
+    "request_id": "req_458fcdcee3a34628a3ff4b4bc63b55f7",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "closure",
+    "tokens": [
+     2935,
+     75
+    ]
+   },
+   {
+    "t": 1796296441.95,
+    "seconds": 1.71,
+    "status": 200,
+    "request_id": "req_1503236c56954c10b3e6fd66e27266a9",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "continue",
+    "tokens": [
+     4807,
+     107
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "category": "model_output",
+  "explanation": "The script runs and catches the structured-output validation failure as documented; the configured model returned plain prose instead of the requested JSON fields. The failure is therefore the model\u2019s response, not a documentation or runtime defect.",
+  "evidence": "The example prints `invalid output: {exc.raw_text}` and returns 2; the observed raw text is prose beginning `openminion: OpenMinion is the name of this AI assistant...`, not structured JSON.",
+  "fixed_code": "",
+  "by": "agent"
+ },
+ "oneshot": {
+  "id": "3c99715023",
+  "verdict": {
+   "category": "model_output",
+   "explanation": "The script ran and received an answer from the configured provider, but that answer did not match the structured output the example expects. This is model-dependent rather than evidence of an incorrect SDK API or runtime failure.",
+   "evidence": "`invalid output: openminion: OpenMinion is the name of this AI assistant and its runtime environment...`",
+   "fixed_code": ""
+  },
+  "raw_text": "{\"category\":\"model_output\",\"explanation\":\"The script ran and received an answer from the configured provider, but that answer did not match the structured output the example expects. This is model-dependent rather than evidence of an incorrect SDK API or runtime failure.\",\"evidence\":\"`invalid output: openminion: OpenMinion is the name of this AI assistant and its runtime environment...`\",\"fixed_code\":\"\"}",
+  "request_id": "req_5ad7c017cb89486e98fadd8499431396",
+  "usage": {
+   "prompt_tokens": 1035,
+   "completion_tokens": 86,
+   "total_tokens": 1121,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 1032,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "seconds": 1.5,
+  "model_calls": [
+   {
+    "t": 1796296444.41,
+    "seconds": 1.53,
+    "status": 200,
+    "request_id": "req_5ad7c017cb89486e98fadd8499431396",
+    "attempt": 0,
+    "model": "gpt-6-luna",
+    "purpose": "You diagnose one failing example from th",
+    "tokens": [
+     1035,
+     86
+    ]
+   }
+  ]
+ },
+ "author_label": {
+  "category": "model_output",
+  "note": "model answered prose; output_type schema is never sent (finding 4)"
+ }
+}
