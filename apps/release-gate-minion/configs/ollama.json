@@ -1,0 +1,31 @@
+{
+  "default_agent": "release_gate",
+  "agents": {
+    "release_gate": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    },
+    "security_reviewer": {
+      "provider": "ollama",
+      "model": "qwen2.5:3b"
+    }
+  },
+  "providers": {
+    "ollama": {
+      "base_url": "http://127.0.0.1:11434",
+      "model": "qwen2.5:3b",
+      "temperature": 0.1,
+      "timeout_seconds": 120,
+      "tool_call_strategy": "native"
+    }
+  },
+  "action_policy": {
+    "mode": "auto",
+    "default_action": "require_confirm",
+    "allow_read_only_without_prompt": true
+  },
+  "storage": {
+    "backend": "sqlite",
+    "path": ".openminion_state/release_gate.db"
+  }
+}
