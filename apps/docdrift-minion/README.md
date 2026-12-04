@@ -11,8 +11,8 @@ Built for Cortensor Hackathon #5.
 
 ## Demo
 
-[Watch the two-minute demo](https://github.com/krisnamic/docdrift-minion/releases/download/v0.1.0/docdrift-demo.mp4),
-attached to the [v0.1.0 release](https://github.com/krisnamic/docdrift-minion/releases/tag/v0.1.0).
+[Watch the two-minute demo on YouTube](https://www.youtube.com/watch?v=SG1ZxFw53II).
+The same file is attached to the [v0.1.0 release](https://github.com/krisnamic/docdrift-minion/releases/tag/v0.1.0).
 Its terminals replay recorded runs, and each scene names its model and date.
 The narration is a synthetic voice.
 
