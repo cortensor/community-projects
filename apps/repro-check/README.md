@@ -78,6 +78,17 @@ The same model judged this same draft `ready` in two of four runs (20:21 and 21:
 
 The four outputs of the recording are saved as JSON in `runs/`.
 
+### Second recording (2026-12-04, after the rule changes)
+
+`demo/transcript_2.txt` holds one run per draft at commit `29c06fe`, on the same model, recorded on 2026-12-04 at 18:37 JST with no trial runs before it. Its four outputs are `runs/20261204-*.json`. The video was not remade. Differences from the first recording:
+
+- `samples/report3.md`: the model's own verdict was `ready` again, and it listed #717. The application changed the verdict to `likely_duplicate` and wrote the "next step" line itself; the model's sentence is printed below that line.
+- `samples/report4.md` and `samples/report5.md`: both are now `likely_duplicate`. The search returns #976, the issue I filed from `report4.md` on 2026-12-03 after the first recording.
+- `samples/report5.md`: for "expected" the model quoted "There is nothing in my home folder." That sentence is in the draft, so the application accepted it. It states what happened, and the draft still has no expected result. See the first item under Limits.
+- `python -m pytest tests -q` prints `45 passed`.
+
+On the same day I tried to record on `gemini-3-flash-preview`. The first run ended with a turn timeout after 180 seconds, the second with the provider's HTTP 503. One direct request to that model afterwards returned HTTP 429 with the free tier's per-day quota id. No run on that model is recorded.
+
 ## Setup
 
 Python 3.11 or newer. Tested on Windows 11 with Python 3.14.3 and `openminion==0.1.25`.
@@ -119,7 +130,7 @@ pip install pytest
 python -m pytest tests -q
 ```
 
-45 tests, no model and no network. They cover the rules the application owns. The recorded session in `demo/transcript.txt` shows `30 passed`: 15 tests were added after it was recorded, one before the first submission and 14 after a review (see the last entry of `FINDINGS.md`).
+45 tests, no model and no network. They cover the rules the application owns. The recorded session in `demo/transcript.txt` shows `30 passed`: 15 tests were added after it was recorded, one before the first submission and 14 after a review (see the last entry of `FINDINGS.md`). The second recording, `demo/transcript_2.txt`, shows `45 passed`.
 
 ## How it uses the OpenMinion SDK
 

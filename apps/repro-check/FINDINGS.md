@@ -197,3 +197,23 @@ I submitted without a review. Three reviewers then read the repository (two Clau
 - The README said the repository had 215 open issues. I cannot reproduce that number. The search API gave 165 open issues at 22:45; `open_issues_count` was 219 then, and it includes pull requests.
 - The README said `examples/sdk/sessions.py` and `structured_output.py` failed. I ran `repro/second_turn.py`, which repeats their shape, not the example files.
 - "Six manual searches at 20:30 found no report" of the config path means: none of the searches I made found one.
+
+## 2026-12-04 18:26-18:43 JST: no verdict on `gemini-3-flash-preview`, then a second recording on `gemini-3.1-flash-lite`
+
+**18:26-18:36, `gemini-3-flash-preview`.** Two runs, no verdict.
+
+| Started | Draft | Result |
+|---|---|---|
+| 18:26 | report2 | Exit code 3 after 197 s: "turn timed out: Turn execution timed out after 180.00 seconds." |
+| 18:30 | report3 | Exit code 1 after 345 s: "PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 503: HTTP 503)." |
+
+I stopped the script after the second run. At 18:36 one direct request to the same model returned HTTP 429 with quota id `GenerateRequestsPerDayPerProjectPerModel-FreeTier` and a retry delay of 80594 s. I did not log how many provider requests the two runs made, so I cannot say how the day's quota was used.
+
+**18:37-18:42, `gemini-3.1-flash-lite`, commit `29c06fe`.** This is the recording in `demo/transcript_2.txt`: one run per draft, no trial runs before it.
+
+| Saved | Draft | Result |
+|---|---|---|
+| 18:38 | report2 | `likely_duplicate`, #719. |
+| 18:39 | report3 | Model: `ready`, with #717 listed. Application: `likely_duplicate`, and the "next step" line is the application's. #759 was not listed in this run. |
+| 18:41 | report4 | `likely_duplicate`, #976. I filed #976 from this draft on 2026-12-03, after the first recording. |
+| 18:42 | report5 | `likely_duplicate`, #976. "version" is NO. For "expected" the model quoted "There is nothing in my home folder." The sentence is in the draft and was accepted; it states what happened, and the draft has no expected result. |
