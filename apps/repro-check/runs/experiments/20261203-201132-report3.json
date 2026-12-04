@@ -1,0 +1,54 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-95bef9a08a06",
+  "verdict": "likely_duplicate",
+  "model_verdict": "likely_duplicate",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "Runs `openminion doctor --check-turn` once and records the time of each request the stub receives.",
+    "expected": "A bounded number of requests with a growing delay between them.",
+    "actual": "Nine requests, 0.3 to 0.6 seconds apart.",
+    "evidence": "provider requests: 9\nseconds after the first request: [0.0, 0.3, 0.9, 1.3, 1.6, 2.2, 2.7, 3.0, 3.6]",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+  },
+  "unverified_quotes": [],
+  "missing": [
+    "Mention that the reported behavior is likely covered by existing issues regarding retry backoff strategy."
+  ],
+  "duplicates": [
+    {
+      "number": 717,
+      "why": "#717 is related to retry behavior on 429 and discusses overall provider retry logic.",
+      "title": "Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/717"
+    },
+    {
+      "number": 759,
+      "why": "#759 specifically suggests implementing a cooldown registry and honoring Retry-After to replace constant retry backoffs, which directly addresses the issue of non-growing delays.",
+      "title": "llm: add a provider cooldown registry and honour Retry-After instead of a constant retry backoff",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/759"
+    }
+  ],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Review issues #717 and #759 for existing discussions on provider retry logic before filing.",
+  "searches": [
+    {
+      "query": "doctor check-turn 503 retry",
+      "any_keyword": true,
+      "hits": 5
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The reported issue regarding excessive retries and lack of exponential backoff in `doctor --check-turn` on `503 Service Unavailable` has been pre-flighted.\n\n### Verdict: Likely Duplicate\n\nThe issue appears to be part of a broader set of concerns regarding provider request handling, retry logic, and adherence to `Retry-After` headers.\n\n**Related Issues:**\n*   **#717:** Already noted in your draft; confirms that `Retry-After` handling is incomplete, which contributes to the request-bursting behavior.\n*   **#759:** Proposes a more robust provider cooldown registry and improved backoff mechanisms that would likely resolve the constant retry behavior you observed with the `503` errors.\n\n**Next Steps:**\nBefore filing this as a new issue, I recommend reviewing **#759**. If your findings provide additional technical details or specific evidence that could help with the implementation of a better retry strategy, consider adding your notes and reproduction steps to that thread instead. This will help centralize the effort to fix the underlying logic."
+}

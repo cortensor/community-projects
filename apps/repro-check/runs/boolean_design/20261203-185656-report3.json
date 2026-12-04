@@ -1,0 +1,36 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-dbce7c1b7770",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "missing": [],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "The bug report is complete and ready to file.",
+  "searches": [
+    {
+      "query": "doctor check turn 503",
+      "hits": 0
+    },
+    {
+      "query": "doctor check turn",
+      "hits": 5
+    },
+    {
+      "query": "retry 503 provider",
+      "hits": 5
+    }
+  ],
+  "attempts": {
+    "search": 1,
+    "verdict": 1
+  },
+  "search_turn_text": "openminion: ### Pre-Flight Assessment: `doctor --check-turn` 503 Retry Bug Report\n\n#### 1. Clarity & Scope\nThe draft bug report is exceptionally well-structured. It clearly identifies the symptom (`doctor --check-turn` sends an excessive number of requests—9 total—when encountering a 503 Service Unavailable response), outlines the environment, and separates expected vs. actual behavior.\n\n#### 2. Reproducibility\nReproducibility is high. The inclusion of a self-contained local HTTP stub script reference makes it straightforward for maintainers to verify without needing live API credentials or external dependencies.\n\n#### 3. Related Issues Check\nA search of existing tracker issues revealed no exact duplicates for this specific nested 503 retry burst behavior during `doctor --check-turn`. While issue `#717` deals with related retry handling (`Retry-After` on 429), it addresses a distinct scenario. Thus, this draft represents a novel and valuable bug report ready for submission."
+}

@@ -1,0 +1,44 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-e07b9bf29f81",
+  "verdict": "likely_duplicate",
+  "model_verdict": "likely_duplicate",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "missing": [],
+  "duplicates": [
+    {
+      "number": 719,
+      "why": "Issue #719 describes an invalid optional task_update on a first turn ending with 'Please restate the current task'.",
+      "title": "An invalid optional task_update on a first turn ends it with \"Please restate the current task\"",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/719"
+    }
+  ],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Reference issue #719 or update the draft to focus on the objective validation mismatch.",
+  "searches": [
+    {
+      "query": "task conditions gemini fresh session",
+      "hits": 0
+    },
+    {
+      "query": "task conditions",
+      "hits": 5
+    },
+    {
+      "query": "fresh session task_update",
+      "hits": 4
+    }
+  ],
+  "attempts": {
+    "search": 1,
+    "verdict": 1
+  },
+  "search_turn_text": "openminion: Here are the matching issues found in the repository:\n\n#719 [open] An invalid optional task_update on a first turn ends it with \"Please restate the current task\"\n#870 [open] Multi-step task with a search tool plus an approval-gated tool returns a canned \"could not safely update the task conditions\" reply as a completed run\n#927 [open] brain: entry schema offers question_quote with no pending clarification, so a filled field always fails the task update\n#895 [open] brain: task-context preflight discards a turn's tool calls and returns a canned clarify when the model omits a valid task_update\n#804 [open] Agent.run with a user message over 12,000 characters returns a canned \"restate the task\" reply as a completed run\n#718 [open] Groq: freshness classifier enum and required task_update fail as HTTP 400 tool_use_failed and end or burn the turn\n#541 [closed] A second Agent.run on the same session does not answer a waiting tool confirmation: it is routed to a new thread\n\nIssue #719 appears to be the most relevant match, dealing with an invalid optional task update on a first turn resulting in the \"Please restate the current task\" message."
+}

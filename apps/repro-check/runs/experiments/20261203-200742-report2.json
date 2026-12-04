@@ -1,0 +1,44 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-8611bb538220",
+  "verdict": "likely_duplicate",
+  "model_verdict": "likely_duplicate",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "1. openminion setup --provider gemini --model gemini-3.5-flash-lite --no-chat",
+    "expected": "The model's answer, as in examples/sdk/sessions.py.",
+    "actual": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+    "evidence": "REJECTED: A new task requires an objective",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, `gemini` provider preset, model `gemini-3.5-flash-lite` (also seen with `gemini-2.5-flash`)."
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [
+    {
+      "number": 719,
+      "why": "Issue #719 describes the same problem where an invalid optional task_update on a first turn results in a request to restate the current task.",
+      "title": "An invalid optional task_update on a first turn ends it with \"Please restate the current task\"",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/719"
+    }
+  ],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "The reporter should cross-reference this issue with #719 and consider if adding their specific findings (e.g., the Gemini-specific behavior and the log detail) to that existing issue is more effective.",
+  "searches": [
+    {
+      "query": "task_update objective rejected",
+      "hits": 4
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The bug report has been pre-flighted and is a likely duplicate of issue **#719**, which documents the same error behavior (\"I could not safely update the task conditions\") during the first turn of a fresh session.\n\nYour report includes valuable diagnostic information, particularly the log details identifying that the rejection occurs because a new task requires an objective. I recommend adding these specific findings as a comment to issue #719 rather than filing a new report, as this will help the developers pinpoint the discrepancy between the schema definition and the `updated_task_context` validation logic."
+}

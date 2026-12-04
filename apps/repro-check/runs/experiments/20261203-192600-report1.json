@@ -1,0 +1,46 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-c5b616d47d97",
+  "verdict": "needs_work",
+  "model_verdict": "needs_work",
+  "checklist": {
+    "steps": true,
+    "expected": false,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "1. openminion setup --provider gemini --model gemini-3.6-flash --no-chat",
+    "expected": "",
+    "actual": "The log shows nine POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions lines between 18:16:48 and 18:17:13: eight 503 Service Unavailable and one 429 Too Many Requests.",
+    "evidence": "doctor.normalization.summary status=fail ok=False fail=1 warn=3 checks=27",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a venv."
+  },
+  "unverified_quotes": [],
+  "missing": [
+    "expected result section describing what should have happened instead of failing"
+  ],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Add an Expected section to the bug report describing what openminion doctor --check-turn should do when encountering 503 errors.",
+  "searches": [
+    {
+      "query": "doctor check turn 503",
+      "hits": 0
+    },
+    {
+      "query": "doctor turn smoke",
+      "hits": 4
+    },
+    {
+      "query": "normalization turn_smoke",
+      "hits": 0
+    }
+  ],
+  "attempts": {
+    "search": 1,
+    "verdict": 2
+  },
+  "search_turn_text": "openminion: I have pre-flighted the draft bug report by searching the repository issues using keywords related to the problem. None of the existing issues match, indicating this is likely a new bug report."
+}
