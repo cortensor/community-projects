@@ -1,0 +1,29 @@
+{
+  "default_agent": "pr_guardian",
+  "storage": {
+    "path": ".openminion_local/openminion.db",
+    "backend": "sqlite"
+  },
+  "providers": {
+    "groq": {
+      "api_key": "${GROQ_API_KEY}",
+      "model": "llama-3.3-70b-versatile"
+    },
+    "openrouter": {
+      "api_key_env": "OPENROUTER_API_KEY",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "tool_call_strategy": "native"
+    },
+    "cortensor": {
+      "api_key": "${CORTENSOR_API_KEY}",
+      "base_url": "${CORTENSOR_BASE_URL}"
+    }
+  },
+  "agents": {
+    "pr_guardian": {
+      "name": "pr_guardian",
+      "role": "Release & Hackathon PR Readiness Auditor",
+      "provider": "groq"
+    }
+  }
+}
