@@ -27,7 +27,10 @@ def fetch(url: str, limit: int = 600_000) -> tuple[int, str, str]:
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status, r.geturl(), r.read(limit).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
-        return e.code, url, e.read(limit).decode("utf-8", "replace")
+        try:
+            return e.code, url, e.read(limit).decode("utf-8", "replace")
+        finally:
+            e.close()
     except Exception as e:  # DNS, TLS, timeout
         return 0, url, f"{type(e).__name__}: {e}"
 

@@ -71,6 +71,15 @@ class ChecksTest(unittest.TestCase):
         self.assertFalse(l["/llms.txt"]["ok"])
         self.assertTrue(l["/llms-full.txt"]["ok"])
 
+    def test_http_error_response_is_closed(self):
+        import warnings
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", ResourceWarning)
+            code, _, _ = checks.fetch(self.base + "/missing-close-check")
+        self.assertEqual(code, 404)
+        leaked = [w for w in caught if issubclass(w.category, ResourceWarning)]
+        self.assertEqual(leaked, [], [str(w.message) for w in leaked])
+
     def test_real_404(self):
         self.assertTrue(checks.not_found_facts(self.base)["real_404"])
         FILES["/golive-gate-missing-page-7f3a"] = (200, "soft 404")
