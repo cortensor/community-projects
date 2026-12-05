@@ -1,0 +1,32 @@
+· range v0.1.0..HEAD: 7 commits
+· draft attempt 1
+· model reply was not valid ReleaseNotes JSON: 'openminion: Version v0.2.0 of 
+demo-weather-cli includes fixes for crashes when the city name is empty, a 5 
+second HTTP timeout, the addition of the `--units` flag for imperial output, a 
+renamed enviro'
+· draft attempt 2
+· turn stats: {'input_tokens': 2619, 'output_tokens': 119, 'cache_read_tokens': 
+0, 'llm_calls': 2, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 26022}
+· grounding check failed: These cited commits are not in the release range, 
+remove or fix them: abc123456 These commits are not covered by any item, add 
+them: e0c2915 chore: run tests in CI; f515575 docs: document --units and 
+caching; c3f5577 refactor!: rename WEATHER_KEY env var to WEATHER_API_KEY; 
+da26ca8 fix: set a 5 second HTTP timeout; 5e442c6 fix: crash when city name is 
+empty; 633c724 feat: add --units flag for imperial output; 359336d feat: cache 
+forecast responses for 10 minutes
+· kept only grounded items; uncovered commits are listed in the report
+╭────────────────────────────── approval needed ───────────────────────────────╮
+│ OpenMinion policy asks before write_changelog runs (approval call_a38)       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+operator: approve (--approve yes)
+╭────────────────────────── validated release notes ───────────────────────────╮
+│ v0.2.0 - 2026-12-05                                                          │
+│                                                                              │
+│ Initial release with basic functionality.                                    │
+╰──────────────────────────────────────────────────────────────────────────────╯
+tools called: list_release_commits, write_changelog
+CHANGELOG written: yes | timings: {'draft_s': 286.6, 'publish_s': 105.0}
+
+real	6m34.984s
+user	0m6.243s
+sys	0m0.971s
