@@ -1,0 +1,50 @@
+· range v0.1.0..HEAD: 7 commits
+· draft attempt 1
+· model reply was not valid ReleaseNotes JSON (Invalid JSON: expected value at 
+line 1 column 1): "openminion: I couldn't provide a grounded current regulation 
+answer because Missing live-data evidence for a freshness-sensitive answer.. 
+Please retry with live"
+· draft attempt 2
+· turn stats: {'input_tokens': 3233, 'output_tokens': 387, 'cache_read_tokens': 
+0, 'llm_calls': 2, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 64174}
+· grounding check passed: every commit cited, no unknown shas
+· breaking-change guard: promoted 1241e0f (commit marks a breaking change)
+2026-12-05 10:35:11,456 WARNING openminion.modules.context.service: context selection credit failed id=mem_3b79de0bf131: record not found: mem_3b79de0bf131
+╭────────────────────────────── approval needed ───────────────────────────────╮
+│ OpenMinion policy asks before write_changelog runs (approval call_1cd)       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+operator: deny (--approve no)
+╭────────────────────────── validated release notes ───────────────────────────╮
+│ v0.2.0 - 2026-12-05                                                          │
+│                                                                              │
+│ Add imperial output and cache forecasts                                      │
+│                                                                              │
+│ Breaking changes                                                             │
+│                                                                              │
+│  • Rename WEATHER_KEY env var to WEATHER_API_KEY (1241e0f)                   │
+│                                                                              │
+│ Features                                                                     │
+│                                                                              │
+│  • Add --units flag for imperial output (27417d2)                            │
+│  • Cache forecast responses for 10 minutes (ed1053f)                         │
+│                                                                              │
+│ Fixes                                                                        │
+│                                                                              │
+│  • Set a 5 second HTTP timeout (a74b4d9)                                     │
+│  • Prevent crash when city name is empty (d02f8d0)                           │
+│                                                                              │
+│ Documentation                                                                │
+│                                                                              │
+│  • Document --units and caching (0deffc5)                                    │
+│                                                                              │
+│ Maintenance                                                                  │
+│                                                                              │
+│  • Run tests in CI (a06a13c)                                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+tools called: none
+CHANGELOG written: no | timings: {'draft_s': 103.1, 'publish_s': 21.6}
+
+real	2m6.777s
+user	0m3.532s
+sys	0m0.433s
+ls: cannot access '/tmp/deny-repo/CHANGELOG.md': No such file or directory
