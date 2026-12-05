@@ -122,7 +122,8 @@ Actual: the exception carries the raw text and the pydantic error. The turn
 completed and cost tokens, and the caller cannot count them. docdrift's run
 summary therefore undercounts by every unparsed chunk.
 
-Upstream: filed as #990.
+Upstream: filed as #990. The maintainers confirmed it, and the fix is open as
+openminion/openminion#1001.
 
 ### 8. One `Agent.run()` reports three or four LLM calls
 

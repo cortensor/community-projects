@@ -21,7 +21,8 @@
 - Measure upstream issues #853, #811, #804, #790 and #852 on 0.1.25.
 - Regenerate `reports/agent-pass.md` with the current report layout.
 - Run once through Cortensor Portal and record the differences.
-- Send a fix for openminion/openminion#990 once a maintainer responds.
+- Follow the review of openminion/openminion#1001, the fix for
+  openminion/openminion#990.
 - Report the approval-before-validation behaviour (FINDINGS.md, entry 20)
   upstream after a duplicate search.
 
