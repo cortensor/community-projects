@@ -1,0 +1,1270 @@
+{
+  "tool": "minionprobe",
+  "run_id": "307849",
+  "started": "2026-12-06T05:50:50+01:00",
+  "finished": "2026-12-06T05:52:29+01:00",
+  "openminion_version": "0.1.8",
+  "python": "3.12.11",
+  "platform": "Windows-11-10.0.22631-SP0",
+  "providers": {
+    "local": {
+      "model": "fake-model",
+      "host": "127.0.0.1",
+      "note": "MinionProbe's scripted fake provider (offline, deterministic)",
+      "available": true,
+      "reason": ""
+    }
+  },
+  "results": [
+    {
+      "probe": "diagnostics.provider_unreachable",
+      "block": "diagnostics",
+      "provider": "local",
+      "status": "PASS",
+      "title": "Unreachable provider raises ProviderError (no fake success)",
+      "summary": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] Impossibile stabilire la connessione. Rifiuto persistente ",
+      "latency_s": 27.36,
+      "checks": [
+        {
+          "name": "ProviderError raised for a closed port",
+          "ok": true,
+          "detail": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] Impossibile stabilire la connessione. Rifiuto persistente del computer di destinazione). Please retry or switch models."
+        }
+      ],
+      "observations": [],
+      "known_issues": [],
+      "turns": [
+        {
+          "label": "closed-port",
+          "session_id": "mp-307849-local-broken-0688",
+          "attempts": 1,
+          "latency_s": 22.6,
+          "run_state": null,
+          "text": "",
+          "stats": {},
+          "purposes": {},
+          "provider": null,
+          "model": null,
+          "agent": null,
+          "memory_capture_state": null,
+          "error": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] Impossibile stabilire la connessione. Rifiuto persistente del computer di destinazione). Please retry or switch models.",
+          "error_code": "PROVIDER_ERROR",
+          "http": {
+            "requests": 0,
+            "by_status": {},
+            "by_kind": {},
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "hosts": [],
+            "models": [],
+            "errors": [],
+            "events": []
+          }
+        }
+      ],
+      "http": {
+        "requests": 0,
+        "by_status": {},
+        "by_kind": {}
+      },
+      "error": ""
+    },
+    {
+      "probe": "diagnostics.rate_limit_after_tool",
+      "block": "diagnostics",
+      "provider": "local",
+      "status": "FAIL",
+      "title": "429 on the call after a tool runs raises ProviderError",
+      "summary": "run_state=completed text='local: RATE_LIMITED: openai rate limited: Rate limit reached for model fake-model. Please try again in 1s.'",
+      "latency_s": 1.66,
+      "checks": [
+        {
+          "name": "tool executed before the fault",
+          "ok": true,
+          "detail": "calls=['fake']"
+        },
+        {
+          "name": "fault was injected",
+          "ok": true,
+          "detail": "429 responses served=3"
+        },
+        {
+          "name": "ProviderError(RATE_LIMITED) raised",
+          "ok": false,
+          "detail": "run_state=completed text='local: RATE_LIMITED: openai rate limited: Rate limit reached for model fake-model. Please try again in 1s.'"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "provider_error_returned_as_text",
+          "label": "429-after-tool",
+          "code": "RATE_LIMITED",
+          "run_state": "completed",
+          "text": "local: RATE_LIMITED: openai rate limited: Rate limit reached for model fake-model. Please try again in 1s."
+        }
+      ],
+      "known_issues": [],
+      "turns": [
+        {
+          "label": "429-after-tool",
+          "session_id": "mp-307849-local-rl-6048",
+          "attempts": 1,
+          "latency_s": 1.66,
+          "run_state": "completed",
+          "text": "local: RATE_LIMITED: openai rate limited: Rate limit reached for model fake-model. Please try again in 1s.",
+          "stats": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "llm_calls": 1,
+            "tool_calls": 1,
+            "tool_errors": 0,
+            "duration_ms": 1434
+          },
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "local",
+          "memory_capture_state": "succeeded_no_output",
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 6,
+            "by_status": {
+              "200": 3,
+              "429": 3
+            },
+            "by_kind": {
+              "control": 2,
+              "agent_loop": 4
+            },
+            "prompt_tokens": 30,
+            "completion_tokens": 15,
+            "hosts": [
+              "127.0.0.1"
+            ],
+            "models": [
+              "fake-model"
+            ],
+            "errors": [
+              {
+                "status": 429,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}"
+              },
+              {
+                "status": 429,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}"
+              },
+              {
+                "status": 429,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}"
+              }
+            ],
+            "events": [
+              {
+                "seq": 0,
+                "ts": 1796532703.064046,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 20,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 1,
+                "ts": 1796532703.2258484,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "lookup_order"
+                ],
+                "tool_choice": "auto",
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "",
+                "rate": {},
+                "duration_ms": 1,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 2,
+                "ts": 1796532703.2368171,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 18,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 3,
+                "ts": 1796532703.4342136,
+                "status": 429,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "lookup_order"
+                ],
+                "tool_choice": "auto",
+                "n_messages": 6,
+                "has_tool_result": true,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}",
+                "rate": {
+                  "retry-after": "1"
+                },
+                "duration_ms": 1,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 4,
+                "ts": 1796532703.737856,
+                "status": 429,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "lookup_order"
+                ],
+                "tool_choice": "auto",
+                "n_messages": 6,
+                "has_tool_result": true,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}",
+                "rate": {
+                  "retry-after": "1"
+                },
+                "duration_ms": 15,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 5,
+                "ts": 1796532704.3546596,
+                "status": 429,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "lookup_order"
+                ],
+                "tool_choice": "auto",
+                "n_messages": 6,
+                "has_tool_result": true,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"Rate limit reached for model fake-model. Please try again in 1s.\", \"type\": \"tokens\", \"code\": \"rate_limit_exceeded\"}}",
+                "rate": {
+                  "retry-after": "1"
+                },
+                "duration_ms": 22,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              }
+            ]
+          }
+        }
+      ],
+      "http": {
+        "requests": 6,
+        "by_status": {
+          "200": 3,
+          "429": 3
+        },
+        "by_kind": {
+          "control": 2,
+          "agent_loop": 4
+        }
+      },
+      "error": ""
+    },
+    {
+      "probe": "models.session_agent_binding",
+      "block": "models",
+      "provider": "local",
+      "status": "FAIL",
+      "title": "Explicit agent_id is never silently ignored for an existing session",
+      "summary": "shared-session turn hit ['model-a']; fresh-session turn hit ['model-b']",
+      "latency_s": 5.79,
+      "checks": [
+        {
+          "name": "no silent turn on the session owner's model",
+          "ok": false,
+          "detail": "models requested=['model-a'] metadata.agent=fake-a"
+        },
+        {
+          "name": "agent_id=fake-b honoured (model-b) or the mismatch rejected before provider I/O",
+          "ok": false,
+          "detail": "models requested=['model-a'] metadata.agent=fake-a error=''"
+        },
+        {
+          "name": "control: fresh session for fake-b uses model-b",
+          "ok": true,
+          "detail": "models=['model-b']"
+        }
+      ],
+      "observations": [],
+      "known_issues": [],
+      "turns": [
+        {
+          "label": "agent-a (provider down)",
+          "session_id": "mp-307849-local-shared-1b87",
+          "attempts": 1,
+          "latency_s": 4.9,
+          "run_state": null,
+          "text": "",
+          "stats": {},
+          "purposes": {},
+          "provider": null,
+          "model": null,
+          "agent": null,
+          "memory_capture_state": null,
+          "error": "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 500: upstream unavailable). Please retry or switch models.",
+          "error_code": "PROVIDER_ERROR",
+          "http": {
+            "requests": 12,
+            "by_status": {
+              "500": 12
+            },
+            "by_kind": {
+              "control": 3,
+              "agent_loop": 9
+            },
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "hosts": [
+              "127.0.0.1"
+            ],
+            "models": [
+              "model-a"
+            ],
+            "errors": [
+              {
+                "status": 500,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              },
+              {
+                "status": 500,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              },
+              {
+                "status": 500,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              },
+              {
+                "status": 500,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              },
+              {
+                "status": 500,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              },
+              {
+                "status": 500,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}"
+              }
+            ],
+            "events": [
+              {
+                "seq": 6,
+                "ts": 1796532704.67771,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 1,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 7,
+                "ts": 1796532704.980958,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 21,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 8,
+                "ts": 1796532705.6038656,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 22,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 9,
+                "ts": 1796532705.7469618,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 18,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 10,
+                "ts": 1796532706.0669208,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 15,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 11,
+                "ts": 1796532706.6833012,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 23,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 12,
+                "ts": 1796532706.9780998,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 19,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 13,
+                "ts": 1796532707.2991617,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 2,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 14,
+                "ts": 1796532707.9023306,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 25,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 15,
+                "ts": 1796532708.3499033,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 17,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 16,
+                "ts": 1796532708.6691656,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 11,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              },
+              {
+                "seq": 17,
+                "ts": 1796532709.281356,
+                "status": 500,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "{\"error\": {\"message\": \"upstream unavailable\", \"type\": \"tokens\", \"code\": \"server_error\"}}",
+                "rate": {},
+                "duration_ms": 22,
+                "prompt_tokens": 0,
+                "completion_tokens": 0
+              }
+            ]
+          }
+        },
+        {
+          "label": "agent-b",
+          "session_id": "mp-307849-local-shared-1b87",
+          "attempts": 1,
+          "latency_s": 0.4,
+          "run_state": "completed",
+          "text": "fake-a: FAKE-ANSWER(model-a): hello from agent b",
+          "stats": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "llm_calls": 1,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 328
+          },
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "fake-a",
+          "memory_capture_state": "succeeded_no_output",
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 3,
+            "by_status": {
+              "200": 3
+            },
+            "by_kind": {
+              "control": 2,
+              "agent_loop": 1
+            },
+            "prompt_tokens": 30,
+            "completion_tokens": 15,
+            "hosts": [
+              "127.0.0.1"
+            ],
+            "models": [
+              "model-a"
+            ],
+            "errors": [],
+            "events": [
+              {
+                "seq": 18,
+                "ts": 1796532709.4506817,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 1,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 19,
+                "ts": 1796532709.5984275,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "",
+                "rate": {},
+                "duration_ms": 2,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 20,
+                "ts": 1796532709.6084251,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-a",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 1,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              }
+            ]
+          }
+        },
+        {
+          "label": "agent-b-fresh",
+          "session_id": "mp-307849-local-fresh-5d8c",
+          "attempts": 1,
+          "latency_s": 0.49,
+          "run_state": "completed",
+          "text": "fake-b: FAKE-ANSWER(model-b): hello again",
+          "stats": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "llm_calls": 1,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 304
+          },
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "fake-b",
+          "memory_capture_state": "succeeded_no_output",
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 3,
+            "by_status": {
+              "200": 3
+            },
+            "by_kind": {
+              "control": 2,
+              "agent_loop": 1
+            },
+            "prompt_tokens": 30,
+            "completion_tokens": 15,
+            "hosts": [
+              "127.0.0.1"
+            ],
+            "models": [
+              "model-b"
+            ],
+            "errors": [],
+            "events": [
+              {
+                "seq": 21,
+                "ts": 1796532709.9843822,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-b",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 2,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 22,
+                "ts": 1796532710.1000013,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-b",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "",
+                "rate": {},
+                "duration_ms": 0,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 23,
+                "ts": 1796532710.108895,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "model-b",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 2,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              }
+            ]
+          }
+        }
+      ],
+      "http": {
+        "requests": 18,
+        "by_status": {
+          "500": 12,
+          "200": 6
+        },
+        "by_kind": {
+          "control": 7,
+          "agent_loop": 11
+        }
+      },
+      "error": ""
+    },
+    {
+      "probe": "sessions.followup_not_replayed",
+      "block": "sessions",
+      "provider": "local",
+      "status": "FAIL",
+      "title": "Follow-up Agent.run on the same session runs a new turn (no replay)",
+      "summary": "BRAVO: calls=0 text='local: FAKE-ANSWER(fake-model): first message ALPHA'; CHARLIE: calls=0 text='local: FAKE-ANSWER(fake-model): first message ALPHA'",
+      "latency_s": 0.45,
+      "checks": [
+        {
+          "name": "follow-up 2 reached the provider",
+          "ok": false,
+          "detail": "provider requests=0"
+        },
+        {
+          "name": "follow-up 2 answers the new message",
+          "ok": false,
+          "detail": "text='local: FAKE-ANSWER(fake-model): first message ALPHA'"
+        },
+        {
+          "name": "follow-up 3 reached the provider",
+          "ok": false,
+          "detail": "provider requests=0"
+        },
+        {
+          "name": "follow-up 3 answers the new message",
+          "ok": false,
+          "detail": "text='local: FAKE-ANSWER(fake-model): first message ALPHA'"
+        }
+      ],
+      "observations": [],
+      "known_issues": [],
+      "turns": [
+        {
+          "label": "first",
+          "session_id": "mp-307849-local-followup-97b2",
+          "attempts": 1,
+          "latency_s": 0.43,
+          "run_state": "completed",
+          "text": "local: FAKE-ANSWER(fake-model): first message ALPHA",
+          "stats": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "llm_calls": 1,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 348
+          },
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "local",
+          "memory_capture_state": "succeeded_no_output",
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 3,
+            "by_status": {
+              "200": 3
+            },
+            "by_kind": {
+              "control": 2,
+              "agent_loop": 1
+            },
+            "prompt_tokens": 30,
+            "completion_tokens": 15,
+            "hosts": [
+              "127.0.0.1"
+            ],
+            "models": [
+              "fake-model"
+            ],
+            "errors": [],
+            "events": [
+              {
+                "seq": 24,
+                "ts": 1796532710.35228,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 1,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 25,
+                "ts": 1796532710.463755,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [],
+                "tool_choice": null,
+                "n_messages": 2,
+                "has_tool_result": false,
+                "kind": "agent_loop",
+                "error": "",
+                "rate": {},
+                "duration_ms": 27,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              },
+              {
+                "seq": 26,
+                "ts": 1796532710.498975,
+                "status": 200,
+                "host": "127.0.0.1",
+                "path": "/v1/chat/completions",
+                "model": "fake-model",
+                "tools": [
+                  "submit_output"
+                ],
+                "tool_choice": {
+                  "type": "function",
+                  "function": {
+                    "name": "submit_output"
+                  }
+                },
+                "n_messages": 3,
+                "has_tool_result": false,
+                "kind": "control",
+                "error": "",
+                "rate": {},
+                "duration_ms": 22,
+                "prompt_tokens": 10,
+                "completion_tokens": 5
+              }
+            ]
+          }
+        },
+        {
+          "label": "followup-2",
+          "session_id": "mp-307849-local-followup-97b2",
+          "attempts": 1,
+          "latency_s": 0.01,
+          "run_state": "completed",
+          "text": "local: FAKE-ANSWER(fake-model): first message ALPHA",
+          "stats": {},
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "local",
+          "memory_capture_state": null,
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 0,
+            "by_status": {},
+            "by_kind": {},
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "hosts": [],
+            "models": [],
+            "errors": [],
+            "events": []
+          }
+        },
+        {
+          "label": "followup-3",
+          "session_id": "mp-307849-local-followup-97b2",
+          "attempts": 1,
+          "latency_s": 0.02,
+          "run_state": "completed",
+          "text": "local: FAKE-ANSWER(fake-model): first message ALPHA",
+          "stats": {},
+          "purposes": {
+            "act": 0,
+            "decide": 0,
+            "entry": 1,
+            "follow_up": 0,
+            "judge": 0,
+            "plan": 0,
+            "reflect": 0,
+            "self_compaction": 0,
+            "skill_selection": 0,
+            "summarize": 0,
+            "tool_shortlist": 0
+          },
+          "provider": "openai",
+          "model": "brain-orchestrator",
+          "agent": "local",
+          "memory_capture_state": null,
+          "error": "",
+          "error_code": "",
+          "http": {
+            "requests": 0,
+            "by_status": {},
+            "by_kind": {},
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "hosts": [],
+            "models": [],
+            "errors": [],
+            "events": []
+          }
+        }
+      ],
+      "http": {
+        "requests": 3,
+        "by_status": {
+          "200": 3
+        },
+        "by_kind": {
+          "control": 2,
+          "agent_loop": 1
+        }
+      },
+      "error": ""
+    },
+    {
+      "probe": "diagnostics.home_isolation",
+      "block": "diagnostics",
+      "provider": "local",
+      "status": "FAIL",
+      "title": "Explicit home_root/data_root keep all state out of ~/.openminion",
+      "summary": "files written under fake home: ['.openminion\\\\identity\\\\identity.db']",
+      "latency_s": 6.57,
+      "checks": [
+        {
+          "name": "echo config initialised in the project root",
+          "ok": true,
+          "detail": "tialized config at C:\\Users\\User\\AppData\\Local\\Temp\\mp-iso-6yy_2fkt\\project\\.openminion\\agents.json (storage: C:\\Users\\User\\AppData\\Local\\Temp\\mp-iso-6yy_2fkt\\project\\.openminion\\state\\openminion.db)\n"
+        },
+        {
+          "name": "echo turn completed",
+          "ok": true,
+          "detail": "RUN_STATE=completed\n"
+        },
+        {
+          "name": "nothing written under the user's home",
+          "ok": false,
+          "detail": "[\".openminion\\\\identity\\\\identity.db\"]"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "files_written_to_home",
+          "files": [
+            ".openminion\\identity\\identity.db"
+          ]
+        }
+      ],
+      "known_issues": [],
+      "turns": [],
+      "http": {
+        "requests": 0,
+        "by_status": {},
+        "by_kind": {}
+      },
+      "error": ""
+    },
+    {
+      "probe": "tasks.cron_schedules",
+      "block": "tasks",
+      "provider": "local",
+      "status": "FAIL",
+      "title": "`openminion cron create` accepts cron/at schedules and timezones",
+      "summary": "one-shot --at: ok; --cron without --tz (default UTC): Invalid schedule: unknown timezone: UTC; --cron --tz UTC: Invalid schedule: unknown timezone: UTC; --cron --tz Europe/Rome: Invalid schedule: unknown timezone: Europe/Rome",
+      "latency_s": 32.59,
+      "checks": [
+        {
+          "name": "cron create one-shot --at",
+          "ok": true,
+          "detail": "ok"
+        },
+        {
+          "name": "cron create --cron without --tz (default UTC)",
+          "ok": false,
+          "detail": "Invalid schedule: unknown timezone: UTC"
+        },
+        {
+          "name": "cron create --cron --tz UTC",
+          "ok": false,
+          "detail": "Invalid schedule: unknown timezone: UTC"
+        },
+        {
+          "name": "cron create --cron --tz Europe/Rome",
+          "ok": false,
+          "detail": "Invalid schedule: unknown timezone: Europe/Rome"
+        }
+      ],
+      "observations": [
+        {
+          "kind": "tzdata_installed",
+          "value": false
+        },
+        {
+          "kind": "cron_status",
+          "output": "Scheduler Status\n================\nState: unreachable\nReason: daemon_unreachable\nCheck: openminion service status cron"
+        }
+      ],
+      "known_issues": [],
+      "turns": [],
+      "http": {
+        "requests": 0,
+        "by_status": {},
+        "by_kind": {}
+      },
+      "error": ""
+    }
+  ]
+}
