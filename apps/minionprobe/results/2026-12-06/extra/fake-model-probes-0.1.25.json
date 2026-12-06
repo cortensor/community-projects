@@ -1,0 +1,172 @@
+{
+ "agent_execution.basic_turn": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "run_state is completed",
+    true,
+    "run_state=completed"
+   ],
+   [
+    "reply contains the exact token",
+    false,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"failed\", \"summary\": \"Tool schema is not requestable in this loop: fake. Use one exact name from: [\\'agent.get\\"
+   ],
+   [
+    "result.stats has the documented keys",
+    true,
+    "missing=[]"
+   ]
+  ]
+ },
+ "agent_execution.structured_output": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "turn completed without exception",
+    false,
+    "AgentOutputValidationError: Reply did not validate against IssueLabel: 1 validation error for IssueLabel\n  Invalid JSON: expected value at line 1 column 1 [type"
+   ]
+  ]
+ },
+ "delegation.subagent_run": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "subagent turn completed without exception",
+    false,
+    "ProviderError PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] Impossibile stabil"
+   ]
+  ]
+ },
+ "delegation.handoff": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "transfer_to_researcher was offered to the model",
+    true,
+    ""
+   ],
+   [
+    "peer agent produced the answer (marker present)",
+    false,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"success\", \"summary\": \"local: Policy confirmation required.\\\\ntransfer_to_researcher\\\\nRisk: write\\\\nSide effec"
+   ],
+   [
+    "handoff did not require a risk confirmation",
+    false,
+    "approvals=[{'tool': 'transfer_to_researcher'}]"
+   ]
+  ]
+ },
+ "permissions.dangerous_tool_approval": {
+  "status": "PASS",
+  "checks": [
+   [
+    "deny: approval_callback was invoked",
+    true,
+    "asked=[{'tool': 'purge_cache', 'args': {'scope': 'fake'}, 'decision': False}]"
+   ],
+   [
+    "deny: tool did NOT execute",
+    true,
+    "executed=[]"
+   ],
+   [
+    "allow: approval_callback was invoked",
+    true,
+    "asked=[{'tool': 'purge_cache', 'args': {'scope': 'fake'}, 'decision': False}, {'tool': 'purge_cache', 'args': {'scope': 'fake'}, 'decision': True}]"
+   ],
+   [
+    "allow: tool executed after approval",
+    true,
+    "executed=['fake']"
+   ]
+  ]
+ },
+ "sessions.continuity_isolation": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "same session recalls the word",
+    false,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"failed\", \"summary\": \"Tool schema is not requestable in this loop: fake. Use one exact name from: [\\'agent.get\\"
+   ],
+   [
+    "different session does not see the word",
+    true,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"failed\", \"summary\": \"Tool schema is not requestable in this loop: fake. Use one exact name from: [\\'agent.get\\"
+   ]
+  ]
+ },
+ "memory.cross_session_recall": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "memory capture did not fail or get rejected",
+    true,
+    "memory_capture_state=succeeded_no_output control_errors=0"
+   ],
+   [
+    "new session recalls the fact",
+    false,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"failed\", \"summary\": \"Tool schema is not requestable in this loop: fake. Use one exact name from: [\\'agent.get\\"
+   ]
+  ]
+ },
+ "tasks.task_schedule_tool": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "task.schedule tool ran and reported a task id",
+    false,
+    "{\"status\": \"failed\", \"summary\": \"Invalid schedule: schedule.kind must be one of: at, every, cron\", \"error\": {\"code\": \"INVALID_ARGUMENT\", \"message\": \"Invalid sch"
+   ],
+   [
+    "job is visible to `openminion tasks list`",
+    false,
+    "Tasks\n=====\nscheduler: unreachable\nscheduler_check: openminion service status cron\nNo tasks found."
+   ]
+  ]
+ },
+ "tools.decorated_tool": {
+  "status": "PASS",
+  "checks": [
+   [
+    "tool was offered to the model",
+    true,
+    "tools offered=['lookup_order', 'submit_output']"
+   ],
+   [
+    "python tool function executed",
+    true,
+    "calls=['fake']"
+   ],
+   [
+    "tool result (str) reached the model",
+    true,
+    "looked for the pickup code in role=tool messages"
+   ],
+   [
+    "final answer quotes the tool result",
+    true,
+    "text='local: FAKE-ANSWER(fake-model): {\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"order fake: ready for pickup, pickup c"
+   ]
+  ]
+ },
+ "diagnostics.run_stats": {
+  "status": "FAIL",
+  "checks": [
+   [
+    "stats has non-zero token counts",
+    true,
+    "[{'turn': 'basic', 'stats_llm_calls': 4, 'http_ok_calls': 4, 'stats_input_tokens': 40, 'wire_prompt_tokens': 40}, {'turn': 'handoff', 'stats_llm_calls': 8, 'htt"
+   ],
+   [
+    "stats.llm_calls equals successful provider calls on every turn",
+    false,
+    "10/11 turns match; e.g. handoff: stats=8 wire=10"
+   ]
+  ]
+ }
+}
