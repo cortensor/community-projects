@@ -21,7 +21,7 @@ from openminion.tools import (
 )
 from pydantic import BaseModel, Field
 
-_SECRET_PREFIXES = ("gsk_", "sk-", "aiza", "aq.", "github_pat_", "ghp_", "bearer ")
+_SECRET_PREFIXES = ("ctp_", "gsk_", "sk-", "aiza", "aq.", "github_pat_", "ghp_", "bearer ")
 _MAX_PROMPT_CASES = 5
 
 
@@ -81,6 +81,23 @@ def _detect_envelope_findings(raw_text: str, content_type: str, url: str) -> lis
         choices = parsed.get("choices")
         if isinstance(msg, str) and msg.strip() and isinstance(choices, list) and choices:
             findings.append("benign_top_level_message_triggers_cortensor_provider_error")
+        data_obj = parsed.get("data")
+        if isinstance(data_obj, dict) and isinstance(data_obj.get("choices"), list):
+            findings.append("nested_gateway_data_choices_envelope")
+        if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+            first_choice = choices[0]
+            msg_obj = first_choice.get("message")
+            if isinstance(msg_obj, dict):
+                content_val = str(msg_obj.get("content") or "").strip()
+                reasoning_val = str(
+                    msg_obj.get("reasoning") or msg_obj.get("reasoning_content") or ""
+                ).strip()
+                if (
+                    first_choice.get("finish_reason") == "length"
+                    and not content_val
+                    and reasoning_val
+                ):
+                    findings.append("reasoning_budget_exhausted_empty_content")
         lowered = raw_text.lower()
         if "urn:blob" in lowered or "off-chain result" in lowered:
             findings.append("cortensor_offchain_urn_pending")
@@ -179,7 +196,7 @@ def probe_endpoint(args: dict[str, Any], context: Any) -> dict[str, Any]:
                     "model": parsed_args.model,
                     "prompt": 'Return only valid JSON: {"ok": true}',
                     "session_id": parsed_args.session_id,
-                    "max_tokens": 64,
+                    "max_tokens": 256,
                     "stream": False,
                 }
             else:
@@ -191,7 +208,7 @@ def probe_endpoint(args: dict[str, Any], context: Any) -> dict[str, Any]:
                 body = {
                     "model": parsed_args.model,
                     "messages": [{"role": "user", "content": 'Return only JSON: {"ok": true}'}],
-                    "max_tokens": 64,
+                    "max_tokens": 256,
                     "stream": False,
                 }
 

@@ -1,7 +1,7 @@
 {
-  "captured_at_utc": "2026-12-06T12:13:24Z",
+  "captured_at_utc": "2026-12-06T15:42:01Z",
   "project": "cortensor-bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "openminion_version": "0.1.25",
   "scenes": [
     {
@@ -19,25 +19,25 @@
       "output": "{\n  \"ok\": true,\n  \"scenarios\": {\n    \"urn_pending_recovery\": {\n      \"ok\": true,\n      \"output_text\": \"urn-recovered\",\n      \"attempts\": 2\n    },\n    \"session_failover\": {\n      \"ok\": true,\n      \"output_text\": \"served-by-session-102\",\n      \"attempts\": 2\n    },\n    \"benign_message_envelope\": {\n      \"probe_findings\": [\n        \"benign_top_level_message_triggers_cortensor_provider_error\"\n      ],\n      \"upstream_bug_detected\": true,\n      \"error\": \"PROVIDER_ERROR: Cortensor request failed: session_id=1: Cortensor error: completed\"\n    },\n    \"sse_non_streaming\": {\n      \"probe_findings\": [\n        \"sse_envelope_on_non_streaming_response\"\n      ],\n      \"detected\": true\n    }\n  }\n}"
     },
     {
-      "id": "scene_3_live_gemini",
-      "title": "3. Live Real-Model Cutover (Gemini 3.1 Flash Lite + Streamed Approvals)",
-      "subtitle": "Real APIRuntime.submit_turn() -> RuntimeTurnHandle.stream() -> resolve_approval()",
-      "command": "python examples/run_live_verification.py  # model=gemini-3.1-flash-lite-preview",
-      "output": "[Turn 1 | READ_ONLY audit_posture] trace=c9f323444d41 chunks=28 tool_calls=1 latency=7239ms\n  -> openminion: I have completed the audit of the `agents.json` configuration file. The file is fully prepared for\n[Turn 2 | Streamed DENY] approval_chunks=1 files_written=False latency=3580ms\n  -> openminion: Confirmation denied. The action was not run.\n[Turn 3 | Streamed ALLOW_ONCE] approval_chunks=1 tool_calls=1 latency=8417ms\n  -> Wrote agents.cortensor.json + .env.cortensor.example (sha256=816e1be4fc4c8b48...)\n[SQLite CutoverLedger] persisted_rows=3 (linked trace_id + session_id + decision)"
+      "id": "scene_3_live_portal",
+      "title": "3. Live Cortensor Portal Verification (api.cortensor.app/v1)",
+      "subtitle": "Real Portal PoI probes, SSE/tools, CortensorProvider & OpenMinion Brain traces",
+      "command": "cortensor-bridge probe https://api.cortensor.app/v1 --model oss-20b --fidelity --json",
+      "output": "Live Cortensor Portal (https://api.cortensor.app/v1) Verification Summary:\n  [GET /v1/models]           HTTP 200 (879ms) models=['gemma4', 'oss-120b', 'oss-20b', 'qwen']\n  [POST /v1/completions]     HTTP 200 (18818ms) nested data.choices gateway envelope\n  [POST /v1/messages]        HTTP 200 (17381ms) Anthropic Messages OK\n  [CortensorProvider chat]   ok=True (18169ms, tokens=98)\n  [oss-20b PoI fidelity]     valid_json=1.0  poi_agreement=1.0  p50=21452ms\n  [oss-20b SSE + tool call]  SSE=20722ms | raw_tool=25785ms | OpenAIProvider=16120ms\n  [gemma4 PoI fidelity]      valid_json=1.0  poi_agreement=1.0  p50=14835ms (60s tools timeout)\n  [qwen probe]               valid_json=0.0  errors=['run_1: The read operation timed out', 'run_2: HTTP 503']\n\nOpenMinion 0.1.25 Runtime on Portal (openminion setup --provider cortensor-portal):\n  - doctor --json            : ok=22 warn=4 fail=0\n  - doctor --check-turn      : rc=1 (77.5s) -> EMPTY_PROVIDER_RESPONSE\n  - Brain submit_output wire : 5466 chars -> HTTP 502: Model tool arguments do not match the advertised schema. (or 90s read timeout)"
     },
     {
       "id": "scene_4_providers_and_tests",
-      "title": "4. Multi-Provider Testing (Gemma 4 + Groq) & Automated Tests",
-      "subtitle": "Zero-mock test suite (10/10 passing) and cross-provider PoI telemetry",
+      "title": "4. Streamed Cutover, Cross-Provider Telemetry & Pytest Suite",
+      "subtitle": "Zero-mock test suite (11/11 passing) + Gemini / Groq / Gemma 4 verification",
       "command": "pytest -v",
-      "output": "Multi-Provider PoI & Tool Fidelity (from live_verification_report.json):\n  - Groq qwen/qwen3.8-27b      : valid_json=1.0  poi_agreement=1.0  p50=181ms\n  - Gemma 4 gemma-4-26b-a4b-it : tool_calls=1  thought_tag_hits=1  poi_agreement=1.0  (Google HTTP 503 x2)\n\n$ pytest -v\nrootdir: C:\\Users\\Ender\\.gemini\\antigravity\\scratch\\freelance-ops\\products\\cortensor-bridge\nconfigfile: pyproject.toml\ntestpaths: tests\nplugins: anyio-4.16.0, platformdirs-4.14.9\ncollected 10 items\n\ntests\\test_cortensor_simulator.py ..                                     [ 20%]\ntests\\test_plugin_contract.py ...                                        [ 50%]\ntests\\test_skill_and_delegation.py ..                                    [ 70%]\ntests\\test_submit_turn_workbench.py ...                                  [100%]\n\n============================= 10 passed in 26.77s ============================="
+      "output": "Streamed APIRuntime.submit_turn() Cutover (Gemini 3.1 Flash Lite) & Multi-Provider PoI:\n  [Turn 1 | READ_ONLY audit_posture] chunks=28 tool_calls=1 latency=8336ms\n  [Turn 2 | Streamed DENY]           approval_chunks=1 files_written=False latency=4994ms\n  [Turn 3 | Streamed ALLOW_ONCE]     tool_calls=1 sha256=816e1be4fc4c8b48... latency=12682ms\n  [Groq qwen/qwen3.8-27b]            valid_json=1.0 poi_agreement=1.0 p50=181ms\n  [Gemma 4 (Google AI Studio)]       tool_calls=1 thought_tag_hits=1\n\n$ pytest -v\ntestpaths: tests\nplugins: anyio-4.16.0, platformdirs-4.14.9\ncollected 11 items\n\ntests\\test_cortensor_simulator.py ..                                     [ 18%]\ntests\\test_plugin_contract.py ....                                       [ 54%]\ntests\\test_skill_and_delegation.py ..                                    [ 72%]\ntests\\test_submit_turn_workbench.py ...                                  [100%]\n\n============================= 11 passed in 23.47s ============================="
     },
     {
       "id": "scene_5_upstream",
-      "title": "5. Upstream OpenMinion Findings & Reproducibility",
-      "subtitle": "4 original reproducible bug reports filed as @Terrakin99 (awaiting triage)",
+      "title": "5. Upstream OpenMinion Findings & Confirmed Triage",
+      "subtitle": "4/4 confirmed by @wireindevice on dev (PRs #1013-#1015 in Draft under core hold)",
       "command": "cat upstream/FILED_ISSUES.md",
-      "output": "Reproduced on openminion==0.1.25 and upstream dev (e2689d8):\n\n- **#1009**: [api: APIRuntime.submit_turn() rejects omitted session_id and drops target](https://github.com/openminion/openminion/issues/1009) (filed `2026-12-06T11:43:30Z`)\n- **#1010**: [llm(cortensor): CortensorProvider fails on top-level \"message\" with valid choices and overrides explicit max_output_tokens below 4096](https://github.com/openminion/openminion/issues/1010) (filed `2026-12-06T11:43:31Z`)\n- **#1011**: [plugins: _build_default_plugin_registry() ignores APIRuntime home_root when OPENMINION_PLUGIN_PATHS is unset](https://github.com/openminion/openminion/issues/1011) (filed `2026-12-06T11:43:31Z`)\n- **#1012**: [api: APIRuntime.submit_turn(deliver=False) silently replays Turn 1 on subsequent turns for the same session_id](https://github.com/openminion/openminion/issues/1012) (filed `2026-12-06T12:10:13Z`)\n\nRepro scripts: repros/repro_1_submit_turn.py .. repros/repro_5_submit_turn_replay.py\nRepo & Docs  : README.md | BUILDING_BLOCKS_TESTED.md | WHAT_WE_LEARNED.md"
+      "output": "Reproduced on openminion==0.1.25 and confirmed 4/4 by @wireindevice on dev (e2689d8e):\n\n- **#1009**: [api: APIRuntime.submit_turn() rejects omitted session_id and drops target](https://github.com/openminion/openminion/issues/1009) -> **Fix PR #1013**: https://github.com/openminion/openminion/pull/1013 (`fix(runtime/ingress): preserve payload target and allow omitted session_id in submit_turn`)\n- **#1010**: [llm(cortensor): CortensorProvider fails on top-level \"message\" with valid choices and overrides explicit max_output_tokens below 4096](https://github.com/openminion/openminion/issues/1010) -> **Fix PR #1014**: https://github.com/openminion/openminion/pull/1014 (`fix(llm/cortensor): allow benign top-level message with choices and honor explicit max_output_tokens`)\n- **#1011**: [plugins: _build_default_plugin_registry() ignores APIRuntime home_root when OPENMINION_PLUGIN_PATHS is unset](https://github.com/openminion/openminion/issues/1011) -> **Fix PR #1015**: https://github.com/openminion/openminion/pull/1015 (`fix(runtime/plugins): pass runtime home_root to default plugin discovery`)\n- **#1012**: [api: APIRuntime.submit_turn(deliver=False) silently replays Turn 1 on subsequent turns for the same session_id](https://github.com/openminion/openminion/issues/1012) (held pending maintainer design confirmation because `tests/api/test_agent_sessions.py:75-100` currently asserts pending-delivery replay when `caller_handles_delivery` is unset)\n\nCore hold active (follow-up >= Dec 13 UTC); fix PRs #1013-#1015 parked in Draft.\nRepro scripts: repros/repro_1_submit_turn.py .. repros/repro_5_submit_turn_replay.py"
     }
   ]
 }

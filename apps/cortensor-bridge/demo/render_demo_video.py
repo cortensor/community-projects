@@ -63,11 +63,11 @@ def _wrap_lines(raw_text: str, width_chars: int = 104) -> list[str]:
 
 def _line_color(line: str) -> tuple[int, int, int]:
     stripped = line.lstrip()
-    if stripped.startswith(("$ ", "[Turn ", "[SQLite")):
+    if stripped.startswith(("$ ", "[Turn ", "[SQLite", "[GET ", "[POST ", "[Cortensor", "[oss-", "[gemma4", "[qwen", "[Groq", "[Gemma")):
         return ACCENT
     if "passed" in line.lower() or '"ok": true' in line or "-> Wrote" in line or "valid_json=1.0" in line:
         return GREEN
-    if "DENY" in line or "Gemma 4" in line or "HTTP 503" in line or "upstream_bug_detected" in line:
+    if "DENY" in line or "HTTP 503" in line or "HTTP 502" in line or "EMPTY_PROVIDER_RESPONSE" in line or "upstream_bug_detected" in line:
         return AMBER
     return TEXT
 
@@ -90,7 +90,7 @@ def _render_intro_frame(progress: float) -> Image.Image:
     draw.rounded_rectangle((180, 210, 560, 254), radius=10, fill=(20, 39, 64), outline=ACCENT, width=1)
     draw.text((202, 220), "CORTENSOR HACKATHON #5 DEMO", font=FONT_BADGE, fill=ACCENT)
 
-    draw.text((180, 290), "cortensor-bridge v0.1.0", font=FONT_HERO, fill=TEXT)
+    draw.text((180, 290), "cortensor-bridge v0.2.0", font=FONT_HERO, fill=TEXT)
     draw.text(
         (180, 368),
         "OpenMinion 0.1.25 Local Manifest Plugin & Streamed Cutover Workbench",
@@ -101,9 +101,9 @@ def _render_intro_frame(progress: float) -> Image.Image:
     bullets = [
         "1. Reusable openminion.tools plugin (probe_endpoint, check_tool_fidelity, audit_posture, write_cutover_profile)",
         "2. Deterministic zero-key Cortensor Router & Portal Fault Simulator",
-        "3. Live Gemini 3.1 Flash Lite APIRuntime.submit_turn() streamed approve/deny + SQLite ledger",
-        "4. Cross-provider PoI consistency testing on Gemma 4 & Groq Qwen 3.8 + 10/10 pytest suite",
-        "5. Four original reproducible OpenMinion bug reports (#1009, #1010, #1011, #1012)",
+        "3. Live Cortensor Portal (api.cortensor.app/v1) PoI fidelity, SSE, tool calls & Brain diagnostics",
+        "4. Streamed submit_turn() cutover (Gemini 3.1), Groq/Gemma 4 telemetry & 11/11 pytest suite",
+        "5. Four OpenMinion issues (#1009-#1012) confirmed 4/4 on dev (Draft PRs #1013-#1015)",
     ]
     y = 465
     for b in bullets:

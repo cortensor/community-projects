@@ -151,11 +151,14 @@ def test_write_cutover_profile_rejects_plaintext_secrets_and_creates_backup(
     spec.loader.exec_module(mod)
 
     out_dir = tmp_path / "cutover_out"
-    with pytest.raises(ValueError, match="secret-like"):
-        mod.write_cutover_profile(
-            {"output_dir": str(out_dir), "api_key_env": "gsk_fake_secret_prefix"},
-            None,
-        )
+    for bad_prefix in ("gsk_fake_secret_prefix", "ctp_fake_portal_secret"):
+        with pytest.raises(ValueError, match="secret-like"):
+            mod.write_cutover_profile(
+                {"output_dir": str(out_dir), "api_key_env": bad_prefix},
+                None,
+            )
+        with pytest.raises(ValueError, match="environment variable name"):
+            mod._auth_headers(bad_prefix)
 
     first = mod.write_cutover_profile(
         {
@@ -186,3 +189,39 @@ def test_write_cutover_profile_rejects_plaintext_secrets_and_creates_backup(
     assert len(backups) == 1
     written = json.loads(Path(second["config_path"]).read_text(encoding="utf-8"))
     assert written["agents"]["default"]["provider"] == "openai"
+
+
+def test_detect_envelope_findings_for_live_portal_quirks() -> None:
+    import importlib.util
+
+    plugin_py = default_plugin_dir() / "cortensor_bridge.py"
+    spec = importlib.util.spec_from_file_location("cortensor_bridge_plugin_env", plugin_py)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    nested = json.dumps(
+        {
+            "status": "ok",
+            "router_pool": "Managed router pool",
+            "data": {"choices": [{"index": 0, "text": "OK", "finish_reason": "stop"}]},
+        }
+    )
+    assert "nested_gateway_data_choices_envelope" in mod._detect_envelope_findings(
+        nested, "application/json", "https://api.cortensor.app/v1/completions"
+    )
+
+    exhausted = json.dumps(
+        {
+            "choices": [
+                {
+                    "index": 0,
+                    "finish_reason": "length",
+                    "message": {"content": "", "reasoning": "Thinking step 1..."},
+                }
+            ]
+        }
+    )
+    assert "reasoning_budget_exhausted_empty_content" in mod._detect_envelope_findings(
+        exhausted, "application/json", "https://api.cortensor.app/v1/chat/completions"
+    )

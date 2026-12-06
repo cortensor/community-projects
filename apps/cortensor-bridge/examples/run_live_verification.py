@@ -1,7 +1,8 @@
-"""Run live $0 model verification across Gemini, Gemma 4, and Groq using OpenMinion 0.1.25."""
+"""Run live $0 model verification across Cortensor Portal, Gemini, Gemma 4, and Groq using OpenMinion 0.1.25."""
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import os
@@ -12,12 +13,15 @@ import time
 from pathlib import Path
 from typing import Any
 
+import httpx
 from openminion.base.config import (
     ActionPolicyMatchConfig,
     ActionPolicyRuleConfig,
     load_config,
     save_config,
 )
+from openminion.modules.llm.providers.cortensor.adapter import CortensorProvider
+from openminion.modules.llm.schemas import LLMRequest, Message
 
 from cortensor_bridge.ledger import CutoverLedger
 from cortensor_bridge.workbench import (
@@ -45,6 +49,7 @@ def _setup_agent_config(
     model: str,
     timeout_seconds: int = 120,
     enable_plugin: bool = True,
+    api_key_env_override: str | None = None,
 ) -> tuple[Path, Path]:
     data = home / ".openminion"
     home.mkdir(parents=True, exist_ok=True)
@@ -53,6 +58,10 @@ def _setup_agent_config(
     env["OPENMINION_HOME"] = str(home)
     env["OPENMINION_DATA_ROOT"] = str(data)
     env["OPENMINION_PLUGIN_PATHS"] = str(default_plugin_dir())
+    if provider == "cortensor-portal" and not env.get("CORTENSOR_API_KEY"):
+        portal_key = env.get("CORTENSOR_PORTAL_API_KEY", "").strip()
+        if portal_key:
+            env["CORTENSOR_API_KEY"] = portal_key
 
     proc = subprocess.run(
         [
@@ -97,11 +106,26 @@ def _setup_agent_config(
         p_obj = getattr(cfg.providers, p_name, None)
         if p_obj is not None and hasattr(p_obj, "timeout_seconds"):
             p_obj.timeout_seconds = timeout_seconds
+    if api_key_env_override:
+        cfg.providers.openai.api_key_env = api_key_env_override
+        for agent_cfg in cfg.agents.values():
+            for conn in (agent_cfg.model_connections or {}).values():
+                if isinstance(conn, dict) and conn.get("provider") == "openai":
+                    overrides = conn.get("provider_config_overrides")
+                    if isinstance(overrides, dict):
+                        overrides["api_key_env"] = api_key_env_override
+                        overrides["timeout_seconds"] = timeout_seconds
     save_config(cfg, str(cfg_path))
     return cfg_path, data
 
 
-def _run_doctor(home: Path, data: Path, cfg_path: Path) -> dict[str, Any]:
+def _run_doctor(
+    home: Path,
+    data: Path,
+    cfg_path: Path,
+    *,
+    check_turn_timeout: int = 60,
+) -> dict[str, Any]:
     om_exe = str(Path(sys.executable).with_name("openminion.exe"))
     env = dict(os.environ)
     env["OPENMINION_HOME"] = str(home)
@@ -110,7 +134,7 @@ def _run_doctor(home: Path, data: Path, cfg_path: Path) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for label, extra_args, tout in (
         ("doctor_static", ["doctor", "--json"], 45),
-        ("doctor_check_turn", ["doctor", "--check-turn", "--json"], 60),
+        ("doctor_check_turn", ["doctor", "--check-turn", "--json"], check_turn_timeout),
     ):
         try:
             proc = subprocess.run(
@@ -379,15 +403,277 @@ def run_all() -> dict[str, Any]:
     return report
 
 
-def main() -> int:
-    with scoped_plugin_paths(None):
-        report = run_all()
+def run_cortensor_portal(mod: Any, *, model: str = "oss-20b") -> dict[str, Any]:
+    portal_key = os.environ.get("CORTENSOR_PORTAL_API_KEY", "").strip()
+    if not portal_key:
+        raise RuntimeError("CORTENSOR_PORTAL_API_KEY is unset")
+
+    portal_report: dict[str, Any] = {
+        "base_url": "https://api.cortensor.app/v1",
+        "primary_model": model,
+        "probes": {},
+    }
+
+    print("[portal] Checking /v1/models, /v1/completions, /v1/messages, and CortensorProvider...", flush=True)
+    headers = {
+        "Authorization": f"Bearer {portal_key}",
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    with httpx.Client(timeout=45.0, trust_env=False) as client:
+        t0 = time.perf_counter()
+        r_models = client.get("https://api.cortensor.app/v1/models", headers=headers)
+        models_ids: list[str] = []
+        try:
+            models_ids = [
+                str(m.get("id"))
+                for m in (r_models.json().get("data") or [])
+                if isinstance(m, dict) and m.get("id")
+            ]
+        except (json.JSONDecodeError, TypeError, ValueError):
+            models_ids = []
+        portal_report["probes"]["v1_models"] = {
+            "status_code": r_models.status_code,
+            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "model_ids": models_ids,
+        }
+
+        t0 = time.perf_counter()
+        r_comp = client.post(
+            "https://api.cortensor.app/v1/completions",
+            headers=headers,
+            json={"model": model, "prompt": "Return OK", "max_tokens": 32, "stream": False},
+        )
+        comp_envelope_keys: list[str] = []
+        try:
+            comp_json = r_comp.json()
+            if isinstance(comp_json, dict):
+                comp_envelope_keys = sorted(comp_json.keys())
+        except (json.JSONDecodeError, TypeError, ValueError):
+            comp_envelope_keys = []
+        portal_report["probes"]["v1_completions"] = {
+            "status_code": r_comp.status_code,
+            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "content_type": r_comp.headers.get("content-type", ""),
+            "envelope_keys": comp_envelope_keys,
+        }
+
+        t0 = time.perf_counter()
+        r_msg = client.post(
+            "https://api.cortensor.app/v1/messages",
+            headers={
+                "x-api-key": portal_key,
+                "anthropic-version": "2023-06-01",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": model,
+                "max_tokens": 32,
+                "messages": [{"role": "user", "content": "Return OK"}],
+            },
+        )
+        portal_report["probes"]["v1_messages"] = {
+            "status_code": r_msg.status_code,
+            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "content_type": r_msg.headers.get("content-type", ""),
+        }
+
+    prov = CortensorProvider()
+    t0 = time.perf_counter()
+    try:
+        resp = prov.complete(
+            LLMRequest(
+                provider="cortensor",
+                model=model,
+                messages=[Message(role="user", content="Reply with OK")],
+                max_output_tokens=32,
+            ),
+            {
+                "base_url": "https://api.cortensor.app/v1",
+                "api_mode": "openai_chat",
+                "api_key": portal_key,
+                "timeout_seconds": 60,
+            },
+        )
+        portal_report["probes"]["cortensor_provider_openai_chat"] = {
+            "ok": True,
+            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "output_text": resp.output_text[:120],
+            "total_tokens": resp.usage.total_tokens if resp.usage else None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        portal_report["probes"]["cortensor_provider_openai_chat"] = {
+            "ok": False,
+            "latency_ms": int((time.perf_counter() - t0) * 1000),
+            "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+        }
+    finally:
+        prov.close()
+
+    print(f"[portal] Running probe_endpoint + check_tool_fidelity on {model}...", flush=True)
+    portal_report["probes"][model] = mod.probe_endpoint(
+        {
+            "base_url": "https://api.cortensor.app/v1",
+            "mode": "openai_chat",
+            "model": model,
+            "api_key_env": "CORTENSOR_PORTAL_API_KEY",
+            "timeout_seconds": 45.0,
+        },
+        None,
+    )
+    portal_report["probes"][f"{model}_fidelity"] = mod.check_tool_fidelity(
+        {
+            "base_url": "https://api.cortensor.app/v1",
+            "model": model,
+            "api_key_env": "CORTENSOR_PORTAL_API_KEY",
+            "runs": 3,
+            "timeout_seconds": 45.0,
+        },
+        None,
+    )
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+        tmp = Path(td)
+        portal_home = tmp / "portal_home"
+        cfg_path, data_dir = _setup_agent_config(
+            home=portal_home,
+            provider="cortensor-portal",
+            model=model,
+            timeout_seconds=180,
+            api_key_env_override="CORTENSOR_PORTAL_API_KEY",
+        )
+        print(f"[portal] Running openminion doctor --check-turn --json on {model}...", flush=True)
+        portal_report["doctor"] = _run_doctor(
+            portal_home,
+            data_dir,
+            cfg_path,
+            check_turn_timeout=90,
+        )
+
+        ledger = CutoverLedger(tmp / "portal_ledger.db")
+        runtime = build_bridge_runtime(
+            cfg_path,
+            home_root=portal_home,
+            data_root=data_dir,
+        )
+        try:
+            print(f"[portal] Turn 1 ({model}): audit_posture (READ_ONLY)...", flush=True)
+            t1 = submit_cutover_turn(
+                runtime,
+                ledger,
+                request_id="live-portal-audit",
+                message=(
+                    f"Audit the OpenMinion config at {cfg_path} using "
+                    "plugin.cortensor_bridge.audit_posture and summarize readiness."
+                ),
+                session_id="live-portal-audit-1",
+                allowed_tools=["plugin.cortensor_bridge.audit_posture"],
+                forced_tools=["plugin.cortensor_bridge.audit_posture"],
+                timeout_seconds=180.0,
+            )
+            portal_report["turn_1_audit"] = {
+                "trace_id": t1.trace_id,
+                "errors": t1.errors,
+                "stats": t1.stats,
+                "chunk_count": len(t1.chunks),
+                "final_text": t1.final_text[:300],
+            }
+
+            deny_dir = tmp / "portal_deny_out"
+            print(f"[portal] Turn 2 ({model}): write_cutover_profile (streamed DENY)...", flush=True)
+            t2 = submit_cutover_turn(
+                runtime,
+                ledger,
+                request_id="live-portal-deny",
+                message=(
+                    f"Call plugin.cortensor_bridge.write_cutover_profile with output_dir={str(deny_dir)!r}, "
+                    "target_mode='cortensor-portal', base_url='https://api.cortensor.app/v1', model='oss-20b'."
+                ),
+                session_id="live-portal-deny-1",
+                approval_decision="deny",
+                allowed_tools=["plugin.cortensor_bridge.write_cutover_profile"],
+                forced_tools=["plugin.cortensor_bridge.write_cutover_profile"],
+                timeout_seconds=180.0,
+            )
+            portal_report["turn_2_deny"] = {
+                "trace_id": t2.trace_id,
+                "approval_events_count": len(t2.approval_events),
+                "files_written": (deny_dir / "agents.cortensor.json").exists(),
+                "errors": t2.errors,
+                "stats": t2.stats,
+                "final_text": t2.final_text[:300],
+            }
+
+            allow_dir = tmp / "portal_allow_out"
+            print(f"[portal] Turn 3 ({model}): write_cutover_profile (streamed ALLOW_ONCE)...", flush=True)
+            t3 = submit_cutover_turn(
+                runtime,
+                ledger,
+                request_id="live-portal-allow",
+                message=(
+                    f"Call plugin.cortensor_bridge.write_cutover_profile with output_dir={str(allow_dir)!r}, "
+                    "target_mode='cortensor-portal', base_url='https://api.cortensor.app/v1', "
+                    "model='oss-20b', api_key_env='CORTENSOR_PORTAL_API_KEY'."
+                ),
+                session_id="live-portal-allow-1",
+                approval_decision="allow_once",
+                allowed_tools=["plugin.cortensor_bridge.write_cutover_profile"],
+                forced_tools=["plugin.cortensor_bridge.write_cutover_profile"],
+                timeout_seconds=180.0,
+            )
+            receipt_path = allow_dir / "cutover_receipt.json"
+            receipt_data = (
+                json.loads(receipt_path.read_text(encoding="utf-8"))
+                if receipt_path.exists()
+                else None
+            )
+            portal_report["turn_3_allow"] = {
+                "trace_id": t3.trace_id,
+                "approval_events_count": len(t3.approval_events),
+                "config_written": (allow_dir / "agents.cortensor.json").exists(),
+                "env_example_written": (allow_dir / ".env.cortensor.example").exists(),
+                "receipt_written": receipt_path.exists(),
+                "config_sha256": receipt_data.get("config_sha256") if receipt_data else None,
+                "errors": t3.errors,
+                "stats": t3.stats,
+                "final_text": t3.final_text[:300],
+            }
+            portal_report["ledger_rows"] = len(ledger.list_requests())
+        finally:
+            runtime.close()
+
+    return portal_report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run live OpenMinion 0.1.25 model verification.")
+    parser.add_argument(
+        "--portal-only",
+        action="store_true",
+        help="Run only Cortensor Portal checks and merge into existing live_verification_report.json.",
+    )
+    parser.add_argument("--portal-model", default="oss-20b")
+    args = parser.parse_args(argv)
+
     out_path = (
         Path(__file__).resolve().parent / "live_runs" / "live_verification_report.json"
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    mod = _load_plugin_module()
+
+    with scoped_plugin_paths(None):
+        if args.portal_only and out_path.exists():
+            report = json.loads(out_path.read_text(encoding="utf-8"))
+            report["generated_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            report["python_version"] = sys.version.split()[0]
+            report["openminion_version"] = __import__("openminion").__version__
+        else:
+            report = run_all()
+        if os.environ.get("CORTENSOR_PORTAL_API_KEY"):
+            report["cortensor_portal"] = run_cortensor_portal(mod, model=args.portal_model)
+
     serialized = json.dumps(report, indent=2) + "\n"
-    for forbidden in ("gsk_", "ghp_", "AQ.Ab8"):
+    for forbidden in ("ctp_", "gsk_", "ghp_", "AQ.Ab8"):
         assert forbidden not in serialized, f"Potential secret prefix {forbidden} detected"
     out_path.write_text(serialized, encoding="utf-8")
     print("Wrote:", out_path, flush=True)
