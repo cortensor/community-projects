@@ -1,0 +1,16 @@
+Evidence for the approvals block (docs/BUILDING_BLOCKS.md §4) and F-05.
+
+$ python tmp/probe_approval2.py          # scripted model, 2026-12-06 22:18 KST
+APPROVAL REQUESTED: propose_label_change {'number': 1012, 'labels': ['bug', 'area:api'],
+                                          'reason': 'critical replay bug'} call_propose_label_change
+TEXT: 'openminion: [act] closure judgment unavailable; turn marked unverified and stopped.
+       Inspect the closure judge before retrying; earlier tool side effects may exist.'
+TOOL CALLS SEEN: [('fetch_new_issues', {'limit': 5}),
+                  ('propose_label_change', {'number': 1012, 'labels': ['bug', 'area:api'],
+                                            'reason': 'critical replay bug'})]
+APPROVALS: [('propose_label_change', {'number': 1012, 'labels': ['bug', 'area:api'],
+                                      'reason': 'critical replay bug'})]
+
+Reading: the callback fired once for the write tool only, the read tool never
+prompted, and the approved tool executed. The turn then reported a closure
+failure and replaced the answer, after the side effect had already run.

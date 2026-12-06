@@ -1,0 +1,63 @@
+{
+ "summary": "Four new issues are reported across the API, plugin path resolution, and Cortensor provider. Issue 1012 is the top priority because it reports subsequent session turns silently replaying Turn 1, breaking the core conversation flow.",
+ "top_priority": 1012,
+ "issues": [
+  {
+   "number": 1012,
+   "kind": "bug",
+   "area": "api/session handling",
+   "severity": "high",
+   "duplicate_of": null,
+   "needs_info": true,
+   "suggested_labels": [
+    "bug",
+    "api"
+   ],
+   "one_line": "With deliver=False, later turns for the same session reportedly replay Turn 1.",
+   "next_action": "Request a minimal reproduction showing consecutive submit_turn calls and their results."
+  },
+  {
+   "number": 1011,
+   "kind": "bug",
+   "area": "plugins/path resolution",
+   "severity": "medium",
+   "duplicate_of": null,
+   "needs_info": true,
+   "suggested_labels": [
+    "bug",
+    "plugins"
+   ],
+   "one_line": "Default plugin discovery reportedly ignores home_root when OPENMINION_PLUGIN_PATHS is unset.",
+   "next_action": "Request a minimal reproduction with the home_root, manifest location, and discovered plugins."
+  },
+  {
+   "number": 1010,
+   "kind": "bug",
+   "area": "llm/cortensor",
+   "severity": "medium",
+   "duplicate_of": null,
+   "needs_info": true,
+   "suggested_labels": [
+    "bug",
+    "llm",
+    "cortensor"
+   ],
+   "one_line": "Cortensor reportedly mishandles a top-level message with valid choices and overrides explicit token limits.",
+   "next_action": "Request sample provider responses and configuration demonstrating both defects."
+  },
+  {
+   "number": 1009,
+   "kind": "bug",
+   "area": "api/submit_turn",
+   "severity": "medium",
+   "duplicate_of": null,
+   "needs_info": true,
+   "suggested_labels": [
+    "bug",
+    "api"
+   ],
+   "one_line": "submit_turn reportedly rejects an omitted session_id and drops target despite the documented API.",
+   "next_action": "Request a minimal reproduction with the documented call and expected target behavior."
+  }
+ ]
+}

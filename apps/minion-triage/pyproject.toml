@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minion-triage"
+version = "0.1.0"
+description = "A repeatable GitHub issue-triage agent built on the OpenMinion 0.1 Python SDK"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "openminion>=0.1.25,<0.2",
+  "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+minion-triage = "minion_triage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["minion_triage*"]

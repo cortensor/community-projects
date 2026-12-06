@@ -1,0 +1,350 @@
+[
+  {
+    "url": "https://api.github.com/repos/openminion/openminion/issues/1012",
+    "repository_url": "https://api.github.com/repos/openminion/openminion",
+    "labels_url": "https://api.github.com/repos/openminion/openminion/issues/1012/labels{/name}",
+    "comments_url": "https://api.github.com/repos/openminion/openminion/issues/1012/comments",
+    "events_url": "https://api.github.com/repos/openminion/openminion/issues/1012/events",
+    "html_url": "https://github.com/openminion/openminion/issues/1012",
+    "id": 6826626128,
+    "node_id": "I_kwDOTCvjEc8AAAABluYMUA",
+    "number": 1012,
+    "title": "api: APIRuntime.submit_turn(deliver=False) silently replays Turn 1 on subsequent turns for the same session_id",
+    "user": {
+      "login": "Terrakin99",
+      "id": 364360058,
+      "node_id": "U_kgDOFbexeg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/364360058?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Terrakin99",
+      "html_url": "https://github.com/Terrakin99",
+      "followers_url": "https://api.github.com/users/Terrakin99/followers",
+      "following_url": "https://api.github.com/users/Terrakin99/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Terrakin99/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Terrakin99/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Terrakin99/subscriptions",
+      "organizations_url": "https://api.github.com/users/Terrakin99/orgs",
+      "repos_url": "https://api.github.com/users/Terrakin99/repos",
+      "events_url": "https://api.github.com/users/Terrakin99/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Terrakin99/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [
+
+    ],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-06T12:10:13Z",
+    "updated_at": "2026-12-06T12:10:13Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "NONE",
+    "issue_field_values": [
+
+    ],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "**Environment**\n- OpenMinion: `0.1.25` (PyPI) and `dev` (`e2689d8`)\n- Python: `3.15.2` (Windows)\n- Surface: `openminion.api.APIRuntime.submit_turn()`\n\n**Summary**\nWhen an application calls `APIRuntime.submit_turn()` with `deliver=False` (as shown in `docs/building-agentic-applications.md` and `tests/api/test_agent_sessions.py`) and reuses the same `session_id` for a second turn with a different message, Turn 2 never executes the agent loop. Instead, it silently replays Turn 1's `final_text` with `replayed_response=\"true\"` and empty `stats={}`.\n\n**Relation to earlier issues**\n- `#324` fixed this for `Agent.run` by setting `CALLER_HANDLES_DELIVERY_METADATA_KEY = \"true\"` inside `Agent._build_payload`.\n- `#556` covers `openminion run --session`.\n- `APIRuntime.submit_turn()` (and `submit_turn_payload` in `src/openminion/services/runtime/ingress/__init__.py`) does not set `caller_handles_delivery=\"true\"` when `deliver=False`.\n\n**Steps to reproduce**\n```python\nimport tempfile\nfrom pathlib import Path\nfrom openminion.api import APIRuntime\nfrom openminion.base.config import AgentProfileConfig, OpenMinionConfig, save_config\n\nwith tempfile.TemporaryDirectory() as td:\n    tmp = Path(td)\n    cfg = OpenMinionConfig()\n    cfg.agents[\"default\"] = AgentProfileConfig(\n        name=\"default\",\n        provider=\"echo\",\n        default_channel=\"console\",\n    )\n    cfg.default_agent = \"default\"\n    cfg.storage.path = str(tmp / \"state.db\")\n    cfg_path = tmp / \"agents.json\"\n    save_config(cfg, str(cfg_path))\n\n    rt = APIRuntime.from_config_path(\n        str(cfg_path),\n        home_root=tmp / \"home\",\n        data_root=tmp / \"data\",\n    )\n    try:\n        r1 = rt.submit_turn(\n            payload={\"message\": \"alpha\", \"session_id\": \"s-replay\", \"deliver\": False}\n        ).result(timeout_s=15)\n        r2 = rt.submit_turn(\n            payload={\"message\": \"beta\", \"session_id\": \"s-replay\", \"deliver\": False}\n        ).result(timeout_s=15)\n        print(\"Turn 1:\", repr(r1.final_text), \"stats:\", r1.stats)\n        print(\"Turn 2:\", repr(r2.final_text), \"replayed:\", r2.metadata.get(\"replayed_response\"), \"stats:\", r2.stats)\n    finally:\n        rt.close()\n```\n\n**Actual behavior (observed on `0.1.25` and `dev` `e2689d8`)**\n```text\nTurn 1: 'default: alpha' stats: {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 569}\nTurn 2: 'default: alpha' replayed: true stats: {}\n```\n\n**Root cause in `dev`**\nIn `src/openminion/services/gateway/turn/flow_routing.py` lines 98-117 (`_pending_replay_response`) and lines 175-195, Turn 1 with `deliver=False` and no `caller_handles_delivery=\"true\"` never records `response.delivered`, leaving the outbound message pending. On Turn 2 for the same `session_id`, `resolve_thread_routing_decision()` selects `THREAD_DECISION_REPLAY`, and `_pending_replay_response()` returns Turn 1's message verbatim without running Turn 2.\n\n**Expected behavior**\nCalling `APIRuntime.submit_turn()` with `deliver=False` and a new message on an existing `session_id` should execute a new turn (for example by recording caller-handled delivery when `deliver=False` on `submit_turn`, matching `Agent._build_payload`).\n\nIf confirmed in scope, I can submit a minimal fix and regression test against `dev`.",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/openminion/openminion/issues/1012/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/openminion/openminion/issues/1012/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null
+  },
+  {
+    "url": "https://api.github.com/repos/openminion/openminion/issues/1011",
+    "repository_url": "https://api.github.com/repos/openminion/openminion",
+    "labels_url": "https://api.github.com/repos/openminion/openminion/issues/1011/labels{/name}",
+    "comments_url": "https://api.github.com/repos/openminion/openminion/issues/1011/comments",
+    "events_url": "https://api.github.com/repos/openminion/openminion/issues/1011/events",
+    "html_url": "https://github.com/openminion/openminion/issues/1011",
+    "id": 6826358976,
+    "node_id": "I_kwDOTCvjEc8AAAABluH4wA",
+    "number": 1011,
+    "title": "plugins: _build_default_plugin_registry() ignores APIRuntime home_root when OPENMINION_PLUGIN_PATHS is unset",
+    "user": {
+      "login": "Terrakin99",
+      "id": 364360058,
+      "node_id": "U_kgDOFbexeg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/364360058?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Terrakin99",
+      "html_url": "https://github.com/Terrakin99",
+      "followers_url": "https://api.github.com/users/Terrakin99/followers",
+      "following_url": "https://api.github.com/users/Terrakin99/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Terrakin99/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Terrakin99/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Terrakin99/subscriptions",
+      "organizations_url": "https://api.github.com/users/Terrakin99/orgs",
+      "repos_url": "https://api.github.com/users/Terrakin99/repos",
+      "events_url": "https://api.github.com/users/Terrakin99/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Terrakin99/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [
+
+    ],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-06T11:43:31Z",
+    "updated_at": "2026-12-06T11:43:31Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "NONE",
+    "issue_field_values": [
+
+    ],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "**Environment**\n- OpenMinion: `0.1.25` (PyPI) and `dev` (`e2689d8`)\n- Python: `3.15.2` (Windows)\n- Surface: `APIRuntime.from_config_path(..., home_root=..., data_root=...)` with local manifest plugins\n\n**Summary**\nWhen `OPENMINION_PLUGIN_PATHS` is unset, `resolve_services_plugin_paths()` accepts `home_root` and `runtime_env` so discovery looks under `<home_root>/src/openminion/extensions/custom`. However, `_build_default_plugin_registry()` calls `resolve_services_plugin_paths(None)` with no arguments, so an isolated `APIRuntime` configured with `home_root=...` ignores `home_root` and falls back to `Path.cwd()`.\n\n**Steps to reproduce**\n```python\nimport json\nimport os\nimport tempfile\nfrom pathlib import Path\nfrom openminion.api import APIRuntime\nfrom openminion.base.config import AgentProfileConfig, OpenMinionConfig, save_config\n\nPLUGIN_PY = '''from pydantic import BaseModel\nfrom openminion.tools import Plugin, ToolDecl, ToolFamilySpec, build_registrar\n\nclass PingArgs(BaseModel):\n    value: str\n\ndef ping(args, context):\n    del context\n    return {\"pong\": args[\"value\"]}\n\nREGISTRAR = build_registrar(\n    ToolFamilySpec(\n        module_id=\"repro.homeplug\",\n        tools=(\n            ToolDecl(\n                name=\"plugin.repro.homeplug.ping\",\n                args_model=PingArgs,\n                handler=ping,\n                description=\"Echo ping value.\",\n                min_scope=\"READ_ONLY\",\n                idempotent=True,\n            ),\n        ),\n    )\n)\n\nclass HomePlugPlugin(Plugin):\n    name = \"repro-homeplug\"\n'''\n\nos.environ.pop(\"OPENMINION_PLUGIN_PATHS\", None)\nwith tempfile.TemporaryDirectory() as td:\n    root = Path(td)\n    home = root / \"isolated_home\"\n    data = root / \"isolated_data\"\n    pdir = home / \"src\" / \"openminion\" / \"extensions\" / \"custom\" / \"homeplug\"\n    pdir.mkdir(parents=True)\n    (pdir / \"homeplug.py\").write_text(PLUGIN_PY, encoding=\"utf-8\")\n    (pdir / \"homeplug.manifest.json\").write_text(json.dumps({\n        \"id\": \"repro.homeplug\",\n        \"name\": \"HomePlug Repro\",\n        \"version\": \"0.1.0\",\n        \"contract_version\": \"1\",\n        \"description\": \"Minimal manifest plugin.\",\n        \"config_schema\": {\"type\": \"object\"},\n        \"trust_tier\": \"local-dev\",\n        \"requested_capabilities\": [],\n        \"provenance\": {\"source\": \"local-path\", \"verified\": False},\n    }), encoding=\"utf-8\")\n\n    cfg = OpenMinionConfig()\n    cfg.agents[\"default\"] = AgentProfileConfig(name=\"default\", provider=\"echo\", default_channel=\"console\")\n    cfg.default_agent = \"default\"\n    cfg.storage.path = str(root / \"state.db\")\n    cfg.enabled_plugins = [\"repro.homeplug\"]\n    cfg_path = root / \"agents.json\"\n    save_config(cfg, str(cfg_path))\n\n    rt = APIRuntime.from_config_path(str(cfg_path), home_root=home, data_root=data)\n```\n\n**Actual behavior (observed on `0.1.25` and `dev` `e2689d8`)**\n```text\nRuntimeError: Enabled plugin was not found: repro.homeplug. Checked built-ins and discovery roots.\n```\n\n**Root cause in `dev`**\n`src/openminion/services/runtime/plugins/registry.py` line 153 calls `resolve_services_plugin_paths(None)` without forwarding `home_root` or `runtime_env`, while `src/openminion/services/config.py` lines 124-156 explicitly support `home_root` and `runtime_env` for isolated roots.\n\n**Expected behavior**\nWhen `APIRuntime` or bootstrap initializes plugins with an explicit `home_root` (or `OPENMINION_HOME`), `resolve_services_plugin_paths` should receive that `home_root` and `runtime_env` instead of falling back to `Path.cwd()`.\n\nIf confirmed in scope, I can submit a minimal fix and test against `dev`.",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/openminion/openminion/issues/1011/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/openminion/openminion/issues/1011/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null
+  },
+  {
+    "url": "https://api.github.com/repos/openminion/openminion/issues/1010",
+    "repository_url": "https://api.github.com/repos/openminion/openminion",
+    "labels_url": "https://api.github.com/repos/openminion/openminion/issues/1010/labels{/name}",
+    "comments_url": "https://api.github.com/repos/openminion/openminion/issues/1010/comments",
+    "events_url": "https://api.github.com/repos/openminion/openminion/issues/1010/events",
+    "html_url": "https://github.com/openminion/openminion/issues/1010",
+    "id": 6826358853,
+    "node_id": "I_kwDOTCvjEc8AAAABluH4RQ",
+    "number": 1010,
+    "title": "llm(cortensor): CortensorProvider fails on top-level \"message\" with valid choices and overrides explicit max_output_tokens below 4096",
+    "user": {
+      "login": "Terrakin99",
+      "id": 364360058,
+      "node_id": "U_kgDOFbexeg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/364360058?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Terrakin99",
+      "html_url": "https://github.com/Terrakin99",
+      "followers_url": "https://api.github.com/users/Terrakin99/followers",
+      "following_url": "https://api.github.com/users/Terrakin99/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Terrakin99/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Terrakin99/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Terrakin99/subscriptions",
+      "organizations_url": "https://api.github.com/users/Terrakin99/orgs",
+      "repos_url": "https://api.github.com/users/Terrakin99/repos",
+      "events_url": "https://api.github.com/users/Terrakin99/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Terrakin99/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [
+
+    ],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-06T11:43:31Z",
+    "updated_at": "2026-12-06T11:43:31Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "NONE",
+    "issue_field_values": [
+
+    ],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "**Environment**\n- OpenMinion: `0.1.25` (PyPI) and `dev` (`e2689d8`)\n- Python: `3.15.2` (Windows)\n- Provider module: `src/openminion/modules/llm/providers/cortensor/adapter.py`\n\n**Summary**\nTwo related defects in `CortensorProvider`:\n1. `_post_with_retries()` checks `_extract_error_message(response_payload)` unconditionally before checking whether `choices` contains a valid assistant response, and `_extract_error_message()` treats any non-empty top-level `\"message\"` string as an error. A valid HTTP 200 payload containing `\"status\": \"ok\", \"message\": \"completed\"` alongside valid `choices` is rejected as `PROVIDER_ERROR`.\n2. `_resolve_max_tokens()` sets `min_tokens = self._DEFAULT_MAX_TOKENS_FLOOR` (`4096`) and returns `max(resolved, min_tokens)`, which overrides explicit smaller budgets passed via `request.max_output_tokens` or `config[\"max_tokens\"]`.\n\n**Steps to reproduce**\n```python\nimport json\nimport threading\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom openminion.modules.llm.errors import LLMCtlError\nfrom openminion.modules.llm.providers.cortensor.adapter import CortensorProvider\nfrom openminion.modules.llm.schemas import LLMRequest, Message\n\ncaptured = []\n\nclass Handler(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *args):\n        return\n\n    def do_POST(self):\n        raw = self.rfile.read(int(self.headers.get(\"Content-Length\", \"0\")))\n        captured.append(json.loads(raw.decode(\"utf-8\")))\n        body = json.dumps({\n            \"id\": \"cmpl-test-1\",\n            \"status\": \"ok\",\n            \"message\": \"completed\",\n            \"choices\": [\n                {\n                    \"index\": 0,\n                    \"message\": {\"role\": \"assistant\", \"content\": \"pong\"},\n                    \"finish_reason\": \"stop\",\n                }\n            ],\n        }).encode(\"utf-8\")\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"application/json\")\n        self.send_header(\"Content-Length\", str(len(body)))\n        self.end_headers()\n        self.wfile.write(body)\n\nserver = HTTPServer((\"127.0.0.1\", 0), Handler)\nthreading.Thread(target=server.serve_forever, daemon=True).start()\nprovider = CortensorProvider()\ntry:\n    req = LLMRequest(\n        provider=\"cortensor\",\n        model=\"gpt-oss-20b\",\n        messages=[Message(role=\"user\", content=\"ping\")],\n        max_output_tokens=256,\n    )\n    cfg = {\n        \"base_url\": f\"http://127.0.0.1:{server.server_address[1]}/api/v2/completions\",\n        \"api_mode\": \"cortensor_completion\",\n        \"session_id\": 1,\n        \"result_wait_attempts\": 1,\n        \"empty_result_max_attempts\": 1,\n        \"max_tokens\": 512,\n    }\n    try:\n        provider.complete(req, cfg)\n    except LLMCtlError as exc:\n        print(\"Error raised:\", exc.code, exc.message)\n    print(\"Outgoing max_tokens:\", captured[0][\"max_tokens\"])\nfinally:\n    provider.close()\n    server.shutdown()\n    server.server_close()\n```\n\n**Actual behavior (observed on `0.1.25` and `dev` `e2689d8`)**\n```text\nError raised: PROVIDER_ERROR Cortensor request failed: session_id=1: Cortensor error: completed\nOutgoing max_tokens: 4096\n```\n\n**Root cause in `dev`**\n- `src/openminion/modules/llm/providers/cortensor/adapter.py` lines 405-407 call `_extract_error_message()` before checking `self._response_has_text_or_tool_calls(response_payload)`, and lines 743-745 treat any non-empty top-level `payload.get(\"message\")` as a fatal provider error even when `error` is absent and `choices` is populated.\n- `adapter.py` lines 665-674 apply `_DEFAULT_MAX_TOKENS_FLOOR` (`4096`) unconditionally after reading `request.max_output_tokens` and `config.get(\"max_tokens\")`.\n\n**Expected behavior**\n1. A response with `error` unset and valid text or tool calls in `choices` should succeed even if a gateway includes an informational top-level `\"message\"` field (such as `\"completed\"` or `\"ok\"`).\n2. Explicit `request.max_output_tokens` (and/or explicit `config[\"max_tokens\"]` below 4096) should be respected rather than silently raised to 4096, reserving the 4096 floor for unset defaults.\n\nIf confirmed in scope, I can submit a minimal fix and unit tests against `dev`.",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/openminion/openminion/issues/1010/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/openminion/openminion/issues/1010/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null
+  },
+  {
+    "url": "https://api.github.com/repos/openminion/openminion/issues/1009",
+    "repository_url": "https://api.github.com/repos/openminion/openminion",
+    "labels_url": "https://api.github.com/repos/openminion/openminion/issues/1009/labels{/name}",
+    "comments_url": "https://api.github.com/repos/openminion/openminion/issues/1009/comments",
+    "events_url": "https://api.github.com/repos/openminion/openminion/issues/1009/events",
+    "html_url": "https://github.com/openminion/openminion/issues/1009",
+    "id": 6826358732,
+    "node_id": "I_kwDOTCvjEc8AAAABluH3zA",
+    "number": 1009,
+    "title": "api: APIRuntime.submit_turn() rejects omitted session_id and drops target",
+    "user": {
+      "login": "Terrakin99",
+      "id": 364360058,
+      "node_id": "U_kgDOFbexeg",
+      "avatar_url": "https://avatars.githubusercontent.com/u/364360058?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Terrakin99",
+      "html_url": "https://github.com/Terrakin99",
+      "followers_url": "https://api.github.com/users/Terrakin99/followers",
+      "following_url": "https://api.github.com/users/Terrakin99/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Terrakin99/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Terrakin99/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Terrakin99/subscriptions",
+      "organizations_url": "https://api.github.com/users/Terrakin99/orgs",
+      "repos_url": "https://api.github.com/users/Terrakin99/repos",
+      "events_url": "https://api.github.com/users/Terrakin99/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Terrakin99/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "labels": [
+
+    ],
+    "state": "open",
+    "locked": false,
+    "assignees": [
+
+    ],
+    "milestone": null,
+    "comments": 0,
+    "created_at": "2026-12-06T11:43:30Z",
+    "updated_at": "2026-12-06T11:43:30Z",
+    "closed_at": null,
+    "assignee": null,
+    "author_association": "NONE",
+    "issue_field_values": [
+
+    ],
+    "type": null,
+    "status": {
+      "id": 2,
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    "active_lock_reason": null,
+    "sub_issues_summary": {
+      "total": 0,
+      "completed": 0,
+      "percent_completed": 0
+    },
+    "issue_dependencies_summary": {
+      "blocked_by": 0,
+      "total_blocked_by": 0,
+      "blocking": 0,
+      "total_blocking": 0
+    },
+    "body": "**Environment**\n- OpenMinion: `0.1.25` (PyPI) and `dev` (`e2689d8`)\n- Python: `3.15.2` (Windows)\n- Surface: `openminion.api.APIRuntime.submit_turn()`\n\n**Summary**\n`docs/building-agentic-applications.md` documents `session_id` as an optional submission field on `APIRuntime.submit_turn(payload=...)`, matching `APIRuntime.run_turn()`. In practice, `submit_turn()` rejects an omitted `session_id` with `ValueError`, and silently drops `payload[\"target\"]` back to `\"api-user\"`.\n\n**Steps to reproduce**\n```python\nimport tempfile\nfrom pathlib import Path\nfrom openminion.api import APIRuntime\nfrom openminion.base.config import AgentProfileConfig, OpenMinionConfig, save_config\n\nwith tempfile.TemporaryDirectory() as td:\n    tmp = Path(td)\n    cfg = OpenMinionConfig()\n    cfg.agents[\"default\"] = AgentProfileConfig(\n        name=\"default\",\n        provider=\"echo\",\n        default_channel=\"console\",\n    )\n    cfg.default_agent = \"default\"\n    cfg.storage.path = str(tmp / \"state.db\")\n    cfg_path = tmp / \"agents.json\"\n    save_config(cfg, str(cfg_path))\n\n    rt = APIRuntime.from_config_path(\n        str(cfg_path),\n        home_root=tmp / \"home\",\n        data_root=tmp / \"data\",\n    )\n    try:\n        # 1) run_turn() generates a session_id and preserves target\n        run_res = rt.run_turn(payload={\"message\": \"hello\", \"target\": \"custom-target\"})\n        print(\"run_turn:\", bool(run_res.get(\"session_id\")), run_res.get(\"target\"))\n\n        # 2) submit_turn() raises ValueError when session_id is omitted\n        try:\n            rt.submit_turn(payload={\"message\": \"hello\"})\n        except ValueError as exc:\n            print(\"submit_turn omitted session_id:\", exc)\n\n        # 3) submit_turn() drops target when lifting payload fields\n        from openminion.services.runtime.ingress import (\n            build_manager_turn_request,\n            runtime_turn_request_from_manager_request,\n        )\n\n        mgr_req = build_manager_turn_request(\n            {\"message\": \"hello\", \"session_id\": \"s1\", \"target\": \"custom-target\"},\n            default_agent_id=\"default\",\n        )\n        rt_req = runtime_turn_request_from_manager_request(runtime=rt, request=mgr_req)\n        print(\"submit_turn mapped target:\", rt_req.target)\n    finally:\n        rt.close()\n```\n\n**Actual behavior (observed on `0.1.25` and `dev` `e2689d8`)**\n```text\nrun_turn: True custom-target\nsubmit_turn omitted session_id: `session_id` is required.\nsubmit_turn mapped target: api-user\n```\n\n**Root cause in `dev`**\n1. `src/openminion/services/runtime/ingress/requests.py` lines 148-154 (`build_manager_turn_request`) require a non-empty `session_id` and raise `ValueError(\"\\`session_id\\` is required.\")`, even though `runtime_turn_request_from_payload` (line 115) allows `session_id=None`.\n2. `src/openminion/services/runtime/ingress/requests.py` line 336 (`_lift_payload_fields`) lifts `(\"channel\", \"channel\")` and `(\"user\", \"user\")`, while `runtime_turn_request_from_manager_request` (line 216) reads `meta.get(\"user\")`. Any caller passing `\"target\"` (matching `run_turn()` and `RuntimeTurnRequest.target`) has `\"target\"` ignored and replaced with `\"api-user\"`.\n\n**Expected behavior**\n1. `APIRuntime.submit_turn()` should accept an omitted `session_id` (generating or delegating a fresh session ID cleanly, matching `run_turn()` and `docs/building-agentic-applications.md`), or `submit_turn` / docs should align explicitly.\n2. `payload[\"target\"]` should be preserved when `meta[\"user\"]` is absent.\n\n**Impact**\nApplications following the `APIRuntime.submit_turn()` guide in `docs/building-agentic-applications.md` fail immediately on one-shot turns without an explicit `session_id`, and multi-surface callers migrating from `run_turn()` to `submit_turn()` silently lose `target` routing metadata.\n\nIf confirmed in scope, I can submit a minimal fix and regression tests against `dev`.",
+    "closed_by": null,
+    "reactions": {
+      "url": "https://api.github.com/repos/openminion/openminion/issues/1009/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "timeline_url": "https://api.github.com/repos/openminion/openminion/issues/1009/timeline",
+    "performed_via_github_app": null,
+    "state_reason": null,
+    "pinned_comment": null
+  }
+]
