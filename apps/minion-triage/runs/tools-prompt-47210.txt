@@ -1,0 +1,17 @@
+Evidence for F-02: default tool exposure when `Agent(tools=...)` is omitted.
+
+Source: proxy log of a `followup` turn that did not pass `tools=`
+        (scripts/check_session.py before the fix, 2026-12-06 22:20 KST).
+
+  22:20:28  /v1/chat/completions   10,963 chars  -> 200
+  22:20:33  /v1/chat/completions   47,210 chars  -> 413  Prompt too long for the free Classic API:
+                                                          16,000 characters max
+  ...        retried 4 more times, identical body, 413 every time
+
+Same agent with `tools=[]`:
+  22:25:26  /v1/chat/completions   10,926 chars  -> 200
+  22:25:34  /v1/chat/completions   12,361 chars  -> 200
+  22:26:18  /v1/chat/completions    4,403 chars  -> 200   (turn completed)
+
+`openminion tools list --json` reports 106 tools for the same agent profile.
+Detail: docs/BUILDING_BLOCKS.md F-02.

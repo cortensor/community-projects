@@ -1,0 +1,32 @@
+Evidence for F-03 / F-07 / F-08: what a single tool turn sends.
+
+Captured with a recording OpenAI-compatible endpoint
+(work/dorahacks/probe/fake_openai_server.py), turn = "hello" or one triage turn,
+openminion 0.1.25, tool_call_strategy=hybrid unless noted.
+
+call 1 (entry / decide)   7,423 chars   2 system messages, 5,319 system chars
+                                         tools: [submit_output]
+call 2 (act, 2 app tools) 13,659 chars  1 system message, 9,248 system chars
+                                         tools: [fetch_new_issues, propose_label_change]
+call 3 (structured out)   2,900 chars
+call 4 (finalise)         3,451 chars
+
+with tool_call_strategy=native (F-07):
+call 1  7,195 chars     call 2  13,658 chars   (the 501-character text tool
+                         contract disappears; the system message count drops 2 -> 1)
+
+The 9,248-character system message contains:
+  - the brain "decide" contract and style overrides        ~7,900 chars
+  - my identity/instructions                               ~600 chars
+  - runtime grounding facts                                ~250 chars
+  - [TOOL SCHEMAS] block with internal metadata:
+      "metadata_complete":false,
+      "metadata_warnings":["missing_capability_tags","missing_feasibility_descriptors"]   (F-08)
+
+A 3-tool agent therefore starts every tool turn at ~13.7 K characters, and the
+first tool result pushes the next request to ~15.5 K — inside the 16 K limit of
+the free gateway but with almost no headroom. Adding a fourth tool or a longer
+tool result produces HTTP 413 (see runs/tools-prompt-47210.txt).
+
+complex_request_plan_policy=off and process_mode=single-process changed the
+total by less than 200 characters.
