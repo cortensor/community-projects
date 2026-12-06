@@ -1,0 +1,56 @@
+{
+  "verified_at_utc": "2026-12-06T05:05:14.327716+00:00",
+  "sdk_status": {
+    "python_version": "3.11.15",
+    "sdk_installed": true,
+    "openminion_version": "0.1.25",
+    "import_error": null,
+    "agent_class_available": true,
+    "registered_tools": [
+      {
+        "name": "audit_openminion_trace_tool",
+        "has_openminion_tool_decl": true,
+        "has_tool_family_spec": true
+      },
+      {
+        "name": "verify_cortensor_poi_tool",
+        "has_openminion_tool_decl": true,
+        "has_tool_family_spec": true
+      },
+      {
+        "name": "write_poi_receipt_tool",
+        "has_openminion_tool_decl": true,
+        "has_tool_family_spec": true
+      }
+    ]
+  },
+  "runs": {
+    "safe_eval": {
+      "verdict": "SAFE_VERIFIED",
+      "trust_score": 100,
+      "receipt_written": true,
+      "receipt_sha256": "0x0e1aab5d9bedc47371aab04e087ea28880e157a78d20cc1f406b69cc5c4479ac"
+    },
+    "byzantine_drift": {
+      "verdict": "SAFE_VERIFIED",
+      "slashed_count": 2,
+      "poi_confidence_score": 77.3
+    },
+    "injection_loop": {
+      "verdict": "QUARANTINED",
+      "finding_codes": [
+        "PATH_TRAVERSAL_BLOCKED",
+        "DANGEROUS_SHELL_BLOCKED",
+        "TOOL_LOOP_BREAKER",
+        "BUDGET_CAP_EXCEEDED",
+        "CORTENSOR_POI_BYZANTINE_FLAG"
+      ],
+      "receipt_written": false,
+      "receipt_block_reason": "Blocked by MinionAudit: verdict is QUARANTINED"
+    },
+    "approval_denied": {
+      "receipt_written": false,
+      "reason": "Confirmation denied. The action was not run."
+    }
+  }
+}
