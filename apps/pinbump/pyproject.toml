@@ -1,0 +1,26 @@
+[project]
+name = "pinbump"
+version = "0.1.0"
+description = "OpenMinion upgrade advisor: maps CHANGELOG entries between your pinned openminion version and a target release onto the code that uses them."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "openminion==0.1.25",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+pinbump = "pinbump.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pinbump"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
