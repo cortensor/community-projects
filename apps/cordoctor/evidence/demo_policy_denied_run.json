@@ -1,0 +1,132 @@
+{
+  "workspace_dir": "/tmp/cordoctor-demo-deny",
+  "session_id": "cordoctor-35e27221",
+  "approval_mode": "deny",
+  "remediation_executed": false,
+  "saved_runbook_id": null,
+  "progress_events_count": 32,
+  "report": {
+    "incident_title": "SQLite startup failure and exposed credential risks",
+    "overall_status": "critical",
+    "cortensor_readiness": "Cortensor is not configured. The configured OpenAI provider is not ready for safe use until its plaintext key is rotated and removed.",
+    "root_cause_summary": "An empty storage.path resolves to a directory in OpenMinion 0.1.22, causing the logged SQLite startup failure. Channel routing is also inconsistent, and plaintext credential handling creates critical security risks.",
+    "findings": [
+      {
+        "code": "STORAGE_EMPTY_PATH_BUG",
+        "severity": "critical",
+        "component": "storage.path",
+        "evidence": "storage.path is an empty string; the runtime log reports sqlite3.OperationalError: unable to open database file.",
+        "remediation_code": "fix_portable_storage_path",
+        "explanation": "The empty path resolves to a directory instead of a database file. Set it to state/openminion.db and verify file permissions."
+      },
+      {
+        "code": "PLAINTEXT_API_KEY_IN_CONFIG",
+        "severity": "critical",
+        "component": "providers.openai.api_key",
+        "evidence": "agents.json contains a plaintext OpenAI API key.",
+        "remediation_code": "scrub_plaintext_api_key",
+        "explanation": "The credential can be exposed through configuration access or committed history. Rotate or revoke it, remove it from configuration and committed history, and use api_key_env."
+      },
+      {
+        "code": "ENV_NOT_IGNORED",
+        "severity": "critical",
+        "component": "secret_hygiene",
+        "evidence": ".env exists without a corresponding .gitignore rule.",
+        "remediation_code": "ensure_gitignore_env",
+        "explanation": "The environment file may be accidentally committed. Add an ignore rule and check whether the file is already tracked; ignoring it does not untrack it."
+      },
+      {
+        "code": "CHANNEL_ROUTING_MISMATCH",
+        "severity": "high",
+        "component": "enabled_channels",
+        "evidence": "enabled_channels is empty while default_channel is console; the runtime log confirms no channels are enabled.",
+        "remediation_code": "restore_console_channel",
+        "explanation": "The default channel cannot deliver turns while disabled. Enable console only if authorized."
+      },
+      {
+        "code": "POLICY_SCOPE_UNVERIFIED",
+        "severity": "info",
+        "component": "action_policy",
+        "evidence": "The supplied workspace summary does not show action_policy or tool scopes.",
+        "remediation_code": "manual",
+        "explanation": "Least-privilege access cannot be assessed from the available evidence. Review the policy and tool permissions."
+      }
+    ],
+    "recommended_fix_codes": [
+      "scrub_plaintext_api_key",
+      "ensure_gitignore_env",
+      "fix_portable_storage_path",
+      "restore_console_channel"
+    ],
+    "matched_runbook_id": null
+  },
+  "security_audit": {
+    "secret_hygiene_ok": false,
+    "policy_posture": "Channel configuration is inconsistent: console is the default but no channels are enabled. Enable console only if authorized. The summary does not establish action_policy or tool scopes, so their safety cannot be assessed.",
+    "risk_items": [
+      "A plaintext OpenAI API key is present in agents.json. Revoke or rotate it, remove it from the configuration and any committed history, and use api_key_env.",
+      "The .env file lacks a .gitignore rule. Add one and check whether the file is already tracked; ignoring a tracked file does not untrack it.",
+      "The empty enabled_channels list prevents the configured console channel from operating. Assess channel authorization before enabling it.",
+      "The empty storage.path causes a SQLite startup failure. Set it to state/openminion.db as recommended and verify appropriate file permissions.",
+      "Action policy and tool permissions are not shown. Review them for least-privilege access."
+    ]
+  },
+  "approval_events": [
+    {
+      "tool_name": "apply_workspace_remediation",
+      "args": {
+        "workspace_dir": "/tmp/cordoctor-demo-deny",
+        "fix_codes_csv": "scrub_plaintext_api_key,ensure_gitignore_env,fix_portable_storage_path,restore_console_channel"
+      },
+      "approval_id": "call_43723ae442c941f18a7df313a78fc90a_1",
+      "decision": "deny"
+    }
+  ],
+  "verification": null,
+  "metrics": [
+    {
+      "stage": "1_readonly_inspection",
+      "run_id": "5608d42a81b34be9bff4b6ec44b23f5c",
+      "session_id": "cordoctor-35e27221",
+      "thread_id": "cordoctor-35e27221:3e0e8c4d0fc64dc794b905a4bfeff505",
+      "duration_ms": 29700,
+      "llm_calls": 7,
+      "tool_calls": 1,
+      "input_tokens": 15889,
+      "output_tokens": 1048
+    },
+    {
+      "stage": "2_subagent_security_audit",
+      "run_id": "eaadb5baf70e4bd28d17e27d1da61af2",
+      "session_id": "64b3375298714e958590865237055ef6",
+      "thread_id": "64b3375298714e958590865237055ef6:41bd0238f9ba495fa35f88208a6b4ca0",
+      "duration_ms": 14444,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 8218,
+      "output_tokens": 543
+    },
+    {
+      "stage": "3_structured_report",
+      "run_id": "9ae31ece2dda4429b564dbc015eb5e46",
+      "session_id": "cordoctor-35e27221",
+      "thread_id": "cordoctor-35e27221:11e6910a146847a88ae2cbc6d59b6776",
+      "duration_ms": 30708,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 14016,
+      "output_tokens": 1318
+    },
+    {
+      "stage": "4a_approval_gated_remediation",
+      "run_id": "1f8f17a0ee0944d487d349da99e765b7",
+      "session_id": "cordoctor-35e27221",
+      "thread_id": "cordoctor-35e27221:9cee48eb4a3746349393679d709c8dc1",
+      "duration_ms": 11520,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 5019,
+      "output_tokens": 365
+    }
+  ]
+}
