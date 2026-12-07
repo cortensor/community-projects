@@ -21,7 +21,7 @@ request bodies ourselves.
 - Document both limits next to `Agent(instructions=...)` and `@tool`, and make them configurable.
 - Ship a supported "show me the exact prompt" switch (we had to monkey-patch `httpx` to get `--dump-http`).
 
-## 2. The hidden task-context contract should fail open, not closed
+## 2. The hidden task-context contract should be stated in the schema, not discovered at runtime
 
 On the first turn the SDK asks the model for a `task_update` sidecar whose JSON schema says `objective` is
 optional, while the validator requires it for `start` ([F5](FINDINGS.md#f5)). With Groq `gpt-oss-120b` this
@@ -29,15 +29,16 @@ aborted **2–4 of every 5** fresh sessions. The run was still reported as `comp
 question returned as the answer.
 
 **Asks:**
-- Make the schema match the validator (conditional `required`).
-- If the sidecar is invalid on a first turn, fall back to the verbatim seed, which is already the behaviour when the
-  sidecar is absent.
-- Accept whitespace-normalized quotes (long multi-line user messages failed 11/15).
-- Return `run_state="needs_clarification"` with a reason code instead of `completed`.
+- Make the schema express the per-operation contract: `objective` required for `start`/`replace`, optional for
+  `update`, absent for `cancel`. It should not be required globally, because that would break valid
+  `cancel`/`update` calls. The maintainer confirmed this distinction in #719.
+- Keep the runtime guards (revision, quote provenance, capacity) as they are. The point is that the model should
+  see the rule up front, not that the guards should be looser.
+- Document the quote requirement: long multi-line user messages failed it in 11/15 runs.
 
 One sentence in our instructions ("always set objective") was enough for **0 refusals in all 40 benchmark
-runs** (OpenAI gpt-4.1-mini). Without it we saw 60–80% refusals on Groq. These are different providers, so it
-is not a controlled comparison, but it suggests the fix is cheap.
+runs** (OpenAI gpt-4.1-mini). Without it we saw 60–80% refusals on Groq. These are different providers, so this
+is an observation, not a controlled comparison. It is our workaround, not a proposed SDK change.
 
 ## 3. Let developers state "done" and trust tool results over prose
 
@@ -52,8 +53,8 @@ could make that native:
 - A completion contract, e.g. `Agent(require_tools=["submit_verdicts"])`, that the closure judge enforces.
 - `output_type` backed by native structured output or a forced final tool, with one automatic re-ask on
   validation failure.
-- Typed run states for internal failures such as `closure judgment unavailable` ([F10](FINDINGS.md#f10)),
-  never as answer text.
+- Run states that reflect internal failures such as `closure judgment unavailable` ([F10](FINDINGS.md#f10)),
+  never as answer text. It hit 100 of our 236 turns, and every one was reported as `run_state=completed`.
 
 ## 4. Cost and rate limits: one `Agent.run` is ~7 LLM calls
 
@@ -68,10 +69,10 @@ already approved a write ([F7](FINDINGS.md#f7)).
 
 ## 5. Small fixes with outsized first-impression impact
 
-- `setup`'s Groq preset recommends a model that returns 404, and the config is written anyway ([F1](FINDINGS.md#f1)).
-  Validate against `GET /models`.
-- `doctor --check-turn` retries that 404 nine times ([F2](FINDINGS.md#f2)), and prints ~70 INFO lines first
-  ([F3](FINDINGS.md#f3)).
+- `setup`'s Groq preset recommends a model that returned 404 for our account, and the config is written anyway
+  ([F1](FINDINGS.md#f1)). Say clearly when the saved model is not usable and list the models the account can use.
+- That 404 is treated as transient and retried, 3 attempts per call ([F2](FINDINGS.md#f2)), and `doctor` prints
+  ~70 INFO lines first ([F3](FINDINGS.md#f3)).
 - `result.text` starts with `"openminion: "` ([F4](FINDINGS.md#f4)), which breaks JSON parsing.
 - Provider errors include the Groq organization id ([F6](FINDINGS.md#f6)), which then shows up in recorded demos.
 

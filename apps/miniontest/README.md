@@ -120,13 +120,14 @@ Building blocks used: `Agent`, `@tool` (read-only and write scopes), `approval_c
 | execution loop / closure judge | ⚠️ flaky | stops before required final tool; may claim unverified success (F9, F10) |
 | `output_type` | ⚠️ fragile | parses final prose only (F8) |
 | `forced_tools` | ✅ works | probed; not the cause of F11 |
-| retries / errors | ⚠️ | no 429 backoff (F7); 404 retried 9× (F2); org id leaked in errors (F6) |
+| retries / errors | ⚠️ | no 429 backoff (F7); 404 treated as transient and retried (F2); org id leaked in errors (F6) |
 | `doctor` | ⚠️ | noisy output (F3) |
 | memory, skills, subagents/handoffs, scheduling, Cortensor Portal | — not tested | out of scope for this workflow; no Portal access |
 
 **12 findings with repros, SDK file paths and evidence: [`FINDINGS.md`](FINDINGS.md).**
 Actionable product feedback: [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md).
 Reported upstream on openminion/openminion: [#1019](https://github.com/openminion/openminion/issues/1019) (F1/F2), [#1020](https://github.com/openminion/openminion/issues/1020) (F6), [#1021](https://github.com/openminion/openminion/issues/1021) (F10), [#1022](https://github.com/openminion/openminion/issues/1022) (F4); F5 root-cause data added to [#719](https://github.com/openminion/openminion/issues/719). F11, F12 and F7 were already tracked as #811, #790 and #717.
+Maintainer triage (2026-12-07) confirmed the core defect in #1019–#1022 and the F5 schema/validator distinction in #719; upstream fixes are on hold, so the workarounds stay (see [Upstream status](FINDINGS.md#upstream)).
 
 ## Setup
 

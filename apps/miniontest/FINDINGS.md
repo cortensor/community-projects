@@ -18,13 +18,25 @@ request bodies sent to the model), `--trace-task-update`, and the SDK's own SQLi
 | [F5](#f5) | 🔴 High | execution / task context | Hidden `task_update` sidecar: schema and validator disagree → turn aborted, reported as `completed` |
 | [F9](#f9) | 🟠 Medium | execution loop | Loop stops before required final tool; final text can claim unverified success |
 | [F8](#f8) | 🟠 Medium | typed output | `output_type` only parses the final prose; work is lost when the model answers in markdown |
-| [F10](#f10) | 🟠 Medium | diagnostics | "closure judgment unavailable" returned as the agent's answer |
+| [F10](#f10) | 🟠 Medium | diagnostics | "closure judgment unavailable" returned as the agent's answer, with `run_state=completed` |
 | [F6](#f6) | 🟠 Medium | errors / privacy | Provider error text leaks the Groq organization id |
 | [F7](#f7) | 🟠 Medium | retries | No backoff on per-minute token limits; turn aborted after a human approved a write |
-| [F2](#f2) | 🟡 Low | retries / doctor | `doctor --check-turn` retries a non-retryable 404 nine times |
+| [F2](#f2) | 🟡 Low | retries / doctor | A non-retryable 404 is classified as transient and retried (3 attempts) |
 | [F1](#f1) | 🟡 Low | setup | Groq preset recommends a model the account cannot use; config written anyway |
 | [F4](#f4) | 🟡 Low | result | `result.text` is prefixed with `"openminion: "` |
 | [F3](#f3) | 🟡 Low | diagnostics UX | `doctor` prints ~70 INFO lines before the report |
+
+## <a id="upstream"></a>Upstream status (maintainer triage, 2026-12-07, against `dev` e2689d8)
+
+| Issue | Findings | Maintainer result |
+|---|---|---|
+| [#1019](https://github.com/openminion/openminion/issues/1019) | F1, F2 | 404 retry confirmed (status kept, but retry admission ignores it); the preset model is unavailable to this account, not retired |
+| [#1020](https://github.com/openminion/openminion/issues/1020) | F6 | Confirmed with a synthetic 429: `org_*` survives in message and `upstream_message` |
+| [#1021](https://github.com/openminion/openminion/issues/1021) | F10 | Confirmed boundary: `brain_status=error` + `brain_working_status=active` maps to `completed` |
+| [#1022](https://github.com/openminion/openminion/issues/1022) | F4 | Confirmed at the producing owner; valid JSON becomes unparseable |
+| [#719](https://github.com/openminion/openminion/issues/719) | F5 | Schema/validator distinction confirmed; `objective` must not be required globally (`cancel`/`update`) |
+
+Provider, brain and core fixes are on hold upstream (proposals and evidence only), so MinionTest keeps its workarounds.
 
 ## What worked well
 
@@ -97,9 +109,10 @@ request bodies sent to the model), `--trace-task-update`, and the SDK's own SQLi
   (`user_quote not in user_input`). With code blocks + pytest output in the message (~3–5k chars), 11/15 runs were
   refused on OpenAI gpt-4.1-mini.
 - **Evidence:** run_id `5d5c32d301b84306951e3b53dde2c6e9`; metadata `llm_call_counts_by_purpose: entry=1, reflect=1, act=0`.
-- **Suggested fix (any):** conditional schema (`operation in {start, replace}` ⇒ `objective` required); default
-  `objective` to `user_quote`; fall back to the verbatim seed (already used when the sidecar is absent); accept a
-  whitespace-normalized quote; expose `run_state="needs_clarification"` instead of `completed`.
+- **Suggested fix:** an operation-aware schema in the same owner: `objective` required for `start`/`replace`,
+  optional for `update` (keeps the current one), absent for `cancel`. `updated_task_context` stays the authority
+  for state-dependent rules (revision, quote provenance, start vs replace, capacity). Making `objective` required
+  for every operation would break valid `cancel`/`update` calls (maintainer, #719).
 - **Workaround:** one line in the instructions (*"In any task_update with operation start, always set objective"*),
   one-line user messages, and a retry with a fresh session. Result: 0 refusals in 40 benchmark runs on OpenAI
   gpt-4.1-mini. Not a controlled comparison: the 60–80% refusal rate without the hint was measured on Groq.
@@ -128,17 +141,28 @@ request bodies sent to the model), `--trace-task-update`, and the SDK's own SQLi
 
 ## <a id="f10"></a>F10 — "closure judgment unavailable" returned as the agent's answer
 
-- **Block:** diagnostics / closure judge (OpenAI gpt-4.1-mini, ~1 in 5 runs during development)
+- **Block:** diagnostics / closure judge (OpenAI gpt-4.1-mini as judge)
+- **Frequency:** 100 of 236 agent responses in the local session store (2026-12-06/07), counting all development
+  and benchmark turns.
 - **Actual:** `result.text == "openminion: [act] closure judgment unavailable; turn marked unverified and stopped.
   Inspect the closure judge before retrying; earlier tool side effects may exist."`
-- **Expected:** a typed state (`run_state="unverified"` + reason code) and a documented way to inspect the judge.
+  In all 100 cases the judge call completed but its output failed validation (`judge_invalid_output`, `ValueError`).
+  The structured facts are present (`error_code=act_closure_unverified`, `closure_reason_code=closure_judge_exception`,
+  `finish_reason=error`, `brain_status=error`), but `brain_working_status` stays `active`. The gateway therefore
+  reports `run_state=completed`, and `run.completed` is persisted with `has_error=0`.
+- **Expected:** the run state reflects the failure using the existing structured facts, not answer text.
+  The maintainer confirmed the `error` + `active` → `completed` boundary (#1021); the fix is on hold.
 
 ## <a id="f6"></a>F6 — Provider error messages leak the Groq organization id
 
 - **Block:** provider error mapping (`ProviderError.message`)
 - **Actual:** `RATE_LIMITED: ... Rate limit reached for model openai/gpt-oss-120b in organization org_XXXX ...` —
   the account id flows into logs, terminal recordings and demo videos.
-- **Expected:** redact account identifiers in messages; keep them in `details`.
+- **Expected:** redact account identifiers in the existing redaction owner, consistently across message, details,
+  logs and traces, while keeping status, error code, request id and `Retry-After`. (Keeping an unredacted copy in
+  `details` was rejected upstream: details reach the same surfaces.)
+- **Evidence:** the local session store persisted the org id in 8 events (`turn.outcome`, `run.failed`) from 4
+  rate-limited runs; the telemetry store had none, because it drops the `error` field.
 - **Workaround:** `redact()` masks `org_*` before printing.
 
 ## <a id="f7"></a>F7 — No backoff for per-minute token limits
@@ -149,22 +173,36 @@ request bodies sent to the model), `--trace-task-update`, and the SDK's own SQLi
 - **Expected:** honor `retry-after` with a bounded wait, or expose `max_rate_limit_wait_s`.
 - **Workaround:** wait 60 s and restart the step with a fresh session.
 
-## <a id="f2"></a>F2 — `doctor --check-turn` retries a non-retryable 404 nine times
+## <a id="f2"></a>F2 — A non-retryable 404 is classified as transient and retried
 
-- **Repro:** config from F1, `openminion doctor --check-turn` → 9 × `POST /chat/completions → 404` in ~4 s.
-- **Expected:** fail fast on 4xx (except 429). **Evidence:** request id `req_01m96fztf4et7t433exa272qf7`.
+- **Repro:** config from F1, `openminion doctor --check-turn`.
+- **Actual (telemetry, trace `42bb3247…`):** one `entry` LLM call, 3 attempts (`max_retries=2`), each
+  `PROVIDER_ERROR` 404. The retry events record `reason: provider_transient_error`. The same 3-attempt pattern
+  appears in an ordinary chat turn, so it is not specific to `doctor`.
+  (An earlier count of nine came from terminal `POST` lines; telemetry attributes only 3 attempts.)
+- **Expected:** status-aware retry admission: 404 not retried, while 408/429/5xx, `Retry-After`, deadlines and
+  fallback keep working. **Evidence:** request ids `req_01m96fzqgyev1s9fn8my06mq2e`,
+  `req_01m96fzrwfeeqs4h5nqr5v41v6`, `req_01m96fztf4et7t433exa272qf7`.
 
 ## <a id="f1"></a>F1 — Groq preset recommends a model the account cannot use
 
 - **Repro:** `openminion setup --list-providers` → groq `Recommended models: llama-3.3-70b-versatile`;
   `openminion setup --provider groq --model llama-3.3-70b-versatile --no-chat --check-provider` →
   `HTTP 404: model does not exist or you do not have access to it`. Config is written anyway.
-- **Suggestion:** validate the model against `GET /models` during setup and list valid options.
+  The 404 shows the model is unavailable to this account; it does not prove the model was retired.
+- **Suggestion:** when the provider check fails, say clearly that the saved model is not usable with this account
+  and list the models it can use. Whether setup should roll back the config or require a `/models` check is a
+  separate contract decision upstream, and model listing alone does not prove inference access.
 
 ## <a id="f4"></a>F4 — `result.text` is prefixed with the agent name
 
 - **Actual:** `result.text == "openminion: O arquivo hello.py contém 30 linhas."`
-- **Expected:** only the model's answer; the speaker label in a separate field.
+- **Expected:** only the model's answer; the speaker label in a separate field. The label already travels as
+  `metadata.display_name`, so display layers can add it. A prefix stripper in the SDK would be unsafe, because a
+  legitimate answer can itself start with `openminion:`.
+- **Source:** `_agent_response_from_postprocess` (`services/brain/post_execution/postprocess_response.py`).
+  With `output_type=int`/`float` the prefixed reply fails validation; `BaseModel` only works because
+  `_extract_json_object` scans past the prefix.
 
 ## <a id="f3"></a>F3 — `doctor` floods stdout with INFO logs
 
