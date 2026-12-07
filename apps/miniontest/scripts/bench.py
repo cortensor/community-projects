@@ -31,6 +31,8 @@ from miniontest import pipeline
 GROUND_TRUTH = {
     "examples/pricing.py": "shipping_cost",  # 100.00 should ship free (uses > instead of >=)
     "examples/inventory.py": "normalize_sku",  # does not strip surrounding whitespace
+    "examples/billing.py": "split_bill",  # extra cents go to the last shares, not the first (sum still right)
+    "examples/grades.py": "parse_percent",  # clamps out-of-range values instead of raising ValueError
 }
 RESULTS = Path("bench/results.jsonl")
 ORACLE_DIR = Path("bench/oracle")

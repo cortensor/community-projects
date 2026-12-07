@@ -5,6 +5,8 @@ Safety rules enforced here (not trusted to the model):
 - tests can only be written as tests/test_*.py, and only after human approval
   (a bare @tool is treated by OpenMinion as a write that needs confirmation);
 - a test replacement must still parse as Python;
+- a documented exception that the code does not raise is a source bug (decided from
+  pytest's "DID NOT RAISE" and the docstring, not by the model);
 - tool results stay under the SDK's 1200-char cut (finding F12).
 """
 
@@ -124,6 +126,71 @@ def changes_documented_example(
         after = asserted_values(new_src, function)
         if before.get(given) == expected and after.get(given, expected) != expected:
             return function, given, expected
+    return None
+
+
+_DID_NOT_RAISE = re.compile(r"DID NOT RAISE (?:<class '(?:\w+\.)*(\w+)'>|(\w+))")
+
+
+def _raises_target(item: ast.withitem) -> str | None:
+    """'ValueError' for `pytest.raises(ValueError, ...)`, else None."""
+    call = item.context_expr
+    if not (
+        isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Attribute)
+        and call.func.attr == "raises"
+        and call.args
+    ):
+        return None
+    target = call.args[0]
+    if isinstance(target, ast.Name):
+        return target.id
+    if isinstance(target, ast.Attribute):
+        return target.attr
+    return None
+
+
+def documented_raise_missing(
+    test_src: str, failure: str, spec_entries: dict[str, str]
+) -> tuple[str, str, str] | None:
+    """(function, exception, docstring sentence) when pytest reports DID NOT RAISE for an
+    exception the function's docstring documents ("Raises ValueError ...").
+
+    Deterministic facts only: pytest's own failure text, the test's AST and the docstring.
+    Applies only when the `pytest.raises` block calls exactly one public function, so the
+    failing call is unambiguous. It trusts the test's choice of input, which the benchmark
+    oracle measures.
+    """
+    match = _DID_NOT_RAISE.search(failure)
+    if match is None:
+        return None
+    exception = match.group(1) or match.group(2)
+    try:
+        tree = ast.parse(textwrap.dedent(test_src))
+    except SyntaxError:
+        return None
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.With):
+            continue
+        if not any(_raises_target(item) == exception for item in node.items):
+            continue
+        called = {
+            call.func.id
+            for stmt in node.body
+            for call in ast.walk(stmt)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and call.func.id in spec_entries
+        }
+        if len(called) != 1:
+            continue
+        function = called.pop()
+        doc = " ".join(spec_entries[function].split())
+        # sentences end at '.', '!' or '?' followed by a space, so '0..100' stays whole
+        rule = re.compile(rf"\braises? {re.escape(exception)}\b", re.I)
+        for sentence in re.split(r"(?<=[.!?])\s+", doc):
+            if rule.search(sentence):
+                return function, exception, sentence.strip(' "')
     return None
 
 

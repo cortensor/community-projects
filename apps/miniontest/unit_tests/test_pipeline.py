@@ -3,6 +3,7 @@
 Run: uv run pytest unit_tests -q
 """
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from miniontest import pipeline as p
 from miniontest.tools import (
     MAX_TOOL_RESULT_CHARS,
     changes_documented_example,
+    documented_raise_missing,
     extract_call_deps,
     extract_examples,
     extract_spec_entries,
@@ -198,3 +200,125 @@ def test_settle_prefers_grounded_verdict_else_needs_review() -> None:
     assert p.settle(real, invented)["verdict"] == "source_bug"
     assert p.settle(invented, real)["verdict"] == "source_bug"
     assert p.settle(invented, invented)["verdict"] == "needs_review"
+
+
+def _bench_ground_truth() -> dict[str, str]:
+    """GROUND_TRUTH from scripts/bench.py, read without importing it (no SDK start-up)."""
+    tree = ast.parse(Path("scripts/bench.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "GROUND_TRUTH" for t in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise AssertionError("GROUND_TRUTH not found in scripts/bench.py")
+
+
+def _function_bodies(source: str) -> dict[str, str]:
+    """{name: ast dump of the body without its docstring} for top-level functions."""
+    bodies: dict[str, str] = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef):
+            body = node.body[1:] if ast.get_docstring(node) else node.body
+            bodies[node.name] = "".join(ast.dump(stmt) for stmt in body)
+    return bodies
+
+
+@pytest.mark.parametrize("module, seeded", sorted(_bench_ground_truth().items()))
+def test_benchmark_oracle_differs_only_in_the_seeded_function(
+    module: str, seeded: str
+) -> None:
+    """The oracle scoring is only fair if each example has exactly one seeded defect, in the
+    function named in GROUND_TRUTH, and the docstrings (the spec) are identical in both copies."""
+    example = Path(module).read_text(encoding="utf-8")
+    oracle = (Path("bench/oracle") / module).read_text(encoding="utf-8")
+    assert extract_spec_entries(example) == extract_spec_entries(oracle)
+    ex_bodies, or_bodies = _function_bodies(example), _function_bodies(oracle)
+    assert ex_bodies.keys() == or_bodies.keys()
+    differing = {name for name in ex_bodies if ex_bodies[name] != or_bodies[name]}
+    assert differing == {seeded}
+
+
+def test_billing_seeded_bug_hides_from_sum_checks() -> None:
+    """The billing defect keeps every property a code-reading test would check (exact sum,
+    shares within one cent); only the spec's 'extra cents go to the first shares' exposes it."""
+    from bench.oracle.examples import billing as fixed
+    from examples import billing as buggy
+
+    for total, people in [(1000, 3), (1001, 4), (7, 7), (5, 9), (0, 2)]:
+        for impl in (buggy, fixed):
+            shares = impl.split_bill(total, people)
+            assert sum(shares) == total
+            assert max(shares) - min(shares) <= 1
+    assert fixed.split_bill(1000, 3) == [334, 333, 333]
+    assert buggy.split_bill(1000, 3) == [333, 333, 334]
+
+
+def test_grades_seeded_bug_turns_invalid_input_into_plausible_data() -> None:
+    """The grades defect agrees with every documented example; only the spec's error contract
+    ('Raises ValueError ... outside 0..100') exposes that out-of-range input is silently clamped."""
+    from bench.oracle.examples import grades as fixed
+    from examples import grades as buggy
+
+    for impl in (buggy, fixed):
+        assert impl.parse_percent("45%") == 45.0
+        assert impl.parse_percent(" 12.5 % ") == 12.5
+        with pytest.raises(ValueError):
+            impl.parse_percent("45")
+    assert buggy.parse_percent("150%") == 100.0
+    assert buggy.parse_percent("-5%") == 0.0
+    for bad in ("150%", "-5%"):
+        with pytest.raises(ValueError):
+            fixed.parse_percent(bad)
+    assert ("parse_percent", "45%", 45.0) in extract_examples(
+        Path("examples/grades.py").read_text(encoding="utf-8")
+    )
+
+
+def test_documented_exception_not_raised_is_decided_by_code() -> None:
+    """Run on grades: both agents called this a test bug although pytest said DID NOT RAISE
+    and the docstring says 'Raises ValueError ... outside 0..100'. Code now decides."""
+    spec = extract_spec_entries(Path("examples/grades.py").read_text(encoding="utf-8"))
+    test_src = "def test_high():\n    with pytest.raises(ValueError):\n        parse_percent('101%')\n"
+    failure = (
+        "    with pytest.raises(ValueError):\nE   Failed: DID NOT RAISE ValueError"
+    )
+    function, exception, sentence = documented_raise_missing(test_src, failure, spec)
+    assert (function, exception) == ("parse_percent", "ValueError")
+    assert "outside 0..100" in sentence
+    assert sentence.lower() in " ".join(spec["parse_percent"].split()).lower()
+    # older pytest wording
+    old = "E   Failed: DID NOT RAISE <class 'ValueError'>"
+    assert documented_raise_missing(test_src, old, spec) is not None
+
+
+@pytest.mark.parametrize(
+    "test_src, failure",
+    [
+        # an ordinary assertion failure is left to the agents
+        (
+            "def test_a():\n    assert parse_percent('45%') == 46.0\n",
+            "E   assert 45.0 == 46.0",
+        ),
+        # an exception the docstring never mentions
+        (
+            "def test_a():\n    with pytest.raises(TypeError):\n        parse_percent('1%')\n",
+            "E   Failed: DID NOT RAISE TypeError",
+        ),
+        # a function whose docstring documents no exception
+        (
+            "def test_a():\n    with pytest.raises(ValueError):\n        letter_grade(-1)\n",
+            "E   Failed: DID NOT RAISE ValueError",
+        ),
+        # two public calls in one block: which one should have raised is ambiguous
+        (
+            "def test_a():\n    with pytest.raises(ValueError):\n"
+            "        average([parse_percent('101%')])\n",
+            "E   Failed: DID NOT RAISE ValueError",
+        ),
+    ],
+)
+def test_documented_exception_guard_stays_out_of_other_cases(
+    test_src: str, failure: str
+) -> None:
+    spec = extract_spec_entries(Path("examples/grades.py").read_text(encoding="utf-8"))
+    assert documented_raise_missing(test_src, failure, spec) is None

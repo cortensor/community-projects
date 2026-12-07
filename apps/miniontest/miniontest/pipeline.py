@@ -29,6 +29,7 @@ from miniontest.tools import (
     MAX_TOOL_RESULT_CHARS,
     TESTS_DIR,
     changes_documented_example,
+    documented_raise_missing,
     extract_call_deps,
     extract_examples,
     extract_spec_entries,
@@ -510,6 +511,22 @@ def test(source: Path, approval: Callable[[str, dict[str, Any], str], bool]) -> 
                     "reason": GUARDED[f],
                     "guard": True,
                 }
+                continue
+            missing = documented_raise_missing(
+                function_source(test_path, f) or "",
+                FAILURES.get(f, ""),
+                STATE["spec_entries"],
+            )
+            if missing is not None:  # documented exception not raised: code decides
+                function, exception, sentence = missing
+                by_test[f] = {
+                    "verdict": "source_bug",
+                    "quote": sentence,
+                    "reason": f"{function} did not raise {exception}, but its docstring says: "
+                    f"{sentence!r} (pytest: DID NOT RAISE)",
+                    "guard": True,
+                    "model_verdict": verdicts.get(f, {}).get("verdict"),
+                }
         source_bugs = [
             by_test[f] | {"test": f}
             for f in failing
@@ -534,7 +551,20 @@ def test(source: Path, approval: Callable[[str, dict[str, Any], str], bool]) -> 
                 f"       {f}: {v.get('verdict', 'NO VERDICT')} - {str(v.get('reason', ''))[:150]}"
             )
 
-        if not test_bugs or rounds >= MAX_FIX_ROUNDS:
+        if test_bugs and rounds >= MAX_FIX_ROUNDS:
+            # Still failing after every fix round: never drop it silently from the report.
+            needs_review += [
+                by_test[f]
+                | {
+                    "test": f,
+                    "verdict": "needs_review",
+                    "reason": f"still failing after {rounds} fix rounds; the agents kept "
+                    f"calling it a test bug ({str(by_test[f].get('reason', ''))[:120]})",
+                }
+                for f in test_bugs
+            ]
+            break
+        if not test_bugs:
             break
         rounds += 1
         changed = run_fix(test_bugs, rounds, test_path, stats, approval)

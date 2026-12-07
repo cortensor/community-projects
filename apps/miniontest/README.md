@@ -79,6 +79,10 @@ module.py → │ WRITE (agent)  →  RUN (pytest)  →  TRIAGE (agent)  →  VE
 - **every `test_bug` / `source_bug` verdict must quote the docstring word for word**; a verdict that cites
   text not in the docstrings (we saw a verifier invent *"over 100.00"*) is rejected, and if no agent can
   ground its verdict the test is listed under *needs human review* instead of being "fixed";
+- **a documented exception that is not raised is a source bug**: pytest's `DID NOT RAISE ValueError` plus a
+  docstring that says "Raises ValueError" settles it, whatever the agents say. Both agents got this wrong on
+  `examples/grades.py`;
+- a test that still fails after the last fix round is listed under *needs human review*; it is never dropped;
 - every step's result is checked by code (file written, verdicts cover every failing test), never taken from the
   model's final text.
 
@@ -165,7 +169,7 @@ Exit code: `0` all green, `3` failures or suspected bugs remain, `1` provider or
 ## Reproduce the results
 
 ```bash
-uv run pytest unit_tests -q                           # 17 offline tests, no model calls
+uv run pytest unit_tests -q                           # 28 offline tests, no model calls
 uv run python scripts/bench.py --runs 5 --label mine  # benchmark + oracle scoring (~10 min, ~1M tokens)
 uv run python probes/probe_context.py --sweep         # F11: where instructions start getting cut
 uv run python probes/probe_context.py --dump          # F11: capture the actual request bodies
@@ -194,6 +198,8 @@ WHAT_WE_LEARNED.md     product feedback for OpenMinion
 
 - Assumes a module whose public functions have meaningful docstrings; no docstring, no spec.
 - The example guard only understands `input -> output` examples for one-argument functions.
+- The exception guard trusts the test's input. If a test passes a *valid* input and expects the documented
+  exception, the guard reports a false source bug. The oracle counts that as a false positive in the benchmark.
 - Remaining false positives come from model arithmetic and assumptions about undocumented cases; the oracle catches
   them in the benchmark, but MinionTest itself still reports them.
 - ~90k tokens per run: about 7 LLM calls per `Agent.run`, most of it SDK context (F7, F11).
