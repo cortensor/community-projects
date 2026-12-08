@@ -15,7 +15,7 @@
 
 ## Next steps
 
-- Record the demo again on a larger model when its free daily quota allows. The attempt on `gemini-3-flash-preview` on 2026-12-04 produced no verdict (turn timeout, then HTTP 503, then the per-day quota was used up).
+- A full recording on a larger model is still missing. `gemini-3-flash-preview` on the free tier gave no verdict on 2026-12-04 (turn timeout, then HTTP 503, then the per-day quota was used up) and two verdicts on 2026-12-08 before HTTP 429 on the third draft (`demo/transcript_gemini3_partial.txt`). I will not repeat the same attempt; for a full recording I will use a provider or tier with enough quota.
 - Follow-up questions in the same session ("what would make this ready?").
 - An approval-gated tool that writes the improved draft to a file.
 

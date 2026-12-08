@@ -217,3 +217,15 @@ I stopped the script after the second run. At 18:36 one direct request to the sa
 | 18:39 | report3 | Model: `ready`, with #717 listed. Application: `likely_duplicate`, and the "next step" line is the application's. #759 was not listed in this run. |
 | 18:41 | report4 | `likely_duplicate`, #976. I filed #976 from this draft on 2026-12-03, after the first recording. |
 | 18:42 | report5 | `likely_duplicate`, #976. "version" is NO. For "expected" the model quoted "There is nothing in my home folder." The sentence is in the draft and was accepted; it states what happened, and the draft has no expected result. |
+
+## 2026-12-08 20:24-20:29 JST: two verdicts on `gemini-3-flash-preview`, then HTTP 429
+
+Commit `8c807c0`. At 20:24 one direct request to the model was made; its output was not saved. Then one run per draft, recorded in `demo/transcript_gemini3_partial.txt`.
+
+| Saved | Draft | Result |
+|---|---|---|
+| 20:25 | report2 | `likely_duplicate`, #719. Two searches. Main turn, first attempt. |
+| 20:27 | report3 | `ready`, no duplicate listed. Three searches. In its text the model names #717 and #759 and says neither covers the nine requests of `doctor --check-turn`. The application changed nothing: it acts on listed duplicates, and none was listed. |
+| (none) | report4 | Exit code 1 after 60 s: "RATE_LIMITED ... (openai rate limited: HTTP 429)". The script stopped; report5 was not run. |
+
+The same draft, report3, was recorded on `gemini-3.1-flash-lite` on 2026-12-04 as model `ready` with #717 listed, which the application turned into `likely_duplicate`. The two models read the relation between the draft and #717 differently. I have one run of each, so I cannot say which reading is the stable one. I did not read the 429 body, so I do not know whether it was the per-minute or the per-day limit.
