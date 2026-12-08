@@ -11,6 +11,8 @@ it bumps the pin.
 
 Built for Cortensor Hackathon #5 on the OpenMinion 0.1 Python SDK (`openminion==0.1.25`).
 
+**Demo video (83 s, real run):** https://youtu.be/Zu80CbAUklc
+
 ## What it does
 
 ```text

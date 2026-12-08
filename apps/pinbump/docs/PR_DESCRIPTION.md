@@ -10,7 +10,7 @@ name something your code uses, has an agent check each one against your code thr
 and bumps the pin only after a human approves the write.
 
 - **Standalone repo:** https://github.com/rimurut12x-droid/pinbump
-- **Demo video (83 s):** VIDEO_URL
+- **Demo video (83 s):** https://youtu.be/Zu80CbAUklc
 - **Code in this PR:** `apps/pinbump/` (same content as the standalone repo, plus `STATUS.md`, `RELEASE.md`, `PROJECTS.yml`)
 
 ### Submission checklist
