@@ -1,5 +1,7 @@
 # MinionTest
 
+[![CI](https://github.com/Cezar-Tosta/miniontest/actions/workflows/ci.yml/badge.svg)](https://github.com/Cezar-Tosta/miniontest/actions/workflows/ci.yml)
+
 **A spec-first test-writing agent built on the OpenMinion 0.1 Python SDK.**
 It tests what your code *promises* (its docstrings), not what it happens to do, so it can find bugs
 instead of writing tests that lock them in.
@@ -172,7 +174,7 @@ Exit code: `0` all green, `3` failures or suspected bugs remain, `1` provider or
 ## Reproduce the results
 
 ```bash
-uv run pytest unit_tests -q                           # 28 offline tests, no model calls
+uv run pytest unit_tests -q                           # 28 offline tests, no model calls (also run by CI)
 uv run python scripts/bench.py --runs 5 --label mine  # benchmark + oracle scoring (~10 min, ~1M tokens)
 uv run python probes/probe_context.py --sweep         # F11: where instructions start getting cut
 uv run python probes/probe_context.py --dump          # F11: capture the actual request bodies
@@ -206,7 +208,7 @@ WHAT_WE_LEARNED.md     product feedback for OpenMinion
 - Remaining false positives come from model arithmetic and assumptions about undocumented cases; the oracle catches
   them in the benchmark, but MinionTest itself still reports them.
 - ~90k tokens per run: about 7 LLM calls per `Agent.run`, most of it SDK context (F7, F11).
-- Tested on Windows 11. Paths are portable, but Linux and macOS were not exercised.
+- Live runs were made on Windows 11. CI runs the offline unit tests on Ubuntu and Windows; macOS was not exercised.
 
 ## Dependencies and license
 
