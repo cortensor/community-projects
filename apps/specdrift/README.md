@@ -18,11 +18,12 @@
 
 Fast-moving Python SDKs and CLI agents (including OpenMinion `0.1.x` and Cortensor Router clients) frequently drift between code and docs:
 1. **`PHANTOM_EXPORT` (`CRITICAL`)** — API symbol documented in `README.md` that no longer exists in Python AST.
-2. **`CLI_FLAG_DRIFT` (`HIGH`)** — CLI flag shown in docs but missing from `argparse`/`click`/`typer`.
-3. **`VERSION_MISMATCH` (`HIGH`)** — Package version in docs disagrees with `pyproject.toml`.
-4. **`UNDOCUMENTED_EXPORT` (`MEDIUM`)** — Symbol exported in `__all__` but omitted from all Markdown docs.
+2. **`SIGNATURE_DRIFT` (`HIGH`)** — Python call site in Markdown code blocks passes unknown keyword args, too many positional args, or omits required parameters.
+3. **`CLI_FLAG_DRIFT` (`HIGH`)** — CLI flag shown in docs on the target CLI but missing from `argparse`/`click`/`typer`.
+4. **`VERSION_MISMATCH` (`HIGH`)** — Package version in docs disagrees with `pyproject.toml`.
+5. **`UNDOCUMENTED_EXPORT` (`MEDIUM`)** — Symbol exported in `__all__` but omitted from all Markdown docs.
 
-Pure LLM reviewers hallucinate symbol names and silently edit code. **SpecDrift** combines deterministic Python AST inspection with **9 OpenMinion `0.1.25` SDK building blocks**:
+Pure LLM reviewers hallucinate symbol names and silently edit code. **SpecDrift** combines deterministic Python AST inspection with **8 OpenMinion `0.1.25` SDK building blocks** (plus a standalone `compat_proxy` HTTP shim for SSE-defaulting OpenAI-compatible gateways):
 
 | # | OpenMinion `0.1.25` Building Block | How SpecDrift Uses It |
 |---|---|---|
@@ -34,7 +35,25 @@ Pure LLM reviewers hallucinate symbol names and silently edit code. **SpecDrift*
 | 6 | `run_stream(on_delta=...)` | Captures live turn progress events and per-turn latency timings |
 | 7 | Durable SQLite `session_id` | Resumes Turn 1's exact audit session on Turn 2 for remediation planning or approved patching |
 | 8 | `openminion.MemoryBundle` | Exports/imports portable drift baselines (`export_bundle`/`save_bundle`/`load_bundle`/`import_bundle`) and computes line-accurate regression diffs (`IMPROVED` / `REGRESSED` / `STABLE`) |
-| 9 | Multi-model benchmarking (`compat_proxy`) | Benchmarks real OpenAI-compatible & open-weight models (`Gemma 4 31B`, `Nemotron 3.5`, `HY4 Flash`) with an explicit `"stream": false` compatibility shim for SSE-defaulting gateways |
+
+---
+
+## Public API
+
+All 12 symbols exported in `specdrift.__all__`:
+
+- `scan_repository` — Full deterministic Python AST vs Markdown contract drift scan (`alias` for `compute_drift`).
+- `compute_drift` — Cross-checks Python AST exports, signatures, CLI flags, and `pyproject.toml` version against Markdown docs.
+- `scan_python_ast` — Extracts `__all__` exports, top-level `def`/`class` signatures, and `argparse`/`click`/`typer` CLI flags.
+- `scan_markdown_docs` — Extracts documented backtick symbols, target-CLI flags, Python AST call sites, and version claims.
+- `apply_confined_patch` — Applies an exact, workspace-confined text replacement strictly to `.md`/`.txt`/`.rst` files.
+- `DriftAuditReport` — Pydantic model for structured coordinator audit output (verdict, drift score, findings, patch proposals).
+- `DriftFinding` — Pydantic model representing a single verified contract drift finding.
+- `PatchProposal` — Pydantic model for an exact-match documentation patch (target file, find text, replace text, rationale).
+- `SubagentVerification` — Pydantic model for bounded `subagent()` cross-check verification output.
+- `export_drift_baseline` — Saves drift findings into a portable OpenMinion MemoryBundle JSON file.
+- `load_drift_baseline` — Loads and validates a saved MemoryBundle baseline against malformed payloads.
+- `diff_drift_baselines` — Computes IMPROVED, REGRESSED, or STABLE diffs between a prior baseline and current findings.
 
 ---
 

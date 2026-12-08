@@ -1,6 +1,6 @@
 # OpenMinion 0.1.25 — Building Blocks Tested (`SpecDrift`)
 
-This document catalogs every **OpenMinion `0.1.25`** SDK building block exercised by **SpecDrift** (`v0.1.0`), what worked cleanly, what broke during live testing, and the exact upstream bug report and fix PR we submitted.
+This document catalogs the **8 core OpenMinion `0.1.25` SDK building blocks** (plus the `providers.openai` adapter behavior) exercised by **SpecDrift** (`v0.1.0`), what worked cleanly, what broke during live testing, and the exact upstream bug report and fix PR we submitted.
 
 ---
 
@@ -10,7 +10,7 @@ This document catalogs every **OpenMinion `0.1.25`** SDK building block exercise
 |---|---|---|---|---|
 | **Runtime & Declarative Agent** | `Agent`, `APIRuntime`, `agents.json` | Yes | **Works** | Strict schema validation rejects legacy root `provider` key cleanly with actionable `ConfigError`. |
 | **Custom `@tool` Decorators** | `@tool(min_scope="READ_ONLY" / "WRITE_SAFE")` | Yes | **Works with caveats** | Smooth registration/unregistration per run; see Finding #3 on `task_entry.py` interaction with lite models. |
-| **Typed Structured Output** | `Agent(..., output_type=BaseModel)` | Yes | **Works** | `SubagentVerification` validated live (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`); see Finding #4 on agent-name prefixing & multi-object prose recovery. |
+| **Typed Structured Output** | `Agent(..., output_type=BaseModel)` | Yes | **Works with caveats** | `SubagentVerification` validated live (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`); coordinator `DriftAuditReport` hit schema fallback on v1 when `patch_proposals` used wrong keys (schema instructions tightened in `agent_runner.py`); see Finding #4. |
 | **Bounded Subagent Delegation** | `subagent(parent, name=..., output_type=..., timeout_seconds=...)` | Yes | **Works** | Clean isolated child execution & typed Pydantic handback on shared runtime. |
 | **Permissions & ActionPolicy** | `approval_callback`, `WRITE_SAFE` scoping, workspace confinement | Yes | **Works** | `ActionPolicy` intercepts `WRITE_SAFE` `apply_doc_patch`; workspace confinement rejects path escapes (`../secret.md`) & non-doc writes (`.py`). |
 | **Streaming Progress Events** | `Agent.run_stream(..., on_delta=...)` | Yes | **Works** | Delivered real-time turn progress events (`9` delta/lifecycle events per turn) for latency instrumentation. |
@@ -52,9 +52,10 @@ This document catalogs every **OpenMinion `0.1.25`** SDK building block exercise
 
 Executed against `examples/sample_cortensor_sdk` (`5` real drift findings across all 4 drift classes) on `openminion==0.1.25`:
 
-| Model | Turn 1 + Turn 2 Total | Stream Events | `@tool` Calls Executed | `ActionPolicy` Approval Fired | `subagent()` Pydantic Output | Post-Patch `MemoryBundle` Diff |
-|---|---:|---:|---|---|---|---|
-| `ag/gemini-4-hydrogen-low` | `94,172 ms` | `41` | **4/4** (`run_drift_crosscheck`, `scan_repo_ast`, `scan_repo_docs`, `apply_doc_patch`) | **YES** (`call_apply_doc_patch_...`, `approved=True`) | **PASS** (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`) | **`IMPROVED`** (`5 → 4` findings; `--legacy-auth-mode` patched live) |
-| `gemini/gemini-3.5-flash-lite` | `38,018 ms` | `9` | `0` (blocked at `task_entry.py:173` clarify) | N/A | **PASS** (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`) | `STABLE` (`5 → 5`, `memory_bundle.v1` exported) |
-| `gemini/gemma-4-31b-it` | `>150,000 ms` (`TurnTimeoutError`) | — | Single-turn direct JSON probe passed (`8.8–11.2s` w/ `max_tokens>=512`); multi-step tool loop exceeded `150s` budget | — | — | Confirmed need for direct fast-path & larger thinking-token budgets on Gemma 4 |
+| Model | Turn 1 + Turn 2 Total | Stream Events | `@tool` Calls Executed | Turn 1 Structured JSON | `ActionPolicy` Approval Fired | `subagent()` Pydantic Output | Post-Patch `MemoryBundle` Diff |
+|---|---:|---:|---|---|---|---|---|
+| `ag/gemini-4-hydrogen-low` | `94,172 ms` | `41` | **4/4** (`run_drift_crosscheck`, `scan_repo_ast`, `scan_repo_docs`, `apply_doc_patch`) | **FALLBACK** (v1 `patch_proposals` schema mismatch; schema tightened in `v0.1.0` hardening) | **YES** (`call_apply_doc_patch_...`, `approved=True`) | **PASS** (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`) | **`IMPROVED`** (`5 → 4` findings; `--legacy-auth-mode` patched live) |
+| `gemini/gemini-3.5-flash-lite` | `38,018 ms` | `9` | `0` (blocked at `task_entry.py:173` clarify) | **FALLBACK** (`clarify` string rejected by JSON parser) | N/A | **PASS** (`verified_count=5`, `highest_risk_item="legacy_stream_tokens"`) | `STABLE` (`5 → 5`, `memory_bundle.v1` exported) |
+| `oc/hy4-flash-free` | — (`429`) | — | `0` (`FreeUsageLimitError`) | **FAIL** | N/A | — | — |
+| `gemini/gemma-4-31b-it` | `>150,000 ms` (`TurnTimeoutError`) | — | Single-turn direct JSON probe passed (`8.8–11.2s` w/ `max_tokens>=512`); multi-step tool loop timed out | **FAIL** (`TurnTimeoutError`) | — | — | Confirmed need for direct fast-path & larger thinking-token budgets on Gemma 4 |
 

@@ -49,7 +49,7 @@
         <span class="badge">MIT License</span>
       </div>
       <h1 style="margin-top:8px;">SpecDrift — Autonomous API-Contract &amp; Doc Drift Auditor</h1>
-      <div class="muted">9 OpenMinion 0.1.25 building blocks · Approval-gated patching · Portable MemoryBundle regression ledger · Gemma 4 31B benchmarked</div>
+      <div class="muted">8 OpenMinion 0.1.25 building blocks · Approval-gated patching · Portable MemoryBundle regression ledger · Honest live benchmarks</div>
     </div>
     <div class="links">
       <a href="https://github.com/jesseforex42-a11y/specdrift" target="_blank">GitHub Repo</a>
@@ -62,8 +62,8 @@
   <div class="grid">
     <div class="card">
       <div class="muted">OpenMinion Building Blocks Exercised</div>
-      <div class="kpi" style="color:var(--accent);">9 / 10</div>
-      <div class="muted">Agent, @tool (READ_ONLY/WRITE_SAFE), Pydantic output_type, subagent(), ActionPolicy approval_callback, run_stream(), SQLite sessions, MemoryBundle, multi-model switching</div>
+      <div class="kpi" style="color:var(--accent);">8 / 10</div>
+      <div class="muted">Agent &amp; APIRuntime, @tool (READ_ONLY/WRITE_SAFE), Pydantic output_type, subagent(), ActionPolicy approval_callback, run_stream(), durable SQLite sessions, MemoryBundle</div>
     </div>
     <div class="card">
       <div class="muted">Upstream OpenMinion Contribution</div>
@@ -72,8 +72,8 @@
     </div>
     <div class="card">
       <div class="muted">Live Model Benchmark</div>
-      <div class="kpi" style="color:var(--amber);">Gemma 4 31B vs Gemini 3 Flash</div>
-      <div class="muted">Real model-backed OpenMinion 0.1.25 tool-calling, structured output &amp; session-resume measurements below</div>
+      <div class="kpi" style="color:var(--amber);">OpenMinion 0.1.25 Live E2E</div>
+      <div class="muted">Real model-backed tool-calling, structured output, subagent verification &amp; session-resume measurements below</div>
     </div>
   </div>
 
@@ -139,7 +139,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python -e . pytest
 .venv/bin/pytest -v tests/test_specdrift.py
 .venv/bin/specdrift scan examples/sample_cortensor_sdk
-OPENAI_API_KEY=... .venv/bin/specdrift audit examples/sample_cortensor_sdk --model gemini/gemma-4-31b-it</pre>
+OPENAI_API_KEY=... .venv/bin/specdrift audit examples/sample_cortensor_sdk --model ag/gemini-4-hydrogen-low --apply-patches</pre>
   </div>
 </div>
 
@@ -211,16 +211,43 @@ function resetDemo() { document.getElementById('mdSrc').value = ORIG_MD; runAudi
 fetch('./live_benchmark_results.json').then(r => r.ok ? r.json() : null).then(rows => {
   const el = document.getElementById('benchArea');
   if (!rows || !Array.isArray(rows)) { el.innerHTML = '<pre>Run `specdrift bench` to populate live_benchmark_results.json.</pre>'; return; }
-  el.innerHTML = `<table><thead><tr><th>Model</th><th>Status</th><th>Tools Called</th><th>ActionPolicy Approval</th><th>Turn 1 / Turn 2 (ms)</th><th>Stream Events</th><th>Subagent Verified</th></tr></thead><tbody>` +
-    rows.map(r => `<tr>
-      <td><code>${r.model}</code></td>
-      <td style="color:${r.ok?'var(--green)':'var(--red)'};font-weight:700;">${r.ok?'PASS':'TIMEOUT/429'}</td>
-      <td>${r.tool_invocations ? r.tool_invocations.length + ' (' + r.tool_invocations.map(t=>t.tool).join(', ') + ')' : '-'}</td>
-      <td>${r.approval_decisions && r.approval_decisions.length ? 'APPROVED (' + r.approval_decisions[0].tool_name + ')' : '-'}</td>
-      <td>${r.timing_ms ? r.timing_ms.turn1 + ' / ' + r.timing_ms.turn2_session_resume : '-'}</td>
-      <td>${r.stream_event_count ?? '-'}</td>
-      <td>${r.subagent_verification ? r.subagent_verification.verified_count + ' findings' : (r.error || '-').slice(0,70)}</td>
-    </tr>`).join('') + `</tbody></table>`;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  el.innerHTML = `<table><thead><tr><th>Model</th><th>Tools Called</th><th>Structured JSON</th><th>ActionPolicy Approval</th><th>Subagent Verified</th><th>Latency</th></tr></thead><tbody>` +
+    rows.map(r => {
+      const tools = r.tool_invocations || [];
+      const toolsText = r.ok ? `${tools.length} (${tools.map(t => t.tool).join(', ') || 'none'})` : '0 (failed)';
+      let jsonBadge = '<span style="color:var(--red);font-weight:700;">FAIL</span>';
+      if (r.ok) {
+        jsonBadge = (r.structured_output_valid && tools.length > 0)
+          ? '<span style="color:var(--green);font-weight:700;">PASS</span>'
+          : (r.structured_output_valid
+              ? '<span style="color:var(--amber);font-weight:700;">PASS (0 tools)</span>'
+              : '<span style="color:var(--amber);font-weight:700;">FALLBACK</span>');
+      }
+      const approval = r.approval_decisions && r.approval_decisions.length
+        ? `${r.approval_decisions[0].approved ? 'APPROVED' : 'DENIED'} (${esc(r.approval_decisions[0].tool_name)})`
+        : (r.ok ? 'none' : '-');
+      let subagentCell = '-';
+      if (!r.ok) {
+        subagentCell = `<span style="color:var(--red);">${esc((r.error || 'Error').slice(0, 80))}</span>`;
+      } else if (r.subagent_verification) {
+        const subOk = r.subagent_structured_valid !== false;
+        const color = subOk ? 'var(--green)' : 'var(--amber)';
+        const label = subOk ? 'PASS' : 'FALLBACK';
+        subagentCell = `<span style="color:${color};font-weight:700;">${label}</span> (${r.subagent_verification.verified_count} findings)`;
+      }
+      const latency = r.timing_ms
+        ? `T1 ${r.timing_ms.turn1}ms / T2 ${r.timing_ms.turn2_session_resume}ms<br><span class="muted">total ${r.timing_ms.total}ms · ${r.stream_event_count ?? 0} stream events</span>`
+        : '-';
+      return `<tr>
+        <td><code>${esc(r.model)}</code></td>
+        <td>${esc(toolsText)}</td>
+        <td>${jsonBadge}</td>
+        <td>${esc(approval)}</td>
+        <td>${subagentCell}</td>
+        <td>${latency}</td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
 }).catch(() => {});
 
 runAudit();
