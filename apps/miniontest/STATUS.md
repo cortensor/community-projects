@@ -11,8 +11,10 @@
 
 - Spec-first test-writing agent on `openminion==0.1.25`: WRITE → RUN (pytest) → TRIAGE → VERIFY → FIX → REPORT
 - Every file write gated by OpenMinion's `approval_callback`
-- Oracle benchmark (v5, OpenAI gpt-4.1-mini): seeded bug found in 9/10 runs, 6/10 with zero false positives
-- 17 offline unit tests; 12 SDK findings documented in `FINDINGS.md`
+- Oracle benchmark (v7, 4 modules x 5 runs, OpenAI gpt-4.1-mini): seeded bug found in 19/20 runs, 16/20 with zero
+  false positives (3 false positives in total)
+- Offline replay demo: `--replay demo/pricing` runs a recorded real run with no API key and no network
+- 36 offline unit tests, run by CI on Ubuntu and Windows; 12 SDK findings documented in `FINDINGS.md`
 
 ## 🔧 Next Steps
 
@@ -22,4 +24,5 @@
 ## 🐞 Known Issues
 
 - Model arithmetic still causes occasional false positives (see `bench/SUMMARY.md`)
-- Tested on Windows 11 only
+- Live runs made on Windows 11 only; CI covers the offline tests on Ubuntu and Windows; macOS not exercised
+- The example guard does not read multi-argument examples yet; this caused the one v7 miss (billing)

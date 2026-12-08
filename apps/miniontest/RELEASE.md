@@ -1,5 +1,11 @@
 # Release Notes – MinionTest
 
+## Unreleased – 2026-12-08
+- Offline replay demo: `--record DIR` / `--replay DIR`, with a recorded run in `demo/pricing/` (no key, no network)
+- Import guard: a fix cannot add an import that does not resolve; benchmark keeps each run's first test draft
+- CI (offline unit tests on Ubuntu and Windows, pinned actions) and Dependabot
+- Benchmark v7: success 16/20, seeded bug found 19/20, 3 false positives, 0 errors
+
 ## v0.1.0 – 2026-12-07
 - Initial release for Cortensor Hackathon #5 (OpenMinion 0.1 Python SDK)
 - Staged agent pipeline with code-verified steps and human approval for writes
