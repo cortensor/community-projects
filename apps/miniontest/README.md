@@ -6,7 +6,7 @@ instead of writing tests that lock them in.
 
 Built for **Cortensor Hackathon #5** (OpenMinion 0.1 Python SDK).
 
-**Demo video (3–4 min):** https://youtu.be/xzU82Z3nfng
+**Demo video (3–4 min):** https://youtu.be/CaOwwH-BJQA
 
 Abridged output of a real run (OpenAI gpt-4.1-mini):
 
