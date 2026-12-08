@@ -139,6 +139,7 @@ class _ImportVisitor(ast.NodeVisitor):
         func = node.func
         name = func.id if isinstance(func, ast.Name) else None
         if name and name in self.aliases:
+            self._add(self.aliases[name], node)  # the call site itself, even with only positional args
             for kw in node.keywords:
                 if kw.arg:
                     self._add(f"{self.aliases[name]}.{kw.arg}", node)

@@ -35,4 +35,29 @@ when the path is wrong is an internal class name.
 - `dir(openminion)` hides public names (F6).
 - `"openminion: "` text prefix (F3, #1022) leaks into validation errors.
 
-<!-- LIVE_LEARNED -->
+## 5. The guard layers decide more than the model does
+
+The biggest surprise: most failed turns were not model mistakes. The model
+called the right tools and wrote a correct answer; then a runtime guard (task
+entry quote check F7, freshness verifier F8, closure judge F9/F10) replaced the
+answer with a canned sentence. In the demo run that happened 12 times in 14
+entries, and the caller only sees prose such as "closure judgment unavailable".
+
+**Asks, in order of impact:**
+
+1. When a guard replaces an answer, raise or return a typed state
+   (`result.run_state == "unverified"`, `result.metadata["replaced_by"] = "closure_judge"`)
+   with the guard's exception text, instead of only prose (#1021).
+2. A documented per-`Agent` switch for "application mode": no freshness
+   classification and no closure rewrite when the app owns verification
+   (PinBump verifies by reading files back and by a skeptic subagent).
+3. Never let the closure judge replace an answer when `output_type` is set,
+   or validate the replacement first (#720).
+4. Drop unknown `memory_use_refs` instead of failing the turn (F9).
+
+## 6. Model choice interacts with the guards
+
+`gpt-4.1-mini` passed none of the guards with the first design; `gpt-4.1`
+passed most of them. Small models are what most builders try first (and what
+Cortensor routes to), so the guards should be tested against small models in
+CI, not only against the strongest one.

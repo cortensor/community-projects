@@ -90,3 +90,23 @@ def test_skeptic_downgrade():
     assert f.severity == "breaking"
     f.reviewed = Review(confirmed=False, reason="usage is dead code")
     assert f.severity == "behavior"
+
+
+def test_parse_notes():
+    from pinbump.agent import parse_notes
+
+    v = parse_notes(
+        "I read the code.\n**SEVERITY:** breaking\nAFFECTED: notes_bot.py:15, notes_bot.py:48\n"
+        "ACTION: Stop calling build_sandbox_adapter('pyodide').\nREASON: The entry removes pyodide."
+    )
+    assert v is not None and v.severity == "breaking"
+    assert v.affected == ["notes_bot.py:15", "notes_bot.py:48"]
+    assert parse_notes("SEVERITY: none\nAFFECTED: -\nACTION: none\nREASON: unrelated").action == ""
+    assert parse_notes("The severity is behavior.") is None
+
+
+def test_positional_call_sites_are_usages():
+    scan = scan_project(LEGACY)
+    lines = {u.line for u in scan.usages if u.symbol.endswith("build_sandbox_adapter")}
+    call_line = next(i for i, l in enumerate((LEGACY / "notes_bot.py").read_text().splitlines(), 1) if 'build_sandbox_adapter("pyodide")' in l)
+    assert call_line in lines

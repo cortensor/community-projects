@@ -70,7 +70,7 @@ PRESETS = {
     "groq": "llama-3.3-70b-versatile",
     "ollama": "qwen2.5:7b",
     "openai": "gpt-4.1-mini",
-    "openrouter": "openai/gpt-4.1-mini",
+    "openrouter": "openai/gpt-4.1",
     "cortensor-portal": "oss-20b",
 }
 

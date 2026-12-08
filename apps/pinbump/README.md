@@ -44,12 +44,14 @@ Configure one model provider. PinBump keeps OpenMinion config inside the project
 (`./.om/`, git-ignored) so it does not touch `~/.openminion`.
 
 ```bash
-cp .env.example .env          # then put your key in .env, e.g. GROQ_API_KEY=...
-uv run pinbump setup groq     # runs: openminion --home-root .om setup --provider groq ... --check-provider
+cp .env.example .env               # then put your key in .env, e.g. OPENROUTER_API_KEY=...
+uv run pinbump setup openrouter    # runs: openminion --home-root .om setup --provider openrouter --model openai/gpt-4.1 ... --check-provider
 ```
 
-Other presets: `ollama` (local, no key, default model `qwen2.5:7b`), `openai`,
-`openrouter`, `cortensor-portal`. Use `--model` to choose another model.
+Other presets: `groq`, `openai`, `ollama` (local, no key), `cortensor-portal`.
+Use `--model` to choose another model. The demo run used `openai/gpt-4.1`; with
+`gpt-4.1-mini` more turns are replaced by OpenMinion's runtime guards (see
+[FINDINGS.md](FINDINGS.md)). A full 14-entry run costs a few cents to tens of cents.
 
 ## Run
 
@@ -76,14 +78,28 @@ run usable as a CI gate before a dependency bump.
 workaround, `subagent(tools=[...])`, `build_sandbox_adapter("pyodide")`, and a
 Makefile that calls bare `openminion status`. All four changed by 0.1.25.
 
+## Demo run
+
+The recorded run in the video, on `examples/legacy-app` with `openai/gpt-4.1`
+(report: [docs/demo-run-report.md](docs/demo-run-report.md)):
+
+- 104 changelog entries between 0.1.18 and 0.1.25; 14 name something the app uses
+- 3 breaking: `build_sandbox_adapter("pyodide")` removed (line 49), and async `@tool`
+  handlers are now awaited, which conflicts with the app's manual `asyncio.run`
+  workaround (flagged by two separate entries); 2 behavior, 6 no effect, 3 unclassified
+- skeptic subagent confirmed 2 of 3 "breaking" verdicts against the cited lines; its
+  third turn failed validation, so the verdict was kept and marked as unreviewed
+- pin write approved in the terminal; file read back as `openminion==0.1.25`
+- 335 s wall time; failed attempts and their runtime reason codes are in the run log
+
 ## OpenMinion SDK workflow
 
 | Building block | Where | How PinBump uses it |
 | --- | --- | --- |
-| `Agent` | `pinbump/agent.py` `triage()` | one analyst agent, reused for every entry |
-| `@tool(min_scope="READ_ONLY", idempotent=True)` | `find_usages`, `read_lines` | the only way the model can see code; path escape refused |
-| `output_type` (Pydantic) | `Verdict`, `Review` | typed result per entry; `AgentOutputValidationError` becomes "unclassified", never a guess |
-| `subagent()` | skeptic | bounded child with only `read_lines`, its own timeout and session |
+| `Agent` | `pinbump/agent.py` `triage()` | analyst (tools, prose ending in four labelled lines) and formatter (`output_type`, no tools, fallback) |
+| `@tool(min_scope="READ_ONLY", idempotent=True)` | `get_entry`, `find_usages`, `read_lines` | the only way the model sees the entry and the code; path escape refused |
+| `output_type` (Pydantic) | `Verdict`, `Review` | used only in tool-free turns, because the closure judge rewrites tool-turn answers (FINDINGS F10); validation errors become "unclassified", never a guess |
+| `subagent()` | skeptic | bounded child of the formatter: gets the entry, the claim and the cited lines; its own timeout and session |
 | sessions | `session_id` per entry | `pinbump-<project hash>-<from>-<to>-<entry>`; listed in the report run log for `openminion sessions` inspection |
 | permissions + `approval_callback` | `write_pin` (`WRITE_SAFE`, `dangerous=True`) | policy pauses the write; the terminal prompt decides; the file is read back afterwards |
 | `forced_tools` | writer agent | asks the model to call `write_pin` exactly once |
@@ -93,7 +109,9 @@ Makefile that calls bare `openminion status`. All four changed by 0.1.25.
 ## Tests
 
 ```bash
-uv run pytest -q      # offline: changelog parsing, date window, scan, matching, tool path guard, skeptic downgrade
+uv run pytest -q      # offline: changelog parsing, date window, scan, matching, tool path guard, notes parser, skeptic downgrade
+uv run python probes/probe_offline.py <echo agents.json>   # offline SDK probes (FINDINGS F2-F6)
+uv run python probes/probe_task_update.py                  # live probe: tools vs output_type, task_update rejections
 ```
 
 ## Building Blocks Tested

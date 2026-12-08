@@ -66,8 +66,11 @@ def render(
                     out.append(f"- Action: {f.verdict.action}")
                 out.append(f"- Why: {f.verdict.reason}")
             if f.reviewed:
-                tag = "confirmed" if f.reviewed.confirmed else "not confirmed, downgraded to behavior"
-                out.append(f"- Skeptic review: {tag}. {f.reviewed.reason}")
+                if f.reviewed.reason.startswith("review unavailable"):
+                    tag = "unavailable (skeptic turn failed), kept as breaking"
+                else:
+                    tag = "confirmed" if f.reviewed.confirmed else "not confirmed, downgraded to behavior"
+                out.append(f"- Skeptic review: {tag}." + ("" if tag.startswith("unavailable") else f" {f.reviewed.reason}"))
             if f.error:
                 out.append(f"- Error: {f.error}")
             out.append("")
@@ -83,7 +86,8 @@ def render(
         out.append(f"- File changed (read back from disk): {'yes' if bump.written else 'no'}")
         out.append(f"- Agent reply: {bump.detail}")
         out.append("")
-    out += ["## Run log", "", "| Entry | Severity | Seconds | Tool calls | Session |", "| --- | --- | --- | --- | --- |"]
+    out += ["## Run log", "", "| Entry | Severity | Seconds | Tool calls | Failed attempts | Typed by | Session |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for f in findings:
-        out.append(f"| {f.candidate.bullet.id} | {f.severity} | {f.seconds} | {len(f.tool_calls)} | `{f.session_id}` |")
+        failed = ", ".join(f.failures) or "-"
+        out.append(f"| {f.candidate.bullet.id} | {f.severity} | {f.seconds} | {len(f.tool_calls)} | {failed} | {f.typed_by or '-'} | `{f.session_id}` |")
     return "\n".join(out) + "\n"
