@@ -16,11 +16,25 @@ against `bench/oracle/` (the same module with the defect fixed):
 | v3 | + helper docstrings for triage, skeptical VERIFY agent | 10 | 3/10 | 5/10 | 3 | 1 | 108,822 | 100s |
 | v4 | + one assert per test (verdicts per case), network retries | 10 | 5/10 | 7/10 | 2 | 1 | 74,903 | 69s |
 | v5 | + code-enforced docstring-example guard, rewrite on load errors | 10 | 6/10 | 9/10 | 3 | 0 | 90,721 | 89s |
-| **v6** | + quote grounding, documented-exception guard, needs-review; **4 modules** | 20 | **14/20** | **16/20** | **2** | **0** | 75,671 | 90s |
+| v6 | + quote grounding, documented-exception guard, needs-review; 4 modules | 20 | 14/20 | 16/20 | 2 | 0 | 75,671 | 90s |
+| **v7** | + import guard on fixes; first drafts kept | 20 | **16/20** | **19/20** | **3** | **0** | 77,112 | 80s |
 
 v2–v5 used two modules (pricing, inventory). v6 adds two modules with new kinds of bug. On the two original modules
 alone, v6 scored 6/10 success, 8/10 found and 2 false positives, against 6/10, 9/10 and 3 in v5. That is about the same
 within the noise of 10 runs. The new guards target failure modes those two modules rarely trigger.
+
+Per module, v7 (v6 in parentheses):
+
+| module | success | found | false positives |
+|---|---|---|---|
+| `examples/pricing.py` | 4/5 (2/5) | 5/5 (3/5) | 1 (1) |
+| `examples/inventory.py` | 3/5 (4/5) | 5/5 (5/5) | 2 (1) |
+| `examples/billing.py` | 4/5 (4/5) | 4/5 (4/5) | 0 (0) |
+| `examples/grades.py` | 5/5 (4/5) | 5/5 (4/5) | 0 (0) |
+
+With 5 runs per module, one run is 20 points, so most of these differences are noise. The import guard can only
+explain the grades change; the pricing gain is not something v7 changed. v7 had 0 SDK refusals and averaged about
+30 LLM calls per run.
 
 Per module, v6:
 
@@ -78,9 +92,16 @@ docstrings.
   saved, so the reason is unknown. FIX then rewrote both tests with a broken import (`from grades import
   parse_percent`). They failed with `ModuleNotFoundError` and were classified as spec gaps. Next steps: save the
   first test file of every benchmark run, and reject a fix whose test no longer imports the module under test.
-  *Both are now implemented, but not yet measured.* `replace_test_function` rejects any import that does not
+  *Both are implemented and were first measured in v7 (below).* `replace_test_function` rejects any import that does not
   resolve, and `bench.py` keeps `<module>-<time>-first.py` next to the final file. Run offline against the kept
   v6 files, the guard flags exactly the two broken tests of `grades-202555.py` and nothing in the other runs.
+- **v7, what the first drafts show:** every v7 run kept its first test file, so each fix can be read as a diff.
+  FIX changed the file in only 3 of 20 runs. No kept file has an unresolved import, and grades found its bug 5/5.
+  The one miss (billing, run 1) is a guard gap, not model noise. The first draft asserted the documented
+  `split_bill(1000, 3) == [334, 333, 333]` and failed on the bug. FIX then rewrote it to `[333, 333, 334]`,
+  commented "based on observed behavior", and the bug disappeared from the report. The example guard did not stop it
+  because it only reads `input -> output` examples of one-argument functions, and this one is a two-argument call
+  written with `==`. Next step: extend the guard to `f(args) == value` examples in docstrings.
 - **Remaining misses and false positives** are mostly model judgment: arithmetic, assumptions about undocumented
   cases (for example, several inner spaces), and verdicts that quote the right sentence but conclude wrongly. The
   oracle catches the false positives, but MinionTest itself still reports them.

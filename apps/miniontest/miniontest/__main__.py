@@ -1,6 +1,7 @@
 """CLI: uv run python -m miniontest <source.py> [--yes] [--json out.json] [--trace-task-update]"""
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import logging
@@ -10,7 +11,7 @@ from typing import Any
 
 from openminion import ProviderError
 
-from miniontest import pipeline
+from miniontest import pipeline, replay
 
 
 def trace_task_updates() -> None:
@@ -107,6 +108,17 @@ def main() -> int:
         action="store_true",
         help="save model request/response bodies to .debug/",
     )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--record",
+        metavar="DIR",
+        help="save this run's model responses to DIR for offline replay",
+    )
+    mode.add_argument(
+        "--replay",
+        metavar="DIR",
+        help="replay a recorded run offline: no API key, no network (implies --yes)",
+    )
     args = parser.parse_args()
 
     if not args.verbose:
@@ -123,17 +135,51 @@ def main() -> int:
         print(f"error: {source} not found", file=sys.stderr)
         return 2
 
-    try:
-        report = pipeline.test(source, make_approval(args.yes))
-    except ProviderError as exc:
-        print(
-            f"provider error [{exc.code}]: {pipeline.redact(exc.message)}",
-            file=sys.stderr,
-        )
-        return 1
-    except RuntimeError as exc:
-        print(f"MinionTest failed: {exc}", file=sys.stderr)
-        return 1
+    with contextlib.ExitStack() as stack:
+        state = None
+        if args.replay:
+            try:
+                manifest = replay.load_manifest(Path(args.replay))
+            except replay.ReplayError as exc:
+                print(f"error: {exc}", file=sys.stderr)
+                return 2
+            if manifest.get("module") != source.as_posix():
+                print(
+                    f"error: {args.replay} records {manifest.get('module')}, not {source.as_posix()}",
+                    file=sys.stderr,
+                )
+                return 2
+            print(
+                f"REPLAY (offline): {len(manifest['calls'])} model responses recorded "
+                f"{manifest.get('recorded_at')} with {manifest.get('model')}, openminion "
+                f"{manifest.get('openminion')}. The pipeline, tools, guards and pytest run for real.\n"
+            )
+            state = stack.enter_context(replay.replaying(Path(args.replay)))
+        elif args.record:
+            stack.enter_context(
+                replay.recording(
+                    Path(args.record),
+                    module=source.as_posix(),
+                    model=replay.configured_model(),
+                )
+            )
+        try:
+            report = pipeline.test(source, make_approval(args.yes or bool(args.replay)))
+        except (ProviderError, RuntimeError) as exc:
+            if state is not None and state.error:
+                print(f"replay stopped: {state.error}", file=sys.stderr)
+            elif isinstance(exc, ProviderError):
+                print(
+                    f"provider error [{exc.code}]: {pipeline.redact(exc.message)}",
+                    file=sys.stderr,
+                )
+            else:
+                print(f"MinionTest failed: {exc}", file=sys.stderr)
+            return 1
+        if state is not None:
+            print(
+                f"\nreplay: served {state.served}/{state.total} recorded responses, no network used"
+            )
 
     print_report(report)
     if args.json:

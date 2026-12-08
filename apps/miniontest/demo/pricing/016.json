@@ -1,0 +1,49 @@
+{
+ "status": 200,
+ "body": {
+  "id": "chatcmpl-EsvNpDAbFf8uDnZOljQBRYKXeecmJ",
+  "object": "chat.completion",
+  "created": 1796759001,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call_k4wNO7xq96WeKY1DrkDPESgF",
+       "type": "function",
+       "function": {
+        "name": "submit_output",
+        "arguments": "{\"satisfied\":true,\"reason\":\"The test 'test_shipping_cost_free_threshold' fails because the source code function shipping_cost returns 9.90 at subtotal exactly 100, violating its docstring which states free shipping for 100 or more. Hence, this is a source_bug.\",\"next_action\":\"close\",\"final_answer\":\"The test failure for 'test_shipping_cost_free_threshold' is caused by a source bug. The function shipping_cost is documented to give free shipping (0 cost) for orders of 100.00 or more, but it returns 9.90 instead for a subtotal of exactly 100, contradicting its own specification. The test correctly expects free shipping at the threshold, so the implementation must be fixed to comply with the docstring.\"}"
+       }
+      }
+     ],
+     "refusal": null,
+     "annotations": []
+    },
+    "logprobs": null,
+    "finish_reason": "stop"
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 2541,
+   "completion_tokens": 154,
+   "total_tokens": 2695,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_f9f79143de"
+ }
+}

@@ -49,11 +49,13 @@ with the defect fixed (`bench/oracle/`).
 | v3 | + skeptical VERIFY agent | 3/10 | 5/10 | 3 |
 | v4 | + one assert per test | 5/10 | 7/10 | 2 |
 | v5 | + code-enforced docstring-example guard | 6/10 | 9/10 | 3 |
-| **v6** | **+ quote grounding, documented-exception guard; 4 modules** | **14/20** | **16/20** | **2** |
+| v6 | + quote grounding, documented-exception guard; 4 modules | 14/20 | 16/20 | 2 |
+| **v7** | **+ import guard on fixes** | **16/20** | **19/20** | **3** |
 
 *Success = found the seeded bug with zero false positives.* In v6, the two new modules (billing, grades) scored 4/5
-each with 0 false positives; the two original modules scored the same as in v5, within noise. Full table, per-module numbers and what each change
-taught us: [`bench/SUMMARY.md`](bench/SUMMARY.md). Raw data: `bench/results.jsonl`.
+each with 0 false positives; the two original modules scored the same as in v5, within noise. v7 found the seeded bug
+in 19 of 20 runs; with 5 runs per module, most of the change from v6 is within noise (see the summary). Full table,
+per-module numbers and what each change taught us: [`bench/SUMMARY.md`](bench/SUMMARY.md). Raw data: `bench/results.jsonl`.
 
 ## How it works
 
@@ -89,8 +91,8 @@ module.py → │ WRITE (agent)  →  RUN (pytest)  →  TRIAGE (agent)  →  VE
   `examples/grades.py`;
 - **a fix cannot add an import that does not resolve**: the module is looked up without importing anything, and a
   replacement like `from grades import parse_percent` (instead of `examples.grades`) is rejected. This is what
-  broke the v6 grades miss (see [`bench/SUMMARY.md`](bench/SUMMARY.md)); its effect on the benchmark has not been
-  measured yet;
+  broke the v6 grades miss (see [`bench/SUMMARY.md`](bench/SUMMARY.md)). In v7, grades found the bug in 5/5 runs and
+  none of the 20 kept test files has an unresolved import;
 - a test that still fails after the last fix round is listed under *needs human review*; it is never dropped;
 - every step's result is checked by code (file written, verdicts cover every failing test), never taken from the
   model's final text.
@@ -172,13 +174,34 @@ uv run python -m miniontest examples/pricing.py --json report.json
 | `--dump-http` | save every model request/response body to `.debug/` (no headers, no API key) |
 | `--trace-task-update` | print the SDK's hidden `task_update` sidecar and why it is rejected (F5) |
 | `--verbose` | show OpenMinion INFO logs |
+| `--record DIR` | save this run's model responses for offline replay |
+| `--replay DIR` | replay a recorded run offline: no key, no network (implies `--yes`) |
 
 Exit code: `0` all green, `3` failures or suspected bugs remain, `1` provider or agent error.
+
+## Try it without an API key
+
+`demo/pricing/` holds one real run recorded on 2026-12-08 (gpt-4.1-mini, openminion 0.1.25). Replaying it needs no
+key, no `openminion setup` and no network:
+
+```bash
+uv sync
+uv run python -m miniontest examples/pricing.py --replay demo/pricing
+```
+
+Only the model's answers come from the recording (24 responses, local paths and account ids removed). Everything
+else runs for real: the OpenMinion agents and tools, the guards, the approval callback, pytest on the written test
+file. It ends with the same report as the live run, the seeded `shipping_cost` boundary bug, in about 10 seconds
+(exit code 3: a suspected bug remains). Any other HTTP request is blocked. If the code no longer makes the same
+model calls in the same order, the replay stops with "out of sync" instead of printing a wrong report.
+
+Record your own with `--record DIR` (needs a key; requests are not saved, only a fingerprint of each: the tools
+offered and the message count).
 
 ## Reproduce the results
 
 ```bash
-uv run pytest unit_tests -q                           # 31 offline tests, no model calls (also run by CI)
+uv run pytest unit_tests -q                           # 36 offline tests, no model calls (also run by CI)
 uv run python scripts/bench.py --runs 5 --label mine  # benchmark + oracle scoring (~10 min, ~1M tokens)
 uv run python probes/probe_context.py --sweep         # F11: where instructions start getting cut
 uv run python probes/probe_context.py --dump          # F11: capture the actual request bodies
@@ -194,8 +217,10 @@ miniontest/            the agent
   tools.py             @tool functions + deterministic helpers (spec extraction, guards, pytest)
   __main__.py          CLI, approval prompt, report
   debug.py             --dump-http request capture
+  replay.py            --record / --replay (offline demo)
 examples/              demo modules, one seeded defect each
 bench/                 oracle (fixed modules), results, SUMMARY.md
+demo/pricing/          one recorded run for --replay
 scripts/bench.py       reproducibility benchmark
 probes/                SDK probes (instructions truncation)
 unit_tests/            offline tests (limits, parsing, guards)
@@ -206,7 +231,8 @@ WHAT_WE_LEARNED.md     product feedback for OpenMinion
 ## Limitations
 
 - Assumes a module whose public functions have meaningful docstrings; no docstring, no spec.
-- The example guard only understands `input -> output` examples for one-argument functions.
+- The example guard only understands `input -> output` examples for one-argument functions. In v7 this cost a
+  billing run: a fix changed the documented `split_bill(1000, 3) == [334, 333, 333]` to match the bug.
 - The exception guard trusts the test's input. If a test passes a *valid* input and expects the documented
   exception, the guard reports a false source bug. The oracle counts that as a false positive in the benchmark.
 - Remaining false positives come from model arithmetic and assumptions about undocumented cases; the oracle catches
