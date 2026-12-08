@@ -1,0 +1,44 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-0a64feca1e50",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "Starts a local HTTP stub that answers every POST with `503` and a JSON error body.",
+    "expected": "A bounded number of requests with a growing delay between them.",
+    "actual": "provider requests: 9",
+    "evidence": "stub status: 503",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a venv."
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "File the bug report as drafted.",
+  "searches": [
+    {
+      "query": "doctor check turn 503",
+      "hits": 0
+    },
+    {
+      "query": "doctor check turn",
+      "hits": 5
+    },
+    {
+      "query": "doctor retry provider",
+      "hits": 2
+    }
+  ],
+  "attempts": {
+    "search": 1,
+    "verdict": 1
+  },
+  "search_turn_text": "openminion: ### Pre-flight Assessment of Draft Bug Report\n\nThe draft bug report regarding `doctor --check-turn` sending 9 provider requests on `503` has been successfully pre-flighted. \n\n- **Clarity & Reproducibility:** Excellent. The steps clearly outline how to reproduce using a mock/self-contained test script (`provider_503.py`), avoiding unnecessary dependency on live API keys.\n- **Environment & Details:** Complete version numbers, OS, and configuration presets are provided.\n- **Expected vs. Actual:** Explicitly contrasted with concrete numbers, timings, and exit codes.\n- **Duplicate Check:** Searched repository issues for relevant terms (`doctor check turn 503`, `doctor check turn`, `doctor retry provider`). No matching duplicate issues exist in the tracker.\n\n**Conclusion:** The draft is well-structured, complete, and ready to be submitted as a new bug report."
+}

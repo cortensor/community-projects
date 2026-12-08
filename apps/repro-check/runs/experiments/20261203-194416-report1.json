@@ -1,0 +1,48 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-de77a5e5860a",
+  "verdict": "needs_work",
+  "model_verdict": "needs_work",
+  "checklist": {
+    "steps": true,
+    "expected": false,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "1. `openminion setup --provider gemini --model gemini-3.6-flash --no-chat`",
+    "expected": "The draft bug report lacks a section describing what should have happened.",
+    "actual": "The log shows nine `POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` lines between 18:16:48 and 18:17:13: eight `503 Service Unavailable` and one `429 Too Many Requests`.",
+    "evidence": "doctor.normalization.summary status=fail ok=False fail=1 warn=3 checks=27",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a venv."
+  },
+  "unverified_quotes": [
+    "expected"
+  ],
+  "missing": [
+    "Expected section / outcome"
+  ],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Add an Expected section explaining what doctor --check-turn should have done.",
+  "searches": [
+    {
+      "query": "doctor check-turn retries",
+      "hits": 1
+    },
+    {
+      "query": "doctor check-turn",
+      "hits": 4
+    },
+    {
+      "query": "doctor check turn retry",
+      "hits": 3
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The draft bug report has been successfully pre-flighted and verified via issue search and verdict submission."
+}

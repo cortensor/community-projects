@@ -1,0 +1,62 @@
+# repro-check demo transcript, third recording, partial: stopped at the third draft by the provider's rate limit
+# Recorded 2026-12-08 20:24 JST on Windows 11, Python 3.14.3, openminion 0.1.25, model gemini-3-flash-preview (free tier), repository at commit 8c807c0.
+# GEMINI_API_KEY was set in the environment. Output is unedited except that runtime INFO log lines are not shown.
+# One run per draft, in this order. One direct request to the model was made at 20:24 to see whether the free daily quota was open; no other request came before these runs. report5 was not run. The earlier recordings are demo/transcript.txt and demo/transcript_2.txt.
+# The two offline reproduction scripts use no model and are not repeated here; their output is in demo/transcript.txt.
+
+$ python -m pytest tests -q
+.............................................                            [100%]
+45 passed in 10.68s
+# exit code 0, 13 s
+
+$ python repro_check.py samples/report2.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "1. `openminion setup --provider gemini --model gemini-3.5-flash-lite -..."
+  expected  yes  "The model's answer, as in examples/sdk/sessions.py."
+  actual    yes  "openminion: I could not safely update the task conditions. Please rest..."
+  evidence  yes  "REJECTED: A new task requires an objective"
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+
+searches: 2
+  - 'Gemini task conditions objective start': 5 (1 with all keywords)
+  - 'A new task requires an objective': 7 (4 with all keywords)
+
+possible duplicates (verified against the search results):
+  - #719 [open] An invalid optional task_update on a first turn ends it with "Please restate the current task"
+      #719 describes the same symptom where an invalid task_update on the first turn results in the "Please restate the current task" message.
+      https://github.com/openminion/openminion/issues/719
+
+next step: Check if issue #719 already covers the schema mismatch between optional objectives and the required "start" operation logic.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-e1c273beecd6
+saved: runs\20261208-202507-report2.json
+# exit code 0, 55 s
+
+$ python repro_check.py samples/report3.md
+verdict: ready
+
+checklist:
+  steps     yes  "1. Starts a local HTTP stub that answers every POST with `503` and a J..."
+  expected  yes  "A bounded number of requests with a growing delay between them."
+  actual    yes  "Nine requests, 0.3 to 0.6 seconds apart. The delay does not grow."
+  evidence  yes  "seconds after the first request: [0.0, 0.3, 0.9, 1.3, 1.6, 2.2, 2.7, 3..."
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+
+searches: 3
+  - 'doctor check-turn 503 retry': 5 (1 with all keywords)
+  - '9 requests 503 retry': 7 (4 with all keywords)
+  - 'doctor check-turn retries': 6 (3 with all keywords)
+
+possible duplicates: none
+
+next step: The report is comprehensive and includes a clear reproduction script. You can proceed with filing the issue.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-98ac494c6afc
+saved: runs\20261208-202719-report3.json
+# exit code 0, 67 s
+
+$ python repro_check.py samples/report4.md
+provider failed: RATE_LIMITED: The configured model provider could not continue this turn because it reported a quota, billing, or rate-limit block (openai rate limited: HTTP 429). Please retry shortly or check the provider quota/billing state and try again.
+# exit code 1, 60 s

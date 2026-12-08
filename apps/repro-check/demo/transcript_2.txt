@@ -1,0 +1,110 @@
+# repro-check demo transcript, second recording
+# Recorded 2026-12-04 18:37 JST on Windows 11, Python 3.14.3, openminion 0.1.25, model gemini-3.1-flash-lite (free tier), repository at commit 29c06fe.
+# GEMINI_API_KEY was set in the environment. Output is unedited except that runtime INFO log lines are not shown.
+# One run per draft, in this order, with no trial runs before it. The first recording is demo/transcript.txt.
+# The two offline reproduction scripts use no model and are not repeated here; their output is in demo/transcript.txt.
+
+$ python -m pytest tests -q
+.............................................                            [100%]
+45 passed in 11.39s
+# exit code 0, 14 s
+
+$ python repro_check.py samples/report2.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "1. openminion setup --provider gemini --model gemini-3.5-flash-lite --..."
+  expected  yes  "The model's answer, as in examples/sdk/sessions.py."
+  actual    yes  "openminion: I could not safely update the task conditions. Please rest..."
+  evidence  yes  "REJECTED: A new task requires an objective"
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3, gemini provider preset, ..."
+
+searches: 1
+  - 'task update objective': 5
+
+possible duplicates (verified against the search results):
+  - #719 [open] An invalid optional task_update on a first turn ends it with "Please restate the current task"
+      Issue 719 describes the same problem where an invalid optional task_update on a first turn results in a restate task message.
+      https://github.com/openminion/openminion/issues/719
+
+next step: Close this report as a duplicate of #719.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-0240f2e18539
+saved: runs\20261204-183811-report2.json
+# exit code 0, 25 s
+
+$ python repro_check.py samples/report3.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "Runs `openminion doctor --check-turn` once and records the time of eac..."
+  expected  yes  "A bounded number of requests with a growing delay between them."
+  actual    yes  "Nine requests, 0.3 to 0.6 seconds apart."
+  evidence  yes  "provider requests: 9"
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a ..."
+
+searches: 1
+  - 'doctor check-turn retry': 6 (3 with all keywords)
+
+possible duplicates (verified against the search results):
+  - #717 [open] Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn
+      Both issues concern provider retry behavior, though this report specifically documents unexpected 503 behavior and excessive retries, while #717 covers ignored Retry-After headers on 429 errors.
+      https://github.com/openminion/openminion/issues/717
+
+next step: Read #717 before filing. If one describes the same problem, add your data there instead of opening a new issue.
+  (the model's sentence, written for its own verdict "ready": Review the findings in #717 to see if your issue might be addressed by the same fix or if you should file a separate report.)
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-50e302005b7e
+saved: runs\20261204-183945-report3.json
+# exit code 0, 30 s
+
+$ python repro_check.py samples/report4.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "Run `openminion setup --provider gemini --model stub-model --no-chat` ..."
+  expected  yes  "The file at `~/.openminion/agents.json`."
+  actual    yes  "The file is written under the current directory, and nothing is writte..."
+  evidence  yes  "Configuration saved at <cwd>\.openminion\agents.json (provider: Gemini..."
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a ..."
+
+searches: 1
+  - 'setup config path agents.json': 5
+
+possible duplicates (verified against the search results):
+  - #976 [open] `setup --provider ... --no-chat` writes `./.openminion/agents.json`; getting-started.md says `~/.openminion/agents.json`
+      This issue has already been reported.
+      https://github.com/openminion/openminion/issues/976
+
+next step: Please check issue #976 for updates or to add your additional information.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-08677569967d
+saved: runs\20261204-184116-report4.json
+# exit code 0, 26 s
+
+$ python repro_check.py samples/report5.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "I ran setup with the gemini provider and `--no-chat` and then could no..."
+  expected  yes  "There is nothing in my home folder."
+  actual    yes  "It turned out to be in the folder I ran the command from:"
+  evidence  yes  "Configuration saved at <cwd>\.openminion\agents.json (provider: Gemini..."
+  version   NO 
+
+missing:
+  - version: no passage in the draft shows it
+
+searches: 1
+  - 'setup agents.json folder': 6 (1 with all keywords)
+
+possible duplicates (verified against the search results):
+  - #976 [open] `setup --provider ... --no-chat` writes `./.openminion/agents.json`; getting-started.md says `~/.openminion/agents.json`
+      Issue #976 describes the exact same problem regarding the location of agents.json.
+      https://github.com/openminion/openminion/issues/976
+
+next step: Please refer to and follow up on existing issue #976 instead of filing a new one.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-9cb82dcc6c5e
+saved: runs\20261204-184254-report5.json
+# exit code 0, 33 s

@@ -1,0 +1,45 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-08677569967d",
+  "verdict": "likely_duplicate",
+  "model_verdict": "likely_duplicate",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "Run `openminion setup --provider gemini --model stub-model --no-chat` with any value in `GEMINI_API_KEY`.",
+    "expected": "The file at `~/.openminion/agents.json`.",
+    "actual": "The file is written under the current directory, and nothing is written under the home directory:",
+    "evidence": "Configuration saved at <cwd>\\.openminion\\agents.json (provider: Gemini)",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a venv."
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [
+    {
+      "number": 976,
+      "why": "This issue has already been reported.",
+      "title": "`setup --provider ... --no-chat` writes `./.openminion/agents.json`; getting-started.md says `~/.openminion/agents.json`",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/976"
+    }
+  ],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "Please check issue #976 for updates or to add your additional information.",
+  "model_next_step": "Please check issue #976 for updates or to add your additional information.",
+  "searches": [
+    {
+      "query": "setup config path agents.json",
+      "hits": 5
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: This issue has already been reported. Please refer to issue #976, which covers the same behavior where `setup` writes `agents.json` to the current directory instead of the expected home directory path. You may want to add your additional information or track the status directly on that issue."
+}

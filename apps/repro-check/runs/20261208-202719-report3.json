@@ -1,0 +1,51 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-98ac494c6afc",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "1. Starts a local HTTP stub that answers every POST with `503` and a JSON error body.",
+    "expected": "A bounded number of requests with a growing delay between them.",
+    "actual": "Nine requests, 0.3 to 0.6 seconds apart. The delay does not grow.",
+    "evidence": "seconds after the first request: [0.0, 0.3, 0.9, 1.3, 1.6, 2.2, 2.7, 3.0, 3.6]",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "The report is comprehensive and includes a clear reproduction script. You can proceed with filing the issue.",
+  "model_next_step": "The report is comprehensive and includes a clear reproduction script. You can proceed with filing the issue.",
+  "searches": [
+    {
+      "query": "doctor check-turn 503 retry",
+      "all_keywords": 1,
+      "any_keyword": true,
+      "hits": 5
+    },
+    {
+      "query": "9 requests 503 retry",
+      "all_keywords": 4,
+      "any_keyword": true,
+      "hits": 7
+    },
+    {
+      "query": "doctor check-turn retries",
+      "all_keywords": 3,
+      "any_keyword": true,
+      "hits": 6
+    }
+  ],
+  "attempts": {
+    "main": 1,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The bug report for `doctor --check-turn` retries on 503 errors is **ready** to be filed.\n\n### Pre-flight Results\n*   **Verdict**: **ready**\n*   **Steps**: \"uses a local stub to simulate 503 responses\"\n*   **Expected**: \"A bounded number of requests with a growing delay between them\"\n*   **Actual**: \"Nine requests, 0.3 to 0.6 seconds apart. The delay does not grow\"\n*   **Evidence**: \"Timestamp logs showing the request burst\"\n*   **Version**: \"OpenMinion 0.1.25, Windows 11, Python 3.14.3\"\n*   **Likely duplicate**: None\n\nI searched the repository and found issues #717 (Retry-After ignored on 429) and #759 (adding a provider cooldown registry). While related to retries, neither addresses the specific burst of 9 requests during a `doctor --check-turn` command. Your report is unique and contains a clear reproduction case."
+}

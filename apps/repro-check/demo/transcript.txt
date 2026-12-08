@@ -1,0 +1,127 @@
+# repro-check demo transcript
+# Recorded 2026-12-03 21:02 JST on Windows 11, Python 3.14.3, openminion 0.1.25, model gemini-3.1-flash-lite (free tier).
+# GEMINI_API_KEY was set in the environment. Output is unedited except that runtime INFO log lines are not shown.
+
+$ python -m pytest tests -q
+..............................                                           [100%]
+30 passed in 8.47s
+# exit code 0, 11 s
+
+$ python repro/provider_503.py 503
+stub status: 503
+provider requests: 9
+seconds after the first request: [0.0, 0.3, 0.9, 1.2, 1.6, 2.2, 2.7, 3.0, 3.7]
+doctor ran for 23.1 s, exit code 1
+summary: doctor.normalization.summary status=fail ok=False fail=1 warn=3 checks=27
+# exit code 0, 38 s
+
+$ python repro/setup_config_path.py
+exit code: 0
+OPENMINION_HOME set: no; --config given: no; --home-root given: no
+Configuration saved at <cwd>\.openminion\agents.json (provider: Gemini)
+<cwd>/.openminion/agents.json exists: True
+~/.openminion/agents.json existed before: False | exists after: False
+# exit code 0, 14 s
+
+$ python repro_check.py samples/report2.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "1. openminion setup --provider gemini --model gemini-3.5-flash-lite --..."
+  expected  yes  "The model's answer, as in examples/sdk/sessions.py."
+  actual    yes  "openminion: I could not safely update the task conditions. Please rest..."
+  evidence  yes  "REJECTED: A new task requires an objective"
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3"
+
+searches: 1
+  - 'task_update objective start': 6 (4 with all keywords)
+
+possible duplicates (verified against the search results):
+  - #719 [open] An invalid optional task_update on a first turn ends it with "Please restate the current task"
+      This issue #719 appears to describe the exact same behavior where an invalid optional task_update on a first turn causes the session to end with the specified error message.
+      https://github.com/openminion/openminion/issues/719
+
+next step: I recommend linking this report to issue #719, as it describes the identical failure mode you are experiencing.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-1ce4cdfe259d
+saved: runs\20261203-210602-report2.json
+# exit code 0, 148 s
+
+$ python repro_check.py samples/report3.md
+verdict: likely_duplicate
+
+checklist:
+  steps     yes  "Starts a local HTTP stub that answers every POST with 503 and a JSON e..."
+  expected  yes  "A bounded number of requests with a growing delay between them."
+  actual    yes  "Nine requests, 0.3 to 0.6 seconds apart. The delay does not grow."
+  evidence  yes  "provider requests: 9"
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a ..."
+
+missing:
+  - None
+
+searches: 1
+  - 'doctor check-turn retry': 6 (2 with all keywords)
+
+possible duplicates (verified against the search results):
+  - #717 [open] Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn
+      Issue #717 identifies that retries ignore Retry-After headers, which is relevant context for the current issue's observation that 429/Retry-After works differently than 503 retries.
+      https://github.com/openminion/openminion/issues/717
+  - #759 [open] llm: add a provider cooldown registry and honour Retry-After instead of a constant retry backoff
+      Issue #759 suggests the current retry backoff is constant and proposes implementing a cooldown registry to respect Retry-After, directly addressing the core of the user's frustration regarding retry behavior.
+      https://github.com/openminion/openminion/issues/759
+
+next step: File the report noting that it complements #717 and #759, and specifically highlight that 503 behavior currently differs from 429 behavior.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-48d97c141408
+saved: runs\20261203-210812-report3.json
+# exit code 0, 65 s
+
+$ python repro_check.py samples/report4.md
+verdict: ready
+
+checklist:
+  steps     yes  "1. Create an empty directory and `cd` into it."
+  expected  yes  "The file at `~/.openminion/agents.json`."
+  actual    yes  "The file is written under the current directory, and nothing is writte..."
+  evidence  yes  "Configuration saved at <cwd>\.openminion\agents.json (provider: Gemini..."
+  version   yes  "OpenMinion 0.1.25, Windows 11, Python 3.14.3, installed with pip in a ..."
+
+searches: 1
+  - 'setup agents.json path': 5
+
+possible duplicates: none
+
+next step: I recommend submitting the report as is, as it clearly documents the discrepancy between the behavior and the documentation, and you have already identified that the intent is unclear.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-079488daed0c
+saved: runs\20261203-211032-report4.json
+# exit code 0, 75 s
+
+$ python repro_check.py samples/report5.md
+verdict: needs_work
+
+checklist:
+  steps     yes  "I ran setup with the gemini provider and `--no-chat` and then could no..."
+  expected  NO 
+  actual    yes  "It turned out to be in the folder I ran the command from: Configuratio..."
+  evidence  yes  "Configuration saved at <cwd>\.openminion\agents.json (provider: Gemini..."
+  version   NO 
+
+passages the model gave that were not accepted (not in the draft, or already used for another item; counted as NO): expected
+
+missing:
+  - version information
+  - steps to reproduce (the draft describes what happened, but it's better to list them as explicit steps)
+  - expected: no passage in the draft shows it
+
+searches: 1
+  - 'setup agents.json folder': 6 (1 with all keywords)
+
+possible duplicates: none
+
+next step: Add the requested information and file the report.
+turn attempts: main 1, fallback verdict turn 0
+session: repro-check-e7a3cfb4173f
+saved: runs\20261203-211444-report5.json
+# exit code 0, 188 s

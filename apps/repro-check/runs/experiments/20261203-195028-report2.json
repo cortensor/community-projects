@@ -1,0 +1,44 @@
+{
+  "repo": "openminion/openminion",
+  "session_id": "repro-check-890e1bca1803",
+  "verdict": "ready",
+  "model_verdict": "ready",
+  "checklist": {
+    "steps": true,
+    "expected": true,
+    "actual": true,
+    "evidence": true,
+    "version": true
+  },
+  "quotes": {
+    "steps": "1. openminion setup --provider gemini --model gemini-3.5-flash-lite --no-chat",
+    "expected": "The model's answer, as in examples/sdk/sessions.py.",
+    "actual": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+    "evidence": "REJECTED: A new task requires an objective",
+    "version": "OpenMinion 0.1.25, Windows 11, Python 3.14.3, gemini provider preset, model gemini-3.5-flash-lite (also seen with gemini-2.5-flash)."
+  },
+  "unverified_quotes": [],
+  "missing": [],
+  "duplicates": [
+    {
+      "number": 870,
+      "why": "Issue #870 describes a similar canned reply about updating task conditions, but involves multi-step search and approval-gated tools rather than a fresh session first turn with Gemini.",
+      "title": "Multi-step task with a search tool plus an approval-gated tool returns a canned \"could not safely update the task conditions\" reply as a completed run",
+      "state": "open",
+      "url": "https://github.com/openminion/openminion/issues/870"
+    }
+  ],
+  "dropped_unverified_issue_numbers": [],
+  "next_step": "File the bug report or check if issue #870 is related.",
+  "searches": [
+    {
+      "query": "task conditions gemini",
+      "hits": 1
+    }
+  ],
+  "attempts": {
+    "main": 3,
+    "fallback": 0
+  },
+  "main_turn_text": "openminion: The draft bug report for openminion/openminion has been successfully pre-flighted.\n\n**Pre-flight Summary:**\n- **Draft Status:** Read and verified successfully.\n- **Similar Issues Searched:** Checked repository issues (found related issue #870).\n- **Verdict:** Submitted successfully (`ready`)."
+}
