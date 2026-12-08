@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "audit_id": "audit-4fce161b33e949b1933943e4f6b6394f",
+  "created_at": "2026-12-08T05:11:05.665803+00:00",
+  "session_id": "claim-ledger-verified-symptom-20261208",
+  "parent_audit_id": null,
+  "original_claim": "The treatment reduced symptoms in the enrolled group.",
+  "evidence_mode": "live",
+  "model_run": true,
+  "sources": [
+    {
+      "source_id": "SRC1",
+      "path": "fixtures/live/evidence.txt",
+      "content_sha256": "cabab79ef6ddcc53c3c2e4db7119fe64b77b5264217d63f9065c35e86661ecb6",
+      "sentences": [
+        {
+          "evidence_id": "SRC1:S001",
+          "source_id": "SRC1",
+          "sentence_index": 0,
+          "text": "The phase 2 trial enrolled 180 participants at two local clinics.",
+          "content_sha256": "cabab79ef6ddcc53c3c2e4db7119fe64b77b5264217d63f9065c35e86661ecb6"
+        },
+        {
+          "evidence_id": "SRC1:S002",
+          "source_id": "SRC1",
+          "sentence_index": 1,
+          "text": "The treatment reduced symptoms in the enrolled group.",
+          "content_sha256": "cabab79ef6ddcc53c3c2e4db7119fe64b77b5264217d63f9065c35e86661ecb6"
+        }
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C001",
+      "text": "The treatment reduced symptoms in the enrolled group.",
+      "source_hint": "SRC1:S002"
+    }
+  ],
+  "verdicts": [
+    {
+      "claim_id": "C001",
+      "claim": "The treatment reduced symptoms in the enrolled group.",
+      "status": "supported",
+      "confidence": 1.0,
+      "evidence_ids": [
+        "SRC1:S002"
+      ],
+      "rationale": "Lexical Jaccard overlap 1.0000 meets the 0.55 threshold against SRC1:S002; no numeric, negation, or antonym mismatch was detected. This does not establish semantic entailment or truth.",
+      "checked_at": "2026-12-08T05:11:05.665803+00:00",
+      "evidence_mode": "live"
+    }
+  ],
+  "limitations": [
+    "Lexical overlap is not semantic entailment and does not prove factual truth.",
+    "Evidence is limited to operator-supplied local text snapshots; no web research is performed.",
+    "Numeric, negation, and antonym checks are narrow and can miss contextual contradictions.",
+    "A supported verdict means cited text supports the claim by this lexical heuristic only.",
+    "Replay mode reuses captured model extraction and never represents a live model run."
+  ]
+}
