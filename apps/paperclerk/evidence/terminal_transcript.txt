@@ -1,0 +1,39 @@
+inbox ready: work\inbox (6 sample documents copied)
+run 20261208T032628Z-ec865e: 6 new document(s), session paperclerk-20261208T032628Z-ec865e
+[1/6] reading building_notice.txt ...
+      notice      Greenhill Apartments Management Of due=2026-12-15 amount=- [verified] 37.4s
+[2/6] reading dentist_reminder.txt ...
+      masked tool-name words before sending: time
+      appointment Bright Smile Dental Clinic         due=2026-12-17 amount=- [verified] 36.1s
+[3/6] reading library_overdue.txt ...
+      notice      Riverside Public Library           due=- amount=- [verified] 31.8s
+[4/6] reading parcel_hold.eml ...
+      rule: notice -> suspicious (payment-lure signals: link, secret request, time pressure, pay now)
+      suspicious  Parcel Delivery Center <notice@par due=- amount=3,000 KRW [needs_review] 39.2s
+      ! due_date 2026-12-02 is not written in the document
+[5/6] reading phone_bill.txt ...
+      bill        SKYLINE MOBILE - MONTHLY STATEMENT due=2026-12-26 amount=KRW 58,900 [verified] 41.4s
+[6/6] reading water_bill_nov.eml ...
+      bill        Hanbit City Water                  due=2026-12-20 amount=42,300 KRW [verified] 47.0s
+filing 5 verified document(s); every move needs approval ...
+  approve file_document(building_notice.txt -> notice)? [y/N] y
+  approve file_document(dentist_reminder.txt -> appointment)? [y/N] y
+  approve file_document(library_overdue.txt -> notice)? [y/N] n
+  approve file_document(phone_bill.txt -> bill)? [y/N] y
+  approve file_document(water_bill_nov.eml -> bill)? [y/N] y
+      moved building_notice.txt -> filed/notice/building_notice.txt
+      moved dentist_reminder.txt -> filed/appointment/dentist_reminder.txt
+      moved phone_bill.txt -> filed/bill/phone_bill.txt
+      moved water_bill_nov.eml -> filed/bill/water_bill_nov.eml
+      left in inbox: library_overdue.txt
+done in 278.6s. digest: work\digest.md
+inbox ready: work\inbox (1 sample documents copied)
+skip  library_overdue.txt: already processed (sha256 5024ac06a84f)
+skip  parcel_hold.eml: already processed (sha256 e880ad86fa1d)
+run 20261208T033122Z-0cb173: 1 new document(s), session paperclerk-20261208T033122Z-0cb173
+[1/1] reading water_bill_dec.eml ...
+      bill        Hanbit City Water                  due=2027-01-20 amount=47,800 KRW [verified] 50.8s
+filing 1 verified document(s); every move needs approval ...
+  approve file_document(water_bill_dec.eml -> bill)? [y/N] y
+      moved water_bill_dec.eml -> filed/bill/water_bill_dec.eml
+done in 146.6s. digest: work\digest.md
