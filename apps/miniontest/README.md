@@ -36,8 +36,9 @@ MinionTest removes the implementation from the model's view and makes **pytest, 
 
 ## Results
 
-The benchmark has two example modules with one seeded defect each, 5 runs per module per version, and OpenAI
-`gpt-4.1-mini`. Scoring is **objective**: every reported bug is re-checked against an *oracle* copy of the module
+The benchmark has four example modules with one seeded defect each, covering four kinds of bug a code-reading test
+would accept: a wrong boundary, a missing step, a wrong order and a broken error contract. Versions v2–v5 used the
+first two modules. Each version runs 5 times per module with OpenAI `gpt-4.1-mini`. Scoring is **objective**: every reported bug is re-checked against an *oracle* copy of the module
 with the defect fixed (`bench/oracle/`).
 
 | version | change | success | found seeded bug | false positives |
@@ -45,9 +46,11 @@ with the defect fixed (`bench/oracle/`).
 | v2 | spec-only writing + respect SDK size limits | 3/10 | 8/10 | 8 |
 | v3 | + skeptical VERIFY agent | 3/10 | 5/10 | 3 |
 | v4 | + one assert per test | 5/10 | 7/10 | 2 |
-| **v5** | **+ code-enforced docstring-example guard** | **6/10** | **9/10** | 3 |
+| v5 | + code-enforced docstring-example guard | 6/10 | 9/10 | 3 |
+| **v6** | **+ quote grounding, documented-exception guard; 4 modules** | **14/20** | **16/20** | **2** |
 
-*Success = found the seeded bug with zero false positives.* Full table, per-module numbers and what each change
+*Success = found the seeded bug with zero false positives.* In v6, the two new modules (billing, grades) scored 4/5
+each with 0 false positives; the two original modules scored the same as in v5, within noise. Full table, per-module numbers and what each change
 taught us: [`bench/SUMMARY.md`](bench/SUMMARY.md). Raw data: `bench/results.jsonl`.
 
 ## How it works
