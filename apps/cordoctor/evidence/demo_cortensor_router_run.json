@@ -1,0 +1,146 @@
+{
+  "workspace_dir": "/tmp/cordoctor-demo-router",
+  "session_id": "cordoctor-4e3c53ad",
+  "approval_mode": "allow_once",
+  "remediation_executed": true,
+  "saved_runbook_id": "rb-895e60f6",
+  "progress_events_count": 35,
+  "report": {
+    "incident_title": "Cortensor session missing, timeout too short, and API key at risk",
+    "overall_status": "critical",
+    "cortensor_readiness": "Not ready: completion mode lacks a session ID in agents.json, and the provider timeout is below the required headroom. Verify that session 7 exists before configuring it.",
+    "root_cause_summary": "The configured completion transport lacks a positive session ID in agents.json, and the openminion 0.1.22 diagnostic probe ignores the environment value. The provider timeout is also too short for the configured precommit timeout, while a non-portable storage path can prevent operation on this workspace. Separately, an unignored .env file exposes the API key to accidental commit risk.",
+    "findings": [
+      {
+        "code": "ENV_NOT_GITIGNORED",
+        "severity": "critical",
+        "component": "security.gitignore",
+        "evidence": ".env contains a Cortensor API key and is not ignored by Git; exposure or tracking was not established.",
+        "remediation_code": "ensure_gitignore_env",
+        "explanation": "The key could be committed and disclosed. Remove .env from Git tracking if necessary, and rotate the key if exposed."
+      },
+      {
+        "code": "CORTENSOR_SESSION_MISSING",
+        "severity": "critical",
+        "component": "providers.cortensor.session_id",
+        "evidence": "Completion mode has no positive session_id in agents.json. CORTENSOR_SESSION_ID=7 is present in the environment, but the openminion 0.1.22 session probe ignores it; the runtime log reports a failed session probe.",
+        "remediation_code": "fix_cortensor_session",
+        "explanation": "Completion mode requires a pre-created positive session ID. Verify session 7 exists, then configure it in agents.json."
+      },
+      {
+        "code": "CORTENSOR_TIMEOUT_HEADROOM_LOW",
+        "severity": "high",
+        "component": "providers.cortensor.timeout_seconds",
+        "evidence": "timeout_seconds=60 and precommit_timeout_seconds=300; the reported minimum headroom is 60 seconds. The log records TurnTimeoutError.",
+        "remediation_code": "fix_cortensor_timeouts",
+        "explanation": "The provider timeout can expire before precommit and result polling complete. Set it to at least 360 seconds."
+      },
+      {
+        "code": "NON_PORTABLE_STORAGE_PATH",
+        "severity": "high",
+        "component": "storage.path",
+        "evidence": "storage.path is /Users/alice/.openminion/state/openminion.db, a hardcoded foreign absolute path.",
+        "remediation_code": "fix_portable_storage_path",
+        "explanation": "The path may not exist or be writable in this workspace or deployment environment."
+      },
+      {
+        "code": "EMPTY_URN_CONTENT",
+        "severity": "medium",
+        "component": "cortensor.offchain_fetch",
+        "evidence": "The runtime log reports EMPTY_URN_CONTENT during an off-chain URN fetch.",
+        "remediation_code": "manual",
+        "explanation": "An empty miner payload can prevent result retrieval. Its cause is not established; investigate if it recurs after session and timeout corrections."
+      }
+    ],
+    "recommended_fix_codes": [
+      "ensure_gitignore_env",
+      "fix_cortensor_session",
+      "fix_cortensor_timeouts",
+      "fix_portable_storage_path"
+    ],
+    "matched_runbook_id": null
+  },
+  "security_audit": {
+    "secret_hygiene_ok": false,
+    "policy_posture": "Cannot assess action_policy, channels, or tool scopes: the supplied summary contains no configuration details for them.",
+    "risk_items": [
+      "The unignored .env file contains a Cortensor API key and could be committed. Add .env to .gitignore and remove it from Git tracking if already tracked.",
+      "The summary does not establish whether the key was exposed. Rotate it if exposed, including through repository history or logs.",
+      "The supplied summary does not include a plaintext key value. Avoid copying credentials into agents.json or diagnostic output."
+    ]
+  },
+  "approval_events": [
+    {
+      "tool_name": "apply_workspace_remediation",
+      "args": {
+        "workspace_dir": "/tmp/cordoctor-demo-router",
+        "fix_codes_csv": "ensure_gitignore_env,fix_cortensor_session,fix_cortensor_timeouts,fix_portable_storage_path"
+      },
+      "approval_id": "call_349e6d30ebf7405dab55d1da517bf070_1",
+      "decision": "allow_once"
+    }
+  ],
+  "verification": {
+    "resolved": true,
+    "overall_status": "healthy",
+    "remaining_issues": [],
+    "verification_summary": "Inspection passed with no detected issues. The default agent is cortensor-builder, and Cortensor is in use."
+  },
+  "metrics": [
+    {
+      "stage": "1_readonly_inspection",
+      "run_id": "19848b9bbe5141faaceec8f379053450",
+      "session_id": "cordoctor-4e3c53ad",
+      "thread_id": "cordoctor-4e3c53ad:76687bf68026485691bc036bb2db87ab",
+      "duration_ms": 37183,
+      "llm_calls": 8,
+      "tool_calls": 1,
+      "input_tokens": 17330,
+      "output_tokens": 1392
+    },
+    {
+      "stage": "2_subagent_security_audit",
+      "run_id": "7b24995e325143e7bcaa9c1aebd68f95",
+      "session_id": "96a02cce86804b05affe52e16043951d",
+      "thread_id": "96a02cce86804b05affe52e16043951d:67c473097ce644d7a765dc5d4a0d7fef",
+      "duration_ms": 10116,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 8675,
+      "output_tokens": 339
+    },
+    {
+      "stage": "3_structured_report",
+      "run_id": "160be01b3d464c1995ff9472495e6f6a",
+      "session_id": "cordoctor-4e3c53ad",
+      "thread_id": "cordoctor-4e3c53ad:f6054f2b92204ec1ba984baf54500bd1",
+      "duration_ms": 33770,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 14408,
+      "output_tokens": 1586
+    },
+    {
+      "stage": "4a_approval_gated_remediation",
+      "run_id": "9c5861cfef9740df8ad05dd56fbdfdca",
+      "session_id": "cordoctor-4e3c53ad",
+      "thread_id": "cordoctor-4e3c53ad:48246a9d2e9d44e68fd9ce676a65b9a2",
+      "duration_ms": 30203,
+      "llm_calls": 8,
+      "tool_calls": 1,
+      "input_tokens": 16424,
+      "output_tokens": 995
+    },
+    {
+      "stage": "4b_postfix_verification",
+      "run_id": "51c0ad2bdf114a17b972a0d3bd6d53cf",
+      "session_id": "cordoctor-4e3c53ad",
+      "thread_id": "cordoctor-4e3c53ad:e2dfc6b099c746c68d02e2b3debd144e",
+      "duration_ms": 7948,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 9619,
+      "output_tokens": 183
+    }
+  ]
+}

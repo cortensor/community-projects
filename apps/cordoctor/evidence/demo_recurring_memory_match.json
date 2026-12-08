@@ -1,0 +1,109 @@
+{
+  "workspace_dir": "/tmp/cordoctor-demo-recurring",
+  "session_id": "cordoctor-68bcf572",
+  "approval_mode": "deny",
+  "remediation_executed": false,
+  "saved_runbook_id": null,
+  "progress_events_count": 35,
+  "report": {
+    "incident_title": "Cortensor session missing, timeout too short, and API key at risk",
+    "overall_status": "critical",
+    "cortensor_readiness": "Not ready for completion requests: the configured session is missing from agents.json, and the provider timeout lacks required headroom. Verify that session 7 exists before configuring it.",
+    "root_cause_summary": "OpenMinion 0.1.22's session probe does not use CORTENSOR_SESSION_ID from the environment unless the session is configured in agents.json, and the 60-second provider timeout is shorter than the 300-second precommit timeout plus required headroom. A non-portable storage path can prevent access on this workspace, while an unignored .env containing an API key creates a separate exposure risk. Router logs also show an empty miner payload warning that requires separate investigation if it persists.",
+    "findings": [
+      {
+        "code": "ENV_NOT_GITIGNORED",
+        "severity": "critical",
+        "component": "security.git",
+        "evidence": ".env contains a Cortensor API key and is not ignored by Git; whether it is tracked or present in Git history is unknown.",
+        "remediation_code": "ensure_gitignore_env",
+        "explanation": "The key could be committed or exposed. Ignoring .env does not untrack it or remove it from history; check both and rotate the key if exposed."
+      },
+      {
+        "code": "CORTENSOR_SESSION_MISSING",
+        "severity": "critical",
+        "component": "providers.cortensor.session_id",
+        "evidence": "Completion mode has no positive session_id in agents.json. The environment contains CORTENSOR_SESSION_ID=7, but the OpenMinion 0.1.22 session probe ignores it unless configured in agents.json.",
+        "remediation_code": "fix_cortensor_session",
+        "explanation": "Completion transport requires a positive, pre-created session ID. Verify that session 7 exists before configuring it."
+      },
+      {
+        "code": "CORTENSOR_TIMEOUT_HEADROOM_LOW",
+        "severity": "high",
+        "component": "providers.cortensor.timeout_seconds",
+        "evidence": "timeout_seconds=60 is below precommit_timeout_seconds=300 plus the required 60-second headroom; the router log records a TurnTimeoutError.",
+        "remediation_code": "fix_cortensor_timeouts",
+        "explanation": "The provider can time out before miner polling and validation complete. Set the timeout to at least 360 seconds."
+      },
+      {
+        "code": "NON_PORTABLE_STORAGE_PATH",
+        "severity": "high",
+        "component": "storage.path",
+        "evidence": "storage.path is a hardcoded absolute path under another user's home directory.",
+        "remediation_code": "fix_portable_storage_path",
+        "explanation": "The path may not exist or be accessible in this workspace. Use an appropriate path with restricted permissions."
+      },
+      {
+        "code": "EMPTY_URN_CONTENT",
+        "severity": "medium",
+        "component": "cortensor.router",
+        "evidence": "logs/cortensor-router.log records an EMPTY_URN_CONTENT warning during a miner payload fetch.",
+        "remediation_code": "manual",
+        "explanation": "An empty payload can prevent result processing. Investigate separately if the warning persists after the configuration fixes."
+      }
+    ],
+    "recommended_fix_codes": [
+      "ensure_gitignore_env",
+      "fix_cortensor_session",
+      "fix_cortensor_timeouts",
+      "fix_portable_storage_path"
+    ],
+    "matched_runbook_id": "rb-895e60f6"
+  },
+  "security_audit": {
+    "secret_hygiene_ok": false,
+    "policy_posture": "Cannot assess action_policy, channel exposure, or tool scopes: the summary provides no configuration or permissions for them. Review these settings for least privilege and unintended access.",
+    "risk_items": [
+      "The unignored .env contains a Cortensor API key. Add .env to .gitignore, check whether it is tracked or present in Git history, and rotate the key if exposed. Ignoring a file does not untrack it or remove it from history.",
+      "Review logs and diagnostic outputs for credential leakage; the summary does not establish whether they contain secrets.",
+      "The storage path exposes a local username and is not portable. Use an appropriate workspace or environment path with restricted permissions."
+    ]
+  },
+  "approval_events": [],
+  "verification": null,
+  "metrics": [
+    {
+      "stage": "1_readonly_inspection",
+      "run_id": "66f55cf0a350469e9eae0d45b1c2fd71",
+      "session_id": "cordoctor-68bcf572",
+      "thread_id": "cordoctor-68bcf572:f331e8cdf3c34de2ab59d119f06bbbb7",
+      "duration_ms": 35995,
+      "llm_calls": 8,
+      "tool_calls": 1,
+      "input_tokens": 17761,
+      "output_tokens": 1383
+    },
+    {
+      "stage": "2_subagent_security_audit",
+      "run_id": "8a8b76532c6c4106bfe17b2d3fb59dac",
+      "session_id": "5577c92764114c7a95a378a775f1f29e",
+      "thread_id": "5577c92764114c7a95a378a775f1f29e:a6919722d05142f1b18fcc03d50cc006",
+      "duration_ms": 11745,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 8569,
+      "output_tokens": 401
+    },
+    {
+      "stage": "3_structured_report",
+      "run_id": "82eb198b693f4ff2b3ad35f81254fae2",
+      "session_id": "cordoctor-68bcf572",
+      "thread_id": "cordoctor-68bcf572:1aef64915024421193ebe2bcef1ff825",
+      "duration_ms": 34536,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "input_tokens": 15213,
+      "output_tokens": 1658
+    }
+  ]
+}

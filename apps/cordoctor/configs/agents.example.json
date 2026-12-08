@@ -1,0 +1,128 @@
+{
+  "action_policy": {
+    "affirmative_tokens": [
+      "yes",
+      "y",
+      "proceed",
+      "go",
+      "confirm",
+      "sure",
+      "affirmative",
+      "sounds good"
+    ],
+    "allow_read_only_without_prompt": true,
+    "default_action": "require_confirm",
+    "mode": "auto",
+    "negative_tokens": [
+      "no",
+      "n",
+      "cancel",
+      "stop",
+      "abort",
+      "not now"
+    ],
+    "rules": []
+  },
+  "agents": {
+    "cordoctor": {
+      "default_channel": "console",
+      "name": "cordoctor",
+      "provider": "openai",
+      "role": "Cortensor & OpenMinion Runtime Diagnostics Agent",
+      "system_prompt": "",
+      "thinking": ""
+    },
+    "cordoctor-cortensor-portal": {
+      "default_channel": "console",
+      "model_connections": {
+        "cortensor-portal": {
+          "default": true,
+          "display_name": "Cortensor Portal",
+          "models": [
+            "oss-20b"
+          ],
+          "provider": "openai",
+          "provider_config_overrides": {
+            "api_key": "",
+            "api_key_env": "CORTENSOR_API_KEY",
+            "base_url": "https://api.cortensor.app/v1"
+          }
+        }
+      },
+      "name": "cordoctor-cortensor-portal",
+      "provider": "openai",
+      "role": "Cortensor Portal Diagnostics Agent",
+      "system_prompt": "",
+      "thinking": ""
+    },
+    "cordoctor-cortensor-router": {
+      "default_channel": "console",
+      "name": "cordoctor-cortensor-router",
+      "provider": "cortensor",
+      "role": "Cortensor Direct Router Diagnostics Agent",
+      "system_prompt": "",
+      "thinking": ""
+    }
+  },
+  "default_agent": "cordoctor",
+  "enabled_channels": [
+    "console"
+  ],
+  "enabled_plugins": [
+    "validate"
+  ],
+  "gateway": {
+    "api_turn_timeout_seconds": 120,
+    "brain_integration_mode": "contextctl_authoritative",
+    "host": "127.0.0.1",
+    "port": 18789
+  },
+  "providers": {
+    "cortensor": {
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "api_mode": "auto",
+      "base_url": "http://127.0.0.1:8080/api/v2/completions",
+      "dedicated_session_ids": [],
+      "ephemeral_session_ids": [],
+      "max_tokens": 4096,
+      "model": "gpt-oss-20b",
+      "precommit_timeout_seconds": 300,
+      "session_id": 1,
+      "session_ids": [],
+      "session_parallel_requests": 1,
+      "session_pool": "auto",
+      "session_retry_rounds": 1,
+      "stream": false,
+      "temperature": 0.2,
+      "timeout_seconds": 420,
+      "tool_call_strategy": "hybrid",
+      "transport_timeout_buffer_seconds": 30
+    },
+    "openai": {
+      "api_key": "",
+      "api_key_env": "OPENAI_COMPATIBLE_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "http_connection_reuse_enabled": true,
+      "max_tokens": 0,
+      "model": "gpt-4.1-mini",
+      "temperature": 0.1,
+      "timeout_seconds": 90,
+      "tool_call_strategy": "hybrid"
+    }
+  },
+  "runtime": {
+    "brain_turn_timeout_seconds": 300,
+    "chat_turn_timeout_seconds": 120.0,
+    "daemon_auto_start": false,
+    "demo_mode": false,
+    "log_level": "WARNING",
+    "memory_enabled": true,
+    "memory_provider": "memory_v2",
+    "telemetry_enabled": true
+  },
+  "storage": {
+    "backend": "sqlite",
+    "path": "state/openminion.db"
+  }
+}

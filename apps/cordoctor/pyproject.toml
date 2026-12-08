@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cordoctor"
+version = "0.2.0"
+description = "Cortensor & OpenMinion 0.1.25 Runtime Diagnostics, PoI Consensus Probe, Manifest Plugin & Approval-Gated Remediation Agent (Cortensor Hackathon #5)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "pandu926" }
+]
+keywords = ["cortensor", "openminion", "agent", "diagnostics", "runbook", "remediation"]
+dependencies = [
+  "openminion>=0.1.25,<0.2.0",
+  "pydantic>=2.7.0",
+  "rich>=13.7.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/pandu926/cordoctor"
+Repository = "https://github.com/pandu926/cordoctor"
+Issues = "https://github.com/pandu926/cordoctor/issues"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+cordoctor = "cordoctor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "live: requires a configured live LLM provider (OPENAI_COMPATIBLE_API_KEY or CORTENSOR_API_KEY)",
+]
