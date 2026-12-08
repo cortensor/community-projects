@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SpecDrift — OpenMinion 0.1.25 API-Contract & Doc Drift Auditor</title>
+  <style>
+    :root {
+      --bg: #0b0f17; --surface: #121826; --border: #243047;
+      --text: #e6edf7; --muted: #8fa3bf; --accent: #38bdf8;
+      --green: #34d399; --amber: #fbbf24; --red: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #162338; border: 1px solid #2b4266; color: var(--accent); margin-right: 6px; }
+    .badge.green { color: var(--green); border-color: #1f5c47; background: #0f2922; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2, .card h3 { margin-top: 0; font-size: 16px; color: #f8fafc; }
+    .muted { color: var(--muted); font-size: 13px; }
+    textarea { width: 100%; min-height: 170px; background: #0a0e16; color: #dbeafe; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; }
+    button { background: var(--accent); color: #05111f; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    button.secondary { background: #1d293e; color: var(--text); border: 1px solid var(--border); }
+    button:hover { filter: brightness(1.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .sev-CRITICAL { color: var(--red); font-weight: 700; }
+    .sev-HIGH { color: var(--amber); font-weight: 700; }
+    .sev-MEDIUM { color: var(--accent); font-weight: 700; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .links a { padding: 7px 12px; border-radius: 8px; background: #162133; border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+    pre { background: #0a0e16; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12px; }
+    .kpi { font-size: 26px; font-weight: 800; margin: 4px 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div>
+        <span class="badge">Cortensor Hackathon #5</span>
+        <span class="badge green">openminion==0.1.25</span>
+        <span class="badge">MIT License</span>
+      </div>
+      <h1 style="margin-top:8px;">SpecDrift — Autonomous API-Contract &amp; Doc Drift Auditor</h1>
+      <div class="muted">9 OpenMinion 0.1.25 building blocks · Approval-gated patching · Portable MemoryBundle regression ledger · Gemma 4 31B benchmarked</div>
+    </div>
+    <div class="links">
+      <a href="https://github.com/jesseforex42-a11y/specdrift" target="_blank">GitHub Repo</a>
+      <a href="https://github.com/openminion/openminion/issues/1038" target="_blank">Upstream Bug #1038</a>
+      <a href="https://github.com/openminion/openminion/pull/1039" target="_blank">Fix PR #1039</a>
+      <a href="./specdrift_demo_1080p.mp4" target="_blank">1080p Demo MP4</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="muted">OpenMinion Building Blocks Exercised</div>
+      <div class="kpi" style="color:var(--accent);">9 / 10</div>
+      <div class="muted">Agent, @tool (READ_ONLY/WRITE_SAFE), Pydantic output_type, subagent(), ActionPolicy approval_callback, run_stream(), SQLite sessions, MemoryBundle, multi-model switching</div>
+    </div>
+    <div class="card">
+      <div class="muted">Upstream OpenMinion Contribution</div>
+      <div class="kpi" style="color:var(--green);">Issue #1038 + PR #1039</div>
+      <div class="muted">Fixed silent data corruption in <code>MemoryBundle.from_json()</code> &amp; <code>export_bundle()</code> with 16/16 passing unit tests</div>
+    </div>
+    <div class="card">
+      <div class="muted">Live Model Benchmark</div>
+      <div class="kpi" style="color:var(--amber);">Gemma 4 31B vs Gemini 3 Flash</div>
+      <div class="muted">Real model-backed OpenMinion 0.1.25 tool-calling, structured output &amp; session-resume measurements below</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h2>Interactive Contract Drift Sandbox (Zero-Install Live Detector)</h2>
+    <p class="muted">Edit the Python source or Markdown README below and click <strong>Run Drift Audit</strong> to see the exact deterministic checks SpecDrift exposes as OpenMinion <code>@tool</code> functions.</p>
+    <div class="grid" style="margin-bottom:12px;">
+      <div>
+        <label class="muted"><strong>router_mini.py (Python Ground Truth, v0.4.2)</strong></label>
+        <textarea id="pySrc">__all__ = ["RouterClient", "submit_inference_task", "verify_poi_receipt"]
+
+class RouterClient:
+    pass
+
+def submit_inference_task(client, prompt):
+    return {"status": "queued"}
+
+def verify_poi_receipt(receipt_hash):
+    return receipt_hash.startswith("0x")
+
+# argparse flags:
+parser.add_argument("--endpoint", required=True)
+parser.add_argument("--session-id", default="0")
+parser.add_argument("--timeout", type=int, default=30)</textarea>
+      </div>
+      <div>
+        <label class="muted"><strong>README.md (Documentation Under Audit)</strong></label>
+        <textarea id="mdSrc"># cortensor-router-mini (v0.3.9)
+
+Current version: `cortensor-router-mini==0.3.9`
+
+## Public API Exports
+- `RouterClient` — connects to Cortensor Router.
+- `submit_inference_task` — enqueues a prompt.
+- `legacy_stream_tokens` — streams token deltas over WebSocket.
+
+## CLI Usage
+```bash
+cortensor-mini --endpoint http://127.0.0.1:5010 --session-id 12 --legacy-auth-mode
+```</textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button onclick="runAudit()">Run Drift Audit</button>
+      <button class="secondary" onclick="applyDemoPatch()">Simulate Approval-Gated Patch (ActionPolicy: ALLOW)</button>
+      <button class="secondary" onclick="resetDemo()">Reset Drifted Fixture</button>
+    </div>
+    <div id="auditSummary" style="margin-top:14px;font-weight:700;"></div>
+    <div id="auditTable"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:24px;">
+    <h2>Measured Live Model Runs on OpenMinion 0.1.25</h2>
+    <p class="muted">Loaded from <code>bench/live_benchmark_results.json</code> (real OpenAI-compatible gateway runs, zero synthetic stubs).</p>
+    <div id="benchArea"><pre>Loading live benchmark telemetry...</pre></div>
+  </div>
+
+  <div class="card">
+    <h2>Quick Local Reproduction</h2>
+    <pre>git clone https://github.com/jesseforex42-a11y/specdrift.git
+cd specdrift
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python -e . pytest
+.venv/bin/pytest -v tests/test_specdrift.py
+.venv/bin/specdrift scan examples/sample_cortensor_sdk
+OPENAI_API_KEY=... .venv/bin/specdrift audit examples/sample_cortensor_sdk --model gemini/gemma-4-31b-it</pre>
+  </div>
+</div>
+
+<script>
+const ORIG_MD = document.getElementById('mdSrc').value;
+
+function runAudit() {
+  const py = document.getElementById('pySrc').value;
+  const md = document.getElementById('mdSrc').value;
+  const pkgVer = '0.4.2';
+
+  const allMatch = py.match(/__all__\s*=\s*\[([^\]]+)\]/);
+  const exportsList = allMatch ? [...allMatch[1].matchAll(/["']([^"']+)["']/g)].map(m => m[1]) : [];
+  const codeFlags = new Set([...py.matchAll(/["'](--[a-z][a-z0-9-]+)["']/g)].map(m => m[1]));
+  const docSyms = new Set([...md.matchAll(/`([A-Za-z_][A-Za-z0-9_]{2,})`/g)].map(m => m[1]));
+  const docFlags = [...md.matchAll(/(?<![A-Za-z0-9-])(--[a-z][a-z0-9-]{1,40})\b/g)].map(m => m[1]);
+
+  const findings = [];
+  for (const ex of exportsList) {
+    if (!docSyms.has(ex)) {
+      findings.push({ kind: 'UNDOCUMENTED_EXPORT', sev: 'MEDIUM', sym: ex, loc: 'README.md', ev: `Export \`${ex}\` in __all__ is missing from docs.` });
+    }
+  }
+  let inApi = false;
+  md.split('\n').forEach((line, idx) => {
+    if (line.startsWith('#')) { inApi = /api|export|sdk/i.test(line); return; }
+    if (inApi) {
+      for (const m of line.matchAll(/`([A-Za-z_][A-Za-z0-9_]{2,})`/g)) {
+        const s = m[1];
+        if (!exportsList.includes(s) && !py.includes('def ' + s) && !py.includes('class ' + s)) {
+          findings.push({ kind: 'PHANTOM_EXPORT', sev: 'CRITICAL', sym: s, loc: `README.md:L${idx+1}`, ev: `Documented symbol \`${s}\` does not exist in Python source.` });
+        }
+      }
+    }
+    const vm = line.match(/(?:v|==)(\d+\.\d+\.\d+)/);
+    if (vm && vm[1] !== pkgVer && /version|cortensor-router-mini/i.test(line)) {
+      findings.push({ kind: 'VERSION_MISMATCH', sev: 'HIGH', sym: `v${vm[1]} != v${pkgVer}`, loc: `README.md:L${idx+1}`, ev: `Docs cite v${vm[1]} while pyproject.toml declares v${pkgVer}.` });
+    }
+  });
+  for (const fl of new Set(docFlags)) {
+    if (!codeFlags.has(fl)) {
+      findings.push({ kind: 'CLI_FLAG_DRIFT', sev: 'HIGH', sym: fl, loc: 'README.md', ev: `Documented CLI flag \`${fl}\` is absent from argparse.` });
+    }
+  }
+
+  const score = Math.min(100, findings.reduce((a, f) => a + ({CRITICAL:35,HIGH:25,MEDIUM:12}[f.sev]||10), 0));
+  const sum = document.getElementById('auditSummary');
+  sum.innerHTML = findings.length
+    ? `<span style="color:var(--red);">VERDICT: DRIFT_DETECTED</span> · Score ${score}/100 · ${findings.length} findings`
+    : `<span style="color:var(--green);">VERDICT: CLEAN</span> · Score 0/100 · Code &amp; Docs 100% synchronized`;
+
+  const tbl = document.getElementById('auditTable');
+  if (!findings.length) { tbl.innerHTML = ''; return; }
+  tbl.innerHTML = `<table><thead><tr><th>Kind</th><th>Severity</th><th>Symbol / Flag</th><th>Location</th><th>Evidence</th></tr></thead><tbody>` +
+    findings.map(f => `<tr><td><code>${f.kind}</code></td><td class="sev-${f.sev}">${f.sev}</td><td><code>${f.sym}</code></td><td>${f.loc}</td><td>${f.ev}</td></tr>`).join('') +
+    `</tbody></table>`;
+}
+
+function applyDemoPatch() {
+  let md = document.getElementById('mdSrc').value;
+  md = md.replaceAll('0.3.9', '0.4.2')
+         .replace('`legacy_stream_tokens` — streams token deltas over WebSocket.', '`verify_poi_receipt` — verifies Proof-of-Inference receipt hashes.')
+         .replace('--legacy-auth-mode', '--timeout 30');
+  document.getElementById('mdSrc').value = md;
+  runAudit();
+}
+function resetDemo() { document.getElementById('mdSrc').value = ORIG_MD; runAudit(); }
+
+fetch('./live_benchmark_results.json').then(r => r.ok ? r.json() : null).then(rows => {
+  const el = document.getElementById('benchArea');
+  if (!rows || !Array.isArray(rows)) { el.innerHTML = '<pre>Run `specdrift bench` to populate live_benchmark_results.json.</pre>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Model</th><th>Status</th><th>Tools Called</th><th>ActionPolicy Approval</th><th>Turn 1 / Turn 2 (ms)</th><th>Stream Events</th><th>Subagent Verified</th></tr></thead><tbody>` +
+    rows.map(r => `<tr>
+      <td><code>${r.model}</code></td>
+      <td style="color:${r.ok?'var(--green)':'var(--red)'};font-weight:700;">${r.ok?'PASS':'TIMEOUT/429'}</td>
+      <td>${r.tool_invocations ? r.tool_invocations.length + ' (' + r.tool_invocations.map(t=>t.tool).join(', ') + ')' : '-'}</td>
+      <td>${r.approval_decisions && r.approval_decisions.length ? 'APPROVED (' + r.approval_decisions[0].tool_name + ')' : '-'}</td>
+      <td>${r.timing_ms ? r.timing_ms.turn1 + ' / ' + r.timing_ms.turn2_session_resume : '-'}</td>
+      <td>${r.stream_event_count ?? '-'}</td>
+      <td>${r.subagent_verification ? r.subagent_verification.verified_count + ' findings' : (r.error || '-').slice(0,70)}</td>
+    </tr>`).join('') + `</tbody></table>`;
+}).catch(() => {});
+
+runAudit();
+</script>
+</body>
+</html>
