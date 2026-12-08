@@ -23,7 +23,7 @@ When a developer's `agents.json`, `.env`, Cortensor Router v2 (`/api/v2/completi
 - **Upstream OpenMinion Contributions (Bonus — 1 Merged & Shipped + 2 Maintainer-Invited Active PRs):**
   - **Shipped in `openminion 0.1.23`:** Issue [`#766`](https://github.com/openminion/openminion/issues/766) → **Merged PR [`#771`](https://github.com/openminion/openminion/pull/771)** (`3034d440`, 18/18 CI green) — literal empty `storage.path=""` default resolution.
   - **Maintainer-Verified & Submitted to `dev`:** Issue [`#1028`](https://github.com/openminion/openminion/issues/1028) → **PR [`#1033`](https://github.com/openminion/openminion/pull/1033)** — Cortensor env overrides in `probe_provider_session()` (`doctor`, `/health`, `onboarding`).
-  - **Maintainer-Verified & Submitted to `dev`:** Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** — bounded `approval.requested` / `approval.resolved` projection in `session_timeline`.
+  - **Merged to `dev` (`a2f7d043`, 18/18 CI green):** Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** — bounded `approval.requested` / `approval.resolved` projection in `session_timeline`.
 
 ---
 
@@ -136,7 +136,7 @@ export OPENMINION_PLUGIN_PATHS="/path/to/cordoctor/plugins"
 | **Reusable Manifest Plugin (`0.1.25`)** | [`plugins/cordoctor_plugin.py`](plugins/cordoctor_plugin.py) · [`plugins/cordoctor_plugin.manifest.json`](plugins/cordoctor_plugin.manifest.json) |
 | **Building Blocks Tested (`0.1.22 → 0.1.25`)** | [`docs/BUILDING_BLOCKS_TESTED.md`](docs/BUILDING_BLOCKS_TESTED.md) |
 | **What We Learned (Actionable Feedback)** | [`docs/WHAT_WE_LEARNED.md`](docs/WHAT_WE_LEARNED.md) |
-| **Upstream Bug Reports & Fix PRs (Bonus)** | **Merged & Shipped (`v0.1.23`):** [`#766`](https://github.com/openminion/openminion/issues/766) / [`#771`](https://github.com/openminion/openminion/pull/771) · **Verified & Open on `dev`:** [`#1028`](https://github.com/openminion/openminion/issues/1028) / [`#1033`](https://github.com/openminion/openminion/pull/1033), [`#1029`](https://github.com/openminion/openminion/issues/1029) / [`#1034`](https://github.com/openminion/openminion/pull/1034) |
+| **Upstream Bug Reports & Fix PRs (Bonus)** | **2 Merged PRs:** [`#766`](https://github.com/openminion/openminion/issues/766) / [`#771`](https://github.com/openminion/openminion/pull/771) (shipped `v0.1.23`) & [`#1029`](https://github.com/openminion/openminion/issues/1029) / [`#1034`](https://github.com/openminion/openminion/pull/1034) (merged to `dev` `a2f7d043`) · **Active PR:** [`#1028`](https://github.com/openminion/openminion/issues/1028) / [`#1033`](https://github.com/openminion/openminion/pull/1033) |
 | **Sanitized Live Run Evidence (`JSON`)** | [`evidence/`](evidence/) (`demo_poi_drift_quarantine_run.json`, `demo_cortensor_router_run.json`, `demo_policy_denied_run.json`, `demo_recurring_memory_match.json`, `runtime_xray_probe.json`) |
 | **Automated Reproducible Tests** | [`tests/test_cordoctor.py`](tests/test_cordoctor.py) (`17 offline + 1 live`) |
 | **Project Status & Release Notes** | [`STATUS.md`](STATUS.md) · [`RELEASE.md`](RELEASE.md) |

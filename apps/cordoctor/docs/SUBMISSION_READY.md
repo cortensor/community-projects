@@ -17,7 +17,7 @@ This file contains copy-pasteable text for both your **DoraHacks BUIDL** submiss
 - **Upstream Bug Reports & Fix PRs (Bonus — 1 Merged & Shipped + 2 Maintainer-Verified Active PRs):**
   - Issue [`#766`](https://github.com/openminion/openminion/issues/766) → **Merged PR [`#771`](https://github.com/openminion/openminion/pull/771)** (`3034d440`, shipped in `openminion 0.1.23`)
   - Issue [`#1028`](https://github.com/openminion/openminion/issues/1028) → **PR [`#1033`](https://github.com/openminion/openminion/pull/1033)** (`probe_provider_session` Cortensor env overrides)
-  - Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** (`session_timeline` durable approval projection)
+  - Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **Merged PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** (`dev` `a2f7d043`, 18/18 CI green — `session_timeline` durable approval projection)
 
 ---
 
@@ -70,7 +70,7 @@ Adds `apps/cordoctor` (`v0.2.0`, MIT License, verified on **`openminion==0.1.25`
 - **Bonus — Upstream OpenMinion Bug Reports & Fix PRs:**
   - **Merged & Shipped (`openminion 0.1.23`):** Issue https://github.com/openminion/openminion/issues/766 · Fix PR https://github.com/openminion/openminion/pull/771 (`3034d440`, 18/18 CI green)
   - **Maintainer-Verified & Open on `dev`:** Issue https://github.com/openminion/openminion/issues/1028 · Fix PR https://github.com/openminion/openminion/pull/1033
-  - **Maintainer-Verified & Open on `dev`:** Issue https://github.com/openminion/openminion/issues/1029 · Fix PR https://github.com/openminion/openminion/pull/1034
+  - **Merged to `dev` (`a2f7d043`, 18/18 CI green):** Issue https://github.com/openminion/openminion/issues/1029 · Fix PR https://github.com/openminion/openminion/pull/1034
 
 ## Verification
 - **Offline & `0.1.25` SDK Contract Suite:** `pytest -m "not live" -v` → **17 passed** (no API key required)

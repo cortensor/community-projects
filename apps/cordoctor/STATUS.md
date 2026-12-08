@@ -19,7 +19,7 @@
 - **Upstream OpenMinion Contributions (1 Merged & Shipped + 2 Maintainer-Verified Active PRs):**
   - Issue [`#766`](https://github.com/openminion/openminion/issues/766) → **Merged Fix PR [`#771`](https://github.com/openminion/openminion/pull/771)** (`3034d440`) → Shipped in official PyPI release **`openminion 0.1.23`**.
   - Issue [`#1028`](https://github.com/openminion/openminion/issues/1028) → **Fix PR [`#1033`](https://github.com/openminion/openminion/pull/1033)** (`probe_provider_session` Cortensor env overrides across `doctor`, `/health`, `onboarding`).
-  - Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **Fix PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** (`session_timeline` durable `approval.requested` / `approval.resolved` projection).
+  - Issue [`#1029`](https://github.com/openminion/openminion/issues/1029) → **Merged Fix PR [`#1034`](https://github.com/openminion/openminion/pull/1034)** (`dev` `a2f7d043`, 18/18 CI green — `session_timeline` durable `approval.requested` / `approval.resolved` projection).
 
 ---
 

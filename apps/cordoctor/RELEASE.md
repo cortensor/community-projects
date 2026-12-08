@@ -15,7 +15,7 @@
 - Upgraded runtime & verification target from `openminion==0.1.22` to **`openminion==0.1.25`**.
 - Updated regression test for upstream PR [`#771`](https://github.com/openminion/openminion/pull/771) to verify our shipped fix in `openminion>=0.1.23` (literal `""` resolves to `<data_root>/state/openminion.db`; whitespace filenames remain intact).
 - Relicensed to **MIT License** for full compliance with `cortensor/community-projects`.
-- Updated `docs/BUILDING_BLOCKS_TESTED.md` and `docs/WHAT_WE_LEARNED.md` with cross-version `0.1.22 → 0.1.25` verification findings, plus two new maintainer-verified upstream OpenMinion fix PRs: [`#1033`](https://github.com/openminion/openminion/pull/1033) (`Refs #1028`) and [`#1034`](https://github.com/openminion/openminion/pull/1034) (`Refs #1029`).
+- Updated `docs/BUILDING_BLOCKS_TESTED.md` and `docs/WHAT_WE_LEARNED.md` with cross-version `0.1.22 → 0.1.25` verification findings, plus two new maintainer-verified upstream OpenMinion fix PRs: [`#1034`](https://github.com/openminion/openminion/pull/1034) (**Merged to `dev` `a2f7d043`**, `Refs #1029`) and [`#1033`](https://github.com/openminion/openminion/pull/1033) (`Refs #1028`).
 
 ---
 
