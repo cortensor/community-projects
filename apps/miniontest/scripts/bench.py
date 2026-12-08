@@ -91,6 +91,9 @@ def run_one(module: str, expected: str, verbose: bool) -> dict:
     test_file = Path(report.test_file)
     keep = RUNS_DIR / f"{Path(module).stem}-{time.strftime('%H%M%S')}.py"
     keep.write_text(test_file.read_text(encoding="utf-8"), encoding="utf-8")
+    # The first draft too, so a miss can be traced to WRITE or to FIX (v6 grades run 3 could not be).
+    first = keep.with_name(keep.stem + "-first.py")
+    first.write_text(report.first_draft, encoding="utf-8")
     still_failing = oracle_failures(test_file)
     # A reported source bug is real when its test passes once the seeded bug is fixed.
     true_pos = [b["test"] for b in report.source_bugs if b["test"] not in still_failing]
@@ -98,6 +101,7 @@ def run_one(module: str, expected: str, verbose: bool) -> dict:
     found = bool(true_pos)
     record["true_positives"] = true_pos
     record["kept_test_file"] = keep.as_posix()
+    record["kept_first_draft"] = first.as_posix()
     record |= {
         "status": "success"
         if found and not false_pos

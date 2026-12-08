@@ -18,6 +18,7 @@ from miniontest.tools import (
     extract_spec_entries,
     function_source,
     replace_function,
+    unresolved_imports,
 )
 
 PRICING = Path("examples/pricing.py").read_text(encoding="utf-8")
@@ -322,3 +323,61 @@ def test_documented_exception_guard_stays_out_of_other_cases(
 ) -> None:
     spec = extract_spec_entries(Path("examples/grades.py").read_text(encoding="utf-8"))
     assert documented_raise_missing(test_src, failure, spec) is None
+
+
+def test_unresolved_imports_flags_only_missing_modules(tmp_path: Path) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    (tmp_path / "pkg" / "mod.py").write_text(
+        "def f():\n    return 1\n", encoding="utf-8"
+    )
+    src = (
+        "def test_a():\n"
+        "    from mod import f\n"  # v6 grades run 3: module imported without its package
+        "    from pkg.mod import f\n"
+        "    from pkg.nope import g\n"
+        "    import math\n"
+        "    import os.path\n"
+        "    import pytest\n"
+        "    from . import helpers\n"  # relative: not checked
+        "    assert f() == 1\n"
+    )
+    assert unresolved_imports(src, tmp_path) == ["mod", "pkg.nope"]
+    assert (
+        unresolved_imports("def test_a(:\n", tmp_path) == []
+    )  # parse errors are handled elsewhere
+
+
+def test_fix_cannot_add_an_import_that_does_not_resolve(tmp_path: Path) -> None:
+    test_file = tmp_path / "test_grades.py"
+    original = (
+        "from examples.grades import parse_percent\n\n\n"
+        "def test_a():\n    assert parse_percent('45%') == 46.0\n"
+    )
+    test_file.write_text(original, encoding="utf-8")
+    p.STATE["test_path"] = test_file
+    p.STATE["examples"] = []
+    bad = (
+        "def test_a():\n    from grades import parse_percent\n"
+        "    assert parse_percent('45%') == 45.0\n"
+    )
+    out = p.replace_test_function("test_a", bad)
+    assert out.startswith("rejected") and "grades" in out
+    assert test_file.read_text(encoding="utf-8") == original
+    good = "def test_a():\n    assert parse_percent('45%') == 45.0\n"
+    assert p.replace_test_function("test_a", good) == "replaced test_a"
+
+
+def test_report_keeps_the_first_draft(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    draft = "def test_a():\n    assert True\n"
+
+    def fake_write(source, test_path, stats, approval, avoid=""):
+        test_path.write_text(draft, encoding="utf-8")
+
+    monkeypatch.setattr(p, "TESTS_DIR", tmp_path)
+    monkeypatch.setattr(p, "write_tests", fake_write)
+    monkeypatch.setattr(p, "pytest_run", lambda name: "exit_code=0\n1 passed in 0.01s")
+    report = p.test(Path("examples/pricing.py"), lambda *_: True)
+    assert report.first_draft == draft

@@ -11,6 +11,8 @@ Safety rules enforced here (not trusted to the model):
 """
 
 import ast
+import importlib.machinery
+import importlib.util
 import re
 import subprocess
 import sys
@@ -253,6 +255,44 @@ def replace_function(path: Path, name: str, new_source: str) -> str:
         return f"error: replacement does not parse: {exc}"
     path.write_text(candidate, encoding="utf-8")
     return f"replaced {name}"
+
+
+def _module_resolves(name: str, root: Path) -> bool:
+    """Find a module without importing it: the project root first, then the installed environment."""
+    parts = name.split(".")
+    spec = importlib.machinery.PathFinder.find_spec(parts[0], [str(root)])
+    if spec is None:
+        spec = importlib.util.find_spec(parts[0])
+    for depth in range(1, len(parts)):
+        if spec is None:
+            return False
+        locations = spec.submodule_search_locations
+        # e.g. os.path: an attribute of a plain module, not checkable here
+        if locations is None:
+            return True
+        spec = importlib.machinery.PathFinder.find_spec(
+            ".".join(parts[: depth + 1]), list(locations)
+        )
+    return spec is not None
+
+
+def unresolved_imports(source: str, root: Path = PROJECT_ROOT) -> list[str]:
+    """Absolute imports in source whose module cannot be found (nothing is imported or run)."""
+    try:
+        tree = ast.parse(textwrap.dedent(source))
+    except SyntaxError:
+        return []
+    names: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.append(node.module)
+    missing: list[str] = []
+    for name in names:
+        if name not in missing and not _module_resolves(name, root):
+            missing.append(name)
+    return missing
 
 
 def pytest_run(filename: str) -> str:

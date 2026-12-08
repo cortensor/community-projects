@@ -87,6 +87,10 @@ module.py → │ WRITE (agent)  →  RUN (pytest)  →  TRIAGE (agent)  →  VE
 - **a documented exception that is not raised is a source bug**: pytest's `DID NOT RAISE ValueError` plus a
   docstring that says "Raises ValueError" settles it, whatever the agents say. Both agents got this wrong on
   `examples/grades.py`;
+- **a fix cannot add an import that does not resolve**: the module is looked up without importing anything, and a
+  replacement like `from grades import parse_percent` (instead of `examples.grades`) is rejected. This is what
+  broke the v6 grades miss (see [`bench/SUMMARY.md`](bench/SUMMARY.md)); its effect on the benchmark has not been
+  measured yet;
 - a test that still fails after the last fix round is listed under *needs human review*; it is never dropped;
 - every step's result is checked by code (file written, verdicts cover every failing test), never taken from the
   model's final text.
@@ -174,7 +178,7 @@ Exit code: `0` all green, `3` failures or suspected bugs remain, `1` provider or
 ## Reproduce the results
 
 ```bash
-uv run pytest unit_tests -q                           # 28 offline tests, no model calls (also run by CI)
+uv run pytest unit_tests -q                           # 31 offline tests, no model calls (also run by CI)
 uv run python scripts/bench.py --runs 5 --label mine  # benchmark + oracle scoring (~10 min, ~1M tokens)
 uv run python probes/probe_context.py --sweep         # F11: where instructions start getting cut
 uv run python probes/probe_context.py --dump          # F11: capture the actual request bodies

@@ -78,6 +78,9 @@ docstrings.
   saved, so the reason is unknown. FIX then rewrote both tests with a broken import (`from grades import
   parse_percent`). They failed with `ModuleNotFoundError` and were classified as spec gaps. Next steps: save the
   first test file of every benchmark run, and reject a fix whose test no longer imports the module under test.
+  *Both are now implemented, but not yet measured.* `replace_test_function` rejects any import that does not
+  resolve, and `bench.py` keeps `<module>-<time>-first.py` next to the final file. Run offline against the kept
+  v6 files, the guard flags exactly the two broken tests of `grades-202555.py` and nothing in the other runs.
 - **Remaining misses and false positives** are mostly model judgment: arithmetic, assumptions about undocumented
   cases (for example, several inner spaces), and verdicts that quote the right sentence but conclude wrongly. The
   oracle catches the false positives, but MinionTest itself still reports them.

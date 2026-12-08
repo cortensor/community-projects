@@ -37,6 +37,7 @@ from miniontest.tools import (
     pytest_run,
     read_spec,
     replace_function,
+    unresolved_imports,
     write_test_file,
 )
 
@@ -169,6 +170,13 @@ def replace_test_function(test_name: str, new_source: str) -> str:
             f"rejected: {function}({given!r}) -> {expected!r} is a documented example "
             "and cannot be changed. Leave this test as it is."
         )
+    missing = unresolved_imports(new_source)
+    if missing:
+        # Guard enforced by code: a fix must not break the import of the module under test (v6 grades run 3).
+        return (
+            f"rejected: cannot import {', '.join(missing)}. The file already imports the module "
+            "under test at the top; use those names and do not add imports."
+        )
     return replace_function(STATE["test_path"], key, new_source)
 
 
@@ -252,6 +260,7 @@ class Report:
     fixed_test_bugs: list[str]
     stats: RunStats
     elapsed_s: float
+    first_draft: str = ""  # the test file as WRITE first produced it, before any FIX
 
 
 def log(msg: str) -> None:
@@ -445,6 +454,7 @@ def test(source: Path, approval: Callable[[str, dict[str, Any], str], bool]) -> 
         f"[1/4] WRITE  agent reads the spec of {source.as_posix()} and drafts {test_name}"
     )
     write_tests(source, test_path, stats, approval)
+    first_draft = test_path.read_text(encoding="utf-8")
     rewrites = 0
 
     fixed: list[str] = []
@@ -584,4 +594,5 @@ def test(source: Path, approval: Callable[[str, dict[str, Any], str], bool]) -> 
         fixed_test_bugs=fixed,
         stats=stats,
         elapsed_s=time.monotonic() - started,
+        first_draft=first_draft,
     )
