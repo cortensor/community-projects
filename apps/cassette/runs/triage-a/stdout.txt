@@ -1,0 +1,32 @@
+  · get_alert(A-1042)
+Traceback (most recent call last):
+  File "/workspace/work/cortensor/venv/lib/python3.12/site-packages/openminion/api/agent.py", line 260, in _coerce_output
+    return cast(OutputT, self.output_type.model_validate_json(text))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/cortensor/venv/lib/python3.12/site-packages/pydantic/main.py", line 847, in model_validate_json
+    return cls.__pydantic_validator__.validate_json(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for Briefing
+  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: The turn-clo...nal reasoning, or null.', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/work/cassette/agent/run_brief.py", line 56, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workspace/work/cassette/agent/run_brief.py", line 45, in main
+    result = agent.run(prompt, approval_callback=approval, timeout_seconds=turn_timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/cortensor/venv/lib/python3.12/site-packages/openminion/api/agent.py", line 394, in run
+    return self._run_once(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/work/cortensor/venv/lib/python3.12/site-packages/openminion/api/agent.py", line 370, in _run_once
+    output = self._coerce_output(reply_text)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/work/cortensor/venv/lib/python3.12/site-packages/openminion/api/agent.py", line 274, in _coerce_output
+    raise AgentOutputValidationError(
+openminion.api.agent.AgentOutputValidationError: Reply did not validate against Briefing: 1 validation error for Briefing
+  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: The turn-clo...nal reasoning, or null.', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid
