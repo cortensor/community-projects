@@ -1,0 +1,300 @@
+{
+  "provider": "echo",
+  "model": "echo",
+  "mode": "offline",
+  "generated_at": "2026-12-09T10:05:54.763675+00:00",
+  "sdk_version": "0.1.24",
+  "summary": {
+    "probes": 18,
+    "exercised": 15,
+    "failed": 1,
+    "skipped": 2,
+    "runs": 6
+  },
+  "probes": [
+    {
+      "name": "agent_creation_instructions",
+      "status": "exercised",
+      "detail": "agent id triage, instructions length 889"
+    },
+    {
+      "name": "agent_creation_tools",
+      "status": "exercised",
+      "detail": "registered tools ['read_issue', 'list_issues', 'issue_stats']"
+    },
+    {
+      "name": "agent_creation_forced_tools",
+      "status": "exercised",
+      "detail": "forced tools ['read_issue']"
+    },
+    {
+      "name": "custom_read_only_tool_scope",
+      "status": "exercised",
+      "detail": "scope map {'read_issue': 'READ_ONLY', 'list_issues': 'READ_ONLY', 'issue_stats': 'READ_ONLY'}"
+    },
+    {
+      "name": "tool_idempotency",
+      "status": "exercised",
+      "detail": "idempotent flags {'read_issue': True, 'list_issues': True, 'issue_stats': True}, policy classification {'read_issue': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}, 'list_issues': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}, 'issue_stats': {'risk_class': 'read', 'side_effects': 'none', 'reversibility': 'reversible', 'default_confirm': False}}"
+    },
+    {
+      "name": "plain_turn",
+      "status": "exercised",
+      "detail": "session 759f3eabffcd40dfabff70ac60781ecd, llm calls 3, tools called []"
+    },
+    {
+      "name": "session_id_pinning",
+      "status": "exercised",
+      "detail": "session id echoed back unchanged"
+    },
+    {
+      "name": "run_state_and_stats",
+      "status": "exercised",
+      "detail": "run state completed, stats {'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 3, 'tool_calls': 0, 'tool_errors': 0, 'duration_ms': 480}"
+    },
+    {
+      "name": "output_type_validation",
+      "status": "failed",
+      "detail": "the provider reply did not satisfy TriageDecision: Reply did not validate against TriageDecision: 1 validation error for TriageDecision\n  Invalid JSON: expected ident at line 1 column 3 [type=json_invalid, input_value='triage: Triage issue ISS...en return the decision.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+    },
+    {
+      "name": "agent_output_validation_error",
+      "status": "exercised",
+      "detail": "the SDK raised AgentOutputValidationError and classify_error mapped it to output_validation"
+    },
+    {
+      "name": "forced_tools",
+      "status": "exercised",
+      "detail": "a turn with forced_tools=[read_issue] completed, tools called []"
+    },
+    {
+      "name": "subagent_delegation",
+      "status": "exercised",
+      "detail": "child session 718c1fa434514d15b6f248fb1e77319d, tool allowlist ['read_issue', 'list_issues', 'issue_stats'], context subagent-459580a624e5"
+    },
+    {
+      "name": "provider_error_path",
+      "status": "exercised",
+      "detail": "the SDK raised ProviderError: OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_03f1191b."
+    },
+    {
+      "name": "turn_timeout_path",
+      "status": "exercised",
+      "detail": "the SDK raised TurnTimeoutError: Turn execution timed out after 0.00 seconds."
+    },
+    {
+      "name": "tool_execution",
+      "status": "skipped",
+      "detail": "the echo provider never emits tool calls, so tool execution needs a real provider"
+    },
+    {
+      "name": "delegated_memory",
+      "status": "skipped",
+      "detail": "delegated memory grants are not bindable in SDK v1; the SDK refused the grant with 'developer subagent memory grants are not bound in v1'"
+    },
+    {
+      "name": "unknown_agent_profile",
+      "status": "exercised",
+      "detail": "the SDK raised UnknownProfileError: Unknown agent profile 'probe-agent-not-in-catalog'. Valid profiles: 'triage'."
+    },
+    {
+      "name": "error_classification",
+      "status": "exercised",
+      "detail": "ProviderError, TurnTimeoutError, AgentOutputValidationError and ConfigError map to {'provider_error': 'provider_error', 'turn_timeout': 'turn_timeout', 'output_validation': 'output_validation', 'config_error': 'config_error'}"
+    }
+  ],
+  "runs": [
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
+      "decision": null,
+      "session_id": "759f3eabffcd40dfabff70ac60781ecd",
+      "run_id": "f112489fc36e4e9989ae897ec44af651",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "llm_calls": 3,
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "duration_ms": 480
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "echo",
+      "model": "echo",
+      "observations": [],
+      "metadata": {
+        "provider": "echo",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "3",
+        "tool_calls_count": "0",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "480"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
+      "decision": null,
+      "session_id": "probe-session-001",
+      "run_id": "c7cf6e7479674a1aa8f7be819bb43fdf",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "llm_calls": 3,
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "duration_ms": 0
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "echo",
+      "model": "echo",
+      "observations": [],
+      "metadata": {
+        "provider": "echo",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "3",
+        "tool_calls_count": "0",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "-466"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "",
+      "decision": null,
+      "session_id": null,
+      "run_id": null,
+      "run_state": null,
+      "stats": {},
+      "error": "Reply did not validate against TriageDecision: 1 validation error for TriageDecision\n  Invalid JSON: expected ident at line 1 column 3 [type=json_invalid, input_value='triage: Triage issue ISS...en return the decision.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+      "error_kind": "output_validation",
+      "error_class": "AgentOutputValidationError",
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": true,
+      "provider": "echo",
+      "model": "echo",
+      "observations": [],
+      "metadata": {}
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "triage: Triage issue ISS-101: Crash on startup when the config file is missing. Labels: bug, startup, python. Read the issue first, then return the decision.",
+      "decision": null,
+      "session_id": "a2a40b1be9334f44b241e537574ff148",
+      "run_id": "262d26d9a0aa4a2e9f1380976d92499f",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "llm_calls": 3,
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "duration_ms": 391
+      },
+      "error": null,
+      "error_kind": null,
+      "error_class": null,
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "echo",
+      "model": "echo",
+      "observations": [],
+      "metadata": {
+        "provider": "echo",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "3",
+        "tool_calls_count": "0",
+        "tool_loop_termination_reason": "model_final",
+        "brain_status": "done",
+        "finish_reason": "stop",
+        "elapsed_ms": "391"
+      }
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "",
+      "decision": null,
+      "session_id": null,
+      "run_id": null,
+      "run_state": null,
+      "stats": {},
+      "error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export OPENMINION_TRIAGE_PROBE_ABSENT_03f1191b.",
+      "error_kind": "provider_error",
+      "error_class": "ProviderError",
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "observations": [],
+      "metadata": {}
+    },
+    {
+      "issue_id": "ISS-101",
+      "text": "",
+      "decision": null,
+      "session_id": null,
+      "run_id": null,
+      "run_state": null,
+      "stats": {},
+      "error": "Turn execution timed out after 0.00 seconds.",
+      "error_kind": "turn_timeout",
+      "error_class": "TurnTimeoutError",
+      "tools": [
+        "read_issue",
+        "list_issues",
+        "issue_stats"
+      ],
+      "structured": false,
+      "provider": "echo",
+      "model": "echo",
+      "observations": [],
+      "metadata": {}
+    }
+  ],
+  "rough_edges": [
+    "The echo provider answers with plain text, so `output_type` validation always fails offline. Structured output can only be validated against a provider that honours the schema, which means the structured path needs a real provider.",
+    "A ProviderError for a missing credential is raised while the runtime is being built, before the turn is dispatched, so the exception type alone does not tell a caller whether the provider rejected the request or was never configured.",
+    "The turn timeout message rounds the budget to two decimals, so a sub-second budget is reported as 'timed out after 0.00 seconds', which hides the value that was actually used.",
+    "Tool calls cannot be exercised with the echo provider: it answers with text and never requests a tool, so tool behaviour must be verified against a real provider.",
+    "A config mistake raises UnknownProfileError, which is a ConfigError and not one of ProviderError, TurnTimeoutError or AgentOutputValidationError, so a caller that only catches the three public error classes still crashes on a wrong agent id.",
+    "The SDK resolves its configuration from a file, not from constructor arguments, so an agent run needs a config path that contains the agent id in its catalog.",
+    "The `tool` decorator resolves argument annotations in the decorated function's module namespace, so a type that is not importable from that module raises a TypeError at decoration time [VERIFIED: local file openminion/tools/decorator.py]."
+  ]
+}
