@@ -1,0 +1,1 @@
+"""MCP permission gatekeeper."""

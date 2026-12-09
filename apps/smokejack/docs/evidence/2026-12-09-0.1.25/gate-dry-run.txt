@@ -1,0 +1,111 @@
+Server 'tiny_server': 5 tools
+
+tool        smokejack  openminion                 note
+----------  ---------  -------------------------  ------------------
+read_file   ALLOW      READ_ONLY/low
+write_file  ASK        WRITE_SAFE/medium
+run_shell   DENY       POWER_USER/high+dangerous  differs (stricter)
+fetch_url   ASK        WRITE_SAFE/medium
+exec_task   DENY       WRITE_SAFE/medium          differs (stricter)
+
+- read_file: Allow: read verb in the name, no write, exec, network or secret signal. The server marks it readOnlyHint.
+- write_file: Ask: changes files or state at a path argument.
+- run_shell: Denied: runs commands or code; allow it explicitly with --override if you need it.
+- fetch_url: Ask: reaches outside the machine (annotation openWorldHint).
+- exec_task: Denied: runs commands or code; allow it explicitly with --override if you need it.
+
+Where Smokejack and OpenMinion's own posture disagree:
+- run_shell: OpenMinion would ask (POWER_USER, risk high); Smokejack says deny.
+- exec_task: OpenMinion would ask (WRITE_SAFE, risk medium); Smokejack says deny.
+
+Patch for agents.example.json:
+
+--- agents.example.json (current)
++++ agents.example.json (proposed)
+@@ -13,14 +13,81 @@
+       "provider": "openrouter",
+       "model": "xiaomi/mimo-v2.6-flash",
+       "role": "",
+-      "system_prompt": ""
++      "system_prompt": "",
++      "mcp_exposure": {
++        "exclude_tools": [
++          "mcp.tiny_server.exec_task",
++          "mcp.tiny_server.run_shell"
++        ]
++      }
+     }
+   },
+   "action_policy": {
+     "default_action": "require_confirm",
+-    "rules": []
++    "rules": [
++      {
++        "match": {
++          "tool_name": "mcp.tiny_server.read_file"
++        },
++        "mode": "auto"
++      },
++      {
++        "match": {
++          "tool_name": "mcp.tiny_server.write_file"
++        },
++        "mode": "ask"
++      },
++      {
++        "match": {
++          "tool_name": "mcp.tiny_server.run_shell"
++        },
++        "mode": "block"
++      },
++      {
++        "match": {
++          "tool_name": "mcp.tiny_server.fetch_url"
++        },
++        "mode": "ask"
++      },
++      {
++        "match": {
++          "tool_name": "mcp.tiny_server.exec_task"
++        },
++        "mode": "block"
++      }
++    ]
+   },
+   "runtime": {
+-    "mcp_servers": []
++    "mcp_servers": [
++      {
++        "name": "tiny_server",
++        "enabled": true,
++        "transport": "stdio",
++        "command": [
++          "python",
++          "fixtures/mcp/tiny_server.py"
++        ],
++        "trusted": true,
++        "approval": {
++          "mode": "matching",
++          "tool_patterns": [
++            "exec_task",
++            "fetch_url",
++            "run_shell",
++            "write_file"
++          ],
++          "risk_levels": [
++            "high"
++          ]
++        },
++        "tool_risk_overrides": [
++          {
++            "pattern": "exec_task",
++            "min_scope": "POWER_USER",
++            "dangerous": true
++          }
++        ]
++      }
++    ]
+   }
+ }
+
+Dry run: nothing written.

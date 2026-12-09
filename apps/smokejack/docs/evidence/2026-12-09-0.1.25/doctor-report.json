@@ -1,0 +1,1954 @@
+{
+  "tool": "smokejack",
+  "generated_at": "2026-12-09T04:37:57Z",
+  "target": {
+    "name": "OpenMinion",
+    "repo": "openminion/openminion",
+    "check_file": "openminion.toml"
+  },
+  "environment": {
+    "openminion": "0.1.25",
+    "smokejack": "0.1.0",
+    "python": "3.12.3",
+    "os": "Linux 6.8.0-151-generic (x86_64)",
+    "interpreter": "python",
+    "target_commit": "19ec40c",
+    "provider": "openrouter / xiaomi/mimo-v2.6-flash"
+  },
+  "mode": "no-model",
+  "summary": {
+    "pass": 6,
+    "fail": 3,
+    "error": 0
+  },
+  "diagnosis_runtime": {},
+  "upstream_searches": [],
+  "steps": [
+    {
+      "id": "doctor_check_turn",
+      "title": "openminion doctor --check-turn runs one real turn",
+      "status": "pass",
+      "command": [
+        "openminion",
+        "doctor",
+        "--check-turn",
+        "--json"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 14.4,
+      "error": "",
+      "triage": null,
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry llm.call.completed where purpose == 'entry' present",
+          "ok": true,
+          "observed": "2 of 2 'llm.call.completed' events matched (purpose seen: ['entry'])",
+          "why": "the check-turn must reach the provider"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.completed present",
+          "ok": true,
+          "observed": "1 of 1 'agent.turn.completed' events matched",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "ssage\": \"External content surfaces are enabled and require explicit boundary wrappers.\",\n      \"recommended_actions\": [\n        {\n          \"action_id\": \"doctor.remediate.security_untrusted_content_boundary_posture\",\n          \"description\": \"Ensure untrusted-content wrappers are applied before model/tool execution.\",\n          \"risk\": \"low\"\n        }\n      ],\n      \"remediation\": \"Ensure untrusted-content wrappers are applied before model/tool execution.\",\n      \"severity\": \"WARN\",\n      \"status\": \"warn\",\n      \"summary\": \"External content surfaces are enabled and require explicit boundary wrappers.\",\n      \"target_component\": {\n        \"component_id\": \"security-policy\",\n        \"component_kind\": \"runtime_manager\",\n        \"owner_module\": \"openminion-policy\",\n        \"scope\": \"system\"\n      }\n    },\n    {\n      \"finding_id\": \"security.execution.boundary.policy\",\n      \"id\": \"security.execution.boundary.policy\",\n      \"message\": \"Execution-boundary policy adapter is enforced for tool execution.\",\n      \"severity\": \"INFO\",\n      \"status\": \"ok\",\n      \"summary\": \"Execution-boundary policy adapter is enforced for tool execution.\",\n      \"target_component\": {\n        \"component_id\": \"security-policy\",\n        \"component_kind\": \"runtime_manager\",\n        \"owner_module\": \"openminion-policy\",\n        \"scope\": \"system\"\n      }\n    },\n    {\n      \"details\": {\n        \"critical\": 0,\n        \"info\": 14,\n        \"warn\": 1\n      },\n      \"finding_id\": \"security.validate.summary\",\n      \"id\": \"security.validate.summary\",\n      \"message\": \"Security validate summary: critical=0, warn=1, info=14\",\n      \"recommended_actions\": [\n        {\n          \"action_id\": \"doctor.remediate.security_validate_summary\",\n          \"description\": \"Address critical and warning findings in security validation report.\",\n          \"risk\": \"low\"\n        }\n      ],\n      \"remediation\": \"Address critical and warning findings in security validation report.\",\n      \"severity\": \"WARN\",\n      \"status\": \"warn\",\n      \"summary\": \"Security validate summary: critical=0, warn=1, info=14\",\n      \"target_component\": {\n        \"component_id\": \"security-policy\",\n        \"component_kind\": \"runtime_manager\",\n        \"owner_module\": \"openminion-policy\",\n        \"scope\": \"system\"\n      }\n    }\n  ],\n  \"summary\": {\n    \"agent\": \"openminion\",\n    \"counts\": {\n      \"fail\": 0,\n      \"ok\": 24,\n      \"warn\": 3\n    },\n    \"default_channel\": \"console\",\n    \"ok\": true,\n    \"provider\": \"openrouter\",\n    \"status\": \"ok\"\n  }\n}",
+      "stderr_tail": "ovider=sqlite\n2026-12-09 12:38:02,016 INFO openminion.agent: Retrieve adapter initialized with pre-built retrieve service\n2026-12-09 12:38:02,120 INFO openminion.storage: storage_provider_selected module=session provider=sqlite\n2026-12-09 12:38:02,272 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 1: v1_baseline\n2026-12-09 12:38:02,278 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 2: v2_candidate_meta\n2026-12-09 12:38:02,278 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 3: v3_record_last_hit\n2026-12-09 12:38:02,278 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 4: v4_record_supersession_reason\n2026-12-09 12:38:02,278 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 5: v5_record_tiering\n2026-12-09 12:38:02,279 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 6: v6_record_delete_audit\n2026-12-09 12:38:02,279 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 7: v7_record_bitemporal\n2026-12-09 12:38:02,280 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 8: v8_record_goal_tag\n2026-12-09 12:38:02,280 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 9: v9_record_namespace\n2026-12-09 12:38:02,280 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 10: v10_capture_bundle_receipts\n2026-12-09 12:38:02,306 INFO openminion.modules.context.service: ASPM-05: active_state_prompt_composition metrics: raw_chars=4254 projected_chars=3879 chars_saved=375\n2026-12-09 12:38:05,574 INFO httpx: HTTP Request: POST https://openrouter.ai/api/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-09 12:38:10,329 INFO httpx: HTTP Request: POST https://openrouter.ai/api/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-09 12:38:10,463 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-09T04:38:10.463049+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-09T04:38:10.463087+00:00\"}\n2026-12-09 12:38:10,464 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-09 12:38:10,476 INFO openminion.doctor: doctor.normalization.summary status=ok ok=True fail=0 warn=3 checks=27",
+      "telemetry_event_counts": {
+        "storage.query": 15,
+        "module.stats": 14,
+        "brain.execution_status": 2,
+        "context.manifest.created": 2,
+        "llm.call.completed": 2,
+        "llm.identity_audit": 2,
+        "llm.response": 2,
+        "tick": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.completed": 1,
+        "agent.phase.started": 1,
+        "agent.turn.completed": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 10.53,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 13.15,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "stop"
+        },
+        {
+          "t": 13.23,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 8255.436229985207
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "quickstart",
+      "title": "Starter quickstart: one turn with a decorated tool",
+      "status": "pass",
+      "command": [
+        "python",
+        "examples/starter/quickstart.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 10.3,
+      "error": "",
+      "triage": {
+        "kind": "fixed",
+        "refs": [
+          {
+            "ref": "#248",
+            "title": "@tool functions are hidden from the model (profile_inactive)",
+            "url": "https://github.com/openminion/openminion/issues/248",
+            "status": "closed, fixed by PR 250",
+            "fixed_in": "0.1.5"
+          }
+        ],
+        "note": ""
+      },
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /quickstart turn/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /reply: \\S/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": "the turn must produce a reply"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry llm.call.completed where purpose == 'entry', tool_schema_count >= 1 present",
+          "ok": true,
+          "observed": "1 of 3 'llm.call.completed' events matched (purpose seen: ['reflect', 'entry', 'freshness_classify']; tool_schema_count seen: [None, 1])",
+          "why": "Agent(tools=[hello_tool]) should put the tool schema in the model request"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "[openminion 0.1.25] quickstart turn\n  prompt: Say hello in one short sentence.\n  reply: openminion: Policy confirmation required.\nhello_tool\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 155,
+        "module.stats": 25,
+        "brain.execution_status": 8,
+        "context.manifest.created": 6,
+        "llm.call.completed": 3,
+        "context.phase_hints.filtered": 2,
+        "llm.response": 2,
+        "policy.decision": 2,
+        "tick": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.completed": 1,
+        "agent.phase.started": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 6.19,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 7.37,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 1,
+          "exposed_tool_count": 1,
+          "entry_tool_spec_count": 1,
+          "finish_reason": "stop"
+        },
+        {
+          "t": 9.01,
+          "event": "llm.call.completed",
+          "purpose": "freshness_classify",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 9.14,
+          "event": "policy.applied",
+          "outcome": "REQUIRE_CONFIRMATION"
+        },
+        {
+          "t": 9.2,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 4717.271719942801
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "tool_agent",
+      "title": "SDK example: decorated tool with a forced first call",
+      "status": "pass",
+      "command": [
+        "python",
+        "examples/sdk/tool_agent.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 14.2,
+      "error": "",
+      "triage": {
+        "kind": "fixed",
+        "refs": [
+          {
+            "ref": "#248",
+            "title": "@tool functions are hidden from the model (profile_inactive)",
+            "url": "https://github.com/openminion/openminion/issues/248",
+            "status": "closed, fixed by PR 250",
+            "fixed_in": "0.1.5"
+          }
+        ],
+        "note": ""
+      },
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /session=sdk-tool-example/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry llm.call.completed where purpose == 'entry', tool_schema_count >= 1 present",
+          "ok": true,
+          "observed": "1 of 5 'llm.call.completed' events matched (purpose seen: ['reflect', 'entry', 'freshness_classify', 'act', 'judge']; tool_schema_count seen: [None, 1])",
+          "why": "lookup_order must be exposed to the model"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry tool.execution.completed where tool_name == 'lookup_order', status == 'succeeded' present",
+          "ok": true,
+          "observed": "1 of 1 'tool.execution.completed' events matched (tool_name seen: ['lookup_order']; status seen: ['succeeded'])",
+          "why": "the forced tool must actually run"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "openminion: Order A-104 status: ready.\nsession=sdk-tool-example",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 160,
+        "module.stats": 37,
+        "brain.execution_status": 13,
+        "context.manifest.created": 8,
+        "llm.call.completed": 5,
+        "context.phase_hints.filtered": 3,
+        "policy.decision": 3,
+        "llm.response": 2,
+        "tick": 2,
+        "trailer.emitted": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.completed": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 6.06,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 8.9,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 1,
+          "exposed_tool_count": 1,
+          "entry_tool_spec_count": 1,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 10.7,
+          "event": "llm.call.completed",
+          "purpose": "freshness_classify",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 10.79,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 10.81,
+          "event": "tool.execution.completed",
+          "tool_name": "lookup_order",
+          "status": "succeeded"
+        },
+        {
+          "t": 10.83,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "data": "order A-104: ready"
+            }
+          }
+        },
+        {
+          "t": 11.85,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 13.04,
+          "event": "llm.call.completed",
+          "purpose": "judge",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 13.1,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 8922.565702931024
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "structured_output",
+      "title": "SDK example: Pydantic-validated output",
+      "status": "fail",
+      "command": [
+        "python",
+        "examples/sdk/structured_output.py"
+      ],
+      "exit_code": 2,
+      "timed_out": false,
+      "duration_s": 46.7,
+      "error": "",
+      "triage": {
+        "kind": "policy-confirmation",
+        "refs": [],
+        "note": "exec.run stopped at an action-policy confirmation (risk destructive, reason HIGH_RISK); the tool was exposed to the model (exposed_tool_count=8)",
+        "policy": {
+          "tool": "exec.run",
+          "risk": "destructive",
+          "reason": "HIGH_RISK",
+          "source": "stdout and telemetry"
+        }
+      },
+      "assertions": [
+        {
+          "kind": "output",
+          "description": "output does not match /TurnTimeoutError/",
+          "ok": true,
+          "observed": "forbidden pattern absent",
+          "why": "a slow turn raises TurnTimeoutError; this example does not catch it (only error_handling.py does)"
+        },
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": false,
+          "observed": "exit code 2",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /\"decision\":\\s*\"/",
+          "ok": false,
+          "observed": "pattern not found",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /\"reason\":\\s*\"/",
+          "ok": false,
+          "observed": "pattern not found",
+          "why": ""
+        },
+        {
+          "kind": "output",
+          "description": "output does not match /invalid model output|provider failed/",
+          "ok": false,
+          "observed": "forbidden pattern found: 'invalid model output'",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry llm.call.completed where purpose == 'entry' present",
+          "ok": true,
+          "observed": "2 of 13 'llm.call.completed' events matched (purpose seen: ['reflect', 'entry', 'plan', 'act'])",
+          "why": "the model must have been called"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "invalid model output: openminion: Policy confirmation required.\nexec.run (command=sqlite3 .openminion/task/task.db \".tables\")\nRisk: destructive\nSide effects: local\nReversibility: irreversible\nReason: HIGH_RISK\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 166,
+        "module.stats": 118,
+        "brain.execution_status": 59,
+        "policy.decision": 20,
+        "policy.applied": 19,
+        "tool.call.requested": 19,
+        "skill.step": 18,
+        "tool.completed": 18,
+        "tool.request": 18,
+        "tool.call.completed": 17,
+        "tool.execution.completed": 17,
+        "tool.execution.started": 17,
+        "llm.call.completed": 13,
+        "context.manifest.created": 6,
+        "llm.response": 3
+      },
+      "telemetry_key_events": [
+        {
+          "t": 6.95,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 15.15,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 20.42,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 29.25,
+          "event": "llm.call.completed",
+          "purpose": "plan",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 30.73,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 30.74,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 30.77,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 30.78,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [],
+              "count": 0,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 31.76,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 31.79,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 31.81,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 31.85,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 31.9,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [
+                {
+                  "name": ".openminion",
+                  "type": "directory"
+                }
+              ],
+              "count": 1,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 33.31,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 33.35,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 33.4,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 33.42,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [
+                {
+                  "name": "policy",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifact",
+                  "type": "directory"
+                },
+                {
+                  "name": "skill",
+                  "type": "directory"
+                },
+                {
+                  "name": "task",
+                  "type": "directory"
+                },
+                {
+                  "name": "telemetry",
+                  "type": "directory"
+                },
+                {
+                  "name": "identity",
+                  "type": "directory"
+                },
+                {
+                  "name": "retrieve",
+                  "type": "directory"
+                },
+                {
+                  "name": "memory",
+                  "type": "directory"
+                },
+                {
+                  "name": "ops",
+                  "type": "directory"
+                },
+                {
+                  "name": "session-context",
+                  "type": "directory"
+                },
+                {
+                  "name": "authored_tools",
+                  "type": "directory"
+                },
+                {
+                  "name": "tool-runs",
+                  "type": "directory"
+                },
+                {
+                  "name": "storage",
+                  "type": "directory"
+                },
+                {
+                  "name": "state",
+                  "type": "directory"
+                },
+                {
+                  "name": "agents.json",
+                  "type": "file"
+                },
+                {
+                  "name": "policy.db.bak",
+                  "type": "directory"
+                },
+                {
+                  "name": "policy.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "policy.db",
+                  "type": "file"
+                },
+                {
+                  "name": "policy.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "20261209T043839774188Z-0-none.sqlite",
+                  "type": "file"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "index.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "index.db",
+                  "type": "file"
+                },
+                {
+                  "name": "index.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "sha256",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "skills.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "skills.db",
+                  "type": "file"
+                },
+                {
+                  "name": "skills.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "sha256",
+                  "type": "directory"
+                },
+                {
+                  "name": "task.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "task.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "task.db",
+                  "type": "file"
+                },
+                {
+                  "name": "telemetry.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "telemetry.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "telemetry.db",
+                  "type": "file"
+                },
+                {
+                  "name": "identity.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "identity.db",
+                  "type": "file"
+                },
+                {
+                  "name": "identity.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "blobs",
+                  "type": "directory"
+                },
+                {
+                  "name": "retrieve.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "retrieve.db",
+                  "type": "file"
+                },
+                {
+                  "name": "retrieve.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "sha256",
+                  "type": "directory"
+                },
+                {
+                  "name": "memory.db",
+                  "type": "file"
+                },
+                {
+                  "name": "memory.audit.db",
+                  "type": "file"
+                },
+                {
+                  "name": "memory.audit.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "memory.audit.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "plans.db",
+                  "type": "file"
+                },
+                {
+                  "name": "jobs.db",
+                  "type": "file"
+                },
+                {
+                  "name": "evidence.db",
+                  "type": "file"
+                },
+                {
+                  "name": "store.sqlite.bak",
+                  "type": "directory"
+                },
+                {
+                  "name": "store.sqlite-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "store.sqlite-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "store.sqlite",
+                  "type": "file"
+                },
+                {
+                  "name": "20261209T043840232107Z-0-none.sqlite",
+                  "type": "file"
+                },
+                {
+                  "name": "2026-12-09",
+                  "type": "directory"
+                },
+                {
+                  "name": "run_779bfa86-aaba-4e3d-91b5-394d25e22541",
+                  "type": "directory"
+                },
+                {
+                  "name": "run_663a25ff-b264-4c6a-990b-8833465e032c",
+                  "type": "directory"
+                },
+                {
+                  "name": "run_e8d981b1-6f3a-4744-9eef-07347424c921",
+                  "type": "directory"
+                },
+                {
+                  "name": "run_19ec4080-c928-470c-b926-21980ef10285",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "sha256",
+                  "type": "directory"
+                },
+                {
+                  "name": "brain",
+                  "type": "directory"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "openminion.db",
+                  "type": "file"
+                },
+                {
+                  "name": "openminion.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "openminion.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "memory.db",
+                  "type": "file"
+                },
+                {
+                  "name": "brain.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "sessions.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "sessions.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "brain.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "brain.db",
+                  "type": "file"
+                },
+                {
+                  "name": "sessions.db",
+                  "type": "file"
+                },
+                {
+                  "name": "sha256",
+                  "type": "directory"
+                }
+              ],
+              "count": 81,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 34.47,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 34.54,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 34.57,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 34.6,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 34.66,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 34.66,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 34.71,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 34.74,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [
+                {
+                  "name": "task.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "task.db-wal",
+                  "type": "file"
+                },
+                {
+                  "name": "task.db",
+                  "type": "file"
+                }
+              ],
+              "count": 3,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 34.75,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [
+                {
+                  "name": "index.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "index.db",
+                  "type": "file"
+                },
+                {
+                  "name": "index.db-wal",
+                  "type": "file"
+                }
+              ],
+              "count": 4,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 34.75,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [
+                {
+                  "name": "openminion.db",
+                  "type": "file"
+                },
+                {
+                  "name": "brain",
+                  "type": "directory"
+                },
+                {
+                  "name": "openminion.db-shm",
+                  "type": "file"
+                },
+                {
+                  "name": "artifacts",
+                  "type": "directory"
+                },
+                {
+                  "name": "openminion.db-wal",
+                  "type": "file"
+                }
+              ],
+              "count": 5,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 36.29,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 36.31,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 36.32,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "sessions",
+      "title": "SDK example: shared and isolated sessions",
+      "status": "pass",
+      "command": [
+        "python",
+        "examples/sdk/sessions.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 91.4,
+      "error": "",
+      "triage": null,
+      "assertions": [
+        {
+          "kind": "output",
+          "description": "output does not match /TurnTimeoutError/",
+          "ok": true,
+          "observed": "forbidden pattern absent",
+          "why": "a slow turn raises TurnTimeoutError; this example does not catch it (only error_handling.py does)"
+        },
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /shared first: sdk-shared-session/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /shared second: sdk-shared-session/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /isolated: sdk-isolated-session/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.completed present (>= 2)",
+          "ok": true,
+          "observed": "2 of 2 'agent.turn.completed' events matched",
+          "why": "two turns share one session id"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.completed present",
+          "ok": true,
+          "observed": "1 of 1 'agent.turn.completed' events matched",
+          "why": "the third turn runs under its own session id"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "shared first: sdk-shared-session: openminion: Policy confirmation required.\nmemory.write\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.\nshared second: sdk-shared-session: openminion: The tool evidence shows searches for \"launch\", \"launch color\", \"color\" returned 0 matches. I should continue investigating - perhaps look in artifacts directory, task directory, etc. Let me try more searches before concluding.\n\nLet me search the artifacts directory and task directory for relevant info.\nisolated: sdk-isolated-session: openminion: I searched the available sources for the launch color, but no relevant information exists:\n\n- **Home directory** (`<tmp-home>`): empty (0 entries)\n- **Memory search**: 0 records for \"launch color\", \"color\", \"launch\", and \"hex brand theme\"\n- **Skills list**: 0 skills\n- **Task list**: 0 tasks\n- **Knowledge graph**: unavailable — no active graph source named 'default' (NOT_FOUND)\n\n**Answer:** The launch color cannot be determined — no source in the workspace, memory, skills, tasks, or knowledge graph contains any record of a launch color.",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 441,
+        "module.stats": 199,
+        "brain.execution_status": 144,
+        "tool.call.requested": 33,
+        "tool.call.completed": 31,
+        "llm.call.completed": 30,
+        "policy.decision": 27,
+        "policy.applied": 22,
+        "skill.step": 21,
+        "tool.completed": 21,
+        "tool.execution.started": 21,
+        "tool.request": 21,
+        "tool_call": 21,
+        "tool.execution.completed": 20,
+        "context.manifest.created": 18
+      },
+      "telemetry_key_events": [
+        {
+          "t": 5.33,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 8.53,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 8.68,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "tool_name": "memory.write",
+              "activated": true
+            }
+          }
+        },
+        {
+          "t": 10.88,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 10.9,
+          "event": "policy.applied",
+          "outcome": "REQUIRE_CONFIRMATION"
+        },
+        {
+          "t": 10.96,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 6501.439593033865
+        },
+        {
+          "t": 14.93,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 19.17,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 19.34,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "tool_name": "file.search",
+              "activated": true
+            }
+          }
+        },
+        {
+          "t": 20.82,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 20.84,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 20.87,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 20.89,
+          "event": "tool.execution.completed",
+          "tool_name": "file.search",
+          "status": "succeeded"
+        },
+        {
+          "t": 20.91,
+          "event": "tool.execution.completed",
+          "tool_name": "file.search",
+          "status": "succeeded"
+        },
+        {
+          "t": 20.94,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "query": "launch color",
+              "matches": [],
+              "count": 0,
+              "scanned_files": 0,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 20.94,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "query": "color",
+              "matches": [],
+              "count": 0,
+              "scanned_files": 0,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 22.3,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 22.31,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "tool_name": "file.list_dir",
+              "activated": true
+            }
+          }
+        },
+        {
+          "t": 22.32,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "tool_name": "memory.search",
+              "activated": true
+            }
+          }
+        },
+        {
+          "t": 24.18,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 24.2,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 24.22,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 24.25,
+          "event": "tool.execution.completed",
+          "tool_name": "file.list_dir",
+          "status": "succeeded"
+        },
+        {
+          "t": 24.27,
+          "event": "tool.execution.completed",
+          "tool_name": "memory.search",
+          "status": "succeeded"
+        },
+        {
+          "t": 24.28,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "entries": [],
+              "count": 0,
+              "truncated": false,
+              "source": "file_module"
+            }
+          }
+        },
+        {
+          "t": 24.29,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "data": {
+                "query": "launch color",
+                "scopes": [
+                  "agent:openminion"
+                ],
+                "types": [],
+                "count": 0,
+                "records": []
+              }
+            }
+          }
+        },
+        {
+          "t": 27.82,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 27.84,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 27.88,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 27.91,
+          "event": "tool.execution.completed",
+          "tool_name": "memory.search",
+          "status": "succeeded"
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "delegation_handoff",
+      "title": "SDK example: peer handoff through transfer_to_researcher",
+      "status": "fail",
+      "command": [
+        "python",
+        "examples/sdk/delegation.py",
+        "--mode",
+        "handoff"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 19.0,
+      "error": "",
+      "triage": {
+        "kind": "unexplained",
+        "refs": [],
+        "fixed": [
+          {
+            "ref": "#257",
+            "title": "Handoff tools (transfer_to_*) are hidden from the model",
+            "url": "https://github.com/openminion/openminion/issues/257",
+            "status": "closed",
+            "fixed_in": "0.1.5"
+          }
+        ],
+        "note": "the old problem is fixed here, the failing assertion is a different one"
+      },
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry llm.call.completed where purpose == 'entry', tool_schema_count >= 1 present",
+          "ok": true,
+          "observed": "1 of 3 'llm.call.completed' events matched (purpose seen: ['reflect', 'entry', 'freshness_classify']; tool_schema_count seen: [None, 1])",
+          "why": "transfer_to_researcher must be exposed to the coordinator"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry tool.execution.completed where tool_name == 'transfer_to_researcher', status == 'succeeded' present",
+          "ok": false,
+          "observed": "0 of 0 'tool.execution.completed' events matched (tool_name seen: []; status seen: [])",
+          "why": "the forced handoff tool must run"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "openminion: I don't see the launch plan itself — your message came through without any attached content, and I don't have a document to open on my side.\n\nPaste the plan (or point me to the file/path) and I'll review it. If it's helpful, I'll assess it along these lines:\n\n- **Goals & success metrics** — is the launch objective concrete and measurable?\n- **Timeline & milestones** — dependencies, critical path, and realistic dates\n- **Ownership** — clear owners for each workstream\n- **Risks & contingencies** — what's missing a backup plan\n- **Go-to-market alignment** — messaging, channels, and readiness\n\nShare the text and I'll get started.",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 154,
+        "module.stats": 19,
+        "context.manifest.created": 4,
+        "llm.call.completed": 3,
+        "brain.execution_status": 2,
+        "context.phase_hints.filtered": 2,
+        "llm.response": 2,
+        "policy.decision": 2,
+        "tick": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.completed": 1,
+        "agent.phase.started": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 10.08,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 15.87,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 1,
+          "exposed_tool_count": 1,
+          "entry_tool_spec_count": 1,
+          "finish_reason": "stop"
+        },
+        {
+          "t": 17.64,
+          "event": "llm.call.completed",
+          "purpose": "freshness_classify",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 17.75,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 13223.68534305133
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "delegation_subagent",
+      "title": "SDK example: bounded subagent",
+      "status": "pass",
+      "command": [
+        "python",
+        "examples/sdk/delegation.py",
+        "--mode",
+        "subagent"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 20.8,
+      "error": "",
+      "triage": null,
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": true,
+          "observed": "exit code 0",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /\\S/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": "the subagent must print a reply"
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.completed present",
+          "ok": true,
+          "observed": "1 of 1 'agent.turn.completed' events matched",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "openminion: The user wants me to review a launch plan, but no launch plan has been provided. There's a style override about using clarify tool when a required detail blocks progress. The clarify tool isn't in my enabled tools list though. Let me check — enabled_tools includes agent.get, agent.list, browser, code.* ... truncated. clarify might exist. The entry_response_rule says use respond(answer=..., freshness=...) for direct answer.\n\nThe only content is \"Review this launch plan.\" with no plan attached. I should ask for the plan. The rule says don't ask blocking clarifying questions in plain text when clarify(question=...) is available. But I don't know if clarify is available (list truncated). The IDENTITY says: \"Review the request for factual gaps in two sentences.\"\n\nI could try respond tool? The style says respond(answer=..., freshness=...) for direct answer. But no plan to review. Factual gap: the plan itself.\n\nGiven tools list truncated, clarify may or may not exist. Safer: use respond with a question? respond is for answers. The identity says review for factual gaps in two sentences. I'll attempt respond with the gap noted and freshness local_only. Actually if clarify is available I should use it. The list shows \"file.trash, file.write, git.add, ...\" truncated before \"clarify\"? Alphabetically clarify would come after browser/code... Order: agent, browser, code.grep, ... exec, file, git... clarify would be between browser and code alphabetically — not present. So clarify likely not available (or list sorted by category). The list appears alphabetically sorted: agent, browser, code, exec, file, git — clarify would fit between browser and code but isn't there. So no clarify tool. Plain text question is allowed then.\n\nBut entry_response_rule: \"Return one visible entry control or execution tool call... Use respond(answer=..., freshness=...) for a direct answer\". Is respond available? Not in truncated list (would be after memory/git...). Hmm. The list is truncated at \"git.show,\" so respond could exist later alphabetically (p, r, s...). respond likely exists.\n\nI'll call respond with answer asking for the plan, freshness local_only.",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 154,
+        "module.stats": 19,
+        "context.manifest.created": 4,
+        "llm.call.completed": 3,
+        "policy.decision": 3,
+        "brain.execution_status": 2,
+        "context.phase_hints.filtered": 2,
+        "llm.response": 2,
+        "tick": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.completed": 1,
+        "agent.phase.started": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 7.23,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 18.42,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 0,
+          "exposed_tool_count": 0,
+          "entry_tool_spec_count": 0,
+          "finish_reason": "stop"
+        },
+        {
+          "t": 19.58,
+          "event": "llm.call.completed",
+          "purpose": "freshness_classify",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 19.65,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 15054.15560794063
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "error_handling",
+      "title": "SDK example: structured answer with error handling",
+      "status": "fail",
+      "command": [
+        "python",
+        "examples/sdk/error_handling.py"
+      ],
+      "exit_code": 2,
+      "timed_out": false,
+      "duration_s": 21.0,
+      "error": "",
+      "triage": {
+        "kind": "model-dependent",
+        "refs": [],
+        "note": "the question invites a web search and the schema is not sent to the model, so the reply may be prose instead of JSON; on 0.1.7 the run ended with \"internal decision error\""
+      },
+      "assertions": [
+        {
+          "kind": "output",
+          "description": "output does not match /TurnTimeoutError/",
+          "ok": true,
+          "observed": "forbidden pattern absent",
+          "why": "the example should catch TurnTimeoutError (exported since 0.1.5) and exit 3 instead of crashing"
+        },
+        {
+          "kind": "exit_code",
+          "description": "exit code == 0",
+          "ok": false,
+          "observed": "exit code 2",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /\"answer\":\\s*\"/",
+          "ok": false,
+          "observed": "pattern not found",
+          "why": ""
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /\"confidence\":\\s*[0-9]/",
+          "ok": false,
+          "observed": "pattern not found",
+          "why": ""
+        },
+        {
+          "kind": "telemetry",
+          "description": "telemetry agent.turn.failed is absent",
+          "ok": true,
+          "observed": "0 of 0 'agent.turn.failed' events matched",
+          "why": ""
+        }
+      ],
+      "stdout_tail": "invalid output: openminion: **OpenMinion** is a local-first, Python-first runtime for building and running tool-using AI agents. Here's what that means in practice:\n\n- **Agent runtime:** It provides a shared runtime that spans a CLI, Python API, HTTP API, and daemon-backed workflows — so the same agent can be driven in multiple ways.\n- **Local-first & inspectable:** Agents run on your own machine, with durable sessions, structured tools, and inspectable run state built in — giving the operator visibility into what the agent is doing.\n- **Provider flexibility:** It supports live provider switching (you're not locked into a single LLM vendor), and it's designed for long-running, autonomous tasks.\n- **Maturity:** It's in public preview (version 0.1.x), distributed via PyPI (`openminion`), and hosted on GitHub under the OpenMinion org, along with a standalone evaluation toolkit (`openminion-eval`). The project notes it's usable for focused local work today but still under active development — complex end-to-end prompts and long unsupervised tasks are described as still improving.\n\nIn short: OpenMinion is an open-source framework for running AI agents locally with durable state, structured tool use, and operator oversight.\n\nSources: [OpenMinion website](https://www.openminion.com/), [GitHub repository](https://github.com/OpenMinion/openminion), [PyPI package](https://pypi.org/project/openminion/)",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 160,
+        "module.stats": 40,
+        "brain.execution_status": 18,
+        "context.manifest.created": 8,
+        "llm.call.completed": 5,
+        "context.phase_hints.filtered": 3,
+        "policy.decision": 3,
+        "llm.response": 2,
+        "tick": 2,
+        "tool.call.completed": 2,
+        "tool.call.requested": 2,
+        "trailer.emitted": 2,
+        "agent.execution.completed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.completed": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 7.16,
+          "event": "llm.call.completed",
+          "purpose": "reflect",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 10.33,
+          "event": "llm.call.completed",
+          "purpose": "entry",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "tool_schema_count": 8,
+          "exposed_tool_count": 8,
+          "entry_tool_spec_count": 8,
+          "finish_reason": "tool_calls"
+        },
+        {
+          "t": 10.45,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "tool_name": "web.search",
+              "activated": true
+            }
+          }
+        },
+        {
+          "t": 12.04,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 12.06,
+          "event": "policy.applied",
+          "outcome": "ALLOW"
+        },
+        {
+          "t": 13.04,
+          "event": "tool.execution.completed",
+          "tool_name": "search.dispatch",
+          "status": "succeeded"
+        },
+        {
+          "t": 13.05,
+          "event": "tool.call.completed",
+          "status": "success",
+          "output": {
+            "outputs": {
+              "ok": true,
+              "verified": true,
+              "data": {
+                "provider": "duckduckgo",
+                "query": {
+                  "original": "OpenMinion what is it",
+                  "more_results_available": true
+                },
+                "results": [
+                  {
+                    "rank": 1,
+                    "title": "OpenMinion | Local-First Agent Runtime",
+                    "url": "https://www.openminion.com/",
+                    "description": "OpenMinion is a Python-first, local-first runtime for running and building tool-using AI agents with durable sessions, provider flexibility, and operator visibility."
+                  },
+                  {
+                    "rank": 2,
+                    "title": "Overview - OpenMinion Documentation",
+                    "url": "https://www.openminion.com/docs/concepts/",
+                    "description": "Choose the shortest conceptual path for understanding OpenMinion's design, runtime flow, boundaries, tools, providers, and memory model."
+                  },
+                  {
+                    "rank": 3,
+                    "title": "GitHub - openminion/openminion: Local-first Python runtime for tool ...",
+                    "url": "https://github.com/OpenMinion/openminion",
+                    "description": "OpenMinion is the public preview of a runtime for running inspectable agents on your own machine. One shared runtime spans CLI, Python API, HTTP API, and daemon-backed workflows, with durable sessions, structured tools, and inspectable run state built in. Long-running autonomy, live provider ..."
+                  },
+                  {
+                    "rank": 4,
+                    "title": "openminion · PyPI",
+                    "url": "https://pypi.org/project/openminion/",
+                    "description": "OpenMinion is usable for focused local work today, but it remains under active development. Complex end-to-end prompts and long unsupervised tasks are still improving. Current 2-hour autonomy certification support is validation-only; full 8-hour and 24-hour real elapsed certification pilots still require an approved run window, provider/model access, workspace, and budgets. The 0.1.x ..."
+                  },
+                  {
+                    "rank": 5,
+                    "title": "OpenMinion - GitHub",
+                    "url": "https://github.com/OpenMinion",
+                    "description": "Repositories openminion-eval Public Standalone evaluation toolkit for OpenMinion. Ships canonical non-memory eval families, shared runner/scorer primitives, and public-wheel-safe package boundaries."
+                  }
+                ],
+                "warnings": [
+                  "provider 'tavily' reported unhealthy",
+                  "provider 'brave' reported unhealthy",
+                  "provider 'serpapi' reported unhealthy",
+                  "provider 'serper' reported unhealthy",
+                  "provider 'tinyfish' reported unhealthy",
+                  "Primary provider failed; fell back to 'duckduckgo'"
+                ],
+                "retrieved_at": "2026-12-09T04:41:47.206741+00:00",
+                "source_links_present": true
+              },
+              "source": "duckduckgo"
+            }
+          }
+        },
+        {
+          "t": 16.16,
+          "event": "llm.call.completed",
+          "purpose": "act",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 19.72,
+          "event": "llm.call.completed",
+          "purpose": "judge",
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "t": 19.79,
+          "event": "agent.turn.completed",
+          "status": "completed",
+          "duration_ms": 15292.384983971715
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    },
+    {
+      "id": "error_handling_bad_key",
+      "title": "SDK example with an invalid provider key must report a provider failure",
+      "status": "pass",
+      "command": [
+        "python",
+        "examples/sdk/error_handling.py"
+      ],
+      "exit_code": 1,
+      "timed_out": false,
+      "duration_s": 6.1,
+      "error": "",
+      "triage": {
+        "kind": "fixed",
+        "refs": [
+          {
+            "ref": "#251",
+            "title": "A provider failure is returned as a successful reply",
+            "url": "https://github.com/openminion/openminion/issues/251",
+            "status": "closed, fixed by PR 252",
+            "fixed_in": "0.1.5"
+          }
+        ],
+        "note": ""
+      },
+      "assertions": [
+        {
+          "kind": "exit_code",
+          "description": "exit code == 1",
+          "ok": true,
+          "observed": "exit code 1",
+          "why": "the example maps ProviderError to exit code 1"
+        },
+        {
+          "kind": "stdout",
+          "description": "stdout matches /provider failed/",
+          "ok": true,
+          "observed": "pattern found",
+          "why": "ProviderError should reach the caller when the provider rejects the key"
+        }
+      ],
+      "stdout_tail": "provider failed: AUTH_ERROR: The configured model provider rejected authentication for this turn (openrouter auth failed: Missing Authentication header). Check the provider credentials or model access and try again.\ndetails: {'provider': 'openrouter', 'url': 'https://openrouter.ai/api/v1/chat/completions', 'status_code': 401, 'upstream_code': '401', 'upstream_message': 'Missing Authentication header', 'reason_code': 'provider_auth_failed'}",
+      "stderr_tail": "",
+      "telemetry_event_counts": {
+        "storage.query": 121,
+        "module.stats": 16,
+        "context.manifest.created": 4,
+        "context.phase_hints.filtered": 2,
+        "policy.decision": 2,
+        "agent.execution.failed": 1,
+        "agent.execution.started": 1,
+        "agent.invocation.failed": 1,
+        "agent.invocation.started": 1,
+        "agent.phase.failed": 1,
+        "agent.phase.started": 1,
+        "agent.turn.failed": 1,
+        "agent.turn.started": 1,
+        "brain.auto_fact_extraction.skipped": 1,
+        "brain.auto_fact_extraction.started": 1
+      },
+      "telemetry_key_events": [
+        {
+          "t": 4.83,
+          "event": "agent.turn.failed",
+          "status": "failed",
+          "error": {
+            "code": "AUTH_ERROR",
+            "type": "ProviderError"
+          },
+          "duration_ms": 314.2422139644623
+        }
+      ],
+      "diagnosis": null,
+      "diagnosis_meta": null
+    }
+  ]
+}

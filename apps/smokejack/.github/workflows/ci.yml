@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install OpenMinion 0.1.25 and Smokejack
+        run: |
+          python -m pip install --upgrade pip
+          pip install "openminion==0.1.25" pytest
+          pip install --no-deps -e .
+      - name: Run offline test suite
+        run: pytest -q
+      - name: Verify offline MCP gate dry-run
+        run: smokejack gate --trust --dry-run --config examples/agents.example.json -- python fixtures/mcp/tiny_server.py
