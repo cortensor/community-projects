@@ -1,0 +1,399 @@
+# Smokejack checks for the OpenMinion repository.
+# Each step runs in a fresh OPENMINION_HOME, from the repository root.
+# Assertions read exit codes, output patterns and telemetry facts, never model prose.
+
+[target]
+name = "OpenMinion"
+repo = "openminion/openminion"
+docs_url = "https://github.com/openminion/openminion/tree/main/examples"
+
+
+# Upstream issues that explain a failing assertion. An assertion with `known = "#N"` that fails is reported
+# as "known: #N" and the step is not sent to the diagnosis agent when all its failures are known.
+# `fixed_in` is the first OpenMinion release without the problem. On that release or later, a passing assertion
+# is reported as "fixed in <version>" and a failing one as a regression (and is diagnosed).
+# Status as of 2026-12-09; verified across OpenMinion 0.1.4 through 0.1.25 (see docs/evidence/2026-12-09-0.1.25/).
+[[known]]
+ref = "#248"
+title = "@tool functions are hidden from the model (profile_inactive)"
+url = "https://github.com/openminion/openminion/issues/248"
+status = "closed, fixed by PR 250"
+fixed_in = "0.1.5"
+symptom = "tool_hidden"  # only a regression when the entry call offered the model no tools
+
+[[known]]
+ref = "#251"
+title = "A provider failure is returned as a successful reply"
+url = "https://github.com/openminion/openminion/issues/251"
+status = "closed, fixed by PR 252"
+fixed_in = "0.1.5"
+
+[[known]]
+ref = "#260"
+title = "TurnTimeoutError is not exported, so callers cannot catch a turn timeout by name"
+url = "https://github.com/openminion/openminion/issues/260"
+status = "closed"
+fixed_in = "0.1.5"
+
+[[known]]
+ref = "#257"
+title = "Handoff tools (transfer_to_*) are hidden from the model"
+url = "https://github.com/openminion/openminion/issues/257"
+status = "closed"
+fixed_in = "0.1.5"
+
+# Fixed in 0.1.6. Smokejack still falls back to its workarounds on 0.1.4 and 0.1.5, see src/smokejack/diagnose.py.
+[[known]]
+ref = "#269"
+title = "Agent(tools=[]) exposes every default tool; no tool-free turn"
+url = "https://github.com/openminion/openminion/issues/269"
+status = "closed"
+fixed_in = "0.1.6"
+
+[[known]]
+ref = "#270"
+title = "approval_callback is not called for action-policy confirmations"
+url = "https://github.com/openminion/openminion/issues/270"
+status = "closed"
+fixed_in = "0.1.6"
+
+[[known]]
+ref = "#284"
+title = "Handoff tools (transfer_to_*) stop at a Risk: financial confirmation from tool-name substrings"
+url = "https://github.com/openminion/openminion/issues/284"
+status = "closed, fixed by PR 367"
+fixed_in = "0.1.11"
+
+[[known]]
+ref = "#464"
+title = "examples/sdk/tool_agent.py stops at a policy confirmation when @tool omits risk metadata"
+url = "https://github.com/openminion/openminion/issues/464"
+status = "closed, fixed by PR 514"
+fixed_in = "0.1.20"
+
+[[known]]
+ref = "#526"
+title = "examples/sdk/delegation.py --mode handoff pauses at policy confirmation (UNKNOWN_REVERSIBILITY)"
+url = "https://github.com/openminion/openminion/issues/526"
+status = "open (awaiting-release); docs PR 656 and deny-output PR 728 merged"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "doctor_check_turn"
+title = "openminion doctor --check-turn runs one real turn"
+command = ["openminion", "doctor", "--check-turn", "--json"]
+doc = "examples/sdk/README.md"
+timeout = 300
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "telemetry"
+event = "llm.call.completed"
+where = [{ field = "purpose", op = "==", value = "entry" }]
+why = "the check-turn must reach the provider"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.completed"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "quickstart"
+title = "Starter quickstart: one turn with a decorated tool"
+command = ["python", "examples/starter/quickstart.py"]
+doc = "examples/starter/README.md"
+timeout = 300
+hints = ["examples/starter/quickstart.py", "src/openminion/api/agent.py", "src/openminion/modules/tool/exposure/service.py"]
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "quickstart turn"
+
+[[step.assert]]
+kind = "stdout"
+matches = "reply: \\S"
+why = "the turn must produce a reply"
+
+[[step.assert]]
+kind = "telemetry"
+event = "llm.call.completed"
+where = [
+  { field = "purpose", op = "==", value = "entry" },
+  { field = "tool_schema_count", op = ">=", value = 1 },
+]
+why = "Agent(tools=[hello_tool]) should put the tool schema in the model request"
+known = "#248"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "tool_agent"
+title = "SDK example: decorated tool with a forced first call"
+command = ["python", "examples/sdk/tool_agent.py"]
+doc = "examples/sdk/README.md"
+timeout = 300
+hints = ["examples/sdk/tool_agent.py", "src/openminion/api/agent.py", "src/openminion/modules/tool/exposure/service.py"]
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "session=sdk-tool-example"
+
+[[step.assert]]
+kind = "telemetry"
+event = "llm.call.completed"
+where = [
+  { field = "purpose", op = "==", value = "entry" },
+  { field = "tool_schema_count", op = ">=", value = 1 },
+]
+why = "lookup_order must be exposed to the model"
+known = "#248"
+
+[[step.assert]]
+kind = "telemetry"
+event = "tool.execution.completed"
+where = [
+  { field = "tool_name", op = "==", value = "lookup_order" },
+  { field = "status", op = "==", value = "succeeded" },
+]
+why = "the forced tool must actually run"
+known = "#248"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "structured_output"
+title = "SDK example: Pydantic-validated output"
+command = ["python", "examples/sdk/structured_output.py"]
+doc = "examples/sdk/README.md"
+timeout = 300
+model_dependent = "the schema is not sent to the model and the agent keeps its default tools, so a weak model may call tools or answer in prose instead of JSON; on 0.1.7 the run ended with \"Coding planner did not return a valid CodingPlan\""
+
+[[step.assert]]
+kind = "output"
+not_matches = "TurnTimeoutError"
+why = "a slow turn raises TurnTimeoutError; this example does not catch it (only error_handling.py does)"
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "\"decision\":\\s*\""
+
+[[step.assert]]
+kind = "stdout"
+matches = "\"reason\":\\s*\""
+
+[[step.assert]]
+kind = "output"
+not_matches = "invalid model output|provider failed"
+
+[[step.assert]]
+kind = "telemetry"
+event = "llm.call.completed"
+where = [{ field = "purpose", op = "==", value = "entry" }]
+why = "the model must have been called"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "sessions"
+title = "SDK example: shared and isolated sessions"
+command = ["python", "examples/sdk/sessions.py"]
+doc = "examples/sdk/README.md"
+timeout = 600
+# Three turns run back to back. With the default 90 s chat turn limit, mimo-v2.6-flash often wanders into
+# tool calls (file.list_dir, memory.search) and the third turn times out. This check is about session
+# continuity, not speed, so the step gets a longer limit.
+config = { "runtime.chat_turn_timeout_seconds" = 240, "runtime.brain_turn_timeout_seconds" = 400 }
+# Even so, one run passed (218 s) and the next hit 240 s: the model sometimes tries task.list, graph.query and
+# file.find before it answers "what is the launch color".
+model_dependent = "with every default tool open, the model may spend minutes on tool calls before it answers; the pass or fail varies between runs"
+
+[[step.assert]]
+kind = "output"
+not_matches = "TurnTimeoutError"
+why = "a slow turn raises TurnTimeoutError; this example does not catch it (only error_handling.py does)"
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "shared first: sdk-shared-session"
+
+[[step.assert]]
+kind = "stdout"
+matches = "shared second: sdk-shared-session"
+
+[[step.assert]]
+kind = "stdout"
+matches = "isolated: sdk-isolated-session"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.completed"
+session_prefix = "sdk-shared-session"
+min_count = 2
+why = "two turns share one session id"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.completed"
+session_prefix = "sdk-isolated-session"
+why = "the third turn runs under its own session id"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "delegation_handoff"
+title = "SDK example: peer handoff through transfer_to_researcher"
+command = ["python", "examples/sdk/delegation.py", "--mode", "handoff"]
+doc = "examples/sdk/README.md"
+timeout = 300
+hints = ["examples/sdk/delegation.py", "src/openminion/api/handoff.py", "src/openminion/modules/tool/exposure/service.py"]
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "telemetry"
+event = "llm.call.completed"
+where = [
+  { field = "purpose", op = "==", value = "entry" },
+  { field = "tool_schema_count", op = ">=", value = 1 },
+]
+why = "transfer_to_researcher must be exposed to the coordinator"
+known = "#257"
+
+[[step.assert]]
+kind = "telemetry"
+event = "tool.execution.completed"
+where = [
+  { field = "tool_name", op = "==", value = "transfer_to_researcher" },
+  { field = "status", op = "==", value = "succeeded" },
+]
+why = "the forced handoff tool must run"
+# Not tied to #257 (hidden tool, fixed in 0.1.5): since 0.1.5 the tool is exposed, then stops at a policy
+# confirmation (originally #284; on 0.1.11+ tracked under #526 with PRs #656 and #728 merged).
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "delegation_subagent"
+title = "SDK example: bounded subagent"
+command = ["python", "examples/sdk/delegation.py", "--mode", "subagent"]
+doc = "examples/sdk/README.md"
+timeout = 300
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "\\S"
+why = "the subagent must print a reply"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.completed"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "error_handling"
+title = "SDK example: structured answer with error handling"
+command = ["python", "examples/sdk/error_handling.py"]
+doc = "examples/sdk/README.md"
+timeout = 300
+model_dependent = "the question invites a web search and the schema is not sent to the model, so the reply may be prose instead of JSON; on 0.1.7 the run ended with \"internal decision error\""
+
+[[step.assert]]
+kind = "output"
+not_matches = "TurnTimeoutError"
+known = "#260"
+why = "the example should catch TurnTimeoutError (exported since 0.1.5) and exit 3 instead of crashing"
+
+[[step.assert]]
+kind = "exit_code"
+equals = 0
+
+[[step.assert]]
+kind = "stdout"
+matches = "\"answer\":\\s*\""
+
+[[step.assert]]
+kind = "stdout"
+matches = "\"confidence\":\\s*[0-9]"
+
+[[step.assert]]
+kind = "telemetry"
+event = "agent.turn.failed"
+expect = "absent"
+
+# ---------------------------------------------------------------------------
+[[step]]
+id = "error_handling_bad_key"
+title = "SDK example with an invalid provider key must report a provider failure"
+command = ["python", "examples/sdk/error_handling.py"]
+doc = "examples/sdk/error_handling.py"
+timeout = 300
+hints = ["examples/sdk/error_handling.py", "src/openminion/api/agent.py", "src/openminion/modules/llm/providers/contracts.py"]
+# Deliberately invalid placeholder (not a real key) used to assert ProviderError handling
+env = { OPENROUTER_API_KEY = "invalid-test-key-for-smokejack-check" }
+
+[[step.assert]]
+kind = "exit_code"
+equals = 1
+why = "the example maps ProviderError to exit code 1"
+known = "#251"
+
+[[step.assert]]
+kind = "stdout"
+matches = "provider failed"
+why = "ProviderError should reach the caller when the provider rejects the key"
+known = "#251"
