@@ -110,7 +110,7 @@ filed), anything else to deny it. Piping `yes`/`no` on stdin works too.
 ## Tests
 
 ```bash
-pytest tests/ -q   # 36 tests, no model key needed
+pytest tests/ -q   # 72 tests, no model key needed
 ```
 
 ## Docs snapshot
@@ -136,7 +136,7 @@ python scripts/fetch_docs.py
 | `minionhelp/approval.py` | approval decision rule |
 | `docs/` | 42-page docs snapshot + manifest |
 | `scripts/fetch_docs.py` | snapshot fetcher |
-| `tests/` | pytest suite (36 tests, key-free) |
+| `tests/` | pytest suite (72 tests, key-free) |
 | `BUILDING_BLOCKS_TESTED.md` | what was tested, what worked, what did not |
 | `WHAT_WE_LEARNED.md` | findings + actionable product feedback |
 
