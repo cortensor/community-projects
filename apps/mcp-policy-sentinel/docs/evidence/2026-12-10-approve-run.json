@@ -1,0 +1,289 @@
+{
+  "config_path": "<REPO_ROOT>/samples/vulnerable-mcp.json",
+  "output_path": "/private/tmp/sentinel-allow-test.json",
+  "output_written": true,
+  "approve_writes": true,
+  "session_id": "sentinel-session-1",
+  "turn1": {
+    "run_id": "8e21b40980604ff681f092375fe9015d",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 15537,
+      "output_tokens": 575,
+      "cache_read_tokens": 0,
+      "llm_calls": 6,
+      "tool_calls": 2,
+      "tool_errors": 0,
+      "duration_ms": 28993
+    },
+    "text": "sentinel: Confirmation denied. The action was not run."
+  },
+  "turn2": {
+    "run_id": "7b475983536943e8b2404761de0921be",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 15636,
+      "output_tokens": 690,
+      "cache_read_tokens": 0,
+      "llm_calls": 6,
+      "tool_calls": 2,
+      "tool_errors": 0,
+      "duration_ms": 30123
+    },
+    "text": "patch_architect: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist."
+  },
+  "tool_invocations": [
+    {
+      "tool": "scan_mcp_config",
+      "path": "<REPO_ROOT>/samples/vulnerable-mcp.json",
+      "high": 5
+    },
+    {
+      "tool": "diff_hardened_config",
+      "path": "<REPO_ROOT>/samples/vulnerable-mcp.json",
+      "tokens_saved": 14850
+    },
+    {
+      "tool": "diff_hardened_config",
+      "path": "<REPO_ROOT>/samples/vulnerable-mcp.json",
+      "tokens_saved": 14850
+    },
+    {
+      "tool": "write_hardened_config",
+      "output_path": "/private/tmp/sentinel-allow-test.json",
+      "written": true
+    }
+  ],
+  "approval_events": [
+    {
+      "tool_name": "scan_mcp_config",
+      "approved": true,
+      "reason": "read_only_allowlist"
+    },
+    {
+      "tool_name": "diff_hardened_config",
+      "approved": true,
+      "reason": "read_only_allowlist"
+    },
+    {
+      "tool_name": "handoff_patch_architect",
+      "approved": false,
+      "reason": "unknown_tool_deny"
+    },
+    {
+      "tool_name": "diff_hardened_config",
+      "approved": true,
+      "reason": "read_only_allowlist"
+    },
+    {
+      "tool_name": "write_hardened_config",
+      "approved": true,
+      "reason": "operator_approved_write"
+    }
+  ],
+  "memory_bundle": {
+    "path": "/var/folders/jb/gwvp701n1g1gd14spxzq87cw0000gn/T/mcp-sentinel-v6qo8wi8/audit-memory-bundle.json",
+    "version": "memory_bundle.v1",
+    "items_count": 1,
+    "first_item": {
+      "fingerprint": "a51ccb2e6ffc22ab",
+      "high_severity_after": 0,
+      "high_severity_before": 5,
+      "kind": "mcp_audit_baseline",
+      "schema_tokens_after": 7015,
+      "schema_tokens_before": 21865,
+      "server_count": 6,
+      "tokens_saved": 14850
+    }
+  },
+  "static_summary": {
+    "server_count": 6,
+    "high_severity_count": 5,
+    "before_tokens": 21865,
+    "after_tokens": 7015,
+    "tokens_saved": 14850
+  },
+  "diagnostics": {
+    "registered_agents": [
+      "patch_architect",
+      "sentinel"
+    ],
+    "capability_report_keys": [
+      "agent",
+      "mcp",
+      "modes",
+      "plugins",
+      "providers",
+      "thinking",
+      "tools"
+    ],
+    "capability_diagnostics_keys": [
+      "brain",
+      "modes",
+      "plugins",
+      "provider",
+      "thinking",
+      "tools"
+    ],
+    "sqlite_tables": {
+      "data/artifact/index.db": {
+        "artifacts": 0,
+        "artifact_views": 0,
+        "aliases": 0,
+        "reference_edges": 0,
+        "session_images": 0,
+        "om_meta": 3
+      },
+      "data/identity/identity.db": {
+        "identity_profiles": 0,
+        "identity_snippet_cache": 0,
+        "om_meta": 3
+      },
+      "data/memory/memory.audit.db": {
+        "memory_audit_events": 4
+      },
+      "data/memory/memory.db": {
+        "migrations": 10,
+        "memory_records": 2,
+        "memory_candidates": 1,
+        "memory_tier_transitions": 0,
+        "memory_entities": 0,
+        "memory_fts": 2,
+        "memory_fts_data": 4,
+        "memory_fts_idx": 2,
+        "memory_fts_content": 2,
+        "memory_fts_docsize": 2,
+        "memory_fts_config": 1,
+        "memory_capture_bundle_receipts": 2,
+        "memory_relations": 0,
+        "om_meta": 3
+      },
+      "data/ops/evidence.db": {
+        "operation_evidence": 0
+      },
+      "data/ops/jobs.db": {
+        "operation_jobs": 0
+      },
+      "data/ops/plans.db": {
+        "operation_plans": 0
+      },
+      "data/policy/policy.db": {
+        "alembic_version": 1,
+        "policy_grants": 4,
+        "policy_decisions": 9,
+        "policy_settings": 0,
+        "om_meta": 3,
+        "policy_pending_confirmations": 0
+      },
+      "data/retrieve/retrieve.db": {
+        "om_meta": 3,
+        "retrievectl_docs": 0,
+        "retrievectl_units": 0,
+        "retrievectl_raptor_nodes": 0,
+        "retrievectl_runs": 2,
+        "retrievectl_units_fts": 0,
+        "retrievectl_units_fts_data": 2,
+        "retrievectl_units_fts_idx": 0,
+        "retrievectl_units_fts_content": 0,
+        "retrievectl_units_fts_docsize": 0,
+        "retrievectl_units_fts_config": 1
+      },
+      "data/skill/skills.db": {
+        "core_events": 0,
+        "core_sidecar_rows": 0,
+        "sidecar_ingest_log": 0,
+        "skills": 0,
+        "skill_versions": 0,
+        "skill_version_admissions": 0,
+        "skill_index": 0,
+        "skill_runs": 0,
+        "skill_proposals": 0,
+        "skill_proposal_reviews": 0,
+        "skill_suggestion_audit": 0,
+        "skill_workflow_observations": 0,
+        "om_meta": 3
+      },
+      "data/state/brain/brain.db": {
+        "goals": 0,
+        "goal_session_bindings": 0,
+        "goal_audit_trail": 0,
+        "om_meta": 3,
+        "mission_states": 0
+      },
+      "data/state/brain/memory.db": {
+        "migrations": 10,
+        "memory_records": 0,
+        "memory_candidates": 0,
+        "memory_tier_transitions": 0,
+        "memory_entities": 0,
+        "memory_fts": 0,
+        "memory_fts_data": 2,
+        "memory_fts_idx": 0,
+        "memory_fts_content": 0,
+        "memory_fts_docsize": 0,
+        "memory_fts_config": 1,
+        "memory_capture_bundle_receipts": 0,
+        "memory_relations": 0,
+        "om_meta": 3
+      },
+      "data/state/brain/sessions.db": {
+        "core_events": 0,
+        "core_sidecar_rows": 0,
+        "sidecar_ingest_log": 0,
+        "migrations": 7,
+        "sessions": 2,
+        "turns": 2,
+        "events": 0,
+        "working_state": 4,
+        "summaries": 0,
+        "summary_deltas": 0,
+        "session_events": 147,
+        "session_snapshots": 0,
+        "session_summaries": 0,
+        "session_turn_leases": 0,
+        "cron_scheduler_control": 0,
+        "cron_jobs": 0,
+        "cron_runs": 0,
+        "cron_scope_state": 0,
+        "prompt_contexts": 0,
+        "compression_checkpoints": 0,
+        "seed_bundles": 0,
+        "run_records": 0,
+        "message_refs": 0,
+        "session_shares": 0,
+        "session_retention_holds": 0,
+        "om_meta": 3
+      },
+      "data/state/openminion.db": {
+        "core_events": 0,
+        "core_sidecar_rows": 0,
+        "sidecar_ingest_log": 0,
+        "migrations": 16,
+        "sessions": 2,
+        "messages": 4,
+        "events": 30,
+        "idempotency_keys": 0,
+        "session_contexts": 2,
+        "daemon_registry": 0,
+        "daemon_heartbeats": 0,
+        "a2a_jobs": 0,
+        "memory_records": 0,
+        "memory_vectors": 0,
+        "room_participants": 2,
+        "session_turn_leases": 2,
+        "session_retention_holds": 2,
+        "event_run_facts": 30,
+        "session_metadata_strings": 6
+      },
+      "data/task/task.db": {
+        "scheduled_tasks": 0,
+        "task_checkpoints": 0,
+        "project_cycle_claims": 0
+      },
+      "data/telemetry/telemetry.db": {
+        "events": 570,
+        "om_meta": 3
+      }
+    }
+  }
+}
