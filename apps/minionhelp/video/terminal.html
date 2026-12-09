@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MinionHelp — live demo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d1117; }
+  body {
+    font-family: "DejaVu Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+    color: #c9d1d9; font-size: 15px; line-height: 1.45;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px; background: #161b22; border-bottom: 1px solid #30363d;
+    font-size: 13px; color: #8b949e;
+  }
+  header .dot { width: 10px; height: 10px; border-radius: 50%; background: #f85149; }
+  header .dot.live { background: #3fb950; }
+  header strong { color: #e6edf3; font-weight: 600; }
+  header .step { margin-left: auto; color: #79c0ff; }
+  #term {
+    flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 20px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  #term .cmd { color: #7ee787; }
+  #term .dim { color: #8b949e; }
+  #cursor {
+    display: inline-block; width: 8px; height: 16px; background: #c9d1d9;
+    vertical-align: text-bottom; animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" id="recdot"></span>
+  <strong>MinionHelp</strong>
+  <span>docs-grounded support copilot — OpenMinion 0.1.25 · Cortensor Hackathon #5</span>
+  <span class="step" id="stepname"></span>
+</header>
+<div id="term"><span id="cursor"></span></div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const step = params.get("step") || "version";
+  const autostart = params.get("autostart") === "1";
+  document.getElementById("stepname").textContent = "step: " + step;
+  const term = document.getElementById("term");
+  const cursor = document.getElementById("cursor");
+  let pos = 0, done = false, started = false;
+
+  function appendText(text) {
+    if (!text) return;
+    // Keep the cursor at the end: insert text before it.
+    const node = document.createTextNode(text);
+    term.insertBefore(node, cursor);
+    term.scrollTop = term.scrollHeight;
+  }
+  function markLive() {
+    document.getElementById("recdot").classList.add("live");
+  }
+  async function poll() {
+    try {
+      const res = await fetch(`/api/tail?step=${step}&pos=${pos}`);
+      const data = await res.json();
+      pos = data.pos;
+      appendText(data.text);
+      if (data.text) markLive();
+      if (data.done) { done = true; return; }
+    } catch (e) { /* server briefly down; keep polling */ }
+    setTimeout(poll, 400);
+  }
+  async function boot() {
+    if (autostart) {
+      try {
+        await fetch(`/api/start?step=${step}`, { method: "POST" });
+        started = true;
+      } catch (e) { /* already running is fine */ }
+    }
+    poll();
+  }
+  boot();
+</script>
+</body>
+</html>
