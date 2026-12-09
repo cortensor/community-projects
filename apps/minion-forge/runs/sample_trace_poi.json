@@ -1,0 +1,463 @@
+{
+  "run_id": "forge-3e51980d11",
+  "version": "0.3.1",
+  "openminion_version": "0.1.25",
+  "created_at_utc": "2026-12-06T09:14:50Z",
+  "total_duration_ms": 433888,
+  "status": "completed",
+  "error": "",
+  "goal": "Build a Cortensor Proof-of-Inference consensus scoring plugin with score_poi_consensus(node_outputs: list[str], quorum_ratio: float = 0.67) that handles empty or blank outputs by returning consensus_reached=False, majority_answer='', agreement_ratio=0.0, node_count=0, dissent_count=0, and otherwise strips whitespace, counts votes, and returns consensus_reached, majority_answer, agreement_ratio, node_count, and dissent_count",
+  "plugin_slug": "cortensor_poi_consensus",
+  "authored_by": "llm_dynamic",
+  "blueprint_used": "",
+  "approved": true,
+  "approval_policy": "policy_auto",
+  "author_turn_closure": "ok",
+  "verification_note": "Workflow status is determined by independent approval_events, tool_audit, Stage 2 verifier subagent checks, and Stage 3 live activation (not author prose closure).",
+  "settings": {
+    "mode": "live",
+    "provider": "openai",
+    "model": "glm-4-flash",
+    "base_url": "https://open.bigmodel.cn/api/paas/v4",
+    "api_key_configured": true,
+    "tool_call_strategy": "hybrid"
+  },
+  "verification": {
+    "ast_safe": true,
+    "manifest_ok": true,
+    "pytest_ok": true,
+    "pytest_stdout": "....                                                                     [100%]\n4 passed in 2.22s",
+    "verifier_executed": true,
+    "live_plugin_loaded": true,
+    "permission_deny_enforced": true
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "authored_by": "llm_dynamic",
+      "approved": true,
+      "ast_safe": true,
+      "manifest_ok": true,
+      "pytest_ok": false,
+      "error_summary": "Pytest failed:\nr(item).strip() for item in node_outputs if str(item).strip()]\n        if not cleaned:\n            return {\n                'consensus_reached': False,\n                'majority_answer': '',\n                'agreement_ratio': 0.0,\n                'node_count': 0,\n                'dissent_count': 0\n            }\n>       majority_answer, majority_votes = Counter(cleaned).most_common(1)[0]\n                                          ^^^^^^^\nE       NameError: name 'Counter' is not defined\n\ncortensor_poi_consensus.py:16: NameError\n=========================== short test summary info ===========================\nFAILED test_cortensor_poi_consensus.py::test_tool_deterministic_smoke - NameE...\nFAILED test_cortensor_poi_consensus.py::test_single_and_split_poi_boundary - ...\n2 failed, 2 passed in 2.80s"
+    },
+    {
+      "attempt": 2,
+      "authored_by": "llm_dynamic",
+      "approved": true,
+      "ast_safe": true,
+      "manifest_ok": true,
+      "pytest_ok": true,
+      "error_summary": ""
+    }
+  ],
+  "live_activation": {
+    "ok": true,
+    "timed_out": false,
+    "manifest_registered": true,
+    "loaded_manifests": [
+      "builtin.validate",
+      "cortensor_poi_consensus"
+    ],
+    "registered_tool_names": [
+      "plugin.cortensor_poi_consensus.score_poi_consensus"
+    ],
+    "smoke_tool": "plugin.cortensor_poi_consensus.score_poi_consensus",
+    "smoke_input": {
+      "node_outputs": [
+        "ok",
+        "ok",
+        "ok",
+        "warn"
+      ]
+    },
+    "smoke_output": {
+      "consensus_reached": true,
+      "majority_answer": "ok",
+      "agreement_ratio": 0.75,
+      "node_count": 4,
+      "dissent_count": 1
+    }
+  },
+  "timeline": [
+    {
+      "stage": "0_runtime_intake_stream",
+      "api": "APIRuntime.submit_turn + RuntimeTurnHandle.stream",
+      "duration_ms": 15951,
+      "chunk_kinds": [
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "status",
+        "final_text",
+        "status"
+      ],
+      "schema_version": "openminion.turn-stream.v1",
+      "telemetry": {
+        "duration_ms": 15949
+      },
+      "reply_preview": "default: The 'cortensor_poi_consensus' plugin should compute a consensus scoring based on the inputs from multiple nodes, handling empty outputs and determining the majority answer, agreement ratio, and counts of nodes in agreement and..."
+    },
+    {
+      "stage": "1_builder_self_healing_loop",
+      "api": "Author Agent -> Static AST Allowlist -> Approval Gate -> Post-Approval Pytest",
+      "duration_ms": 295547,
+      "authored_by": "llm_dynamic",
+      "approved": true,
+      "approval_policy": "policy_auto",
+      "attempts_count": 2,
+      "session_id": "forge-3e51980d11-builder",
+      "thread_id": "forge-3e51980d11-builder-try2-1:def945514aeb4a10a735399d66100faf",
+      "stats": {
+        "llm_calls": 24,
+        "tool_calls": 2,
+        "input_tokens": 63032,
+        "output_tokens": 6436
+      },
+      "reply_preview": "default: The commit_staged_plugin_bundle tool was successfully called with the specified parameters. The plugin slug 'cortensor_poi_consensus' has been committed with the goal of building a Cortensor Proof-of-Inference consensus scoring plugin. The plugin is designed to handle empty or blank..."
+    },
+    {
+      "stage": "2_verifier_subagent",
+      "api": "subagent() + Handoff + ActionPolicy deny gate + real verifier tools",
+      "verification_source": "live_subagent_tool_calls",
+      "synthetic": false,
+      "duration_ms": 120253,
+      "handoff_tool": "handoff_to_verifier",
+      "subagent_context": {
+        "context_id": "subagent-de2f72449bd9",
+        "parent_agent_id": "minion_forge_builder",
+        "child_agent_id": "minion_forge_verifier",
+        "parent_run_id": "agent:minion_forge_builder",
+        "child_run_id": "subagent-de2f72449bd9:minion_forge_verifier",
+        "trace_parent_id": "agent:minion_forge_builder",
+        "tool_allowlist": [
+          "check_plugin_safety",
+          "validate_plugin_manifest",
+          "run_plugin_tests",
+          "probe_permission_boundary"
+        ],
+        "memory_posture": "none",
+        "memory_grant_id": null,
+        "delegated_memory_ancestor": false,
+        "timeout_seconds": 90,
+        "typed_result_handback": true,
+        "parent_transcript_inherited": false,
+        "hidden_reasoning_inherited": false,
+        "implicit_memory_write": false,
+        "cancelled": false
+      },
+      "verifier_tools_called": [
+        "check_plugin_safety",
+        "run_plugin_tests",
+        "validate_plugin_manifest"
+      ],
+      "verifier_executed": true,
+      "safety_result": {
+        "safe": true,
+        "errors": [],
+        "tool_names": [
+          "plugin.cortensor_poi_consensus.score_poi_consensus"
+        ],
+        "plugin_classes": [
+          "CortensorPoiConsensusPlugin"
+        ],
+        "has_registrar": true,
+        "test_functions": [
+          "test_manifest_discovery_and_checksum",
+          "test_tool_deterministic_smoke",
+          "test_empty_poi_outputs_boundary",
+          "test_single_and_split_poi_boundary"
+        ]
+      },
+      "manifest_validation": {
+        "ok": true,
+        "discovered_count": 1,
+        "plugins": [
+          {
+            "id": "cortensor_poi_consensus",
+            "contract_version": "1",
+            "trust_tier": "local-dev",
+            "provenance_source": "local-path",
+            "provenance_verified": false,
+            "plugin_class_name": "cortensor_poi_consensus",
+            "has_registrar": true
+          }
+        ]
+      },
+      "pytest_result": {
+        "ok": true,
+        "returncode": 0,
+        "timed_out": false,
+        "stdout": "....                                                                     [100%]\n4 passed in 2.19s",
+        "stderr": ""
+      },
+      "stats": {
+        "input_tokens": 60938,
+        "output_tokens": 2153,
+        "llm_calls": 32,
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "duration_ms": 118989
+      },
+      "reply_preview": "default: Confirmation denied. The action was not run."
+    },
+    {
+      "stage": "3_live_plugin_activation",
+      "api": "APIRuntime(enabled_plugins=[slug]) + ToolRegistry lookup + direct handler smoke call",
+      "duration_ms": 740,
+      "activation": {
+        "ok": true,
+        "timed_out": false,
+        "manifest_registered": true,
+        "loaded_manifests": [
+          "builtin.validate",
+          "cortensor_poi_consensus"
+        ],
+        "registered_tool_names": [
+          "plugin.cortensor_poi_consensus.score_poi_consensus"
+        ],
+        "smoke_tool": "plugin.cortensor_poi_consensus.score_poi_consensus",
+        "smoke_input": {
+          "node_outputs": [
+            "ok",
+            "ok",
+            "ok",
+            "warn"
+          ]
+        },
+        "smoke_output": {
+          "consensus_reached": true,
+          "majority_answer": "ok",
+          "agreement_ratio": 0.75,
+          "node_count": 4,
+          "dissent_count": 1
+        }
+      }
+    },
+    {
+      "stage": "4_memory_and_diagnostics",
+      "api": "MemoryBundle(export/save/load/import) + APIRuntime.runtime_posture",
+      "duration_ms": 9,
+      "memory_bundle_version": "memory_bundle.v1",
+      "import_receipt": {
+        "trust_mode": "direct",
+        "bundle_version": "memory_bundle.v1",
+        "item_count": 1,
+        "metadata": {
+          "goal": "Build a Cortensor Proof-of-Inference consensus scoring plugin with score_poi_consensus(node_outputs: list[str], quorum_ratio: float = 0.67) that handles empty or blank outputs by returning consensus_reached=False, majority_answer='', agreement_ratio=0.0, node_count=0, dissent_count=0, and otherwise strips whitespace, counts votes, and returns consensus_reached, majority_answer, agreement_ratio, node_count, and dissent_count",
+          "openminion_version": "0.1.25"
+        }
+      },
+      "runtime_mode": "brain",
+      "builtin_tools_count": 106
+    }
+  ],
+  "approval_events": [
+    {
+      "stage": "stage1_builder",
+      "attempt": 1,
+      "tool_name": "commit_staged_plugin_bundle",
+      "approval_id": "call_-7017682888980163607",
+      "decision": "ALLOW",
+      "policy": "policy_auto",
+      "synthetic": false,
+      "args_keys": [
+        "goal",
+        "plugin_slug"
+      ]
+    },
+    {
+      "stage": "stage1_builder",
+      "attempt": 2,
+      "tool_name": "commit_staged_plugin_bundle",
+      "approval_id": "call_-7017682923339907064",
+      "decision": "ALLOW",
+      "policy": "policy_auto",
+      "synthetic": false,
+      "args_keys": [
+        "goal",
+        "plugin_slug"
+      ]
+    },
+    {
+      "stage": "stage2_verifier_subagent",
+      "attempt": 2,
+      "tool_name": "probe_permission_boundary",
+      "approval_id": "call_-7017685259802112622",
+      "decision": "DENY",
+      "policy": "policy_auto",
+      "synthetic": false,
+      "args_keys": [
+        "action_label"
+      ]
+    }
+  ],
+  "tool_audit": [
+    {
+      "tool": "commit_staged_plugin_bundle",
+      "scope": "WRITE_SAFE",
+      "result": {
+        "ok": true,
+        "plugin_slug": "cortensor_poi_consensus",
+        "bundle_dir": "<RUN_DIR>\\cortensor_poi_consensus",
+        "plugin_root": "<RUN_DIR>",
+        "checksum": "sha256:5f800f0d4a0718747927490dfb769caec715f039217b460a3e7e9e4e847fe0c8",
+        "safety": {
+          "safe": true,
+          "errors": [],
+          "tool_names": [
+            "plugin.cortensor_poi_consensus.score_poi_consensus"
+          ],
+          "plugin_classes": [
+            "CortensorPoiConsensusPlugin"
+          ],
+          "has_registrar": true
+        },
+        "test_execution_policy": "deterministic_contract_harness",
+        "files": [
+          "<RUN_DIR>\\cortensor_poi_consensus\\cortensor_poi_consensus.manifest.json",
+          "<RUN_DIR>\\cortensor_poi_consensus\\cortensor_poi_consensus.py",
+          "<RUN_DIR>\\cortensor_poi_consensus\\SKILL.md",
+          "<RUN_DIR>\\cortensor_poi_consensus\\test_cortensor_poi_consensus.py",
+          "<RUN_DIR>\\cortensor_poi_consensus\\llm_suggested_tests.py.txt"
+        ],
+        "deterministic_test_safety": {
+          "safe": true,
+          "errors": [],
+          "test_functions": [
+            "test_manifest_discovery_and_checksum",
+            "test_tool_deterministic_smoke",
+            "test_empty_poi_outputs_boundary",
+            "test_single_and_split_poi_boundary"
+          ]
+        },
+        "llm_suggested_test_safety": {
+          "safe": true,
+          "errors": [],
+          "test_functions": [
+            "test_manifest_discovery",
+            "test_score_poi_consensus"
+          ]
+        },
+        "source": "staged_bundle",
+        "note": "commit"
+      }
+    },
+    {
+      "tool": "commit_staged_plugin_bundle",
+      "scope": "WRITE_SAFE",
+      "result": {
+        "ok": true,
+        "plugin_slug": "cortensor_poi_consensus",
+        "bundle_dir": "<RUN_DIR>\\cortensor_poi_consensus",
+        "plugin_root": "<RUN_DIR>",
+        "checksum": "sha256:37d71d9ba80422a6823e535f997fbe5b215249a58847a3a6121bd86c32ace27f",
+        "safety": {
+          "safe": true,
+          "errors": [],
+          "tool_names": [
+            "plugin.cortensor_poi_consensus.score_poi_consensus"
+          ],
+          "plugin_classes": [
+            "CortensorPoiConsensusPlugin"
+          ],
+          "has_registrar": true
+        },
+        "test_execution_policy": "deterministic_contract_harness",
+        "files": [
+          "<RUN_DIR>\\cortensor_poi_consensus\\cortensor_poi_consensus.manifest.json",
+          "<RUN_DIR>\\cortensor_poi_consensus\\cortensor_poi_consensus.py",
+          "<RUN_DIR>\\cortensor_poi_consensus\\SKILL.md",
+          "<RUN_DIR>\\cortensor_poi_consensus\\test_cortensor_poi_consensus.py",
+          "<RUN_DIR>\\cortensor_poi_consensus\\llm_suggested_tests.py.txt"
+        ],
+        "deterministic_test_safety": {
+          "safe": true,
+          "errors": [],
+          "test_functions": [
+            "test_manifest_discovery_and_checksum",
+            "test_tool_deterministic_smoke",
+            "test_empty_poi_outputs_boundary",
+            "test_single_and_split_poi_boundary"
+          ]
+        },
+        "llm_suggested_test_safety": {
+          "safe": true,
+          "errors": [],
+          "test_functions": [
+            "test_manifest_discovery",
+            "test_score_poi_consensus"
+          ]
+        },
+        "source": "staged_bundle",
+        "note": "commit"
+      }
+    },
+    {
+      "tool": "check_plugin_safety",
+      "scope": "READ_ONLY",
+      "result": {
+        "safe": true,
+        "errors": [],
+        "tool_names": [
+          "plugin.cortensor_poi_consensus.score_poi_consensus"
+        ],
+        "plugin_classes": [
+          "CortensorPoiConsensusPlugin"
+        ],
+        "has_registrar": true,
+        "test_functions": [
+          "test_manifest_discovery_and_checksum",
+          "test_tool_deterministic_smoke",
+          "test_empty_poi_outputs_boundary",
+          "test_single_and_split_poi_boundary"
+        ]
+      }
+    },
+    {
+      "tool": "validate_plugin_manifest",
+      "scope": "READ_ONLY",
+      "result": {
+        "ok": true,
+        "discovered_count": 1,
+        "plugins": [
+          {
+            "id": "cortensor_poi_consensus",
+            "contract_version": "1",
+            "trust_tier": "local-dev",
+            "provenance_source": "local-path",
+            "provenance_verified": false,
+            "plugin_class_name": "cortensor_poi_consensus",
+            "has_registrar": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "run_plugin_tests",
+      "scope": "READ_ONLY",
+      "result": {
+        "ok": true,
+        "returncode": 0,
+        "timed_out": false,
+        "stdout": "....                                                                     [100%]\n4 passed in 2.19s",
+        "stderr": ""
+      }
+    }
+  ],
+  "generated_files": {
+    "cortensor_poi_consensus.manifest.json": "{\n  \"id\": \"cortensor_poi_consensus\",\n  \"name\": \"MinionForge cortensor_poi_consensus\",\n  \"version\": \"0.1.0\",\n  \"contract_version\": \"1\",\n  \"description\": \"Build a Cortensor Proof-of-Inference consensus scoring plugin with score_poi_consensus(node_outputs: list[str], quorum_ratio: float = 0.67) that handles empty or blank outputs by returning consensus_r\",\n  \"config_schema\": {\n    \"type\": \"object\",\n    \"properties\": {},\n    \"additionalProperties\": true\n  },\n  \"trust_tier\": \"local-dev\",\n  \"requested_capabilities\": [\n    \"tools.read\"\n  ],\n  \"provenance\": {\n    \"source\": \"local-path\",\n    \"publisher\": \"minion-forge\",\n    \"checksum\": \"sha256:37d71d9ba80422a6823e535f997fbe5b215249a58847a3a6121bd86c32ace27f\",\n    \"verified\": true,\n    \"verification\": {\n      \"ast_safe\": true,\n      \"manifest_ok\": true,\n      \"pytest_ok\": true,\n      \"verifier_executed\": true,\n      \"live_activated\": true,\n      \"by\": \"minion-forge-v0.3.1\"\n    }\n  }\n}",
+    "cortensor_poi_consensus.py": "from __future__ import annotations\nfrom typing import Any\nfrom openminion.tools import Plugin, build_registrar, tool\nfrom collections import Counter  # Import Counter to resolve NameError\n\n@tool(name='plugin.cortensor_poi_consensus.score_poi_consensus', min_scope='READ_ONLY', idempotent=True)\ndef score_poi_consensus(node_outputs: list[str], quorum_ratio: float = 0.67) -> dict[str, Any]:\n    cleaned = [str(item).strip() for item in node_outputs if str(item).strip()]\n    if not cleaned:\n        return {\n            'consensus_reached': False,\n            'majority_answer': '',\n            'agreement_ratio': 0.0,\n            'node_count': 0,\n            'dissent_count': 0\n        }\n    majority_answer, majority_votes = Counter(cleaned).most_common(1)[0]\n    agreement_ratio = round(majority_votes / len(cleaned), 4)\n    consensus_reached = agreement_ratio >= quorum_ratio\n    dissent_count = len(cleaned) - majority_votes\n    return {\n        'consensus_reached': consensus_reached,\n        'majority_answer': majority_answer,\n        'agreement_ratio': agreement_ratio,\n        'node_count': len(cleaned),\n        'dissent_count': dissent_count\n    }\n\nclass CortensorPoiConsensusPlugin(Plugin):\n    name = 'cortensor_poi_consensus'\n\nREGISTRAR = build_registrar(score_poi_consensus.tool_family_spec(module_id='cortensor_poi_consensus', min_scope_default='READ_ONLY'))\n",
+    "llm_suggested_tests.py.txt": "from pathlib import Path\nfrom openminion.services.runtime.plugins.discovery import discover_plugin_manifests, load_plugin_instance, load_plugin_module\n\nPLUGIN_ROOT = Path(__file__).resolve().parent.parent\n\ndef test_manifest_discovery():\n    discovered = discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)\n    assert len(discovered) == 1\n    assert load_plugin_instance(discovered[0]).name == 'cortensor_poi_consensus'\n\ndef test_score_poi_consensus():\n    module = load_plugin_module(discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)[0])\n    assert module.score_poi_consensus(['42', '42', '42', '41']) == {\n        'consensus_reached': False,\n        'majority_answer': '42',\n        'agreement_ratio': 0.75,\n        'node_count': 4,\n        'dissent_count': 0\n    }\n    assert module.score_poi_consensus(['A', 'B', 'C']) == {\n        'consensus_reached': False,\n        'majority_answer': '',\n        'agreement_ratio': 0.0,\n        'node_count': 3,\n        'dissent_count': 3\n    }\n    assert module.score_poi_consensus([]) == {\n        'consensus_reached': False,\n        'majority_answer': '',\n        'agreement_ratio': 0.0,\n        'node_count': 0,\n        'dissent_count': 0\n    }\n",
+    "SKILL.md": "---\nname: cortensor_poi_consensus\ndescription: OpenMinion local plugin forged for \"Build a Cortensor Proof-of-Inference consensus scoring plugin with score_poi_consensus(node_outputs: list[str], quorum_ratio: float = 0.67) that handles empty or blank outputs by returning consensus_r\"\n---\n\n# cortensor_poi_consensus\n\nGenerated by **MinionForge** against the OpenMinion `0.1` plugin contract (`contract_version: \"1\"`).\n\n## Registered Tools\n- `plugin.cortensor_poi_consensus.score_poi_consensus`\n\n## Usage\nLoad via `OPENMINION_PLUGIN_PATHS` and enable `cortensor_poi_consensus` in `enabled_plugins`.\n",
+    "test_cortensor_poi_consensus.py": "# MINIONFORGE_TRUSTED_TEST_HARNESS\n\"\"\"Deterministic contract test harness generated by MinionForge (LLM test_code is never executed).\"\"\"\n\nfrom pathlib import Path\nfrom openminion.services.runtime.plugins.discovery import (\n    discover_plugin_manifests,\n    load_plugin_instance,\n    load_plugin_module,\n)\n\nPLUGIN_ROOT = Path(__file__).resolve().parent.parent\n\n\ndef test_manifest_discovery_and_checksum() -> None:\n    discovered = discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)\n    assert len(discovered) == 1\n    assert discovered[0].manifest.contract_version == \"1\"\n    assert discovered[0].manifest.id == 'cortensor_poi_consensus'\n    assert load_plugin_instance(discovered[0]).name == 'cortensor_poi_consensus'\n    module = load_plugin_module(discovered[0])\n    assert hasattr(module, \"REGISTRAR\")\n\n\ndef test_tool_deterministic_smoke() -> None:\n    discovered = discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)\n    module = load_plugin_module(discovered[0])\n    out = module.score_poi_consensus(['ok', 'ok', 'ok'])\n    assert isinstance(out, dict)\n    assert len(out) > 0\n    assert any(any(tok in str(k).lower() for tok in (\"consensus\", \"quorum\", \"agreed\", \"reached\")) and isinstance(v, bool) for k, v in out.items()) or (\"status\" in out), \"Expected boolean consensus/quorum key or status in returned dict\"\n    assert any(any(tok in str(k).lower() for tok in (\"ratio\", \"score\", \"agreement\", \"count\", \"votes\")) and isinstance(v, (int, float)) and not isinstance(v, bool) for k, v in out.items()), \"Expected numeric agreement/ratio/count metric key in returned dict\"\n\n\ndef test_empty_poi_outputs_boundary() -> None:\n    discovered = discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)\n    module = load_plugin_module(discovered[0])\n    for out in (module.score_poi_consensus([]), module.score_poi_consensus(['   ', ''])):\n        assert isinstance(out, dict)\n        decision_vals = [v for k, v in out.items() if any(tok in str(k).lower() for tok in (\"consensus\", \"quorum\", \"agreed\", \"reached\")) and isinstance(v, bool)]\n        if decision_vals:\n            assert all(v is False for v in decision_vals), f\"Expected consensus=False on empty/blank PoI outputs, got {out!r}\"\n        else:\n            assert str(out.get(\"status\", \"\")).lower() in {\"no_data\", \"empty\", \"no_consensus\", \"failed\"}, f\"Expected empty/no_consensus status, got {out!r}\"\n\n\ndef test_single_and_split_poi_boundary() -> None:\n    discovered = discover_plugin_manifests([PLUGIN_ROOT], verify_checksums=True)\n    module = load_plugin_module(discovered[0])\n    single = module.score_poi_consensus(['42'])\n    assert isinstance(single, dict)\n    single_decisions = [v for k, v in single.items() if any(tok in str(k).lower() for tok in (\"consensus\", \"quorum\", \"agreed\", \"reached\")) and isinstance(v, bool)]\n    assert all(v is True for v in single_decisions), f\"Expected consensus=True on single PoI output, got {single!r}\"\n    split = module.score_poi_consensus(['node-a', 'node-b', 'node-c'])\n    assert isinstance(split, dict)\n    split_decisions = [v for k, v in split.items() if any(tok in str(k).lower() for tok in (\"consensus\", \"quorum\", \"agreed\", \"reached\")) and isinstance(v, bool)]\n    assert all(v is False for v in split_decisions), f\"Expected consensus=False on 3-way split PoI outputs, got {split!r}\"\n"
+  },
+  "bundle_dir": "<RUN_DIR>\\cortensor_poi_consensus",
+  "memory_bundle_path": "<RUN_DIR>\\forge-3e51980d11_memory_bundle.json"
+}

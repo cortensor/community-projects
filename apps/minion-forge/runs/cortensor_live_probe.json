@@ -1,0 +1,188 @@
+{
+  "version": "0.3.1",
+  "mode": "live_probe",
+  "captured_at": "2026-12-06T15:19:01Z",
+  "source_urls": {
+    "health": "https://api.cortensor.app/health",
+    "public_stats_summary": "https://api.cortensor.app/public/stats/summary"
+  },
+  "health": {
+    "url": "https://api.cortensor.app/health",
+    "http_status": 200,
+    "samples_requested": 4,
+    "samples_succeeded": 4,
+    "samples_failed": 0,
+    "rtt_ms": [
+      3636.2,
+      1237.84,
+      3649.09,
+      1996.41
+    ],
+    "sample_details": [
+      {
+        "sample": 1,
+        "ok": true,
+        "http_status": 200,
+        "rtt_ms": 3636.2
+      },
+      {
+        "sample": 2,
+        "ok": true,
+        "http_status": 200,
+        "rtt_ms": 1237.84
+      },
+      {
+        "sample": 3,
+        "ok": true,
+        "http_status": 200,
+        "rtt_ms": 3649.09
+      },
+      {
+        "sample": 4,
+        "ok": true,
+        "http_status": 200,
+        "rtt_ms": 1996.41
+      }
+    ],
+    "service": "cortensor-api-gateway",
+    "environment": "prod",
+    "status": "ok",
+    "maintenance_mode": null,
+    "models": [
+      {
+        "alias": "gemma4",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 2",
+          "Pool route 4",
+          "Pool route 6",
+          "Pool route 11"
+        ],
+        "session_count": 4,
+        "capacity_state": "active_capacity"
+      },
+      {
+        "alias": "oss-120b",
+        "router_pool": "Managed router pool",
+        "routes": [],
+        "session_count": 0,
+        "capacity_state": "no_pinned_capacity"
+      },
+      {
+        "alias": "oss-20b",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 1",
+          "Pool route 3",
+          "Pool route 5",
+          "Pool route 9",
+          "Pool route 10"
+        ],
+        "session_count": 5,
+        "capacity_state": "active_capacity"
+      },
+      {
+        "alias": "qwen",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 12",
+          "Pool route 13"
+        ],
+        "session_count": 2,
+        "capacity_state": "active_capacity"
+      }
+    ],
+    "active_capacity_models": [
+      "gemma4",
+      "oss-20b",
+      "qwen"
+    ],
+    "no_pinned_capacity_models": [
+      "oss-120b"
+    ],
+    "total_sessions": 11
+  },
+  "telemetry": {
+    "url": "https://api.cortensor.app/public/stats/summary",
+    "ok": true,
+    "http_status": 200,
+    "probe_rtt_ms": 2598.9,
+    "error": null,
+    "generated_at": "2026-12-06T14:58:07.688666+00:00",
+    "window": {
+      "label": "Last 24 hours",
+      "range": "24h",
+      "start": "2026-12-05T14:58:07.688666+00:00",
+      "end": "2026-12-06T14:58:07.688666+00:00",
+      "bucket_minutes": 15
+    },
+    "cache_state": "hit",
+    "state": "incident",
+    "headline": "Partial service disruption",
+    "summary": {
+      "requests_total": 8,
+      "requests_completed": 4,
+      "requests_failed": 4,
+      "success_rate": 0.5,
+      "p50_latency_ms": 20714.0,
+      "p95_latency_ms": 443680.0,
+      "avg_tokens_per_request": 92.0
+    },
+    "total_buckets": 97,
+    "non_null_bucket_count": 4,
+    "non_null_buckets": [
+      {
+        "bucket_start": "2026-12-06T03:00:00+00:00",
+        "p50_latency_ms": 14501.0,
+        "p95_latency_ms": 14501.0
+      },
+      {
+        "bucket_start": "2026-12-06T09:00:00+00:00",
+        "p50_latency_ms": 121885.0,
+        "p95_latency_ms": 121885.0
+      },
+      {
+        "bucket_start": "2026-12-06T10:30:00+00:00",
+        "p50_latency_ms": 48050.0,
+        "p95_latency_ms": 443680.0
+      },
+      {
+        "bucket_start": "2026-12-06T14:45:00+00:00",
+        "p50_latency_ms": 19568.0,
+        "p95_latency_ms": 20714.0
+      }
+    ]
+  },
+  "plugin": {
+    "run_id": "forge-0e09bf989e",
+    "plugin_slug": "cortensor_node_health",
+    "bundle_source": "trace_snapshot",
+    "checksum": "sha256:d331d4a3262fc960ced3f1ee3102df41ecc1b94911222d2e15d383778c00fed2",
+    "manifest_registered": true,
+    "registered_tool": "plugin.cortensor_node_health.check_health",
+    "input_label": "4-sample client-side gateway HTTP RTT",
+    "smoke_input": {
+      "latencies": [
+        3636.2,
+        1237.84,
+        3649.09,
+        1996.41
+      ],
+      "threshold_ms": 3000.0
+    },
+    "smoke_output": {
+      "status": "degraded",
+      "p95_ms": 3649.09,
+      "sample_count": 4
+    }
+  },
+  "host_verdict": {
+    "gateway_status": "degraded",
+    "telemetry_status": "incident",
+    "capacity_warnings": [
+      "oss-120b"
+    ],
+    "chain_separation_note": "Chain A feeds client-side /health HTTP RTT samples into the forged plugin inside APIRuntime; Chain B reports Cortensor /public/stats/summary aggregate telemetry at the host layer without p95-of-p95."
+  },
+  "limitations": "Public read-only Cortensor production telemetry; no Portal inference key used. Gateway HTTP RTT is measured client-side and evaluated separately from aggregate 24h network telemetry (no p95-of-p95). Public endpoints may change."
+}

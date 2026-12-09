@@ -1,0 +1,245 @@
+{
+  "openminion_version": "0.1.25",
+  "python_version": "3.13.12",
+  "platform": "win32",
+  "generated_at_utc": "2026-12-03T14:18:41Z",
+  "summary": {
+    "blocks_executed": 10,
+    "blocks_passed": 10,
+    "blocks_clean": 7,
+    "blocks_with_findings": 3,
+    "findings_count": 5
+  },
+  "blocks": [
+    {
+      "block": "1. Execution",
+      "status": "PASS",
+      "details": {
+        "agent_run_text": "default: ping execution",
+        "run_stream_events": 9,
+        "run_stream_text": "default: ping stream",
+        "submit_turn_chunks": [
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "final_text",
+          "status"
+        ],
+        "turn_response_text": "default: ping submit_turn",
+        "telemetry_duration_ms": 1513
+      }
+    },
+    {
+      "block": "2. Models & Providers",
+      "status": "PASS",
+      "details": {
+        "missing_key_error": "OpenAI provider selected but API key is missing. Set providers.openai.api_key or export NONEXISTENT_KEY_VAR_AUDIT.",
+        "live_hybrid": {
+          "text": "default: 42",
+          "stats": {
+            "input_tokens": 15676,
+            "output_tokens": 358,
+            "cache_read_tokens": 0,
+            "llm_calls": 8,
+            "tool_calls": 1,
+            "tool_errors": 0,
+            "duration_ms": 26507
+          },
+          "wall_ms": 27323
+        },
+        "live_native": {
+          "text": "default: 42",
+          "stats": {
+            "input_tokens": 18056,
+            "output_tokens": 303,
+            "cache_read_tokens": 0,
+            "llm_calls": 8,
+            "tool_calls": 2,
+            "tool_errors": 1,
+            "duration_ms": 28398
+          },
+          "wall_ms": 29026
+        },
+        "indentation_preserved": false
+      }
+    },
+    {
+      "block": "3. Tools",
+      "status": "PASS",
+      "details": {
+        "read_schema_props": [
+          "target"
+        ],
+        "read_scope": "READ_ONLY",
+        "write_scope": "WRITE_SAFE"
+      }
+    },
+    {
+      "block": "4. Permissions",
+      "status": "PASS",
+      "details": {
+        "read_tool_scope": "READ_ONLY",
+        "read_tool_idempotent": true,
+        "read_schema_props": [
+          "target"
+        ],
+        "write_tool_scope": "WRITE_SAFE",
+        "write_tool_idempotent": false,
+        "deny_log": [
+          "DENY:record_audit_marker:call_-7017710960886414838"
+        ],
+        "writes_after_deny": [],
+        "deny_reply": "default: Confirmation denied. The action was not run.",
+        "allow_log": [
+          "ALLOW:record_audit_marker:call_-7017710033173474333"
+        ],
+        "writes_after_allow": [
+          "allowed-run"
+        ],
+        "allow_reply": "default: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist."
+      }
+    },
+    {
+      "block": "5. Sessions & Threads",
+      "status": "PASS",
+      "details": {
+        "turn1_session_id": "audit-sess-1",
+        "turn1_thread_id": "audit-sess-1:407ecd52de764c5b8600189a41d8bcaf",
+        "turn2_thread_id": "audit-sess-1:407ecd52de764c5b8600189a41d8bcaf",
+        "same_thread": true,
+        "sessions_cli_rc": 0,
+        "sessions_cli_stdout": "ID            NAME  AGENT    CHANNEL  TURNS  AGE  STATUS\n------------  ----  -------  -------  -----  ---  ------\naudit-sess-1        default  console  4      1m   active"
+      }
+    },
+    {
+      "block": "6. Memory",
+      "status": "PASS",
+      "details": {
+        "bundle_version": "memory_bundle.v1",
+        "items_count": 2,
+        "import_direct": {
+          "trust_mode": "direct",
+          "bundle_version": "memory_bundle.v1",
+          "item_count": 2,
+          "metadata": {
+            "source": "audit_building_blocks"
+          }
+        },
+        "import_candidate": {
+          "trust_mode": "candidate",
+          "bundle_version": "memory_bundle.v1",
+          "item_count": 2,
+          "metadata": {
+            "source": "audit_building_blocks"
+          }
+        },
+        "invalid_trust_mode_error": "trust_mode must be 'direct' or 'candidate', got 'invalid_mode'"
+      }
+    },
+    {
+      "block": "7. Skills & Local Manifest Plugins",
+      "status": "PASS",
+      "details": {
+        "discovered_count": 1,
+        "manifest_id": "probe-plugin",
+        "contract_version": "1",
+        "loaded_plugin_name": "probe-plugin",
+        "plugins_cli_rc": 0,
+        "plugins_cli_stdout": "validate"
+      }
+    },
+    {
+      "block": "8. Tasks",
+      "status": "PASS",
+      "details": {
+        "cmd": "<WORKSPACE>\\.venv\\Scripts\\openminion.exe --home-root <TEMP>\\tmplmsqwlav\\tasks_home --data-root <TEMP>\\tmplmsqwlav\\tasks_data tasks list",
+        "returncode": 0,
+        "duration_ms": 7000,
+        "stdout": "Tasks\n=====\nscheduler: unreachable\nscheduler_check: openminion service status cron\nNo tasks found.",
+        "stderr": "2026-12-03 22:18:17,817 INFO openminion.modules.tool.bootstrap: File: registered via REGISTRAR (openminion.tools.file)\n2026-12-03 22:18:17,825 INFO openminion.modules.tool.bootstrap: Code: registered via REGISTRAR (openminion.tools.code)\n2026-12-03 22:18:17,830 INFO openminion.modules.tool.bootstrap: Exec: registered via REGISTRAR (openminion.tools.exec)\n2026-12-03 22:18:17,885 INFO openminion.modules.tool.bootstrap: Browser: registered via REGISTRAR (openminion.tools.browser)\n2026-12-03 22:18:17,897 INFO openminion.modules.tool.bootstrap: Browser Playwright: registered via REGISTRAR (openminion.tools.browser.providers.playwright)\n2026-12-03 22:18:17,898 INFO openminion.modules.tool.bootstrap: PinchTab: registered via REGISTRAR (openminion.tools.browser.providers.pinchtab)\n2026-12-03 22:18:17,914 INFO openminion.modules.tool.bootstrap: Search: registered via REGISTRAR (openminion.tools.search)\n2026-12-03 22:18:17,919 INFO openminion.modules.tool.bootstrap: Tavily: registered via REGISTRAR (openminion.tools.search.providers.tavily)\n2026-12-03 22:18:17,922 INFO openminion.modules.tool.bootstrap: Weather: registered via REGISTRAR (openminion.tools.weather)\n2026-12-03 22:18:17,928 INFO"
+      }
+    },
+    {
+      "block": "9. Delegation",
+      "status": "PASS",
+      "details": {
+        "parent_agent_id": "builder",
+        "child_agent_id": null,
+        "subagent_context_id": "subagent-0d9263959c38",
+        "handoff_tool_name": "delegate_to_verifier",
+        "child_run_text": "default: verify child run",
+        "dropped_parent_agent_id_reproduced": true
+      }
+    },
+    {
+      "block": "10. Diagnostics",
+      "status": "PASS",
+      "details": {
+        "runtime_posture_keys": [
+          "agent",
+          "brain_bridge_active",
+          "bridge_diagnostics",
+          "canonical_turn_path",
+          "canonical_turn_path_ref",
+          "capability_layering",
+          "execution_boundary_policy",
+          "fallback_reason",
+          "runtime_mode"
+        ],
+        "tool_inventory_count": 106,
+        "doctor_cli_rc": 0,
+        "doctor_cli_preview": "doctor: OK (ok=23 warn=3 fail=0)\n[OK] config.exists: Config file found at <TEMP>\\tmplmsqwlav\\diag_home\\.openminion\\agents.json\n[WARN] identity.bundle: Identity profile is missing in IdentityCtl for agent 'default'.\n  remediation: Create/import a profile via `openminion identity upsert ...` or configure bundle import at startup.\n[OK] storage.ready: Storage schema is ready at",
+        "cp936_run_rc": 1,
+        "cp936_run_stdout": "",
+        "cp936_run_stderr": "openminion: internal error: UnicodeEncodeError: 'gbk' codec can't encode character '\\U0001f680' in position 19: illegal multibyte sequence (rerun with --verbosity verbose for a traceback)",
+        "default_storage_path": "state\\openminion.db"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "OBS-LLM-CALL-AMPLIFICATION",
+      "severity": "medium",
+      "tracked_upstream": false,
+      "title": "Single tool-call turn triggers 8 LLM completions (27.3s hybrid / 29.0s native in this run)",
+      "detail": "Simple 1-tool arithmetic turn executed 8 LLM calls under tool_call_strategy='hybrid' and 8 LLM calls under 'native'. On high-latency decentralized routers (e.g. Cortensor), this multiplies wall latency."
+    },
+    {
+      "id": "BUG-INDENT-STRIP-0125",
+      "severity": "high",
+      "tracked_upstream": false,
+      "title": "message_payloads._sanitize_visible_assistant_text() strips leading indentation from code replies",
+      "detail": "openminion/modules/llm/providers/message_payloads.py:93 executes re.sub(r\"\\n[ \\t]+\", \"\\n\", sanitized), turning \"def f():\\n    return 1\" into 'def f():\\nreturn 1' and corrupting Python/YAML code blocks returned by OpenAI-compatible/Ollama models."
+    },
+    {
+      "id": "BUG-949-SUBAGENT-AGENT-ID",
+      "severity": "medium",
+      "tracked_upstream": true,
+      "upstream_issue": 949,
+      "title": "subagent() drops parent.agent_id and sets child.agent_id=None",
+      "detail": "Parent had agent_id='builder', child got agent_id=None, so child turn routed to default profile ('default: verify child run') instead of 'builder'."
+    },
+    {
+      "id": "BUG-940-WINDOWS-CP936",
+      "severity": "high",
+      "tracked_upstream": true,
+      "upstream_issue": 940,
+      "title": "openminion CLI crashes on Windows non-UTF-8 (cp936/gbk) stdout when PYTHONUTF8 is unset (piped subprocess repro on stock 0.1.25; PR #940 mitigates process-owned interactive TTYs and JSON/JSONL)",
+      "detail": "openminion: internal error: UnicodeEncodeError: 'gbk' codec can't encode character '\\U0001f680' in position 19: illegal multibyte sequence (rerun with --verbosity verbose for a traceback)"
+    },
+    {
+      "id": "FINDING-WIN32-ONESHOT-DAEMON",
+      "severity": "medium",
+      "tracked_upstream": false,
+      "title": "One-shot `openminion --no-interactive run` leaves background `openminiond` locking `artifact/index.db` on Windows",
+      "detail": "Running `openminion --no-interactive run` with default process_mode='daemon' spawns a lingering background openminiond process (state/openminiond.pid) that keeps data_root/artifact/index.db locked after the CLI exits, causing PermissionError [WinError 32] during temp workspace cleanup unless `--runtime-source inproc` is passed."
+    }
+  ]
+}

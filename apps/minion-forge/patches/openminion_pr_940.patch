@@ -1,0 +1,636 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 738393a..2f79185 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -46,6 +46,12 @@ This file tracks package-facing release notes for `openminion`.
+   new thread; pending-approval and replay handling on the resumed thread are
+   unchanged (Refs #941).
+ 
++- Guard process-owned non-UTF-8 interactive CLI TTYs with temporary
++  `errors="replace"` across parse, bare interactive, handler, and error-exit
++  paths while preserving strict pipes, embedded calls, explicit operator
++  encoding via `EnvironmentConfig`, and strict preflight `ensure_ascii=True`
++  JSON/JSONL fallback without retry writes (Refs #940).
++
+ ## Current package line - 2026-12-02
+ 
+ - The runtime manager kill switch persists typed `intervention_issued` records
+diff --git a/src/openminion/cli/main.py b/src/openminion/cli/main.py
+index 9bb3d8a..88f1f0c 100644
+--- a/src/openminion/cli/main.py
++++ b/src/openminion/cli/main.py
+@@ -1,6 +1,6 @@
+ from __future__ import annotations
+ 
+-from collections.abc import Iterator, Sequence
++from collections.abc import Callable, Iterator, Sequence
+ from contextlib import contextmanager
+ import os
+ from pathlib import Path
+@@ -262,62 +262,69 @@ def main(argv: Sequence[str] | None = None, *, owns_process: bool = False) -> in
+     handling and cleanup are never taken over.
+     """
+     parser = build_parser()
+-    args = parser.parse_args(argv)
+-    if getattr(args, "command", None) and getattr(args, "add_dir", None):
+-        parser.error("--add-dir is only valid with a bare interactive launch")
+-    if bool(getattr(args, "allow_unsandboxed_exec", False)):
+-        from openminion.services.runtime.env import apply_runtime_environment
+-        from openminion.tools.exec.constants import EXEC_ENABLE_HOST_EXEC_ENV
+-
+-        apply_runtime_environment(
+-            {EXEC_ENABLE_HOST_EXEC_ENV: "1"},
+-            overwrite=True,
+-        )
+-    env_config = EnvironmentConfig.from_sources()
+-    (
+-        home_root,
+-        data_root,
+-        _generated_root,
+-        effective_home_root,
+-        effective_data_root,
+-    ) = _prepare_runtime_roots(args, env_config)
+-
+-    handler = getattr(args, "handler", None)
+-    if handler is None:
+-        return _run_no_handler(
+-            args,
+-            parser,
++    early_machine_output = _argv_requests_machine_output(argv)
++    early_env_config = EnvironmentConfig.from_sources()
++    with _process_terminal_output_boundary(
++        owns_process=owns_process,
++        machine_output=early_machine_output,
++        env_config=early_env_config,
++    ):
++        args = parser.parse_args(argv)
++        if getattr(args, "command", None) and getattr(args, "add_dir", None):
++            parser.error("--add-dir is only valid with a bare interactive launch")
++        if bool(getattr(args, "allow_unsandboxed_exec", False)):
++            from openminion.services.runtime.env import apply_runtime_environment
++            from openminion.tools.exec.constants import EXEC_ENABLE_HOST_EXEC_ENV
++
++            apply_runtime_environment(
++                {EXEC_ENABLE_HOST_EXEC_ENV: "1"},
++                overwrite=True,
++            )
++        env_config = EnvironmentConfig.from_sources()
++        (
+             home_root,
+             data_root,
++            _generated_root,
+             effective_home_root,
+             effective_data_root,
+-        )
++        ) = _prepare_runtime_roots(args, env_config)
++
++        handler = getattr(args, "handler", None)
++        if handler is None:
++            return _run_no_handler(
++                args,
++                parser,
++                home_root,
++                data_root,
++                effective_home_root,
++                effective_data_root,
++            )
+ 
+-    try:
+-        with _cancel_on_signal(
+-            owns_process and getattr(args, "command", None) == "run"
+-        ):
+-            if getattr(args, "needs_app", False):
+-                from openminion.api.runtime import APIRuntime
+-
+-                app = APIRuntime.from_config_path(
+-                    args.config,
+-                    home_root=home_root or None,
+-                    data_root=data_root or None,
+-                    run_profile_overrides=run_profile_overrides_from_mapping(
+-                        vars(args)
+-                    ),
+-                )
+-                return int(handler(args, app) or 0)
+-            return int(handler(args) or 0)
+-    except (ConfigError, RuntimeError, KeyError) as exc:
+-        parser.exit(status=2, message=f"openminion: {exc}\n")
+-        return 2
+-    except KeyboardInterrupt:
+-        print("openminion: cancelled", file=sys.stderr)
+-        return 130
+-    except _TERMINAL_CLI_ERRORS as exc:
+-        return _unexpected_error_exit(args, exc)
++        try:
++            with _cancel_on_signal(
++                owns_process and getattr(args, "command", None) == "run"
++            ):
++                if getattr(args, "needs_app", False):
++                    from openminion.api.runtime import APIRuntime
++
++                    app = APIRuntime.from_config_path(
++                        args.config,
++                        home_root=home_root or None,
++                        data_root=data_root or None,
++                        run_profile_overrides=run_profile_overrides_from_mapping(
++                            vars(args)
++                        ),
++                    )
++                    return int(handler(args, app) or 0)
++                return int(handler(args) or 0)
++        except (ConfigError, RuntimeError, KeyError) as exc:
++            parser.exit(status=2, message=f"openminion: {exc}\n")
++            return 2
++        except KeyboardInterrupt:
++            print("openminion: cancelled", file=sys.stderr)
++            return 130
++        except _TERMINAL_CLI_ERRORS as exc:
++            return _unexpected_error_exit(args, exc)
+ 
+ 
+ _ABORT_EXIT_CODES: dict[int, int] = {signal.SIGINT: 130, signal.SIGTERM: 143}
+@@ -345,6 +352,74 @@ def _abort_on_signal(signum: int, _frame: object | None = None) -> None:
+         os._exit(code)
+ 
+ 
++def _argv_requests_machine_output(argv: Sequence[str] | None) -> bool:
++    tokens = sys.argv[1:] if argv is None else list(argv)
++    for token in tokens:
++        if token == "--":
++            break
++        if token in {"--json", "--jsonl"} or token.startswith(("--json=", "--jsonl=")):
++            return True
++    return False
++
++
++def _has_explicit_operator_encoding(env_config: EnvironmentConfig) -> bool:
++    # Respect explicit operator encoding settings; PYTHONUTF8=0 disables UTF-8.
++    if env_config.has("PYTHONIOENCODING"):
++        return True
++    raw_utf8 = env_config.get("PYTHONUTF8", "").strip()
++    return bool(raw_utf8 and raw_utf8 != "0")
++
++
++@contextmanager
++def _process_terminal_output_boundary(
++    *,
++    owns_process: bool,
++    machine_output: bool,
++    env_config: EnvironmentConfig,
++) -> Iterator[None]:
++    """Relax strict non-UTF-8 interactive TTYs only for process-owned human output."""
++    if (
++        not owns_process
++        or machine_output
++        or _has_explicit_operator_encoding(env_config)
++    ):
++        yield
++        return
++
++    reconfigured: list[Callable[..., Any]] = []
++    for stream in (sys.stdout, sys.stderr):
++        if stream is None:
++            continue
++        is_tty = False
++        try:
++            is_tty = bool(getattr(stream, "isatty", lambda: False)())
++        except (OSError, ValueError):
++            is_tty = False
++        if not is_tty:
++            continue
++        reconfigure: Callable[..., Any] | None = getattr(stream, "reconfigure", None)
++        encoding = str(getattr(stream, "encoding", "") or "").lower().replace("_", "-")
++        if (
++            callable(reconfigure)
++            and encoding
++            and not (encoding.startswith("utf-") or encoding == "utf8")
++            and getattr(stream, "errors", None) == "strict"
++        ):
++            try:
++                reconfigure(errors="replace")
++                reconfigured.append(reconfigure)
++            except (AttributeError, OSError, ValueError):
++                continue
++    try:
++        yield
++    finally:
++        for restore_reconfigure in reversed(reconfigured):
++            try:
++                restore_reconfigure(errors="strict")
++            except (AttributeError, OSError, ValueError):
++                continue
++
++
+ @contextmanager
+ def _cancel_on_signal(owns_process: bool = False) -> Iterator[None]:
+     """Install prompt-exit handlers only when this invocation owns the process."""
+@@ -399,7 +474,9 @@ def _unexpected_error_exit(args: object, exc: BaseException) -> int:
+     detail = str(exc).strip()
+     message = f"{type(exc).__name__}: {detail}" if detail else type(exc).__name__
+     one_line = " ".join(message.splitlines())
+-    if bool(getattr(args, "json", False)):
++    is_json = bool(getattr(args, "json", False))
++    is_jsonl = bool(getattr(args, "jsonl", False))
++    if is_json or is_jsonl:
+         print_json_payload(
+             {
+                 "ok": False,
+@@ -408,7 +485,8 @@ def _unexpected_error_exit(args: object, exc: BaseException) -> int:
+                     "message": message,
+                     "hint": "rerun with --verbosity verbose for a traceback",
+                 },
+-            }
++            },
++            indent=None if (is_jsonl and not is_json) else 2,
+         )
+     else:
+         # The plain renderer is one physical line; JSON keeps the message verbatim.
+diff --git a/src/openminion/cli/presentation/json_output.py b/src/openminion/cli/presentation/json_output.py
+index 4cfc24b..a8cc520 100644
+--- a/src/openminion/cli/presentation/json_output.py
++++ b/src/openminion/cli/presentation/json_output.py
+@@ -13,7 +13,7 @@ def print_json_payload(
+     stream: TextIO | None = None,
+ ) -> None:
+     target = sys.stdout if stream is None else stream
+-    target.write(
++    line = (
+         json.dumps(
+             payload,
+             indent=indent,
+@@ -21,5 +21,24 @@ def print_json_payload(
+             default=default,
+             ensure_ascii=ensure_ascii,
+         )
++        + "\n"
+     )
+-    target.write("\n")
++    if not ensure_ascii:
++        # Check representability strictly before the single write so lossy stream
++        # policies (replace/ignore) cannot corrupt JSON and no partial write is retried.
++        target_encoding = str(getattr(target, "encoding", "") or "").strip()
++        if target_encoding:
++            try:
++                line.encode(target_encoding, errors="strict")
++            except (UnicodeEncodeError, LookupError):
++                line = (
++                    json.dumps(
++                        payload,
++                        indent=indent,
++                        sort_keys=sort_keys,
++                        default=default,
++                        ensure_ascii=True,
++                    )
++                    + "\n"
++                )
++    target.write(line)
+diff --git a/tests/cli/test_terminal_output_encoding.py b/tests/cli/test_terminal_output_encoding.py
+new file mode 100644
+index 0000000..9686b0f
+--- /dev/null
++++ b/tests/cli/test_terminal_output_encoding.py
+@@ -0,0 +1,345 @@
++"""Tests for the process-owned CLI terminal encoding boundary."""
++
++from __future__ import annotations
++
++import io
++import json
++import os
++import subprocess
++import sys
++from types import SimpleNamespace
++from typing import TextIO, cast
++
++import pytest
++
++from openminion.cli import main as cli_main
++from openminion.cli.presentation.json_output import print_json_payload
++
++
++class _ControlledTextStream(io.TextIOWrapper):
++    def __init__(self, *, encoding: str, is_tty: bool, errors: str = "strict") -> None:
++        self._raw_buffer = io.BytesIO()
++        super().__init__(
++            self._raw_buffer,
++            encoding=encoding,
++            errors=errors,
++            newline="\n",
++            write_through=True,
++        )
++        self._is_tty = is_tty
++
++    def isatty(self) -> bool:
++        return self._is_tty
++
++    def captured_bytes(self) -> bytes:
++        self.flush()
++        return self._raw_buffer.getvalue()
++
++
++class _NoReconfigureStream:
++    def __init__(self, *, is_tty: bool = True) -> None:
++        self._is_tty = is_tty
++        self.encoding = "cp936"
++        self.errors = "strict"
++        self.chunks: list[str] = []
++
++    def isatty(self) -> bool:
++        return self._is_tty
++
++    def write(self, data: str) -> int:
++        self.chunks.append(data)
++        return len(data)
++
++    def flush(self) -> None:
++        return None
++
++
++class _RaisingReconfigureStream(_NoReconfigureStream):
++    def reconfigure(self, **kwargs: object) -> None:
++        del kwargs
++        raise AttributeError("reconfigure unsupported")
++
++
++class _PartialPrefixFailStream:
++    """Controlled stream that records a partial prefix before raising UnicodeEncodeError."""
++
++    encoding = ""
++
++    def __init__(self) -> None:
++        self.chunks: list[str] = []
++        self.write_calls = 0
++
++    def write(self, data: str) -> int:
++        self.write_calls += 1
++        self.chunks.append(data[:8])
++        raise UnicodeEncodeError("cp936", data, 8, 9, "illegal multibyte sequence")
++
++
++def _mock_parser(
++    *,
++    handler: object | None,
++    json_flag: bool = False,
++    jsonl_flag: bool = False,
++) -> SimpleNamespace:
++    return SimpleNamespace(
++        parse_args=lambda argv: SimpleNamespace(
++            command="version" if handler is not None else None,
++            json=json_flag,
++            jsonl=jsonl_flag,
++            verbosity="normal",
++            handler=handler,
++        ),
++        exit=lambda status=2, message="": (_ for _ in ()).throw(SystemExit(status)),
++        print_help=lambda: None,
++    )
++
++
++def test_tty_restricted_codec_reconfigures_stdout_and_stderr_when_process_owned(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++
++    for codec in ("cp936", "cp1252"):
++        out = _ControlledTextStream(encoding=codec, is_tty=True)
++        err = _ControlledTextStream(encoding=codec, is_tty=True)
++        monkeypatch.setattr(sys, "stdout", out)
++        monkeypatch.setattr(sys, "stderr", err)
++
++        def _fake_handler(args: object) -> int:
++            del args
++            print("Status: Variação mensal 🚀")
++            print("Stderr: 🚀", file=sys.stderr)
++            return 0
++
++        monkeypatch.setattr(
++            cli_main, "build_parser", lambda: _mock_parser(handler=_fake_handler)
++        )
++        assert cli_main.main(["version"], owns_process=True) == 0
++        assert out.errors == "strict"
++        assert err.errors == "strict"
++        decoded_out = out.captured_bytes().decode(codec, errors="replace")
++        decoded_err = err.captured_bytes().decode(codec, errors="replace")
++        assert "Status:" in decoded_out and "?" in decoded_out
++        assert "Stderr:" in decoded_err and "?" in decoded_err
++
++
++def test_non_tty_piped_stream_and_embedded_calls_stay_strict(
++    monkeypatch: pytest.MonkeyPatch,
++    capsys: pytest.CaptureFixture[str],
++) -> None:
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++
++    piped = _ControlledTextStream(encoding="cp936", is_tty=False)
++    monkeypatch.setattr(sys, "stdout", piped)
++
++    def _pipe_handler(args: object) -> int:
++        del args
++        print("echo test 🚀")
++        return 0
++
++    monkeypatch.setattr(
++        cli_main, "build_parser", lambda: _mock_parser(handler=_pipe_handler)
++    )
++    assert cli_main.main(["version"], owns_process=True) == 1
++    assert piped.errors == "strict"
++    assert "UnicodeEncodeError" in capsys.readouterr().err
++
++    tty = _ControlledTextStream(encoding="cp936", is_tty=True)
++    monkeypatch.setattr(sys, "stdout", tty)
++    assert cli_main.main(["version"], owns_process=False) == 1
++    assert tty.errors == "strict"
++    assert "UnicodeEncodeError" in capsys.readouterr().err
++
++
++def test_mixed_tty_stdout_and_piped_stderr_only_relaxes_tty_stream(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++
++    tty_out = _ControlledTextStream(encoding="cp936", is_tty=True)
++    piped_err = _ControlledTextStream(encoding="cp936", is_tty=False)
++    monkeypatch.setattr(sys, "stdout", tty_out)
++    monkeypatch.setattr(sys, "stderr", piped_err)
++
++    observed_errors: list[tuple[str | None, str | None]] = []
++
++    def _mixed_handler(args: object) -> int:
++        del args
++        observed_errors.append((sys.stdout.errors, sys.stderr.errors))
++        print("Mixed TTY stdout 🚀")
++        return 0
++
++    monkeypatch.setattr(
++        cli_main, "build_parser", lambda: _mock_parser(handler=_mixed_handler)
++    )
++    assert cli_main.main(["version"], owns_process=True) == 0
++    assert observed_errors == [("replace", "strict")]
++    assert tty_out.errors == "strict"
++    assert piped_err.errors == "strict"
++
++
++def test_explicit_operator_encoding_and_pythonutf8_zero_handling(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setenv("PYTHONIOENCODING", "cp936:strict")
++    tty_cp936 = _ControlledTextStream(encoding="cp936", is_tty=True)
++    monkeypatch.setattr(sys, "stdout", tty_cp936)
++
++    seen: list[tuple[str | None, str | None]] = []
++
++    def _handler(args: object) -> int:
++        del args
++        seen.append((sys.stdout.encoding, sys.stdout.errors))
++        return 0
++
++    monkeypatch.setattr(
++        cli_main, "build_parser", lambda: _mock_parser(handler=_handler)
++    )
++    assert cli_main.main(["version"], owns_process=True) == 0
++    assert seen[-1][1] == "strict"
++
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.setenv("PYTHONUTF8", "1")
++    assert cli_main.main(["version"], owns_process=True) == 0
++    assert seen[-1][1] == "strict"
++
++    monkeypatch.setenv("PYTHONUTF8", "0")
++
++    def _emoji_handler(args: object) -> int:
++        del args
++        seen.append((sys.stdout.encoding, sys.stdout.errors))
++        print("PYUTF8=0 🚀")
++        return 0
++
++    monkeypatch.setattr(
++        cli_main, "build_parser", lambda: _mock_parser(handler=_emoji_handler)
++    )
++    assert cli_main.main(["version"], owns_process=True) == 0
++    assert seen[-1][1] == "replace"
++    assert tty_cp936.errors == "strict"
++    assert "PYUTF8=0 ?" in tty_cp936.captured_bytes().decode("cp936", errors="replace")
++
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++    for utf8_name in ("utf-8", "utf8"):
++        tty_utf8 = _ControlledTextStream(encoding=utf8_name, is_tty=True)
++        monkeypatch.setattr(sys, "stdout", tty_utf8)
++        assert cli_main.main(["version"], owns_process=True) == 0
++        assert seen[-1][1] == "strict"
++
++
++def test_bare_no_handler_parse_args_and_error_paths_preserve_boundary_and_jsonl(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++
++    out = _ControlledTextStream(encoding="cp936", is_tty=True)
++    err = _ControlledTextStream(encoding="cp936", is_tty=True)
++    monkeypatch.setattr(sys, "stdout", out)
++    monkeypatch.setattr(sys, "stderr", err)
++
++    with pytest.raises(SystemExit) as parse_exc:
++        cli_main.main(["🚀"], owns_process=True)
++    assert parse_exc.value.code == 2
++    assert err.errors == "strict"
++    assert "invalid choice: '?'" in err.captured_bytes().decode(
++        "cp936", errors="replace"
++    )
++
++    observed_no_handler: list[str | None] = []
++
++    def _fake_no_handler(*args: object) -> int:
++        del args
++        observed_no_handler.append(sys.stdout.errors)
++        print("Interactive TUI 🚀")
++        return 0
++
++    monkeypatch.setattr(cli_main, "_run_no_handler", _fake_no_handler)
++    monkeypatch.setattr(cli_main, "build_parser", lambda: _mock_parser(handler=None))
++    assert cli_main.main([], owns_process=True) == 0
++    assert observed_no_handler == ["replace"]
++    assert out.errors == "strict"
++
++    def _boom(args: object) -> int:
++        del args
++        raise ValueError("boom 🚀")
++
++    monkeypatch.setattr(cli_main, "build_parser", lambda: _mock_parser(handler=_boom))
++    assert cli_main.main(["version"], owns_process=True) == 1
++    assert "boom ?" in err.captured_bytes().decode("cp936", errors="replace")
++    assert err.errors == "strict"
++
++    jsonl_out = _ControlledTextStream(encoding="cp936", is_tty=False)
++    monkeypatch.setattr(sys, "stdout", jsonl_out)
++    monkeypatch.setattr(
++        cli_main, "build_parser", lambda: _mock_parser(handler=_boom, jsonl_flag=True)
++    )
++    assert cli_main.main(["version", "--jsonl"], owns_process=True) == 1
++    raw_lines = jsonl_out.captured_bytes().decode("cp936").splitlines()
++    assert len(raw_lines) == 1
++    assert json.loads(raw_lines[0])["error"]["message"] == "ValueError: boom 🚀"
++
++
++def test_stream_without_reconfigure_or_raising_attribute_error_degrades_gracefully(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
++    monkeypatch.delenv("PYTHONUTF8", raising=False)
++
++    for fake_stream in (
++        _NoReconfigureStream(is_tty=True),
++        _RaisingReconfigureStream(is_tty=True),
++    ):
++        monkeypatch.setattr(sys, "stdout", fake_stream)
++        monkeypatch.setattr(sys, "stderr", _NoReconfigureStream(is_tty=True))
++        monkeypatch.setattr(
++            cli_main, "build_parser", lambda: _mock_parser(handler=lambda _args: 0)
++        )
++        assert cli_main.main(["version"], owns_process=True) == 0
++
++
++def test_json_output_lossless_across_error_policies_and_no_second_write() -> None:
++    payload = {"ok": True, "reply": "Variação mensal 🚀"}
++
++    for err_policy in ("strict", "replace", "ignore"):
++        stream = _ControlledTextStream(
++            encoding="cp936", is_tty=False, errors=err_policy
++        )
++        print_json_payload(payload, stream=stream)
++        raw = stream.captured_bytes().decode("cp936")
++        assert json.loads(raw) == payload
++        assert "\\ud83d\\ude80" in raw.lower()
++
++    for utf8_name in ("utf-8", "utf8"):
++        for err_policy in ("strict", "replace"):
++            utf_stream = _ControlledTextStream(
++                encoding=utf8_name, is_tty=False, errors=err_policy
++            )
++            print_json_payload(payload, stream=utf_stream)
++            raw_utf = utf_stream.captured_bytes().decode("utf-8")
++            assert json.loads(raw_utf) == payload
++            assert "🚀" in raw_utf
++
++    partial = _PartialPrefixFailStream()
++    with pytest.raises(UnicodeEncodeError):
++        print_json_payload(payload, stream=cast(TextIO, partial))
++    assert partial.write_calls == 1
++    assert len(partial.chunks) == 1
++
++    env = dict(os.environ)
++    env.pop("PYTHONIOENCODING", None)
++    env.pop("PYTHONUTF8", None)
++    proc = subprocess.run(
++        [sys.executable, "-m", "openminion", "--no-interactive", "version", "--json"],
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        env=env,
++        timeout=30,
++    )
++    assert proc.returncode == 0
++    parsed = json.loads(proc.stdout)
++    assert parsed.get("version") or parsed.get("openminion_version")
