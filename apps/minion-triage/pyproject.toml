@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minion-triage"
+version = "0.1.0"
+description = "MinionTriage — a GitHub issue triage agent built on the OpenMinion 0.1 Python SDK (Cortensor Hackathon #5)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "openminion==0.1.25",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+minion-triage = "minion_triage.cli:main"
+
+[project.entry-points."llmctl.providers"]
+gemini-connector = "minion_triage.gemini_provider:GeminiConnectorProvider"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
