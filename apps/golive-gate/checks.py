@@ -22,13 +22,13 @@ AI_BOTS = [
 
 def fetch(url: str, limit: int = 600_000) -> tuple[int, str, str]:
     """Return (status, final_url, body). Status 0 means the request failed."""
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})  # a bad URL (e.g. "Sitemap: x") is status 0
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status, r.geturl(), r.read(limit).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         try:
-            return e.code, url, e.read(limit).decode("utf-8", "replace")
+            return e.code, e.geturl() or url, e.read(limit).decode("utf-8", "replace")
         finally:
             e.close()
     except Exception as e:  # DNS, TLS, timeout
@@ -136,7 +136,22 @@ def robots_facts(site: str) -> dict:
     status, _, body = fetch(origin(site) + "/robots.txt")
     if status != 200:
         return {"status": status, "exists": False, "sitemaps": [], "ai_bots_blocked": []}
-    groups: dict[str, list[str]] = {}
+    groups = _robots_groups(body)
+
+    def blocked(bot: str) -> bool:
+        # RFC 9309: a named group replaces "*" entirely; a bot is blocked when an ordinary page is disallowed.
+        return not _robots_allows(groups.get(bot.lower(), groups.get("*", [])), "/golive-gate-page")
+    return {
+        "status": status, "exists": True,
+        "sitemaps": re.findall(r"(?im)^\s*sitemap:\s*(\S+)", body),
+        "ai_bots_blocked": [b for b in AI_BOTS if blocked(b)],
+        "wildcard_blocks_all": blocked("*"),
+    }
+
+
+def _robots_groups(body: str) -> dict[str, list[tuple[bool, str]]]:
+    """user-agent (lowercase) -> [(allow, path pattern)]; repeated groups for one agent are merged."""
+    groups: dict[str, list[tuple[bool, str]]] = {}
     agents: list[str] = []
     last_was_agent = False
     for raw in body.splitlines():
@@ -146,31 +161,37 @@ def robots_facts(site: str) -> dict:
         k, v = (s.strip() for s in line.split(":", 1))
         k = k.lower()
         if k == "user-agent":
-            agents = agents + [v] if last_was_agent else [v]
+            agents = agents + [v.lower()] if last_was_agent else [v.lower()]
+            for a in agents:
+                groups.setdefault(a, [])
             last_was_agent = True
             continue
         last_was_agent = False
-        if k == "disallow":
+        if k in ("allow", "disallow") and v:  # an empty Disallow allows everything
             for a in agents:
-                groups.setdefault(a.lower(), []).append(v)
-    def blocked(bot: str) -> bool:
-        rules = groups.get(bot.lower(), groups.get("*", []))
-        return "/" in rules
-    return {
-        "status": status, "exists": True,
-        "sitemaps": re.findall(r"(?im)^\s*sitemap:\s*(\S+)", body),
-        "ai_bots_blocked": [b for b in AI_BOTS if blocked(b)],
-        "wildcard_blocks_all": "/" in groups.get("*", []),
-    }
+                groups[a].append((k == "allow", v))
+    return groups
 
 
-def sitemap_facts(site: str, declared: list[str] | None = None) -> dict:
-    """First sitemap (declared in robots.txt or /sitemap.xml): status and URL count."""
+def _robots_allows(rules: list[tuple[bool, str]], path: str) -> bool:
+    """Longest matching pattern wins, Allow wins a tie; `*` is any run and a trailing `$` anchors the end."""
+    best: tuple[int, bool] = (-1, True)
+    for allow, pat in rules:
+        rx = re.escape(pat.rstrip("$")).replace(r"\*", ".*") + ("$" if pat.endswith("$") else "")
+        if re.match(rx, path):
+            best = max(best, (len(pat), allow))
+    return best[1]
+
+
+def sitemap_facts(site: str, declared: list[str] | None = None, limit: int = 600_000) -> dict:
+    """First sitemap (declared in robots.txt or /sitemap.xml): status, URL count and whether we cut it short."""
     url = (declared or [origin(site) + "/sitemap.xml"])[0]
-    status, _, body = fetch(url)
+    status, _, body = fetch(url, limit + 1)
+    xml = _COMMENT.sub("", body)
     return {"url": url, "status": status,
-            "url_count": body.count("<loc>") if status == 200 else 0,
-            "is_index": "<sitemapindex" in body}
+            "url_count": len(re.findall(r"<(?:[\w.-]+:)?loc[\s>]", xml)) if status == 200 else 0,
+            "is_index": bool(re.search(r"<(?:[\w.-]+:)?sitemapindex[\s>]", xml)),
+            "truncated": len(body.encode()) > limit}
 
 
 def llms_facts(site: str) -> dict:
@@ -178,10 +199,36 @@ def llms_facts(site: str) -> dict:
     out = {}
     for path in ("/llms.txt", "/llms-full.txt"):
         status, _, body = fetch(origin(site) + path, 200_000)
-        is_html = body.lstrip()[:200].lower().startswith(("<!doctype", "<html"))
+        is_html = re.sub(r"^\s*(?:<!--.*?-->\s*)*", "", body, flags=re.S).lower().startswith(("<!doctype", "<html"))
         out[path] = {"status": status, "ok": status == 200 and not is_html and len(body.strip()) > 50,
                      "bytes": len(body), "first_line": body.strip().splitlines()[0][:120] if body.strip() else ""}
     return out
+
+
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
+
+# The checks the judge must return, each exactly once; the first four fail into "blocked".
+REPORT_CHECKS = ["title", "canonical", "sitemap", "real_404", "description", "og", "json_ld", "lang", "icons",
+                 "robots_ai", "llms_txt"]
+BLOCKING = set(REPORT_CHECKS[:4])
+
+
+def report_problems(verdict: str, rows: list[dict], home_status: int) -> list[str]:
+    """Why a judged report cannot be published as is (empty list = consistent with the facts and the rules)."""
+    names = [r["name"] for r in rows]
+    problems = [f"missing: {n}" for n in REPORT_CHECKS if n not in names]
+    problems += [f"duplicate: {n}" for n in sorted({n for n in names if names.count(n) > 1})]
+    problems += [f"unknown: {n}" for n in sorted(set(names) - set(REPORT_CHECKS))]
+    status = {r["name"]: r["status"] for r in rows}
+    if home_status != 200 or any(status.get(n) == "fail" for n in BLOCKING):
+        expected = "blocked"
+    elif any(v != "pass" for v in status.values()):
+        expected = "ready_with_warnings"
+    else:
+        expected = "ready"
+    if verdict != expected:
+        problems.append(f"verdict {verdict} but the checks and home status {home_status} give {expected}")
+    return problems
 
 
 def not_found_facts(site: str) -> dict:

@@ -40,6 +40,8 @@ export OPENROUTER_API_KEY=...      # we ran on a free model: nvidia/nemotron-3-u
   --model nvidia/nemotron-3-ultra-550b-a55b:free --no-chat
 .venv/bin/python -m unittest test_checks -v
 .venv/bin/python gate.py capegraniteconnection.com --auto-approve yes
+# exit 0 ready / ready_with_warnings, 2 blocked, 3 the judge's report was rejected (missing, duplicate or
+#   unknown check, or a verdict the checks do not support) and nothing was published
 # Groq free tier: add --tpm 6500 (see finding 3; the main turn alone is ~8.7k tokens, so it still fails there)
 ```
 

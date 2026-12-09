@@ -18,6 +18,9 @@ FILES = {
     "/robots.txt": (200, "User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin\nSitemap: {base}/sitemap.xml\n"),
     "/sitemap.xml": (200, "<urlset><url><loc>a</loc></url><url><loc>b</loc></url></urlset>"),
     "/llms.txt": (200, "<!doctype html><html>SPA fallback page that is not a real llms.txt file at all</html>"),
+    "/to-missing": (302, "/missing-after-redirect"),
+    "/sm.xml": (200, '<sm:urlset xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9"><!-- <loc>old</loc> -->'
+                     '<sm:url><sm:loc>a</sm:loc></sm:url><url><loc>b</loc></url></sm:urlset>'),
     "/llms-full.txt": (200, "# Acme Granite\n\n> Countertops on Cape Cod. Services, service area and contact for language models."),
 }
 
@@ -27,6 +30,8 @@ class H(BaseHTTPRequestHandler):
         code, body = FILES.get(self.path, (404, "nope"))
         body = body.replace("{base}", f"http://127.0.0.1:{self.server.server_port}").encode()
         self.send_response(code)
+        if code in (301, 302):
+            self.send_header("Location", body.decode())
         self.end_headers()
         self.wfile.write(body)
 
@@ -87,6 +92,71 @@ class ChecksTest(unittest.TestCase):
             self.assertFalse(checks.not_found_facts(self.base)["real_404"])
         finally:
             del FILES["/golive-gate-missing-page-7f3a"]
+
+
+    def _robots(self, body):
+        old = FILES["/robots.txt"]
+        FILES["/robots.txt"] = (200, body)
+        try:
+            return checks.robots_facts(self.base)
+        finally:
+            FILES["/robots.txt"] = old
+
+    def test_robots_wildcard_path_blocks_all(self):
+        r = self._robots("User-agent: *\nDisallow: /*\n")
+        self.assertTrue(r["wildcard_blocks_all"])
+        self.assertEqual(r["ai_bots_blocked"], checks.AI_BOTS)
+
+    def test_robots_named_group_with_allow_wins_over_wildcard(self):
+        r = self._robots("User-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nDisallow: /private\n\n"
+                         "User-agent: *\nDisallow: /\n")
+        self.assertNotIn("GPTBot", r["ai_bots_blocked"])
+        self.assertNotIn("ClaudeBot", r["ai_bots_blocked"])
+        self.assertIn("PerplexityBot", r["ai_bots_blocked"])
+        r = self._robots("User-agent: GPTBot\nDisallow: /\nAllow: /$\n")
+        self.assertIn("GPTBot", r["ai_bots_blocked"])  # only the home page is allowed
+
+    def test_invalid_url_is_status_zero(self):
+        self.assertEqual(checks.fetch("not-a-url")[0], 0)
+
+    def test_redirect_to_404_reports_final_url(self):
+        code, final, _ = checks.fetch(self.base + "/to-missing")
+        self.assertEqual((code, final), (404, self.base + "/missing-after-redirect"))
+
+    def test_sitemap_counts_prefixed_loc_and_ignores_comments(self):
+        s = checks.sitemap_facts(self.base, [self.base + "/sm.xml"])
+        self.assertEqual((s["url_count"], s["truncated"]), (2, False))
+        self.assertTrue(checks.sitemap_facts(self.base, [self.base + "/sm.xml"], limit=60)["truncated"])
+
+    def test_llms_html_after_leading_comment_is_not_ok(self):
+        FILES["/llms.txt"], old = (200, "<!-- built by the CMS -->\n" * 20 + "<!doctype html><html>fallback</html>"), FILES["/llms.txt"]
+        try:
+            self.assertFalse(checks.llms_facts(self.base)["/llms.txt"]["ok"])
+        finally:
+            FILES["/llms.txt"] = old
+
+
+class ReportTest(unittest.TestCase):
+    def rows(self, **status):
+        return [{"name": n, "status": status.get(n, "pass")} for n in checks.REPORT_CHECKS]
+
+    def test_consistent_report_has_no_problems(self):
+        self.assertEqual(checks.report_problems("ready", self.rows(), 200), [])
+        self.assertEqual(checks.report_problems("ready_with_warnings", self.rows(og="warn"), 200), [])
+        self.assertEqual(checks.report_problems("blocked", self.rows(sitemap="fail"), 200), [])
+        self.assertEqual(checks.report_problems("blocked", self.rows(), 500), [])
+
+    def test_missing_duplicate_and_unknown_checks(self):
+        rows = self.rows()[1:] + [{"name": "lang", "status": "pass"}, {"name": "speed", "status": "pass"}]
+        p = " ".join(checks.report_problems("ready", rows, 200))
+        self.assertIn("missing: title", p)
+        self.assertIn("duplicate: lang", p)
+        self.assertIn("unknown: speed", p)
+
+    def test_verdict_must_follow_blocking_checks(self):
+        self.assertTrue(checks.report_problems("ready", self.rows(real_404="fail"), 200))
+        self.assertTrue(checks.report_problems("ready", self.rows(llms_txt="warn"), 200))
+        self.assertTrue(checks.report_problems("ready_with_warnings", self.rows(), 404))
 
 
 if __name__ == "__main__":

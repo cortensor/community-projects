@@ -200,6 +200,11 @@ def run(site: str, auto: str | None, config: str | None) -> int:
     report: GoLiveReport = res.output
     stats = getattr(res, "stats", None)
     print(f"[judge] run_id={getattr(res, 'run_id', '?')} state={getattr(res, 'run_state', '?')} {time.time() - t0:.1f}s")
+    problems = checks.report_problems(report.verdict, [c.model_dump() for c in report.checks],
+                                      _SITE.get("home", {}).get("status", 0))
+    if problems:  # never publish a report whose verdict the facts do not support
+        print("[judge] report rejected: " + "; ".join(problems), file=sys.stderr)
+        return 3
 
     md = [f"# Go-Live Gate: {report.site}", "", f"**Verdict: {report.verdict}**", "", report.summary, "",
           "| check | status | evidence | fix |", "|---|---|---|---|"]
