@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1920px;height:1080px;background:radial-gradient(circle at 20% 20%,#1c1635,#0c0a14 70%);color:#eef0f8;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:80px 100px;box-sizing:border-box;}
+.badge{display:inline-block;padding:10px 22px;border-radius:999px;background:rgba(124,92,255,.22);border:1px solid rgba(124,92,255,.55);color:#c4b5fd;font-size:24px;font-weight:700;margin-bottom:26px;width:fit-content;}
+h1{margin:0 0 14px;font-size:56px;letter-spacing:-0.02em;color:#ffffff;}
+.sub{font-size:28px;color:#9ca3af;margin-bottom:42px;}
+.term{background:#090710;border:2px solid #2d2448;border-radius:20px;padding:38px 44px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;line-height:1.55;color:#d8e2ff;white-space:pre-wrap;box-shadow:0 24px 60px rgba(0,0,0,.55);}
+</style></head><body>
+<div class="badge">Cortensor Hackathon #5 • OpenMinion 0.1.25</div>
+<h1>Offline Verification: pytest (7/7) & Static Scanner Diff</h1><div class="sub">Zero external API keys needed for CI — 100% deterministic offline & loopback E2E</div><div class="term">$ .venv/bin/pytest -v
+  tests/test_sentinel.py::test_static_scanner_detects_secrets_root_mount_and_bloat   PASSED
+  tests/test_sentinel.py::test_hardened_config_strips_secrets_and_root_mount         PASSED
+  tests/test_sentinel.py::test_compute_hardened_diff_reduces_tokens_and_high_findings PASSED
+  tests/test_sentinel.py::test_approval_callback_gates_mutating_writes               PASSED
+  tests/test_sentinel.py::test_memory_bundle_roundtrip                               PASSED
+  tests/test_sentinel.py::test_openminion_runtime_boot_and_diagnostics               PASSED
+  tests/test_sentinel.py::test_end_to_end_loopback_workflow_with_openminion          PASSED
+  ======================== 7 passed in 3.95s ========================
+
+$ mcp-policy-sentinel scan samples/vulnerable-mcp.json
+  Servers: 6 | Tools: ~110 | Schema tokens: ~21,865 (17.08% of 128k) | HIGH: 5
+  Hardened Preview: keep 3 servers -&gt; save ~14,850 tokens | HIGH: 0</div>
+</body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1920px;height:1080px;background:radial-gradient(circle at 20% 20%,#1c1635,#0c0a14 70%);color:#eef0f8;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:80px 100px;box-sizing:border-box;}
+.badge{display:inline-block;padding:10px 22px;border-radius:999px;background:rgba(124,92,255,.22);border:1px solid rgba(124,92,255,.55);color:#c4b5fd;font-size:24px;font-weight:700;margin-bottom:26px;width:fit-content;}
+h1{margin:0 0 14px;font-size:56px;letter-spacing:-0.02em;color:#ffffff;}
+.sub{font-size:28px;color:#9ca3af;margin-bottom:42px;}
+.term{background:#090710;border:2px solid #2d2448;border-radius:20px;padding:38px 44px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;line-height:1.55;color:#d8e2ff;white-space:pre-wrap;box-shadow:0 24px 60px rgba(0,0,0,.55);}
+</style></head><body>
+<div class="badge">Cortensor Hackathon #5 • OpenMinion 0.1.25</div>
+<h1>Live OpenMinion 0.1.25 Run #1: Default Guardrail (DENY Write)</h1><div class="sub">Real @cf/meta/llama-3.3-70b-instruct-fp8-fast via OpenAI-compatible provider</div><div class="term">$ mcp-policy-sentinel audit samples/vulnerable-mcp.json --apply-output /tmp/hardened.json
+
+  Turn 1 (SentinelAuditor):  llm_calls=5 | tool_calls=2 | tool_errors=0 | 19803ms
+  Turn 2 (PatchArchitect):   llm_calls=5 | tool_calls=1 | tool_errors=0 | 18634ms
+
+  Approval Callback Audit Log:
+    [ALLOW] scan_mcp_config         (read_only_allowlist)   -&gt; 5 HIGH findings
+    [ALLOW] diff_hardened_config    (read_only_allowlist)   -&gt; 14,850 tokens saved
+    [DENY ] write_hardened_config   (denied_by_default_guardrail)
+
+  VERIFIED ON DISK:  output_written = False  (disk completely untouched!)
+  SQLITE TELEMETRY:  data/telemetry/telemetry.db -&gt; 535 real events recorded</div>
+</body></html>
