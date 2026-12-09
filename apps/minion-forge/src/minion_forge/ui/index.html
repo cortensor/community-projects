@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>MinionForge v0.3.1 — OpenMinion 0.1 Plugin Forge &amp; Verification Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-2: #182242;
+      --border: #2a3763;
+      --text: #e8eeff;
+      --muted: #9fb0db;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --deny: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      scrollbar-color: #3f5188 #121931;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101e;
+      font-weight: 800;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .pill {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; gap: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    h2, h3, h4 { margin: 0 0 0.75rem; font-size: 1.02rem; }
+    .forge-form { display: grid; gap: 0.75rem; }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    input[type="text"], select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.92rem;
+    }
+    input[type="text"] { flex: 1 1 320px; }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07101f;
+      border: none;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .preset-btn { font-size: 0.8rem; padding: 0.32rem 0.7rem; color: var(--accent); }
+    .pipeline-svg { width: 100%; height: auto; display: block; }
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+    .tablist [role="tab"] {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0.6rem 1rem;
+      color: var(--muted);
+      flex: none;
+    }
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+    .panel-inner { display: grid; gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .timeline-item {
+      border-left: 3px solid var(--accent);
+      padding: 0.55rem 0.85rem;
+      background: var(--surface-2);
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 0.65rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .badge-pass { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
+    .badge-deny { background: rgba(251, 113, 133, 0.18); color: var(--deny); }
+    .badge-warn { background: rgba(251, 191, 36, 0.18); color: var(--warn); }
+    .badge-info { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 0.85rem;
+      background: #070b17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #dbeafe;
+      max-height: 360px;
+    }
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: 520px;
+      container-type: inline-size;
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-2);
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td, tbody th {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid rgba(42, 55, 99, 0.55);
+      text-align: left;
+      vertical-align: top;
+    }
+    @container (width < 560px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; padding: 0.4rem; }
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">MinionForge v0.3.1</span>
+      <div>
+        <strong>OpenMinion 0.1 Self-Healing Plugin Forge &amp; Studio</strong>
+        <div class="muted">Cortensor Hackathon #5 · AST Allowlist · Pre-Write Approval Gate · Live APIRuntime · Upstream #940 PR</div>
+      </div>
+    </div>
+    <div class="meta-pills">
+      <span class="pill ok" id="sdk-pill">OpenMinion: loading...</span>
+      <span class="pill" id="live-pill">Provider: checking...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Forge, Self-Heal &amp; Live-Verify an OpenMinion Local Plugin</h2>
+      <div class="forge-form">
+        <div class="preset-row" id="preset-row"></div>
+        <div class="controls-row">
+          <input type="text" id="goal-input" value="Build a Cortensor node health plugin with check_health(latencies: list[float], threshold_ms: float = 1000.0) that handles empty latencies by returning status='no_data', p95_ms=None, sample_count=0, and otherwise sorts latencies, computes p95_ms, and returns status, p95_ms, and sample_count" aria-label="Plugin builder goal" />
+          <select id="mode-select" aria-label="Execution mode">
+            <option value="echo">echo (deterministic offline)</option>
+            <option value="live">live (free GLM / OpenAI-compatible)</option>
+          </select>
+          <button type="button" class="primary" id="run-btn">Run 5-Stage Forge</button>
+        </div>
+        <div class="muted" id="run-status">Select a saved run below or launch a new 5-stage OpenMinion forge run.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 5-Stage Self-Healing OpenMinion 0.1 Pipeline <span class="muted">(status &amp; durations reflect the selected run trace)</span></h2>
+      <svg class="pipeline-svg" viewBox="0 0 1180 166" role="img" aria-label="5-stage self-healing OpenMinion workflow diagram">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+          </marker>
+        </defs>
+        <rect id="svg-stage-0" x="8" y="16" width="206" height="96" rx="10" fill="#182242" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="20" y="40" fill="#e8eeff" font-size="12.5" font-weight="700">0. Runtime Intake</text>
+        <text x="20" y="58" fill="#9fb0db" font-size="11">APIRuntime.submit_turn()</text>
+        <text x="20" y="75" fill="#9fb0db" font-size="11">TurnChunk + TurnResponse</text>
+        <text id="svg-meta-0" x="20" y="96" fill="#38bdf8" font-size="10.5" font-weight="700">Select a run</text>
+        <line x1="214" y1="64" x2="242" y2="64" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+        <rect id="svg-stage-1" x="246" y="16" width="212" height="96" rx="10" fill="#182242" stroke="#818cf8" stroke-width="1.5" />
+        <text x="258" y="40" fill="#e8eeff" font-size="12.5" font-weight="700">1. Dynamic Builder</text>
+        <text x="258" y="58" fill="#9fb0db" font-size="11">LLM drafts plugin · Harness tests</text>
+        <text x="258" y="75" fill="#9fb0db" font-size="11">AST Pre-Check + Approval Gate</text>
+        <text id="svg-meta-1" x="258" y="96" fill="#818cf8" font-size="10.5" font-weight="700">Select a run</text>
+        <line x1="458" y1="64" x2="486" y2="64" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+        <rect id="svg-stage-2" x="490" y="16" width="212" height="96" rx="10" fill="#182242" stroke="#fb7185" stroke-width="1.5" />
+        <text x="502" y="40" fill="#e8eeff" font-size="12.5" font-weight="700">2. Verifier Subagent</text>
+        <text x="502" y="58" fill="#9fb0db" font-size="11">subagent() + Handoff</text>
+        <text x="502" y="75" fill="#9fb0db" font-size="11">pytest + Deny probe</text>
+        <text id="svg-meta-2" x="502" y="96" fill="#fb7185" font-size="10.5" font-weight="700">Select a run</text>
+        <path id="svg-heal-loop" d="M 596 112 L 596 140 L 352 140 L 352 115" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-warn)" />
+        <text id="svg-heal-label" x="408" y="155" fill="#fbbf24" font-size="10.5">Self-healing repair loop (up to 3 attempts)</text>
+        <line x1="702" y1="64" x2="730" y2="64" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+        <rect id="svg-stage-3" x="734" y="16" width="212" height="96" rx="10" fill="#182242" stroke="#34d399" stroke-width="1.5" />
+        <text x="746" y="40" fill="#e8eeff" font-size="12.5" font-weight="700">3. Live Activation</text>
+        <text x="746" y="58" fill="#9fb0db" font-size="11">Fresh APIRuntime load</text>
+        <text x="746" y="75" fill="#9fb0db" font-size="11">ToolRegistry lookup + smoke</text>
+        <text id="svg-meta-3" x="746" y="96" fill="#34d399" font-size="10.5" font-weight="700">Select a run</text>
+        <line x1="946" y1="64" x2="974" y2="64" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+        <rect id="svg-stage-4" x="978" y="16" width="194" height="96" rx="10" fill="#182242" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="990" y="40" fill="#e8eeff" font-size="12.5" font-weight="700">4. Memory &amp; Posture</text>
+        <text x="990" y="58" fill="#9fb0db" font-size="11">MemoryBundle roundtrip</text>
+        <text x="990" y="75" fill="#9fb0db" font-size="11">runtime_posture() + trace</text>
+        <text id="svg-meta-4" x="990" y="96" fill="#38bdf8" font-size="10.5" font-weight="700">Select a run</text>
+      </svg>
+    </section>
+
+    <section class="card">
+      <div class="tablist" role="tablist" aria-label="MinionForge Inspector Tabs">
+        <button type="button" role="tab" id="tab-trace" aria-selected="true">Trace &amp; Self-Healing</button>
+        <button type="button" role="tab" id="tab-files" aria-selected="false">Forged Plugin &amp; Live Activation</button>
+        <button type="button" role="tab" id="tab-audit" aria-selected="false">10-Block Windows Audit</button>
+        <button type="button" role="tab" id="tab-upstream" aria-selected="false">Upstream Contributions (#984 &amp; #1006)</button>
+      </div>
+
+      <div role="tabpanel" id="panel-trace" aria-labelledby="tab-trace" tabindex="0">
+        <div class="panel-inner">
+          <div class="controls-row">
+            <label for="run-select" class="muted">Saved Run:</label>
+            <select id="run-select"></select>
+            <span id="run-badges"></span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Stage Timeline &amp; Attempts</h3>
+              <div id="timeline-list"></div>
+            </div>
+            <div>
+              <h3>Approval Gate &amp; Repair History</h3>
+              <div id="approval-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-files" aria-labelledby="tab-files" hidden>
+        <div class="panel-inner">
+          <div>
+            <h3>Export Verified Plugin Bundle &amp; Load Locally</h3>
+            <div class="controls-row" style="margin-bottom:0.6rem">
+              <button type="button" class="primary" id="download-zip-btn" disabled>Download bundle (.zip)</button>
+              <button type="button" id="copy-export-cmd-btn" disabled>Copy load command</button>
+              <span class="muted" id="export-status">Select a completed run to export.</span>
+            </div>
+            <pre id="export-cmd-preview">Select a completed run to see OPENMINION_PLUGIN_PATHS load commands.</pre>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Live APIRuntime Activation &amp; Tool Smoke Test</h3>
+              <pre id="live-activation-output">No run selected.</pre>
+            </div>
+            <div>
+              <h3>Generated Plugin Pytest Output</h3>
+              <pre id="pytest-output">No run selected.</pre>
+            </div>
+          </div>
+          <h3>Generated OpenMinion Plugin Files</h3>
+          <div id="files-list" class="grid-2"></div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" hidden>
+        <div class="panel-inner">
+          <div id="audit-summary" class="muted">Loading Windows audit...</div>
+          <div tabindex="0" role="region" aria-labelledby="audit-caption" class="table-wrapper">
+            <table>
+              <caption id="audit-caption" class="muted">OpenMinion 0.1.25 Windows 11 Building-Block Verification</caption>
+              <thead>
+                <tr>
+                  <th>Building Block</th>
+                  <th>Status</th>
+                  <th>Observed Evidence</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+          <h3>Key Engineering Findings</h3>
+          <div id="findings-list"></div>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-upstream" aria-labelledby="tab-upstream" hidden>
+        <div class="panel-inner">
+          <div id="upstream-summary" class="muted">Loading upstream contributions...</div>
+          <div id="upstream-contributions" class="grid-2"></div>
+          <div class="grid-2">
+            <div>
+              <h3>Maintainer-Compliant PR Guide</h3>
+              <pre id="upstream-guide">Loading...</pre>
+            </div>
+            <div>
+              <h3>Git Diff Patch (openminion_pr_940.patch)</h3>
+              <pre id="upstream-diff">Loading...</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { runs: [], activeRun: null, audit: null, upstream: null, csrfToken: '' };
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = {
+      'tab-trace': document.getElementById('panel-trace'),
+      'tab-files': document.getElementById('panel-files'),
+      'tab-audit': document.getElementById('panel-audit'),
+      'tab-upstream': document.getElementById('panel-upstream'),
+    };
+
+    function selectTab(tabBtn) {
+      for (const btn of tabs) {
+        const active = btn === tabBtn;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        const panel = panels[btn.id];
+        panel.hidden = !active;
+        if (active) panel.setAttribute('tabindex', '0');
+        else panel.removeAttribute('tabindex');
+      }
+    }
+    tabs.forEach((btn) => btn.addEventListener('click', () => selectTab(btn)));
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function fmtSec(ms) {
+      const n = Number(ms);
+      if (!Number.isFinite(n) || n <= 0) return '0ms';
+      return n >= 1000 ? `${(n / 1000).toFixed(1)}s` : `${Math.round(n)}ms`;
+    }
+
+    function setSvgStage(idx, color, label) {
+      const rect = document.getElementById(`svg-stage-${idx}`);
+      const meta = document.getElementById(`svg-meta-${idx}`);
+      if (rect) {
+        rect.setAttribute('stroke', color);
+        rect.setAttribute('stroke-width', '2.2');
+      }
+      if (meta) {
+        meta.setAttribute('fill', color);
+        meta.textContent = label;
+      }
+    }
+
+    function renderPipelineSvg(run) {
+      if (!run) return;
+      const OK = '#34d399';
+      const WARN = '#fbbf24';
+      const FAIL = '#fb7185';
+      const SKIP = '#64748b';
+      const tl = run.timeline || [];
+      const findStage = (prefix) => tl.find((s) => String(s.stage || '').startsWith(prefix));
+      const v = run.verification || {};
+      const attempts = run.attempts || [];
+
+      const s0 = findStage('0_');
+      if (!s0 || s0.status === 'skipped') {
+        setSvgStage(0, SKIP, 'SKIPPED');
+      } else if (s0.status === 'failed' || s0.status === 'error' || s0.ok === false) {
+        setSvgStage(0, FAIL, `FAILED · ${fmtSec(s0.duration_ms)}`);
+      } else if (s0.status === 'completed' || s0.ok === true || (Boolean(s0.reply_preview) && s0.duration_ms != null)) {
+        setSvgStage(0, OK, `PASS · ${fmtSec(s0.duration_ms)}`);
+      } else {
+        setSvgStage(0, FAIL, `FAILED · ${fmtSec(s0.duration_ms)}`);
+      }
+
+      const s1 = findStage('1_');
+      if (!run.approved) {
+        const denyLabel = run.status === 'approval_cancelled_eof' ? 'CANCELLED (EOF)' : 'DENIED';
+        setSvgStage(1, FAIL, `${denyLabel} · ${fmtSec(s1?.duration_ms)}`);
+      } else if (attempts.length > 1) {
+        setSvgStage(1, WARN, `HEALED (${attempts.length} tries) · ${fmtSec(s1?.duration_ms)}`);
+      } else if (v.ast_safe && v.manifest_ok && v.pytest_ok) {
+        setSvgStage(1, OK, `PASS (${attempts.length || 1} try) · ${fmtSec(s1?.duration_ms)}`);
+      } else {
+        setSvgStage(1, FAIL, `FAILED · ${fmtSec(s1?.duration_ms)}`);
+      }
+
+      const healLoop = document.getElementById('svg-heal-loop');
+      const healLabel = document.getElementById('svg-heal-label');
+      if (healLoop && healLabel) {
+        if (attempts.length > 1) {
+          healLoop.setAttribute('stroke', WARN);
+          healLoop.setAttribute('stroke-width', '2.4');
+          healLabel.textContent = `Self-healed across ${attempts.length} attempts`;
+        } else {
+          healLoop.setAttribute('stroke', '#475569');
+          healLoop.setAttribute('stroke-width', '1.4');
+          healLabel.textContent = 'Self-healing repair loop (up to 3 attempts)';
+        }
+      }
+
+      const s2 = findStage('2_');
+      if (!s2 || s2.status === 'skipped') {
+        setSvgStage(2, SKIP, 'SKIPPED');
+      } else if (v.verifier_executed) {
+        setSvgStage(2, OK, `VERIFIED · ${fmtSec(s2.duration_ms)}`);
+      } else {
+        setSvgStage(2, FAIL, `INCOMPLETE · ${fmtSec(s2.duration_ms)}`);
+      }
+
+      const s3 = findStage('3_');
+      if (!s3 || s3.status === 'skipped') {
+        setSvgStage(3, SKIP, 'SKIPPED');
+      } else if (v.live_plugin_loaded) {
+        setSvgStage(3, OK, `LOADED · ${fmtSec(s3.duration_ms)}`);
+      } else {
+        setSvgStage(3, FAIL, `FAILED · ${fmtSec(s3.duration_ms)}`);
+      }
+
+      const s4 = findStage('4_');
+      if (!s4 || s4.status === 'skipped') {
+        setSvgStage(4, SKIP, 'SKIPPED');
+      } else if (s4.status === 'failed' || s4.status === 'error' || s4.ok === false) {
+        setSvgStage(4, FAIL, `FAILED · ${fmtSec(s4.duration_ms)}`);
+      } else if (s4.status === 'completed' || s4.ok === true || Boolean(s4.import_receipt)) {
+        setSvgStage(4, OK, `SAVED · ${fmtSec(s4.duration_ms)}`);
+      } else {
+        setSvgStage(4, FAIL, `FAILED · ${fmtSec(s4.duration_ms)}`);
+      }
+    }
+
+    function renderActiveRun(run) {
+      state.activeRun = run;
+      if (!run) return;
+      renderPipelineSvg(run);
+      const v = run.verification || {};
+      const attempts = run.attempts || [];
+      document.getElementById('run-badges').innerHTML = `
+        <span class="badge badge-info">${esc(run.authored_by || 'blueprint')}</span>
+        <span class="badge badge-info">${esc(run.approval_policy || 'policy_auto')}</span>
+        <span class="badge ${v.ast_safe ? 'badge-pass' : 'badge-deny'}">ast:${v.ast_safe ? 'SAFE' : 'FAIL'}</span>
+        <span class="badge ${v.manifest_ok ? 'badge-pass' : 'badge-deny'}">manifest:${v.manifest_ok ? 'OK' : 'FAIL'}</span>
+        <span class="badge ${v.pytest_ok ? 'badge-pass' : 'badge-deny'}">pytest:${v.pytest_ok ? 'PASS' : 'FAIL'}</span>
+        <span class="badge ${v.verifier_executed ? 'badge-pass' : 'badge-warn'}">verifier:${v.verifier_executed ? 'VERIFIED' : 'N/A'}</span>
+        <span class="badge ${v.live_plugin_loaded ? 'badge-pass' : 'badge-warn'}">live_plugin:${v.live_plugin_loaded ? 'LOADED' : 'N/A'}</span>
+        <span class="badge ${v.permission_deny_enforced ? 'badge-pass' : 'badge-warn'}">deny_gate:${v.permission_deny_enforced ? 'ENFORCED' : 'SKIPPED'}</span>
+        <span class="pill">${esc(run.settings?.mode || '')} · ${esc(run.settings?.model || '')} · attempts=${Number(attempts.length || 1)} · ${Number(run.total_duration_ms || 0)}ms</span>
+      `;
+
+      document.getElementById('timeline-list').innerHTML = (run.timeline || []).map((step) => `
+        <div class="timeline-item">
+          <div><strong>${esc(step.stage)}</strong> <span class="muted">(${Number(step.duration_ms ?? 0)}ms)</span></div>
+          <div class="muted">${esc(step.api)}</div>
+          <div style="margin-top:0.3rem;font-size:0.84rem">${esc(step.reply_preview || JSON.stringify(step.activation || step.import_receipt || step.pytest_result || ''))}</div>
+        </div>
+      `).join('');
+
+      const attemptsHtml = attempts.map((a) => `
+        <div class="timeline-item" style="border-left-color:${a.pytest_ok ? 'var(--ok)' : 'var(--warn)'}">
+          <span class="badge ${a.pytest_ok ? 'badge-pass' : 'badge-warn'}">Attempt #${esc(a.attempt)}</span>
+          <strong>${esc(a.authored_by)}</strong>
+          <div class="muted">ast=${esc(a.ast_safe)} · manifest=${esc(a.manifest_ok)} · pytest=${esc(a.pytest_ok)}</div>
+          ${a.error_summary ? `<div class="muted">${esc(a.error_summary)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const approvalsHtml = (run.approval_events || []).map((ev) => `
+        <div class="timeline-item" style="border-left-color:${ev.decision === 'DENY' ? 'var(--deny)' : 'var(--ok)'}">
+          <span class="badge ${ev.decision === 'DENY' ? 'badge-deny' : 'badge-pass'}">${esc(ev.decision)}</span>
+          ${ev.synthetic ? '<span class="badge badge-warn">SYNTHETIC</span>' : ''}
+          <strong>${esc(ev.tool_name)}</strong>
+          <div class="muted">${esc(ev.stage)} · policy=${esc(ev.policy || 'policy_auto')} · id=${esc(ev.approval_id)}</div>
+        </div>
+      `).join('');
+      document.getElementById('approval-list').innerHTML = attemptsHtml + approvalsHtml;
+
+      document.getElementById('live-activation-output').textContent = JSON.stringify(run.live_activation || {}, null, 2);
+      document.getElementById('pytest-output').textContent = v.pytest_stdout || 'No pytest output.';
+      const files = run.generated_files || {};
+      const downloadBtn = document.getElementById('download-zip-btn');
+      const copyCmdBtn = document.getElementById('copy-export-cmd-btn');
+      const exportStatus = document.getElementById('export-status');
+      const exportPreview = document.getElementById('export-cmd-preview');
+      const exportable = run.status === 'completed'
+        && run.approved === true
+        && Boolean(run.plugin_slug)
+        && Object.keys(files).length >= 4;
+      downloadBtn.disabled = !exportable;
+      copyCmdBtn.disabled = !exportable;
+      if (exportable) {
+        const rid = String(run.run_id || '');
+        const slug = String(run.plugin_slug || '');
+        exportStatus.textContent = `Ready to export ${slug} (${rid}).`;
+        exportPreview.textContent = [
+          '# PowerShell (Windows)',
+          `minion-forge export --run-id ${rid} --out .\\exported_plugins`,
+          '$env:OPENMINION_PLUGIN_PATHS = (Resolve-Path .\\exported_plugins).Path',
+          `pytest .\\exported_plugins\\${slug}\\test_${slug}.py`,
+          '',
+          '# Bash (Linux / macOS)',
+          `minion-forge export --run-id ${rid} --out ./exported_plugins`,
+          'export OPENMINION_PLUGIN_PATHS="$(pwd)/exported_plugins"',
+          `pytest ./exported_plugins/${slug}/test_${slug}.py`,
+        ].join('\n');
+      } else {
+        exportStatus.textContent = `Export unavailable (status=${run.status || 'unknown'}, approved=${Boolean(run.approved)}).`;
+        exportPreview.textContent = 'Select a completed and approved run to generate OPENMINION_PLUGIN_PATHS load commands.';
+      }
+      document.getElementById('files-list').innerHTML = Object.entries(files).map(([name, content]) => `
+        <div>
+          <h4>${esc(name)}</h4>
+          <pre>${esc(content)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function renderAudit(audit) {
+      state.audit = audit;
+      const blocks = audit.blocks || [];
+      document.getElementById('audit-summary').textContent =
+        `OpenMinion ${audit.openminion_version || '?'} | Python ${audit.python_version || '?'} | Platform: ${audit.platform || '?'} | Blocks: ${blocks.length}`;
+      document.getElementById('audit-tbody').innerHTML = blocks.map((b) => `
+        <tr>
+          <th>${esc(b.block)}</th>
+          <td><span class="badge ${b.status === 'PASS' ? 'badge-pass' : 'badge-deny'}">${esc(b.status)}</span></td>
+          <td><pre>${esc(JSON.stringify(b.details || b.error || {}, null, 2))}</pre></td>
+        </tr>
+      `).join('');
+      document.getElementById('findings-list').innerHTML = (audit.findings || []).map((f) => `
+        <div class="timeline-item" style="border-left-color:var(--warn)">
+          <span class="badge badge-warn">${esc(f.severity)}</span>
+          <strong>${esc(f.id)}: ${esc(f.title)}</strong>
+          <div class="muted">${esc(f.detail)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderUpstream(up) {
+      state.upstream = up;
+      const contribs = up.contributions || [];
+      document.getElementById('upstream-summary').textContent = contribs.length
+        ? `Upstream Contributions (${contribs.length}) · Local patch synced to 8109305 (PR #984 refs #940)`
+        : `Issue #${up.issue} | Branch: ${up.branch} | ${up.title}`;
+      document.getElementById('upstream-contributions').innerHTML = contribs.map((c) => `
+        <div class="timeline-item" style="border-left-color:${String(c.status).startsWith('Merged') ? 'var(--ok)' : 'var(--warn)'}">
+          <div>
+            <span class="badge badge-info">${esc(c.kind)} #${esc(c.number)}</span>
+            <span class="badge ${String(c.status).startsWith('Merged') ? 'badge-pass' : 'badge-warn'}">${esc(c.status)}</span>
+          </div>
+          <div style="margin-top:0.35rem">
+            <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700;text-decoration:none">${esc(c.title)}</a>
+          </div>
+          <div class="muted" style="margin-top:0.25rem">${esc(c.summary)}</div>
+        </div>
+      `).join('');
+      document.getElementById('upstream-guide').textContent = up.guide || 'No guide found.';
+      document.getElementById('upstream-diff').textContent = up.patch || 'No patch found.';
+    }
+
+    async function refreshAll() {
+      const [health, runsData, auditData, upstreamData] = await Promise.all([
+        fetch('/api/health').then((r) => r.json()),
+        fetch('/api/runs').then((r) => r.json()),
+        fetch('/api/audit').then((r) => r.json()),
+        fetch('/api/upstream-patch').then((r) => r.json()),
+      ]);
+      state.csrfToken = health.csrf_token || '';
+      document.getElementById('sdk-pill').textContent = `OpenMinion v${health.openminion_version}`;
+      document.getElementById('live-pill').textContent = health.live_ready
+        ? `Live available (${health.default_model})`
+        : 'Echo mode (no API key)';
+
+      document.getElementById('preset-row').innerHTML = (health.presets || []).map((p) =>
+        `<button type="button" class="preset-btn" data-goal="${esc(p.goal)}">${esc(p.title)}</button>`
+      ).join('');
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          document.getElementById('goal-input').value = b.dataset.goal;
+        });
+      });
+
+      state.runs = runsData.runs || [];
+      const sel = document.getElementById('run-select');
+      sel.innerHTML = state.runs.map((r, i) =>
+        `<option value="${i}">${esc(r.run_id)} [${esc(r.settings?.mode)} · ${esc(r.authored_by || 'v1')}] — ${esc(r.plugin_slug)}</option>`
+      ).join('');
+      sel.onchange = () => renderActiveRun(state.runs[Number(sel.value)]);
+      if (state.runs.length) renderActiveRun(state.runs[0]);
+
+      renderAudit(auditData);
+      renderUpstream(upstreamData);
+    }
+
+    document.getElementById('run-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('run-btn');
+      const status = document.getElementById('run-status');
+      const goal = document.getElementById('goal-input').value.trim();
+      const mode = document.getElementById('mode-select').value;
+      if (!goal) return;
+      if (mode === 'live' && !window.confirm('Run a live LLM forge call (~3-5 min) using your configured .env provider?')) {
+        return;
+      }
+      btn.disabled = true;
+      const startedAt = Date.now();
+      const updateElapsed = () => {
+        const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
+        status.textContent = `Running 5-stage OpenMinion forge in ${mode} mode... (${elapsed}s elapsed)`;
+      };
+      updateElapsed();
+      const timerId = window.setInterval(updateElapsed, 500);
+      try {
+        const res = await fetch('/api/forge', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-MinionForge-Token': state.csrfToken,
+          },
+          body: JSON.stringify({ goal, mode }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Forge failed');
+        status.textContent = `Completed ${data.run_id} (${data.authored_by}) in ${data.total_duration_ms}ms.`;
+        await refreshAll();
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        window.clearInterval(timerId);
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('download-zip-btn').addEventListener('click', async () => {
+      const run = state.activeRun;
+      const statusEl = document.getElementById('export-status');
+      if (!run || !run.run_id) return;
+      const btn = document.getElementById('download-zip-btn');
+      btn.disabled = true;
+      statusEl.textContent = `Preparing verified bundle for ${run.run_id}...`;
+      try {
+        const res = await fetch(`/api/runs/${encodeURIComponent(run.run_id)}/export.zip`);
+        if (!res.ok) {
+          let errMsg = `Export failed (${res.status})`;
+          try {
+            const errJson = await res.json();
+            if (errJson && errJson.error) errMsg = errJson.error;
+          } catch (_) {
+            // ignore non-JSON error body
+          }
+          throw new Error(errMsg);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${run.plugin_slug || 'plugin'}-${run.run_id}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        const source = res.headers.get('X-MinionForge-Export-Source') || 'bundle';
+        statusEl.textContent = `Downloaded ${link.download} (${source}).`;
+      } catch (err) {
+        statusEl.textContent = `Export error: ${err.message}`;
+      } finally {
+        btn.disabled = !(run.status === 'completed' && run.approved === true && Boolean(run.plugin_slug) && Object.keys(run.generated_files || {}).length >= 4);
+      }
+    });
+
+    document.getElementById('copy-export-cmd-btn').addEventListener('click', async () => {
+      const statusEl = document.getElementById('export-status');
+      const cmdText = document.getElementById('export-cmd-preview').textContent || '';
+      if (!cmdText) return;
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          throw new Error('Clipboard API unavailable in this browser context');
+        }
+        await navigator.clipboard.writeText(cmdText);
+        statusEl.textContent = 'Copied OPENMINION_PLUGIN_PATHS load commands to clipboard.';
+      } catch (err) {
+        statusEl.textContent = `Copy failed: ${err.message}`;
+      }
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>
