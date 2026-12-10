@@ -1,0 +1,142 @@
+{
+  "mode": "apply",
+  "repo_path": "/tmp/envlock-apply",
+  "model": "qwen2.5:1.5b",
+  "session_id": "envlock-apply-1796865326",
+  "duration_seconds": 60.572,
+  "pre_scan": {
+    "repo_path": "/tmp/envlock-apply",
+    "hygiene_score": 0,
+    "status": "FAIL",
+    "env_exists": true,
+    "example_exists": true,
+    "gitignore_covers_env": false,
+    "env_key_count": 6,
+    "example_key_count": 3,
+    "missing_in_example": [
+      "DATABASE_PASSWORD",
+      "REDIS_URL",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "finding_count": 8,
+    "findings": [
+      {
+        "rule_id": "ENV_NOT_GITIGNORED",
+        "severity": "CRITICAL",
+        "file": ".gitignore",
+        "line": 1,
+        "message": ".env file exists in repository root but is not ignored in .gitignore",
+        "key": null
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "HIGH",
+        "file": ".env",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 5,
+        "message": "Potential credential (hardcoded_password) detected in .env:5 (value redacted)",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 7,
+        "message": "Potential credential (hardcoded_password) detected in .env:7 (value redacted)",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "CRITICAL",
+        "file": ".env.example",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env.example:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 5,
+        "message": "Key DATABASE_PASSWORD is present in .env but undocumented in .env.example",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 6,
+        "message": "Key REDIS_URL is present in .env but undocumented in .env.example",
+        "key": "REDIS_URL"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 7,
+        "message": "Key STRIPE_WEBHOOK_SECRET is present in .env but undocumented in .env.example",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      }
+    ]
+  },
+  "post_scan": {
+    "repo_path": "/tmp/envlock-apply",
+    "hygiene_score": 51,
+    "status": "FAIL",
+    "env_exists": true,
+    "example_exists": true,
+    "gitignore_covers_env": true,
+    "env_key_count": 6,
+    "example_key_count": 6,
+    "missing_in_example": [],
+    "finding_count": 3,
+    "findings": [
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "HIGH",
+        "file": ".env",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 5,
+        "message": "Potential credential (hardcoded_password) detected in .env:5 (value redacted)",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 7,
+        "message": "Potential credential (hardcoded_password) detected in .env:7 (value redacted)",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      }
+    ]
+  },
+  "agent_text": "openminion: Remediation was successfully applied, improving the hygiene score to 51 with 3 findings remaining. No remediation was denied.",
+  "run_id": "43a333f0159d4198847b4384a9403abd",
+  "run_state": "completed",
+  "approval_events": [
+    {
+      "tool_name": "apply_env_remediation",
+      "args": {
+        "repo_path": "/tmp/envlock-apply"
+      },
+      "approval_id": "call_b0ad226bcf7c4568882ebbea0e965654_1",
+      "approved": true
+    }
+  ],
+  "session_check": null,
+  "error": null
+}

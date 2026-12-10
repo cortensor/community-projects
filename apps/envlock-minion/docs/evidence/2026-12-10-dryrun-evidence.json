@@ -1,0 +1,184 @@
+{
+  "mode": "dry-run",
+  "repo_path": "/tmp/envlock-dryrun",
+  "model": "qwen2.5:1.5b",
+  "session_id": "envlock-dryrun-1796865004",
+  "duration_seconds": 22.382,
+  "pre_scan": {
+    "repo_path": "/tmp/envlock-dryrun",
+    "hygiene_score": 0,
+    "status": "FAIL",
+    "env_exists": true,
+    "example_exists": true,
+    "gitignore_covers_env": false,
+    "env_key_count": 6,
+    "example_key_count": 3,
+    "missing_in_example": [
+      "DATABASE_PASSWORD",
+      "REDIS_URL",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "finding_count": 8,
+    "findings": [
+      {
+        "rule_id": "ENV_NOT_GITIGNORED",
+        "severity": "CRITICAL",
+        "file": ".gitignore",
+        "line": 1,
+        "message": ".env file exists in repository root but is not ignored in .gitignore",
+        "key": null
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "HIGH",
+        "file": ".env",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 5,
+        "message": "Potential credential (hardcoded_password) detected in .env:5 (value redacted)",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 7,
+        "message": "Potential credential (hardcoded_password) detected in .env:7 (value redacted)",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "CRITICAL",
+        "file": ".env.example",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env.example:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 5,
+        "message": "Key DATABASE_PASSWORD is present in .env but undocumented in .env.example",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 6,
+        "message": "Key REDIS_URL is present in .env but undocumented in .env.example",
+        "key": "REDIS_URL"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 7,
+        "message": "Key STRIPE_WEBHOOK_SECRET is present in .env but undocumented in .env.example",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      }
+    ]
+  },
+  "post_scan": {
+    "repo_path": "/tmp/envlock-dryrun",
+    "hygiene_score": 0,
+    "status": "FAIL",
+    "env_exists": true,
+    "example_exists": true,
+    "gitignore_covers_env": false,
+    "env_key_count": 6,
+    "example_key_count": 3,
+    "missing_in_example": [
+      "DATABASE_PASSWORD",
+      "REDIS_URL",
+      "STRIPE_WEBHOOK_SECRET"
+    ],
+    "finding_count": 8,
+    "findings": [
+      {
+        "rule_id": "ENV_NOT_GITIGNORED",
+        "severity": "CRITICAL",
+        "file": ".gitignore",
+        "line": 1,
+        "message": ".env file exists in repository root but is not ignored in .gitignore",
+        "key": null
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "HIGH",
+        "file": ".env",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 5,
+        "message": "Potential credential (hardcoded_password) detected in .env:5 (value redacted)",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "SECRET_HARDCODED_PASSWORD",
+        "severity": "MEDIUM",
+        "file": ".env",
+        "line": 7,
+        "message": "Potential credential (hardcoded_password) detected in .env:7 (value redacted)",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      },
+      {
+        "rule_id": "SECRET_OPENAI_LIKE_KEY",
+        "severity": "CRITICAL",
+        "file": ".env.example",
+        "line": 4,
+        "message": "Potential credential (openai_like_key) detected in .env.example:4 (value redacted)",
+        "key": "OPENAI_API_KEY"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 5,
+        "message": "Key DATABASE_PASSWORD is present in .env but undocumented in .env.example",
+        "key": "DATABASE_PASSWORD"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 6,
+        "message": "Key REDIS_URL is present in .env but undocumented in .env.example",
+        "key": "REDIS_URL"
+      },
+      {
+        "rule_id": "DRIFT_MISSING_IN_EXAMPLE",
+        "severity": "LOW",
+        "file": ".env.example",
+        "line": 7,
+        "message": "Key STRIPE_WEBHOOK_SECRET is present in .env but undocumented in .env.example",
+        "key": "STRIPE_WEBHOOK_SECRET"
+      }
+    ]
+  },
+  "agent_text": "openminion: Confirmation denied. The action was not run.",
+  "run_id": "2c48206f55bd4551beabcf6b5e1c6831",
+  "run_state": "completed",
+  "approval_events": [
+    {
+      "tool_name": "apply_env_remediation",
+      "args": {},
+      "approval_id": "call_fbaab571b5fc443c83184377771a663e_2",
+      "approved": false
+    }
+  ],
+  "session_check": null,
+  "error": null
+}
