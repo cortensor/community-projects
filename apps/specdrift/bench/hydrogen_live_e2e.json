@@ -1,0 +1,214 @@
+{
+  "ok": true,
+  "model": "ag/gemini-4-hydrogen-low",
+  "session_id": "specdrift-hydrogen-live-01",
+  "run_id": null,
+  "run_state": "output_validation_fallback",
+  "structured_output_valid": false,
+  "timing_ms": {
+    "turn1": 45999,
+    "turn2_session_resume": 25257,
+    "total": 94172
+  },
+  "stream_event_count": 41,
+  "tool_invocations": [
+    {
+      "tool": "run_drift_crosscheck",
+      "repo": "sample_cortensor_sdk",
+      "findings": 5
+    },
+    {
+      "tool": "scan_repo_ast",
+      "repo": "sample_cortensor_sdk",
+      "files": 1
+    },
+    {
+      "tool": "scan_repo_docs",
+      "repo": "sample_cortensor_sdk",
+      "docs": 1
+    },
+    {
+      "tool": "apply_doc_patch",
+      "file": "README.md",
+      "ok": true
+    }
+  ],
+  "approval_decisions": [
+    {
+      "approval_id": "call_apply_doc_patch_1796705373295_0",
+      "tool_name": "apply_doc_patch",
+      "target_file": "README.md",
+      "approved": true
+    }
+  ],
+  "report": {
+    "repo_name": "cortensor-router-mini",
+    "package_version": "0.4.2",
+    "verdict": "DRIFT_DETECTED",
+    "drift_score": 100,
+    "findings": [
+      {
+        "kind": "UNDOCUMENTED_EXPORT",
+        "severity": "MEDIUM",
+        "symbol_or_flag": "verify_poi_receipt",
+        "source_location": "router_mini.py:L26",
+        "doc_location": "README.md",
+        "evidence": "Symbol `verify_poi_receipt` is exported in `__all__` but absent from all Markdown docs.",
+        "suggested_fix": "Document `verify_poi_receipt` in README.md public API section or remove from `__all__`."
+      },
+      {
+        "kind": "PHANTOM_EXPORT",
+        "severity": "CRITICAL",
+        "symbol_or_flag": "legacy_stream_tokens",
+        "source_location": "src/ (not found in AST)",
+        "doc_location": "README.md:L11",
+        "evidence": "Documented API symbol `legacy_stream_tokens` at README.md:L11 does not exist in Python AST.",
+        "suggested_fix": "Remove or rename phantom symbol `legacy_stream_tokens` in README.md:L11 to match actual exports."
+      },
+      {
+        "kind": "CLI_FLAG_DRIFT",
+        "severity": "HIGH",
+        "symbol_or_flag": "--legacy-auth-mode",
+        "source_location": "CLI parser (flag not registered)",
+        "doc_location": "README.md:L16",
+        "evidence": "CLI flag `--legacy-auth-mode` is documented at README.md:L16 but not registered in any add_argument/option call.",
+        "suggested_fix": "Implement `--legacy-auth-mode` in CLI parser or update README.md:L16 to use an implemented flag."
+      },
+      {
+        "kind": "VERSION_MISMATCH",
+        "severity": "HIGH",
+        "symbol_or_flag": "v0.3.9 != v0.4.2",
+        "source_location": "pyproject.toml",
+        "doc_location": "README.md:L1",
+        "evidence": "Docs at README.md:L1 state version 0.3.9 while pyproject.toml declares 0.4.2.",
+        "suggested_fix": "Update version string at README.md:L1 from 0.3.9 to 0.4.2."
+      },
+      {
+        "kind": "VERSION_MISMATCH",
+        "severity": "HIGH",
+        "symbol_or_flag": "v0.3.9 != v0.4.2",
+        "source_location": "pyproject.toml",
+        "doc_location": "README.md:L3",
+        "evidence": "Docs at README.md:L3 state version 0.3.9 while pyproject.toml declares 0.4.2.",
+        "suggested_fix": "Update version string at README.md:L3 from 0.3.9 to 0.4.2."
+      }
+    ],
+    "checked_exports": [
+      "RouterClient",
+      "submit_inference_task",
+      "verify_poi_receipt"
+    ],
+    "checked_cli_flags": [
+      "--endpoint",
+      "--session-id",
+      "--timeout"
+    ],
+    "scanned_files": [
+      "router_mini.py"
+    ],
+    "scanned_docs": [
+      "README.md"
+    ],
+    "summary": "Model returned non-conforming JSON (Reply did not validate against DriftAuditReport: 15 validation errors for DriftAuditReport\npatch_proposals.0.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...- `verify_poi_receipt`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.0.replace_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...- `verify_poi_receipt`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.0.rationale\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...- `verify_poi_receipt`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.1.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...`legacy_stream_tokens`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.1.replace_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...`legacy_stream_tokens`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.1.rationale\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...`legacy_stream_tokens`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.2.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...on-id abc --timeout 30'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.2.replace_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...on-id abc --timeout 30'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.2.rationale\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...on-id abc --timeout 30'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.3.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...r-router-mini (v0.4.2)'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.3.replace_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...r-router-mini (v0.4.2)'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.3.rationale\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...r-router-mini (v0.4.2)'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.4.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...or-router-mini==0.4.2`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.4.replace_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...or-router-mini==0.4.2`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\npatch_proposals.4.rationale\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...or-router-mini==0.4.2`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing); deterministic AST fallback used.",
+    "patch_proposals": [],
+    "_validation_error": "Reply did not validate against DriftAuditReport: 15 validation errors for DriftAuditReport\npatch_proposals.0.find_text\n  Field required [type=missing, input_value={'finding_symbol_or_flag'...- `verify_poi_receipt`'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14"
+  },
+  "deterministic_truth": {
+    "repo_name": "cortensor-router-mini",
+    "package_version": "0.4.2",
+    "verdict": "DRIFT_DETECTED",
+    "drift_score": 100,
+    "findings": [
+      {
+        "kind": "UNDOCUMENTED_EXPORT",
+        "severity": "MEDIUM",
+        "symbol_or_flag": "verify_poi_receipt",
+        "source_location": "router_mini.py:L26",
+        "doc_location": "README.md",
+        "evidence": "Symbol `verify_poi_receipt` is exported in `__all__` but absent from all Markdown docs.",
+        "suggested_fix": "Document `verify_poi_receipt` in README.md public API section or remove from `__all__`."
+      },
+      {
+        "kind": "PHANTOM_EXPORT",
+        "severity": "CRITICAL",
+        "symbol_or_flag": "legacy_stream_tokens",
+        "source_location": "src/ (not found in AST)",
+        "doc_location": "README.md:L11",
+        "evidence": "Documented API symbol `legacy_stream_tokens` at README.md:L11 does not exist in Python AST.",
+        "suggested_fix": "Remove or rename phantom symbol `legacy_stream_tokens` in README.md:L11 to match actual exports."
+      },
+      {
+        "kind": "CLI_FLAG_DRIFT",
+        "severity": "HIGH",
+        "symbol_or_flag": "--legacy-auth-mode",
+        "source_location": "CLI parser (flag not registered)",
+        "doc_location": "README.md:L16",
+        "evidence": "CLI flag `--legacy-auth-mode` is documented at README.md:L16 but not registered in any add_argument/option call.",
+        "suggested_fix": "Implement `--legacy-auth-mode` in CLI parser or update README.md:L16 to use an implemented flag."
+      },
+      {
+        "kind": "VERSION_MISMATCH",
+        "severity": "HIGH",
+        "symbol_or_flag": "v0.3.9 != v0.4.2",
+        "source_location": "pyproject.toml",
+        "doc_location": "README.md:L1",
+        "evidence": "Docs at README.md:L1 state version 0.3.9 while pyproject.toml declares 0.4.2.",
+        "suggested_fix": "Update version string at README.md:L1 from 0.3.9 to 0.4.2."
+      },
+      {
+        "kind": "VERSION_MISMATCH",
+        "severity": "HIGH",
+        "symbol_or_flag": "v0.3.9 != v0.4.2",
+        "source_location": "pyproject.toml",
+        "doc_location": "README.md:L3",
+        "evidence": "Docs at README.md:L3 state version 0.3.9 while pyproject.toml declares 0.4.2.",
+        "suggested_fix": "Update version string at README.md:L3 from 0.3.9 to 0.4.2."
+      }
+    ],
+    "checked_exports": [
+      "RouterClient",
+      "submit_inference_task",
+      "verify_poi_receipt"
+    ],
+    "checked_cli_flags": [
+      "--endpoint",
+      "--session-id",
+      "--timeout"
+    ],
+    "scanned_files": [
+      "router_mini.py"
+    ],
+    "scanned_docs": [
+      "README.md"
+    ]
+  },
+  "subagent_verification": {
+    "verified_count": 5,
+    "false_positives": [],
+    "highest_risk_item": "legacy_stream_tokens (PHANTOM_EXPORT, CRITICAL)",
+    "verdict_note": "All 5 deterministic drift findings are consistent and verified: 1 CRITICAL phantom export, 1 HIGH CLI flag drift, 2 HIGH version mismatches, and 1 MEDIUM undocumented export."
+  },
+  "session_resume_summary": "specdrift-primary: Patched `README.md` to replace `--legacy-auth-mode` with `--timeout 30`. Documentation now matches the supported CLI flags.\n\n<confident_complete>\ntask_id: a3747d3ff13f41d7985caee8bcabfe61\nstatus: complete\n</confident_complete>\n<session_work_summary>\nApplied documentation patch to README.md via apply_doc_patch, replacing `--legacy-auth-mode` with `--timeout 30`.\n</session_work_summary>",
+  "memory_bundle": {
+    "bundle_path": "/tmp/tmp4gnomhu7/baseline.json",
+    "bundle_version": "memory_bundle.v1",
+    "item_count": 5,
+    "trust_mode": "candidate"
+  },
+  "baseline_diff": null,
+  "post_run_findings_count": 4,
+  "post_patch_memory_diff": {
+    "previous_count": 5,
+    "current_count": 4,
+    "new_regressions": [],
+    "resolved": [
+      {
+        "kind": "CLI_FLAG_DRIFT",
+        "symbol_or_flag": "--legacy-auth-mode",
+        "doc_location": "README.md:L16"
+      }
+    ],
+    "unchanged_count": 4,
+    "status": "IMPROVED"
+  }
+}
