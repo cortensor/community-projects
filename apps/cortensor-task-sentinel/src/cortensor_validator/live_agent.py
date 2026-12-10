@@ -33,7 +33,7 @@ INSTRUCTIONS = (
 
 # Provider presets. Both use OpenMinion's OpenAI-compatible adapter.
 PRESETS: dict[str, dict[str, Any]] = {
-    # Any OpenAI-compatible server: Ollama, Lemonade, vLLM, llama.cpp server.
+    # Any OpenAI-compatible server. The default URL is Ollama's port.
     "local": {
         "base_url": "http://localhost:11434/v1",
         "model": "",

@@ -11,7 +11,7 @@
 - Live `openminion==0.1.24` local receipt: `outputs/live_model_run_receipt.json`
 - Live `openminion==0.1.24` Cortensor Portal receipt: `outputs/cortensor_portal_run_receipt.json` (both tasks completed end-to-end on `oss-20b`: `722.6 s` certified, `651.6 s` rejected)
 - Standalone repository: https://github.com/manderson240/cortensor-subnet-validator
-- Live terminal demo video (H.264 MP4, 74 s, live Cortensor Portal `oss-20b`): https://github.com/manderson240/cortensor-subnet-validator/raw/main/docs/cortensor_live_demo.mp4
+- Demo video (H.264 MP4, 177 s, narrated, replays a real live Cortensor Portal `oss-20b` run): https://raw.githubusercontent.com/manderson240/cortensor-subnet-validator/main/docs/cortensor_live_demo.mp4
 - Upstream SDK bug report & fix PR: https://github.com/openminion/openminion/issues/733 and https://github.com/openminion/openminion/pull/734
 
 ## Roadmap

@@ -3,7 +3,7 @@
 A subnet task verification agent built with the OpenMinion 0.1 Python SDK (`openminion==0.1.24`) for Cortensor Hackathon #5 (DoraHacks `#2418`).
 
 - **Standalone repository**: https://github.com/manderson240/cortensor-subnet-validator
-- **Live demo video (74 s, live Cortensor Portal `oss-20b`)**: https://github.com/manderson240/cortensor-subnet-validator/raw/main/docs/cortensor_live_demo.mp4
+- **Demo video (177 s, narrated, replays a real live Cortensor Portal `oss-20b` run)**: https://raw.githubusercontent.com/manderson240/cortensor-subnet-validator/main/docs/cortensor_live_demo.mp4
 - **Upstream OpenMinion fix PR**: https://github.com/openminion/openminion/pull/734 (Issue https://github.com/openminion/openminion/issues/733)
 
 ## Overview

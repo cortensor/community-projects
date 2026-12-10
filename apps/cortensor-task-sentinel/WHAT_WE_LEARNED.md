@@ -24,7 +24,7 @@ When a `@tool` returns a dataclass, the run dies with a JSON serialization error
 
 ## 6. The circular import is still in the PyPI package
 
-The circular import in `openminion.modules.tool.executor` (Issue #733, open fix PR #734 rebased onto `dev` `0c99b454` at `d8162d73`) still triggers on the PyPI release `openminion==0.1.24`. The fix is in the open PR, not in the published package.
+The circular import in `openminion.modules.tool.executor` (Issue #733, open fix PR #734, kept rebased on `dev`) still triggers on the PyPI release `openminion==0.1.24`. The fix is in the open PR, not in the published package.
 
 ## 7. Hosted Cortensor Portal latency exposes pre-turn OpenMinion overhead
 
