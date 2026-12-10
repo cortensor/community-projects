@@ -1,0 +1,81 @@
+# AI Missy CareRelay
+
+CareRelay turns a family’s logistics request into a caregiver handoff. One
+OpenMinion agent interprets the request and queries a synthetic roster. The
+family reviews the proposed work before assignment. Each caregiver’s acceptance
+and completion can be recorded on a local SQLite board.
+
+This prototype models one household, two named weekdays, and three task kinds.
+The fixture stands in for pre-authorized availability. Operator commands
+simulate the family and caregiver roles in one trusted terminal. Pending rows
+automatically show a reminder each time the board is refreshed. There are no
+external notifications, real appointments, patient records, or medical decisions.
+
+## Run locally
+
+Use Python 3.11 or later. The tested runtime is Python 3.12 on Linux.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Start a tool-capable OpenAI-compatible model server. The CPU reference uses
+[llama.cpp b13146](https://github.com/ggml-org/llama.cpp/releases/tag/b13146)
+and [Qwen2.5-1.5B-Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF):
+
+```sh
+llama-server -m qwen2.5-1.5b-instruct-q4_k_m.gguf \
+  --alias qwen2.5-1.5b-instruct --jinja --host 127.0.0.1 \
+  --port 8088 -c 4096 -np 1 -t 2
+curl -fsS http://127.0.0.1:8088/health
+export CARERELAY_API_KEY=local
+```
+
+Set `CARERELAY_BASE_URL`, `CARERELAY_MODEL`, and `CARERELAY_API_KEY` for
+another compatible endpoint. The sample token is for the local server. Keep real
+provider credentials in the environment.
+
+## Example
+
+```sh
+python care_relay.py --state .care-relay-demo propose
+# Read the proposal and type APPROVE at the prompt to commit the assignments.
+python care_relay.py --state .care-relay-demo board
+python care_relay.py --state .care-relay-demo accept 1
+python care_relay.py --state .care-relay-demo complete 1
+python care_relay.py --state .care-relay-demo board
+python -m unittest -v
+```
+
+The CPU run may take several minutes. The CLI shows model and tool progress
+while the SDK is running.
+
+Choose a fresh state directory to repeat the example with task IDs starting at
+1. The default request asks for Wednesday clinic transport, an escort and
+afternoon shopping. You can pass your own request after `propose`. A failed
+model run, an ambiguous lookup, an uncovered task or a declined proposal creates
+zero assignments.
+
+## OpenMinion SDK workflow
+
+`APIRuntime.from_config_path` configures the model and isolates runtime files
+under the state directory. Python validates the named weekday. `Agent.run`
+receives the request. The model supplies
+arguments to the read-only `@tool` handler `lookup_availability`. Python resolves
+names from the fixture, and the CLI prints the proposed assignments from the
+actual lookup results. Python and SQLite enforce approval, acceptance and
+completion. The model has no task board writer.
+
+Watch the [captioned demo](demo/care-relay-demo.mp4) and read the
+[original CLI transcript](demo/transcript.txt).
+
+See [Building Blocks Tested](BUILDING_BLOCKS_TESTED.md) and
+[What We Learned](WHAT_WE_LEARNED.md).
+
+## Dependencies
+
+CareRelay and llama.cpp are MIT-licensed. OpenMinion and Qwen2.5 are
+Apache-2.0-licensed. Install the SDK from PyPI and download the model and
+serving binary separately.
