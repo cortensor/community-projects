@@ -20,8 +20,8 @@ All nine are present in 0.1.24, 0.1.25 and 0.1.26, so none is a regression. Each
 
 | | Finding | Classification | Known before |
 |---|---|---|---|
-| T-05 | The runtime's own note pushes a remembered fact out of the prompt | Bug, fix tested | not found |
-| T-04 | The configured temperature is never sent | Bug, fix tested | not found |
+| T-05 | The runtime's own note pushes a remembered fact out of the prompt | Bug, fix tested | no, reported as openminion/openminion#1080 |
+| T-04 | The configured temperature is never sent | Bug, fix tested | no, reported as openminion/openminion#1081 |
 | T-06 | A copied home writes into the original's database | Bug | not found, related to openminion/openminion#766 |
 | T-03 | A resumed turn drops valid tool calls without `task_update` | Bug | openminion/openminion#895, openminion/openminion#719 |
 | T-01 | Long `instructions` are cut and the caller is not told | Bug | openminion/openminion#811 |
