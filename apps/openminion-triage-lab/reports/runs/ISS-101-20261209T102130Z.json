@@ -1,0 +1,197 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-12-09T10:21:30.406825+00:00",
+  "command": "openminion-triage demo --issue ISS-101",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-101",
+    "title": "Crash on startup when the config file is missing",
+    "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+    "labels": [
+      "bug",
+      "startup",
+      "python"
+    ],
+    "language": "python",
+    "signals": {
+      "reproduction_rate": 1.0,
+      "user_reports": 12.0
+    }
+  },
+  "decision": {
+    "issue_id": "ISS-101",
+    "severity": "high",
+    "category": "startup",
+    "summary": "Startup aborts with an unhandled FileNotFoundError when the config file is missing.",
+    "next_action": "Create a default config when the file is missing and add a regression test that verifies startup succeeds without an existing config.",
+    "confidence": 0.98,
+    "evidence": [
+      "The ISS-101 record says the process aborts instead of creating a default config.",
+      "The recorded reproduction rate is 100%, with 12 user reports.",
+      "The issue is labeled bug, startup, and python."
+    ]
+  },
+  "decision_markdown": "## ISS-101 \u2014 high\n\n- category: startup\n- summary: Startup aborts with an unhandled FileNotFoundError when the config file is missing.\n- next action: Create a default config when the file is missing and add a regression test that verifies startup succeeds without an existing config.\n- confidence: 0.98\n- evidence:\n  - The ISS-101 record says the process aborts instead of creating a default config.\n  - The recorded reproduction rate is 100%, with 12 user reports.\n  - The issue is labeled bug, startup, and python.",
+  "claims": [
+    "Startup aborts with an unhandled FileNotFoundError when the config file is missing.",
+    "The ISS-101 record says the process aborts instead of creating a default config.",
+    "The recorded reproduction rate is 100%, with 12 user reports.",
+    "The issue is labeled bug, startup, and python."
+  ],
+  "evidence_links": [
+    {
+      "claim": "Startup aborts with an unhandled FileNotFoundError when the config file is missing.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      }
+    },
+    {
+      "claim": "The ISS-101 record says the process aborts instead of creating a default config.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      }
+    },
+    {
+      "claim": "The recorded reproduction rate is 100%, with 12 user reports.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "match": "values",
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      }
+    },
+    {
+      "claim": "The issue is labeled bug, startup, and python.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "match": "values",
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      }
+    }
+  ],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+    }
+  ],
+  "sdk": {
+    "version": "0.1.24",
+    "session_id": "625853dd60354625b3e03bd10932fcbd",
+    "run_id": "771159cc57104477bebdd524e907bbfe",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 13529,
+      "output_tokens": 4394,
+      "cache_read_tokens": 0,
+      "llm_calls": 4,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 61388
+    },
+    "metadata": {
+      "provider": "openai",
+      "model": "brain-orchestrator",
+      "llm_calls_count": "4",
+      "tool_calls_count": "1",
+      "tool_loop_termination_reason": "model_final",
+      "brain_status": "done",
+      "finish_reason": "stop",
+      "elapsed_ms": "61388"
+    },
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": null,
+  "error_kind": null,
+  "error_class": null
+}

@@ -1,0 +1,45 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-11-29T14:55:12.506967+00:00",
+  "command": "openminion-triage run --issue ISS-101 --live --config .openminion/agents-agentrouter.json --timeout 420",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-astra",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-101",
+    "title": "Crash on startup when the config file is missing",
+    "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+    "labels": [
+      "bug",
+      "startup",
+      "python"
+    ],
+    "language": "python",
+    "signals": {
+      "reproduction_rate": 1.0,
+      "user_reports": 12.0
+    }
+  },
+  "decision": null,
+  "decision_markdown": "",
+  "claims": [],
+  "evidence_links": [],
+  "tool_observations": [],
+  "sdk": {
+    "session_id": null,
+    "run_id": null,
+    "run_state": null,
+    "stats": {},
+    "metadata": {},
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": "Reply did not validate against TriageDecision: 1 validation error for TriageDecision\n  Invalid JSON: expected ident at line 1 column 3 [type=json_invalid, input_value='triage: I could not safe...ts required conditions.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+  "error_kind": "output_validation",
+  "error_class": "AgentOutputValidationError"
+}

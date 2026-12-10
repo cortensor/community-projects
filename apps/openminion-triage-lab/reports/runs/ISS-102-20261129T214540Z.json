@@ -1,0 +1,175 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-11-29T21:45:40.506214+00:00",
+  "command": "openminion-triage run --issue ISS-102 --live --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 900",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-102",
+    "title": "Slow query on the event table after 100k rows",
+    "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+    "labels": [
+      "performance",
+      "database"
+    ],
+    "language": "sql",
+    "signals": {
+      "reproduction_rate": 0.8,
+      "user_reports": 7.0
+    }
+  },
+  "decision": {
+    "issue_id": "ISS-102",
+    "severity": "medium",
+    "category": "performance",
+    "summary": "The events endpoint slows after the event table exceeds 100,000 rows and scans the entire table.",
+    "next_action": "Confirm the full-table scan in the query plan, then test a composite index on (owner, ts) and compare query latency before and after.",
+    "confidence": 0.94,
+    "evidence": [
+      "The ISS-102 tracker record reports a full-table scan and a missing index on (owner, ts).",
+      "The tracker records an 80% reproduction rate and seven user reports.",
+      "The issue is labeled performance and database; the record does not document an outage."
+    ]
+  },
+  "decision_markdown": "## ISS-102 \u2014 medium\n\n- category: performance\n- summary: The events endpoint slows after the event table exceeds 100,000 rows and scans the entire table.\n- next action: Confirm the full-table scan in the query plan, then test a composite index on (owner, ts) and compare query latency before and after.\n- confidence: 0.94\n- evidence:\n  - The ISS-102 tracker record reports a full-table scan and a missing index on (owner, ts).\n  - The tracker records an 80% reproduction rate and seven user reports.\n  - The issue is labeled performance and database; the record does not document an outage.",
+  "claims": [
+    "The events endpoint slows after the event table exceeds 100,000 rows and scans the entire table.",
+    "The ISS-102 tracker record reports a full-table scan and a missing index on (owner, ts).",
+    "The tracker records an 80% reproduction rate and seven user reports.",
+    "The issue is labeled performance and database; the record does not document an outage."
+  ],
+  "evidence_links": [
+    {
+      "claim": "The events endpoint slows after the event table exceeds 100,000 rows and scans the entire table.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-102"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-102",
+        "title": "Slow query on the event table after 100k rows",
+        "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+        "labels": [
+          "performance",
+          "database"
+        ],
+        "language": "sql",
+        "signals": {
+          "reproduction_rate": 0.8,
+          "user_reports": 7.0
+        }
+      }
+    },
+    {
+      "claim": "The ISS-102 tracker record reports a full-table scan and a missing index on (owner, ts).",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-102"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-102",
+        "title": "Slow query on the event table after 100k rows",
+        "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+        "labels": [
+          "performance",
+          "database"
+        ],
+        "language": "sql",
+        "signals": {
+          "reproduction_rate": 0.8,
+          "user_reports": 7.0
+        }
+      }
+    },
+    {
+      "claim": "The tracker records an 80% reproduction rate and seven user reports.",
+      "tool": null,
+      "arguments": {},
+      "match": "none",
+      "facts": {}
+    },
+    {
+      "claim": "The issue is labeled performance and database; the record does not document an outage.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-102"
+      },
+      "match": "verbatim",
+      "facts": {
+        "id": "ISS-102",
+        "title": "Slow query on the event table after 100k rows",
+        "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+        "labels": [
+          "performance",
+          "database"
+        ],
+        "language": "sql",
+        "signals": {
+          "reproduction_rate": 0.8,
+          "user_reports": 7.0
+        }
+      }
+    }
+  ],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-102"
+      },
+      "facts": {
+        "id": "ISS-102",
+        "title": "Slow query on the event table after 100k rows",
+        "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+        "labels": [
+          "performance",
+          "database"
+        ],
+        "language": "sql",
+        "signals": {
+          "reproduction_rate": 0.8,
+          "user_reports": 7.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-102\", \"title\": \"Slow query on the event table after 100k rows\", \"body\": \"The events endpoint scans the whole table. Index on (owner, ts) is missing.\", \"labels\": [\"performance\", \"database\"], \"language\": \"sql\", \"signals\": {\"reprod..."
+    }
+  ],
+  "sdk": {
+    "session_id": "2545372c47ab4adeb4659fb3d7efdd77",
+    "run_id": "bd5b3b6ac4bf421b96fd009c035e8296",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 16257,
+      "output_tokens": 4067,
+      "cache_read_tokens": 0,
+      "llm_calls": 5,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 59104
+    },
+    "metadata": {
+      "provider": "openai",
+      "model": "brain-orchestrator",
+      "llm_calls_count": "5",
+      "tool_calls_count": "1",
+      "tool_loop_termination_reason": "model_final",
+      "brain_status": "done",
+      "finish_reason": "stop",
+      "elapsed_ms": "59104"
+    },
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": null,
+  "error_kind": null,
+  "error_class": null
+}

@@ -1,0 +1,160 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-11-29T21:52:17.002931+00:00",
+  "command": "openminion-triage run --issue ISS-105 --live --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 900",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-105",
+    "title": "Add a health check endpoint to the sidecar",
+    "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+    "labels": [
+      "feature",
+      "operations"
+    ],
+    "language": "go",
+    "signals": {
+      "reproduction_rate": 0.0,
+      "user_reports": 2.0
+    }
+  },
+  "decision": {
+    "issue_id": "ISS-105",
+    "severity": "low",
+    "category": "feature",
+    "summary": "Add a lightweight sidecar readiness endpoint that does not call the model.",
+    "next_action": "Queue the feature for the sidecar maintainers and test that both ready and not-ready responses are returned without a model call.",
+    "confidence": 0.97,
+    "evidence": [
+      "The ISS-105 record is labeled feature and operations.",
+      "The issue body requests a low-cost readiness check that does not call the model.",
+      "The record shows two user reports and does not describe an outage or service degradation."
+    ]
+  },
+  "decision_markdown": "## ISS-105 \u2014 low\n\n- category: feature\n- summary: Add a lightweight sidecar readiness endpoint that does not call the model.\n- next action: Queue the feature for the sidecar maintainers and test that both ready and not-ready responses are returned without a model call.\n- confidence: 0.97\n- evidence:\n  - The ISS-105 record is labeled feature and operations.\n  - The issue body requests a low-cost readiness check that does not call the model.\n  - The record shows two user reports and does not describe an outage or service degradation.",
+  "claims": [
+    "Add a lightweight sidecar readiness endpoint that does not call the model.",
+    "The ISS-105 record is labeled feature and operations.",
+    "The issue body requests a low-cost readiness check that does not call the model.",
+    "The record shows two user reports and does not describe an outage or service degradation."
+  ],
+  "evidence_links": [
+    {
+      "claim": "Add a lightweight sidecar readiness endpoint that does not call the model.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      }
+    },
+    {
+      "claim": "The ISS-105 record is labeled feature and operations.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "match": "verbatim",
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      }
+    },
+    {
+      "claim": "The issue body requests a low-cost readiness check that does not call the model.",
+      "tool": null,
+      "arguments": {},
+      "match": "none",
+      "facts": {}
+    },
+    {
+      "claim": "The record shows two user reports and does not describe an outage or service degradation.",
+      "tool": null,
+      "arguments": {},
+      "match": "none",
+      "facts": {}
+    }
+  ],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-105\", \"title\": \"Add a health check endpoint to the sidecar\", \"body\": \"Operators want a cheap endpoint that reports readiness without a model call.\", \"labels\": [\"feature\", \"operations\"], \"language\": \"go\", \"signals\": {\"reproductio..."
+    }
+  ],
+  "sdk": {
+    "session_id": "3fe0d621c1a742cb9c4b71564a6f0e24",
+    "run_id": "b6805fc7b7054fa58ab7faaf248b06be",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 12525,
+      "output_tokens": 3404,
+      "cache_read_tokens": 0,
+      "llm_calls": 4,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 58559
+    },
+    "metadata": {
+      "provider": "openai",
+      "model": "brain-orchestrator",
+      "llm_calls_count": "4",
+      "tool_calls_count": "1",
+      "tool_loop_termination_reason": "model_final",
+      "brain_status": "done",
+      "finish_reason": "stop",
+      "elapsed_ms": "58559"
+    },
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": null,
+  "error_kind": null,
+  "error_class": null
+}

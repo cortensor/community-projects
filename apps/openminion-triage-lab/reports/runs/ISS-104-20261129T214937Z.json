@@ -1,0 +1,175 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-11-29T21:49:37.696105+00:00",
+  "command": "openminion-triage run --issue ISS-104 --live --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 900",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-104",
+    "title": "Retry loop swallows the original provider error",
+    "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+    "labels": [
+      "bug",
+      "observability"
+    ],
+    "language": "python",
+    "signals": {
+      "reproduction_rate": 0.5,
+      "user_reports": 9.0
+    }
+  },
+  "decision": {
+    "issue_id": "ISS-104",
+    "severity": "medium",
+    "category": "observability",
+    "summary": "After three failed attempts, the retry loop raises a generic RuntimeError and discards the original provider response.",
+    "next_action": "Chain the original provider exception as the cause of the final error and add a regression test that verifies the cause is retained after three failed attempts.",
+    "confidence": 0.96,
+    "evidence": [
+      "The issue record states that after three failed attempts, a generic RuntimeError is raised and the provider response is lost.",
+      "The issue is labeled bug and observability.",
+      "The tracker records a 50% reproduction rate and 9 user reports."
+    ]
+  },
+  "decision_markdown": "## ISS-104 \u2014 medium\n\n- category: observability\n- summary: After three failed attempts, the retry loop raises a generic RuntimeError and discards the original provider response.\n- next action: Chain the original provider exception as the cause of the final error and add a regression test that verifies the cause is retained after three failed attempts.\n- confidence: 0.96\n- evidence:\n  - The issue record states that after three failed attempts, a generic RuntimeError is raised and the provider response is lost.\n  - The issue is labeled bug and observability.\n  - The tracker records a 50% reproduction rate and 9 user reports.",
+  "claims": [
+    "After three failed attempts, the retry loop raises a generic RuntimeError and discards the original provider response.",
+    "The issue record states that after three failed attempts, a generic RuntimeError is raised and the provider response is lost.",
+    "The issue is labeled bug and observability.",
+    "The tracker records a 50% reproduction rate and 9 user reports."
+  ],
+  "evidence_links": [
+    {
+      "claim": "After three failed attempts, the retry loop raises a generic RuntimeError and discards the original provider response.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-104"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-104",
+        "title": "Retry loop swallows the original provider error",
+        "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+        "labels": [
+          "bug",
+          "observability"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 0.5,
+          "user_reports": 9.0
+        }
+      }
+    },
+    {
+      "claim": "The issue record states that after three failed attempts, a generic RuntimeError is raised and the provider response is lost.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-104"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-104",
+        "title": "Retry loop swallows the original provider error",
+        "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+        "labels": [
+          "bug",
+          "observability"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 0.5,
+          "user_reports": 9.0
+        }
+      }
+    },
+    {
+      "claim": "The issue is labeled bug and observability.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-104"
+      },
+      "match": "verbatim",
+      "facts": {
+        "id": "ISS-104",
+        "title": "Retry loop swallows the original provider error",
+        "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+        "labels": [
+          "bug",
+          "observability"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 0.5,
+          "user_reports": 9.0
+        }
+      }
+    },
+    {
+      "claim": "The tracker records a 50% reproduction rate and 9 user reports.",
+      "tool": null,
+      "arguments": {},
+      "match": "none",
+      "facts": {}
+    }
+  ],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-104"
+      },
+      "facts": {
+        "id": "ISS-104",
+        "title": "Retry loop swallows the original provider error",
+        "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+        "labels": [
+          "bug",
+          "observability"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 0.5,
+          "user_reports": 9.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-104\", \"title\": \"Retry loop swallows the original provider error\", \"body\": \"After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.\", \"labels\": [\"bug\", \"observability\"], \"language..."
+    }
+  ],
+  "sdk": {
+    "session_id": "bd6740fbce63431d8a9f1a3b8bb4e4d9",
+    "run_id": "d3478e03bcc947beb161f9684c1cc1c0",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 12365,
+      "output_tokens": 3225,
+      "cache_read_tokens": 0,
+      "llm_calls": 4,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 59526
+    },
+    "metadata": {
+      "provider": "openai",
+      "model": "brain-orchestrator",
+      "llm_calls_count": "4",
+      "tool_calls_count": "1",
+      "tool_loop_termination_reason": "model_final",
+      "brain_status": "done",
+      "finish_reason": "stop",
+      "elapsed_ms": "59526"
+    },
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": null,
+  "error_kind": null,
+  "error_class": null
+}

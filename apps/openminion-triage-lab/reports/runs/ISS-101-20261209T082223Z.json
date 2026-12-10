@@ -1,0 +1,70 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-12-09T08:22:23.638562+00:00",
+  "command": "openminion-triage run --issue ISS-101 --live --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 1800",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-101",
+    "title": "Crash on startup when the config file is missing",
+    "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+    "labels": [
+      "bug",
+      "startup",
+      "python"
+    ],
+    "language": "python",
+    "signals": {
+      "reproduction_rate": 1.0,
+      "user_reports": 12.0
+    }
+  },
+  "decision": null,
+  "decision_markdown": "",
+  "claims": [],
+  "evidence_links": [],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-101"
+      },
+      "facts": {
+        "id": "ISS-101",
+        "title": "Crash on startup when the config file is missing",
+        "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+        "labels": [
+          "bug",
+          "startup",
+          "python"
+        ],
+        "language": "python",
+        "signals": {
+          "reproduction_rate": 1.0,
+          "user_reports": 12.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-101\", \"title\": \"Crash on startup when the config file is missing\", \"body\": \"The process aborts with an unhandled FileNotFoundError instead of creating a default config.\", \"labels\": [\"bug\", \"startup\", \"python\"], \"language\": \"pyth..."
+    }
+  ],
+  "sdk": {
+    "version": "0.1.25",
+    "session_id": null,
+    "run_id": null,
+    "run_state": null,
+    "stats": {},
+    "metadata": {},
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": "Reply did not validate against TriageDecision: 1 validation error for TriageDecision\n  Invalid JSON: expected ident at line 1 column 3 [type=json_invalid, input_value='triage: [act] closure ju...side effects may exist.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+  "error_kind": "output_validation",
+  "error_class": "AgentOutputValidationError"
+}

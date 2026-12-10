@@ -1,0 +1,175 @@
+{
+  "receipt_version": 1,
+  "generated_at": "2026-11-29T21:46:33.149264+00:00",
+  "command": "openminion-triage run --issue ISS-105 --live --config .openminion/agents-agentrouter.json --model gpt-6.2-sol --timeout 900",
+  "mode": "live",
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "config_path": ".openminion/agents-agentrouter.json",
+  "issue": {
+    "id": "ISS-105",
+    "title": "Add a health check endpoint to the sidecar",
+    "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+    "labels": [
+      "feature",
+      "operations"
+    ],
+    "language": "go",
+    "signals": {
+      "reproduction_rate": 0.0,
+      "user_reports": 2.0
+    }
+  },
+  "decision": {
+    "issue_id": "ISS-105",
+    "severity": "low",
+    "category": "feature",
+    "summary": "Add a lightweight readiness endpoint to the sidecar that does not call the model.",
+    "next_action": "Define what makes the sidecar ready, then implement the endpoint in Go and test both ready and not-ready responses without invoking the model.",
+    "confidence": 0.97,
+    "evidence": [
+      "ISS-105 is labeled feature and operations.",
+      "The issue body says operators want a low-cost readiness check that does not call the model.",
+      "The tracker records two user reports, but the issue does not describe an outage or broken behavior."
+    ]
+  },
+  "decision_markdown": "## ISS-105 \u2014 low\n\n- category: feature\n- summary: Add a lightweight readiness endpoint to the sidecar that does not call the model.\n- next action: Define what makes the sidecar ready, then implement the endpoint in Go and test both ready and not-ready responses without invoking the model.\n- confidence: 0.97\n- evidence:\n  - ISS-105 is labeled feature and operations.\n  - The issue body says operators want a low-cost readiness check that does not call the model.\n  - The tracker records two user reports, but the issue does not describe an outage or broken behavior.",
+  "claims": [
+    "Add a lightweight readiness endpoint to the sidecar that does not call the model.",
+    "ISS-105 is labeled feature and operations.",
+    "The issue body says operators want a low-cost readiness check that does not call the model.",
+    "The tracker records two user reports, but the issue does not describe an outage or broken behavior."
+  ],
+  "evidence_links": [
+    {
+      "claim": "Add a lightweight readiness endpoint to the sidecar that does not call the model.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      }
+    },
+    {
+      "claim": "ISS-105 is labeled feature and operations.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "match": "verbatim",
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      }
+    },
+    {
+      "claim": "The issue body says operators want a low-cost readiness check that does not call the model.",
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "match": "partial",
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      }
+    },
+    {
+      "claim": "The tracker records two user reports, but the issue does not describe an outage or broken behavior.",
+      "tool": null,
+      "arguments": {},
+      "match": "none",
+      "facts": {}
+    }
+  ],
+  "tool_observations": [
+    {
+      "sequence": 1,
+      "tool": "read_issue",
+      "arguments": {
+        "issue_id": "ISS-105"
+      },
+      "facts": {
+        "id": "ISS-105",
+        "title": "Add a health check endpoint to the sidecar",
+        "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+        "labels": [
+          "feature",
+          "operations"
+        ],
+        "language": "go",
+        "signals": {
+          "reproduction_rate": 0.0,
+          "user_reports": 2.0
+        }
+      },
+      "result_excerpt": "{\"id\": \"ISS-105\", \"title\": \"Add a health check endpoint to the sidecar\", \"body\": \"Operators want a cheap endpoint that reports readiness without a model call.\", \"labels\": [\"feature\", \"operations\"], \"language\": \"go\", \"signals\": {\"reproductio..."
+    }
+  ],
+  "sdk": {
+    "session_id": "bcdbcfa32858401580b1063606220643",
+    "run_id": "817a7cbb1c2749eeaa1b600300cfce02",
+    "run_state": "completed",
+    "stats": {
+      "input_tokens": 12068,
+      "output_tokens": 2898,
+      "cache_read_tokens": 0,
+      "llm_calls": 4,
+      "tool_calls": 1,
+      "tool_errors": 0,
+      "duration_ms": 46253
+    },
+    "metadata": {
+      "provider": "openai",
+      "model": "brain-orchestrator",
+      "llm_calls_count": "4",
+      "tool_calls_count": "1",
+      "tool_loop_termination_reason": "model_final",
+      "brain_status": "done",
+      "finish_reason": "stop",
+      "elapsed_ms": "46253"
+    },
+    "registered_tools": [
+      "read_issue",
+      "list_issues",
+      "issue_stats"
+    ],
+    "structured": true
+  },
+  "error": null,
+  "error_kind": null,
+  "error_class": null
+}

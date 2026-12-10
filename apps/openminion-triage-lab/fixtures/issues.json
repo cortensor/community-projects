@@ -1,0 +1,44 @@
+{
+  "issues": [
+    {
+      "id": "ISS-101",
+      "title": "Crash on startup when the config file is missing",
+      "body": "The process aborts with an unhandled FileNotFoundError instead of creating a default config.",
+      "labels": ["bug", "startup", "python"],
+      "language": "python",
+      "signals": {"reproduction_rate": 1.0, "user_reports": 12}
+    },
+    {
+      "id": "ISS-102",
+      "title": "Slow query on the event table after 100k rows",
+      "body": "The events endpoint scans the whole table. Index on (owner, ts) is missing.",
+      "labels": ["performance", "database"],
+      "language": "sql",
+      "signals": {"reproduction_rate": 0.8, "user_reports": 7}
+    },
+    {
+      "id": "ISS-103",
+      "title": "Document the environment variables used by the gateway",
+      "body": "New operators cannot find the list of supported environment variables.",
+      "labels": ["docs", "onboarding"],
+      "language": "markdown",
+      "signals": {"reproduction_rate": 1.0, "user_reports": 3}
+    },
+    {
+      "id": "ISS-104",
+      "title": "Retry loop swallows the original provider error",
+      "body": "After three failed attempts the raised error is a generic RuntimeError and the provider response is lost.",
+      "labels": ["bug", "observability"],
+      "language": "python",
+      "signals": {"reproduction_rate": 0.5, "user_reports": 9}
+    },
+    {
+      "id": "ISS-105",
+      "title": "Add a health check endpoint to the sidecar",
+      "body": "Operators want a cheap endpoint that reports readiness without a model call.",
+      "labels": ["feature", "operations"],
+      "language": "go",
+      "signals": {"reproduction_rate": 0.0, "user_reports": 2}
+    }
+  ]
+}
