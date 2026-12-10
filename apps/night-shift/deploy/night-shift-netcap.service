@@ -1,0 +1,22 @@
+[Unit]
+Description=Night Shift outbound connection log (SYN/FIN/RST + ICMP headers only, rotating)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Records only connection open/close/reset packets and ICMP errors, first 128
+# bytes each, never payload. Inbound SSH (port 22) is left out: it is constant
+# internet scanning noise. Ring buffer: 60 files x 10 MB (about two weeks at this host's rate), oldest overwritten.
+# Lets a "connection reset" or "network unreachable" in Sentry be traced to the
+# sender of the reset or the ICMP error, with the router address.
+ExecStartPre=/usr/bin/mkdir -p /var/log/night-shift-netcap
+ExecStart=/usr/bin/tcpdump -i ens4 -n -s 128 -C 10 -W 60 -Z root \
+  -w /var/log/night-shift-netcap/cap.pcap \
+  "icmp or (tcp[tcpflags] & (tcp-syn|tcp-fin|tcp-rst) != 0 and not port 22)"
+Restart=always
+RestartSec=10
+Nice=10
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

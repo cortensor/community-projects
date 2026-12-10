@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortensor-night-shift"
+version = "0.1.0"
+description = "Unattended OpenMinion monitoring agent for the Cortensor network and endurance harness"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "openminion==0.1.25",
+    "httpx>=0.28.0",
+    "pydantic>=2.0.0",
+    "psutil>=7.0.0",
+    "sentry-sdk>=2.20.0,<3",
+    "pillow>=10.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0.0",
+    "pytest-asyncio>=1.0.0",
+]
+
+[project.scripts]
+night-shift = "night_shift.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

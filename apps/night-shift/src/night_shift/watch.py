@@ -1,0 +1,351 @@
+"""Per-node operator watch (/watch, /unwatch, /status) built on public mainnet1 endpoints."""
+
+from __future__ import annotations
+
+import re
+import time
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from night_shift.config import NightShiftConfig
+from night_shift.storage import (
+    add_node_watch,
+    init_db,
+    list_node_watches,
+    remove_node_watch,
+    update_node_watch_state,
+)
+from night_shift.telegram import fetch_telegram_updates, send_telegram_message
+
+_EVM_ADDR_RE = re.compile(r"^0x[a-fA-F0-9]{40}$")
+_NODE_ID_RE = re.compile(r"^[a-fA-F0-9]{64}$")
+
+
+def alert_kind(alert: str) -> str:
+    """The alert without its changing detail: 'stale (31.5m since last report)' -> 'stale'."""
+    return alert.split(" (", 1)[0].strip()
+
+
+def is_valid_node_identifier(address: str) -> bool:
+    clean = address.strip()
+    return bool(_EVM_ADDR_RE.match(clean) or _NODE_ID_RE.match(clean))
+
+
+@dataclass(frozen=True)
+class NodeSnapshot:
+    address: str
+    found: bool
+    node_id: str | None
+    version: str | None
+    network_latest_version: str | None
+    last_seen_unix: int | None
+    stale_seconds: int | None
+    ping_counter: int
+    precommit_counter: int
+    commit_counter: int
+    alerts: list[str]
+    healthy: bool
+
+
+def fetch_public_node_directory(
+    config: NightShiftConfig,
+    *,
+    client: httpx.Client | None = None,
+) -> tuple[dict[str, dict[str, Any]], str | None, dict[str, dict[str, Any]]]:
+    """Fetch public node version map and leaderboard stats from db-be-mainnet1.
+
+    Note: Legacy `dashboard-devnet5/stats/node/{address}` returns HTTP 404 on
+    `db-be-mainnet1.cortensor.network`, so per-node watch joins
+    `/all-node-version-summary` + `/leaderboard` safely without per-node polling storms.
+    """
+    base = config.dashboard_base_url.rstrip("/")
+    own = client is None
+    active = client or httpx.Client(timeout=15.0)
+    try:
+        version_map: dict[str, dict[str, Any]] = {}
+        versions_seen: list[str] = []
+        r_ver = active.get(f"{base}/all-node-version-summary")
+        if r_ver.status_code < 400:
+            payload = r_ver.json()
+            raw_nodes = payload.get("nodes") if isinstance(payload, dict) else {}
+            if isinstance(raw_nodes, dict):
+                for addr, entry in raw_nodes.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    version_map[addr.lower()] = entry
+                    v = entry.get("latestVersion")
+                    if isinstance(v, str) and v:
+                        versions_seen.append(v)
+
+        lb_map: dict[str, dict[str, Any]] = {}
+        r_lb = active.get(f"{base}/leaderboard")
+        if r_lb.status_code < 400:
+            lb_rows = r_lb.json()
+            if isinstance(lb_rows, list):
+                for row in lb_rows:
+                    if not isinstance(row, dict):
+                        continue
+                    miner = str(row.get("miner") or "").strip().lower()
+                    nid = str(row.get("node_id") or "").strip().lower()
+                    if miner:
+                        lb_map[miner] = row
+                    if nid:
+                        lb_map[nid] = row
+
+        modal_version = Counter(versions_seen).most_common(1)[0][0] if versions_seen else None
+        return version_map, modal_version, lb_map
+    finally:
+        if own:
+            active.close()
+
+
+def evaluate_node_snapshot(
+    address: str,
+    *,
+    version_map: dict[str, dict[str, Any]],
+    modal_version: str | None,
+    leaderboard_map: dict[str, dict[str, Any]],
+    now_unix: int | None = None,
+    stale_threshold_seconds: int = 1800,
+) -> NodeSnapshot:
+    now_ts = int(now_unix if now_unix is not None else time.time())
+    key = address.strip().lower()
+
+    ver_entry = version_map.get(key)
+    lb_entry = leaderboard_map.get(key)
+    if ver_entry is None:
+        # Try matching nodeId inside version_map
+        for _addr, candidate in version_map.items():
+            if str(candidate.get("nodeId") or "").lower() == key:
+                ver_entry = candidate
+                break
+
+    if ver_entry is None and lb_entry is None:
+        return NodeSnapshot(
+            address=key,
+            found=False,
+            node_id=None,
+            version=None,
+            network_latest_version=modal_version,
+            last_seen_unix=None,
+            stale_seconds=None,
+            ping_counter=0,
+            precommit_counter=0,
+            commit_counter=0,
+            alerts=["not_found_on_public_mainnet_directory"],
+            healthy=False,
+        )
+
+    node_id = str((ver_entry or {}).get("nodeId") or (lb_entry or {}).get("node_id") or "") or None
+    version = str((ver_entry or {}).get("latestVersion") or "") or None
+    last_rep = int((ver_entry or {}).get("lastReportTime") or 0)
+    last_act = int((lb_entry or {}).get("last_active") or 0)
+    last_seen = max(last_rep, last_act) or None
+    stale_sec = max(0, now_ts - last_seen) if last_seen is not None else None
+
+    pings = int((lb_entry or {}).get("ping_counter") or 0)
+    precommits = int((lb_entry or {}).get("precommitCounter") or 0)
+    commits = int((lb_entry or {}).get("commitCounter") or 0)
+
+    alerts: list[str] = []
+    if stale_sec is not None and stale_sec > stale_threshold_seconds:
+        alerts.append(f"stale ({round(stale_sec / 60.0, 1)}m since last report)")
+    if modal_version and version and version != modal_version:
+        alerts.append(f"outdated_version ({version} < {modal_version})")
+    if precommits >= 20 and commits < precommits * 0.7:
+        alerts.append(f"low_commit_rate ({commits}/{precommits})")
+
+    return NodeSnapshot(
+        address=key,
+        found=True,
+        node_id=node_id,
+        version=version,
+        network_latest_version=modal_version,
+        last_seen_unix=last_seen,
+        stale_seconds=stale_sec,
+        ping_counter=pings,
+        precommit_counter=precommits,
+        commit_counter=commits,
+        alerts=alerts,
+        healthy=len(alerts) == 0,
+    )
+
+
+def format_operator_morning_line(snapshots: list[NodeSnapshot]) -> str:
+    if not snapshots:
+        return "No watched nodes. Send /watch <0xAddress> to subscribe (addresses only stored)."
+    healthy_count = sum(1 for s in snapshots if s.healthy)
+    total_commits = sum(s.commit_counter for s in snapshots)
+    n = len(snapshots)
+    if healthy_count == n:
+        if n == 1:
+            return f"Your node: healthy, {total_commits:,} committed tasks recorded."
+        return f"Your {n} nodes: all healthy, {total_commits:,} committed tasks recorded."
+    flagged = [f"{s.address[:10]}.. ({', '.join(s.alerts)})" for s in snapshots if not s.healthy]
+    if n == 1:
+        return f"Your node needs attention — {flagged[0]}."
+    verb = "needs" if len(flagged) == 1 else "need"
+    return f"Your {n} nodes: {healthy_count} healthy, {len(flagged)} {verb} attention — {'; '.join(flagged[:3])}."
+
+
+def handle_telegram_command(
+    text: str,
+    *,
+    chat_id: str,
+    config: NightShiftConfig,
+    db_path: Path | None = None,
+    http_client: httpx.Client | None = None,
+    now_unix: int | None = None,
+) -> str:
+    """Process /watch, /unwatch, /status commands cleanly with validation and privacy note."""
+    target_db = db_path or config.db_path
+    init_db(target_db)
+    parts = text.strip().split()
+    cmd = parts[0].lower().split("@")[0] if parts else ""
+
+    if cmd == "/watch":
+        if len(parts) < 2 or not is_valid_node_identifier(parts[1]):
+            return "Usage: /watch <0xNodeAddress or 64-hex nodeId>. Privacy: only the public address and your chat ID are stored."
+        ok, status = add_node_watch(target_db, chat_id=chat_id, address=parts[1])
+        if not ok:
+            return f"Watch limit reached ({status}). Remove an old address with /unwatch <address> first."
+        if status == "already_watching":
+            return f"Already watching {parts[1].lower()}. Send /status to check live health."
+        return f"Watching {parts[1].lower()}. Alerts on stale heartbeat, outdated version, or missed commits. Send /unwatch {parts[1].lower()} anytime."
+
+    if cmd == "/unwatch":
+        if len(parts) < 2:
+            return "Usage: /unwatch <nodeAddress>"
+        removed = remove_node_watch(target_db, chat_id=chat_id, address=parts[1])
+        return (
+            f"Stopped watching {parts[1].lower()}."
+            if removed
+            else f"{parts[1].lower()} was not on your watch list."
+        )
+
+    if cmd == "/status":
+        watches = list_node_watches(target_db, chat_id=chat_id)
+        if not watches:
+            return "No watched nodes yet. Send /watch <0xNodeAddress> (privacy: public node addresses only, zero PII)."
+        ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
+        snaps = [
+            evaluate_node_snapshot(
+                w["address"],
+                version_map=ver_map,
+                modal_version=modal_ver,
+                leaderboard_map=lb_map,
+                now_unix=now_unix,
+            )
+            for w in watches
+        ]
+        lines = [format_operator_morning_line(snaps)]
+        for s in snaps:
+            ver_txt = s.version or "unknown"
+            lines.append(
+                f"- {s.address[:12]}.. | ver={ver_txt} | pings={s.ping_counter} | commits={s.commit_counter} | {'OK' if s.healthy else ', '.join(s.alerts)}"
+            )
+        return "\n".join(lines)
+
+    return (
+        "Night Shift Watch Commands:\n"
+        "/watch <0xAddress> — subscribe to node alerts\n"
+        "/unwatch <0xAddress> — unsubscribe\n"
+        "/status — check watched node health\n"
+        "Privacy: only public node addresses and Telegram chat ID are stored."
+    )
+
+
+def run_watch_tick(
+    config: NightShiftConfig,
+    *,
+    db_path: Path | None = None,
+    http_client: httpx.Client | None = None,
+    telegram_client: httpx.Client | None = None,
+    poll_commands: bool = False,
+    last_update_offset: int = 0,
+    now_unix: int | None = None,
+) -> dict[str, Any]:
+    """Poll optional Telegram commands and evaluate all watched node alerts."""
+    target_db = db_path or config.db_path
+    init_db(target_db)
+    next_offset = last_update_offset
+    commands_handled = 0
+
+    if poll_commands and config.telegram_bot_token:
+        updates = fetch_telegram_updates(
+            bot_token=config.telegram_bot_token,
+            offset=last_update_offset,
+            client=telegram_client or http_client,
+        )
+        for upd in updates:
+            uid = int(upd.get("update_id") or 0)
+            next_offset = max(next_offset, uid + 1)
+            msg = upd.get("message") or {}
+            text = str(msg.get("text") or "").strip()
+            chat = msg.get("chat") or {}
+            cid = str(chat.get("id") or "").strip()
+            if cid and text.startswith("/"):
+                reply = handle_telegram_command(
+                    text,
+                    chat_id=cid,
+                    config=config,
+                    db_path=target_db,
+                    http_client=http_client,
+                    now_unix=now_unix,
+                )
+                send_telegram_message(
+                    reply,
+                    bot_token=config.telegram_bot_token,
+                    chat_id=cid,
+                    client=telegram_client,
+                )
+                commands_handled += 1
+
+    watches = list_node_watches(target_db)
+    alerts_sent = 0
+    if watches:
+        ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
+        for w in watches:
+            snap = evaluate_node_snapshot(
+                w["address"],
+                version_map=ver_map,
+                modal_version=modal_ver,
+                leaderboard_map=lb_map,
+                now_unix=now_unix,
+            )
+            # Compare by kind: the stale alert's minutes change every tick and must not re-alert.
+            prev_kinds = {alert_kind(a) for a in (w.get("last_state") or {}).get("alerts") or []}
+            new_alerts = [a for a in snap.alerts if alert_kind(a) not in prev_kinds]
+            if new_alerts and config.telegram_bot_token:
+                alert_msg = f"Node Watch Alert ({snap.address[:12]}..): {'; '.join(new_alerts)}"
+                res = send_telegram_message(
+                    alert_msg,
+                    bot_token=config.telegram_bot_token,
+                    chat_id=w["chat_id"],
+                    client=telegram_client,
+                )
+                if res.ok:
+                    alerts_sent += 1
+            update_node_watch_state(
+                target_db,
+                chat_id=w["chat_id"],
+                address=w["address"],
+                state={
+                    "alerts": snap.alerts,
+                    "healthy": snap.healthy,
+                    "version": snap.version,
+                    "commit_counter": snap.commit_counter,
+                    "ping_counter": snap.ping_counter,
+                },
+            )
+
+    return {
+        "watches_evaluated": len(watches),
+        "commands_handled": commands_handled,
+        "alerts_sent": alerts_sent,
+        "next_update_offset": next_offset,
+    }

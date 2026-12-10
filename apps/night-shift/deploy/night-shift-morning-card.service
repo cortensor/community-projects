@@ -1,0 +1,12 @@
+[Unit]
+Description=Post the Night Shift morning chart card after the morning report
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nightshift
+WorkingDirectory=/home/nightshift/night-shift
+EnvironmentFile=/home/nightshift/night-shift/.env
+ExecStart=/bin/bash -c 'exec /home/nightshift/night-shift/.venv/bin/night-shift --root /home/nightshift/night-shift morning-card --automatic-restarts "$(systemctl show night-shift -p NRestarts --value)"'
+TimeoutStartSec=300
