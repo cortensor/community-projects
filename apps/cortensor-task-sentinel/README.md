@@ -25,7 +25,19 @@ CORTENSOR_API_KEY=<key> uv run sentinel --live --provider portal
 
 # Deterministic offline check
 uv run sentinel
+
+# Real agent loop against a scripted local server (offline, no model)
+uv run sentinel --live --provider replay
+uv run sentinel --live --provider replay --scenario rewrite
+
+# Batch of tasks, signed receipts, and a quorum of two validators
+CORTENSOR_VALIDATOR_ID=val-a uv run sentinel batch examples/tasks.jsonl --out a.jsonl
+CORTENSOR_VALIDATOR_ID=val-b uv run sentinel batch examples/tasks.jsonl --out b.jsonl
+uv run sentinel verify a.jsonl
+uv run sentinel quorum a.jsonl b.jsonl --min 2
 ```
+
+Replay is scripted, so it shows the agent loop, the tool calls and the rewrite guard, and it says nothing about how a real model behaves. Receipts are signed with HMAC and a shared key, so a public verifier would need public key signatures instead. The standalone README section "Fit with Cortensor validation" maps this to the validator docs.
 
 ## Verification Receipts
 

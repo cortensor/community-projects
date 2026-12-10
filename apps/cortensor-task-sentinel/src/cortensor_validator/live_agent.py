@@ -47,6 +47,14 @@ PRESETS: dict[str, dict[str, Any]] = {
         "api_key_env": "CORTENSOR_API_KEY",
         "timeout_seconds": 600,
     },
+    # A scripted server on 127.0.0.1 started by `sentinel --live --provider replay`.
+    # It is not a model. The URL is filled in at run time.
+    "replay": {
+        "base_url": "",
+        "model": "replay-scripted",
+        "api_key": "replay",
+        "timeout_seconds": 60,
+    },
 }
 
 
@@ -61,16 +69,22 @@ class LiveResult:
     llm_calls_by_purpose: dict[str, int] = field(default_factory=dict)
 
 
-def write_agent_config(preset: str, runtime_dir: Path) -> Path:
+def write_agent_config(preset: str, runtime_dir: Path, base_url: str | None = None) -> Path:
     """Write an OpenMinion agents.json for the chosen preset and return its path.
 
-    SENTINEL_BASE_URL and SENTINEL_MODEL override the preset values.
+    SENTINEL_BASE_URL and SENTINEL_MODEL override the preset values, except for
+    replay, which always uses the scripted server URL passed in as base_url.
     """
     if preset not in PRESETS:
         raise ValueError(f"unknown provider preset {preset!r}; choose from {sorted(PRESETS)}")
     cfg = dict(PRESETS[preset])
-    cfg["base_url"] = os.getenv("SENTINEL_BASE_URL", cfg["base_url"])
-    cfg["model"] = os.getenv("SENTINEL_MODEL", cfg["model"])
+    if preset == "replay":
+        cfg["base_url"] = base_url or ""
+        if not cfg["base_url"]:
+            raise ValueError("replay needs the scripted server URL as base_url")
+    else:
+        cfg["base_url"] = os.getenv("SENTINEL_BASE_URL", cfg["base_url"])
+        cfg["model"] = os.getenv("SENTINEL_MODEL", cfg["model"])
     if not cfg["model"]:
         raise ValueError(
             "set SENTINEL_MODEL to a model your server serves, e.g. SENTINEL_MODEL=llama3.1"
@@ -86,7 +100,7 @@ def write_agent_config(preset: str, runtime_dir: Path) -> Path:
         # authenticity check denies the turn (see docs/cortensor_openminion_feedback_report.md).
         "agents": {AGENT_ID: agent_cfg},
     }
-    if preset == "portal":
+    if preset in ("portal", "replay"):
         # Decentralized Cortensor Portal routers take ~20 to 90 s per completion.
         # Disabling OpenMinion's pre-turn reflection and memory extraction keeps
         # end-to-end verification turns inside the 900 s ceiling while leaving

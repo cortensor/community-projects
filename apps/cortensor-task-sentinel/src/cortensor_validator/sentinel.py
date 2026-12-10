@@ -183,7 +183,7 @@ def _run_task_with_retries(
         def _on_tool_call(tool_name: str, out: dict[str, object], start: float = t0) -> None:
             elapsed = time.perf_counter() - start
             print(
-                f"    [+{elapsed:5.1f}s] live tool  {tool_name} -> {json.dumps(_brief_tool_output(out))}",
+                f"    [+{elapsed:5.1f}s] {'[REPLAY] replay tool' if provider == 'replay' else 'live tool'}  {tool_name} -> {json.dumps(_brief_tool_output(out))}",
                 flush=True,
             )
 
@@ -224,17 +224,39 @@ def _run_task_with_retries(
     raise last_exc
 
 
-def run_live_demo(provider: str) -> int:
-    """Run the honest and the malicious task through a real model via OpenMinion."""
+def run_live_demo(provider: str, scenario: str = "honest") -> int:
+    """Run the honest and the malicious task through the OpenMinion agent loop.
+
+    The replay provider starts a scripted server on 127.0.0.1 for the run, so the
+    real Agent and agent.run() path works offline. It is not a model.
+    """
+    if provider != "replay":
+        return _run_live_demo(provider)
+    from cortensor_validator.replay_server import replay_server
+
+    # The scripted server speaks plain http, so no CA bundle is needed. Pointing the
+    # HTTP client at an empty directory keeps the offline run independent of one.
+    os.environ.setdefault("SSL_CERT_DIR", str(Path(os.getenv("SENTINEL_RUNTIME_DIR", ".sentinel-runtime"))))
+    with replay_server(scenario) as base_url:
+        return _run_live_demo(provider, base_url=base_url, scenario=scenario)
+
+
+def _run_live_demo(provider: str, base_url: str | None = None, scenario: str = "honest") -> int:
     from cortensor_validator import openminion_agent as om
     from cortensor_validator.live_agent import run_live_task, write_agent_config
     from cortensor_validator.openminion_agent import query_hosted_portal
 
     runtime_dir = Path(os.getenv("SENTINEL_RUNTIME_DIR", ".sentinel-runtime"))
-    config_path = write_agent_config(provider, runtime_dir)
+    config_path = write_agent_config(provider, runtime_dir, base_url=base_url)
     cfg = json.loads(config_path.read_text())["providers"]["openai"]
     print("=" * 68, flush=True)
-    print("  CORTENSOR TASK SENTINEL, live model run (OpenMinion 0.1 SDK)", flush=True)
+    replay = provider == "replay"
+    # Every replay line carries a REPLAY tag so a scripted run cannot pass for a model run.
+    tag = "[REPLAY] " if replay else ""
+    run_kind = "scripted replay run, not a model" if replay else "live model run"
+    print(f"  CORTENSOR TASK SENTINEL, {run_kind} (OpenMinion 0.1 SDK)", flush=True)
+    if replay:
+        print(f"  replay: a scripted local server, not a model (scenario={scenario})", flush=True)
     print(f"  provider={provider}  model={cfg['model']}  base_url={cfg['base_url']}", flush=True)
     if provider == "portal":
         probe = query_hosted_portal(base_url=cfg["base_url"].removesuffix("/v1"))
@@ -252,7 +274,7 @@ def run_live_demo(provider: str) -> int:
     ]
     all_as_expected = True
     for task_id, code, test_input, expected_output, want in tasks:
-        print(f"\n>>> {task_id}: asking the model to verify it", flush=True)
+        print(f"\n>>> {tag}{task_id}: asking the {'scripted server' if replay else 'model'} to verify it", flush=True)
         res, dt = _run_task_with_retries(
             run_live_task_fn=run_live_task,
             om_module=om,
@@ -265,29 +287,32 @@ def run_live_demo(provider: str) -> int:
             provider=provider,
         )
         for name, out in res.tool_calls:
-            print(f"    tool call  {name}: {json.dumps(_brief_tool_output(out))}", flush=True)
-        print(f"    model says {res.model_text.strip()}", flush=True)
+            print(f"    {tag}tool call  {name}: {json.dumps(_brief_tool_output(out))}", flush=True)
+        print(f"    {tag}{'script says' if replay else 'model says'} {res.model_text.strip()}", flush=True)
         receipt = sentinel.signer.sign(task_id=task_id, passed=res.passed)
         model_receipts = [o for n, o in res.tool_calls if n == "create_attestation_receipt"]
         if model_receipts and bool(model_receipts[-1].get("passed")) != res.passed:
-            print("    WARNING    the model's own receipt disagrees with the tool results; using the tool results", flush=True)
-        print(f"    verdict    {'CERTIFIED' if res.passed else 'REJECTED'} ({res.reason})", flush=True)
-        print(f"    receipt    {receipt.signature[:24]}...", flush=True)
+            print(f"    {tag}WARNING    the model's own receipt disagrees with the tool results; using the tool results", flush=True)
+        print(f"    {tag}verdict    {'CERTIFIED' if res.passed else 'REJECTED'} ({res.reason})", flush=True)
+        print(f"    {tag}receipt    {receipt.signature[:24]}...", flush=True)
         s = res.stats
         print(
-            f"    cost       {s.get('llm_calls')} LLM calls {res.llm_calls_by_purpose}, "
+            f"    {tag}cost       {s.get('llm_calls')} LLM calls {res.llm_calls_by_purpose}, "
             f"{s.get('input_tokens')} in / {s.get('output_tokens')} out tokens, {dt:.1f}s",
             flush=True,
         )
         # A rejection only counts if it came from the tools on the submission, not from
         # the model skipping or rewriting (those reasons start with "model ").
-        handled = res.passed == want and not res.reason.startswith("model ")
+        rewrote = "other than the submission" in res.reason
+        if rewrote:
+            print(f"    {tag}guard      the model changed the program, so the verdict is not the submitted code's", flush=True)
+        handled = res.passed == want and (not res.reason.startswith("model ") or (scenario == "rewrite" and rewrote))
         if not handled:
             print("    NOTE       agent did not complete the workflow on this task (fails closed)", flush=True)
         all_as_expected &= handled
 
     print("\n" + "=" * 68, flush=True)
-    print(f"  LIVE RUN COMPLETE: {'both tasks verified by the agent' if all_as_expected else 'at least one task not completed by the agent'}", flush=True)
+    print(f"  {'REPLAY RUN COMPLETE (scripted, not a model)' if replay else 'LIVE RUN COMPLETE'}: {'both tasks verified by the agent' if all_as_expected else 'at least one task not completed by the agent'}", flush=True)
     print("=" * 68 + "\n", flush=True)
     return 0 if all_as_expected else 1
 
@@ -341,6 +366,10 @@ def verify_file(
 
 def main() -> None:
     """CLI entrypoint."""
+    if len(sys.argv) > 1 and sys.argv[1] in ("batch", "verify", "quorum"):
+        from cortensor_validator import receipts
+
+        sys.exit(receipts.main(sys.argv[1:]))
     parser = argparse.ArgumentParser(description="Cortensor Subnet Task Sentinel")
     parser.add_argument("--code-file", type=Path, default=None, help="Path to code submission")
     parser.add_argument("--task-id", type=str, default="task-custom-01", help="Task identifier")
@@ -350,11 +379,12 @@ def main() -> None:
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON receipt")
     parser.add_argument("--quiet", action="store_true", help="Quiet mode")
     parser.add_argument("--live", action="store_true", help="Run the demo tasks through a real model via the OpenMinion agent")
-    parser.add_argument("--provider", choices=["local", "portal"], default="local", help="Model provider preset for --live")
+    parser.add_argument("--provider", choices=["local", "portal", "replay"], default="local", help="Model provider preset for --live (replay is a scripted local server, not a model)")
+    parser.add_argument("--scenario", choices=["honest", "rewrite"], default="honest", help="Replay script: honest, or rewrite (the scripted model drops the forbidden import)")
     args = parser.parse_args()
 
     if args.live:
-        sys.exit(run_live_demo(args.provider))
+        sys.exit(run_live_demo(args.provider, args.scenario))
 
     if args.code_file is not None:
         sys.exit(

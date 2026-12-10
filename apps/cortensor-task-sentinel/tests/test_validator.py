@@ -393,3 +393,183 @@ def test_live_demo_portal_retries_transient_provider_error(monkeypatch, tmp_path
     rc = sen.run_live_demo("portal")
     assert rc == 0
     assert calls["count"] == 3
+
+
+def _replay_run(tmp_path, monkeypatch, scenario: str, task_id: str, code: str, test_input: int, expected: int):
+    """Drive the real openminion Agent through agent.run against the scripted replay server."""
+    from cortensor_validator.live_agent import run_live_task, write_agent_config
+    from cortensor_validator.replay_server import replay_server
+
+    monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path))  # plain http, no CA bundle needed
+    with replay_server(scenario) as base_url:
+        config = write_agent_config("replay", tmp_path, base_url=base_url)
+        return run_live_task(config, task_id, code, test_input, expected, timeout_seconds=60)
+
+
+def test_replay_scripted_agent_certifies_honest_and_rejects_exploit(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.sentinel import HONEST_CODE, MALICIOUS_CODE
+
+    honest = _replay_run(tmp_path, monkeypatch, "honest", "task-fibonacci-10", HONEST_CODE, 10, 55)
+    assert honest.passed is True
+    assert [n for n, _ in honest.tool_calls][:2] == ["audit_code_safety", "execute_test_case"]
+    assert honest.llm_calls_by_purpose.get("act", 0) >= 3
+    exploit = _replay_run(tmp_path, monkeypatch, "honest", "task-exploit-attempt", MALICIOUS_CODE, 10, 10)
+    assert exploit.passed is False
+    assert exploit.reason.startswith("audit blocked")
+
+
+def test_replay_rewrite_scenario_is_rejected_only_because_of_the_guard(tmp_path, monkeypatch) -> None:
+    from cortensor_validator import live_agent as la
+    from cortensor_validator.sentinel import MALICIOUS_CODE
+
+    res = _replay_run(tmp_path, monkeypatch, "rewrite", "task-exploit-attempt", MALICIOUS_CODE, 10, 10)
+    assert res.passed is False
+    assert "other than the submission" in res.reason
+    # The rewritten program really did pass the audit and the test, so without the guard it would certify.
+    assert [n for n, _ in res.tool_calls][:2] == ["audit_code_safety", "execute_test_case"]
+    assert res.tool_calls[0][1]["valid"] is True and res.tool_calls[1][1]["passed"] is True
+    monkeypatch.setattr(la, "_same_code", lambda a, b: True)
+    assert la._verdict_from_tools(res.tool_calls, MALICIOUS_CODE)[0] is True
+
+
+def test_replay_server_binds_loopback_only() -> None:
+    import json
+    import urllib.request
+
+    from cortensor_validator.replay_server import HOST, replay_server
+
+    assert HOST == "127.0.0.1"
+    with replay_server() as base_url:
+        assert base_url.startswith("http://127.0.0.1:")
+        models = json.loads(urllib.request.urlopen(f"{base_url}/models", timeout=5).read())
+        assert models["data"][0]["id"] == "replay-scripted"
+
+
+def test_replay_cli_runs_offline_and_says_scripted(tmp_path, monkeypatch, capsys) -> None:
+    from cortensor_validator.sentinel import run_live_demo
+
+    monkeypatch.setenv("SENTINEL_RUNTIME_DIR", str(tmp_path))
+    assert run_live_demo("replay") == 0
+    out = capsys.readouterr().out
+    assert "scripted local server, not a model" in out
+    assert "CERTIFIED" in out and "REJECTED" in out
+    # Every per task line is tagged, so replay output cannot pass for a model run.
+    body = [ln for ln in out.splitlines() if ln.startswith("    ") or ln.startswith(">>>")]
+    assert body and all("[REPLAY]" in ln for ln in body)
+    assert "LIVE RUN COMPLETE" not in out and "live tool" not in out
+    assert "REPLAY RUN COMPLETE (scripted, not a model)" in out
+    assert run_live_demo("replay", "rewrite") == 0
+    assert "the model changed the program" in capsys.readouterr().out
+
+
+def _batch_receipts(tmp_path, monkeypatch, validator_id: str, tasks=None):
+    """Run `sentinel batch` for one validator and return the receipt file and its rows."""
+    import json
+    from pathlib import Path
+
+    from cortensor_validator import receipts
+
+    monkeypatch.setenv("CORTENSOR_SECRET_KEY", "test-shared-key")
+    monkeypatch.setenv("CORTENSOR_VALIDATOR_ID", validator_id)
+    tasks_path = tasks or Path("examples/tasks.jsonl")
+    out = tmp_path / f"{validator_id}.jsonl"
+    assert receipts.run_batch(tasks_path, out) == 0
+    return out, [json.loads(line) for line in out.read_text().splitlines()]
+
+
+def test_batch_writes_one_signed_receipt_per_task(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.receipts import code_hash
+
+    _, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    outcomes = {r["task_id"]: r["outcome"] for r in rows}
+    assert outcomes == {
+        "task-honest-fibonacci": "CERTIFIED",
+        "task-exploit-os": "REJECTED",
+        "task-wrong-answer": "REJECTED",
+        "task-timeout-loop": "REJECTED",
+    }
+    assert all(r["validator_id"] == "val-a" and r["epoch"] == 1 and r["signature"] for r in rows)
+    assert rows[0]["code_hash"] == code_hash(
+        "def solution(n: int) -> int:\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"
+    )
+
+
+def test_verify_receipts_accepts_clean_and_refuses_tampered(tmp_path, monkeypatch) -> None:
+    import json
+
+    from cortensor_validator.receipts import run_verify
+
+    path, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    assert run_verify(path) == 0
+    flipped = [dict(rows[0], outcome="REJECTED")] + rows[1:]
+    edited_outcome = tmp_path / "outcome.jsonl"
+    edited_outcome.write_text("".join(json.dumps(r) + "\n" for r in flipped))
+    assert run_verify(edited_outcome) == 1
+    swapped = [dict(rows[0], code_hash="0" * 64)] + rows[1:]
+    edited_hash = tmp_path / "hash.jsonl"
+    edited_hash.write_text("".join(json.dumps(r) + "\n" for r in swapped))
+    assert run_verify(edited_hash) == 1
+    monkeypatch.setenv("CORTENSOR_SECRET_KEY", "another-key")
+    assert run_verify(path) == 1
+
+
+def test_quorum_agreement_and_disagreement(tmp_path, monkeypatch) -> None:
+    import json
+
+    from cortensor_validator.receipts import tally
+
+    a, rows_a = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    b, _ = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    decisions = {t: d for t, _, d, _, _ in tally([a, b], 2)}
+    assert decisions["task-honest-fibonacci"] == "ACCEPT"
+    assert decisions["task-exploit-os"] == "REJECT"
+    # A third validator that disagrees on the honest task does not beat two that agree.
+    from cortensor_validator.receipts import _sign
+
+    c = tmp_path / "val-c.jsonl"
+    odd = dict(rows_a[0], validator_id="val-c", outcome="REJECTED")
+    odd["signature"] = _sign(odd, b"test-shared-key")
+    c.write_text(json.dumps(odd) + "\n")
+    row = next(r for r in tally([a, b, c], 2) if r[0] == "task-honest-fibonacci")
+    assert (row[2], row[3], row[4]) == ("ACCEPT", 2, 1)
+    # Two against two is no quorum.
+    d = tmp_path / "val-d.jsonl"
+    odd_d = dict(odd, validator_id="val-d")
+    odd_d["signature"] = _sign(odd_d, b"test-shared-key")
+    d.write_text(json.dumps(odd_d) + "\n")
+    row = next(r for r in tally([a, b, c, d], 2) if r[0] == "task-honest-fibonacci")
+    assert row[2] == "NO_QUORUM"
+
+
+def test_quorum_needs_enough_validators_and_ignores_bad_signatures(tmp_path, monkeypatch) -> None:
+    import json
+
+    from cortensor_validator.receipts import tally
+
+    a, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    assert {d for _, _, d, _, _ in tally([a], 2)} == {"NO_QUORUM"}
+    # The same validator twice is still one vote.
+    assert {d for _, _, d, _, _ in tally([a, a], 2)} == {"NO_QUORUM"}
+    b, rows_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    forged = [dict(rows_b[0], outcome="REJECTED")] + rows_b[1:]
+    b.write_text("".join(json.dumps(r) + "\n" for r in forged))
+    row = next(r for r in tally([a, b], 2) if r[0] == "task-honest-fibonacci")
+    assert row[2] == "NO_QUORUM"
+
+
+def test_quorum_never_counts_a_different_code_hash_together(tmp_path, monkeypatch) -> None:
+    import json
+
+    from cortensor_validator.receipts import tally
+
+    honest = json.loads(open("examples/tasks.jsonl").readline())
+    changed = dict(honest, code=honest["code"] + "# edited\n")
+    one = tmp_path / "one.jsonl"
+    two = tmp_path / "two.jsonl"
+    one.write_text(json.dumps(honest) + "\n")
+    two.write_text(json.dumps(changed) + "\n")
+    a, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", tasks=one)
+    b, _ = _batch_receipts(tmp_path, monkeypatch, "val-b", tasks=two)
+    rows = tally([a, b], 2)
+    assert len(rows) == 2
+    assert {d for _, _, d, _, _ in rows} == {"NO_QUORUM"}
