@@ -523,6 +523,9 @@ def test_quorum_agreement_and_disagreement(tmp_path, monkeypatch) -> None:
     decisions = {t: d for t, _, d, _, _ in tally([a, b], 2)}
     assert decisions["task-honest-fibonacci"] == "ACCEPT"
     assert decisions["task-exploit-os"] == "REJECT"
+    from cortensor_validator.receipts import run_quorum
+
+    assert run_quorum([a, b], 2) == 0
     # A third validator that disagrees on the honest task does not beat two that agree.
     from cortensor_validator.receipts import _sign
 
@@ -541,7 +544,7 @@ def test_quorum_agreement_and_disagreement(tmp_path, monkeypatch) -> None:
     assert row[2] == "NO_QUORUM"
 
 
-def test_quorum_needs_enough_validators_and_ignores_bad_signatures(tmp_path, monkeypatch) -> None:
+def test_quorum_needs_enough_validators_and_ignores_bad_signatures(tmp_path, monkeypatch, capsys) -> None:
     import json
 
     from cortensor_validator.receipts import tally
@@ -555,6 +558,11 @@ def test_quorum_needs_enough_validators_and_ignores_bad_signatures(tmp_path, mon
     b.write_text("".join(json.dumps(r) + "\n" for r in forged))
     row = next(r for r in tally([a, b], 2) if r[0] == "task-honest-fibonacci")
     assert row[2] == "NO_QUORUM"
+    # The CLI exits 1 when any task lacks a quorum and reports the dropped receipt.
+    from cortensor_validator.receipts import run_quorum
+
+    assert run_quorum([a, b], 2) == 1
+    assert "dropped 1 receipt(s) with an invalid signature" in capsys.readouterr().out
 
 
 def test_quorum_never_counts_a_different_code_hash_together(tmp_path, monkeypatch) -> None:

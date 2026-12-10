@@ -308,7 +308,7 @@ def _run_live_demo(provider: str, base_url: str | None = None, scenario: str = "
             print(f"    {tag}guard      the model changed the program, so the verdict is not the submitted code's", flush=True)
         handled = res.passed == want and (not res.reason.startswith("model ") or (scenario == "rewrite" and rewrote))
         if not handled:
-            print("    NOTE       agent did not complete the workflow on this task (fails closed)", flush=True)
+            print(f"    {tag}NOTE       agent did not complete the workflow on this task (fails closed)", flush=True)
         all_as_expected &= handled
 
     print("\n" + "=" * 68, flush=True)

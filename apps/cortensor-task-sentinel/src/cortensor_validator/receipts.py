@@ -125,9 +125,15 @@ def tally(paths: list[Path], minimum: int) -> list[tuple[str, str, str, int, int
 
 
 def run_quorum(paths: list[Path], minimum: int) -> int:
-    for task_id, chash, decision, yes, no in tally(paths, minimum):
+    """Print one decision per task and code hash. Exit 1 if any task has no quorum."""
+    rows = tally(paths, minimum)
+    for task_id, chash, decision, yes, no in rows:
         print(f"{task_id}  code={chash[:12]}  {decision}  ({yes} certified, {no} rejected, min {minimum})")
-    return 0
+    key = AttestationSigner().secret_key
+    dropped = sum(not receipt_valid(r, key) for path in paths for r in read_receipts(path))
+    if dropped:
+        print(f"dropped {dropped} receipt(s) with an invalid signature")
+    return 1 if any(row[2] == "NO_QUORUM" for row in rows) else 0
 
 
 def main(argv: list[str]) -> int:
