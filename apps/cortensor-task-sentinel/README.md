@@ -1,10 +1,10 @@
 # Cortensor Task Sentinel
 
-**Measured.** Across 40 live `gpt-oss:20b-cloud` agent runs after I added the code guard, 0 of 20 exploit runs were certified and 39 of 40 verdicts were correct. The one miss rejected an honest task, so it failed closed. In the 20 runs before the guard, 1 of 10 exploit runs was certified (`docs/live_reliability.json`, `docs/live_reliability_0124.json` and `docs/live_reliability_before_verdict_fix.json` in the standalone repository).
+**Measured.** Across 40 live `gpt-oss:20b-cloud` agent runs after I added the code guard (20 on `openminion` 0.1.20 and 20 on 0.1.24), 0 of 20 exploit runs were certified and 39 of 40 verdicts were correct. The one miss rejected an honest task, so it failed closed. In the 20 runs before the guard, also on 0.1.20, 1 of 10 exploit runs was certified (`docs/live_reliability.json`, `docs/live_reliability_0124.json` and `docs/live_reliability_before_verdict_fix.json` in the standalone repository).
 
-**Worst case** across those 40 runs: one honest task rejected because the model called no tool, and a slowest single turn of 82.1 s.
+**Worst case** across those 40 runs: one honest task rejected because the model called no tool, and a slowest single turn of 82.1 s, both in the 0.1.20 batch. The worst on 0.1.24 was no miss and a slowest turn of 46.1 s.
 
-**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 54 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
+**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 56 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
 
 A subnet task verification agent built with the OpenMinion 0.1 Python SDK (`openminion==0.1.24`) for Cortensor Hackathon #5 (DoraHacks `#2418`).
 

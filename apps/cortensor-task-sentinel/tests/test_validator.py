@@ -782,6 +782,8 @@ def test_batch_fails_closed_on_a_missing_input_or_unwritable_output(tmp_path, ca
         ('{"task_id": ["t1"], "code": "x", "input": 1, "expected": 1}\n', None, "line 1 has a non-string task_id"),
         ('{"task_id": "t1", "code": 5, "input": 1, "expected": 1}\n', None, "line 1 has a non-string code"),
         (b'{"task_id": "t\xff"}\n', None, "is not UTF-8 text"),
+        ('{"task_id": "\\ud800", "code": "x", "input": 1, "expected": 1}\n', None, "cannot be encoded as UTF-8"),
+        ("[" * 100000 + "\n", None, "nested too deeply"),
     ],
 )
 def test_batch_fails_closed_on_malformed_tasks_or_key(tmp_path, capsys, tasks_text, key_text, reason) -> None:

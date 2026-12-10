@@ -180,7 +180,7 @@ the submitted code, not from the model's reply.
 - Follow-up issues filed upstream from these findings, each with a minimal repro on `dev` `0c99b454` (2026-11-27): [#887](https://github.com/openminion/openminion/issues/887) (a `@tool` returning a dataclass or Pydantic model fails the turn while stats report 0 tool calls, finding 3E), [#888](https://github.com/openminion/openminion/issues/888) (opt-in HTTP retry for Cortensor Portal, since `runtime.provider_retry_max_attempts` is ignored there, finding 3L) and [#889](https://github.com/openminion/openminion/issues/889) (transcript recovery after a turn timeout hits a closed SQLite connection, finding 3L).
 
 ### K. OpenMinion 0.1.24 Re-Verification (2026-11-24 UTC)
-- Upgraded `pyproject.toml` and `uv.lock` to PyPI `openminion==0.1.24`. All 21 offline tests in `tests/test_validator.py` passed unchanged on that date (the suite has 54 tests now).
+- Upgraded `pyproject.toml` and `uv.lock` to PyPI `openminion==0.1.24`. All 21 offline tests in `tests/test_validator.py` passed unchanged on that date (the suite has 56 tests now).
 - Earlier `0.1.24` smoke runs with `gpt-oss:20b-cloud` still reproduced finding 3G2 (4-call skipped workflow with 0 tool calls) and finding 3A (model rewriting an `os.system` exploit before auditing it), both rejected fail-closed by `_verdict_from_tools`.
 - Clean paired `0.1.24` receipt saved at `outputs/live_model_run_receipt.json`: honest Fibonacci certified in 10 LLM calls (24.7 s), `os.system` exploit blocked in 9 LLM calls (34.9 s).
 

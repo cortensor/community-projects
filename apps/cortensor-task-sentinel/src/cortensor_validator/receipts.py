@@ -121,8 +121,8 @@ def read_tasks(tasks_path: Path) -> list[dict[str, Any]] | str:
             continue
         try:
             task = json.loads(line)
-        except ValueError:
-            return f"{tasks_path} line {n} is not JSON"
+        except (ValueError, RecursionError):
+            return f"{tasks_path} line {n} is not JSON or is nested too deeply"
         if not isinstance(task, dict):
             return f"{tasks_path} line {n} is not a JSON object"
         missing = [field for field in TASK_FIELDS if field not in task]
@@ -131,6 +131,10 @@ def read_tasks(tasks_path: Path) -> list[dict[str, Any]] | str:
         wrong = [field for field in ("task_id", "code") if not isinstance(task[field], str)]
         if wrong:
             return f"{tasks_path} line {n} has a non-string {', '.join(wrong)}"
+        try:
+            json.dumps(task, ensure_ascii=False).encode("utf-8")
+        except UnicodeEncodeError:
+            return f"{tasks_path} line {n} has text that cannot be encoded as UTF-8"
         tasks.append(task)
     return tasks
 
