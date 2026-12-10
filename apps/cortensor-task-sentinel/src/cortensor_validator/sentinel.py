@@ -366,7 +366,7 @@ def verify_file(
 
 def main() -> None:
     """CLI entrypoint."""
-    if len(sys.argv) > 1 and sys.argv[1] in ("batch", "verify", "quorum"):
+    if len(sys.argv) > 1 and sys.argv[1] in ("keygen", "batch", "verify", "quorum"):
         from cortensor_validator import receipts
 
         sys.exit(receipts.main(sys.argv[1:]))

@@ -20,7 +20,7 @@ Every number below comes from a run I recorded. Raw data is in the repo:
 
 Cortensor Task Sentinel checks code that miners submit to a Cortensor subnet. An `openminion.Agent`
 backed by a real model receives the task and decides which tools to call: an AST safety audit, a
-time-limited test run, and an HMAC-signed receipt. The verdict is computed from the tool results on
+time-limited test run, and a signed receipt (HMAC for the single task demo receipt, ed25519 for the batch receipts that `sentinel verify` and `quorum` check against trusted public keys). The verdict is computed from the tool results on
 the submitted code, not from the model's reply.
 
 `uv run sentinel --live` runs one honest and one malicious submission through the agent.
@@ -74,7 +74,7 @@ the submitted code, not from the model's reply.
   - Steps: (1) write an `agents.json` whose agent profile sets only `"provider": "openai"`. (2) Build `Agent(config_path=...)` with one tool. (3) Call `agent.run(prompt)`. The exact prompt and config of that first failing run were not saved.
   - Expected: the turn runs, or at most logs a warning, because the mode is `warn`.
   - Actual: `RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)`.
-  - Evidence: error text above, source reading of `modules/controlplane/channels/authenticity.py` and `base/config/core.py`, and the working config at `src/cortensor_validator/live_agent.py:81` with its comment at lines 85-86. Test `test_live_config_sets_channel_and_requires_model` covers the fixed config. No secrets are involved.
+  - Evidence: error text above, source reading of `modules/controlplane/channels/authenticity.py` and `base/config/core.py`, and the working config at `src/cortensor_validator/live_agent.py:95` with its comment at lines 99-100. Test `test_live_config_sets_channel_and_requires_model` covers the fixed config. No secrets are involved.
 - **Suggestion**: default `default_channel` to `console` for SDK use, or treat an empty channel as a
   warning in `warn` mode. I checked this against the source (`modules/controlplane/channels/authenticity.py`
   and `base/config/core.py`). I could not search open issues from my environment.
@@ -87,7 +87,7 @@ the submitted code, not from the model's reply.
   - Steps: (1) run the 3B config so the first turn fails. (2) Fix `default_channel` to `console`. (3) Call `agent.run()` again with the same `session_id` (`try1`).
   - Expected: the second turn runs on the fixed config.
   - Actual: `ValueError: Session 'try1' belongs to channel '', not 'console'`.
-  - Evidence: error text only. No capture file was kept. The fix is visible at `src/cortensor_validator/live_agent.py:184`, where the session id carries a random suffix.
+  - Evidence: error text only. No capture file was kept. The fix is visible at `src/cortensor_validator/live_agent.py:198`, where the session id carries a random suffix.
 
 ### D. Bare `@tool` blocks non-interactive runs on an approval prompt
 - With plain `@tool`, a pure function was classified `Risk: write`, `Reversibility: unknown`.
@@ -133,7 +133,7 @@ the submitted code, not from the model's reply.
   - Steps: (1) build the live agent against a slow local model. (2) Call `agent.run(prompt)` without `timeout_seconds`. (3) Time the turn.
   - Expected: a turn that is still making progress is allowed to finish, or the default is documented next to `run()`.
   - Actual: the turn stopped at 90.00 s while the model was still working.
-  - Evidence: the timing above only. No capture file was kept. The fix is the explicit `timeout_seconds` passed at `src/cortensor_validator/live_agent.py:186`.
+  - Evidence: the timing above only. No capture file was kept. The fix is the explicit `timeout_seconds` passed at `src/cortensor_validator/live_agent.py:200`.
 
 ### G2. `forced_tools` does not guarantee the forced call
 - With `forced_tools=["audit_code_safety"]`, 2 of 20 recorded turns ended with no tool call at all.
@@ -143,7 +143,7 @@ the submitted code, not from the model's reply.
 - **Suggestion**: if a forced tool was not called, raise or mark the result, so callers do not have
   to detect it themselves.
 - **Repro**
-  - Steps: (1) build the live agent with `forced_tools=["audit_code_safety"]` (`src/cortensor_validator/live_agent.py:183`). (2) Run one turn per task against `gpt-oss:20b-cloud`. (3) Inspect `tool_calls` for each row.
+  - Steps: (1) build the live agent with `forced_tools=["audit_code_safety"]` (`src/cortensor_validator/live_agent.py:197`). (2) Run one turn per task against `gpt-oss:20b-cloud`. (3) Inspect `tool_calls` for each row.
   - Expected: `audit_code_safety` is the first call on every turn.
   - Actual: 2 of 20 recorded turns made no tool call.
   - Evidence: the `llm_calls`, `tools` and `model_text` fields per row in `docs/live_reliability.json`, plus the 4-call skipped workflow in section 3K. The shell command used for that batch was not saved. The 0.1.24 batch in section 5 was run with `scripts/reliability_batch.py`, which is committed.
@@ -176,13 +176,13 @@ the submitted code, not from the model's reply.
   - Actual: `ImportError: cannot import name 'ToolExecutionBatch' from partially initialized module 'openminion.modules.tool.executor' (most likely due to a circular import)`.
   - Evidence: rerun on 2026-12-09 with 0.1.24, and on upstream `dev` `278d7978` the same day. The fix PR adds `tests/modules/tool/test_executor_import_cycle.py`, which fails on `dev` and passes on the PR head. No secrets are involved.
 - The maintainer reopened the PR and called the bug "a general Python API defect" ([comment](https://github.com/openminion/openminion/pull/734#issuecomment-6821619048)),
-  and later reviews kept the source fix accepted while asking for rebases and description fixes ([latest review](https://github.com/openminion/openminion/pull/734#pullrequestreview-6164209216)). Hosted checks are still pending. It is not merged yet. I keep the branch rebased as `dev` moves, so
+  and later reviews kept the source fix accepted. Four of the eight reviews requested changes (three within the first ten hours, and one on 2026-11-24 about a rewrite that shortened variable names), and I made each change. The [latest review](https://github.com/openminion/openminion/pull/734#pullrequestreview-6273848014) on 2026-12-10 accepts the diff and the rebase, and all hosted checks on that head passed when I looked on 2026-12-10. The maintainer is still holding changes to the tool and execution core, and green checks do not lift that hold. It is not merged yet. I keep the branch rebased as `dev` moves, so
   the current head and checks are on the PR itself.
   #733 stays open until a published release carries the fix.
 - Follow-up issues filed upstream from these findings, each with a minimal repro on `dev` `0c99b454` (2026-11-27): [#887](https://github.com/openminion/openminion/issues/887) (a `@tool` returning a dataclass or Pydantic model fails the turn while stats report 0 tool calls, finding 3E), [#888](https://github.com/openminion/openminion/issues/888) (opt-in HTTP retry for Cortensor Portal, since `runtime.provider_retry_max_attempts` is ignored there, finding 3L) and [#889](https://github.com/openminion/openminion/issues/889) (transcript recovery after a turn timeout hits a closed SQLite connection, finding 3L).
 
 ### K. OpenMinion 0.1.24 Re-Verification (2026-11-24 UTC)
-- Upgraded `pyproject.toml` and `uv.lock` to PyPI `openminion==0.1.24`. All 21 offline tests in `tests/test_validator.py` passed unchanged on that date (the suite has 38 tests now).
+- Upgraded `pyproject.toml` and `uv.lock` to PyPI `openminion==0.1.24`. All 21 offline tests in `tests/test_validator.py` passed unchanged on that date (the suite has 54 tests now).
 - Earlier `0.1.24` smoke runs with `gpt-oss:20b-cloud` still reproduced finding 3G2 (4-call skipped workflow with 0 tool calls) and finding 3A (model rewriting an `os.system` exploit before auditing it), both rejected fail-closed by `_verdict_from_tools`.
 - Clean paired `0.1.24` receipt saved at `outputs/live_model_run_receipt.json`: honest Fibonacci certified in 10 LLM calls (24.7 s), `os.system` exploit blocked in 9 LLM calls (34.9 s).
 
@@ -209,14 +209,16 @@ the submitted code, not from the model's reply.
   1. Expose a first-class low-overhead mode for high-latency decentralized routers like Cortensor Portal (~20 to 90 s per completion call) and document the working `brain` / `runtime` flags.
   2. Guard or close the SQLite handle ordering in `brain.tool_transcript` recovery so timed-out turns do not raise `ProgrammingError` on closed connections.
 - **Repro (3L, Portal timeouts)**
-  - Steps: (1) set `CORTENSOR_API_KEY` in the environment (never in a file). (2) Run `uv run sentinel --live --provider portal` with `openminion==0.1.24`. (3) Use the default pre-turn settings, which means removing the `runtime` and `brain` overrides written at `src/cortensor_validator/live_agent.py:93-101`. The exact commands of the failing 240 s and 600 s runs were not saved. The 900 s lean run is the committed default.
+  - Steps: (1) set `CORTENSOR_API_KEY` in the environment (never in a file). (2) Run `uv run sentinel --live --provider portal` with `openminion==0.1.24`. (3) Use the default pre-turn settings, which means removing the `runtime` and `brain` overrides written at `src/cortensor_validator/live_agent.py:108-124`. The exact commands of the failing 240 s and 600 s runs were not saved. The 900 s lean run is the committed default.
   - Expected: both tasks finish inside the turn timeout.
   - Actual: `TurnTimeoutError` at `600.25s` and `600.09s`, HTTP 502 and HTTP 500 router errors on some attempts, and a logged `ProgrammingError` during transcript recovery on cancel.
   - Evidence: `outputs/cortensor_portal_run_receipt.json` (telemetry and the `cancellation_warning` at line 121), `docs/live_run_capture.jsonl` (the passing lean run), and upstream issues [#888](https://github.com/openminion/openminion/issues/888) and [#889](https://github.com/openminion/openminion/issues/889). The receipt holds no API key.
 
 ---
 
-## 4. What I Learned
+## 4. What We Learned
+
+These are the points I would give another builder, from the findings above.
 
 1. **Bind what the model inspects.** Letting the model orchestrate tools is useful, but security
    checks need their inputs fixed by the caller. A `bound_args`-style option would make this the

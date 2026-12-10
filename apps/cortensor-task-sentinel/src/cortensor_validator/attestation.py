@@ -2,6 +2,11 @@
 =============================================================
 Signs verification results using HMAC-SHA256 with epoch fencing and timestamps.
 Configurable via environment variables or explicit parameters.
+
+LOCAL DEMO ONLY. This HMAC path uses a shared secret, so whoever can verify a
+receipt can also forge one. It signs the single task receipts of the offline and
+live demos. The receipts that `sentinel batch`, `verify` and `quorum` use are
+ed25519 signed with a per-validator private key (see receipts.py).
 """
 
 from __future__ import annotations

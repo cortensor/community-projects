@@ -1,0 +1,74 @@
+{
+  "selection": "receipt or quorum or verify or batch or keygen",
+  "baseline_failures": 0,
+  "rows": [
+    {
+      "check_removed": "trusted key list",
+      "what_gets_through": "a receipt signed by any key, including the attacker's own",
+      "tests_that_fail": [
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero",
+        "test_quorum_ignores_a_validator_whose_key_is_not_trusted",
+        "test_verify_refuses_wrong_private_key_and_untrusted_embedded_key"
+      ]
+    },
+    {
+      "check_removed": "ed25519 signature",
+      "what_gets_through": "an edited receipt or one signed by a different private key",
+      "tests_that_fail": [
+        "test_quorum_needs_enough_validators_and_ignores_bad_signatures",
+        "test_verify_receipts_accepts_clean_and_refuses_tampered",
+        "test_verify_refuses_wrong_private_key_and_untrusted_embedded_key"
+      ]
+    },
+    {
+      "check_removed": "known outcome",
+      "what_gets_through": "a signed receipt whose outcome is not CERTIFIED or REJECTED",
+      "tests_that_fail": [
+        "test_a_validly_signed_receipt_with_an_unknown_outcome_is_refused"
+      ]
+    },
+    {
+      "check_removed": "drop a key that signed both outcomes",
+      "what_gets_through": "a validator voting on both sides of the same task and code",
+      "tests_that_fail": [
+        "test_quorum_drops_a_validator_that_signed_both_outcomes"
+      ]
+    },
+    {
+      "check_removed": "one vote per public key",
+      "what_gets_through": "one key voting twice under two validator ids",
+      "tests_that_fail": [
+        "test_quorum_counts_one_key_once_even_under_two_validator_ids"
+      ]
+    },
+    {
+      "check_removed": "group by code hash",
+      "what_gets_through": "votes for different programs counted as one task",
+      "tests_that_fail": [
+        "test_quorum_never_counts_a_different_code_hash_together"
+      ]
+    },
+    {
+      "check_removed": "strict majority",
+      "what_gets_through": "an ACCEPT when certify and reject votes tie",
+      "tests_that_fail": [
+        "test_quorum_agreement_and_disagreement"
+      ]
+    },
+    {
+      "check_removed": "verify fails on an empty file",
+      "what_gets_through": "an empty receipts file passing verify",
+      "tests_that_fail": [
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero"
+      ]
+    },
+    {
+      "check_removed": "quorum fails with no valid receipt",
+      "what_gets_through": "a file of forgeries passing quorum",
+      "tests_that_fail": [
+        "test_a_validly_signed_receipt_with_an_unknown_outcome_is_refused",
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero"
+      ]
+    }
+  ]
+}

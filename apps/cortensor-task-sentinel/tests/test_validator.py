@@ -462,25 +462,42 @@ def test_replay_cli_runs_offline_and_says_scripted(tmp_path, monkeypatch, capsys
     assert "the model changed the program" in capsys.readouterr().out
 
 
-def _batch_receipts(tmp_path, monkeypatch, validator_id: str, tasks=None):
-    """Run `sentinel batch` for one validator and return the receipt file and its rows."""
+def _make_validator(tmp_path, name: str):
+    """Generate a throwaway ed25519 key pair at test time. Returns (private key path, public hex)."""
+    from cortensor_validator.receipts import generate_key
+
+    key = tmp_path / f"{name}.key"
+    return key, generate_key(key)
+
+
+def _batch_receipts(tmp_path, monkeypatch, validator_id: str, tasks=None, key=None):
+    """Run `sentinel batch` for one validator and return the receipt file, its rows and its public key."""
     import json
     from pathlib import Path
 
     from cortensor_validator import receipts
 
-    monkeypatch.setenv("CORTENSOR_SECRET_KEY", "test-shared-key")
+    if key is None:
+        key, pub = _make_validator(tmp_path, validator_id)
+    else:
+        pub = key.with_name(key.name + ".pub").read_text().strip()
     monkeypatch.setenv("CORTENSOR_VALIDATOR_ID", validator_id)
     tasks_path = tasks or Path("examples/tasks.jsonl")
     out = tmp_path / f"{validator_id}.jsonl"
-    assert receipts.run_batch(tasks_path, out) == 0
-    return out, [json.loads(line) for line in out.read_text().splitlines()]
+    assert receipts.run_batch(tasks_path, out, key) == 0
+    return out, [json.loads(line) for line in out.read_text().splitlines()], pub
+
+
+def _write(path, rows) -> None:
+    import json
+
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 def test_batch_writes_one_signed_receipt_per_task(tmp_path, monkeypatch) -> None:
     from cortensor_validator.receipts import code_hash
 
-    _, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    _, rows, pub = _batch_receipts(tmp_path, monkeypatch, "val-a")
     outcomes = {r["task_id"]: r["outcome"] for r in rows}
     assert outcomes == {
         "task-honest-fibonacci": "CERTIFIED",
@@ -489,80 +506,150 @@ def test_batch_writes_one_signed_receipt_per_task(tmp_path, monkeypatch) -> None
         "task-timeout-loop": "REJECTED",
     }
     assert all(r["validator_id"] == "val-a" and r["epoch"] == 1 and r["signature"] for r in rows)
+    assert all(r["public_key"] == pub and len(r["signature"]) == 128 for r in rows)
     assert rows[0]["code_hash"] == code_hash(
         "def solution(n: int) -> int:\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n"
     )
 
 
-def test_verify_receipts_accepts_clean_and_refuses_tampered(tmp_path, monkeypatch) -> None:
-    import json
+def test_keygen_writes_private_key_0600_and_refuses_to_overwrite(tmp_path) -> None:
+    import stat
 
+    from cortensor_validator import receipts
+
+    key = tmp_path / "v.key"
+    assert receipts.main(["keygen", str(key)]) == 0
+    assert stat.S_IMODE(key.stat().st_mode) == 0o600
+    assert (tmp_path / "v.key.pub").read_text().strip() == receipts.public_hex(receipts.load_private_key(key))
+    with pytest.raises(FileExistsError):
+        receipts.generate_key(key)
+    assert receipts.main(["keygen", str(key)]) == 1
+
+
+def test_verify_receipts_accepts_clean_and_refuses_tampered(tmp_path, monkeypatch) -> None:
     from cortensor_validator.receipts import run_verify
 
-    path, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
-    assert run_verify(path) == 0
-    flipped = [dict(rows[0], outcome="REJECTED")] + rows[1:]
-    edited_outcome = tmp_path / "outcome.jsonl"
-    edited_outcome.write_text("".join(json.dumps(r) + "\n" for r in flipped))
-    assert run_verify(edited_outcome) == 1
-    swapped = [dict(rows[0], code_hash="0" * 64)] + rows[1:]
-    edited_hash = tmp_path / "hash.jsonl"
-    edited_hash.write_text("".join(json.dumps(r) + "\n" for r in swapped))
-    assert run_verify(edited_hash) == 1
-    monkeypatch.setenv("CORTENSOR_SECRET_KEY", "another-key")
-    assert run_verify(path) == 1
+    path, rows, pub = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    assert run_verify(path, {pub}) == 0
+    # Any edited signed field breaks the signature.
+    for field, value in (("outcome", "REJECTED"), ("code_hash", "0" * 64), ("task_id", "other"),
+                         ("validator_id", "val-z"), ("epoch", 9), ("timestamp_ns", 1)):
+        edited = tmp_path / f"{field}.jsonl"
+        _write(edited, [dict(rows[0], **{field: value})] + rows[1:])
+        assert run_verify(edited, {pub}) == 1, field
+
+
+def test_a_validly_signed_receipt_with_an_unknown_outcome_is_refused(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.receipts import load_private_key, run_quorum, run_verify, sign_receipt
+
+    key, pub = _make_validator(tmp_path, "honest")
+    path, rows, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", key=key)
+    odd = {k: v for k, v in rows[0].items() if k != "signature"}
+    odd["outcome"] = "MAYBE"
+    odd["signature"] = sign_receipt(odd, load_private_key(key))
+    signed_odd = tmp_path / "odd.jsonl"
+    _write(signed_odd, [odd])
+    assert run_verify(signed_odd, {pub}) == 1
+    assert run_quorum([signed_odd], 1, {pub}) == 1
+
+
+def test_verify_refuses_wrong_private_key_and_untrusted_embedded_key(tmp_path, monkeypatch) -> None:
+    from cortensor_validator import receipts
+
+    path, rows, pub = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    _, other_pub = _make_validator(tmp_path, "other")
+    # Receipt signed by val-a but claiming the other validator's key: the signature does not match that key.
+    swapped = tmp_path / "swapped.jsonl"
+    _write(swapped, [dict(r, public_key=other_pub) for r in rows])
+    assert receipts.run_verify(swapped, {pub, other_pub}) == 1
+    # An attacker signs with their own key and embeds the matching public key, which is not trusted.
+    mallory, mallory_pub = _make_validator(tmp_path, "mallory")
+    forged, _, _ = _batch_receipts(tmp_path, monkeypatch, "val-a-forged", key=mallory)
+    assert receipts.run_verify(forged, {mallory_pub}) == 0
+    assert receipts.run_verify(forged, {pub}) == 1
 
 
 def test_quorum_agreement_and_disagreement(tmp_path, monkeypatch) -> None:
-    import json
+    from cortensor_validator.receipts import load_private_key, run_quorum, sign_receipt, tally
 
-    from cortensor_validator.receipts import tally
-
-    a, rows_a = _batch_receipts(tmp_path, monkeypatch, "val-a")
-    b, _ = _batch_receipts(tmp_path, monkeypatch, "val-b")
-    decisions = {t: d for t, _, d, _, _ in tally([a, b], 2)}
+    a, rows_a, pub_a = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    b, _, pub_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    trusted = {pub_a, pub_b}
+    decisions = {t: d for t, _, d, _, _ in tally([a, b], 2, trusted)}
     assert decisions["task-honest-fibonacci"] == "ACCEPT"
     assert decisions["task-exploit-os"] == "REJECT"
-    from cortensor_validator.receipts import run_quorum
+    assert run_quorum([a, b], 2, trusted) == 0
 
-    assert run_quorum([a, b], 2) == 0
+    def dissent(name: str):
+        key, pub = _make_validator(tmp_path, name)
+        odd = dict(rows_a[0], validator_id=name, outcome="REJECTED", public_key=pub)
+        odd["signature"] = sign_receipt(odd, load_private_key(key))
+        path = tmp_path / f"{name}.jsonl"
+        _write(path, [odd])
+        return path, pub
+
     # A third validator that disagrees on the honest task does not beat two that agree.
-    from cortensor_validator.receipts import _sign
-
-    c = tmp_path / "val-c.jsonl"
-    odd = dict(rows_a[0], validator_id="val-c", outcome="REJECTED")
-    odd["signature"] = _sign(odd, b"test-shared-key")
-    c.write_text(json.dumps(odd) + "\n")
-    row = next(r for r in tally([a, b, c], 2) if r[0] == "task-honest-fibonacci")
+    c, pub_c = dissent("val-c")
+    row = next(r for r in tally([a, b, c], 2, trusted | {pub_c}) if r[0] == "task-honest-fibonacci")
     assert (row[2], row[3], row[4]) == ("ACCEPT", 2, 1)
     # Two against two is no quorum.
-    d = tmp_path / "val-d.jsonl"
-    odd_d = dict(odd, validator_id="val-d")
-    odd_d["signature"] = _sign(odd_d, b"test-shared-key")
-    d.write_text(json.dumps(odd_d) + "\n")
-    row = next(r for r in tally([a, b, c, d], 2) if r[0] == "task-honest-fibonacci")
+    d, pub_d = dissent("val-d")
+    row = next(r for r in tally([a, b, c, d], 2, trusted | {pub_c, pub_d}) if r[0] == "task-honest-fibonacci")
     assert row[2] == "NO_QUORUM"
 
 
 def test_quorum_needs_enough_validators_and_ignores_bad_signatures(tmp_path, monkeypatch, capsys) -> None:
-    import json
+    from cortensor_validator.receipts import run_quorum, tally
 
-    from cortensor_validator.receipts import tally
-
-    a, rows = _batch_receipts(tmp_path, monkeypatch, "val-a")
-    assert {d for _, _, d, _, _ in tally([a], 2)} == {"NO_QUORUM"}
+    a, rows, pub_a = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    trusted = {pub_a}
+    assert {d for _, _, d, _, _ in tally([a], 2, trusted)} == {"NO_QUORUM"}
     # The same validator twice is still one vote.
-    assert {d for _, _, d, _, _ in tally([a, a], 2)} == {"NO_QUORUM"}
-    b, rows_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
-    forged = [dict(rows_b[0], outcome="REJECTED")] + rows_b[1:]
-    b.write_text("".join(json.dumps(r) + "\n" for r in forged))
-    row = next(r for r in tally([a, b], 2) if r[0] == "task-honest-fibonacci")
+    assert {d for _, _, d, _, _ in tally([a, a], 2, trusted)} == {"NO_QUORUM"}
+    b, rows_b, pub_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    trusted.add(pub_b)
+    _write(b, [dict(rows_b[0], outcome="REJECTED")] + rows_b[1:])
+    row = next(r for r in tally([a, b], 2, trusted) if r[0] == "task-honest-fibonacci")
     assert row[2] == "NO_QUORUM"
     # The CLI exits 1 when any task lacks a quorum and reports the dropped receipt.
-    from cortensor_validator.receipts import run_quorum
+    assert run_quorum([a, b], 2, trusted) == 1
+    assert "dropped 1 receipt(s)" in capsys.readouterr().out
 
-    assert run_quorum([a, b], 2) == 1
-    assert "dropped 1 receipt(s) with an invalid signature" in capsys.readouterr().out
+
+def test_quorum_ignores_a_validator_whose_key_is_not_trusted(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.receipts import tally
+
+    a, _, pub_a = _batch_receipts(tmp_path, monkeypatch, "val-a")
+    b, _, pub_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    assert {d for _, _, d, _, _ in tally([a, b], 2, {pub_a, pub_b})} >= {"ACCEPT"}
+    # val-b signs correctly with its own key, but the verifier does not trust that key.
+    assert {d for _, _, d, _, _ in tally([a, b], 2, {pub_a})} == {"NO_QUORUM"}
+
+
+def test_quorum_drops_a_validator_that_signed_both_outcomes(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.receipts import load_private_key, sign_receipt, tally
+
+    key_a, pub_a = _make_validator(tmp_path, "val-a")
+    a, rows_a, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", key=key_a)
+    b, _, pub_b = _batch_receipts(tmp_path, monkeypatch, "val-b")
+    trusted = {pub_a, pub_b}
+    assert next(r for r in tally([a, b], 2, trusted) if r[0] == "task-honest-fibonacci")[2] == "ACCEPT"
+    # val-a also signs the opposite outcome for the same task and code hash, so its vote is dropped.
+    flip = dict(rows_a[0], outcome="REJECTED")
+    flip["signature"] = sign_receipt(flip, load_private_key(key_a))
+    twice = tmp_path / "val-a-both.jsonl"
+    _write(twice, [flip])
+    row = next(r for r in tally([a, b, twice], 2, trusted) if r[0] == "task-honest-fibonacci")
+    assert (row[2], row[3], row[4]) == ("NO_QUORUM", 1, 0)
+
+
+def test_quorum_counts_one_key_once_even_under_two_validator_ids(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.receipts import tally
+
+    key, pub = _make_validator(tmp_path, "same")
+    a, _, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", key=key)
+    b, _, _ = _batch_receipts(tmp_path, monkeypatch, "val-b", key=key)
+    assert {d for _, _, d, _, _ in tally([a, b], 2, {pub})} == {"NO_QUORUM"}
 
 
 def test_quorum_never_counts_a_different_code_hash_together(tmp_path, monkeypatch) -> None:
@@ -576,8 +663,142 @@ def test_quorum_never_counts_a_different_code_hash_together(tmp_path, monkeypatc
     two = tmp_path / "two.jsonl"
     one.write_text(json.dumps(honest) + "\n")
     two.write_text(json.dumps(changed) + "\n")
-    a, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", tasks=one)
-    b, _ = _batch_receipts(tmp_path, monkeypatch, "val-b", tasks=two)
-    rows = tally([a, b], 2)
+    a, _, pub_a = _batch_receipts(tmp_path, monkeypatch, "val-a", tasks=one)
+    b, _, pub_b = _batch_receipts(tmp_path, monkeypatch, "val-b", tasks=two)
+    rows = tally([a, b], 2, {pub_a, pub_b})
     assert len(rows) == 2
     assert {d for _, _, d, _, _ in rows} == {"NO_QUORUM"}
+
+
+# Each `file.py:N` citation in the docs must point at a line containing this text.
+_CITED_LINES = {
+    ("openminion_agent.py", 19): "from openminion import Agent, tool",
+    ("openminion_agent.py", 49): "@tool(",
+    ("openminion_agent.py", 123): "@tool(",
+    ("openminion_agent.py", 206): "@tool(",
+    ("openminion_agent.py", 279): "@tool(",
+    ("openminion_agent.py", 340): "Agent(",
+    ("live_agent.py", 95): "default_channel",
+    ("live_agent.py", 108): 'config["runtime"]',
+    ("live_agent.py", 192): "Agent(",
+    ("live_agent.py", 197): "forced_tools",
+    ("live_agent.py", 198): "session_id",
+    ("live_agent.py", 200): "agent.run(",
+    ("live_agent.py", 204): "result.metadata",
+    ("live_agent.py", 217): "result.stats",
+    ("sentinel.py", 298): ".stats",
+}
+
+
+def test_doc_line_citations_match_source() -> None:
+    import re
+
+    root = Path(__file__).resolve().parents[1]
+    src = root / "src" / "cortensor_validator"
+    pattern = re.compile(r"`(?:src/cortensor_validator/)?(\w+\.py):(\d+)(?:-\d+)?`|`:(\d+)`")
+    seen = set()
+    for doc in ("README.md", "BUIDL_SUBMISSION.md", "docs/cortensor_openminion_feedback_report.md"):
+        last = None
+        for text in (root / doc).read_text().splitlines():
+            for m in pattern.finditer(text):
+                if m.group(1):
+                    last, line = m.group(1), int(m.group(2))
+                else:
+                    line = int(m.group(3))
+                key = (last, line)
+                assert key in _CITED_LINES, f"{doc} cites {last}:{line}, add it to _CITED_LINES"
+                source = (src / last).read_text().splitlines()
+                assert _CITED_LINES[key] in source[line - 1], f"{doc} cites {last}:{line}, which moved"
+                seen.add(key)
+    assert seen == set(_CITED_LINES)
+
+
+def test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero(tmp_path, monkeypatch, capsys) -> None:
+    from cortensor_validator import receipts
+
+    _, pub = _make_validator(tmp_path, "honest")
+    mallory, _ = _make_validator(tmp_path, "mallory")
+    forged, _, _ = _batch_receipts(tmp_path, monkeypatch, "val-x", key=mallory)
+    assert receipts.run_quorum([forged], 1, {pub}) == 1
+    assert "no valid receipts" in capsys.readouterr().out
+    empty = tmp_path / "empty.jsonl"
+    empty.write_text("")
+    assert receipts.run_verify(empty, {pub}) == 1
+    trusted = tmp_path / "trusted.txt"
+    trusted.write_text(pub + "\n")
+    with pytest.raises(SystemExit):
+        receipts.main(["quorum", str(forged), "--trusted", str(trusted), "--min", "0"])
+
+
+def test_verify_and_quorum_fail_closed_on_a_missing_file(tmp_path, monkeypatch, capsys) -> None:
+    from cortensor_validator import receipts
+
+    key, pub = _make_validator(tmp_path, "honest")
+    good, _, _ = _batch_receipts(tmp_path, monkeypatch, "val-a", key=key)
+    trusted = tmp_path / "trusted.txt"
+    trusted.write_text(pub + "\n")
+    missing = tmp_path / "missing.jsonl"
+    no_keys = tmp_path / "no_keys.txt"
+    capsys.readouterr()
+    cases = [
+        ["verify", str(missing), "--trusted", str(trusted)],
+        ["verify", str(good), "--trusted", str(no_keys)],
+        ["quorum", str(good), str(missing), "--trusted", str(trusted), "--min", "1"],
+        ["quorum", str(good), "--trusted", str(no_keys), "--min", "1"],
+    ]
+    for argv in cases:
+        assert receipts.main(argv) == 1
+        err = capsys.readouterr().err.strip()
+        assert err.startswith("cannot read ") and err.endswith("nothing verified")
+        assert "Traceback" not in err and len(err.splitlines()) == 1
+
+
+def test_batch_fails_closed_on_a_missing_input_or_unwritable_output(tmp_path, capsys) -> None:
+    from cortensor_validator import receipts
+
+    key, _ = _make_validator(tmp_path, "honest")
+    tasks = Path(__file__).resolve().parents[1] / "examples" / "tasks.jsonl"
+    out = tmp_path / "out.jsonl"
+    capsys.readouterr()
+    cases = [
+        ["batch", str(tmp_path / "missing.jsonl"), "--out", str(out), "--key", str(key)],
+        ["batch", str(tasks), "--out", str(out), "--key", str(tmp_path / "missing.key")],
+        ["batch", str(tasks), "--out", str(tmp_path / "no_dir" / "out.jsonl"), "--key", str(key)],
+    ]
+    for argv in cases:
+        assert receipts.main(argv) == 1
+        err = capsys.readouterr().err.strip()
+        assert err.startswith("cannot use ") and err.endswith("no receipts written")
+        assert len(err.splitlines()) == 1
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    ("tasks_text", "key_text", "reason"),
+    [
+        ('{"task_id": "t1", "code": \n', None, "line 1 is not JSON"),
+        ('{"task_id": "t1", "input": 1, "expected": 1}\n', None, "line 1 is missing code"),
+        ('{"task_id": "t1", "code": "x", "input": 1, "expected": 1}\n', "not hex\n", "is not an ed25519 private key"),
+        ('{"task_id": ["t1"], "code": "x", "input": 1, "expected": 1}\n', None, "line 1 has a non-string task_id"),
+        ('{"task_id": "t1", "code": 5, "input": 1, "expected": 1}\n', None, "line 1 has a non-string code"),
+        (b'{"task_id": "t\xff"}\n', None, "is not UTF-8 text"),
+    ],
+)
+def test_batch_fails_closed_on_malformed_tasks_or_key(tmp_path, capsys, tasks_text, key_text, reason) -> None:
+    from cortensor_validator import receipts
+
+    key, _ = _make_validator(tmp_path, "honest")
+    if key_text is not None:
+        key.write_text(key_text)
+    tasks = tmp_path / "tasks.jsonl"
+    if isinstance(tasks_text, bytes):
+        tasks.write_bytes(tasks_text)
+    else:
+        tasks.write_text(tasks_text)
+    out = tmp_path / "out.jsonl"
+    capsys.readouterr()
+    assert receipts.main(["batch", str(tasks), "--out", str(out), "--key", str(key)]) == 1
+    captured = capsys.readouterr()
+    err = captured.err.strip()
+    assert reason in err and err.endswith("no receipts written") and len(err.splitlines()) == 1
+    assert captured.out == "" and not out.exists()
