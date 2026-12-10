@@ -11,7 +11,7 @@ Deadline: 18 Dec 2026 23:59 Pacific (19 Dec 08:59 Lagos).
 | README with setup and run instructions | `README.md` | Done |
 | Short explanation of the SDK workflow | `docs/SDK_WORKFLOW.md` | Done |
 | One working example | `tripwire demo` (offline), `examples/layer_a_probe.py` | Done |
-| 1-5 minute demo video | `docs/demo/tripwire-demo.mp4` (2:11) | Done; includes a live screen capture of run 2 starting; other terminal scenes are captured / replayed output, labelled on screen |
+| 1-5 minute demo video | `docs/demo/tripwire-demo.mp4` (2:11, narrated) | Done; includes a live screen capture of run 2 starting; other terminal scenes are captured / replayed output, labelled on screen |
 | Building Blocks Tested note | `docs/BUILDING_BLOCKS_TESTED.md` | Done |
 | What We Learned note | `docs/WHAT_WE_LEARNED.md` | Done |
 | Fork, clone and star the official OpenMinion repository | github.com/OpenMinion/openminion | Done |
