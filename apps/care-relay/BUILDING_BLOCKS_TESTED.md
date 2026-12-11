@@ -9,15 +9,16 @@ endpoint. See the demo transcript for the concrete model, tool call and session.
 | Python SDK | `APIRuntime.from_config_path`, the `Agent` context manager, and `Agent.run`. |
 | Provider configuration | An OpenAI-compatible base URL and model alias, with an API key sourced from an environment variable. |
 | Tools and permissions | A single idempotent `READ_ONLY` SDK tool, constrained to the requested weekday and synthetic roster. Business writes require a terminal approval outside the agent. |
-| Session and diagnostics | `AgentRunResult.session_id` and `run_state` correlate the visible CLI result with the SDK run. |
-| Application state | Separate CLI processes observe the same SQLite board. The transition tests cover denial, uncovered tasks, and reminders that clear after acceptance. |
+| Turn metadata | `tool_execution_count` and `tool_verified` are read from `AgentRunResult.metadata` to confirm the lookup actually ran (see Finding 3). |
+| Session and diagnostics | `AgentRunResult.session_id`, `run_state` and the metadata counters correlate the visible CLI result with the SDK run. |
+| Application state | Separate CLI processes observe the same SQLite board. Eight unit tests cover the metadata gate, denial, uncovered tasks, ambiguous proposals, and reminders that clear after acceptance. |
 
 Portal, Gemma4, delegation, persistent conversation resumption, and SDK task
 scheduling were outside the tested scope.
 
-## Rough edges reproduced
+## Findings
 
-### Automatic fact extraction adds a blocking model step
+### 1. Automatic fact extraction adds a blocking model step
 
 Run the Wednesday sample after removing
 `brain.auto_fact_extraction.enabled: false` from the generated configuration.
@@ -30,15 +31,15 @@ lookup and made the small-model integration harder to diagnose. Setting
 This is documented SDK behavior. See
 [Understanding turn budgets and token cost](https://github.com/openminion/openminion/blob/main/docs/turn-budgets.md#automatic-fact-extraction).
 
-### Local native tool compatibility
+### 2. Local native tool compatibility
 
-With fact extraction off, set the provider's `tool_call_strategy` to
-`native`, use Qwen2.5-1.5B-Instruct with llama.cpp b8200 and `--jinja`,
-and run the Wednesday sample with an empty state directory. Expect the
-available model-backed lookup to produce a proposed assignment. The server
-logged a grammar parsing failure and the SDK returned `completed` without
-executing the application tool in that run. CareRelay rejected the empty
-proposal. This is a compatibility observation for this provider/model pair.
+With fact extraction off, set the provider's `tool_call_strategy` to `native`,
+use Qwen2.5-1.5B-Instruct with llama.cpp b8200 and `--jinja`, and run the
+Wednesday sample with an empty state directory. Expected: an available
+model-backed lookup produces a proposed assignment. Actual: the server logged a
+grammar parsing failure and the SDK returned `completed` without executing the
+application tool in that run. CareRelay rejected the empty proposal. This is a
+compatibility observation for this provider/model pair.
 
 Safe evidence from the local server log:
 
@@ -59,3 +60,40 @@ The runtime retried and then dispatched the correct lookup. The affected
 model phase was `freshness_classify`, before the availability call. A concise
 phase-by-phase diagnostic would distinguish this provider parser error from
 failures in app tools.
+
+### 3. Executed-tool evidence already exists in turn metadata but is undocumented
+
+`AgentRunResult.run_state == "completed"` does not mean the application tool
+ran (Finding 2). While diagnosing that gap we found that 0.1.26 already
+attaches per-turn tool evidence to the result, although the docs and the
+dataclass only advertise `run_state` and `session_id`:
+
+- `result.metadata["tool_execution_count"]` — how many tool executions the
+  runtime performed.
+- `result.metadata["tool_verified"]` — `"true"` when every executed tool
+  result was verified.
+- `result.metadata["tool_results"]` — a JSON array with each executed call's
+  name, arguments and outcome.
+
+Reproduce: run any workflow that dispatches a `@tool` and print
+`result.metadata`. Expected per the docs: no tool-activity fields documented.
+Actual: the fields above are present and stable within the turn lifecycle
+(`services/brain/post_execution/postprocess_metadata.py`,
+`_attach_tool_result_metadata`).
+
+CareRelay now treats these fields as the source of truth: `evaluate_result`
+in `care_relay.py` rejects a turn that reports `completed` with zero executed
+or unverified tools, and `test_metadata_gate.py` pins that behavior. Until the
+SDK documents these keys, applications that need "did my tool actually run?"
+must rely on them — or on undocumented behavior, which is fragile.
+
+## Suggested fixes we would like to see upstream
+
+1. Document `tool_execution_count`, `tool_verified` and `tool_results`, or
+   expose them as typed fields on `AgentRunResult` (for example
+   `result.tools_executed`).
+2. Emit a compact per-phase request summary (phase, duration, outcome) so the
+   fact-extraction detour in Finding 1 is visible without a proxy.
+3. Publish a provider/model/tool-strategy compatibility matrix and surface
+   provider-side grammar errors through `AgentRunResult` instead of only the
+   server log.

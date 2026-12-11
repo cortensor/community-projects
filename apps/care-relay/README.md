@@ -46,8 +46,33 @@ python care_relay.py --state .care-relay-demo board
 python care_relay.py --state .care-relay-demo accept 1
 python care_relay.py --state .care-relay-demo complete 1
 python care_relay.py --state .care-relay-demo board
+```
+
+Expected `propose` output on success:
+
+```text
+Request: Mom has a follow-up on Wednesday. ...
+OpenMinion → qwen2.5-1.5b-instruct
+SDK tool lookup_availability(wednesday, transport, escort, shopping)
+SDK session <32 hex chars> | state completed
+SDK tools executed 1 | verified true
+Proposed assignments for Wednesday
+  Clinic transport (round trip) → Alex
+  Clinic accompaniment → Morgan
+  Afternoon essentials shopping → Jamie
+Type APPROVE to assign these tasks:
+```
+
+## Tests
+
+```sh
 python -m unittest -v
 ```
+
+Eight offline tests cover the board state machine and the SDK result gate
+(`evaluate_result`), which rejects a `completed` turn that did not actually
+execute and verify the availability lookup. CI runs the suite on Python 3.11
+and 3.12 (`.github/workflows/ci.yml`).
 
 The CPU run may take several minutes. The CLI shows model and tool progress
 while the SDK is running.
@@ -62,17 +87,31 @@ zero assignments.
 
 `APIRuntime.from_config_path` configures the model and isolates runtime files
 under the state directory. Python validates the named weekday. `Agent.run`
-receives the request. The model supplies
-arguments to the read-only `@tool` handler `lookup_availability`. Python resolves
-names from the fixture, and the CLI prints the proposed assignments from the
-actual lookup results. Python and SQLite enforce approval, acceptance and
-completion. The model has no task board writer.
+receives the request. The model supplies arguments to the read-only `@tool`
+handler `lookup_availability`. Python resolves names from the fixture, and the
+CLI prints the proposed assignments from the actual lookup results. Python and
+SQLite enforce approval, acceptance and completion. The model has no task
+board writer.
+
+A completed turn alone is not trusted. `evaluate_result` cross-checks the
+SDK's own turn metadata (`tool_execution_count`, `tool_verified`) against the
+tool invocation recorded in the app, then rejects the proposal if the lookup
+did not really run — see Finding 3 in BUILDING_BLOCKS_TESTED.md.
 
 Watch the [captioned demo](demo/care-relay-demo.mp4) and read the
 [original CLI transcript](demo/transcript.txt).
 
 See [Building Blocks Tested](BUILDING_BLOCKS_TESTED.md) and
 [What We Learned](WHAT_WE_LEARNED.md).
+
+## Troubleshooting
+
+| Symptom | Likely cause and fix |
+| --- | --- |
+| `SDK tools executed 0 | verified false` and "turn completed without executing the availability lookup" | The provider failed to parse the native tool grammar (see Finding 2). Upgrade llama.cpp past b13146 or switch `tool_call_strategy`. |
+| `Model request failed (...)` | Check `curl http://127.0.0.1:8088/health`, `CARERELAY_BASE_URL`, and that `CARERELAY_API_KEY` is set. |
+| The run hangs then reports a timeout | Small CPU boxes can exceed the per-turn budget; the CLI aborts cleanly and saves nothing. Retry or use a faster endpoint. |
+| `Name one supported weekday ...` | Requests must name exactly one of Wednesday or Thursday. |
 
 ## Dependencies
 

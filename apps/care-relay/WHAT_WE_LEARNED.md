@@ -1,18 +1,21 @@
 # What We Learned
 
-- **Make auxiliary model calls visible to SDK users.** The default fact
-  extraction call used the same provider as the workflow. Expose a compact
-  per-phase request summary through `AgentRunResult`, with phase, duration and
-  outcome. Include the opt-out in the lightweight embedding quickstart.
-- **Distinguish turn completion from business success.** We observed a
-  completed turn with no executed lookup. Expose a structured list of executed
-  SDK tools, including tool name, status, and whether a call was required. That
-  would allow applications to validate the workflow outcome without capturing
-  tool invocations in a closure.
+- **Document the executed-tool evidence that already exists.** Finding 3 in
+  [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md): 0.1.26 already puts
+  `tool_execution_count`, `tool_verified` and `tool_results` in turn metadata,
+  but neither the docs nor `AgentRunResult` mention them. Promoting them to
+  typed `AgentRunResult` fields (e.g. `result.tools_executed`) would let every
+  application distinguish "turn finished" from "workflow succeeded" without
+  undocumented reads or closure hacks. CareRelay's `evaluate_result` shows the
+  pattern working.
+- **Make auxiliary model calls visible.** The default fact-extraction call
+  used the same provider as the workflow (Finding 1). A compact per-phase
+  request summary on `AgentRunResult`, plus the opt-out in the lightweight
+  embedding quickstart, would save diagnosis time on small models.
 - **Document compatibility for local OpenAI-compatible servers.** A reference
   matrix of model, server version and native/fallback tool strategy would
-  shorten setup. Include provider-side grammar errors in troubleshooting and
-  show a safe way to correlate them with a run.
+  shorten setup (Finding 2). Include provider-side grammar errors in
+  troubleshooting and show a safe way to correlate them with a run.
 - **Use the model for interpretation and Python for coordination rules.**
   Provenance is visible when assignments come from the lookup and the model
   cannot write the board. The same division applies to agent workflows that

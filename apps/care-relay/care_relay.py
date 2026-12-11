@@ -36,6 +36,22 @@ Include all requested keys and separate them with commas. After receiving a
 tool result, reply briefly. Never provide medical advice."""
 
 
+def evaluate_result(result, calls):
+    """Decide whether the SDK run produced a trustworthy proposal.
+
+    The turn metadata (tool_execution_count, tool_verified) is the SDK's own
+    record of what actually ran; the closure list confirms the app tool fired.
+    """
+    executed = int(str(result.metadata.get("tool_execution_count", "0")) or "0")
+    verified = str(result.metadata.get("tool_verified", "")).lower() == "true"
+    distinct = {(day, tuple(sorted(picks.items()))) for day, picks in calls}
+    if result.run_state != "completed":
+        return None, f"run_state={result.run_state}"
+    if executed < 1 or not verified or len(distinct) != 1:
+        return None, "completed-without-tool"
+    return calls[-1], "ok"
+
+
 def proposal(root, message):
     requested_days = {day for day, pattern in DAYS.items() if re.search(pattern, message, re.I)}
     if len(requested_days) != 1:
@@ -93,11 +109,20 @@ def proposal(root, message):
         runtime.close()
 
     print(f"SDK session {result.session_id} | state {result.run_state}")
-    distinct = {(day, tuple(sorted(picks.items()))) for day, picks in calls}
-    if result.run_state != "completed" or len(distinct) != 1:
-        print("No proposal. Provide a supported weekday and the logistics you need, then retry.")
+    plan, outcome = evaluate_result(result, calls)
+    print(f"SDK tools executed {result.metadata.get('tool_execution_count', '0')} "
+          f"| verified {result.metadata.get('tool_verified', 'n/a')}", flush=True)
+    if plan is None:
+        if outcome == "completed-without-tool":
+            print(
+                "The turn completed without executing the availability lookup. "
+                "This matches the native tool parsing rough edge; see "
+                "BUILDING_BLOCKS_TESTED.md. No assignments saved."
+            )
+        else:
+            print(f"No proposal ({outcome}). Provide a supported weekday and the logistics you need, then retry.")
         return None
-    return calls[-1]
+    return plan
 
 
 def connect(root):
