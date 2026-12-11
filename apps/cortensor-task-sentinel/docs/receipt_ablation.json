@@ -1,0 +1,112 @@
+{
+  "selection": "receipt or quorum or verify or batch or keygen",
+  "baseline_failures": 0,
+  "rows": [
+    {
+      "check_removed": "trusted key list",
+      "what_gets_through": "a receipt signed by any key, including the attacker's own",
+      "tests_that_fail": [
+        "test_browser_signed_bytes_and_verdicts_match_python_on_500_random_receipts",
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_page_sample_is_the_committed_receipts_and_matches_sentinel_quorum",
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero",
+        "test_quorum_ignores_a_validator_whose_key_is_not_trusted",
+        "test_verify_refuses_wrong_private_key_and_untrusted_embedded_key"
+      ]
+    },
+    {
+      "check_removed": "ed25519 signature",
+      "what_gets_through": "an edited receipt or one signed by a different private key",
+      "tests_that_fail": [
+        "test_browser_signed_bytes_and_verdicts_match_python_on_500_random_receipts",
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_page_sample_is_the_committed_receipts_and_matches_sentinel_quorum",
+        "test_quorum_counts_dropped_receipts_in_one_verification_pass",
+        "test_quorum_needs_enough_validators_and_ignores_bad_signatures",
+        "test_verify_receipts_accepts_clean_and_refuses_tampered",
+        "test_verify_refuses_wrong_private_key_and_untrusted_embedded_key"
+      ]
+    },
+    {
+      "check_removed": "known outcome",
+      "what_gets_through": "a signed receipt whose outcome is not CERTIFIED or REJECTED",
+      "tests_that_fail": [
+        "test_a_validly_signed_receipt_with_an_unknown_outcome_is_refused",
+        "test_browser_signed_bytes_and_verdicts_match_python_on_500_random_receipts",
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_each_planted_bug_in_the_browser_code_is_caught"
+      ]
+    },
+    {
+      "check_removed": "drop a key that signed both outcomes",
+      "what_gets_through": "a validator voting on both sides of the same task and code",
+      "tests_that_fail": [
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_each_planted_bug_in_the_browser_code_is_caught",
+        "test_quorum_drops_a_validator_that_signed_both_outcomes"
+      ]
+    },
+    {
+      "check_removed": "one vote per public key",
+      "what_gets_through": "one key voting twice under two validator ids",
+      "tests_that_fail": [
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_quorum_counts_one_key_once_even_under_two_validator_ids"
+      ]
+    },
+    {
+      "check_removed": "group by code hash",
+      "what_gets_through": "votes for different programs counted as one task",
+      "tests_that_fail": [
+        "test_browser_tally_matches_python_on_named_cases",
+        "test_page_sample_is_the_committed_receipts_and_matches_sentinel_quorum",
+        "test_quorum_never_counts_a_different_code_hash_together"
+      ]
+    },
+    {
+      "check_removed": "strict majority",
+      "what_gets_through": "an ACCEPT when certify and reject votes tie",
+      "tests_that_fail": [
+        "test_quorum_agreement_and_disagreement"
+      ]
+    },
+    {
+      "check_removed": "verify fails on an empty file",
+      "what_gets_through": "an empty receipts file passing verify",
+      "tests_that_fail": [
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero"
+      ]
+    },
+    {
+      "check_removed": "quorum fails with no valid receipt",
+      "what_gets_through": "a file of forgeries passing quorum",
+      "tests_that_fail": [
+        "test_a_validly_signed_receipt_with_an_unknown_outcome_is_refused",
+        "test_quorum_and_verify_fail_closed_on_forgeries_empty_files_and_min_zero"
+      ]
+    }
+  ],
+  "inputs": {
+    "docs/verify.html": "ceb0343d9595b691a2ecdbc627438140f1e41f27120f928853ba0b915b18cf30",
+    "docs/verify.js": "1d9007c3933f140dfdecf001838afc363e477db0b866edc690c24ba9acd98a9c",
+    "examples/receipts/trusted.txt": "f4e461da86308dc975308a42d01becabb4bafb92adf317e7515af128b021dc22",
+    "examples/receipts/untrusted.jsonl": "13ae810a92d948584edb38629f471b12bb02a296aea2bb2c089d1a9c6392187f",
+    "examples/receipts/val-a.jsonl": "a722ea159ed6c04e49f826fc95a0495db645b749f58bc6518e52d0c450c7bdd7",
+    "examples/receipts/val-b.jsonl": "d2e3ef5fcedf5b2420fbf3de727e0c6c7cb56e9c338353a5d923e35e3103a585",
+    "examples/receipts/val-c.jsonl": "d82ae1cb941bb098c33b07d0ca74b23696b60e6890f3cf6be4daabd92b9ad093",
+    "examples/tasks.jsonl": "3ade81c0352b37b97d00cfab34332ac22c7d72da17b62b993e1a4d8e02b5d37e",
+    "pyproject.toml": "737e3f1dd4d6eaed8dba515f9edd4bbf5ff0e5d013f8a73b4c09164194345e66",
+    "scripts/ablate_receipt_checks.py": "973db4d492df0df108da24e9afa2472b73254b9c8411ace6addb9d53b7f761bd",
+    "src/cortensor_validator/__init__.py": "e14b17c6623b3c1ddc50bf41bc0b9d20e9d703f635e73e3a1d1dd8a3cd085f49",
+    "src/cortensor_validator/attestation.py": "e7b41ff2e91b608ca6e6f9f24bed4b830ba88c19772968c45483523e38c8064c",
+    "src/cortensor_validator/live_agent.py": "b74f1c8c71f9a0fd557b6f49dbb51eee2f01cbfc72d5631ff2189ee5e621544e",
+    "src/cortensor_validator/openminion_agent.py": "7707f2152df31a1a137e225107efa33402fd202b7bfa8e79690bb7ceb4dcbdf6",
+    "src/cortensor_validator/receipts.py": "aea87f28cbcb3e6617b8b8c7477357123cbcea15baacba91f4f226e590873756",
+    "src/cortensor_validator/replay_server.py": "a444a2a2621bd5f735fa69ee6dffd8f314057cf3f2cef12c1bc28f6ac304b17a",
+    "src/cortensor_validator/sentinel.py": "62334dc217569e78ebbac26f02d337970f592c8bd24a54ebadbb13a75b9983cf",
+    "src/cortensor_validator/verifier.py": "4e97e056f3e38a7aee63c2884c9ffdd499ef50b1bf756c5f0fd2d48bf7048128",
+    "tests/test_validator.py": "8f37b0199086c2b6865b7f9303a4dd80c0b6ec2bd4d261a79aa2e3e2bb54c899",
+    "tests/test_verify_page.py": "b66b7bf6ce86ed29fa584151ca7bb097bbe81f2c42955bd308124b3049da306e",
+    "tests/verify_harness.cjs": "a5055ff0bb4ee1d52e2aeb4b0bfc7f629c6c9c010a35feedb37976a1dff3a261"
+  }
+}
