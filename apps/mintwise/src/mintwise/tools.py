@@ -142,8 +142,9 @@ def check_token(mint: str) -> str:
             e = check_one(m)
             record(e)
             out.append(render(e))
-        except sources.SourceError as err:
-            msg = f"TOKEN {m}: could not be checked ({err}). Treat as unchecked, not as safe."
+        except (sources.SourceError, ValueError, KeyError, TypeError, AttributeError) as err:
+            why = err if isinstance(err, sources.SourceError) else "the data source returned something unreadable"
+            msg = f"TOKEN {m}: could not be checked ({why}). Treat as unchecked, not as safe."
             LEDGER.notes.append(msg)
             out.append(msg)
     text = "\n".join(out)
@@ -183,8 +184,9 @@ def scan_wallet(owner: str, max_tokens: int = 5) -> str:
     for m in top:
         try:
             e = check_one(m)
-        except sources.SourceError as err:
-            msg = f"TOKEN {m}: could not be checked ({err}). Treat as unchecked, not as safe."
+        except (sources.SourceError, ValueError, KeyError, TypeError, AttributeError) as err:
+            why = err if isinstance(err, sources.SourceError) else "the data source returned something unreadable"
+            msg = f"TOKEN {m}: could not be checked ({why}). Treat as unchecked, not as safe."
             LEDGER.notes.append(msg)
             lines.append(msg)
             continue

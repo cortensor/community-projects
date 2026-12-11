@@ -22,4 +22,4 @@ Setup for every run below: `openminion` 0.1.26 from PyPI, Python 3.13, Ollama se
 - A model that left out a high-risk token, or left out that an address could not be checked, was rejected the same way.
 - When two correction rounds were not enough, or the provider timed out, the app printed a plain brief built from the same facts and said why.
 
-Unit tests: 16 tests, no network, no model (`pytest`). They cover the rule engine, parsing a real CoinGecko response, the grounding check, the address guard, the ledger, the watchlist tool and the fallback brief.
+Unit tests: 28 tests, no network, no model (`pytest`). They cover the rule engine, parsing a real CoinGecko response, the grounding check, the address guard, the ledger, the watchlist tool and the fallback brief.

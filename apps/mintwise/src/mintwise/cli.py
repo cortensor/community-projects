@@ -11,6 +11,8 @@ from . import sources, tools
 from .agent import Mintwise, Result
 from .flags import evaluate
 
+MAX_MINTS = 5
+
 DISCLAIMER = "For information only. Not financial advice, and not an endorsement of any token."
 
 
@@ -49,7 +51,12 @@ def _save(res: Result, out: Path) -> Path:
 
 def _approve(tool_name: str, args: dict, *_: object) -> bool:
     print(f"\nThe agent wants to run {tool_name} with {json.dumps(args)}. This changes a local file.")
-    return input("Allow? [y/N] ").strip().lower() in ("y", "yes")
+    try:
+        answer = input("Allow? [y/N] ")
+    except EOFError:  # stdin closed: treat as a no
+        print("n (no input, treated as no)")
+        return False
+    return answer.strip().lower() in ("y", "yes")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -89,17 +96,30 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out)
     try:
         if args.cmd == "watch":
+            if not sources.is_address(args.mint):
+                print("That is not a Solana token address, so nothing was added to the watchlist.")
+                return 1
             tools.allow([args.mint])
             sid = (out / "last_session").read_text().strip() if (out / "last_session").exists() else None
             print(mw.follow_up(sid, f"Add this token to my watchlist: {args.mint}", _approve, forced=["watch_token"]))
             return 0
         if args.cmd == "ask":
+            briefs = sorted(out.glob("brief-*.json"))
+            if not (out / "last_session").exists() or not briefs:
+                print("There is no saved brief yet. Run 'mintwise token <mint>' first, then ask.")
+                return 1
             sid = (out / "last_session").read_text().strip()
-            last = sorted(out.glob("brief-*.json"))[-1]
-            saved = json.loads(last.read_text())
+            try:
+                saved = json.loads(briefs[-1].read_text())
+            except (OSError, ValueError):
+                print("The last saved brief could not be read. Run 'mintwise token <mint>' again, then ask.")
+                return 1
             tools.allow([e["mint"] for e in saved["entries"]])
             print(mw.follow_up(sid, args.question, _approve))
             return 0
+        if args.cmd == "token" and len(args.mints) > MAX_MINTS:
+            print(f"Please give at most {MAX_MINTS} token addresses at a time (you gave {len(args.mints)}).")
+            return 1
         res = mw.brief(" ".join(args.mints) if args.cmd == "token" else args.address, "token" if args.cmd == "token" else "wallet", log=lambda s: print("..", s, file=sys.stderr))
         _print_result(res)
         print("Saved:", _save(res, out))

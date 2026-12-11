@@ -145,5 +145,10 @@ class Mintwise:
         """Ask another question in the same session. The agent may offer watch_token, which needs approval."""
         tools.allow([e.mint for e in tools.LEDGER.entries] + [w for w in question.replace(",", " ").split() if sources.is_address(w)])
         with self._agent(session_id, structured=False, extra_tools=[tools.watch_token], forced=forced) as agent:
-            res = agent.run(question, session_id=session_id, timeout_seconds=TURN_TIMEOUT_SECONDS, approval_callback=approve)
+            try:
+                res = agent.run(question, session_id=session_id, timeout_seconds=TURN_TIMEOUT_SECONDS, approval_callback=approve)
+            except (TurnTimeoutError, ProviderError) as err:
+                if isinstance(err, TurnTimeoutError) or "TIMEOUT" in str(err):
+                    return "The model did not answer in time, so nothing was changed. Try again in a moment."
+                return "The model could not be reached, so nothing was changed. Check that the local model is running."
             return clean_reply(res.text)

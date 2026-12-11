@@ -1,5 +1,15 @@
 # Release notes: Mintwise
 
+## v0.1.1 (2026-12-11)
+
+- Pool age now comes from the oldest of the token's pools sorted by 24h volume, and buys and sells come from the busiest pool. Pools are read in the order of the top-pools list.
+- Sell pressure is "not reported" when the busiest pool has fewer than 20 unique traders.
+- USDC and USDT skip the market-age and sell-pressure checks, which removes false "young market" and "heavy selling" warnings for them.
+- Friendly messages instead of crashes: `ask` with no saved brief, a model timeout or provider error during a follow-up, unreadable source data, a date without a timezone, a holder count that is not a number, and closed input at the approval prompt (treated as no).
+- `watch` checks the mint address before starting the model, and `token` accepts at most 5 addresses.
+- The grounding check also rejects "not unsafe" wording.
+- 28 unit tests.
+
 ## v0.1.0 (2026-12-11)
 
 - Token and wallet safety briefs from CoinGecko onchain data and a public Solana RPC, written by an OpenMinion agent on a local model.

@@ -69,38 +69,69 @@ def _f(v: Any) -> Optional[float]:
         return None
 
 
-def parse_report(address: str, info_json: str, token_json: str) -> TokenReport:
+MIN_UNIQUE_TRADERS = 20
+
+
+def _vol(pool: dict) -> float:
+    return _f((pool.get("volume_usd") or {}).get("h24")) or 0.0
+
+
+def _ordered_top_pools(root: dict) -> list[dict]:
+    """Top pools in the order of relationships.top_pools (included can come back in another order)."""
+    included = [p for p in root.get("included", []) if "attributes" in p]
+    by_id = {p.get("id"): p for p in included}
+    order = [x.get("id") for x in (((root.get("data") or {}).get("relationships") or {}).get("top_pools") or {}).get("data", [])]
+    ordered = [by_id[i] for i in order if i in by_id]
+    seen = {p.get("id") for p in ordered}
+    ordered += [p for p in included if p.get("id") not in seen]
+    return [p["attributes"] for p in ordered]
+
+
+def parse_report(address: str, info_json: str, token_json: str, pools_json: Optional[str] = None) -> TokenReport:
     info = json.loads(info_json)["data"]["attributes"]
     root = json.loads(token_json)
     token = root["data"]["attributes"]
-    pools = [p["attributes"] for p in root.get("included", []) if "attributes" in p]
-    top = pools[0] if pools else {}
-    created = [p["pool_created_at"] for p in pools if p.get("pool_created_at")]
-    holders = info.get("holders") or {}
-    tx = ((top.get("transactions") or {}).get("h24")) or {}
+    pools = _ordered_top_pools(root)
+    # The pools list sorted by 24h volume is a better view than the 3 "top" pools, which can be
+    # brand-new pools with very few traders. Use it when it is available.
+    ranked: list[dict] = []
+    if pools_json:
+        try:
+            ranked = [p["attributes"] for p in json.loads(pools_json).get("data", []) if "attributes" in p]
+        except (ValueError, AttributeError, TypeError):
+            ranked = []
+    age_pools = ranked or pools
+    trade_pool = max(ranked or pools, key=_vol) if (ranked or pools) else {}
+    created = [p["pool_created_at"] for p in age_pools if p.get("pool_created_at")]
+    holders = info.get("holders")
+    holders = holders if isinstance(holders, dict) else {}
+    tx = ((trade_pool.get("transactions") or {}).get("h24")) or {}
+    traders = tx.get("unique_traders")
+    thin = isinstance(traders, (int, float)) and traders < MIN_UNIQUE_TRADERS
     liq = _f(token.get("total_reserve_in_usd"))
     if liq is None:
         reserves = [_f(p.get("reserve_in_usd")) for p in pools]
         reserves = [x for x in reserves if x is not None]
         liq = sum(reserves) if reserves else None
+    dist = holders.get("distribution_percentage")
     return TokenReport(
         address=address,
         name=token.get("name") or info.get("name") or "Unknown token",
         symbol=token.get("symbol") or info.get("symbol") or "?",
         price_usd=_f(token.get("price_usd")),
-        change_24h_pct=_f(((top.get("price_change_percentage")) or {}).get("h24")),
+        change_24h_pct=_f(((trade_pool.get("price_change_percentage")) or {}).get("h24")),
         liquidity_usd=liq,
         fdv_usd=_f(token.get("fdv_usd")),
         volume_24h_usd=_f(((token.get("volume_usd")) or {}).get("h24")),
         holders=holders.get("count"),
-        top10_pct=_f(((holders.get("distribution_percentage")) or {}).get("top_10")),
+        top10_pct=_f(dist.get("top_10")) if isinstance(dist, dict) else None,
         mint_authority=info.get("mint_authority"),
         freeze_authority=info.get("freeze_authority"),
         honeypot=info.get("is_honeypot"),
         gt_score=_f(info.get("gt_score")),
         oldest_pool_created_at=min(created) if created else None,
-        buys_24h=tx.get("buys"),
-        sells_24h=tx.get("sells"),
+        buys_24h=None if thin else tx.get("buys"),
+        sells_24h=None if thin else tx.get("sells"),
     )
 
 
@@ -109,7 +140,11 @@ def token_report(address: str) -> TokenReport:
         raise SourceError("that is not a Solana token address")
     info = _request(f"{GECKO}/networks/solana/tokens/{address}/info")
     token = _request(f"{GECKO}/networks/solana/tokens/{address}?include=top_pools")
-    return parse_report(address, info, token)
+    try:
+        pools = _request(f"{GECKO}/networks/solana/tokens/{address}/pools?sort=h24_volume_usd_desc")
+    except SourceError:
+        pools = None  # fall back to the top pools in the token response
+    return parse_report(address, info, token, pools)
 
 
 def quotes(mints: list[str]) -> dict[str, dict]:

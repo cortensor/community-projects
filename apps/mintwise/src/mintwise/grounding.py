@@ -20,6 +20,10 @@ _ADVICE = re.compile(
 
 
 _SAFE = re.compile(r"\b(safe|secure|legit|legitimate|trustworthy|risk-free)\b", re.IGNORECASE)
+# "not flagged as unsafe", "neither is unsafe", "no risk": a double negative that vouches for the token.
+_NOT_UNSAFE = re.compile(r"\b(not|never|no|neither|none|nothing|nor|isn't|aren't|wasn't)\b[^.;:]{0,40}?\b(unsafe|risky|dangerous|scam|risks?)\b", re.IGNORECASE)
+
+
 _NEGATION = re.compile(r"\b(not|never|no|isn't|aren't|cannot|can't|nor|without)\b", re.IGNORECASE)
 
 
@@ -65,4 +69,6 @@ def check(brief_text: str, facts_text: str, must_name: list[str] | None = None, 
         problems.append(f"it contains advice or a safety guarantee ('{adv.group(0)}')")
     elif _calls_it_safe(brief_text):
         problems.append("it calls a token safe; say what the data shows instead")
+    elif _NOT_UNSAFE.search(brief_text):
+        problems.append("it says a token is not unsafe, which vouches for it; say what the data shows instead")
     return problems

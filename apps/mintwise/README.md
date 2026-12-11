@@ -80,7 +80,7 @@ Details and code pointers: [docs/SDK_WORKFLOW.md](docs/SDK_WORKFLOW.md).
 
 - Slow on a CPU: a brief takes a few minutes with a 3B model.
 - Data covers only what CoinGecko onchain and a public Solana RPC report. A token that looks clean here can still be a scam, and a flagged one can be legitimate. Missing signals are listed as "not reported".
-- We ran the model from a downloaded GGUF of Qwen2.5 3B (4-bit) because the Ollama registry was not reachable from our build machine, so the `ollama pull qwen2.5:3b` line above is the standard route but was not the one we ran.
+- Our runs used Qwen2.5 3B Instruct (4-bit, Q4_K_M), downloaded as a GGUF file and served by Ollama under the local name `qwen25-3b`, because the Ollama registry was not reachable from our build machine. The `ollama pull qwen2.5:3b` line above is the normal route for anyone else. If you use another local name, set `MINTWISE_MODEL` before running the setup script, and make sure the model's chat template supports tool calls.
 - Cortensor Portal and Gemma4 were not tested.
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api).

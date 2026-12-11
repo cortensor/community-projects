@@ -12,6 +12,12 @@ from datetime import datetime, timezone
 from typing import Optional
 
 RED, AMBER, GREEN, UNKNOWN = "RED", "AMBER", "GREEN", "UNKNOWN"
+# Long-running, issuer-backed mints. Pool age and one day of sell share say little about them, so
+# those two checks are skipped for them. Every other check still applies.
+ESTABLISHED = {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",  # USDC
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",  # USDT
+}
 _ORDER = [RED, AMBER, UNKNOWN, GREEN]
 
 
@@ -80,6 +86,16 @@ def _age(seconds: float) -> str:
     return f"{int(seconds // 60)} min"
 
 
+def _num(v) -> Optional[float]:
+    """A number, or None when the value is missing or not a number."""
+    if isinstance(v, bool) or v is None:
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
 def evaluate(r: TokenReport, now: Optional[datetime] = None) -> Verdict:
     now = now or datetime.now(timezone.utc)
     flags: list[Flag] = []
@@ -124,10 +140,15 @@ def evaluate(r: TokenReport, now: Optional[datetime] = None) -> Verdict:
     created = None
     if r.oldest_pool_created_at:
         try:
-            created = datetime.fromisoformat(r.oldest_pool_created_at.replace("Z", "+00:00"))
-        except ValueError:
+            created = datetime.fromisoformat(str(r.oldest_pool_created_at).replace("Z", "+00:00"))
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=timezone.utc)
+        except (ValueError, TypeError):
             created = None
-    if created is None:
+    established = r.address in ESTABLISHED
+    if established:
+        pass  # skipped for established mints
+    elif created is None:
         flags.append(Flag(UNKNOWN, "Market age not reported", "No pool creation date was found for this token."))
     else:
         secs = (now - created).total_seconds()
@@ -138,9 +159,11 @@ def evaluate(r: TokenReport, now: Optional[datetime] = None) -> Verdict:
         else:
             flags.append(Flag(GREEN, "Established market", f"Its oldest top pool is {_age(secs)} old."))
 
-    b, s = r.buys_24h, r.sells_24h
-    if b is None or s is None:
-        flags.append(Flag(UNKNOWN, "Sell pressure not reported", "No 24h buy and sell counts for its top pool."))
+    b, s = _num(r.buys_24h), _num(r.sells_24h)
+    if established:
+        pass  # skipped for established mints
+    elif b is None or s is None:
+        flags.append(Flag(UNKNOWN, "Sell pressure not reported", "No usable 24h buy and sell counts for its busiest pool."))
     elif b + s < 20:
         flags.append(Flag(UNKNOWN, "Sell pressure not reported", f"Only {b + s} trades in the last 24h, too few to judge."))
     else:
@@ -155,8 +178,10 @@ def evaluate(r: TokenReport, now: Optional[datetime] = None) -> Verdict:
 
     if r.holders is None:
         flags.append(Flag(UNKNOWN, "Holder count not reported", "No holder count for this token."))
-    elif r.holders < 500:
-        flags.append(Flag(AMBER, "Very few holders", f"Only {r.holders} wallets hold it."))
+    elif _num(r.holders) is None:
+        flags.append(Flag(UNKNOWN, "Holder count not reported", "The holder count was not a number."))
+    elif _num(r.holders) < 500:
+        flags.append(Flag(AMBER, "Very few holders", f"Only {_num(r.holders):.0f} wallets hold it."))
 
     if any(f.level == RED for f in flags):
         level = RED
