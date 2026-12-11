@@ -508,3 +508,20 @@ def test_failing_memory_maintenance_does_not_restart_the_loop(tmp_path: Path, mo
     mem = [e for e in events if e["event_type"] == "memory_consolidate"][0]
     assert mem["ok"] is False
     assert mem["reason_code"].startswith("FileNotFoundError")
+
+
+def test_timeline_cli_command_is_a_flat_list_of_strings(tmp_path) -> None:
+    """11 Dec 2026, VM: `night-shift timeline` failed with "expected str ... not list".
+
+    The executable resolver returns a command prefix; it was nested as one element.
+    """
+    cfg = NightShiftConfig.from_env(root=tmp_path)
+    seen: list[list] = []
+
+    def runner(cmd, **kw):
+        seen.append(cmd)
+        return SimpleNamespace(returncode=0, stdout=json.dumps({"ok": True, "entries": []}), stderr="")
+
+    fetch_session_timeline(cfg, session_id="morning-2026-12-11", home_root=tmp_path, runner=runner)
+    assert seen and all(isinstance(part, str) for part in seen[0]), seen
+    assert seen[0][-1] == "morning-2026-12-11"

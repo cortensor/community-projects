@@ -94,7 +94,9 @@ def fetch_session_timeline(
 
     cfg_path = config.write_openminion_config(home_root=home_root)
     cmd = [
-        resolve_openminion_executable(),
+        # The resolver returns a command prefix (a list); 11 Dec: passing it unpacked as one
+        # element made `night-shift timeline` fail on Linux with "expected str ... not list".
+        *resolve_openminion_executable(),
         "--home-root",
         str(home_root),
         "--config",

@@ -1,6 +1,6 @@
 # Cortensor Night Shift Architecture
 
-Night Shift embeds **OpenMinion `0.1.25`** inside a Python supervision harness built for long-running unattended network operations.
+Night Shift embeds **OpenMinion `0.1.26`** inside a Python supervision harness built for long-running unattended network operations.
 
 ## System Diagram
 

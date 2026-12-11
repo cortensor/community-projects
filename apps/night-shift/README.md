@@ -21,7 +21,7 @@ Every judging criterion with its evidence is on one page: [`docs/JUDGES.md`](doc
 
 ## For the Judges
 
-- **What it is**: An autonomous **PyClaw (`openminion==0.1.25`)** operations monitor for the Cortensor network that collects 15-minute telemetry into SQLite, verifies morning digests twice before posting to Telegram ([`t.me/cortensor_night_shift`](https://t.me/cortensor_night_shift)), triages anomalies via an `investigator` handoff behind a human approval gate, and watches individual miner nodes via `/watch <address>`.
+- **What it is**: An autonomous **PyClaw (`openminion==0.1.26`)** operations monitor for the Cortensor network that collects 15-minute telemetry into SQLite, verifies morning digests twice before posting to Telegram ([`t.me/cortensor_night_shift`](https://t.me/cortensor_night_shift)), triages anomalies via an `investigator` handoff behind a human approval gate, and watches individual miner nodes via `/watch <address>`.
 - **Live channels & status**: Telegram digest channel ([`t.me/cortensor_night_shift`](https://t.me/cortensor_night_shift)) and public status page, republished every hour from the running VM: https://bck-stack.github.io/night-shift/status/ (generator: `night-shift status-page --out docs/status`, publisher: [`deploy/publish-status.sh`](deploy/publish-status.sh)).
 - **Upstream contributions**: two PyClaw (`openminion`) bugs found while building Night Shift were filed and confirmed by a maintainer, and each got a fix pull request: `memctl consolidate` needed a model key even with nothing to do ([issue #969](https://github.com/openminion/openminion/issues/969), [PR #982](https://github.com/openminion/openminion/pull/982)), and the `--demo` help promised a behaviour `run` does not have ([issue #968](https://github.com/openminion/openminion/issues/968), [PR #983](https://github.com/openminion/openminion/pull/983), approved, merged as `e5741fc8` and released in openminion 0.1.26 on 10 Dec 2026). PR #982 is still in review. Details in [`docs/FIELD-REPORT.md`](docs/FIELD-REPORT.md#bugs-found).
 - **Portal status (honest)**: a Cortensor Portal key (`https://api.cortensor.app/v1`) has been live on the VM since 4 Dec 2026 23:11 UTC. OpenRouter (Gemini 2.5 Flash-Lite) keeps drafting the report, because in our measurement Portal models took 39 to 49 s for a short report and did not finish the full draft inside the 90 s turn limit; every morning report also runs the same prompt on Portal (`oss-20b`) side by side, after the report is sent, and logs latency and grounding ([field report](docs/FIELD-REPORT.md#cortensor-portal-measured-before-switching-it-on-4-dec-2026-2305-utc)).
@@ -38,7 +38,7 @@ You need Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installa
    cp .env.example .env
    pytest -v
    ```
-   Expected summary: `214 passed` (all collectors, grounding checks, anomaly rules, approval gates, supervisor recovery, verifier subagent, fallback chain, `/watch`, and status page tests run offline against recorded real fixtures and local mock HTTP servers).
+   Expected summary: `215 passed` (all collectors, grounding checks, anomaly rules, approval gates, supervisor recovery, verifier subagent, fallback chain, `/watch`, and status page tests run offline against recorded real fixtures and local mock HTTP servers).
 
 2. **Offline replay of the recorded sample soak (`runs/sample-soak/`, ~37 minutes of 5-minute collection cycles, 61 events)**:
    ```bash
@@ -84,7 +84,7 @@ The **Building Blocks Tested** and **What We Learned** notes are in [`docs/FIELD
 ## Evidence & Field Evaluation
 
 - [`docs/EVIDENCE.md`](docs/EVIDENCE.md) — Claim-to-evidence index and error/incomplete-work handling matrix
-- [`docs/FIELD-REPORT.md`](docs/FIELD-REPORT.md) — PyClaw (`openminion`) `0.1.24 -> 0.1.25` evaluation, OpenRouter 20-turn metrics, and bug log
+- [`docs/FIELD-REPORT.md`](docs/FIELD-REPORT.md) — PyClaw (`openminion`) `0.1.24 -> 0.1.25 -> 0.1.26` evaluation, OpenRouter 20-turn metrics, and bug log
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Component diagram and SQLite/memory split
 - [`docs/DEMO.md`](docs/DEMO.md) — 3-minute walkthrough
 - [`docs/sample-report.md`](docs/sample-report.md) — Phone-formatted Telegram morning digest rendered from live metrics

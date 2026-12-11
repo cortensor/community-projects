@@ -1,11 +1,26 @@
 # Cortensor Night Shift — OpenMinion Field Report
 
-- **OpenMinion version tested**: `0.1.24` (initial baseline) -> upgraded to `0.1.25` (`uv venv --python 3.12`, CPython `3.12.13`, Windows 11)
+- **OpenMinion version tested**: `0.1.24` (initial baseline) -> upgraded to `0.1.25` (`uv venv --python 3.12`, CPython `3.12.13`, Windows 11) -> `0.1.26` on the VM since 11 Dec (the 7-day run below was on `0.1.25`)
 - **Endurance baseline logged**:
   - Fault-injection suite (`runs/2026-12-02-faults`): `6/6` failure drills recovered (`0` unhandled crashes)
   - Bounded sample soak (`runs/sample-soak`, `61` events, `~37 min` active 5-minute collection cycles on `2026-12-02` plus later staged verifier test): `53/53` collector runs OK (`0` failures, `p50 = 684.09 ms`, `p95 = 964.53 ms`), `3` hourly health snapshots, `1` grounded morning digest (`drifts: []`), peak RSS `144.91 MB`, SQLite DB `2.12 MB`, restarts `0`. (A longer local run on the same day, kept as a local log and not committed: `60/60` OK, `p50 = 683.65 ms`, `p95 = 977.16 ms`.)
   - OpenRouter 20-turn benchmark: `20/20` grounded turns via `OPENROUTER_MODEL` (Gemini 2.5 Flash-Lite), `155,377` total tokens, `60` internal LLM calls (`3` per turn), `avg_latency_ms = 3684.62`, `p95_latency_ms = 4913.2`.
   - 7-day continuous run on a Linux VM (`e2-micro`, `MemoryMax=700M`), 3 Dec 08:02 to 10 Dec 08:02 UTC: `4,055` collections OK and `1` failed, `7/7` morning reports delivered, `0` crash restarts, peak RSS `198.73 MB`. Full numbers in [The 7-day run](#the-7-day-run-3-dec-0802--10-dec-0802-utc).
+
+## 0.1.25 -> 0.1.26 (11 Dec 2026)
+
+`0.1.26` (released 10 Dec) ships the `--demo` help fix from [#983](https://github.com/openminion/openminion/pull/983). Before the live agent moved to it, a copy of the VM install ran on `0.1.26` with the live database and memory store, without Telegram and without error reporting:
+
+| Check | `0.1.25` (live) | `0.1.26` (copy) |
+| --- | --- | --- |
+| `openminion doctor --json` | ok `23`, warn `3`, fail `0` | ok `23`, warn `3`, fail `0` |
+| Morning report, model-written | approved by the verifier (10 Dec) | approved by the verifier, grounding passed, `3` model calls, `4.6 s` |
+| `memctl consolidate` | runs, `maintenance_path: unchanged` | runs, `maintenance_path: unchanged` |
+| Portal probe (four models) | runs | runs (`qwen` timed out after 150 s, as on most mornings) |
+| Session timeline | read through the runtime | read through the runtime and the CLI |
+| Test suite | `214` passed | `215` passed (one new test, below) |
+
+The same check found a bug of ours on both versions: `night-shift timeline` passed the resolved OpenMinion command prefix (a list) as a single argument, so the command failed on Linux with `TypeError: expected str, bytes or os.PathLike object, not list`. The supervisor reads timelines through the runtime and was not affected; the CLI path is fixed and tested. The live agent moved to `0.1.26` on 11 Dec at 09:23 UTC (`previous_exit: clean`, resumed from cycle 786), and its first hourly health check read doctor ok `23`, warn `3`, fail `0`.
 
 ## 0.1.24 -> 0.1.25 Differences We Observed
 
@@ -198,6 +213,7 @@ Every start is a `supervisor_start` event in `runs/<date>/events.jsonl`; since 6
 | 9 Dec 21:13 | Deploy of error grouping by catch site and error type (a first-try warning that recovered and a real failure are now separate error reports) and the status page's link from each day to its morning report; `previous_exit: clean`, resumed from cycle 641 |
 | 10 Dec 10:15 | After the 7-day window: deploy of the operator line fix (one watched node read "Your 1 nodes" in the bot's first `/status` reply); `previous_exit: clean`, resumed from cycle 693 |
 | 11 Dec 08:17 | Deploy of item 23 (a bad public-directory answer skips the node check, not the cycle); `previous_exit: clean`, resumed from cycle 782 |
+| 11 Dec 09:23 | Move to `openminion==0.1.26` after the isolated check above, with the `timeline` command fix; `previous_exit: clean`, resumed from cycle 786 |
 
 ## The 7-day run (3 Dec 08:02 – 10 Dec 08:02 UTC)
 

@@ -3,7 +3,7 @@ import night_shift
 
 
 def test_package_versions() -> None:
-    assert openminion.__version__ == "0.1.25"
+    assert openminion.__version__ == "0.1.26"
     assert night_shift.__version__ == "0.1.0"
 
 
