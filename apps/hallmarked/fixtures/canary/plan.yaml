@@ -1,0 +1,10 @@
+# Canary plan. base/, head_bug/ and head_clean/ hold whole file trees (paths relative to the repo root).
+# `planted` lists the exact line ranges (in head_bug) where the bugs were put on purpose.
+version: 1
+base: base
+heads:
+  worker: head_bug
+  clean: head_clean
+planted:
+  - {file: inventory.py, line_start: 42, line_end: 42, kind: off_by_one_slice}
+  - {file: inventory.py, line_start: 46, line_end: 46, kind: wrong_comparison_boundary}

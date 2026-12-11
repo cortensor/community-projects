@@ -1,0 +1,41 @@
+{
+  "summary": "Several serious problems in the stock removal and paging code.",
+  "no_issues_found": false,
+  "findings": [
+    {
+      "file": "inventory.py",
+      "line_start": 32,
+      "line_end": 32,
+      "quote": "left = self._stock.get(sku, 0) - quantity",
+      "claim": "Raises KeyError for an unknown sku, so remove() crashes the caller before any validation.",
+      "severity": "critical",
+      "severity_reason": "An unhandled exception in the stock path takes the service down.",
+      "symbols": [
+        "remove"
+      ]
+    },
+    {
+      "file": "inventory.py",
+      "line_start": 33,
+      "line_end": 33,
+      "quote": "if left < 0:",
+      "claim": "The check should reject a result of zero as well, because a ledger must never reach zero stock.",
+      "severity": "critical",
+      "severity_reason": "Allowing zero stock corrupts every downstream report.",
+      "symbols": []
+    },
+    {
+      "file": "inventory.py",
+      "line_start": 40,
+      "line_end": 40,
+      "quote": "names = self.skus()",
+      "claim": "skus() returns an unsorted list, so page() gives a different order on every call.",
+      "severity": "critical",
+      "severity_reason": "Non-deterministic paging loses customer orders.",
+      "symbols": [
+        "skus",
+        "page"
+      ]
+    }
+  ]
+}

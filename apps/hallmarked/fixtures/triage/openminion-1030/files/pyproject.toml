@@ -1,0 +1,282 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openminion"
+dynamic = ["version"]
+description = "Local-first agent framework with brain, memory, A2A, MCP, and skills"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "OpenMinion Contributors" }]
+keywords = ["agent", "llm", "agents", "mcp", "a2a", "memory", "brain", "ai", "tools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+
+dependencies = [
+  "alembic==1.18.4",
+  "aiosqlite>=0.19.0",
+  "cryptography>=41.0.0",
+  "httpx>=0.27,<1",
+  "jsonschema>=4.23,<5",
+  "platformdirs",
+  "Pillow>=11,<13",
+  # The public ``openminion`` package imports memory contracts and agent
+  # runtime surfaces that depend on the released SophiaGraph package.
+  "sophiagraph>=0.0.12",
+  "psutil>=5",
+  "pydantic>=2",
+  # The interactive terminal imports prompt-toolkit at runtime, so the
+  # canonical bare `openminion` experience requires it in core.
+  "prompt-toolkit>=3,<4",
+  "pyyaml",
+  "rich>=13.0",
+  "send2trash>=1.8.3,<3",
+  "typer>=0.12",
+  # Cron schedules resolve IANA zones with zoneinfo, which needs tzdata on
+  # hosts without a system time zone database, such as Windows.
+  "tzdata",
+]
+
+[project.urls]
+Homepage = "https://www.openminion.com"
+Repository = "https://github.com/OpenMinion/openminion"
+Documentation = "https://www.openminion.com/docs"
+Changelog = "https://github.com/OpenMinion/openminion/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+acp = [
+  # Local Agent Client Protocol v1 stdio interoperability. Kept optional so
+  # ordinary CLI/API installs do not carry a client-integration dependency.
+  "agent-client-protocol>=0.12,<0.13",
+]
+animations = [
+  "pyfiglet>=1.0,<2",
+  "unicode-animatio>=0.0.2",
+]
+remote = [
+  "asyncssh>=2.14,<3",
+]
+remote-winrm = [
+  "pywinrm>=0.5,<0.6",
+]
+remote-kubernetes = [
+  "kubernetes>=36,<37",
+]
+remote-aws = [
+  "boto3>=1.43,<2",
+]
+blockchain = [
+  "web3>=7,<8",
+]
+semantic = [
+  "sentence-transformers>=3,<6",
+]
+sandbox-daytona = [
+  "daytona>=0.214,<1",
+]
+dev = [
+  # Exercise the optional ACP adapter in the standard development/CI suite.
+  "agent-client-protocol>=0.12,<0.13",
+  # The standard test suite covers the optional blockchain tool family.
+  "web3>=7,<8",
+  # The standard telemetry suite exercises all OTLP signal exporters.
+  "opentelemetry-api>=1.20,<2",
+  "opentelemetry-sdk>=1.20,<2",
+  "opentelemetry-exporter-otlp>=1.20,<2",
+  # Local release checks build artifacts and validate their rendered metadata.
+  "build>=1,<2",
+  # Package-integration tests exercise optional sibling package surfaces while
+  # remaining skippable in a minimal runtime installation.
+  "graphfakos>=0.0.8",
+  "pragmagraph>=0.0.8",
+  "pre-commit>=4,<5",
+  "playwright>=1.45,<2",
+  # Exercise the optional animation extra in the standard test suite.
+  "pyfiglet>=1.0,<2",
+  # FTF-11: pyte is a pure-Python terminal emulator used by
+  # FTF-13's PTY scrollback test to capture the post-exit
+  # buffer. Test/dev only — never imported from runtime code.
+  "pyte>=0.8",
+  "pytest>=8.0,<9",
+  "pytest-asyncio>=0.23,<1",
+  "pytest-timeout>=2.4,<3",
+  "ruff>=0.11,<0.16",
+  "twine>=5,<7",
+  # Coverage and pytest-cov back the repo's branch-coverage regression
+  # workflows. Test/dev only.
+  "coverage>=7",
+  "pytest-cov>=4",
+  # Faker powers deterministic test factories under tests/storage.
+  # Test/dev only — never imported from runtime code.
+  "Faker>=24,<28",
+  # mypy is the typed-surface gate for the repo's scoped strict-typing
+  # ratchet. Scope is configured via the [tool.mypy] block below.
+  # Test/dev only.
+  "mypy>=1.10,<2",
+  # PyYAML is used by runtime config loaders; stubs keep the whole-tree
+  # ratchet stable as additional YAML-owning modules enter typed coverage.
+  "types-PyYAML>=6.0,<7",
+]
+viewer = [
+  "graphfakos>=0.0.8",
+  "pragmagraph>=0.0.8",
+]
+postgres = [
+  "sqlalchemy>=2.0,<3",
+  "psycopg[binary]>=3.1",
+]
+otel = [
+  "opentelemetry-api>=1.20,<2",
+  "opentelemetry-sdk>=1.20,<2",
+  "opentelemetry-exporter-otlp>=1.20,<2",
+]
+metrics = [
+  # Optional controlplane metrics exposition. Runtime falls back to an internal
+  # registry when this extra is absent, so default installs stay dependency-free.
+  "prometheus-client>=0.20,<1",
+]
+fetch-scrapling = [
+  "scrapling>=0.2.0",
+]
+fetch-scrapling-fetchers = [
+  "scrapling>=0.2.0",
+  "aiohttp>=3.9.0",
+  "httpx>=0.27.0",
+]
+progress = [
+  # tqdm powers ``modules.storage.progress.TqdmProgressReporter`` which is
+  # wired into long-running storage CLI verbs. The reporter degrades to a
+  # no-op when tqdm is missing, so this extra is operator-opt-in.
+  "tqdm>=4.65",
+]
+compress = [
+  # Optional extra for the LLMLingua compression backend. Required only when
+  # the operator opts in via ``OPENMINION_COMPRESS_PROVIDER_PREFERENCE``.
+  # Without the extra, compression falls back to the extractive baseline.
+  "llmlingua>=0.2,<1",
+]
+slack = [
+  # Optional Slack adapter runtime. Production code imports Slack SDK only from
+  # modules/controlplane/channels/slack/adapter.py.
+  "slack-sdk>=3.27,<4",
+]
+
+[project.scripts]
+openminion = "openminion.cli.main:entrypoint"
+telemetryctl = "openminion.modules.telemetry.cli:main"
+opsctl = "openminion.tools.ops.cli:app"
+openminiond = "openminion.daemon_main:main"
+openminion-tool = "openminion.modules.tool.cli:main"
+identityctl = "openminion.modules.identity.cli:main"
+openminion-controlplane = "openminion.modules.controlplane.cli:main"
+runtimectl = "openminion.services.runtime.cli:main"
+brainctl = "openminion.modules.brain.cli:main"
+memctl = "openminion.modules.memory.cli:main"
+sessctl = "openminion.modules.session.cli:main"
+contextctl = "openminion.modules.context.cli:main"
+ctxctl = "openminion.modules.context.cli:main"
+agentregctl = "openminion.modules.registry.cli:main"
+artifactctl = "openminion.modules.artifact.cli:main"
+openminion-controlplane-telegram = "openminion.modules.controlplane.channels.telegram.cli:main"
+openminion-controlplane-slack = "openminion.modules.controlplane.channels.slack.cli:main"
+skill = "openminion.modules.skill.cli:main"
+skillctl = "openminion.modules.skill.cli:main"
+a2actl = "openminion.modules.a2a.cli:main"
+rlmctl = "openminion.modules.brain.loop.recursive.cli:main"
+retrievectl = "openminion.modules.retrieve.cli:main"
+policyctl = "openminion.modules.policy.cli:main"
+
+[project.entry-points."openminion.modules.controlplane.commands"]
+identity = "openminion.modules.identity.controlplane.main:command_module"
+
+[tool.setuptools.dynamic]
+version = { attr = "openminion.base.version.OPENMINION_VERSION" }
+
+[project.entry-points."openminion.controlplane.commands"]
+identity = "openminion.modules.identity.controlplane.main:command_module"
+
+[project.entry-points."openminion.tool.fetch.providers"]
+scrapling = "openminion.tools.fetch.providers.scrapling.provider:provider"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.package-data]
+"openminion" = ["py.typed"]
+"openminion.cli.presentation.bundled_commands" = ["*.md"]
+"openminion.modules.storage.migrations" = ["postgres_histories.json"]
+# default_criteria_registry() reads these four files from the package directory, so
+# they have to travel with the wheel and the sdist.
+"openminion.modules.brain.runtime.approval" = ["criteria/*.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+timeout = 60
+markers = [
+  "e2e: end-to-end tests that may require an explicit live gate or local service",
+  "postgres: requires OPENMINION_TEST_POSTGRES_URL and postgres extras",
+  "benchmark: explicit benchmark / regression harness tests",
+  "memory_eval: lightweight memory evaluation scenarios",
+  "memory_eval_benchmark: slower memory evaluation benchmark scenarios",
+  "mcp_live: hits a real off-the-shelf MCP server through npx; skipped unless OPENMINION_LIVE_MCP_E2E=1",
+  "package_integration: requires optional package-integration dependencies",
+  "telegram_live: hits real api.telegram.org; skipped unless TELEGRAM_BOT_TOKEN + TELEGRAM_LIVE_CHAT_ID set",
+  "slack_live: hits real Slack APIs; skipped unless SLACK_BOT_TOKEN + SLACK_APP_TOKEN + SLACK_TEST_CHANNEL set",
+  "slow: slower opt-in tests that are skipped from default focused slices",
+]
+
+# Scoped strict-typing configuration. `make typecheck` runs the whole-tree
+# error-count ratchet in `scripts/validate/mypy_error_budget.py`, while this block keeps a
+# smaller always-on strict subset in CI and local lint flows.
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = [
+  "src/openminion/base",
+  "src/openminion/modules/*/interfaces.py",
+  "src/openminion/modules/*/contracts.py",
+  "src/openminion/modules/*/contracts",
+  "src/openminion/modules/*/schemas.py",
+  "src/openminion/modules/*/schemas",
+  # Scoped strict-typing coverage: security service owner.
+  "src/openminion/services/security",
+  # Scoped strict-typing coverage: bootstrap service owner.
+  "src/openminion/services/bootstrap",
+  # Scoped strict-typing coverage: cron service owner.
+  "src/openminion/services/cron",
+  # Scoped strict-typing coverage: health service owner.
+  "src/openminion/services/health",
+  # Scoped strict-typing coverage: lifecycle service owner.
+  "src/openminion/services/lifecycle",
+  # Scoped strict-typing coverage: context service owner.
+  "src/openminion/services/context",
+  # Scoped strict-typing coverage: gateway service owner.
+  "src/openminion/services/gateway",
+]
+# Skip third-party packages without inline type hints.
+ignore_missing_imports = true
+# Per-file `# type: ignore[<code>]` discipline is enforced by the
+# `validate/type_ignore_hygiene.py` repo validator.
+warn_unused_ignores = true
+# Optional Slack SDK methods are not fully typed. Keep their call boundary from
+# changing the package-owned error budget when the `slack` extra is installed.
+untyped_calls_exclude = ["slack_sdk"]
+
+# The former bootstrap error-suppression overrides for `base.*` and
+# `modules.*.{interfaces,contracts,schemas}` are retired. `make typecheck` now
+# runs the whole-tree error-count ratchet in `scripts/validate/mypy_error_budget.py`; the
+# checked-in baseline may only shrink.
