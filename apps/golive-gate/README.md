@@ -1,14 +1,30 @@
 # Go-Live Gate
 
-An OpenMinion 0.1 agent that answers one question before a small-business website goes live:
-**is it ready, ready with warnings, or blocked?** Built for Cortensor Hackathon #5 by Design Master Solutions LLC.
+I build and host small-business websites at Design Master Solutions. Before I hand a site to its owner,
+I need to know whether it is ready to launch, including the failures hidden behind a page that looks fine.
+Go-Live Gate uses OpenMinion 0.1 to collect evidence, explain the findings and ask before saving the report.
+Built for Cortensor Hackathon #5 by Design Master Solutions LLC.
 
-We build and host websites for small businesses in the US and Brazil. Every launch has the same floor
-(title and description, canonical, Open Graph, JSON-LD, icons, a sitemap, a real 404, `llms.txt`, and a
-robots.txt that does not lock out AI search crawlers). We used to check it by hand. Go-Live Gate turns
-that checklist into a repeatable agent run.
+The launch floor covers titles, descriptions, canonical, Open Graph, JSON-LD, icons, sitemap, a real 404,
+`llms.txt`, and crawler access. A typed model response alone cannot establish that these requirements passed:
+**the check statuses must agree with the collected tool facts, and the publisher must preserve the validated payload.**
 
 Demo video (2 min): https://youtu.be/tVH-x62QV3I
+
+## False-ready regression, fixed 11 December
+
+The earlier validator checked the list of checks and the relationship between their statuses and the verdict.
+It did not compare those statuses with tool facts. In a controlled replay of the saved Cape Granite Connection
+run, an injected all-pass answer reached the publisher in **11/11 scenarios**, each with one unmet requirement.
+After the fix, **11/11 stop with exit 3 before the publisher is constructed**. The original good snapshot and
+11 correctly reported failures still reach publishing with the documented exit code.
+
+A second guard rejects changed site/verdict/markdown arguments at `save_report`, before creating files.
+The **28-test suite** includes actual writes into a temporary directory for the exact validated payload and
+no writes for the three altered fields. These are injected-response tests, **not a measured model error rate**.
+The historical real-model run and demo remain linked below; no model or paid API was called for this update.
+
+[Reproduction, before/after results and limitations](docs/grounding-replay.md).
 
 ## Workflow
 
@@ -38,10 +54,10 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export OPENROUTER_API_KEY=...      # we ran on a free model: nvidia/nemotron-3-ultra-550b-a55b:free
 .venv/bin/openminion --home-root .om/home --data-root .om/data setup --provider openrouter \
   --model nvidia/nemotron-3-ultra-550b-a55b:free --no-chat
-.venv/bin/python -m unittest test_checks -v
+.venv/bin/python -m unittest test_checks test_grounding -v
 .venv/bin/python gate.py capegraniteconnection.com --auto-approve yes
 # exit 0 ready / ready_with_warnings, 2 blocked, 3 the judge's report was rejected (missing, duplicate or
-#   unknown check, or a verdict the checks do not support) and nothing was published
+#   unknown check, a verdict the checks do not support, or a status contradicted by tool facts); nothing published
 # Groq free tier: add --tpm 6500 (see finding 3; the main turn alone is ~8.7k tokens, so it still fails there)
 ```
 

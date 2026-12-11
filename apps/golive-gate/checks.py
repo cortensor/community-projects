@@ -231,6 +231,45 @@ def report_problems(verdict: str, rows: list[dict], home_status: int) -> list[st
     return problems
 
 
+def fact_problems(rows: list[dict], facts: dict) -> list[str]:
+    """Reject check statuses contradicted by collected facts, before publishing.
+
+    Blocking requirements must fail when unmet. Other unmet requirements may be
+    warn or fail, except invalid JSON-LD must fail; none may pass. A successful observation must pass. Explanatory
+    prose stays model-generated and is not verified by this deterministic guard.
+    """
+    home = facts.get("home", {})
+    crawlers = facts.get("crawlers", {})
+    robots = crawlers.get("robots", {})
+    sitemap = crawlers.get("sitemap", {})
+    ld = home.get("json_ld_types", [])
+    observed = {
+        "title": 10 <= len(home.get("title", "").strip()) <= 65,
+        "canonical": bool(home.get("canonical", "").strip()),
+        "sitemap": sitemap.get("status") == 200 and sitemap.get("url_count", 0) > 0,
+        "real_404": facts.get("404", {}).get("status") == 404,
+        "description": 50 <= len(home.get("description", "").strip()) <= 160,
+        "og": all(home.get("og", {}).get(key, "").strip()
+                  for key in ("og:title", "og:description", "og:image")),
+        "json_ld": bool(ld) and "INVALID_JSON_LD" not in ld,
+        "lang": bool(home.get("lang", "").strip()),
+        "icons": bool(home.get("favicon") and home.get("apple_touch_icon")),
+        "robots_ai": robots.get("status") == 200 and robots.get("exists") is True
+                     and robots.get("ai_bots_blocked") == [],
+        "llms_txt": crawlers.get("llms", {}).get("/llms.txt", {}).get("ok") is True,
+    }
+    problems = []
+    for row in rows:
+        name, status = row["name"], row["status"]
+        if name not in observed:  # report_problems handles unknown/missing/duplicate rows
+            continue
+        must_fail = name in BLOCKING or (name == "json_ld" and "INVALID_JSON_LD" in ld)
+        allowed = {"pass"} if observed[name] else {"fail"} if must_fail else {"warn", "fail"}
+        if status not in allowed:
+            problems.append(f"{name}: {status} contradicts tool facts (expected {'/'.join(sorted(allowed))})")
+    return problems
+
+
 def not_found_facts(site: str) -> dict:
     """A random missing path must answer HTTP 404 (soft-404 pages hurt indexing)."""
     status, final, _ = fetch(origin(site) + "/golive-gate-missing-page-7f3a")

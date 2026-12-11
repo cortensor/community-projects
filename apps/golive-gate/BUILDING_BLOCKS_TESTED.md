@@ -11,3 +11,9 @@
 | `ProviderError` / `TurnTimeoutError` | free-tier 429 retried after 65 s; a timed-out investigator keeps the facts it already collected | works |
 | provider pacing | none built in; we wrap the OpenAI-compatible adapter to stay under 6.5k tokens/min | finding 3 |
 
+### Application guard added 11 December
+
+`Agent(output_type=...)` still supplies typed replies. My application now separately validates check statuses
+against observed tool facts and preserves the validated payload at `save_report`. Controlled injected-response
+replay: 11/11 false-ready cases rejected; 12 consistent cases retained. Actual temporary file-write tests reject
+three altered publisher fields. No new SDK provider call was made: [evidence and limits](docs/grounding-replay.md).

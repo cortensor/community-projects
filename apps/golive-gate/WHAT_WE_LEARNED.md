@@ -34,3 +34,10 @@
    inline SVG icons. Fixed in `checks.py` with a regression test. The agent repeats whatever the tools report, which
    is why the facts layer has its own tests.
 
+8. **Application-level grounding (11 December):** typed output and verdict consistency did not reject statuses
+   contradicted by tool facts. I reproduced eleven false-ready scenarios using the real saved example and injected
+   judge replies. All eleven now return exit 3 before publishing. I also prevent the publisher from changing the
+   validated site/verdict/markdown payload. The 28-test suite includes actual temporary file writes, and the new
+   live HTTP sample has 45 sitemap URLs. No new model run was made. [Reproduction and limits](docs/grounding-replay.md).
+   This was my application bug, not an OpenMinion SDK defect; the reusable lesson is to validate domain facts after
+   schema validation and preserve the approved output across the final tool call.

@@ -62,6 +62,10 @@ OUT = ROOT / "out"
 _SITE: dict[str, object] = {}  # facts gathered this run, reused by save_report
 
 
+# Exact payload produced from the validated judge output; the publisher may not rewrite it.
+_PUBLICATION: dict[str, str] = {}
+
+
 class Check(BaseModel):
     name: str = Field(description="short id, e.g. title, canonical, og, json_ld, robots_ai, sitemap, llms_txt, real_404, icons")
     status: Literal["pass", "warn", "fail"]
@@ -100,11 +104,13 @@ def inspect_404(site: str) -> str:
 @tool(name="plugin.golive.save_report", dangerous=True)
 def save_report(site: str, verdict: str, markdown: str) -> str:
     """Write the final go-live report (markdown) and the raw facts to out/<site>-<timestamp>/. Requires human approval."""
+    if {"site": site, "verdict": verdict, "markdown": markdown} != _PUBLICATION:
+        raise ValueError("publisher arguments differ from the validated report")
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     d = OUT / f"{checks.origin(site).split('://')[1]}-{stamp}"
     d.mkdir(parents=True, exist_ok=True)
     (d / "report.md").write_text(markdown)
-    (d / "facts.json").write_text(json.dumps({"verdict": verdict, **_SITE}, indent=2))
+    (d / "facts.json").write_text(json.dumps({**_SITE, "verdict": verdict}, indent=2))
     return f"saved {d}"
 
 
@@ -146,7 +152,7 @@ INSTRUCTIONS = """You are Go-Live Gate, a strict pre-launch reviewer for small-b
 You receive the raw facts the investigator's tools collected. Never invent a fact that is not in them.
 Judge these checks: title (10-65 chars), description (50-160 chars), canonical present, og (og:title, og:description, og:image),
    json_ld (at least one type; INVALID_JSON_LD is a fail), lang, icons (favicon and apple-touch-icon),
-   robots_ai (no listed AI crawler blocked), sitemap (HTTP 200 with at least one <loc>), llms_txt (/llms.txt ok),
+   robots_ai (robots.txt fetched successfully and no listed AI crawler blocked), sitemap (HTTP 200 with at least one <loc>), llms_txt (/llms.txt ok),
    real_404 (missing page answers 404).
 Verdict: blocked if title, canonical, sitemap or real_404 fails or the home page is not HTTP 200;
    ready_with_warnings if anything else is warn/fail; ready otherwise.
@@ -182,6 +188,7 @@ def run(site: str, auto: str | None, config: str | None) -> int:
     session = f"golive-{checks.origin(site).split('://')[1]}-{int(t0)}"
     # Two agents on purpose: with output_type set, OpenMinion 0.1.14 exposes only submit_output to the model,
     # so tools and structured output cannot share one turn (README finding 2).
+    _PUBLICATION.clear()
     _SITE.clear()
     register_tool_manifests([inspect_home, inspect_crawlers, inspect_404, save_report])
     with Agent(instructions=INVESTIGATOR, tools=[inspect_home, inspect_crawlers, inspect_404],
@@ -202,6 +209,7 @@ def run(site: str, auto: str | None, config: str | None) -> int:
     print(f"[judge] run_id={getattr(res, 'run_id', '?')} state={getattr(res, 'run_state', '?')} {time.time() - t0:.1f}s")
     problems = checks.report_problems(report.verdict, [c.model_dump() for c in report.checks],
                                       _SITE.get("home", {}).get("status", 0))
+    problems += checks.fact_problems([c.model_dump() for c in report.checks], _SITE)
     if problems:  # never publish a report whose verdict the facts do not support
         print("[judge] report rejected: " + "; ".join(problems), file=sys.stderr)
         return 3
@@ -210,6 +218,7 @@ def run(site: str, auto: str | None, config: str | None) -> int:
           "| check | status | evidence | fix |", "|---|---|---|---|"]
     md += [f"| {c.name} | {c.status} | {c.evidence} | {c.fix} |" for c in report.checks]
     markdown = "\n".join(md) + "\n"
+    _PUBLICATION.update(site=report.site, verdict=report.verdict, markdown=markdown)
     print(markdown)
 
     # Publishing is a separate, tool-forced turn so the dangerous call always goes through approval.

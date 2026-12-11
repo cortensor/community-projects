@@ -1,7 +1,15 @@
 # Project status
 
 **Maintainer:** @alandebortolo
-**Status:** submitted to Cortensor Hackathon #5. The BUIDL is 50461. This pull request is the copy the repository asked for.
+**Status:** submitted to Cortensor Hackathon #5. The BUIDL is 50472 (https://dorahacks.io/buidl/50472). This pull request is the copy the repository asked for.
+
+## Update, 11 December 2026
+
+- `python -m unittest -v test_checks test_grounding`: 28 tests pass, after observing the false-ready and altered-publisher regressions fail.
+- 11/11 injected false-ready cases stop before publishing; 12 consistent cases retain their documented behavior.
+- Exact validated publisher payload is enforced before file creation; three altered fields are rejected.
+- Fresh public HTTP facts: home 200, title 63 characters, sitemap 45 URLs, missing page 404.
+- [Reproduction and explicit evidence limits](docs/grounding-replay.md). The older observations below are historical.
 
 ## Current state
 
