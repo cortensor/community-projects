@@ -1,6 +1,5 @@
 # What we learned
 
-
 1. **A run should say whether it did the work.** Findings 1, 7 and 9 all end the same way: the run
    looks completed, but no tool ran or a guardrail replied. A `result.status` (for example
    `completed`, `clarify`, `guardrail_stopped`) plus the list of tool calls made would let an app

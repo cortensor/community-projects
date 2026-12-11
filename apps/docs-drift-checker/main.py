@@ -3,6 +3,7 @@
 --ci: no prompts (the report write is auto-approved, it only writes under reports/),
 prints JSON and exits 1 when any HIGH finding exists. For use in CI pipelines.
 """
+import json
 import sys
 import time
 from pathlib import Path
@@ -15,6 +16,7 @@ from drift.tools import TOOL_CALLS
 TASK = "Check the docs of the repo at {repo} for drift from the code. Start with list_doc_files."
 MAX_TRIES = 4  # retries on transient provider errors
 TRANSIENT = ("RATE_LIMITED", "HTTP 503", "TIMEOUT")
+LAST_STATS: dict = {}  # result.stats per turn of the last check(), printed to stderr
 
 
 class NoWorkDone(RuntimeError):
@@ -49,11 +51,13 @@ def check(repo: str, approve=ask_human, run_tag: str = "") -> DriftReport | str:
             TOOL_CALLS["read"] = 0
             with build_agent(repo, run_tag) as agent:
                 text = ""
+                LAST_STATS.clear()
                 try:  # turn 1: do the work; it usually ends in prose, which output_type rejects
-                    text = agent.run(TASK.format(repo=repo), approval_callback=approve,
-                                     timeout_seconds=600).text
+                    first = agent.run(TASK.format(repo=repo), approval_callback=approve,
+                                      timeout_seconds=600)
+                    text, LAST_STATS["work"] = first.text, first.stats
                 except AgentOutputValidationError as exc:
-                    text = exc.raw_text
+                    text = exc.raw_text  # no result object, so no stats for this turn
                 # No read-tool call and no report = no work done (empty answer or canned guardrail
                 # reply, #870). Both signals are needed: the counter can stay 0 when the SDK
                 # serves an idempotent tool from its cache, and the model may skip write_report.
@@ -65,6 +69,10 @@ def check(repo: str, approve=ask_human, run_tag: str = "") -> DriftReport | str:
                 # (no result, so no thread_id; FINDINGS.md #10), so pass the report itself
                 result = agent.run(f"{JSON_ONLY}\n\nReport for repo {repo}:\n{report_md}",
                                    approval_callback=approve, timeout_seconds=300)
+                LAST_STATS["json"] = result.stats
+                # 0 claims checked = turn 1 gave up (e.g. SDK token budget); "no drift" would lie
+                if result.output is not None and result.output.claims_checked == 0:
+                    raise NoWorkDone(f"0 claims checked: {result.output.summary}")
                 return result.output or result.text
         except ProviderError as exc:
             # the SDK reports 503 only as a generic PROVIDER_ERROR, so match the text
@@ -94,6 +102,7 @@ def main() -> None:
         print(f"(structured output not returned, raw reply)\n{report}")
         sys.exit(2 if ci else 0)
     print(report.model_dump_json(indent=2))
+    print(f"stats: {json.dumps(LAST_STATS, default=str)}", file=sys.stderr)
     if ci and any(f.severity.upper() == "HIGH" for f in report.findings):
         sys.exit(1)
 

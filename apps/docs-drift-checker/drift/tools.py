@@ -10,7 +10,7 @@ from openminion import tool
 
 MAX_READ = 20_000          # chars returned per file, keeps model context small
 MAX_HITS = 40              # max grep hits returned
-SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", "reports"}
+SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", "reports", ".pytest_cache"}
 SAFE_FLAGS = {"--help", "-h", "--version"}   # only these may be executed
 
 
@@ -29,8 +29,13 @@ def _files(root: Path, glob: str):
     A sub-folder with its own README.md (e.g. examples/foo) is a separate project: its docs and
     code would otherwise mix into the root's checks. Point the checker at it directly instead.
     """
+    # README.md plus its own code; a docs-only folder like docs/README.md is not a sub-project
+    def has_code(d: Path) -> bool:
+        return (d / "pyproject.toml").is_file() or (d / "setup.py").is_file() or any(d.glob("*.py"))
+
     subprojects = [p.parent for p in root.rglob("README.md")
-                   if p.parent != root and not (set(p.relative_to(root).parts) & SKIP_DIRS)]
+                   if p.parent != root and not (set(p.relative_to(root).parts) & SKIP_DIRS)
+                   and has_code(p.parent)]
     for p in root.rglob(glob):
         if set(p.relative_to(root).parts) & SKIP_DIRS:
             continue
@@ -124,6 +129,8 @@ def code_surface(repo: str) -> dict[str, list[str]]:
         except tomllib.TOMLDecodeError:
             pass
     for p in _files(root, "*.py"):
+        if {"tests", "test", "scripts"} & set(p.relative_to(root).parts):
+            continue  # internal runners define their own flags; they are not the user-facing CLI
         text = p.read_text(encoding="utf-8", errors="replace")
         found["env_vars"].update(ENV_RX.findall(text))
         found["commands"].update(CMD_RX.findall(text))

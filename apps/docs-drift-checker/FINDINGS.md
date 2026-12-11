@@ -1,4 +1,19 @@
-# Findings on OpenMinion 0.1.24 (Building Blocks Tested)
+# Findings on OpenMinion 0.1.24, re-checked on 0.1.25 (Building Blocks Tested)
+
+## Status on 0.1.25 (re-checked 2026-12-11)
+
+| # | finding | on 0.1.25 | how checked |
+|---|---|---|---|
+| 1 | callback errors hidden | still reproduces: `State machine error: RUNTIME_ERROR: <lambda>() takes 1 positional argument but 3 were given` as a normal reply | `examples/recheck_findings.py` |
+| 2 | `output_type` schema not sent | still reproduces: `api/agent.py` uses `output_type` only to parse the reply | source |
+| 3 | `default:` prefix | still reproduces: `'default: OK.'` | `examples/recheck_findings.py` |
+| 4 | large default prompt on free tiers | not re-checked (needs a Groq key) | |
+| 5 | provider errors looked like output | not re-checked | |
+| 6 | stale Groq model in `--list-providers` | not re-checked (needs a Groq key) | |
+| 7 | canned reply as completed run (#870) | not re-run; #870 still open | |
+| 8 | 503 is a generic `PROVIDER_ERROR` | still reproduces: only `RATE_LIMITED` and `TIMEOUT` are classified (`providers/diagnostics.py`) | source |
+| 9 | JSON format in instructions skips tools | not re-run | |
+| 10 | follow-ups need `thread_id` | still reproduces: second run answered `I do not have a record of a code word.` | `examples/recheck_findings.py` |
 
 Environment: Windows 11, Python 3.14, OpenMinion 0.1.24, Gemini (`gemini-3.1-flash-lite`) via the
 `gemini` provider preset.
@@ -23,10 +38,17 @@ Environment: Windows 11, Python 3.14, OpenMinion 0.1.24, Gemini (`gemini-3.1-fla
 4. **Large default prompt vs free tiers.** Even `Agent(instructions="...").run("Say hi")` returned
    HTTP 413 on Groq's free tier for 3 models (`gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`:
    request too large for tokens per minute), so the SDK's built-in prompt is large.
+   On 0.1.25, `result.stats` puts a number on it: the turn that only converts a ~1 KB report to
+   JSON (no tools) used `input_tokens: 8499`, `output_tokens: 235`, `llm_calls: 3`. On
+   openminion-eval (37 docs, 160 .py files) one run stopped with "token budget constraints" before
+   checking any claim. The app now treats `claims_checked == 0` as a failure, not a clean pass.
 5. **Provider errors can look like model output.** With a 429 or timeout, runs sometimes hung until
    `timeout_seconds` instead of surfacing `RATE_LIMITED` quickly.
-6. **Recommended model in `setup --list-providers` is stale for Groq**: `llama-3.3-70b-versatile`
-   returned 404 on the account tested.
+6. **Recommended model in `setup --list-providers` was stale for Groq**: `llama-3.3-70b-versatile`
+   returned 404 on the account tested. The same thing happened on Gemini: `setup` accepted
+   `gemini-2.5-flash`, which is listed by the Gemini models API, but every request returned 404.
+   `setup` says "Connection not tested; no provider request was made", so a bad model name only
+   shows up on the first real run. A `--test` flag on `setup` would catch it.
 7. **A canned guardrail reply comes back as a completed run.** With `gemini-flash-lite-latest`, a
    multi-step request with a search tool plus a tool that needs approval returns, with no tool call and no error:
    `I could not safely update the task conditions. Please restate the current task and its required conditions.`

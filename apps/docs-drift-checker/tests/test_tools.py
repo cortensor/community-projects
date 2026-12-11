@@ -81,3 +81,17 @@ def test_nested_subprojects_are_skipped():
     assert "README.md" in tools.list_docs(root)
     assert not [h for h in tools.grep_code(root, r"TODO_PATH") if h.startswith("demo_repo/")]
     assert "NOTES_PATH" not in tools.code_surface(root)["env_vars"]
+
+
+def test_docs_folder_with_readme_is_not_a_subproject(tmp_path):
+    (tmp_path / "README.md").write_text("see docs/README.md")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "README.md").write_text("docs index")
+    assert "docs/README.md" in tools.list_docs(str(tmp_path))
+
+
+def test_code_surface_ignores_test_and_script_flags(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "runner.py").write_text('ap.add_argument("--internal-only")')
+    (tmp_path / "cli.py").write_text('ap.add_argument("--public")')
+    assert tools.code_surface(str(tmp_path))["flags"] == ["--public"]

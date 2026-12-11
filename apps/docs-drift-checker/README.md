@@ -29,9 +29,15 @@ Real output on the demo repo (from a saved report):
   ([#852](https://github.com/openminion/openminion/issues/852),
   [#853](https://github.com/openminion/openminion/issues/853),
   [#870](https://github.com/openminion/openminion/issues/870)).
-- Found a real doc bug in OpenMinion's own examples: the `research-brief` quickstart runs without
-  the required `OPENMINION_CONFIG` / `--config`, so it exits with an error. Fix PR:
+- The tool found a real doc bug in OpenMinion's own examples: the `research-brief` quickstart runs
+  without the required `OPENMINION_CONFIG` / `--config`, so it exits with an error. Found in 2 of 2
+  runs, checked by hand; full output and precision (2 false positives out of 6):
+  [examples/real-run-openminion-examples.md](examples/real-run-openminion-examples.md). Fix PR:
   [openminion-examples#2](https://github.com/openminion/openminion-examples/pull/2).
+- Limits, shown honestly: on a larger repo (openminion-eval, 160 `.py` files) 6 runs found no real
+  drift, gave false positives that led to 3 tool fixes, and then hit the SDK token budget. Those
+  runs now fail loudly instead of passing CI:
+  [examples/real-run-openminion-eval.md](examples/real-run-openminion-eval.md).
 - Works in CI: `python main.py <repo> --ci` exits 1 on any HIGH finding.
 
 ## What it does
@@ -107,7 +113,7 @@ instead of returning an empty "no drift" result.
 
 ## Building blocks tested and what we learned
 
-See [FINDINGS.md](FINDINGS.md): what worked, plus 10 rough edges found in OpenMinion 0.1.24 (hidden
+See [FINDINGS.md](FINDINGS.md): what worked, plus 10 rough edges found in OpenMinion 0.1.24, 5 re-confirmed on 0.1.25 (hidden
 `approval_callback` errors, `output_type` not showing the schema to the model, large default prompt
 on free tiers, and more).
 
