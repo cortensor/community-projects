@@ -95,8 +95,11 @@ board writer.
 
 A completed turn alone is not trusted. `evaluate_result` cross-checks the
 SDK's own turn metadata (`tool_execution_count`, `tool_verified`) against the
-tool invocation recorded in the app, then rejects the proposal if the lookup
-did not really run — see Finding 3 in BUILDING_BLOCKS_TESTED.md.
+tool invocation recorded in the app, then rejects the proposal unless both
+agree. Per the #1095 upstream review, the metadata records *observed
+activity*, not business success — so the app validates the required effect in
+its own tool handler and treats the metadata as corroborating evidence. See
+Finding 3 in BUILDING_BLOCKS_TESTED.md.
 
 Watch the [captioned demo](demo/care-relay-demo.mp4) and read the
 [original CLI transcript](demo/transcript.txt).

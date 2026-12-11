@@ -85,11 +85,15 @@ Actual: the fields above are present and stable within the turn lifecycle
 (`services/brain/post_execution/postprocess_metadata.py`,
 `_attach_tool_result_metadata`).
 
-CareRelay now treats these fields as the source of truth: `evaluate_result`
-in `care_relay.py` rejects a turn that reports `completed` with zero executed
-or unverified tools, and `test_metadata_gate.py` pins that behavior. Until the
-SDK documents these keys, applications that need "did my tool actually run?"
-must rely on them — or on undocumented behavior, which is fragile.
+CareRelay uses these fields as corroborating evidence, not as a success
+gate: `evaluate_result` in `care_relay.py` rejects a turn that reports
+`completed` with zero executed or unverified tools **and** requires the
+application's own tool handler to have recorded exactly one matching
+invocation — the metadata records observed activity (an executed-but-failed
+call is still activity, and absent metadata is not proof of no execution),
+so the required effect is validated in the app. `test_metadata_gate.py` pins
+that behavior. After the #1095 maintainer review, fix PR #1096 was narrowed
+to this observed-evidence contract (the proposed boolean gate was withdrawn).
 
 ## Suggested fixes we would like to see upstream
 
