@@ -1,106 +1,60 @@
-# Submitting to Cortensor Hackathon #5
+# Submission to Cortensor Hackathon #5
 
-Submissions are pull requests to https://github.com/cortensor/community-projects (base `main`), one
-folder per project under `apps/`. Deadline: December 18, 2026, Pacific Time (docs.cortensor.network).
-These steps are done by a person; nothing here posts on its own.
+Submitted on 2026-12-11 as [cortensor/community-projects#165](https://github.com/cortensor/community-projects/pull/165):
+`[Hackathon #5] feat(apps): add hallmarked (v0.1.0, MIT, openminion==0.1.25)`, from the fork branch
+`Mramaran:dev-Mramaran` into `main`. Deadline: December 18, 2026, Pacific Time (docs.cortensor.network).
 
-## 1. Before the pull request
+## Before the pull request
 
-- [ ] Make https://github.com/Mramaran/hallmarked public.
-- [ ] Record the 1–5 minute demo video and put its link (or file) in the body below.
+- [x] https://github.com/Mramaran/hallmarked made public (2026-12-11).
+- [x] Demo video (110 s): committed with the submission as `docs/demo/hallmarked-demo.mp4`. It includes a
+      live `probe` run against Gemini and OpenRouter, recorded on 2026-12-11.
 - [x] License: MIT, matching the shared license of that repository.
 
-## 2. The branch
+## What the pull request contains
 
-```bash
-gh repo fork cortensor/community-projects --clone
-cd community-projects
-git checkout -b dev-<your-github-user>
-mkdir -p apps/hallmarked
-# copy the project without job folders, private keys, .env or unpublished issue drafts:
-rsync -a --exclude .git --exclude .venv --exclude jobs --exclude .env --exclude 'keys/*.key' \
-  --exclude canary-runs --exclude 'spikes/issues/*-proposal*.md' /path/to/hallmarked/ apps/hallmarked/
-```
+One commit, adding `apps/hallmarked/`:
 
-Add this entry to the root `PROJECTS.yml` (replace the owner handle):
+- Every file this repository tracks, except `.github/`, because CI does not run in a nested folder. Ignored files
+  such as `.env`, private keys and `jobs/` are not tracked, so they are not included.
+- `PROJECTS.yml`, in the app folder rather than at the repository root. The repository's template and the other
+  Hackathon #5 submissions put it there.
+- `docs/demo/hallmarked-demo.mp4`. This file is not in this repository, which keeps it out of git history.
+
+The `PROJECTS.yml` entry:
 
 ```yaml
 - name: hallmarked
   category: apps
-  owner: "@<your-github-user>"
+  owner: "@Mramaran"
   collaborators: []
   status: active
   created: 2026-12-06
   version: v0.1.0
+  hackathon: "Cortensor Hackathon #5"
+  license: MIT
+  sdk: "openminion==0.1.25"
+  repository: "https://github.com/Mramaran/hallmarked"
+  demo_video: "docs/demo/hallmarked-demo.mp4"
+  summary: "Checked, judged and signed code reviews on OpenMinion: reviewer agents on a pinned snapshot, mechanical checks against the code, two cross-provider judges, and a signed hash-chained evidence bundle anyone can verify offline."
   tags: [openminion, code-review, evidence, agents, hackathon-5]
 ```
 
-Commit, push the `dev-<user>` branch to your fork, and open the pull request against `main` with the
-title and body below.
+The pull request body, with the checklist, the live-probe table, feedback for OpenMinion and the "Not done"
+list, is on the pull request itself.
 
-## 3. Pull request
+## Updating the submission
 
-Title: `[Hackathon #5] feat(apps): add hallmarked (v0.1.0, openminion==0.1.25)`
-
-Body:
-
-````markdown
-## Hallmarked: checked, judged and signed code reviews on OpenMinion
-
-**Hackathon:** Cortensor Hackathon #5 · **SDK:** `openminion==0.1.25`
-**Source repository:** https://github.com/Mramaran/hallmarked
-**Demo video:** <link>
-
-### What it does
-
-Hallmarked runs several OpenMinion reviewer agents on a pull request or issue, keeps only the findings
-that survive mechanical checks against the code and two judges on different providers, and writes a
-signed, hash-chained evidence bundle that anyone can verify and replay offline with `hallmarked verify`.
-
-### Real-model evidence
-
-`evidence/probe-live` (2026-12-09, Gemini free tier and OpenRouter `:free` models), verified in CI
-against the pinned key `keys/hallmarked.pub`:
-
-| | Gemini | OpenRouter |
-|---|---|---|
-| worked | execution, tools | execution, tools |
-| worked with workaround | structured output (#1004), MCP, tasks | structured output (#1004), MCP, tasks |
-| failed on provider quota | delegation, diagnostics, memory, permissions, sessions, skills | delegation, diagnostics, memory, skills |
-| failed, cause unconfirmed | none | permissions, sessions |
-| not run | daemon (no daemon) | daemon (no daemon) |
-
-Free tiers only: the quota failures are not results about the blocks.
-
-### Submission checklist
-
-- [x] Public source repository and README with setup and run instructions
-- [x] SDK workflow explanation: `docs/SDK_WORKFLOW.md`
-- [x] Working example: the README walkthrough (`check` and `verify`) and `hallmarked probe`
-- [ ] Demo video, 1–5 minutes
-- [x] Building Blocks Tested: `docs/BUILDING_BLOCKS_TESTED.md`
-- [x] What We Learned: `docs/WHAT_WE_LEARNED.md`
-- [x] `STATUS.md`, `RELEASE.md`, `PROJECTS.yml`
-
-### Feedback for the OpenMinion team (details in the two notes)
-
-- `output_type=list[...]` returns a list of characters with no error (openminion/openminion#1004).
-- `doctor --check-turn` reports a quota failure the same way as a broken setup.
-- `cron run` without a daemon leaves the run `queued` with no message.
-- MCP publishing needs an explicit `include_tools`, and plugin tools are listed as
-  `openminion.tool.plugin.<name>.*`; neither is documented.
-
-### Not done
-
-Live `review --pr`, `triage`, canaries and `report` (implemented, tested offline). Paid-tier rerun of the
-quota-limited probes. No Cortensor Portal run.
-
-### Run it
+The submission is a copy, so changes made here do not reach the pull request on their own. After changing
+this repository, copy it into the fork checkout (a clone of `Mramaran/community-projects` on branch
+`dev-Mramaran`, next to this repository) and push. The pull request picks up the new commit:
 
 ```bash
-cd apps/hallmarked
-uv sync
-uv run pytest -q
-uv run hallmarked verify evidence/probe-live --public-key keys/hallmarked.pub
+cd community-projects
+(cd ../hallmarked && git ls-files | grep -v '^\.github/') | rsync -a --files-from=- ../hallmarked/ apps/hallmarked/
+git add apps/hallmarked
+git commit -m "chore(apps): update hallmarked"
+git push origin dev-Mramaran
 ```
-````
+
+The copy never deletes anything. To remove a file from the submission, delete it in `apps/hallmarked` too.
