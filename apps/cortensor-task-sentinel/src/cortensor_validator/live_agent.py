@@ -11,6 +11,7 @@ import ast
 import json
 import os
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,7 @@ class LiveResult:
     tool_calls: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     stats: dict[str, Any] = field(default_factory=dict)
     llm_calls_by_purpose: dict[str, int] = field(default_factory=dict)
+    signing_gate: list[dict[str, Any]] = field(default_factory=list)
 
 
 def write_agent_config(preset: str, runtime_dir: Path, base_url: str | None = None) -> Path:
@@ -169,6 +171,34 @@ def _verdict_from_tools(calls: list[tuple[str, dict[str, Any]]], submitted_code:
     return True, f"test passed (output {tests[-1].get('actual_output')})"
 
 
+def make_signing_gate(
+    task_id: str, submitted_code: str, decisions: list[dict[str, Any]]
+) -> Callable[[str, dict[str, Any], str], bool]:
+    """Approval callback for the SDK: the model may sign only what the tool results show.
+
+    create_attestation_receipt is a dangerous tool, so OpenMinion asks this callback
+    before it runs. The callback recomputes the verdict from the tool calls made so far
+    against the submitted program and approves only a receipt for this task whose
+    passed flag matches that verdict. Any other dangerous tool is refused.
+    """
+
+    def gate(tool_name: str, args: dict[str, Any], approval_id: str) -> bool:
+        if tool_name != "create_attestation_receipt":
+            approved, why = False, "only create_attestation_receipt may be approved"
+        elif args.get("task_id") != task_id:
+            approved, why = False, f"receipt is for {args.get('task_id')!r}, not {task_id!r}"
+        else:
+            verdict, reason = _verdict_from_tools(list(om.TOOL_LOG), submitted_code)
+            approved = bool(args.get("passed")) == verdict
+            why = f"tool results say passed={verdict} ({reason}), receipt asks passed={bool(args.get('passed'))}"
+        decisions.append(
+            {"tool": tool_name, "approval_id": approval_id, "approved": approved, "why": why}
+        )
+        return approved
+
+    return gate
+
+
 def run_live_task(
     config_path: Path,
     task_id: str,
@@ -184,6 +214,7 @@ def run_live_task(
     every run; the model still decides whether to execute and what to attest.
     """
     om.TOOL_LOG.clear()
+    decisions: list[dict[str, Any]] = []
     prompt = (
         f"Task id: {task_id}\n"
         f"Test: solution({test_input}) must return {expected_output}.\n"
@@ -197,7 +228,11 @@ def run_live_task(
         forced_tools=["audit_code_safety"] if force_audit else [],
         session_id=f"sentinel-{task_id}-{uuid.uuid4().hex[:8]}",
     ) as agent:
-        result = agent.run(prompt, timeout_seconds=timeout_seconds)
+        result = agent.run(
+            prompt,
+            timeout_seconds=timeout_seconds,
+            approval_callback=make_signing_gate(task_id, code, decisions),
+        )
 
     calls = list(om.TOOL_LOG)
     passed, reason = _verdict_from_tools(calls, code)
@@ -216,4 +251,5 @@ def run_live_task(
         tool_calls=calls,
         stats=dict(result.stats or {}),
         llm_calls_by_purpose=by_purpose,
+        signing_gate=decisions,
     )

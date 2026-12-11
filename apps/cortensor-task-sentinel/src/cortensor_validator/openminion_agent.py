@@ -203,7 +203,7 @@ def _run_test_case(
     return out
 
 
-@tool(min_scope="READ_ONLY", idempotent=True)
+@tool(min_scope="WRITE_SAFE", dangerous=True)
 def create_attestation_receipt(
     task_id: str,
     passed: bool,

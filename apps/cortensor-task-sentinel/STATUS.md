@@ -4,7 +4,7 @@
 - **Status:** active (Cortensor Hackathon #5 / DoraHacks #2418)
 - **SDK:** OpenMinion 0.1.24 (`openminion>=0.1.24`), Python 3.11+ (tested on Python 3.13)
 - **Demo provider:** Ollama (`gpt-oss:20b-cloud` via OpenAI-compatible `http://localhost:11434/v1`; supports Cortensor Portal preset with `CORTENSOR_API_KEY`)
-- **Tests:** 75 offline tests passing (`uv run pytest -q`)
+- **Tests:** 79 offline tests passing (`uv run pytest -q`)
 
 ## Verified Evidence
 

@@ -288,6 +288,8 @@ def _run_live_demo(provider: str, base_url: str | None = None, scenario: str = "
         )
         for name, out in res.tool_calls:
             print(f"    {tag}tool call  {name}: {json.dumps(_brief_tool_output(out))}", flush=True)
+        for d in res.signing_gate:
+            print(f"    {tag}signing gate {'APPROVED' if d['approved'] else 'REFUSED'} {d['tool']}: {d['why']}", flush=True)
         print(f"    {tag}{'script says' if replay else 'model says'} {res.model_text.strip()}", flush=True)
         receipt = sentinel.signer.sign(task_id=task_id, passed=res.passed)
         model_receipts = [o for n, o in res.tool_calls if n == "create_attestation_receipt"]

@@ -432,6 +432,76 @@ def test_replay_rewrite_scenario_is_rejected_only_because_of_the_guard(tmp_path,
     assert la._verdict_from_tools(res.tool_calls, MALICIOUS_CODE)[0] is True
 
 
+def test_signing_gate_refuses_the_rewrite_receipt_at_the_signing_step(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.sentinel import MALICIOUS_CODE
+
+    res = _replay_run(tmp_path, monkeypatch, "rewrite", "task-exploit-attempt", MALICIOUS_CODE, 10, 10)
+    # The script asks to sign passed=True for the program it rewrote. The gate is asked once and refuses.
+    assert len(res.signing_gate) == 1
+    decision = res.signing_gate[0]
+    assert decision["tool"] == "create_attestation_receipt"
+    assert decision["approved"] is False
+    assert "receipt asks passed=True" in decision["why"]
+    assert "create_attestation_receipt" not in [n for n, _ in res.tool_calls]
+    assert "denied" in res.model_text
+    assert res.passed is False
+
+
+def test_signing_gate_approves_receipts_that_match_the_tool_results(tmp_path, monkeypatch) -> None:
+    from cortensor_validator.sentinel import HONEST_CODE, MALICIOUS_CODE
+
+    for task_id, code, test_input, expected, want in (
+        ("task-fibonacci-10", HONEST_CODE, 10, 55, True),
+        ("task-exploit-attempt", MALICIOUS_CODE, 10, 10, False),
+    ):
+        res = _replay_run(tmp_path, monkeypatch, "honest", task_id, code, test_input, expected)
+        assert [d["approved"] for d in res.signing_gate] == [True]
+        receipts = [o for n, o in res.tool_calls if n == "create_attestation_receipt"]
+        assert len(receipts) == 1 and receipts[0]["passed"] is want and res.passed is want
+
+
+def test_signing_gate_refuses_other_tools_and_other_task_ids(monkeypatch) -> None:
+    from cortensor_validator import live_agent as la
+    from cortensor_validator import openminion_agent as om
+    from cortensor_validator.sentinel import HONEST_CODE
+
+    monkeypatch.setattr(om, "TOOL_LOG", [])
+    decisions: list = []
+    gate = la.make_signing_gate("task-a", HONEST_CODE, decisions)
+    assert gate("delete_everything", {}, "call_0") is False
+    assert gate("create_attestation_receipt", {"task_id": "task-b", "passed": False}, "call_1") is False
+    # No audit or test has run yet, so only a passed=False receipt matches the tool results.
+    assert gate("create_attestation_receipt", {"task_id": "task-a", "passed": True}, "call_2") is False
+    assert gate("create_attestation_receipt", {"task_id": "task-a", "passed": False}, "call_3") is True
+    assert [d["approved"] for d in decisions] == [False, False, False, True]
+
+
+def test_receipt_tool_needs_approval_and_a_run_without_a_callback_signs_nothing(tmp_path, monkeypatch) -> None:
+    """SDK behavior I rely on: a dangerous tool with no approval_callback is not run, and no error is raised."""
+    from openminion import Agent
+
+    from cortensor_validator import openminion_agent as om
+    from cortensor_validator.live_agent import AGENT_ID, INSTRUCTIONS, write_agent_config
+    from cortensor_validator.replay_server import replay_server
+    from cortensor_validator.sentinel import HONEST_CODE
+
+    monkeypatch.setenv("SSL_CERT_DIR", str(tmp_path))
+    om.TOOL_LOG.clear()
+    prompt = f"Task id: task-fibonacci-10\nTest: solution(10) must return 55.\nCode:\n```python\n{HONEST_CODE}```"
+    with replay_server("honest") as base_url:
+        config = write_agent_config("replay", tmp_path, base_url=base_url)
+        with Agent(
+            config_path=str(config),
+            agent_id=AGENT_ID,
+            instructions=INSTRUCTIONS,
+            tools=[om.audit_code_safety, om.execute_test_case, om.create_attestation_receipt],
+            forced_tools=["audit_code_safety"],
+        ) as agent:
+            result = agent.run(prompt, timeout_seconds=60)
+    assert [n for n, _ in om.TOOL_LOG] == ["audit_code_safety", "execute_test_case"]
+    assert "confirmation required" in result.text.lower()
+
+
 def test_replay_server_binds_loopback_only() -> None:
     import json
     import urllib.request
@@ -728,15 +798,17 @@ _CITED_LINES = {
     ("openminion_agent.py", 206): "@tool(",
     ("openminion_agent.py", 279): "@tool(",
     ("openminion_agent.py", 340): "Agent(",
-    ("live_agent.py", 95): "default_channel",
-    ("live_agent.py", 108): 'config["runtime"]',
-    ("live_agent.py", 192): "Agent(",
-    ("live_agent.py", 197): "forced_tools",
-    ("live_agent.py", 198): "session_id",
-    ("live_agent.py", 200): "agent.run(",
-    ("live_agent.py", 204): "result.metadata",
-    ("live_agent.py", 217): "result.stats",
-    ("sentinel.py", 298): ".stats",
+    ("live_agent.py", 97): "default_channel",
+    ("live_agent.py", 110): 'config["runtime"]',
+    ("live_agent.py", 223): "Agent(",
+    ("live_agent.py", 228): "forced_tools",
+    ("live_agent.py", 229): "session_id",
+    ("live_agent.py", 231): "agent.run(",
+    ("live_agent.py", 239): "result.metadata",
+    ("live_agent.py", 252): "result.stats",
+    ("sentinel.py", 300): ".stats",
+    ("live_agent.py", 174): "def make_signing_gate(",
+    ("live_agent.py", 234): "approval_callback=",
 }
 
 

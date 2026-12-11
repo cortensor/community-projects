@@ -4,7 +4,7 @@
 
 **Worst case** across those 40 runs: one honest task rejected because the model called no tool, and a slowest single turn of 82.1 s, both in the 0.1.20 batch. The worst on 0.1.24 was no miss and a slowest turn of 46.1 s.
 
-**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 75 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
+**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 79 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
 
 A subnet task verification agent built with the OpenMinion 0.1 Python SDK (`openminion==0.1.24`) for Cortensor Hackathon #5 (DoraHacks `#2418`).
 
@@ -57,14 +57,20 @@ Replay is scripted, so it shows the agent loop, the tool calls and the rewrite g
 | Feature | Where |
 |---|---|
 | `from openminion import Agent, tool` | `src/cortensor_validator/openminion_agent.py:19` |
-| `@tool(min_scope="READ_ONLY", idempotent=True)` on four tools | `openminion_agent.py:49`, `:123`, `:206`, `:279` |
+| `@tool(min_scope="READ_ONLY", idempotent=True)` on three tools | `openminion_agent.py:49`, `:123`, `:279` |
+| `@tool(min_scope="WRITE_SAFE", dangerous=True)` on the receipt tool, so the SDK asks before it signs | `openminion_agent.py:206` |
 | `Agent(name, instructions, model, tools)` for the offline path | `openminion_agent.py:340` |
-| `Agent(config_path, agent_id, instructions, tools, forced_tools, session_id)` | `src/cortensor_validator/live_agent.py:192-199` |
-| `agent.run(prompt, timeout_seconds=...)` | `live_agent.py:200` |
-| `result.metadata` (`llm_call_counts_by_purpose`) | `live_agent.py:204-210` |
-| `result.stats` | `live_agent.py:217`, printed at `src/cortensor_validator/sentinel.py:298` |
-| Config file: OpenAI-compatible provider, `default_channel`, `runtime`, `brain` flags | `live_agent.py:95-124` |
+| `Agent(config_path, agent_id, instructions, tools, forced_tools, session_id)` | `src/cortensor_validator/live_agent.py:223-230` |
+| `agent.run(prompt, timeout_seconds=..., approval_callback=...)` | `live_agent.py:231`, `:234` |
+| The approval callback: the signing gate | `live_agent.py:174` |
+| `result.metadata` (`llm_call_counts_by_purpose`) | `live_agent.py:239-245` |
+| `result.stats` | `live_agent.py:252`, printed at `src/cortensor_validator/sentinel.py:300` |
+| Config file: OpenAI-compatible provider, `default_channel`, `runtime`, `brain` flags | `live_agent.py:97-126` |
 | `OPENMINION_LLM_DEBUG` | environment variable, set when diagnosing runs, no file line |
+
+### Signing gate
+
+Added on 2026-12-11, after the Portal runs, the 40-run reliability study and the demo video, so none of that evidence went through it, and it has not been run on Cortensor Portal yet. `create_attestation_receipt` is marked `dangerous=True`, so OpenMinion asks an approval callback before it runs. The callback (`make_signing_gate` in `live_agent.py`) recomputes the verdict from the tool calls made so far against the submitted program and approves only a receipt for this task whose `passed` flag matches. In the scripted replay run (`uv run sentinel --live --provider replay --scenario rewrite`), a model that rewrote the program and asks to sign `passed=true` is refused at the signing step: `signing gate REFUSED create_attestation_receipt`. The honest scenario approves both receipts.
 
 ## Verification Receipts
 

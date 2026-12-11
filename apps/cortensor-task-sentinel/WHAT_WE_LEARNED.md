@@ -30,7 +30,11 @@ The circular import in `openminion.modules.tool.executor` (Issue #733, open fix 
 
 Testing live against `https://api.cortensor.app/v1` on `openminion==0.1.24` showed that default OpenMinion turns on `gemma4` spent `226.7 s` in `brain.auto_fact_extraction`, `91.9 s` in `entry`, and `95.4 s` in `freshness_classify` (`414.0 s` before any Sentinel tool ran), hitting the `600 s` timeout with a `ProgrammingError` warning in `brain.tool_transcript` recovery. Setting `runtime.memory_enabled: false`, `brain.auto_fact_extraction.enabled: false`, `brain.reflection.enabled: false`, and `900 s` turn timeouts dropped pre-turn extraction to `0.39 s` while leaving agent `thinking` at default (because `thinking: "off"` caused `gemma4` to drop `task_update` and fail `invalid_task_context_update`). Because OpenMinion also disables Portal HTTP retries (`cortensor_portal_no_idempotency`), `sentinel.py` wraps Portal tasks in bounded retries. With that configuration, live Portal `oss-20b` completed both tasks on the first attempt (`task-fibonacci-10` certified in 6 LLM calls / `722.6 s`; `task-exploit-attempt` rejected in 5 LLM calls / `651.6 s`).
 
-## 8. What I would ask for
+## 8. A dangerous tool with no approval callback is skipped without an error
+
+On `openminion==0.1.24`, a `@tool(dangerous=True)` called during `agent.run()` with no `approval_callback` does not run, and the turn ends with the text "Policy confirmation required." and `tool_errors: 0`. With a callback that returns `False` the text is "Confirmation denied. The action was not run." Neither raises. An unattended caller has to check its own tool log to know a step was refused. A test pins this (report finding 3M), and the signing gate passes a callback on every live run.
+
+## 9. What I would ask for
 
 - Caller-bound arguments (`bound_args`) so the model cannot rewrite tool inputs.
 - Explicit errors in non-interactive runs instead of prompts returned as text.
