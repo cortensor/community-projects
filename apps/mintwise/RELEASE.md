@@ -1,5 +1,11 @@
 # Release notes: Mintwise
 
+## v0.1.4 (2026-12-11)
+
+- The test scene of the demo video and the test output in the sample now show the fresh test run at v0.1.3 (30 passed). The brief and watch scenes are from the earlier run.
+- The README gives the exact test command used for that recording.
+- The note printed when a brief falls back to the plain version no longer ends with two periods.
+
 ## v0.1.3 (2026-12-11)
 
 - The demo video was re-rendered from the same recorded run with clearer captions, and it is labelled as rendered terminal frames of a real run.

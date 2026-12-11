@@ -6,7 +6,7 @@ You give it a token address. It looks the token up, applies a fixed set of rules
 
 Built by Berry Creative LLC for Cortensor Hackathon #5. The same rules power our Android app, Secondlook.
 
-**Demo video (76 s):** [mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/6310a0097b702bc10b5e2eedf2ec2f30db882ab2/docs/demo/mintwise-demo.mp4). The video is made of rendered terminal frames of a real run, not a screen recording; the full text of that run is in [docs/demo/sample-run.txt](docs/demo/sample-run.txt).
+**Demo video (76 s):** [mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/2cad9ea30633b253e0d047b5407d1b1454dbf5ed/docs/demo/mintwise-demo.mp4). The video is made of rendered terminal frames of a real run, not a screen recording. The brief and watch scenes come from one run, and the test scene was recorded separately at v0.1.3; the full text is in [docs/demo/sample-run.txt](docs/demo/sample-run.txt).
 
 > The token shown in the demo and below (JUP) is example data. It is not a recommendation.
 
@@ -58,7 +58,11 @@ export OPENMINION_CONFIG="$PWD/openminion-home/.openminion/agents.json"
 mintwise token JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
 ```
 
-Run the tests (no network, no model): `pytest`.
+Run the tests (no network, no model): `pytest`. The test scene in the demo video and the test output in `docs/demo/sample-run.txt` come from this command, run in a fresh clone with an empty environment (it printed `30 passed in 1.80s`):
+
+```bash
+env -i HOME="$(mktemp -d)" PATH="$PWD/.venv/bin:/usr/bin:/bin" python -m pytest -q -p no:cacheprovider
+```
 
 ## How it works
 

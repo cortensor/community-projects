@@ -31,7 +31,7 @@ def _print_result(res: Result) -> None:
     for n in res.ledger.notes:
         print("NOTE:", n.replace("TOKEN ", "").replace("WALLET ", "").replace("(unlisted address): refused. That address", "an address you did not give was refused; that address"))
     print()
-    note = "written by the model and verified against the data" if res.source == "model" else "built from the data, because the model's version failed the check: " + "; ".join(res.problems)
+    note = "written by the model and verified against the data" if res.source == "model" else "built from the data, because the model's version failed the check: " + "; ".join(x.rstrip(".") for x in res.problems)
     print(f"Brief {note}. Turns: {res.attempts}. Time: {res.seconds:.0f}s.")
     print(sources.ATTRIBUTION)
     print(DISCLAIMER)
