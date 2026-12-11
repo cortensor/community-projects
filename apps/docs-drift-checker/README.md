@@ -4,7 +4,16 @@ An agent built on the **OpenMinion 0.1 Python SDK** that finds places where a re
 disagree with its real code: a command that no longer exists, a renamed flag, a wrong env var.
 Built for Cortensor Hackathon #5.
 
-**Demo video (1 min):** https://youtu.be/RsJm3CP_xcw
+**Demo video (1 min):** https://youtu.be/RsJm3CP_xcw (the approval prompt `Allow? [y/N]` is at 0:25)
+
+**For judges, where the evidence is:**
+
+| criterion | evidence |
+|---|---|
+| works, useful outcome | [eval results](#result-on-the-demo-repo); real bug found in openminion-examples: [report](examples/real-run-openminion-examples.md), [fix PR #2](https://github.com/openminion/openminion-examples/pull/2); limits on a larger repo: [report](examples/real-run-openminion-eval.md) |
+| SDK usage | [drift/tools.py](drift/tools.py) (`READ_ONLY` tools, approval-gated write), [main.py](main.py) (`approval_callback`, `output_type`, `result.stats`, typed errors) |
+| reproducible | `openminion==0.1.25` pinned; `pytest -q` runs 18 offline tests with no key; [eval.py](eval.py) |
+| findings, feedback | [FINDINGS.md](FINDINGS.md) (10 findings, re-checked on 0.1.25, plus "What we learned"); issues [#852](https://github.com/openminion/openminion/issues/852), [#853](https://github.com/openminion/openminion/issues/853), [#870](https://github.com/openminion/openminion/issues/870) |
 
 **At a glance**
 
@@ -104,6 +113,9 @@ To run it on every pull request, copy [examples/docs-drift.yml](examples/docs-dr
   run found all 4. The usual miss is `remove 3`: the agent says "remove from docs" where the key
   expects `done <id>`. That key is debatable (`done` marks a task finished, it does not delete it).
 - `demo_clean` is a control repo whose README is correct. 0 false positives in 5 runs.
+- Second model, `gemini-3.5-flash` (`eval.py 3`, 2026-12-11): the one completed run found 4/4 with
+  4/4 correct fixes, including `remove 3` -> `done <id>`. Of the other runs, 1 hit the #870 canned
+  reply (caught as `NoWorkDone`) and 4 hit the free-tier rate limit, so this is a single data point.
 - Run 4 is the SDK bug from #870. The app detects that no tool ran and fails loudly instead of
   reporting "no drift".
 
