@@ -9,7 +9,7 @@
 A subnet task verification agent built with the OpenMinion 0.1 Python SDK (`openminion==0.1.24`) for Cortensor Hackathon #5 (DoraHacks `#2418`).
 
 - **Standalone repository**: https://github.com/manderson240/cortensor-subnet-validator
-- **Demo video (183 s, narrated, replays a real live Cortensor Portal `oss-20b` run, fresh runs re-rendered 2026-12-10)**: https://raw.githubusercontent.com/manderson240/cortensor-subnet-validator/main/docs/cortensor_live_demo.mp4
+- **Demo video (177 s, narrated, rendered 2026-12-11 with a live Cortensor Portal `oss-20b` run and 75 passed)**: https://raw.githubusercontent.com/manderson240/cortensor-subnet-validator/main/docs/cortensor_live_demo.mp4
 - **Upstream OpenMinion fix PR**: https://github.com/openminion/openminion/pull/734 (Issue https://github.com/openminion/openminion/issues/733)
 
 ## Overview
@@ -75,4 +75,4 @@ Replay is scripted, so it shows the agent loop, the tool calls and the rewrite g
 
 `uv run python scripts/ablate_receipt_checks.py` switches off one receipt check at a time in a temporary copy of the code and runs the receipt, verify, quorum and batch tests against it. It takes 5 to 10 minutes and writes `docs/receipt_ablation.json`. Every check made at least one test fail. The first run found that no test covered the known outcome check, so I added one. The JSON records a sha256 hash of every file the run reads, and a test fails when the code, tests or samples change without a rerun. The per-check table is in the standalone README.
 
-`docs/verify.html` checks the same receipts in a browser with no server and no key. Open it locally, press "Forge a receipt" to change one byte of a signed receipt, and the honest task falls from ACCEPT to NO_QUORUM. Node tests in `tests/test_verify_page.py` check that the page and `sentinel quorum` agree on 500 random receipts and on named edge cases.
+`docs/verify.html` checks the same receipts in a browser with no server and no key. Open it at https://manderson240.github.io/cortensor-subnet-validator/verify.html or locally, press "Forge a receipt" to change one byte of a signed receipt, and the honest task falls from ACCEPT to NO_QUORUM. Node tests in `tests/test_verify_page.py` check that the page and `sentinel quorum` agree on 500 random receipts and on named edge cases.
