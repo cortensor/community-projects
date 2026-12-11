@@ -1,5 +1,13 @@
 # Release notes: Mintwise
 
+## v0.1.3 (2026-12-11)
+
+- The demo video was re-rendered from the same recorded run with clearer captions, and it is labelled as rendered terminal frames of a real run.
+- The sample output keeps the approval prompt and no longer adds command lines or notes.
+- If the model cannot be reached, the reason is no longer cut off in the middle of a word, and `token` and `wallet` exit with status 1 when nothing could be checked.
+- The watchlist location setting `MINTWISE_WATCHLIST` is documented in the README.
+- 30 unit tests.
+
 ## v0.1.2 (2026-12-11)
 
 - Input checks for `ask` (no saved brief), `watch` (not a mint address) and `token` (more than 5 addresses) now run before the OpenMinion runtime is built, so they work on a fresh clone with no config file. Previously they needed one, and two tests failed without it.

@@ -25,6 +25,15 @@ INSTRUCTIONS = (
 )
 
 
+
+def short_error(err: object, limit: int = 220) -> str:
+    """Provider errors can be long. Cut at a word boundary and say so, never in the middle of a word."""
+    text = " ".join(str(err).split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0]
+    return cut + " ..."
+
 class Brief(BaseModel):
     headline: str
     summary: str
@@ -111,7 +120,7 @@ class Mintwise:
                     res = agent.run(message, session_id=session_id or None, timeout_seconds=TURN_TIMEOUT_SECONDS)
                 except (TurnTimeoutError, ProviderError) as err:
                     # A busy machine can make a small local model slow. The facts are already in the ledger.
-                    problems = ["the model did not answer in time" if isinstance(err, TurnTimeoutError) or "TIMEOUT" in str(err) else f"the model provider failed: {str(err)[:120]}"]
+                    problems = ["the model did not answer in time" if isinstance(err, TurnTimeoutError) or "TIMEOUT" in str(err) else "the model provider failed: " + short_error(err)]
                     log(problems[0])
                     text = ""
                     break

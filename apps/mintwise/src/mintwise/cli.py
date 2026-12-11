@@ -116,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Please give at most {MAX_MINTS} token addresses at a time (you gave {len(args.mints)}).")
         return 1
 
+    nothing_checked = False
     mw = Mintwise(args.config)
     try:
         if args.cmd == "watch":
@@ -129,12 +130,13 @@ def main(argv: list[str] | None = None) -> int:
         res = mw.brief(" ".join(args.mints) if args.cmd == "token" else args.address, "token" if args.cmd == "token" else "wallet", log=lambda s: print("..", s, file=sys.stderr))
         _print_result(res)
         print("Saved:", _save(res, out))
+        nothing_checked = not res.ledger.entries
         if getattr(args, "ask", None):
             print("\nFollow-up:", args.ask)
             print(mw.follow_up(res.session_id, args.ask, _approve))
     finally:
         mw.close()
-    return 0
+    return 1 if args.cmd in ("token", "wallet") and nothing_checked else 0
 
 
 if __name__ == "__main__":

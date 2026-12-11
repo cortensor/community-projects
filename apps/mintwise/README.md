@@ -6,7 +6,7 @@ You give it a token address. It looks the token up, applies a fixed set of rules
 
 Built by Berry Creative LLC for Cortensor Hackathon #5. The same rules power our Android app, Secondlook.
 
-**Demo video (76 s):** [mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/f4fda0f7a74d1cf8a3cc72fcc4f5e6063bddd5ee/docs/demo/mintwise-demo.mp4)
+**Demo video (76 s):** [mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/6310a0097b702bc10b5e2eedf2ec2f30db882ab2/docs/demo/mintwise-demo.mp4). The video is made of rendered terminal frames of a real run, not a screen recording; the full text of that run is in [docs/demo/sample-run.txt](docs/demo/sample-run.txt).
 
 > The token shown in the demo and below (JUP) is example data. It is not a recommendation.
 
@@ -32,7 +32,7 @@ Data provided by CoinGecko (https://www.coingecko.com/en/api)
 For information only. Not financial advice, and not an endorsement of any token.
 ```
 
-Output of a real run, including the approval prompts and the test run: [docs/demo/sample-run.txt](docs/demo/sample-run.txt) (log lines removed). The brief took 224 s on a CPU-only machine.
+Output of a real run, including the approval prompts and the test run: [docs/demo/sample-run.txt](docs/demo/sample-run.txt). It is the program's own output with only the timestamped log lines removed (and the log text that shared a line with the approval prompt); no command lines or notes were added, so the commands are not shown. The brief itself took 224 s, and the whole command took 227 s, on a CPU-only machine.
 
 Commands:
 
@@ -78,6 +78,15 @@ Details and code pointers: [docs/SDK_WORKFLOW.md](docs/SDK_WORKFLOW.md).
 - Building blocks tested: [docs/BUILDING_BLOCKS_TESTED.md](docs/BUILDING_BLOCKS_TESTED.md)
 - What we learned: [docs/WHAT_WE_LEARNED.md](docs/WHAT_WE_LEARNED.md)
 - Status and release notes: [STATUS.md](STATUS.md), [RELEASE.md](RELEASE.md)
+
+## Settings
+
+| Variable | What it does |
+|---|---|
+| `OPENMINION_CONFIG` | The OpenMinion config file (or pass `--config`). |
+| `MINTWISE_MODEL` | Model name used by `examples/setup_local_model.sh` (default `qwen2.5:3b`). |
+| `MINTWISE_WATCHLIST` | Where the watchlist is saved (default `var/watchlist.json`). |
+| `MINTWISE_RPC_URLS` | Comma-separated Solana RPC addresses to read wallet contents from. |
 
 ## Limits
 

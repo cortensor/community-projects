@@ -306,3 +306,13 @@ def test_input_checks_need_no_openminion_config(tmp_path, monkeypatch, capsys):
     assert cli.main(["--out", str(tmp_path / "var"), "token", *["x"] * 6]) == 1
     out = capsys.readouterr().out
     assert "no saved brief" in out and "not a Solana token address" in out and "at most 5" in out
+
+
+def test_long_provider_error_is_cut_at_a_word_boundary():
+    from mintwise.agent import short_error
+
+    msg = "PROVIDER_ERROR: The configured model provider failed before it could return a decision (ollama request failed: [Errno 111] Connection refused). Please retry."
+    out = short_error(msg, 120)
+    assert out.endswith(" ...") and len(out) <= 124
+    assert msg.startswith(out[:-4]) and (msg[len(out) - 4] == " ")
+    assert short_error("short message") == "short message"
