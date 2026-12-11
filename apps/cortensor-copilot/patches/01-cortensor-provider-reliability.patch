@@ -1,0 +1,236 @@
+diff --git a/src/openminion/modules/llm/providers/cortensor/adapter.py b/src/openminion/modules/llm/providers/cortensor/adapter.py
+index 35638f9..6cd2ae4 100644
+--- a/src/openminion/modules/llm/providers/cortensor/adapter.py
++++ b/src/openminion/modules/llm/providers/cortensor/adapter.py
+@@ -81,9 +81,9 @@ class CortensorProvider:
+         )
+         tool_call_strategy = str(config.get("tool_call_strategy", "hybrid"))
+ 
+-        empty_result_max_attempts = _as_int(
++        empty_result_max_attempts = self._resolve_positive_int(
+             config.get("empty_result_max_attempts"),
+-            self._DEFAULT_EMPTY_RESULT_MAX_ATTEMPTS,
++            default_value=self._DEFAULT_EMPTY_RESULT_MAX_ATTEMPTS,
+         )
+         empty_result_backoff_ms = _as_int(
+             config.get("empty_result_backoff_ms"), self._DEFAULT_EMPTY_RESULT_BACKOFF_MS
+@@ -140,25 +140,25 @@ class CortensorProvider:
+                 )
+                 break
+             except LLMCtlError as exc:
+-                if (
+-                    exc.code in {"EMPTY_PAYLOAD", "EMPTY_URN_CONTENT"}
+-                    and attempt < empty_result_max_attempts
+-                ):
++                if exc.code in {"EMPTY_PAYLOAD", "EMPTY_URN_CONTENT"}:
+                     if api_mode == "openai_chat":
+                         last_error = exc
+                         telemetry_attempt = attempt
+                         telemetry_empty_reason = exc.code
+                         telemetry_urn_present = exc.details.get("urn_present", False)
+-                        backoff = min(
+-                            empty_result_backoff_ms * (2 ** (attempt - 1)),
+-                            empty_result_max_backoff_ms,
+-                        )
+-                        jitter = random.randint(0, int(backoff * 0.3))
+-                        sleep_seconds = (backoff + jitter) / 1000.0
+-                        time.sleep(sleep_seconds)
+-                        continue
++                        if attempt < empty_result_max_attempts:
++                            backoff = min(
++                                empty_result_backoff_ms * (2 ** (attempt - 1)),
++                                empty_result_max_backoff_ms,
++                            )
++                            jitter = random.randint(0, int(backoff * 0.3))
++                            sleep_seconds = (backoff + jitter) / 1000.0
++                            time.sleep(sleep_seconds)
++                            continue
++                        break
+                     if (
+                         api_mode == "cortensor_completion"
++                        and attempt < empty_result_max_attempts
+                         and self._api_mode_allows_completion_to_chat_fallback(
+                             configured_api_mode
+                         )
+@@ -558,10 +558,16 @@ class CortensorProvider:
+         payload_timeout_floor = int(precommit_timeout) + timeout_headroom_seconds
+         payload_timeout_seconds = max(int(timeout_seconds), payload_timeout_floor)
+ 
++        effective_strategy = str(
++            request.metadata.get("tool_call_strategy")
++            or config.get("tool_call_strategy", "hybrid")
++        )
+         return {
+             "model": model,
+             "session_id": int(session_id),
+-            "prompt": self._build_completion_prompt(request),
++            "prompt": self._build_completion_prompt(
++                request, tool_call_strategy=effective_strategy
++            ),
+             "max_tokens": int(self._resolve_max_tokens(request=request, config=config)),
+             "temperature": _as_float(
+                 request.temperature
+@@ -576,7 +582,7 @@ class CortensorProvider:
+             "presence_penalty": _as_float(config.get("presence_penalty"), 0.0),
+             "frequency_penalty": _as_float(config.get("frequency_penalty"), 0.0),
+             "node_type": int(_as_int(config.get("node_type"), 0)),
+-            "prompt_type": 1,
++            "prompt_type": int(_as_int(config.get("prompt_type"), 1)),
+             "stream": bool(config.get("stream", False)),
+             "timeout": int(payload_timeout_seconds),
+             "precommit_timeout": int(precommit_timeout),
+@@ -584,7 +590,9 @@ class CortensorProvider:
+             "client_reference": str(request.metadata.get("client_reference", "")),
+         }
+ 
+-    def _build_completion_prompt(self, request: LLMRequest) -> str:
++    def _build_completion_prompt(
++        self, request: LLMRequest, *, tool_call_strategy: str | None = None
++    ) -> str:
+         sections: list[str] = []
+         messages: list[tuple[str, str]] = []
+         for msg in request.messages:
+@@ -617,7 +625,11 @@ class CortensorProvider:
+             sections.append("System instruction:\n" + "\n\n".join(system_chunks))
+ 
+         if request.tools and supports_fallback_tool_calling(
+-            request.metadata.get("tool_call_strategy", "hybrid")
++            str(
++                tool_call_strategy
++                or request.metadata.get("tool_call_strategy")
++                or "hybrid"
++            )
+         ):
+             fallback_instruction = build_fallback_tool_call_instruction(request.tools)
+             if fallback_instruction:
+@@ -819,7 +831,9 @@ class CortensorProvider:
+         normalized = (configured_mode or "").strip().lower()
+         if normalized in {"openai_chat", "cortensor_completion"}:
+             return normalized
+-        path = urlparse(base_url).path.strip().lower()
++        path = urlparse(base_url).path.strip().rstrip("/").lower()
++        if path.endswith("/chat/completions"):
++            return "openai_chat"
+         if path.endswith("/completions"):
+             return "cortensor_completion"
+         return "openai_chat"
+@@ -832,15 +846,20 @@ class CortensorProvider:
+ 
+     def _resolve_openai_chat_url(self, base_url: str) -> str:
+         normalized = self._normalize_cortensor_base_url(base_url).rstrip("/")
+-        if normalized.lower().endswith("/completions"):
+-            normalized = normalized[: -len("/completions")]
+-        if normalized.lower().endswith("/chat/completions"):
++        lowered = normalized.lower()
++        if lowered.endswith("/chat/completions"):
+             return normalized
++        if lowered.endswith("/completions"):
++            normalized = normalized[: -len("/completions")]
+         return f"{normalized}/chat/completions"
+ 
+     def _resolve_completion_url(self, base_url: str) -> str:
+         normalized = self._normalize_cortensor_base_url(base_url).rstrip("/")
+-        if normalized.lower().endswith("/completions"):
++        lowered = normalized.lower()
++        if lowered.endswith("/chat/completions"):
++            normalized = normalized[: -len("/chat/completions")]
++            return f"{normalized}/completions"
++        if lowered.endswith("/completions"):
+             return normalized
+         return f"{normalized}/completions"
+ 
+diff --git a/src/openminion/services/health/probes.py b/src/openminion/services/health/probes.py
+index 5f4b7e3..ae13353 100644
+--- a/src/openminion/services/health/probes.py
++++ b/src/openminion/services/health/probes.py
+@@ -2,6 +2,7 @@ from dataclasses import dataclass
+ from pathlib import Path
+ from typing import Any
+ from collections.abc import Callable, Iterable
++from urllib.parse import urlparse
+ 
+ from openminion.base.config.env import resolve_environment_config
+ from openminion.modules.storage.runtime.context import build_runtime_storage
+@@ -339,4 +340,7 @@ def _cortensor_completion_mode(*, api_mode: str, base_url: str) -> bool:
+     mode = (api_mode or "").strip().lower()
+     if mode in {"cortensor_completion", "openai_chat"}:
+         return mode == "cortensor_completion"
+-    return base_url.strip().lower().endswith("/completions")
++    path = urlparse(base_url).path.strip().rstrip("/").lower()
++    if path.endswith("/chat/completions"):
++        return False
++    return path.endswith("/completions")
+diff --git a/src/openminion/services/runtime/ingress/timeout.py b/src/openminion/services/runtime/ingress/timeout.py
+index 511735a..704d43e 100644
+--- a/src/openminion/services/runtime/ingress/timeout.py
++++ b/src/openminion/services/runtime/ingress/timeout.py
+@@ -1,12 +1,15 @@
+ """Timeout and profile override helpers for runtime ingress."""
+ 
++import math
+ from typing import Any
+ from collections.abc import Mapping
++from urllib.parse import urlparse
+ 
+ from openminion.base.config import (
+     ConfigError,
+     OpenMinionConfig,
+     RunProfileOverrides,
++    build_runtime_config,
+     resolve_runtime_profile,
+     run_profile_overrides_from_mapping,
+ )
+@@ -40,8 +43,8 @@ def resolve_timeout_seconds(
+         raise TurnRequestError(
+             "`timeout_seconds` must be a number greater than zero."
+         ) from exc
+-    if timeout <= 0:
+-        raise TurnRequestError("`timeout_seconds` must be greater than zero.")
++    if not math.isfinite(timeout) or timeout <= 0:
++        raise TurnRequestError("`timeout_seconds` must be a finite number greater than zero.")
+     return timeout
+ 
+ 
+@@ -57,16 +60,33 @@ def _minimum_api_turn_timeout_for_provider(
+         overrides=run_profile_overrides,
+     )
+     provider_name = (profile.provider or "").strip().lower()
+-    if provider_name != "cortensor":
+-        return 0.0
+-
+-    cortensor = config.providers.cortensor
+-    completion_timeout = max(
+-        int(cortensor.timeout_seconds),
+-        int(cortensor.precommit_timeout_seconds),
++    effective = build_runtime_config(
++        config,
++        agent_id=agent_id,
++        overrides=run_profile_overrides,
+     )
+-    buffer_seconds = max(0, int(cortensor.transport_timeout_buffer_seconds))
+-    return float(completion_timeout + buffer_seconds + 5)
++    if provider_name == "cortensor":
++        cortensor = effective.providers.cortensor
++        completion_timeout = max(
++            int(cortensor.timeout_seconds),
++            int(cortensor.precommit_timeout_seconds),
++        )
++        buffer_seconds = max(0, int(cortensor.transport_timeout_buffer_seconds))
++        return float(completion_timeout + buffer_seconds + 5)
++
++    if provider_name == "openai":
++        openai_cfg = effective.providers.openai
++        identity = getattr(openai_cfg, "provider_identity", None)
++        vendor = (
++            str(identity.get("service_vendor", "")).strip().lower()
++            if isinstance(identity, Mapping)
++            else str(getattr(identity, "service_vendor", "") or "").strip().lower()
++        )
++        host = (urlparse(str(openai_cfg.base_url or "")).hostname or "").lower()
++        if vendor == "cortensor" or host == "api.cortensor.app":
++            return float(int(openai_cfg.timeout_seconds) + 5)
++
++    return 0.0
+ 
+ 
+ def _parse_run_profile_overrides(payload: Mapping[str, Any]) -> RunProfileOverrides:
