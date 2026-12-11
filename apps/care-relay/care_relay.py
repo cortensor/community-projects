@@ -36,18 +36,28 @@ Include all requested keys and separate them with commas. After receiving a
 tool result, reply briefly. Never provide medical advice."""
 
 
+def _metadata_count(result, key):
+    """Parse a turn-metadata counter; dirty values reject instead of crashing."""
+    raw = str(result.metadata.get(key, "0") or "0").strip()
+    return int(raw) if raw.isdigit() else -1
+
+
 def evaluate_result(result, calls):
     """Decide whether the SDK run produced a trustworthy proposal.
 
     The turn metadata (tool_execution_count, tool_verified) is the SDK's own
-    record of what actually ran; the closure list confirms the app tool fired.
+    record of what actually ran; the closure list confirms the app tool fired
+    exactly once with a single, unambiguous proposal.
     """
-    executed = int(str(result.metadata.get("tool_execution_count", "0")) or "0")
+    executed = _metadata_count(result, "tool_execution_count")
     verified = str(result.metadata.get("tool_verified", "")).lower() == "true"
     distinct = {(day, tuple(sorted(picks.items()))) for day, picks in calls}
     if result.run_state != "completed":
         return None, f"run_state={result.run_state}"
     if executed < 1 or not verified or len(distinct) != 1:
+        return None, "completed-without-tool"
+    if executed != len(calls):
+        # Metadata and the app-observed invocations disagree; trust neither.
         return None, "completed-without-tool"
     return calls[-1], "ok"
 
@@ -127,13 +137,17 @@ def proposal(root, message):
 
 def connect(root):
     db = sqlite3.connect(root / "board.sqlite3")
-    db.execute("""
-        CREATE TABLE IF NOT EXISTS tasks (
-            id INTEGER PRIMARY KEY, day TEXT NOT NULL,
-            task TEXT NOT NULL, person TEXT NOT NULL,
-            status TEXT NOT NULL CHECK(status IN ('pending', 'accepted', 'done'))
-        )
-    """)
+    try:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY, day TEXT NOT NULL,
+                task TEXT NOT NULL, person TEXT NOT NULL,
+                status TEXT NOT NULL CHECK(status IN ('pending', 'accepted', 'done'))
+            )
+        """)
+    except Exception:
+        db.close()
+        raise
     return db
 
 
@@ -175,7 +189,8 @@ def board(db):
         print("  No assigned tasks.")
     for task_id, day, key, person, status in rows:
         reminder = " | Reminder: awaiting acceptance" if status == "pending" else ""
-        print(f"  #{task_id} {day.title()} | {LABELS[key]} | {person} | {status}{reminder}")
+        label = LABELS.get(key, key)
+        print(f"  #{task_id} {day.title()} | {label} | {person} | {status}{reminder}")
 
 
 def main():
@@ -189,6 +204,8 @@ def main():
         commands.add_parser(action).add_argument("task_id", type=int)
     args = parser.parse_args()
     root = args.state.resolve()
+    if root.exists() and not root.is_dir():
+        parser.error(f"--state must be a directory, got a file: {root}")
     root.mkdir(parents=True, exist_ok=True)
 
     with closing(connect(root)) as db:

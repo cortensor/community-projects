@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from care_relay import advance, assign, board, connect
+from care_relay import advance, assign, board, connect, LABELS
 
 
 class BoardTests(unittest.TestCase):
@@ -42,3 +42,15 @@ class BoardTests(unittest.TestCase):
                 board(reopened)
         self.assertIn("Alex | done", output.getvalue())
         self.assertNotIn("Reminder:", output.getvalue())
+
+
+class BoardRobustnessTests(BoardTests):
+    def test_board_survives_unknown_task_key(self):
+        # A row written outside LABELS (e.g. by an older version) must not crash.
+        self.db.execute(
+            "INSERT INTO tasks(day, task, person, status) VALUES ('wednesday', 'newtask', 'Alex', 'pending')"
+        )
+        self.db.commit()
+        with redirect_stdout(self.output):
+            board(self.db)
+        self.assertIn("newtask", self.output.getvalue())

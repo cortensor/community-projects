@@ -49,3 +49,34 @@ class EvaluateResultTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DirtyMetadataTests(unittest.TestCase):
+    """Regression: dirty metadata must reject the proposal, never crash."""
+
+    def test_non_numeric_execution_count_is_rejected(self):
+        plan, outcome = evaluate_result(
+            result(metadata={"tool_execution_count": "1,0", "tool_verified": "true"}), CALLS
+        )
+        self.assertIsNone(plan)
+        self.assertEqual(outcome, "completed-without-tool")
+
+    def test_none_execution_count_is_rejected(self):
+        plan, _ = evaluate_result(
+            result(metadata={"tool_execution_count": None, "tool_verified": "true"}), CALLS
+        )
+        self.assertIsNone(plan)
+
+    def test_whitespace_padded_count_parses(self):
+        plan, outcome = evaluate_result(
+            result(metadata={"tool_execution_count": " 1 ", "tool_verified": "true"}), CALLS
+        )
+        self.assertEqual(outcome, "ok")
+        self.assertEqual(plan, CALLS[-1])
+
+    def test_metadata_closure_mismatch_is_rejected(self):
+        # Two identical closure records but metadata says one execution.
+        calls = [CALLS[0], CALLS[0]]
+        plan, outcome = evaluate_result(result(metadata=OK_METADATA), calls)
+        self.assertIsNone(plan)
+        self.assertEqual(outcome, "completed-without-tool")
