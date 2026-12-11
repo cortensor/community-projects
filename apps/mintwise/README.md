@@ -1,0 +1,96 @@
+# Mintwise
+
+A plain-language safety check for Solana tokens, built on the [OpenMinion](https://pypi.org/project/openminion/) SDK with a small model that runs on your own machine. No API key and no cost.
+
+You give it a token address. It looks the token up, applies a fixed set of rules (can new tokens still be minted, can wallets be frozen, how concentrated are the holders, how deep is the liquidity, and so on), and writes a short brief. Anything the data does not report is shown as "not reported", never guessed.
+
+Built by Berry Creative LLC for Cortensor Hackathon #5. The same rules power our Android app, Secondlook.
+
+**Demo video (76 s):** [docs/demo/mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/main/docs/demo/mintwise-demo.mp4)
+
+> Tokens shown in the demo and below (JUP and BONK) are example data. They are not recommendations.
+
+## What it does
+
+```text
+$ mintwise token <JUP mint> <BONK mint>
+========================================================================
+Be careful: some warning signs
+------------------------------------------------------------------------
+For <JUP mint>, there are some warning signs and the token has a high concentration of ownership. For <BONK mint>, there are no red flags in the data, and the token has moderate liquidity. ...
+Look at first: JUP
+========================================================================
+Facts the brief is based on (straight from the data, not from the model):
+TOKEN JUP (Jupiter) mint JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
+  result: AMBER: Be careful: some warning signs
+  price $0.1919; liquidity $3.05M
+  [AMBER] Concentrated holders: Top 10 holders own 64.7% of supply.
+  4 checks passed
+...
+```
+
+Full output of the run, including the approval prompts: [docs/demo/sample-run.txt](docs/demo/sample-run.txt). That run took 228 s for the brief on a CPU-only machine.
+
+Commands:
+
+| Command | What it does | Needs the model |
+|---|---|---|
+| `mintwise token <mint> [<mint> ...]` | Brief on up to 5 tokens | yes |
+| `mintwise wallet <address>` | Brief on the biggest tokens in a public wallet (read-only, never connects) | yes |
+| `mintwise ask "<question>"` | Follow-up question on the last brief, same conversation | yes |
+| `mintwise watch <mint>` | Add a token to a local watchlist after you approve | yes |
+| `mintwise flags <mint>` | The rule engine on its own, no model | no |
+
+## Setup
+
+You need Python 3.11 or newer and [Ollama](https://ollama.com).
+
+```bash
+git clone https://github.com/BerryCreativ/mintwise && cd mintwise
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"            # installs openminion 0.1.26 and pytest
+ollama pull qwen2.5:3b             # small model with tool calling
+bash examples/setup_local_model.sh # writes an OpenMinion config for Ollama
+export OPENMINION_CONFIG="$PWD/openminion-home/.openminion/agents.json"
+mintwise token JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
+```
+
+Run the tests (no network, no model): `pytest`.
+
+## How it works
+
+The model writes the words. The facts stay outside it.
+
+1. An OpenMinion `Agent` with read-only tools (`check_token`, `scan_wallet`) fetches the data. Each tool also writes structured results into a ledger.
+2. The model writes a short brief. A **grounding check** compares it with the ledger: every figure must appear in the tool output, tokens with warnings must be named, unchecked addresses must be admitted, and it may not give advice or call a token safe.
+3. A failing brief gets one correction turn in the same session. If it fails again, or the model times out, Mintwise prints a plain brief built from the ledger and says why.
+4. An **address guard** repairs or refuses addresses the model changes while copying them.
+5. `watch` uses a tool that writes a file, so OpenMinion asks for approval through `approval_callback` first.
+
+Details and code pointers: [docs/SDK_WORKFLOW.md](docs/SDK_WORKFLOW.md).
+
+## For the Cortensor judges
+
+- SDK workflow: [docs/SDK_WORKFLOW.md](docs/SDK_WORKFLOW.md)
+- Building blocks tested: [docs/BUILDING_BLOCKS_TESTED.md](docs/BUILDING_BLOCKS_TESTED.md)
+- What we learned: [docs/WHAT_WE_LEARNED.md](docs/WHAT_WE_LEARNED.md)
+- Status and release notes: [STATUS.md](STATUS.md), [RELEASE.md](RELEASE.md)
+
+## Limits
+
+- Slow on a CPU: a brief takes a few minutes with a 3B model.
+- Data covers only what CoinGecko onchain and a public Solana RPC report. A token that looks clean here can still be a scam, and a flagged one can be legitimate. Missing signals are listed as "not reported".
+- We ran the model from a downloaded GGUF of Qwen2.5 3B (4-bit) because the Ollama registry was not reachable from our build machine, so the `ollama pull qwen2.5:3b` line above is the standard route but was not the one we ran.
+- Cortensor Portal and Gemma4 were not tested.
+
+Data provided by [CoinGecko](https://www.coingecko.com/en/api).
+
+For information only. Not financial advice, and not an endorsement of any token.
+
+## About
+
+We're a small business, and we're excited and eager to be part of history in the blockchain community.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Copyright Berry Creative LLC.
