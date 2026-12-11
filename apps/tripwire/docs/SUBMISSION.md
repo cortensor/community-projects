@@ -16,7 +16,7 @@ Deadline: 18 Dec 2026 23:59 Pacific (19 Dec 08:59 Lagos).
 | What We Learned note | `docs/WHAT_WE_LEARNED.md` | Done |
 | Fork, clone and star the official OpenMinion repository | github.com/OpenMinion/openminion | Done |
 | PR to the dedicated Hackathon #5 repository | github.com/cortensor/community-projects, folder `apps/tripwire/`, from a fork on branch `dev-0xNexuz`; README, STATUS.md, RELEASE.md, PROJECTS.yml, MIT | Done: https://github.com/cortensor/community-projects/pull/161 |
-| Security-sensitive finding shared privately | Not in this repository | Private report to the hackathon team |
+| Security-relevant SDK finding reported | Filed as a GitHub issue at the hackathon team's direction | Done: https://github.com/openminion/openminion/issues/1086 |
 | Delegation check on a real model | `runs/deleg1/` (48 runs, gpt-oss-20b) | Done |
 | DoraHacks BUIDL submission | dorahacks.io/hackathon/2418 | Done (10 Dec 2026) |
 | Portal / Gemma4 (optional, bonus consideration) | `tripwire inject --provider portal` | Not run (no key) |

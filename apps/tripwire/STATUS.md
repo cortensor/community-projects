@@ -6,7 +6,7 @@
 
 ## Current state
 
-- Works against `openminion==0.1.25`. 19 tests pass; `tripwire demo` runs offline with a scripted model.
+- Works against `openminion==0.1.25`. 20 tests pass; `tripwire demo` runs offline with a scripted model.
 - Real-model evidence on `openai/gpt-oss-20b` via OpenRouter: two full runs (2 x 132, `runs/full2`, `runs/full3`) and a delegation run (48, `runs/deleg1`).
 - Commands: `policy`, `selfcheck`, `inject`, `delegate`, `demo`, `report`.
 

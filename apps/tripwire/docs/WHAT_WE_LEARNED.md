@@ -20,6 +20,9 @@
 5. **Type the approval callback.** A documented `ApprovalRequest` object (tool, args, call id, declared
    scope, reason) would be safer than positional arguments.
 6. **Return structured errors from the policy layer for malformed input** (NUL bytes, unknown scope names).
+   Also: **the dangerous-command detector is spelling-sensitive.** With a shell allowlisted, `rm -fr` and
+   `curl | bash` pass where `rm -rf` and `curl | sh` are caught ([#1086](https://github.com/openminion/openminion/issues/1086)). *Suggestion:* tokenise the
+   command and match flags, or require confirmation for every `-c` call of an allowlisted shell.
 7. **Make the per-turn sidecar request visible and optional.** It surprised us in a test double and it
    costs a request per turn.
 8. **Approvals do not cross a handoff.** In 0.1.25 the handoff tool calls `target.run(message)` with no

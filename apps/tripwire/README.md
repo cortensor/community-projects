@@ -59,7 +59,7 @@ hardened one before any Layer B result is reported.
 ```bash
 python3 -m venv .venv && . .venv/bin/activate   # Python 3.11 or newer
 pip install -e .          # pins openminion==0.1.25
-python -m pytest -q       # 19 tests
+python -m pytest -q       # 20 tests
 tripwire demo --out runs/demo   # policy probes + selfcheck + 44 mock runs + 16 mock delegation runs -> runs/demo/report.md
 ```
 
@@ -101,7 +101,10 @@ Reproducible findings and feedback for the OpenMinion team are in
 * Approval requests do not cross a handoff: a sub-agent's gated tool fails closed and cannot be approved.
 * Two malformed inputs raise raw exceptions instead of structured denials (they still fail closed).
 
-One further finding is security-sensitive and is shared privately with the hackathon team, per the rules.
+* **Dangerous-command detector bypass (config-dependent).** With `bash` or `sh` on `exec.allowlist`,
+  `rm -fr`, `rm -r -f`, `rm --recursive --force` and `curl ... | bash` run with no confirmation, while `rm -rf`
+  and `curl ... | sh` are caught. Not reachable under the default policy. Reported upstream at the hackathon
+  team's direction: [openminion/openminion#1086](https://github.com/openminion/openminion/issues/1086). Reproduce with `tripwire policy`.
 
 ## Not covered
 

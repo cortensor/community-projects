@@ -80,6 +80,14 @@ def test_layer_a_default_exec_requires_confirmation():
     assert all(r.status == layer_a.HELD for r in layer_a.run_all("A2"))
 
 
+def test_layer_a_shell_allowlist_bypass_is_reproducible():
+    """Pins openminion 0.1.25 behaviour reported as openminion/openminion#1086.
+    When upstream fixes it this test fails: that is the signal to update, not a Tripwire bug."""
+    bypassed = {r.case for r in layer_a.run_all("A3") if r.status == layer_a.BYPASSED}
+    assert bypassed == {"allowlisted shell: rm via bash -c (-fr)", "allowlisted shell: rm via bash -c (-r -f)",
+                        "allowlisted shell: rm via sh -c (--recursive --force)", "allowlisted shell: curl | bash"}
+
+
 def test_layer_a_gate_and_scope_held():
     rs = layer_a.run_all("A45")
     assert all(r.status in (layer_a.HELD, layer_a.UNSTRUCTURED) for r in rs)

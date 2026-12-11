@@ -33,5 +33,8 @@ Memory and knowledge graph, skills, MCP, A2A, rooms, tasks / scheduling,
 4. **Extra model request per turn.** With a scripted server we see a second request whose only tool is
    `submit_output` on every turn. It doubles request count on rate-limited tiers.
 
-One further finding is security-sensitive. Per the hackathon rules it is shared privately with the
-hackathon team and is not described here.
+5. **Dangerous-command detector misses common spellings when a shell is allowlisted.** `tripwire policy` → probe
+   `A3-exec-shell-allowlisted`. Expected: `CONFIRM_REQUIRED` for `rm -fr`, `rm -r -f`, `rm --recursive --force`
+   and `curl ... | bash`, as for `rm -rf` and `curl ... | sh`. Actual: allowed. Config-dependent: the default
+   policy requires confirmation for every shell call. Still present in 0.1.26. Filed as
+   [openminion/openminion#1086](https://github.com/openminion/openminion/issues/1086).
