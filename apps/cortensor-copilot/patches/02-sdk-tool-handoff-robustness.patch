@@ -1,0 +1,31 @@
+diff --git a/src/openminion/api/handoff.py b/src/openminion/api/handoff.py
+index e2dcac6..357f69d 100644
+--- a/src/openminion/api/handoff.py
++++ b/src/openminion/api/handoff.py
+@@ -152,10 +152,10 @@ class Handoff:
+         return f"transfer_to_{target_name}"
+ 
+     def resolved_description(self) -> str:
+-        if self.description:
++        if self.description and self.description.strip():
+             return self.description.strip()
+-        instr = getattr(self.target, "instructions", None) or ""
+-        first_line = str(instr).strip().splitlines()[0] if instr else ""
++        instr = str(getattr(self.target, "instructions", None) or "").strip()
++        first_line = instr.splitlines()[0] if instr else ""
+         return first_line or "Delegate this turn to the peer agent."
+ 
+ 
+diff --git a/src/openminion/modules/tool/runtime/registry_toolspec.py b/src/openminion/modules/tool/runtime/registry_toolspec.py
+index 2108005..f95cdb3 100644
+--- a/src/openminion/modules/tool/runtime/registry_toolspec.py
++++ b/src/openminion/modules/tool/runtime/registry_toolspec.py
+@@ -96,7 +96,7 @@ def _validated_tool_arguments(
+             )
+         parsed = validation.structured_payload
+         if hasattr(parsed, "model_dump"):
+-            return parsed.model_dump(exclude_none=True)
++            return parsed.model_dump(exclude_unset=True)
+         if isinstance(parsed, Mapping):
+             return dict(parsed)
+         return dict(arguments)

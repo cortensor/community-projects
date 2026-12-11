@@ -1,0 +1,38 @@
+{
+  "default_agent": "portal-prod",
+  "enabled_channels": ["console"],
+  "gateway": {
+    "api_turn_timeout_seconds": 45
+  },
+  "providers": {
+    "openai": {
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "base_url": "https://api.cortensor.app/v1",
+      "model": "oss-20b",
+      "timeout_seconds": 480,
+      "provider_identity": {
+        "service_vendor": "cortensor"
+      }
+    },
+    "cortensor": {
+      "base_url": "https://api.cortensor.app/v1/chat/completions",
+      "api_mode": "auto",
+      "model": "gpt-oss-20b",
+      "session_id": null,
+      "empty_result_max_attempts": 0
+    }
+  },
+  "agents": {
+    "portal-prod": {
+      "name": "portal-prod",
+      "provider": "openai",
+      "default_channel": "console"
+    },
+    "router-prod": {
+      "name": "router-prod",
+      "provider": "cortensor",
+      "default_channel": "console"
+    }
+  }
+}

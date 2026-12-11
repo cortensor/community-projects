@@ -1,0 +1,86 @@
+{
+  "default_agent": "cortensor-portal",
+  "enabled_channels": ["console"],
+  "gateway": {
+    "api_turn_timeout_seconds": 485
+  },
+  "providers": {
+    "cortensor": {
+      "base_url": "http://127.0.0.1:8080/api/v2/completions",
+      "model": "gpt-oss-20b",
+      "api_mode": "cortensor_completion",
+      "session_id": 101,
+      "empty_result_max_attempts": 3,
+      "timeout_seconds": 420,
+      "precommit_timeout_seconds": 300
+    }
+  },
+  "agents": {
+    "9router-free": {
+      "name": "9router-free",
+      "provider": "openai",
+      "default_channel": "console",
+      "thinking": "minimal",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "NINEROUTER_API_KEY",
+        "base_url": "http://127.0.0.1:20128/v1",
+        "model": "ocg/minimax-m3",
+        "timeout_seconds": 120
+      }
+    },
+    "cortensor-portal": {
+      "name": "cortensor-portal",
+      "provider": "openai",
+      "default_channel": "console",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "CORTENSOR_API_KEY",
+        "base_url": "https://api.cortensor.app/v1",
+        "model": "oss-20b",
+        "timeout_seconds": 480
+      }
+    },
+    "gemini-free": {
+      "name": "gemini-free",
+      "provider": "openai",
+      "default_channel": "console",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "GEMINI_API_KEY",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-2.5-flash",
+        "timeout_seconds": 120
+      }
+    },
+    "groq-free": {
+      "name": "groq-free",
+      "provider": "openai",
+      "default_channel": "console",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "GROQ_API_KEY",
+        "base_url": "https://api.groq.com/openai/v1",
+        "model": "llama-3.3-70b-versatile",
+        "timeout_seconds": 120
+      }
+    },
+    "openrouter-free": {
+      "name": "openrouter-free",
+      "provider": "openai",
+      "default_channel": "console",
+      "provider_config_overrides": {
+        "api_key": "",
+        "api_key_env": "OPENROUTER_API_KEY",
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "google/gemma-3-27b-it:free",
+        "timeout_seconds": 120
+      }
+    },
+    "cortensor-router": {
+      "name": "cortensor-router",
+      "provider": "cortensor",
+      "default_channel": "console"
+    }
+  }
+}

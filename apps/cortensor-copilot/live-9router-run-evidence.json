@@ -1,0 +1,297 @@
+{
+  "verified_real_cloud_model": "minimax-m3",
+  "models_used": [
+    "minimax-m3"
+  ],
+  "gateway": "9Router local OpenAI-compatible gateway (127.0.0.1:20128/v1) via OpenAIGatewayCompatProxy \u2014 $0 additional spend, zero local LLM",
+  "total_elapsed_seconds": 163.07,
+  "stage1_triage_seconds": 79.15,
+  "stage2_subagent_seconds": 37.02,
+  "stage3_approval_gate_seconds": 46.13,
+  "llm_hop_count": 20,
+  "llm_hops": [
+    {
+      "hop": 1,
+      "elapsed_s": 6.39,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "tool_calls"
+      ]
+    },
+    {
+      "hop": 2,
+      "elapsed_s": 1.72,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "run_full_readiness_diagnostics"
+      ]
+    },
+    {
+      "hop": 3,
+      "elapsed_s": 2.01,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 4,
+      "elapsed_s": 2.92,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "run_full_readiness_diagnostics"
+      ]
+    },
+    {
+      "hop": 5,
+      "elapsed_s": 9.2,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    },
+    {
+      "hop": 6,
+      "elapsed_s": 36.67,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 7,
+      "elapsed_s": 19.13,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    },
+    {
+      "hop": 8,
+      "elapsed_s": 12.53,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 9,
+      "elapsed_s": 11.88,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    },
+    {
+      "hop": 10,
+      "elapsed_s": 12.08,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 11,
+      "elapsed_s": 9.14,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 12,
+      "elapsed_s": 3.48,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "apply_config_remediation"
+      ]
+    },
+    {
+      "hop": 13,
+      "elapsed_s": 5.29,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 14,
+      "elapsed_s": 3.06,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 15,
+      "elapsed_s": 5.81,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "apply_config_remediation"
+      ]
+    },
+    {
+      "hop": 16,
+      "elapsed_s": 5.58,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 17,
+      "elapsed_s": 1.78,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    },
+    {
+      "hop": 18,
+      "elapsed_s": 1.74,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    },
+    {
+      "hop": 19,
+      "elapsed_s": 5.05,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": [
+        "submit_output"
+      ]
+    },
+    {
+      "hop": 20,
+      "elapsed_s": 3.55,
+      "http_status": 200,
+      "model": "minimax-m3",
+      "tool_calls": []
+    }
+  ],
+  "runtime_posture_status": null,
+  "report": {
+    "status": "degraded",
+    "provider_mode": "auto",
+    "endpoint_reachable": true,
+    "findings": [
+      {
+        "id": "CORTENSOR-TIMEOUT-001",
+        "severity": "critical",
+        "category": "sdk_compat",
+        "summary": "providers.openai: Cortensor Portal timeout (480s) is silently clamped down to the gateway turn timeout (45s) in OpenMinion 0.1.25",
+        "evidence": "provider timeout_seconds=480 vs gateway.api_turn_timeout_seconds=45; router log recorded 1 x turn_timeout_45s and 1 x precommit_timeout",
+        "recommended_fix": "Raise gateway.api_turn_timeout_seconds to 485 (or pass timeout_seconds=480 to Agent.run) and apply PR #1 timeout.py fix"
+      },
+      {
+        "id": "CORTENSOR-URL-001",
+        "severity": "critical",
+        "category": "sdk_compat",
+        "summary": "providers.cortensor: a base URL ending in '/chat/completions' triggers the OpenMinion 0.1.25 double-/chat URL bug and api_mode misclassification",
+        "evidence": "base_url ends with '/chat/completions' while api_mode='auto'; router log recorded 1 x double_chat_url_404; incident memory confirms the URL doubling defect",
+        "recommended_fix": "Use a base URL ending in '/v1' (drop '/chat/completions') and set api_mode='openai_chat', or apply PR #1 fix"
+      },
+      {
+        "id": "CORTENSOR-RETRY-001",
+        "severity": "high",
+        "category": "sdk_compat",
+        "summary": "providers.cortensor: empty_result_max_attempts <= 0 raises a raw AssertionError in OpenMinion 0.1.25 instead of retrying",
+        "evidence": "empty_result_max_attempts=0; router log recorded 1 x urn_pending_or_empty",
+        "recommended_fix": "Set empty_result_max_attempts >= 1 (3 recommended) so empty completions retry rather than assert"
+      },
+      {
+        "id": "CORTENSOR-LOGS-001",
+        "severity": "high",
+        "category": "logs",
+        "summary": "Router log corroborates the double-/chat 404 signature as a live, recurring failure mode, not a hypothetical",
+        "evidence": "log_incidents.double_chat_url_404=1, matching the URL-resolution defect in incident memory",
+        "recommended_fix": "Re-run the diagnostics after the base_url/api_mode patch and confirm zero new double_chat_url_404 entries"
+      },
+      {
+        "id": "CORTENSOR-LOGS-002",
+        "severity": "medium",
+        "category": "logs",
+        "summary": "Router session pool shows churn consistent with aborted turns leaking connections after the 45s timeout clamp",
+        "evidence": "log_incidents.session_pool_exhausted=2 alongside turn_timeout_45s=1 and precommit_timeout=1",
+        "recommended_fix": "Apply the timeout fix, then confirm session_pool_exhausted drops to 0 over an equivalent traffic window"
+      }
+    ],
+    "recommended_patches": [
+      {
+        "target_path": "gateway.api_turn_timeout_seconds",
+        "current_value": "45",
+        "proposed_value": "485",
+        "rationale": "Lets the provider's 480s Cortensor Portal timeout take effect instead of being clamped, clearing the 45s turn and precommit timeouts."
+      },
+      {
+        "target_path": "providers.cortensor.base_url",
+        "current_value": "https://api.cortensor.app/v1/chat/completions",
+        "proposed_value": "https://api.cortensor.app/v1",
+        "rationale": "Removes the '/chat/completions' suffix so OpenMinion 0.1.25 cannot double it into '/chat/chat/completions' and return 404."
+      },
+      {
+        "target_path": "providers.cortensor.api_mode",
+        "current_value": "auto",
+        "proposed_value": "openai_chat",
+        "rationale": "Forces correct adapter selection so the Cortensor provider is not misclassified away from the OpenAI chat path."
+      },
+      {
+        "target_path": "providers.cortensor.empty_result_max_attempts",
+        "current_value": "0",
+        "proposed_value": "3",
+        "rationale": "A positive retry budget converts empty/pending URN results into retries instead of a raw AssertionError."
+      },
+      {
+        "target_path": "openminion-0.1.25 (PR #1: timeout.py + provider URL resolver)",
+        "current_value": "unpatched 0.1.25 release",
+        "proposed_value": "upstream PR #1 applied",
+        "rationale": "Permanently fixes timeout clamping and double-/chat URL resolution, removing the need for the config workarounds above."
+      }
+    ],
+    "verification_commands": [
+      "curl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:61503/api/v2/completions",
+      "jq '.gateway.api_turn_timeout_seconds, .providers.cortensor.api_mode, .providers.cortensor.empty_result_max_attempts' /var/folders/hz/h7ty_7hn4ndgfjn4wdl8ppy00000gn/T/cortensor_live_mm3_clean_h3ug9lra/target-agents.json",
+      "grep -nE 'double_chat_url_404|turn_timeout_45s|precommit_timeout|session_pool_exhausted' fixtures/sample-router.log",
+      "python -m pytest tests/ -k 'cortensor or timeout or empty_result'"
+    ],
+    "executive_summary": "The router endpoint is reachable (HTTP 200), but three OpenMinion 0.1.25 SDK-compat defects in the provider config leave the Cortensor/OpenAI path degraded and need the listed timeout, URL, and retry-budget patches before production traffic."
+  },
+  "plan": {
+    "priority_order": [
+      "Patch timeout clamping to preserve the 480s portal timeout",
+      "Normalize Cortensor URLs and api_mode detection",
+      "Fix empty-result retry validation"
+    ],
+    "safe_auto_patch": {
+      "gateway.api_turn_timeout_seconds": 485
+    },
+    "operator_notes": "After upgrading OpenMinion 0.1.25, validate URL normalization, api_mode selection, and nonpositive retry settings with regression tests, then confirm router logs no longer show recurring double-/chat 404s.",
+    "requires_approval": true
+  },
+  "approval_events": [
+    {
+      "tool_name": "apply_config_remediation",
+      "approval_id": "call_01a25e27a676769196184ac1",
+      "decision": "allow_once"
+    }
+  ],
+  "post_deny_finding_count": 3,
+  "post_allow_finding_count": 0,
+  "backup_created": true,
+  "router_requests_seen": [
+    {
+      "method": "GET",
+      "path": "/api/v1/status"
+    }
+  ]
+}
