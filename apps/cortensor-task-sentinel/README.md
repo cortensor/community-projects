@@ -4,7 +4,7 @@
 
 **Worst case** across those 40 runs: one honest task rejected because the model called no tool, and a slowest single turn of 82.1 s, both in the 0.1.20 batch. The worst on 0.1.24 was no miss and a slowest turn of 46.1 s.
 
-**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 56 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
+**Integrity checklist:** `uv.lock` pins `openminion` 0.1.24, `uv run pytest -q` gives 75 passed, `uv run python scripts/ablate_receipt_checks.py` exits 0 only if every receipt check is caught by a test, and the live Portal receipt is [`outputs/cortensor_portal_run_receipt.json`](outputs/cortensor_portal_run_receipt.json).
 
 A subnet task verification agent built with the OpenMinion 0.1 Python SDK (`openminion==0.1.24`) for Cortensor Hackathon #5 (DoraHacks `#2418`).
 
@@ -73,4 +73,6 @@ Replay is scripted, so it shows the agent loop, the tool calls and the rewrite g
 
 ## Ablation
 
-`uv run python scripts/ablate_receipt_checks.py` switches off one receipt check at a time in a temporary copy of the code and runs the receipt, verify, quorum and batch tests against it. It takes about 5 minutes and writes `docs/receipt_ablation.json`. Every check made at least one test fail. The first run found that no test covered the known outcome check, so I added one. The per-check table is in the standalone README.
+`uv run python scripts/ablate_receipt_checks.py` switches off one receipt check at a time in a temporary copy of the code and runs the receipt, verify, quorum and batch tests against it. It takes 5 to 10 minutes and writes `docs/receipt_ablation.json`. Every check made at least one test fail. The first run found that no test covered the known outcome check, so I added one. The JSON records a sha256 hash of every file the run reads, and a test fails when the code, tests or samples change without a rerun. The per-check table is in the standalone README.
+
+`docs/verify.html` checks the same receipts in a browser with no server and no key. Open it locally, press "Forge a receipt" to change one byte of a signed receipt, and the honest task falls from ACCEPT to NO_QUORUM. Node tests in `tests/test_verify_page.py` check that the page and `sentinel quorum` agree on 500 random receipts and on named edge cases.

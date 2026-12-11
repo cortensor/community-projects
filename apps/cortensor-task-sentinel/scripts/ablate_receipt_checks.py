@@ -11,6 +11,7 @@ Writes docs/receipt_ablation.json and prints a table. No network and no model.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -22,6 +23,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "src/cortensor_validator/receipts.py"
 SELECT = "receipt or quorum or verify or batch or keygen"
+# Everything the ablation copies or runs. docs/receipt_ablation.json records their hashes, and a test
+# fails when one changes, so the table is rerun only when its result could change.
+INPUT_DIRS = ("src", "tests", "examples")
+INPUT_FILES = (
+    "pyproject.toml",
+    "docs/verify.js",
+    "docs/verify.html",
+    "scripts/ablate_receipt_checks.py",
+)
+
+
+def input_hashes(root: Path = ROOT) -> dict[str, str]:
+    paths = [root / f for f in INPUT_FILES]
+    for part in INPUT_DIRS:
+        paths += [
+            p
+            for p in (root / part).rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts
+        ]
+    return {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(paths)
+    }
+
 
 # (check, what it stops, exact text, replacement). Each text must occur exactly once.
 ABLATIONS = [
@@ -111,11 +136,13 @@ def main() -> int:
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "repo"
-        for part in ("src", "tests", "examples"):
+        for part in INPUT_DIRS:
             shutil.copytree(
                 ROOT / part, copy / part, ignore=shutil.ignore_patterns("__pycache__")
             )
-        shutil.copy2(ROOT / "pyproject.toml", copy / "pyproject.toml")
+        (copy / "docs").mkdir()
+        for name in INPUT_FILES[:3]:
+            shutil.copy2(ROOT / name, copy / name)
         baseline = failing_tests(copy)
         if baseline:
             print(f"baseline already fails: {baseline}")
@@ -135,7 +162,12 @@ def main() -> int:
             )
             print(f"{check:40} {len(failed):2} failing  {', '.join(failed) or 'NONE'}")
         (copy / TARGET).write_text(source, encoding="utf-8")
-    out = {"selection": SELECT, "baseline_failures": 0, "rows": rows}
+    out = {
+        "selection": SELECT,
+        "baseline_failures": 0,
+        "rows": rows,
+        "inputs": input_hashes(),
+    }
     (ROOT / "docs" / "receipt_ablation.json").write_text(
         json.dumps(out, indent=2) + "\n", encoding="utf-8"
     )

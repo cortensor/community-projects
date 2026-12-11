@@ -28,6 +28,8 @@ from cortensor_validator.openminion_agent import CortensorSentinel
 
 FIELDS = ("task_id", "validator_id", "epoch", "outcome", "code_hash", "timestamp_ns", "public_key")
 OUTCOMES = ("CERTIFIED", "REJECTED")
+# A receipt line nested deeper than this is dropped. docs/verify.js uses the same limit.
+MAX_DEPTH = 64
 
 
 def code_hash(code: str) -> str:
@@ -76,8 +78,10 @@ def sign_receipt(receipt: dict[str, Any], private: Ed25519PrivateKey) -> str:
 
 
 def receipt_valid(receipt: Any, trusted: set[str]) -> bool:
-    """True when the receipt has every field, a known outcome, a trusted public key and a signature that verifies."""
+    """True when the receipt has every field, string ids, a known outcome, a trusted public key and a signature that verifies."""
     if not isinstance(receipt, dict) or not all(k in receipt for k in FIELDS):
+        return False
+    if not isinstance(receipt["task_id"], str) or not isinstance(receipt["code_hash"], str):
         return False
     if receipt["outcome"] not in OUTCOMES or not isinstance(receipt.get("signature"), str):
         return False
@@ -93,16 +97,29 @@ def receipt_valid(receipt: Any, trusted: set[str]) -> bool:
     return True
 
 
+def _within_depth(value: Any) -> bool:
+    """True when no list or object is nested more than MAX_DEPTH deep. Counted without recursion."""
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, (dict, list)):
+            if depth > MAX_DEPTH:
+                return False
+            stack.extend((child, depth + 1) for child in (item.values() if isinstance(item, dict) else item))
+    return True
+
+
 def read_receipts(path: Path) -> list[Any]:
-    """One JSON value per line. A line that is not JSON becomes None, which never validates."""
+    """One JSON value per line. A line that is not JSON, or is nested too deeply, becomes None, which never validates."""
     out: list[Any] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         try:
-            out.append(json.loads(line))
-        except ValueError:
-            out.append(None)
+            value = json.loads(line)
+        except (ValueError, RecursionError):
+            value = None
+        out.append(value if _within_depth(value) else None)
     return out
 
 
@@ -192,16 +209,27 @@ def run_verify(receipts_path: Path, trusted: set[str]) -> int:
 
 
 def tally(paths: list[Path], minimum: int, trusted: set[str]) -> list[tuple[str, str, str, int, int]]:
-    """Return (task_id, code_hash, decision, certified, rejected) per task and code hash.
+    """Return (task_id, code_hash, decision, certified, rejected) per task and code hash."""
+    return tally_with_dropped(paths, minimum, trusted)[0]
+
+
+def tally_with_dropped(
+    paths: list[Path], minimum: int, trusted: set[str]
+) -> tuple[list[tuple[str, str, str, int, int]], int]:
+    """Return the tally rows and the number of receipts that failed verification, in one pass.
 
     Only receipts that verify against a trusted key count. Each public key gets one vote per
-    task and code hash, and a key that signed both outcomes for it is dropped.
+    task and code hash, and a key that signed both outcomes for it is dropped. Every receipt is
+    parsed and its signature checked once.
     """
     votes: dict[tuple[str, str], dict[str, set[str]]] = defaultdict(lambda: {o: set() for o in OUTCOMES})
+    dropped = 0
     for path in paths:
         for receipt in read_receipts(path):
             if receipt_valid(receipt, trusted):
                 votes[(receipt["task_id"], receipt["code_hash"])][receipt["outcome"]].add(receipt["public_key"].lower())
+            else:
+                dropped += 1
     rows = []
     for (task_id, chash), by_outcome in sorted(votes.items()):
         both = by_outcome["CERTIFIED"] & by_outcome["REJECTED"]
@@ -213,7 +241,7 @@ def tally(paths: list[Path], minimum: int, trusted: set[str]) -> list[tuple[str,
         else:
             decision = "NO_QUORUM"
         rows.append((task_id, chash, decision, yes, no))
-    return rows
+    return rows, dropped
 
 
 def run_quorum(paths: list[Path], minimum: int, trusted: set[str]) -> int:
@@ -221,10 +249,9 @@ def run_quorum(paths: list[Path], minimum: int, trusted: set[str]) -> int:
 
     Exit 1 if any task has no quorum or no receipt is valid, so a file of forgeries never passes.
     """
-    rows = tally(paths, minimum, trusted)
+    rows, dropped = tally_with_dropped(paths, minimum, trusted)
     for task_id, chash, decision, yes, no in rows:
         print(f"{task_id}  code={chash[:12]}  {decision}  ({yes} certified, {no} rejected, min {minimum})")
-    dropped = sum(not receipt_valid(r, trusted) for path in paths for r in read_receipts(path))
     if dropped:
         print(f"dropped {dropped} receipt(s) that are unsigned, forged or from an untrusted key")
     if not rows:
