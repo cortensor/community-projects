@@ -9,11 +9,11 @@
 - Five scenarios, and one planted defect that shows the checks work. It is labelled as synthetic everywhere.
 - 21 live runs with a local model and the scripted runs are recorded with their evidence.
 - Tests run on Windows and Linux in CI, with the real SDK and a real browser.
-- Two bugs reported to OpenMinion with a tested fix: openminion/openminion#1080 and openminion/openminion#1081.
+- Two bugs reported to OpenMinion: openminion/openminion#1080 and openminion/openminion#1081. On 11 December 2026 the OpenMinion team confirmed both as bugs. My fix proposals, with more evidence, are posted there and wait for their decision.
 
 ## Next Steps
 
-- Fix pull requests for the two reported bugs, once the OpenMinion team confirms that they are in scope.
+- Fix pull requests for the two reported bugs, once the OpenMinion team chooses between the proposed options.
 - Report T-06 to OpenMinion.
 - A run through Cortensor Portal, once there is access.
 - A stronger model for the session scenario.
