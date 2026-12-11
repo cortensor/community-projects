@@ -21,7 +21,9 @@ Highlights for reviewers:
   (`tool_execution_count`, `tool_verified`, `tool_results`), with reproduction
   steps, and CareRelay uses it in production code (`evaluate_result`) pinned
   by `test_metadata_gate.py`. Filed upstream as
-  [openminion/openminion#1095](https://github.com/openminion/openminion/issues/1095).
+  [openminion/openminion#1095](https://github.com/openminion/openminion/issues/1095)
+  with a substantive fix attempt in
+  [openminion/openminion#1096](https://github.com/openminion/openminion/pull/1096).
 - Eight offline unit tests plus CI on Python 3.11/3.12 keep the app
   reproducible without a model server.
 - Portal and Gemma4 access were outside this run. The local OpenAI-compatible
