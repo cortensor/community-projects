@@ -14,6 +14,8 @@ SQLite board tracks acceptance, pending reminders and completion.
 - Demo: `demo/care-relay-demo.mp4` (95 seconds)
 - SDK and model evidence: `BUILDING_BLOCKS_TESTED.md` and `demo/transcript.txt`
 - Product feedback: `WHAT_WE_LEARNED.md`
+- Probe matrix: `PROBE_MATRIX.md` (8 deterministic offline probes; findings
+  upstream as openminion/openminion #1095/#1104/#1105, fix PR #1096)
 
 Highlights for reviewers:
 

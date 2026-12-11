@@ -104,6 +104,15 @@ Watch the [captioned demo](demo/care-relay-demo.mp4) and read the
 See [Building Blocks Tested](BUILDING_BLOCKS_TESTED.md) and
 [What We Learned](WHAT_WE_LEARNED.md).
 
+Adversarial validation: because this handoff must fail closed, we probed the
+three SDK blocks the app depends on (tool permission model, `forced_tools`,
+result metadata) before trusting them. See the
+[probe matrix](PROBE_MATRIX.md) — 8 deterministic offline probes, 3 filed
+upstream ([#1095](https://github.com/openminion/openminion/issues/1095),
+[#1104](https://github.com/openminion/openminion/issues/1104),
+[#1105](https://github.com/openminion/openminion/issues/1105)), 1 fixed by our
+[PR](https://github.com/openminion/openminion/pull/1096).
+
 ## Troubleshooting
 
 | Symptom | Likely cause and fix |
