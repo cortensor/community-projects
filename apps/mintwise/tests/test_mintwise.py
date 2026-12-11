@@ -292,3 +292,17 @@ def test_approval_treats_closed_stdin_as_no(monkeypatch):
 def test_grounding_rejects_not_unsafe_wording():
     assert grounding.check("Neither token is flagged as unsafe, but JUP has warnings.", "TOKEN JUP")
     assert grounding.check("Mintwise does not call any token safe, and Bonk shows no red flags in the reported data.", "TOKEN JUP") == []
+
+
+def test_input_checks_need_no_openminion_config(tmp_path, monkeypatch, capsys):
+    """A fresh clone has no OpenMinion config yet: wrong requests must still get a friendly answer."""
+    from mintwise import cli
+
+    for name in ("OPENMINION_CONFIG", "OPENMINION_HOME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert cli.main(["--out", str(tmp_path / "var"), "ask", "why?"]) == 1
+    assert cli.main(["--out", str(tmp_path / "var"), "watch", "nope"]) == 1
+    assert cli.main(["--out", str(tmp_path / "var"), "token", *["x"] * 6]) == 1
+    out = capsys.readouterr().out
+    assert "no saved brief" in out and "not a Solana token address" in out and "at most 5" in out

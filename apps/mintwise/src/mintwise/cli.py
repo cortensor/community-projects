@@ -92,34 +92,40 @@ def main(argv: list[str] | None = None) -> int:
         print(DISCLAIMER)
         return 0
 
-    mw = Mintwise(args.config)
     out = Path(args.out)
+    # Cheap input checks come first, so a wrong request gets a friendly answer without needing a model or a config file.
+    sid = None
+    saved_mints: list[str] = []
+    if args.cmd == "watch":
+        if not sources.is_address(args.mint):
+            print("That is not a Solana token address, so nothing was added to the watchlist.")
+            return 1
+        sid = (out / "last_session").read_text().strip() if (out / "last_session").exists() else None
+    elif args.cmd == "ask":
+        briefs = sorted(out.glob("brief-*.json"))
+        if not (out / "last_session").exists() or not briefs:
+            print("There is no saved brief yet. Run 'mintwise token <mint>' first, then ask.")
+            return 1
+        sid = (out / "last_session").read_text().strip()
+        try:
+            saved_mints = [e["mint"] for e in json.loads(briefs[-1].read_text())["entries"]]
+        except (OSError, ValueError, KeyError, TypeError):
+            print("The last saved brief could not be read. Run 'mintwise token <mint>' again, then ask.")
+            return 1
+    elif args.cmd == "token" and len(args.mints) > MAX_MINTS:
+        print(f"Please give at most {MAX_MINTS} token addresses at a time (you gave {len(args.mints)}).")
+        return 1
+
+    mw = Mintwise(args.config)
     try:
         if args.cmd == "watch":
-            if not sources.is_address(args.mint):
-                print("That is not a Solana token address, so nothing was added to the watchlist.")
-                return 1
             tools.allow([args.mint])
-            sid = (out / "last_session").read_text().strip() if (out / "last_session").exists() else None
             print(mw.follow_up(sid, f"Add this token to my watchlist: {args.mint}", _approve, forced=["watch_token"]))
             return 0
         if args.cmd == "ask":
-            briefs = sorted(out.glob("brief-*.json"))
-            if not (out / "last_session").exists() or not briefs:
-                print("There is no saved brief yet. Run 'mintwise token <mint>' first, then ask.")
-                return 1
-            sid = (out / "last_session").read_text().strip()
-            try:
-                saved = json.loads(briefs[-1].read_text())
-            except (OSError, ValueError):
-                print("The last saved brief could not be read. Run 'mintwise token <mint>' again, then ask.")
-                return 1
-            tools.allow([e["mint"] for e in saved["entries"]])
+            tools.allow(saved_mints)
             print(mw.follow_up(sid, args.question, _approve))
             return 0
-        if args.cmd == "token" and len(args.mints) > MAX_MINTS:
-            print(f"Please give at most {MAX_MINTS} token addresses at a time (you gave {len(args.mints)}).")
-            return 1
         res = mw.brief(" ".join(args.mints) if args.cmd == "token" else args.address, "token" if args.cmd == "token" else "wallet", log=lambda s: print("..", s, file=sys.stderr))
         _print_result(res)
         print("Saved:", _save(res, out))

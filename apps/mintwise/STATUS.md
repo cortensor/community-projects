@@ -4,7 +4,7 @@
 
 ## Current status
 - Works: `mintwise token`, `mintwise wallet`, `mintwise flags`, `mintwise watch` and `mintwise ask`, on `openminion` 0.1.26 with a local 3B model. Runs are recorded in the demo video.
-- Tests: 28, no network and no model needed (`pytest`).
+- Tests: 29, no network and no model needed (`pytest`).
 - Data: CoinGecko onchain (keyless) and a public Solana RPC, read-only.
 
 ## Known issues

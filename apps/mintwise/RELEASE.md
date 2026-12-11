@@ -1,5 +1,11 @@
 # Release notes: Mintwise
 
+## v0.1.2 (2026-12-11)
+
+- Input checks for `ask` (no saved brief), `watch` (not a mint address) and `token` (more than 5 addresses) now run before the OpenMinion runtime is built, so they work on a fresh clone with no config file. Previously they needed one, and two tests failed without it.
+- New test that runs those checks with no OpenMinion config or home folder.
+- Demo video and sample output re-recorded from a v0.1.2 run. 29 unit tests.
+
 ## v0.1.1 (2026-12-11)
 
 - Pool age now comes from the oldest of the token's pools sorted by 24h volume, and buys and sells come from the busiest pool. Pools are read in the order of the top-pools list.

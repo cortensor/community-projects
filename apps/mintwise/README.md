@@ -6,30 +6,33 @@ You give it a token address. It looks the token up, applies a fixed set of rules
 
 Built by Berry Creative LLC for Cortensor Hackathon #5. The same rules power our Android app, Secondlook.
 
-**Demo video (76 s):** [docs/demo/mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/main/docs/demo/mintwise-demo.mp4)
+**Demo video (76 s):** [mintwise-demo.mp4](https://github.com/BerryCreativ/mintwise/raw/f4fda0f7a74d1cf8a3cc72fcc4f5e6063bddd5ee/docs/demo/mintwise-demo.mp4)
 
-> Tokens shown in the demo and below (JUP and BONK) are example data. They are not recommendations.
+> The token shown in the demo and below (JUP) is example data. It is not a recommendation.
 
 ## What it does
 
 ```text
-$ mintwise token <JUP mint> <BONK mint>
+$ mintwise token JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
 ========================================================================
 Be careful: some warning signs
 ------------------------------------------------------------------------
-For <JUP mint>, there are some warning signs and the token has a high concentration of ownership. For <BONK mint>, there are no red flags in the data, and the token has moderate liquidity. ...
+The Solana token mint address JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN has been checked. The result is AMBER: Be careful: some warning signs. The token has a price of $0.1900 and a liquidity of $3.04M. There is a concentration of holders, with the top 10 holders owning 64.7% of the supply. Four checks have passed successfully.
 Look at first: JUP
 ========================================================================
 Facts the brief is based on (straight from the data, not from the model):
 TOKEN JUP (Jupiter) mint JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN
   result: AMBER: Be careful: some warning signs
-  price $0.1919; liquidity $3.05M
+  price $0.1900; liquidity $3.04M
   [AMBER] Concentrated holders: Top 10 holders own 64.7% of supply.
   4 checks passed
-...
+
+Brief written by the model and verified against the data. Turns: 1. Time: 224s.
+Data provided by CoinGecko (https://www.coingecko.com/en/api)
+For information only. Not financial advice, and not an endorsement of any token.
 ```
 
-Full output of the run, including the approval prompts: [docs/demo/sample-run.txt](docs/demo/sample-run.txt). That run took 228 s for the brief on a CPU-only machine.
+Output of a real run, including the approval prompts and the test run: [docs/demo/sample-run.txt](docs/demo/sample-run.txt) (log lines removed). The brief took 224 s on a CPU-only machine.
 
 Commands:
 
