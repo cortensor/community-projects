@@ -8,9 +8,9 @@ SQLite board tracks acceptance, pending reminders and completion.
 
 ## Review materials
 
-- Public source and setup: `PUBLIC_REPOSITORY_URL` (replace after publishing)
+- Public source and setup: [freshcanibowl/CareRelay](https://github.com/freshcanibowl/CareRelay)
 - Working example: default Wednesday request in `README.md`
-- Demo: `demo/care-relay-demo.mp4`
+- Demo: [1 min 35 sec demo](https://github.com/freshcanibowl/CareRelay/blob/main/demo/care-relay-demo.mp4)
 - SDK and model evidence: `BUILDING_BLOCKS_TESTED.md` and `demo/transcript.txt`
 - Product feedback: `WHAT_WE_LEARNED.md`
 
