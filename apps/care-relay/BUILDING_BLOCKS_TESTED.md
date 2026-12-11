@@ -63,6 +63,8 @@ failures in app tools.
 
 ### 3. Executed-tool evidence already exists in turn metadata but is undocumented
 
+Filed upstream as [openminion/openminion#1095](https://github.com/openminion/openminion/issues/1095).
+
 `AgentRunResult.run_state == "completed"` does not mean the application tool
 ran (Finding 2). While diagnosing that gap we found that 0.1.26 already
 attaches per-turn tool evidence to the result, although the docs and the
@@ -91,7 +93,8 @@ must rely on them — or on undocumented behavior, which is fragile.
 
 1. Document `tool_execution_count`, `tool_verified` and `tool_results`, or
    expose them as typed fields on `AgentRunResult` (for example
-   `result.tools_executed`).
+   `result.tools_executed`). Reported upstream in
+   [openminion/openminion#1095](https://github.com/openminion/openminion/issues/1095).
 2. Emit a compact per-phase request summary (phase, duration, outcome) so the
    fact-extraction detour in Finding 1 is visible without a proxy.
 3. Publish a provider/model/tool-strategy compatibility matrix and surface
