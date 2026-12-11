@@ -374,8 +374,10 @@ def test_watch_status_empty_and_not_found_and_help(tmp_path: Path) -> None:
     addr = "0x" + "a" * 40
     handle_telegram_command(f"/watch {addr}", chat_id="op1", config=cfg, db_path=db_path)
 
-    def empty_dir(_req: httpx.Request) -> httpx.Response:
-        return httpx.Response(404, text="Not Found")
+    def empty_dir(req: httpx.Request) -> httpx.Response:
+        if "/leaderboard" in str(req.url):
+            return httpx.Response(200, json=[])
+        return httpx.Response(200, json={"nodes": {}})
 
     with httpx.Client(transport=httpx.MockTransport(empty_dir)) as c:
         status_reply = handle_telegram_command(
@@ -383,9 +385,21 @@ def test_watch_status_empty_and_not_found_and_help(tmp_path: Path) -> None:
         )
     assert "not_found_on_public_mainnet_directory" in status_reply
 
+    # A directory that answers 404 is down, not empty: no "not_found" verdict from it.
+    def down_dir(_req: httpx.Request) -> httpx.Response:
+        return httpx.Response(404, text="Not Found")
+
+    with httpx.Client(transport=httpx.MockTransport(down_dir)) as c:
+        down_reply = handle_telegram_command(
+            "/status", chat_id="op1", config=cfg, db_path=db_path, http_client=c
+        )
+    assert "did not answer cleanly" in down_reply and "HTTP 404" in down_reply
+    assert "not_found" not in down_reply
+
 
 def test_fetch_public_node_directory_handles_http_errors(tmp_path: Path) -> None:
-    from night_shift.watch import fetch_public_node_directory
+    """An HTTP error is DirectoryUnavailable, not empty maps that read as not_found."""
+    from night_shift.watch import DirectoryUnavailable, fetch_public_node_directory
 
     cfg = NightShiftConfig.from_env(root=tmp_path)
 
@@ -393,10 +407,70 @@ def test_fetch_public_node_directory_handles_http_errors(tmp_path: Path) -> None
         return httpx.Response(503, json={"error": "unavailable"})
 
     with httpx.Client(transport=httpx.MockTransport(err_handler)) as c:
-        ver_map, modal_ver, lb_map = fetch_public_node_directory(cfg, client=c)
-    assert ver_map == {}
-    assert modal_ver is None
-    assert lb_map == {}
+        with pytest.raises(DirectoryUnavailable, match="all-node-version-summary: HTTP 503"):
+            fetch_public_node_directory(cfg, client=c)
+
+
+def _broken_directory(sent: list[str]):
+    """Field case 11 Dec 2026 04:42 UTC: HTTP 200 with a body that is not JSON."""
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        u = str(req.url)
+        if "/getUpdates" in u:
+            return httpx.Response(200, json={"ok": True, "result": []})
+        if "/sendMessage" in u:
+            sent.append(json.loads(req.content.decode("utf-8"))["text"])
+            return httpx.Response(200, json={"ok": True, "result": {"message_id": 1}})
+        if "/all-node-version-summary" in u:
+            return httpx.Response(200, content=b'{"nodes": {"0xabc": {"latestVersion": "1", }}}')
+        if "/leaderboard" in u:
+            return httpx.Response(200, json=[])
+        return httpx.Response(404)
+
+    return handler
+
+
+def test_malformed_directory_skips_the_tick_without_false_alerts(tmp_path: Path) -> None:
+    from night_shift.storage import add_node_watch, list_node_watches
+    from night_shift.watch import DirectoryUnavailable, fetch_public_node_directory
+
+    cfg = dataclasses.replace(NightShiftConfig.from_env(root=tmp_path), telegram_bot_token="t")
+    db_path = tmp_path / "w.db"
+    init_db(db_path)
+    addr = "0x90cc704e943d5f80e0375357b77cfdf9de27515b"
+    add_node_watch(db_path, chat_id="42", address=addr)
+    sent: list[str] = []
+
+    with httpx.Client(transport=httpx.MockTransport(_broken_directory(sent))) as c:
+        with pytest.raises(DirectoryUnavailable, match="JSONDecodeError"):
+            fetch_public_node_directory(cfg, client=c)
+        res = run_watch_tick(cfg, db_path=db_path, http_client=c, telegram_client=c, now_unix=10100)
+
+    assert res["alerts_sent"] == 0
+    assert res["watches_evaluated"] == 0
+    assert res["watches_skipped"] == 1
+    assert "all-node-version-summary: JSONDecodeError" in res["directory_error"]
+    assert sent == []  # no "not_found" alert from a half-read directory
+    assert not (list_node_watches(db_path)[0].get("last_state") or {}).get("alerts")
+
+    with httpx.Client(transport=httpx.MockTransport(_broken_directory(sent))) as c:
+        reply = handle_telegram_command("/status", chat_id="42", config=cfg, db_path=db_path, http_client=c)
+    assert "did not answer cleanly" in reply
+    assert "not_found" not in reply
+
+
+def test_directory_transport_error_is_directory_unavailable(tmp_path: Path) -> None:
+    """NIGHT-SHIFT-H (ConnectError) took the same path into a cycle restart."""
+    from night_shift.watch import DirectoryUnavailable, fetch_public_node_directory
+
+    cfg = NightShiftConfig.from_env(root=tmp_path)
+
+    def down(req: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("[Errno 101] Network is unreachable", request=req)
+
+    with httpx.Client(transport=httpx.MockTransport(down)) as c:
+        with pytest.raises(DirectoryUnavailable, match="ConnectError"):
+            fetch_public_node_directory(cfg, client=c)
 
 
 def test_memory_continuity_round_trip_on_the_real_memory_service(tmp_path, monkeypatch) -> None:

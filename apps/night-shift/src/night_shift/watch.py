@@ -51,6 +51,31 @@ class NodeSnapshot:
     healthy: bool
 
 
+class DirectoryUnavailable(RuntimeError):
+    """The public node directory did not answer with usable JSON this time."""
+
+
+def _directory_json(client: httpx.Client, url: str) -> Any:
+    """GET one directory endpoint; any failure becomes DirectoryUnavailable.
+
+    Field case 11 Dec 2026 04:42 UTC: `/all-node-version-summary` answered 200 with a
+    body that did not parse (JSONDecodeError at char 8185); a minute later it was valid
+    again. Before this, the decode error aborted the whole supervisor cycle, and an HTTP
+    error left empty maps that read as "not_found" for every watched node.
+    """
+    path = url.rsplit("/", 1)[-1]
+    try:
+        resp = client.get(url)
+    except httpx.HTTPError as exc:
+        raise DirectoryUnavailable(f"{path}: {type(exc).__name__}: {exc}") from exc
+    if resp.status_code >= 400:
+        raise DirectoryUnavailable(f"{path}: HTTP {resp.status_code}")
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise DirectoryUnavailable(f"{path}: {type(exc).__name__}: {exc}") from exc
+
+
 def fetch_public_node_directory(
     config: NightShiftConfig,
     *,
@@ -61,6 +86,9 @@ def fetch_public_node_directory(
     Note: Legacy `dashboard-devnet5/stats/node/{address}` returns HTTP 404 on
     `db-be-mainnet1.cortensor.network`, so per-node watch joins
     `/all-node-version-summary` + `/leaderboard` safely without per-node polling storms.
+
+    Raises DirectoryUnavailable when either endpoint fails, so callers never judge
+    nodes against a half-empty directory.
     """
     base = config.dashboard_base_url.rstrip("/")
     own = client is None
@@ -68,33 +96,29 @@ def fetch_public_node_directory(
     try:
         version_map: dict[str, dict[str, Any]] = {}
         versions_seen: list[str] = []
-        r_ver = active.get(f"{base}/all-node-version-summary")
-        if r_ver.status_code < 400:
-            payload = r_ver.json()
-            raw_nodes = payload.get("nodes") if isinstance(payload, dict) else {}
-            if isinstance(raw_nodes, dict):
-                for addr, entry in raw_nodes.items():
-                    if not isinstance(entry, dict):
-                        continue
-                    version_map[addr.lower()] = entry
-                    v = entry.get("latestVersion")
-                    if isinstance(v, str) and v:
-                        versions_seen.append(v)
+        payload = _directory_json(active, f"{base}/all-node-version-summary")
+        raw_nodes = payload.get("nodes") if isinstance(payload, dict) else {}
+        if isinstance(raw_nodes, dict):
+            for addr, entry in raw_nodes.items():
+                if not isinstance(entry, dict):
+                    continue
+                version_map[addr.lower()] = entry
+                v = entry.get("latestVersion")
+                if isinstance(v, str) and v:
+                    versions_seen.append(v)
 
         lb_map: dict[str, dict[str, Any]] = {}
-        r_lb = active.get(f"{base}/leaderboard")
-        if r_lb.status_code < 400:
-            lb_rows = r_lb.json()
-            if isinstance(lb_rows, list):
-                for row in lb_rows:
-                    if not isinstance(row, dict):
-                        continue
-                    miner = str(row.get("miner") or "").strip().lower()
-                    nid = str(row.get("node_id") or "").strip().lower()
-                    if miner:
-                        lb_map[miner] = row
-                    if nid:
-                        lb_map[nid] = row
+        lb_rows = _directory_json(active, f"{base}/leaderboard")
+        if isinstance(lb_rows, list):
+            for row in lb_rows:
+                if not isinstance(row, dict):
+                    continue
+                miner = str(row.get("miner") or "").strip().lower()
+                nid = str(row.get("node_id") or "").strip().lower()
+                if miner:
+                    lb_map[miner] = row
+                if nid:
+                    lb_map[nid] = row
 
         modal_version = Counter(versions_seen).most_common(1)[0][0] if versions_seen else None
         return version_map, modal_version, lb_map
@@ -231,7 +255,13 @@ def handle_telegram_command(
         watches = list_node_watches(target_db, chat_id=chat_id)
         if not watches:
             return "No watched nodes yet. Send /watch <0xNodeAddress> (privacy: public node addresses only, zero PII)."
-        ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
+        try:
+            ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
+        except DirectoryUnavailable as exc:
+            return (
+                "The public Cortensor node directory did not answer cleanly just now "
+                f"({exc}). Your watch list is unchanged; try /status again in a few minutes."
+            )
         snaps = [
             evaluate_node_snapshot(
                 w["address"],
@@ -307,9 +337,18 @@ def run_watch_tick(
 
     watches = list_node_watches(target_db)
     alerts_sent = 0
+    directory_error: str | None = None
     if watches:
-        ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
-        for w in watches:
+        try:
+            ver_map, modal_ver, lb_map = fetch_public_node_directory(config, client=http_client)
+        except DirectoryUnavailable as exc:
+            # Skip judging nodes this tick: no alerts, last_state untouched, so a blip in
+            # the directory neither sends a false alert nor swallows a real one later.
+            directory_error = str(exc)[:300]
+            watches_to_judge: list[dict[str, Any]] = []
+        else:
+            watches_to_judge = watches
+        for w in watches_to_judge:
             snap = evaluate_node_snapshot(
                 w["address"],
                 version_map=ver_map,
@@ -344,8 +383,10 @@ def run_watch_tick(
             )
 
     return {
-        "watches_evaluated": len(watches),
+        "watches_evaluated": 0 if directory_error else len(watches),
         "commands_handled": commands_handled,
         "alerts_sent": alerts_sent,
         "next_update_offset": next_offset,
+        "directory_error": directory_error,
+        "watches_skipped": len(watches) if directory_error else 0,
     }

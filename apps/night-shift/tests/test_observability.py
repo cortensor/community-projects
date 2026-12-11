@@ -23,6 +23,17 @@ def test_classify_event_flags_everything_that_is_not_a_plain_success() -> None:
     assert obs.classify_event("hourly_health", {"doctor_ok": True, "disk_warning": False}) is None
 
 
+def test_skipped_watch_tick_is_a_warning_with_its_reason(monkeypatch) -> None:
+    """11 Dec 2026: the public directory sent bad JSON; the tick is skipped, not the cycle."""
+    payload = {"source": "public_directory", "degraded": "all-node-version-summary: JSONDecodeError: x", "watches_skipped": 1}
+    assert obs.classify_event("watch_tick", payload) == "warning"
+    monkeypatch.setattr(obs, "_ENABLED", True)
+    sent: list[tuple[str, str]] = []
+    monkeypatch.setattr(sentry_sdk, "capture_message", lambda msg, level=None: sent.append((msg, level)))
+    assert obs.report_event("watch_tick", payload) is True
+    assert sent == [("watch_tick [public_directory]: skipped: all-node-version-summary: JSONDecodeError: x", "warning")]
+
+
 def test_report_event_is_silent_without_dsn(monkeypatch) -> None:
     monkeypatch.setattr(obs, "_ENABLED", False)
     sent: list[str] = []

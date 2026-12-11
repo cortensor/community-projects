@@ -38,7 +38,7 @@ You need Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installa
    cp .env.example .env
    pytest -v
    ```
-   Expected summary: `211 passed` (all collectors, grounding checks, anomaly rules, approval gates, supervisor recovery, verifier subagent, fallback chain, `/watch`, and status page tests run offline against recorded real fixtures and local mock HTTP servers).
+   Expected summary: `214 passed` (all collectors, grounding checks, anomaly rules, approval gates, supervisor recovery, verifier subagent, fallback chain, `/watch`, and status page tests run offline against recorded real fixtures and local mock HTTP servers).
 
 2. **Offline replay of the recorded sample soak (`runs/sample-soak/`, ~37 minutes of 5-minute collection cycles, 61 events)**:
    ```bash

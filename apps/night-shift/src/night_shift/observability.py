@@ -32,6 +32,8 @@ _SAFE_FIELDS = (
     "latency_ms",
     "error",
     "transient_error",
+    "degraded",
+    "watches_skipped",
     "delivered",
     "delivery_status",
     "reason",
@@ -162,6 +164,9 @@ def classify_event(event_type: str, payload: dict[str, Any]) -> str | None:
     if event_type == "report" and payload.get("delivered") is False and payload.get("delivery_status") != "skipped_unconfigured":
         # A report that did not reach Telegram is a failed morning, even if it was written.
         return "error"
+    if payload.get("degraded"):
+        # The step was skipped on purpose (bad upstream answer); the loop carried on.
+        return "warning"
     if payload.get("transient_error"):
         # Recovered on retry: the data was collected, but the upstream blip is a
         # real signal and must stay visible, one level below a failed collection.
@@ -196,7 +201,7 @@ def report_event(event_type: str, payload: dict[str, Any]) -> bool:
         return False
     source = str(payload.get("source") or "")
     transient = payload.get("transient_error")
-    detail = payload.get("error") or (f"recovered after retry: {transient}" if transient else "") or payload.get("reason") or payload.get("reason_code") or payload.get("verdict") or ""
+    detail = payload.get("error") or (f"recovered after retry: {transient}" if transient else "") or (f"skipped: {payload['degraded']}" if payload.get("degraded") else "") or payload.get("reason") or payload.get("reason_code") or payload.get("verdict") or ""
     message = f"{event_type}{f' [{source}]' if source else ''}{f': {detail}' if detail else ''}"
     with sentry_sdk.new_scope() as scope:
         scope.set_tag("event_type", event_type)

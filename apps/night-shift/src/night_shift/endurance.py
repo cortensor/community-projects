@@ -753,6 +753,16 @@ def run_supervisor(
                         last_update_offset=telegram_offset,
                     )
                     telegram_offset = int(watch_res.get("next_update_offset", telegram_offset))
+                    if watch_res.get("directory_error"):
+                        # The cycle goes on; the skipped node judgement stays visible (warning level).
+                        logger.log(
+                            "watch_tick",
+                            {
+                                "source": "public_directory",
+                                "degraded": watch_res["directory_error"],
+                                "watches_skipped": watch_res.get("watches_skipped", 0),
+                            },
+                        )
 
                 now_local = datetime.now(tz)
                 today_str = now_local.strftime("%Y-%m-%d")
