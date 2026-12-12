@@ -38,3 +38,23 @@ def test_prompt_leaves_out_values_that_print_in_scientific_notation() -> None:
 def test_escaped_newlines_in_the_answer_become_lines() -> None:
     raw = r'start' + "\n" + r'respond(answer="Cortensor Night Shift — 2026-12-09\n- Nodes: 19 active / 36 registered.", freshness="1ms")'
     assert _unwrap_agent_text(raw) == "Cortensor Night Shift — 2026-12-09\n- Nodes: 19 active / 36 registered."
+
+
+# 12 Dec 2026 morning report: the same respond call, written with braces and colons.
+LEAKED_BRACES = (
+    'task_update {\nexpected_revision: 0\nuser_quote: "Summarise this stored snapshot (collected by Night Shift, '
+    'dated 2026-12-12 09:00 UTC; everything needed is below, no lookup)."\n}\n'
+    'respond {\nanswer: "Cortensor Night Shift — 2026-12-12\n- Chain: 3299507 blocks, 35384 tx today.\n'
+    '- Block time: 7.8s avg.\n- Nodes: 19 active / 36 registered.\n'
+    '- Portal: health check ok, 11 sessions; model probe today: 2 of 4 models answered."\n'
+    'freshness: local_only\n}'
+)
+
+
+def test_report_is_taken_from_leaked_respond_call_with_braces() -> None:
+    text = _unwrap_agent_text(LEAKED_BRACES)
+    assert text.startswith("Cortensor Night Shift — 2026-12-12\n- Chain: 3299507 blocks")
+    assert text.endswith("model probe today: 2 of 4 models answered.")
+    assert "task_update" not in text
+    assert "freshness" not in text
+    assert "2026-12-12 09:00 UTC" not in text

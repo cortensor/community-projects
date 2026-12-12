@@ -67,8 +67,11 @@ def _unwrap_agent_text(raw: str) -> str:
         if len(lines) >= 2:
             txt = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
     # Some models answer with OpenMinion's action syntax as plain text ("task_update {...}" then
-    # respond(answer="...")): the report is the answer string (9 Dec 2026 morning report).
-    leaked = re.search(r'respond\(answer="((?:[^"\\]|\\.)*)"', txt, re.S)
+    # respond(answer="...")): the report is the answer string (9 Dec 2026 morning report). The same
+    # call also came as respond { answer: "..." freshness: local_only } (12 Dec 2026 morning report).
+    leaked = re.search(
+        r'respond\s*(?:\(\s*answer\s*=|\{\s*answer\s*:)\s*"((?:[^"\\]|\\.)*)"', txt, re.S
+    )
     if leaked:
         try:
             return json.loads('"' + leaked.group(1) + '"', strict=False).strip()
@@ -85,6 +88,23 @@ def _unwrap_agent_text(raw: str) -> str:
             pass
     return txt
 
+
+REPORT_TITLE = "Cortensor Night Shift"
+
+
+def _report_from_reporter_text(raw: str) -> str:
+    """The reporter's text, starting at the report's title line. On a VM rerun with the 12 Dec 2026
+    data the repair turn wrote OpenMinion's task_update call as a line of text and then the whole
+    report under it; the layout check failed on the first line. Only the reporter's text goes
+    through this: the verifier's reply keeps its own first line."""
+    txt = _unwrap_agent_text(raw)
+    lines = txt.splitlines()
+    for i, line in enumerate(lines):
+        if i > 0 and line.strip().startswith(REPORT_TITLE):
+            return "\n".join(lines[i:]).strip()
+    return txt
+
+
 # OpenMinion's canned reply when its task-entry step rejects the model's task update
 # (modules/brain/loop/context/task_entry.py, reason_code invalid_task_context_update).
 OPENMINION_CLARIFY_MARK = "could not safely update the task conditions"
@@ -100,14 +120,22 @@ OPENMINION_FRESHNESS_MARKS = (
 )
 
 
+LATEST_BLOCK_PREFIX = "explorer.latest_block_"
+
+
 def prompt_metrics(flat_metrics: dict[str, float]) -> dict[str, float]:
     """Metrics the reporter sees. Values JSON would print in scientific notation (such as
     explorer.network_utilization_pct, 4.3e-08) and timing internals are left out: the model
-    rewrote 4.2754e-08 as "0.00004275%" on 9 Dec 2026, a number the grounding scan cannot match."""
+    rewrote 4.2754e-08 as "0.00004275%" on 9 Dec 2026, a number the grounding scan cannot match.
+    The latest block's own figures are left out too: the model wrote explorer.latest_block_height
+    on the Chain line instead of explorer.total_blocks on 4, 7 and 12 Dec 2026, although the layout
+    names the key. The grounding scan, the line check and the verifier still see every metric."""
     return {
         k: v
         for k, v in flat_metrics.items()
-        if not k.endswith("_query_time_s") and not (v != 0 and abs(v) < 1e-4)
+        if not k.endswith("_query_time_s")
+        and not (v != 0 and abs(v) < 1e-4)
+        and not k.startswith(LATEST_BLOCK_PREFIX)
     }
 
 
@@ -650,6 +678,19 @@ def report_lines_match_metrics(text: str, flat_metrics: dict[str, float]) -> lis
     return problems
 
 
+DATE_MASK = "<REPORT_DATE>"
+
+
+def restore_masked_date(text: str, draft_text: str) -> str:
+    """Put the draft's date back where the verifier kept the mask. On a VM rerun with the 12 Dec 2026
+    data the verifier answered CORRECTED with the draft unchanged except the title, which still
+    read "Cortensor Night Shift — <REPORT_DATE>"; the layout check then rejected it."""
+    dates = set(re.findall(r"\b\d{4}-\d{2}-\d{2}\b", draft_text))
+    if DATE_MASK in text and len(dates) == 1:
+        return text.replace(DATE_MASK, dates.pop())
+    return text
+
+
 def verify_morning_report_with_subagent(
     draft_text: str,
     *,
@@ -672,7 +713,7 @@ def verify_morning_report_with_subagent(
         )
 
     # Dates are not metrics; mask them so the verifier does not judge the title's digits.
-    scrubbed_draft = mask_iso_dates(draft_text, "<REPORT_DATE>")
+    scrubbed_draft = mask_iso_dates(draft_text, DATE_MASK)
     verifier = build_verifier_agent(
         runtime=runtime,
         session_id=f"{session_id}-verifier",
@@ -702,7 +743,7 @@ def verify_morning_report_with_subagent(
 
     upper = reply.upper()
     if upper.startswith("CORRECTED:"):
-        candidate = reply.split(":", 1)[1].strip()
+        candidate = restore_masked_date(reply.split(":", 1)[1].strip(), draft_text)
         re_ground = verify_report_grounding(candidate, flat_metrics, extra_values=extra_values)
         if candidate and re_ground.ok:
             return VerifierOutcome(
@@ -800,7 +841,12 @@ def run_portal_side_by_side_comparison(
     rt = portal_runtime
     if rt is None:
         portal_cfg = config.with_provider("cortensor-portal")
-        cfg_path = portal_cfg.write_openminion_config(home_root=home_root)
+        # The provider's own request timeout defaults to 120 s. On 11 and 12 Dec 2026 two Portal
+        # requests in a row stopped at 120 s each and the turn failed at about 245 s, inside its
+        # 300 s budget. The turn budget is now the only limit, so the turn still ends by 300 s.
+        cfg_path = portal_cfg.write_openminion_config(
+            home_root=home_root, timeout_seconds=int(PORTAL_COMPARE_TIMEOUT_SECONDS)
+        )
         rt = APIRuntime.from_config_path(str(cfg_path), home_root=home_root)
 
     t0 = time.perf_counter()
@@ -950,7 +996,7 @@ def generate_morning_report(
         res = agent.run(prompt, session_id=turn_sid, timeout_seconds=120.0)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         tel = extract_agent_telemetry(res, latency_ms=elapsed_ms, provider=prov_name, model=mod_name)
-        return _unwrap_agent_text(res.text), res.run_id, tel
+        return _report_from_reporter_text(res.text), res.run_id, tel
 
     try:
         if runtime is not None:
@@ -1079,7 +1125,7 @@ def generate_morning_report(
                     retry_prompt, session_id=f"{session_id}-repair", timeout_seconds=120.0
                 )
                 draft_text = apply_fixed_lines(
-                    _unwrap_agent_text(retry_res.text), p_line, yesterday_line, incidents_line
+                    _report_from_reporter_text(retry_res.text), p_line, yesterday_line, incidents_line
                 )
                 run_id = retry_res.run_id or run_id
                 grounding = verify_report_grounding(
