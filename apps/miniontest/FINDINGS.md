@@ -26,17 +26,19 @@ request bodies sent to the model), `--trace-task-update`, and the SDK's own SQLi
 | [F4](#f4) | 🟡 Low | result | `result.text` is prefixed with `"openminion: "` |
 | [F3](#f3) | 🟡 Low | diagnostics UX | `doctor` prints ~70 INFO lines before the report |
 
-## <a id="upstream"></a>Upstream status (maintainer triage, 2026-12-07, against `dev` e2689d8)
+## <a id="upstream"></a>Upstream status (maintainer triage on `dev`, 2026-12-07; follow-ups to 2026-12-09)
 
-| Issue | Findings | Maintainer result |
-|---|---|---|
-| [#1019](https://github.com/openminion/openminion/issues/1019) | F1, F2 | 404 retry confirmed (status kept, but retry admission ignores it); the preset model is unavailable to this account, not retired |
-| [#1020](https://github.com/openminion/openminion/issues/1020) | F6 | Confirmed with a synthetic 429: `org_*` survives in message and `upstream_message` |
-| [#1021](https://github.com/openminion/openminion/issues/1021) | F10 | Confirmed boundary: `brain_status=error` + `brain_working_status=active` maps to `completed` |
-| [#1022](https://github.com/openminion/openminion/issues/1022) | F4 | Confirmed at the producing owner; valid JSON becomes unparseable |
-| [#719](https://github.com/openminion/openminion/issues/719) | F5 | Schema/validator distinction confirmed; `objective` must not be required globally (`cancel`/`update`) |
+| Issue | Findings | Maintainer result | Status |
+|---|---|---|---|
+| [#1019](https://github.com/openminion/openminion/issues/1019) | F1, F2 | 404 retry confirmed (status kept, but retry admission ignores it); the preset model is unavailable to this account, not retired | Narrowed to 3 logical attempts; status-aware retry stays proposal-only |
+| [#1020](https://github.com/openminion/openminion/issues/1020) | F6 | Confirmed with a synthetic 429: `org_*` survives in message and `upstream_message` | Context-based redaction rule proposed, awaiting review |
+| [#1021](https://github.com/openminion/openminion/issues/1021) | F10 | Confirmed boundary: `brain_status=error` + `brain_working_status=active` maps to `completed`; mapping re-checked independently on current `dev` | Maintainer design hold; no open evidence request |
+| [#1022](https://github.com/openminion/openminion/issues/1022) | F4 | Confirmed at the producing owner; valid JSON becomes unparseable. Maintainer independently reproduced that current console/interactive consumers cut unlabeled `Note:`, JSON and URL replies | Maintainer design hold; no open evidence request |
+| [#719](https://github.com/openminion/openminion/issues/719) | F5 | Schema/validator distinction confirmed; `objective` must not be required globally (`cancel`/`update`) | Existing issue; root-cause data added |
 
-Provider, brain and core fixes are on hold upstream (proposals and evidence only), so MinionTest keeps its workarounds.
+All five reports were confirmed by the maintainer at source or component level; #1021 and #1022 were re-checked
+independently on current `dev`. Provider, brain and core fixes are on hold upstream (proposals and evidence only),
+so MinionTest keeps its workarounds.
 
 ## What worked well
 
@@ -151,7 +153,10 @@ Provider, brain and core fixes are on hold upstream (proposals and evidence only
   `finish_reason=error`, `brain_status=error`), but `brain_working_status` stays `active`. The gateway therefore
   reports `run_state=completed`, and `run.completed` is persisted with `has_error=0`.
 - **Expected:** the run state reflects the failure using the existing structured facts, not answer text.
-  The maintainer confirmed the `error` + `active` → `completed` boundary (#1021); the fix is on hold.
+  The maintainer confirmed the `error` + `active` → `completed` boundary (#1021) and re-checked the mapping on current
+  `dev`. A closure-only status change was ruled out: sibling error paths share the pattern, so the fix needs one
+  producer/gateway outcome contract, and a `failed` label must not imply that an automatic retry is safe after earlier
+  tool side effects. Upstream design hold.
 
 ## <a id="f6"></a>F6 — Provider error messages leak the Groq organization id
 
@@ -199,7 +204,10 @@ Provider, brain and core fixes are on hold upstream (proposals and evidence only
 - **Actual:** `result.text == "openminion: O arquivo hello.py contém 30 linhas."`
 - **Expected:** only the model's answer; the speaker label in a separate field. The label already travels as
   `metadata.display_name`, so display layers can add it. A prefix stripper in the SDK would be unsafe, because a
-  legitimate answer can itself start with `openminion:`.
+  legitimate answer can itself start with `openminion:`. The reverse also holds: the CLI console and interactive views
+  already strip a leading `word:`, so removing the label only at the producer would cut unlabeled replies such as
+  `Note: ...`, JSON or URLs (reproduced by the maintainer, #1022). The fix needs a joint decision on producer and
+  consumers; upstream design hold.
 - **Source:** `_agent_response_from_postprocess` (`services/brain/post_execution/postprocess_response.py`).
   With `output_type=int`/`float` the prefixed reply fails validation; `BaseModel` only works because
   `_extract_json_object` scans past the prefix.

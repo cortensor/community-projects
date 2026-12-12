@@ -142,7 +142,7 @@ Building blocks used: `Agent`, `@tool` (read-only and write scopes), `approval_c
 **12 findings with repros, SDK file paths and evidence: [`FINDINGS.md`](FINDINGS.md).**
 Actionable product feedback: [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md).
 Reported upstream on openminion/openminion: [#1019](https://github.com/openminion/openminion/issues/1019) (F1/F2), [#1020](https://github.com/openminion/openminion/issues/1020) (F6), [#1021](https://github.com/openminion/openminion/issues/1021) (F10), [#1022](https://github.com/openminion/openminion/issues/1022) (F4); F5 root-cause data added to [#719](https://github.com/openminion/openminion/issues/719). F11, F12 and F7 were already tracked as #811, #790 and #717.
-Maintainer triage (2026-12-07) confirmed the core defect in #1019–#1022 and the F5 schema/validator distinction in #719; upstream fixes are on hold, so the workarounds stay (see [Upstream status](FINDINGS.md#upstream)).
+Maintainer triage (2026-12-07) confirmed the core defect in #1019–#1022 and the F5 schema/validator distinction in #719; follow-ups (to 2026-12-09) re-checked #1021 and #1022 independently on current `dev`. Upstream fixes are on hold, so the workarounds stay (see [Upstream status](FINDINGS.md#upstream)).
 
 ## Setup
 
