@@ -1,0 +1,27 @@
+{
+  "default_agent": "cortensor-prod",
+  "action_policy": {
+    "mode": "bypass",
+    "allow_read_only_without_prompt": true
+  },
+  "agents": {
+    "cortensor-prod": {
+      "name": "cortensor-prod",
+      "provider": "cortensor-portal"
+    }
+  },
+  "providers": {
+    "cortensor": {
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "base_url": "http://203.0.113.10:8080/api/v2/completions",
+      "model": "gpt-oss-20b",
+      "timeout_seconds": 45,
+      "empty_result_max_attempts": 0
+    }
+  },
+  "storage": {
+    "backend": "sqlite",
+    "path": "/home/alice/.openminion/state/openminion.db"
+  }
+}
