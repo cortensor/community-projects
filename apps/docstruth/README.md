@@ -15,7 +15,7 @@ docstruth is an OpenMinion agent that reads OpenMinion's own docs and gives ever
 - Building Blocks Tested: https://github.com/edycutjong/docstruth/blob/main/BUILDING_BLOCKS_TESTED.md
 - What We Learned: https://github.com/edycutjong/docstruth/blob/main/WHAT_WE_LEARNED.md
 - Upstream reports: https://github.com/openminion/openminion/issues/1103 (ours); `sessctl` = https://github.com/openminion/openminion/issues/966 (another contributor's, found independently)
-- Fix PR: https://github.com/openminion/openminion/pull/1115 (ours, for #1103; open, not yet reviewed)
+- Fix PR: https://github.com/openminion/openminion/pull/1115 (ours, for #1103; open; reviewed 2026-12-12 by an OpenMinion org member, who confirmed the failure is real and requested a narrower fix scope)
 
 ## Run it (no key, no model)
 ```
@@ -35,7 +35,7 @@ Needs `uv` and `git`. With `OPENROUTER_API_KEY` set, `./reproduce.sh` first runs
 - 130 tests (`uv run pytest -q`). GitHub Actions runs `ruff`, the tests, `./reproduce.sh --replay`, gitleaks and pip-audit on every push; the latest runs on main pass (ci, reproduce, security, codeql, site), and the badges in the README show it. The first runs on 2026-11-28 failed with 0 steps (account billing); every run since has executed.
 
 ## Bonus
-Status 2026-12-12: The `sessctl` crash docstruth flagged on 2026-11-27 was reported upstream by another contributor as https://github.com/openminion/openminion/issues/966 (2026-12-03; their fix PR #970 is open), so we did not file a duplicate; it still fails on 0.1.26 (evidence/upstream-repro-0.1.26.txt). `agent list` / `agent inspect` exit 1 on a fresh config (`no such table: daemon_registry`, 0.1.24 and 0.1.26): filed as https://github.com/openminion/openminion/issues/1103, with the root cause (the `agent` operator opens AgentRegistryStore without running the storage migrations) and a fix PR, https://github.com/openminion/openminion/pull/1115 (open against dev, not yet reviewed; no maintainer acknowledgement yet). Pinned to openminion 0.1.24; 0.1.25 (2026-12-03) and 0.1.26 (2026-12-10) shipped since. A recheck of the saved baseline on 0.1.26 changed 0 of 95 verdicts and `sessctl --help` still exits 1 (evidence/recheck-0.1.26.txt).
+Status 2026-12-12: The `sessctl` crash docstruth flagged on 2026-11-27 was reported upstream by another contributor as https://github.com/openminion/openminion/issues/966 (2026-12-03; their fix PR #970 is open), so we did not file a duplicate; it still fails on 0.1.26 (evidence/upstream-repro-0.1.26.txt). `agent list` / `agent inspect` exit 1 on a fresh config (`no such table: daemon_registry`, 0.1.24 and 0.1.26): filed as https://github.com/openminion/openminion/issues/1103, with the root cause (the `agent` operator opens AgentRegistryStore without running the storage migrations) and a fix PR, https://github.com/openminion/openminion/pull/1115 (open against dev; reviewed 2026-12-12 by an OpenMinion org member, who confirmed the failure is real and requested a narrower fix scope). Pinned to openminion 0.1.24; 0.1.25 (2026-12-03) and 0.1.26 (2026-12-10) shipped since. A recheck of the saved baseline on 0.1.26 changed 0 of 95 verdicts and `sessctl --help` still exits 1 (evidence/recheck-0.1.26.txt).
 
 ## Not built
 `doctor_field`, `importable`, `snippet_runs`, `graph status`, `agent inspect`, the doc-patch generator. Cortensor Portal was not tested (no access). Gemma 4 (`google/gemma-4-31b-it:free` on OpenRouter) was tried once and returned 429 on 20 of 20 requests, so no output was obtained.
