@@ -1,0 +1,122 @@
+{
+  "note": "Real events from the VM run, newest first. Times are UTC. Each fix shipped with tests; details in docs/FIELD-REPORT.md.",
+  "entries": [
+    {
+      "seen_at": "2026-12-06T09:09Z",
+      "source": "error reports + OpenMinion telemetry",
+      "saw": "The verifier subagent answered 'I could not safely update the task conditions' on 5 and 6 Dec in both attempts, so it had not audited a report since 5 Dec. Telemetry showed brain.task_context.rejected; reproduced locally with the VM's real metrics, the entry step failed validation: a quoted task condition (the inline metrics JSON) was over OpenMinion's 1,024-character cap.",
+      "did": "The verifier now gets a one-line request and one read-only tool, get_audit_inputs, that returns the draft with the stored metrics. Two more entry rules surfaced and are avoided: one task_update per response (parallel tool calls were rejected) and 'today's' read as an exact-date need.",
+      "result": "Same real data: 0 of 4 runs reached the audit before, 4 of 4 after (3 approved, 1 blocked). Written up as item 17 in the field report, with feedback for OpenMinion.",
+      "fixed_at": "2026-12-06T17:32Z",
+      "commit": "bfe7700"
+    },
+    {
+      "seen_at": "2026-12-05T09:17Z",
+      "source": "morning report",
+      "saw": "The report said 'blocks +18742', but the 4 Dec report had shown 3,150,413 blocks and today's showed 3,167,660 (17,247 apart). The 4 Dec model draft had put the latest block height on the 'Chain: ... blocks' line; total blocks at that minute was 3,148,918. Both numbers were stored, so the grounding scan passed.",
+      "did": "Bound each fixed line to its own metric (Chain to total blocks and transactions today, Nodes to active and registered nodes); a draft that puts another stored number on a line falls back to the deterministic report.",
+      "result": "From the next report on, every line and every 'since yesterday' delta use the same metric.",
+      "fixed_at": "2026-12-05T09:27Z",
+      "commit": "3754c23"
+    },
+    {
+      "seen_at": "2026-12-05T09:17Z",
+      "source": "Sentry + run log",
+      "saw": "The verifier subagent answered 'I could not safely update the task conditions' instead of auditing (also on 3 Dec): OpenMinion's task-entry clarification when the model's entry step gives no valid task update. The report correctly fell back to the deterministic text.",
+      "did": "When that clarification comes back, the audit runs once more in a fresh session.",
+      "result": "A model-written report is no longer lost to an entry-step hiccup that says nothing about the draft.",
+      "fixed_at": "2026-12-05T09:27Z",
+      "commit": "3754c23"
+    },
+    {
+      "seen_at": "2026-12-05T09:17Z",
+      "source": "Sentry",
+      "saw": "A no-op 'memctl consolidate' day (NO_RECENT_ROLLOUT) reopened the same error-report issue every morning, and each Portal side-by-side timeout created two issues (our exception and OpenMinion's own log line).",
+      "did": "Routine maintenance cycles stay in the run log and on the status page; a failed cycle is still reported. A Portal timeout is recorded as the measurement it is; other Portal failures are still reported.",
+      "result": "Error reports carry only faults.",
+      "fixed_at": "2026-12-05T09:27Z",
+      "commit": "cc0e043"
+    },
+    {
+      "seen_at": "2026-12-05T08:05Z",
+      "saw": "The first daily Portal probe got 3 characters back from oss-20b: the reasoning model had used its 120 output tokens before answering.",
+      "did": "Raised the probe's limit to 300 tokens and recorded finish_reason, so a cut-off answer is labelled as cut off, not as wrong.",
+      "result": "08:13 UTC re-run: oss-20b answered in 23.7 s with all three numbers kept.",
+      "fixed_at": "2026-12-05T08:13Z",
+      "commit": "57d9d51",
+      "source": "Portal probe"
+    },
+    {
+      "seen_at": "2026-12-04T23:05Z",
+      "saw": "With the new Portal key, a full report draft on Portal (oss-20b) did not finish inside the 90 s turn limit; short prompts took 39 s (gemma4) and 49 s (oss-20b), qwen gave no answer in 150 s.",
+      "did": "Kept OpenRouter drafting the posted report and ran the same prompt on Portal gemma4 side by side on every report, logging latency and grounding.",
+      "result": "The channel keeps a model-written report every morning, and every report adds one real Portal measurement.",
+      "fixed_at": "2026-12-04T23:11Z",
+      "commit": "5c669a2",
+      "source": "measurement"
+    },
+    {
+      "seen_at": "2026-12-04T16:45Z",
+      "saw": "7 of 14 error reports in Sentry carried the Telegram bot token: httpx logs request URLs, and Telegram puts the token in the URL path.",
+      "did": "Scrub every event by secret value and token pattern before it leaves the process, stop sending frame variables, and log httpx URLs only at WARNING.",
+      "result": "Events after the deploy are checked for tokens on every report day.",
+      "fixed_at": "2026-12-04T16:41Z",
+      "commit": "54e9d0b",
+      "source": "Sentry"
+    },
+    {
+      "seen_at": "2026-12-04T09:00Z",
+      "saw": "Sentry: TypeError write_record() missing 'scope' after the morning report. No memory note had ever been written; our test used a fake with our own wrong signature.",
+      "did": "Called OpenMinion's MemoryService with its real signatures and moved the test onto the real service in a temporary home.",
+      "result": "From the 5 Dec report on, each report writes a fact to agent:night-shift and the next report reads it back.",
+      "fixed_at": "2026-12-04T16:41Z",
+      "commit": "3bc0727",
+      "source": "Sentry"
+    },
+    {
+      "seen_at": "2026-12-04T16:02Z",
+      "saw": "The explorer (5.9 s and over 15 s against medians of 345 ms and 86 ms) and the dashboard backend (31.5 s) slowed down together for about a minute; the Portal answered in 193 ms. One collection was counted as failed.",
+      "did": "One retry after 2 s on a timeout or dropped connection; the first error stays in the log as transient_error and is reported as a warning.",
+      "result": "The next cycle was normal everywhere; a one-minute blip no longer becomes a missing data point.",
+      "fixed_at": "2026-12-04T16:30Z",
+      "commit": "30d0160",
+      "source": "run log"
+    },
+    {
+      "seen_at": "2026-12-04T09:00Z",
+      "saw": "The report said '1 more active node', but both the 3 Dec and the 4 Dec report showed 19: the comparison used the last reading before midnight, not the reading the previous report used.",
+      "did": "Compare with the values stored at the previous report's time and compare timestamps as instants.",
+      "result": "Deltas since then come from the same window as the previous report.",
+      "fixed_at": "2026-12-04T16:30Z",
+      "commit": "7f4014f",
+      "source": "morning report"
+    },
+    {
+      "seen_at": "2026-12-04T16:00Z",
+      "saw": "Code read: a Telegram HTTP error or API refusal returned quietly, so an undelivered report was only a log line.",
+      "did": "Both getUpdates and sendMessage now report such failures; sendMessage retries only when no connection was made, so a report is never posted twice.",
+      "result": "An undelivered report is an error in Sentry the same minute.",
+      "fixed_at": "2026-12-04T16:41Z",
+      "commit": "881fbbf",
+      "source": "code read"
+    },
+    {
+      "seen_at": "2026-12-03T21:00Z",
+      "saw": "Code read before any incident: a verifier BLOCKED answer would have stopped the whole report, an incident day would have failed grounding, and a lasting anomaly or a stale /watch node would alert every 15 minutes.",
+      "did": "The verdict gates only model text; incident figures join the grounding allow-list; one incident per metric per 6 hours; /watch alerts compared by kind.",
+      "result": "None of these reached the channel.",
+      "fixed_at": "2026-12-03T21:25Z",
+      "commit": "675aa87",
+      "source": "code read"
+    },
+    {
+      "seen_at": "2026-12-03T09:00Z",
+      "saw": "First unattended morning on the VM: the report reached Telegram, and Sentry raised FileNotFoundError 'memctl' the same minute. A verifier reply without a verdict had been counted as approval, and the model draft lost the report layout.",
+      "did": "Look for memctl in the venv's own script folder (a Linux venv python is a symlink out of the venv), record verdict-less replies as 'unparsed', and send model text only when it is approved, grounded and in layout.",
+      "result": "The 3 Dec 11:30 deploy fixed all three; later mornings delivered their reports.",
+      "fixed_at": "2026-12-03T11:30Z",
+      "commit": "7eebcee",
+      "source": "Sentry + morning report"
+    }
+  ]
+}
