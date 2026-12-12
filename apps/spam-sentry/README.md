@@ -16,6 +16,7 @@ Spam Sentry is a read-only bot-spam triage agent for GitHub issues and pull requ
 
 It runs on a **real local model**: qwen2.5:3b through Ollama on a laptop CPU. No API key.
 
+- **Website:** https://sentry.zerobots.network
 - **Source (MIT):** https://github.com/zero-bots/spam-sentry
 - **Demo video (1:43):** https://github.com/zero-bots/spam-sentry/blob/main/demo/spam-sentry-demo.mp4
 - **Real-model runs and raw logs:** https://github.com/zero-bots/spam-sentry/tree/main/runs
