@@ -1,0 +1,108 @@
+# PR Conformance Radar
+
+An OpenMinion 0.1.26 agent that reviews Cortensor Hackathon #5 pull requests
+against the published submission checklist and writes a reviewer brief.
+
+The submission repository now carries more than a hundred open pull requests and
+the same gaps repeat: a demo file committed to the repo with no public link, a
+`BUILDING_BLOCKS_TESTED.md` written as three lines, an `openminion` dependency
+left unpinned. This tool runs that mechanical pass first, and asks a model only
+for the part a rule cannot decide: is the SDK use meaningful, and what is the
+single most useful thing to tell this builder.
+
+## What it does
+
+1. Reads open pull requests of a repository through the GitHub REST API.
+2. Fetches the file list and the text of the files that matter.
+3. Runs nine deterministic rules against the Hackathon #5 checklist.
+4. Hands the result to an OpenMinion agent that returns a typed `ReviewVerdict`
+   (verdict, SDK assessment, blocking gaps, one reviewer note).
+5. Can write the verdict to disk, but only after an approval callback says yes.
+
+The deterministic part needs no model, no key and no network when it runs from a
+saved snapshot, so any verdict can be reproduced offline.
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+```
+
+Provider: any OpenMinion preset. `groq`, `cerebras` and `openrouter` all have a
+free tier, a local `ollama` needs no key at all, and any OpenAI-compatible
+endpoint works through `custom-openai-compatible`.
+
+```bash
+export GROQ_API_KEY=...
+openminion setup --provider groq --model llama-3.3-70b-versatile --no-chat
+
+# or any OpenAI-compatible endpoint
+export OPENAI_COMPATIBLE_API_KEY=...
+openminion setup --provider custom-openai-compatible --api-format openai-compatible \
+  --base-url https://generativelanguage.googleapis.com/v1beta/openai/ \
+  --model gemini-3.1-flash-lite --no-chat
+```
+
+## Run
+
+Deterministic check only (no model, no key):
+
+```bash
+pr-conformance check --repo cortensor/community-projects --pr 171
+```
+
+Full agent review:
+
+```bash
+pr-conformance review --repo cortensor/community-projects --pr 171
+```
+
+Offline, from a saved snapshot (no network at all):
+
+```bash
+pr-conformance check --fixture fixtures/pr-171.json
+pr-conformance review --fixture fixtures/pr-171.json
+```
+
+Save a snapshot for offline use:
+
+```bash
+pr-conformance fixture --repo cortensor/community-projects --pr 171 --out fixtures/pr-171.json
+```
+
+The demo video is 72 seconds and shows both commands running:
+
+- Unlisted YouTube: https://youtu.be/FPnO6lCF5zc
+- Local copy: `demo/pr-conformance-demo.mp4`
+
+## The nine rules
+
+| Rule | Weight |
+| --- | ---: |
+| README explains install and run | 10 |
+| Tests are included | 15 |
+| Imports the OpenMinion SDK | 10 |
+| Pins an `openminion==0.1.x` version | 10 |
+| Links a demo video | 10 |
+| `BUILDING_BLOCKS_TESTED` note is substantive | 12 |
+| `WHAT_WE_LEARNED` note is substantive | 13 |
+| Reads as a Cortensor/OpenMinion builder tool | 10 |
+| Has a licence file | 0 (reported, not scored) |
+
+## Layout
+
+```
+src/pr_conformance/checklist.py   rules engine, no model, unit tested
+src/pr_conformance/github.py      GitHub REST client, read only
+src/pr_conformance/tools.py       four @tool functions given to the agent
+src/pr_conformance/agent.py       Agent, typed output, handoff, approval callback
+src/pr_conformance/cli.py         command line entry point
+tests/                            pytest, no network, no model
+fixtures/                         a saved snapshot of one real pull request
+docs/                             SDK workflow notes and the pull request text
+```
+
+## Licence
+
+MIT.
