@@ -1,0 +1,39 @@
+diff --git a/src/openminion/modules/llm/providers/cortensor/adapter.py b/src/openminion/modules/llm/providers/cortensor/adapter.py
+index 35638f9..b73d894 100644
+--- a/src/openminion/modules/llm/providers/cortensor/adapter.py
++++ b/src/openminion/modules/llm/providers/cortensor/adapter.py
+@@ -81,16 +81,26 @@ class CortensorProvider:
+         )
+         tool_call_strategy = str(config.get("tool_call_strategy", "hybrid"))
+ 
+-        empty_result_max_attempts = _as_int(
+-            config.get("empty_result_max_attempts"),
+-            self._DEFAULT_EMPTY_RESULT_MAX_ATTEMPTS,
++        empty_result_max_attempts = max(
++            1,
++            _as_int(
++                config.get("empty_result_max_attempts"),
++                self._DEFAULT_EMPTY_RESULT_MAX_ATTEMPTS,
++            ),
+         )
+-        empty_result_backoff_ms = _as_int(
+-            config.get("empty_result_backoff_ms"), self._DEFAULT_EMPTY_RESULT_BACKOFF_MS
++        empty_result_backoff_ms = max(
++            0,
++            _as_int(
++                config.get("empty_result_backoff_ms"),
++                self._DEFAULT_EMPTY_RESULT_BACKOFF_MS,
++            ),
+         )
+-        empty_result_max_backoff_ms = _as_int(
+-            config.get("empty_result_max_backoff_ms"),
+-            self._DEFAULT_EMPTY_RESULT_MAX_BACKOFF_MS,
++        empty_result_max_backoff_ms = max(
++            empty_result_backoff_ms,
++            _as_int(
++                config.get("empty_result_max_backoff_ms"),
++                self._DEFAULT_EMPTY_RESULT_MAX_BACKOFF_MS,
++            ),
+         )
+ 
+         headers = {

@@ -1,0 +1,58 @@
+diff --git a/src/openminion/api/agent.py b/src/openminion/api/agent.py
+index a6d21d2..1cc39a1 100644
+--- a/src/openminion/api/agent.py
++++ b/src/openminion/api/agent.py
+@@ -287,14 +287,14 @@ class Agent(Generic[InputT, OutputT]):
+                 return cast(OutputT, self.output_type.model_validate_json(text))
+             except ValidationError as exc:
+                 error = exc
+-                # Some providers wrap JSON answers in prose; recover the first
+-                # balanced object before failing validation.
+-                stripped = _extract_json_object(text)
+-                if stripped:
++                # Some providers wrap JSON answers in prose or echo diagnostic
++                # JSON before the final answer; try each balanced JSON object
++                # span before failing validation.
++                for candidate in _iter_json_objects(text):
+                     try:
+                         return cast(
+                             OutputT,
+-                            self.output_type.model_validate_json(stripped),
++                            self.output_type.model_validate_json(candidate),
+                         )
+                     except ValidationError as recovered_exc:
+                         error = recovered_exc
+@@ -492,17 +492,27 @@ class Agent(Generic[InputT, OutputT]):
+         self.close()
+ 
+ 
+-def _extract_json_object(text: str) -> str | None:
+-    """Return the first decodable JSON object span from ``text``."""
++def _iter_json_objects(text: str):
++    """Yield each decodable top-level JSON object span from ``text``."""
+ 
+     decoder = json.JSONDecoder()
+-    for start, character in enumerate(text):
++    index = 0
++    while index < len(text):
++        character = text[index]
+         if character != "{":
++            index += 1
+             continue
+         try:
+-            value, end = decoder.raw_decode(text[start:])
++            value, end = decoder.raw_decode(text[index:])
+         except json.JSONDecodeError:
++            index += 1
+             continue
+         if isinstance(value, dict):
+-            return text[start : start + end]
+-    return None
++            yield text[index : index + end]
++        index += max(1, end)
++
++
++def _extract_json_object(text: str) -> str | None:
++    """Return the first decodable JSON object span from ``text``."""
++
++    return next(_iter_json_objects(text), None)

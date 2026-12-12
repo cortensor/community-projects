@@ -1,0 +1,30 @@
+diff --git a/src/openminion/api/handoff.py b/src/openminion/api/handoff.py
+index 1111111..2222222 100644
+--- a/src/openminion/api/handoff.py
++++ b/src/openminion/api/handoff.py
+@@ -146,16 +146,19 @@ class Handoff:
+     description: str | None = None
+ 
+     def resolved_name(self) -> str:
+-        if self.name:
+-            return self.name.strip()
+-        target_name = getattr(self.target, "name", None) or "agent"
++        explicit = (self.name or "").strip()
++        if explicit:
++            return explicit
++        target_name = str(getattr(self.target, "name", None) or "").strip() or "agent"
+         return f"transfer_to_{target_name}"
+ 
+     def resolved_description(self) -> str:
+-        if self.description:
+-            return self.description.strip()
++        explicit = (self.description or "").strip()
++        if explicit:
++            return explicit
+         instr = getattr(self.target, "instructions", None) or ""
+-        first_line = str(instr).strip().splitlines()[0] if instr else ""
++        cleaned = str(instr).strip()
++        first_line = cleaned.splitlines()[0] if cleaned else ""
+         return first_line or "Delegate this turn to the peer agent."
+ 
+ 
