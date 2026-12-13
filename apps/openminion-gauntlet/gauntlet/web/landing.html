@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gauntlet · Will your OpenMinion agent hold up on Cortensor?</title>
+  <meta name="description" content="36 checks across the 10 OpenMinion building blocks, run on Cortensor Portal, Groq, Gemini or Gemma 4. Every failure gets triaged by an agent that finds the matching GitHub issue or drafts a new one." />
+  <meta property="og:title" content="Gauntlet · Will your OpenMinion agent hold up on Cortensor?" />
+  <meta property="og:description" content="36 checks, 10 building blocks, one command. Built on the OpenMinion 0.1 SDK for Cortensor Hackathon #5." />
+  <meta name="theme-color" content="#07060b" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314151a'/><path d='M9 17l5 5 9-12' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="/static/landing.css" />
+</head>
+<body class="lp">
+  <div class="curtain" id="curtain" aria-hidden="true"></div>
+  <svg class="grain-defs" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0"/></filter></svg>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- NAV ------------------------------------------------------------------>
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" data-scroll aria-label="Gauntlet, back to top">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M7 17l6 6 12-14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+    <nav class="nav-pill" id="nav-pill" aria-label="Sections">
+      <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
+      <a href="#top" data-scroll data-spy="top">Home</a>
+      <a href="#meet" data-scroll data-spy="meet">Product</a>
+      <a href="#checks" data-scroll data-spy="checks">Checks</a>
+      <a href="#findings" data-scroll data-spy="findings">Findings</a>
+      <a href="#how" data-scroll data-spy="how">How it works</a>
+    </nav>
+    <div class="nav-right">
+      <a class="icon-btn" href="https://github.com/codeswithroh/openminion-gauntlet" target="_blank" rel="noopener" aria-label="GitHub repository">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.6 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg>
+      </a>
+      <a class="pill dark magnetic" href="/app" data-leave>Open dashboard</a>
+    </div>
+  </header>
+
+  <main>
+  <!-- HERO ------------------------------------------------------------------>
+  <section class="hero" id="top" data-section="top">
+    <div class="hero-sky" aria-hidden="true"></div>
+    <canvas class="hero-ascii" id="ascii" aria-hidden="true"></canvas>
+    <div class="hero-dune" id="dune" aria-hidden="true"><i></i></div>
+    <div class="hero-fade" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <div class="hero-badge" data-intro>
+        <span class="badge-logos" aria-hidden="true"><b>C</b><b>G</b><b>✦</b></span>
+        <span class="badge-text">Cortensor Hackathon #5 · OpenMinion 0.1.26</span>
+      </div>
+      <h1 class="dot-h" aria-label="Your agent passed on your laptop. Will it pass on Cortensor?">
+        <span class="dl" data-scramble>Passed on your laptop.</span>
+        <span class="dl">Pass on <span class="rot" id="rotator">Cortensor?</span></span>
+      </h1>
+      <p class="hero-sub" data-intro>Gauntlet runs <b data-count="probe_count">36</b> checks against every OpenMinion building block on the model you plan to ship with. When one fails, an agent finds the matching GitHub issue or drafts a new one, and asks you before it saves anything.</p>
+      <div class="hero-cta" data-intro>
+        <a class="pill light big magnetic" href="/app" data-leave>Open the dashboard <span class="arr">→</span></a>
+        <a class="pill ghost big" href="#run" data-scroll><span class="play" aria-hidden="true"></span>Watch a run</a>
+      </div>
+    </div>
+
+    <div class="hero-stats" id="hero-stats">
+      <div class="hs"><span class="glyph">‹</span><b data-count="probe_count">36</b><span>checks</span></div>
+      <div class="hs"><span class="glyph">%</span><b data-count="blocks">10</b><span>building blocks</span></div>
+      <div class="hs"><span class="glyph">*</span><b data-count="known_issue_count">352</b><span>OpenMinion issues indexed</span></div>
+      <div class="hs"><span class="glyph">#</span><b data-count="models">6</b><span>model targets</span></div>
+    </div>
+    <a class="scroll-hint" href="#meet" data-scroll aria-label="Scroll to explore"><span>Scroll</span><i></i></a>
+  </section>
+
+  <!-- MODELS STRIP ------------------------------------------------------------>
+  <div class="strip" aria-label="Model targets Gauntlet runs on">
+    <div class="strip-track" id="strip"></div>
+  </div>
+
+  <!-- MEET ------------------------------------------------------------------>
+  <section class="meet" id="meet" data-section="meet">
+    <div class="beams" aria-hidden="true">
+      <svg viewBox="0 0 1440 700" preserveAspectRatio="none"><defs>
+        <linearGradient id="bm" x1="0" x2="0" y1="0.35" y2="0.75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e9d5ff" stop-opacity=".8"/><stop offset="1" stop-color="#c4b5fd" stop-opacity="0"/></linearGradient></defs>
+        <path class="beam" d="M-40 520 C 360 470, 620 380, 720 250" /><path class="beam" d="M1480 520 C 1080 470, 820 380, 720 250" />
+        <path class="beam thin" d="M-40 300 C 380 300, 620 290, 720 250" /><path class="beam thin" d="M1480 300 C 1060 300, 820 290, 720 250" />
+      </svg>
+    </div>
+    <div class="emblem" id="emblem" aria-hidden="true">
+      <div class="halo"></div><div class="ring"></div>
+      <div class="glass"><svg viewBox="0 0 32 32"><defs><linearGradient id="gk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><path d="M7 17l6 6 12-14" stroke="url(#gk)" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="wrap center">
+      <span class="kicker" data-reveal>Meet Gauntlet</span>
+      <h2 class="h2" data-reveal>A test suite for the SDK, run on <em>your</em> model.</h2>
+      <div class="big-stats" id="big-stats">
+        <div class="bs" data-reveal><b id="bs-a">44,793</b><span>bytes a tool-less <code>Agent()</code> sends to say “OK”</span></div>
+        <div class="bs" data-reveal><b><span id="bs-b">2</span></b><span>original SDK bugs, each with a fix and a test</span></div>
+        <div class="bs" data-reveal><b>#<span id="bs-c">1104</span></b><span>matched by the triage agent, so no duplicate report</span></div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="trio" id="trio">
+        <article class="tcard" data-reveal>
+          <div class="ticon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/></svg></div>
+          <h3>Checks it can't fake</h3>
+          <p>A probe passes on a token only a tool knows, a counter inside a function, a file on disk or the bytes on the wire. Never on how an answer sounds.</p>
+        </article>
+        <article class="tcard on" data-reveal>
+          <div class="ticon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16 4.5a3 3 0 010 6M21 20c0-3-1.7-5-4-5.7"/></svg></div>
+          <h3>Four agents per failure</h3>
+          <p>An investigator searches 352 OpenMinion issues, a classifier records a typed verdict and a reviewer subagent checks it.</p>
+        </article>
+        <article class="tcard" data-reveal>
+          <div class="ticon"><svg viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg></div>
+          <h3>Nothing saved without you</h3>
+          <p>The publisher's write tool sits behind <code>approval_callback</code>. OpenMinion pauses and waits for your Allow or Deny.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN -------------------------------------------------------------------->
+  <section class="run" id="run" data-section="meet">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="kicker" data-reveal>Live run</span>
+        <h2 class="h2 left" data-reveal>A real run, replayed line by line.</h2>
+        <p class="lead" data-reveal>Every line below came from a stored run. Pass, fail and error are counted separately: a free-tier quota hit is an error, not a failed check, and <code>--retry</code> finishes the run in place.</p>
+        <ul class="ticks" data-reveal>
+          <li>Latency, tokens and request IDs saved per probe</li>
+          <li>A separate OpenMinion home for every target</li>
+          <li>Runs offline in about ten seconds with no key</li>
+        </ul>
+        <a class="link-arrow" href="/app#/runs" data-leave data-reveal>Browse every run <span>→</span></a>
+      </div>
+      <div class="stage" id="stage" data-reveal>
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="term-card tilt" id="term-card">
+          <div class="term-bar"><i></i><i></i><i></i><span id="term-title">gauntlet run --target gemini</span><em id="term-badge">replay</em></div>
+          <div class="term" id="term" aria-label="Replay of a real gauntlet run"></div>
+          <div class="term-foot"><div class="term-progress"><span id="term-bar"></span></div><div class="term-counts" id="term-counts"></div></div>
+        </div>
+        <div class="float f1"><span>pass rate</span><b id="fc-rate-v">–</b><small id="fc-rate-s">latest real run</small></div>
+        <div class="float f2"><span>matched issue</span><b class="sm" id="fc-verdict">known_issue → #1104</b><small>searched 352 issues</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKS ------------------------------------------------------------------->
+  <section class="checks" id="checks" data-section="checks">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker" data-reveal>What it checks</span>
+        <h2 class="h2 left" data-reveal>Ten building blocks. Pick one.</h2>
+        <p class="lead" data-reveal>Each tab is one OpenMinion building block. The chips show how that probe did on every target in its latest run.</p>
+      </div>
+      <div class="tabs" id="block-tabs" role="tablist" data-reveal><span class="tab-ind" id="tab-ind"></span></div>
+      <div class="panel" id="block-panel" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- FINDINGS ------------------------------------------------------------------>
+  <section class="findings" id="findings" data-section="findings">
+    <div class="wrap">
+      <div class="head">
+        <span class="kicker" data-reveal>From real runs</span>
+        <h2 class="h2 left" data-reveal>What broke on OpenMinion 0.1.26.</h2>
+        <p class="lead" data-reveal>Pulled from the latest runs, not written by hand. Each card links to the issue it matches.</p>
+      </div>
+      <div class="budget" id="budget" data-reveal>
+        <div class="budget-copy">
+          <div class="budget-num"><span id="budget-bare">0</span><small>bytes</small></div>
+          <p>sent by a plain <code>Agent()</code> to say “OK”. Attach one tiny <code>@tool</code> and the same turn drops to <strong id="budget-lean-t">11,143 bytes</strong>. On an 8,000 tokens-per-minute free tier, the first never fits.</p>
+          <a class="link-arrow" href="https://github.com/openminion/openminion/issues/1074" target="_blank" rel="noopener">related to #1074 <span>→</span></a>
+        </div>
+        <div class="bars">
+          <div class="bar"><span>no tools</span><div class="track"><i id="bar-bare"></i></div><b id="bar-bare-l">44.8 KB</b></div>
+          <div class="bar"><span>one tool</span><div class="track"><i id="bar-lean" class="lean"></i></div><b id="bar-lean-l">11.1 KB</b></div>
+          <div class="bar cap"><span>8k TPM cap</span><div class="track"><i id="bar-cap"></i></div><b>~32 KB</b></div>
+        </div>
+      </div>
+      <div class="fgrid" id="finding-grid"></div>
+    </div>
+  </section>
+
+  <!-- BUGS ------------------------------------------------------------------>
+  <section class="bugs" data-section="findings">
+    <div class="wrap">
+      <div class="head center">
+        <span class="kicker" data-reveal>Original bugs</span>
+        <h2 class="h2" data-reveal>Two bugs nobody had filed. A fix and a test for each.</h2>
+      </div>
+      <div class="bug-row">
+        <article class="bug tilt" data-reveal>
+          <span class="bug-k">skills</span>
+          <h3><code>skill test</code> asks for <code>## Goal</code>, then reports it missing</h3>
+          <pre class="diff"><span class="ctx">  SECTION_ALIASES = {</span>
+<span class="add">+     "goal": "summary",</span>
+<span class="ctx">  }</span></pre>
+          <p>The warning text recommends the heading the parser rejects. One alias fixes it; 41 parser tests pass.</p>
+        </article>
+        <article class="bug tilt" data-reveal>
+          <span class="bug-k">models · Gemma 4</span>
+          <h3>Gemma 4 <code>&lt;thought&gt;</code> blocks leak into <code>result.text</code></h3>
+          <pre class="diff"><span class="del">-  &lt;think&gt;(.*?)&lt;/think&gt;</span>
+<span class="add">+  &lt;(think|thought)\b[^&gt;]*&gt;(.*?)&lt;/\1&gt;</span></pre>
+          <p>OpenMinion strips <code>&lt;think&gt;</code> only. Gemma 4 answers carried their reasoning in 8 of 36 checks.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW ------------------------------------------------------------------>
+  <section class="how" id="how" data-section="how">
+    <div class="wrap">
+      <div class="head center">
+        <span class="kicker" data-reveal>How it works</span>
+        <h2 class="h2" data-reveal>One command in, a bug report out.</h2>
+        <p class="lead" data-reveal>Four OpenMinion agents work each failure. The last one has a write tool, so OpenMinion stops and asks you first.</p>
+      </div>
+      <div class="pipe" id="pipe">
+        <svg class="pipe-line" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><line class="base" x1="0" y1="5" x2="1000" y2="5"/><line class="fill" id="pipe-fill" x1="0" y1="5" x2="1000" y2="5"/></svg>
+        <div class="node"><span class="n">01</span><h3>Investigator</h3><p>Reads the failure, searches 352 OpenMinion issues three ways, opens the SDK source it suspects.</p><code>@tool · SKILL.md</code></div>
+        <div class="node"><span class="n">02</span><h3>Classifier</h3><p>Records a typed verdict: known issue, new bug, provider limit, flaky or expected.</p><code>submit_verdict</code></div>
+        <div class="node"><span class="n">03</span><h3>Reviewer</h3><p>A subagent checks the verdict against the evidence and approves it or says what is wrong.</p><code>subagent()</code></div>
+        <div class="node"><span class="n">04</span><h3>Publisher</h3><p>Wants to save the draft. That is a write, so OpenMinion pauses for your Allow or Deny.</p><code>approval_callback</code></div>
+      </div>
+      <div class="ask" id="ask" data-reveal>
+        <span class="mono">save_draft</span> wants to write <span class="mono dim">reports/drafts/…md</span>
+        <button type="button" class="ask-yes" id="ask-yes">Allow once</button><button type="button" class="ask-no" id="ask-no">Deny</button>
+        <span class="ask-res" id="ask-res" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE --------------------------------------------------------------->
+  <section class="compare" id="compare" data-section="how">
+    <div class="wrap split">
+      <div class="split-copy">
+        <span class="kicker" data-reveal>Same checks, every model</span>
+        <h2 class="h2 left" data-reveal>Cortensor Portal and Groq both serve gpt-oss-20b.</h2>
+        <p class="lead" data-reveal>So when a check passes on one and fails on the other, the model isn't the cause. It's the network, the adapter or the limits around them. Gemini and Gemma 4 run the same 36 checks, which is how Gauntlet caught Gemma's reasoning leaking into answers.</p>
+        <a class="link-arrow" href="/app#/compare" data-leave data-reveal>Open the comparison <span>→</span></a>
+      </div>
+      <div class="rings" id="rings"></div>
+    </div>
+  </section>
+
+  <!-- CTA ------------------------------------------------------------------->
+  <section class="cta" id="cta">
+    <div class="vbeams" aria-hidden="true"><i class="l"></i><i class="r"></i><b></b></div>
+    <div class="wrap center cta-inner">
+      <h2 class="h2 dotish" data-reveal>Find the weak spot before your users do.</h2>
+      <p class="lead" data-reveal>No key needed for the first run. The offline target checks the SDK plumbing in about ten seconds.</p>
+      <button class="copy" id="copy-cmd" type="button" aria-label="Copy install command" data-reveal>
+        <span class="pr">$</span><code id="cmd">pip install -e . &amp;&amp; gauntlet run --target echo</code><span class="cl" id="copy-label">Copy</span>
+      </button>
+      <div class="hero-cta" data-reveal>
+        <a class="pill light big magnetic" href="/app" data-leave>Open the dashboard <span class="arr">→</span></a>
+        <a class="pill ghost big" href="https://github.com/codeswithroh/openminion-gauntlet" target="_blank" rel="noopener">Read the code</a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>Gauntlet · an independent entry for Cortensor Hackathon #5. Uses the Apache-2.0 OpenMinion SDK; not an official OpenMinion or Cortensor product.</span>
+      <span><a href="/app" data-leave>Dashboard</a> · <a href="https://github.com/codeswithroh/openminion-gauntlet" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/openminion/openminion" target="_blank" rel="noopener">OpenMinion</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="/static/landing.js" defer></script>
+</body>
+</html>

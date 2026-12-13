@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gauntlet · Dashboard</title>
+  <meta name="theme-color" content="#08070d" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2314151a'/><path d='M9 17l5 5 9-12' stroke='%23fff' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" data-tip="Back to the landing page" data-tip-pos="right">
+        <span class="logo"><svg width="16" height="16" viewBox="0 0 32 32"><path d="M7 17l6 6 12-14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Gauntlet</span>
+      </a>
+      <button class="search-btn" id="open-palette" type="button" data-tip="Search probes, runs, findings and issues" data-tip-pos="right">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd>⌘K</kbd>
+      </button>
+      <nav class="nav" id="nav">
+        <span class="nav-ind" id="side-ind" aria-hidden="true"></span>
+        <div class="nav-label">Workspace</div>
+        <a href="#/overview" data-page="overview" data-key="1"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Overview</a>
+        <a href="#/runs" data-page="runs" data-key="2"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8V4z"/></svg>Runs<span class="count soft" id="nav-runs" hidden></span></a>
+        <a href="#/probes" data-page="probes" data-key="3"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Probes</a>
+        <a href="#/compare" data-page="compare" data-key="4"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Compare</a>
+        <a href="#/findings" data-page="findings" data-key="5"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Findings<span class="count" id="nav-findings" hidden></span></a>
+        <div class="nav-label">Explore</div>
+        <a href="#/models" data-page="models" data-key="6"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1.5V4M15 1.5V4M9 20v2.5M15 20v2.5M1.5 9H4M1.5 15H4M20 9h2.5M20 15h2.5"/></svg>Models</a>
+        <a href="#/issues" data-page="issues" data-key="7"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>Known issues<span class="count soft" id="nav-issues" hidden></span></a>
+        <a href="#/report" data-page="report" data-key="8"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Report</a>
+      </nav>
+      <div class="side-card" id="side-card">
+        <div class="sc-glow" aria-hidden="true"></div>
+        <div class="sc-title">Run it on your model</div>
+        <p>Runs and triage need your API key, so they run on your machine.</p>
+        <button class="sc-btn" id="side-run" type="button" data-tip="Copy the setup commands" data-tip-pos="top">Get the commands <span>→</span></button>
+      </div>
+      <div class="side-foot" id="side-foot">OpenMinion SDK</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="crumbs">
+          <div class="crumb-path"><a href="/">Gauntlet</a><span>/</span><b id="crumb">Overview</b></div>
+          <h1 id="title">Overview</h1>
+        </div>
+        <div class="spacer"></div>
+        <span class="snapshot-chip" id="snapshot-chip" hidden></span>
+        <button class="icon-btn" id="refresh-btn" type="button" aria-label="Reload data" data-tip="Reload data"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
+        <div class="run-box">
+          <select id="run-target" aria-label="Target to run" data-tip="Model target for the next run"></select>
+          <button class="btn primary" id="run-btn" data-tip="Run all 36 probes on this target">
+            <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/></svg>Run suite
+          </button>
+        </div>
+      </header>
+      <div class="content" id="view"></div>
+    </main>
+  </div>
+
+  <!-- drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <header><div class="dh"><h2 id="drawer-title"></h2><span id="drawer-meta"></span></div><button class="icon-btn" id="drawer-close" aria-label="Close" data-tip="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="body" id="drawer-body"></div>
+  </aside>
+
+  <!-- command palette -->
+  <div class="palette" id="palette" aria-hidden="true">
+    <div class="pal-box" role="dialog" aria-label="Search">
+      <div class="pal-in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pal-input" placeholder="Search probes, runs, findings, issues…" autocomplete="off" /><kbd>Esc</kbd></div>
+      <div class="pal-list" id="pal-list"></div>
+      <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>1</kbd>–<kbd>8</kbd> jump to a page</span></div>
+    </div>
+  </div>
+
+  <div class="tip" id="tip" role="tooltip"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="route-bar" id="route-bar"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

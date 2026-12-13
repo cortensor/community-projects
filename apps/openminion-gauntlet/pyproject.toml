@@ -1,0 +1,31 @@
+[project]
+name = "openminion-gauntlet"
+version = "0.1.0"
+description = "Conformance probes and failure triage for OpenMinion agents on Cortensor and other providers"
+requires-python = ">=3.11"
+license = {text = "Apache-2.0"}
+dependencies = [
+  "openminion==0.1.26",
+  "pydantic>=2.6",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+gauntlet = "gauntlet.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["gauntlet*"]
+
+[tool.setuptools.package-data]
+gauntlet = ["web/*"]
+
+[tool.pytest.ini_options]
+markers = ["slow: runs the echo suite end to end"]
