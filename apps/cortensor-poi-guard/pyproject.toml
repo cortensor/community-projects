@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortensor-poi-guard"
+version = "0.1.0"
+description = "Proof-of-Inference (PoI) Multi-Node Verification & Release-Guard Agent built on OpenMinion 0.1 SDK and Cortensor Router/Portal."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Cortensor Hackathon #5 Builder"}
+]
+dependencies = [
+  "openminion>=0.1.26,<0.2.0",
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "httpx>=0.27.0",
+  "pydantic>=2.0.0",
+  "rich>=13.0.0",
+  "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+cortensor-poi-guard = "cortensor_poi_guard.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
