@@ -1,0 +1,89 @@
+{
+  "timestamp_utc": "2026-12-13T14:14:44.931594+00:00",
+  "workspace": "sample_cortensor_app",
+  "session_id": "verify-gate-allow",
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-opus-4-6",
+    "endpoint_host": "api.zhongzhuan.win",
+    "api_key_env": "ANTHROPIC_API_KEY",
+    "has_credentials": true,
+    "cortensor_session_id": null
+  },
+  "runtime_posture_keys": [
+    "agent",
+    "brain_bridge_active",
+    "bridge_diagnostics",
+    "canonical_turn_path",
+    "canonical_turn_path_ref",
+    "capability_layering",
+    "execution_boundary_policy",
+    "fallback_reason",
+    "runtime_mode"
+  ],
+  "turn1": {
+    "run_id": "392eac72e4ce4e51a0c5593e543739cd",
+    "run_state": "completed",
+    "thread_id": "verify-gate-allow:4f781a84d6b342889fa793ff03e036fc",
+    "stats": {
+      "input_tokens": 24343,
+      "output_tokens": 1133,
+      "cache_read_tokens": 42563,
+      "llm_calls": 8,
+      "tool_calls": 4,
+      "tool_errors": 0,
+      "duration_ms": 52744
+    },
+    "metadata": {
+      "thread_id": "verify-gate-allow:4f781a84d6b342889fa793ff03e036fc",
+      "tool_execution_count": "4",
+      "tool_verified": "true",
+      "tool_results": "[{\"call_id\": \"toolu_017LotFWhtCxhe5ZG9PdLvdL\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  \\\"workspace_name\\\": \\\"sample_cortensor_app\\\",\\n  \\\"file_count\\\": 3,\\n  \\\"sample_files\\\": [\\n    \\\".env.sample\\\",\\n    \\\"openminion.yaml\\\",\\n    \\\"README.md\\\"\\n  ],\\n  \\\"manifests\\\": [\\n    \\\"openminion.yaml\\\"\\n  ],\\n  \\\"present_cortensor_docs\\\": [\\n    \\\"README.md\\\"\\n  ],\\n  \\\"missing_cortensor_docs\\\": [\\n    \\\"LICENSE\\\",\\n    \\\"STATUS.md\\\",\\n    \\\"RELEASE.md\\\",\\n    \\\"PROJECTS.yml\\\"\\n  ]\\n}\"}, \"error\": \"\", \"error_code\": \"\", \"job_pending\": false, \"ok\": true, \"source\": \"native\", \"tool_name\": \"scan_workspace_layout\", \"turn_scope_id\": \"3ef71c0d4c0c4eb89e78aeab7caf67d4\", \"verified\": true}, {\"call_id\": \"toolu_01jNP5UCxngwPrimxf6MiykM\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  \\\"files_scanned\\\": 3,\\n  \\\"finding_count\\\": 4,\\n  \\\"findings\\\": [\\n    {\\n      \\\"rule\\\": \\\"DISABLE_SECURITY_POLICY\\\",\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"file\\\": \\\".env.sample\\\",\\n      \\\"line\\\": 1,\\n      \\\"preview\\\": \\\"<REDACTED:36chars>\\\"\\n    },\\n    {\\n      \\\"rule\\\": \\\"INLINE_API_KEY_VALUE\\\",\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"file\\\": \\\".env.sample\\\",\\n      \\\"line\\\": 3,\\n      \\\"preview\\\": \\\"<REDACTED:60chars>\\\"\\n    },\\n    {\\n      \\\"rule\\\": \\\"INLINE_API_KEY_VALUE\\\",\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"file\\\": \\\"openminion.yaml\\\",\\n      \\\"line\\\": 6,\\n      \\\"preview\\\": \\\"<REDACTED:56chars>\\\"\\n    },\\n    {\\n      \\\"rule\\\": \\\"DISABLE_SECURITY_POLICY\\\",\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"file\\\": \\\"README.md\\\",\\n      \\\"line\\\": 7,\\n      \\\"preview\\\": \\\"<REDACTED:36chars>\\\"\\n    }\\n  ]\\n}\"}, \"error\": \"\", \"error_code\": \"\", \"job_pending\": false, \"ok\": true, \"source\": \"native\", \"tool_name\": \"audit_secret_hygiene\", \"turn_scope_id\": \"3ef71c0d4c0c4eb89e78aeab7caf67d4\", \"verified\": true}, {\"call_id\": \"toolu_01Qs7HUXm74xrB472G528G4T\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  ..."
+    },
+    "text_preview": "minion-guard: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist."
+  },
+  "turn2_resume": {
+    "run_id": "edc025753a7b45fcac02764e7ad08fa7",
+    "run_state": "completed",
+    "thread_id": "verify-gate-allow:4f781a84d6b342889fa793ff03e036fc",
+    "stats": {
+      "input_tokens": 0,
+      "output_tokens": 525,
+      "cache_read_tokens": 0,
+      "llm_calls": 3,
+      "tool_calls": 0,
+      "tool_errors": 0,
+      "duration_ms": 17435
+    },
+    "metadata": {
+      "thread_id": "verify-gate-allow:4f781a84d6b342889fa793ff03e036fc"
+    },
+    "text_preview": "minion-guard: Release-blocker remediation checklist based on the audit findings:\n\n- **Remove plaintext credentials and re-enable security policy.** `.env.sample` contains a HIGH-severity `DISABLE_SECURITY_POLICY` finding (line 1) and an `INLINE_API_KEY_VALUE` (line 3); `openminion.yaml` also has an inline key flagged by `INLINE_PROVIDER_API_KEY` (line 6, HIGH), and `README.md` repeats the disabled-policy flag (line 7). Move all keys to environment variables, reference them via `api_key_env`, and strip any security-disabling flags before release.\n- **Provision an explicit Cortensor `session_id`.** `openminion.yaml` currently relies on `session_id=1`, the upstream default, which `inspect_openminion_config` flagged as `DEFAULT_CORTENSOR_SESSION_ID` (MEDIUM). Set a provisioned session ID so sessions are unique and auditable.\n- **Complete the release documentation set.** The workspace is missing `LICENSE`, `STATUS.md`, `RELEASE.md`, and `PROJECTS.yml` while only `README.md` is present. Add these files \u2014 and confirm `.env.sample` ships only placeholder values \u2014 before cutting the release."
+  },
+  "memory_bundle": {
+    "path": "C:\\Users\\Anuk\\Desktop\\work\\03-projects\\minion-guard\\demo_output\\approved_run\\audit_memory_bundle.json",
+    "version": "memory_bundle.v1",
+    "item_count": 2
+  },
+  "approvals": {
+    "mode": "approve_writes",
+    "total_requests": 1,
+    "approved_count": 1,
+    "denied_count": 0,
+    "records": [
+      {
+        "timestamp_utc": "2026-12-13T14:14:11.445777+00:00",
+        "approval_id": "toolu_01GLabzomAdxNmbr2PCdWiTF",
+        "tool_name": "write_audit_report",
+        "approved": true,
+        "mode": "approve_writes",
+        "reason": "explicit --approve-writes policy",
+        "args_preview": {
+          "filename": "audit_report.md",
+          "markdown_content": "# Workspace Audit Report\n\n**Target:** `sample_cortensor_app`  \n**Date:** 2026-12-13T23:14:02.719142+09:00  \n**Auditor:** minion-guard\n\n---\n\n## Summary\n\n- **Files Scanned:** 3\n- ..."
+        }
+      }
+    ]
+  },
+  "report_written": true
+}

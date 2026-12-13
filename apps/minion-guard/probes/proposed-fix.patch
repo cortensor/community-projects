@@ -1,0 +1,40 @@
+--- a/openminion/modules/brain/loop/tools/runtime.py
++++ b/openminion/modules/brain/loop/tools/runtime.py
+@@ -358,12 +358,31 @@
+ 
+ 
+ def _normalize_finalization_status_response(response: LLMResponse) -> LLMResponse:
+-    return _normalize_signal_response(
++    normalized = _normalize_signal_response(
+         response,
+         field_name=STATE_KEY_FINALIZATION_STATUS,
+         model=FinalizationStatus,
+         trailer_pattern=_FINALIZATION_STATUS_RE,
+     )
++    if isinstance(getattr(normalized, STATE_KEY_FINALIZATION_STATUS, None), dict):
++        return normalized
++    tool_calls = list(getattr(normalized, "tool_calls", []) or [])
++    if len(tool_calls) != 1:
++        return normalized
++    tool_call = tool_calls[0]
++    if str(getattr(tool_call, "name", "") or "").strip() != STATE_KEY_FINALIZATION_STATUS:
++        return normalized
++    arguments = getattr(tool_call, "arguments", {}) or {}
++    if not isinstance(arguments, dict):
++        return normalized
++    try:
++        validated = FinalizationStatus.model_validate(arguments)
++    except ValidationError:
++        return normalized
++    return _with_typed_signal_source(
++        normalized,
++        field_name=STATE_KEY_FINALIZATION_STATUS,
++        source=TYPED_SIGNAL_SOURCE_STRUCTURED_FIELD,
++        update={
++            "tool_calls": [],
++            STATE_KEY_FINALIZATION_STATUS: validated.model_dump(mode="json"),
++        },
++    )
+ 
+ 
+ def _submit_output_close_requested(arguments: dict[str, Any]) -> bool:

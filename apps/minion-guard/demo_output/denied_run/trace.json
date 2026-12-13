@@ -1,0 +1,72 @@
+{
+  "timestamp_utc": "2026-12-13T14:18:43.712437+00:00",
+  "workspace": "sample_cortensor_app",
+  "session_id": "verify-gate-deny-r1",
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-opus-4-6",
+    "endpoint_host": "api.zhongzhuan.win",
+    "api_key_env": "ANTHROPIC_API_KEY",
+    "has_credentials": true,
+    "cortensor_session_id": null
+  },
+  "runtime_posture_keys": [
+    "agent",
+    "brain_bridge_active",
+    "bridge_diagnostics",
+    "canonical_turn_path",
+    "canonical_turn_path_ref",
+    "capability_layering",
+    "execution_boundary_policy",
+    "fallback_reason",
+    "runtime_mode"
+  ],
+  "turn1": {
+    "run_id": "45aa2d2d0e3646259bb83bd10ca12655",
+    "run_state": "completed",
+    "thread_id": "verify-gate-deny-r1:dc5157664a1643a59ca6ed678e8a69ef",
+    "stats": {
+      "input_tokens": 1937,
+      "output_tokens": 947,
+      "cache_read_tokens": 3594,
+      "llm_calls": 5,
+      "tool_calls": 4,
+      "tool_errors": 0,
+      "duration_ms": 33961
+    },
+    "metadata": {
+      "thread_id": "verify-gate-deny-r1:dc5157664a1643a59ca6ed678e8a69ef",
+      "tool_execution_count": "4",
+      "tool_verified": "true",
+      "tool_results": "[{\"call_id\": \"call-65402478-5b2c-4e0a-8b65-b1b3b153e95b\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  \\\"workspace_name\\\": \\\"sample_cortensor_app\\\",\\n  \\\"file_count\\\": 3,\\n  \\\"sample_files\\\": [\\n    \\\".env.sample\\\",\\n    \\\"openminion.yaml\\\",\\n    \\\"README.md\\\"\\n  ],\\n  \\\"manifests\\\": [\\n    \\\"openminion.yaml\\\"\\n  ],\\n  \\\"present_cortensor_docs\\\": [\\n    \\\"README.md\\\"\\n  ],\\n  \\\"missing_cortensor_docs\\\": [\\n    \\\"LICENSE\\\",\\n    \\\"STATUS.md\\\",\\n    \\\"RELEASE.md\\\",\\n    \\\"PROJECTS.yml\\\"\\n  ]\\n}\"}, \"error\": \"\", \"error_code\": \"\", \"job_pending\": false, \"ok\": true, \"source\": \"native\", \"tool_name\": \"scan_workspace_layout\", \"turn_scope_id\": \"fe68014c39a6406c8b66d5ba128137d5\", \"verified\": true}, {\"call_id\": \"call-7c0ba5a8-025c-4b05-8ac1-835e6a2bad2a\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  \\\"config_file\\\": \\\"openminion.yaml\\\",\\n  \\\"active_provider\\\": \\\"cortensor\\\",\\n  \\\"warning_count\\\": 2,\\n  \\\"warnings\\\": [\\n    {\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"code\\\": \\\"INLINE_PROVIDER_API_KEY\\\",\\n      \\\"detail\\\": \\\"providers.cortensor.api_key sets an inline key; prefer api_key_env.\\\"\\n    },\\n    {\\n      \\\"severity\\\": \\\"MEDIUM\\\",\\n      \\\"code\\\": \\\"DEFAULT_CORTENSOR_SESSION_ID\\\",\\n      \\\"detail\\\": \\\"providers.cortensor.session_id is 1 (upstream default); set an explicit provisioned session_id.\\\"\\n    }\\n  ]\\n}\"}, \"error\": \"\", \"error_code\": \"\", \"job_pending\": false, \"ok\": true, \"source\": \"native\", \"tool_name\": \"inspect_openminion_config\", \"turn_scope_id\": \"fe68014c39a6406c8b66d5ba128137d5\", \"verified\": true}, {\"call_id\": \"call-36c195eb-e1f5-4456-9bf8-63e9116dbc41\", \"content\": \"Tool executed successfully\", \"data\": {\"data\": \"{\\n  \\\"ok\\\": true,\\n  \\\"files_scanned\\\": 3,\\n  \\\"finding_count\\\": 4,\\n  \\\"findings\\\": [\\n    {\\n      \\\"rule\\\": \\\"DISABLE_SECURITY_POLICY\\\",\\n      \\\"severity\\\": \\\"HIGH\\\",\\n      \\\"file\\\": \\\".env.sample\\\",\\n      \\\"line\\\": 1,\\n      \\\"preview\\\": \\\"<REDACTED:36chars>\\\"\\n    },\\n  ..."
+    },
+    "text_preview": "minion-guard: Confirmation denied. The action was not run."
+  },
+  "turn2_resume": null,
+  "memory_bundle": {
+    "path": "C:\\Users\\Anuk\\Desktop\\work\\03-projects\\minion-guard\\demo_output\\denied_run\\audit_memory_bundle.json",
+    "version": "memory_bundle.v1",
+    "item_count": 1
+  },
+  "approvals": {
+    "mode": "deny_writes",
+    "total_requests": 1,
+    "approved_count": 0,
+    "denied_count": 1,
+    "records": [
+      {
+        "timestamp_utc": "2026-12-13T14:18:43.611776+00:00",
+        "approval_id": "call-305a95a0-444f-42f3-9e7a-f6f6e9b4bfba",
+        "tool_name": "write_audit_report",
+        "approved": false,
+        "mode": "deny_writes",
+        "reason": "explicit --deny-writes policy",
+        "args_preview": {
+          "filename": "audit-report.md",
+          "markdown_content": "# minion-guard Workspace Audit Report\n\n**Workspace:** `sample_cortensor_app`\n**Audit date:** 2026-12-13 (UTC+9)\n**Scope:** workspace root, OpenMinion config, secrets hygiene, ro..."
+        }
+      }
+    ]
+  },
+  "report_written": false
+}
