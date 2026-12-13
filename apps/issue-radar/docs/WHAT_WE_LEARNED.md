@@ -10,12 +10,42 @@ are cross-referenced.
 0.1.25 — §3 (missing `default_channel` refused the turn) by
 [PR #864](https://github.com/openminion/openminion/pull/864), which also cured §4 (the
 poisoned session), because the turn no longer fails before the session is bound.
-Both probes now pass on 0.1.25. The remaining findings still reproduce on 0.1.25; the
-per-release verdicts are in `evidence/probes/versions/`.
+Both probes now pass on 0.1.25 and on 0.1.26 (re-checked 2026-12-13). The remaining
+findings still reproduce on both; the per-release verdicts are in
+`evidence/probes/versions/`.
 
 Environment: Python 3.12, OpenAI-compatible provider (Pollinations free tier) behind a
-45 s throttle proxy, Linux x86_64. Every probe was re-run on `0.1.24` and `0.1.25`; the
-fixes suggested below are still absent from those releases except where noted.
+45 s throttle proxy, Linux x86_64. Every probe was re-run on `0.1.24`, `0.1.25` and
+`0.1.26` (2026-12-13); the fixes suggested below are still absent from those releases
+except where noted.
+
+---
+
+## The ledger: every finding in one table
+
+Everything we would say to the maintainers, in the order we would say it. "Cost" is what
+the behaviour costs a builder, measured where we could measure it; each row points at the
+section that carries the reproduction.
+
+| # | Finding | What it costs a builder | Upstream | Evidence here | Suggested fix |
+|---|---|---|---|---|---|
+| 1 | An imperfect *optional* `task_update` throws away a correct tool call (§1) | A correct-looking call silently never runs, and the caller sees a canned sentence; only a store reconciliation reveals it | known #719, reproduced on 0.1.22–0.1.26 | P10, three variants, per release | apply the tool first, then the task update |
+| 2 | The `task_update` contract is stated three ways, and a tool that declares it is refused before any model call (§1) | One undiscoverable refusal path, and no way to make the contract explicit in the tool signature | new (measured) | P07, three facets | one description of the key, and a schema that shows it |
+| 3 | `output_type` validates output the model was never shown (§5) | First attempt fails *after* the tool work is paid for; with the console channel the agent-id prefix also breaks the JSON | known #853 / #567 | P09, whole serialised request searched | send the schema, or a compact field list |
+| 4 | Two `@tool` functions may share one name in one Agent (§9) | One silently shadows the other; the wrong function answers | known #918 | P04 | fail at `Agent.__init__` and name both |
+| 5 | `forced_tools` accepts a name that was never registered (§9) | The mistake surfaces at run time, mid-turn | rough, measured | P05 | validate against the run-scoped registry |
+| 6 | `forced_tools` narrows the *entry* request to the forced tool (§2) | The model cannot fetch detail before submitting on that first call | rough, measured | P08, exact `tools` array per call | document it, or force with the provider's `tool_choice` |
+| 7 | A missing `default_channel` failed the turn even in `warn` mode, and poisoned the session id (§3, §4) | A copy-paste quickstart config could not run, then the session id had to be abandoned | **fixed in 0.1.25** (PR #864) | P02, P03 | — (kept as a regression check) |
+| 8 | A one-tool turn costs six model calls (§8) | On a 45 s-per-call tier that is a 4.5-minute turn for one triage decision | measured, no upstream issue | `AgentRunResult.stats` | a `lean` profile that skips freshness/judge/reflect |
+| 9 | Tool schemas are paid for twice (§7) | ~1.5k characters per tool before any content: 13,054 (1 tool) → 25,303 (7 tools) | measured | request sizes on one prompt | prefer the native `tools` array for OpenAI-compatible providers |
+| 10 | Provider limits arrive as one opaque `ProviderError` (§6) | "retry in 32 s" and "shrink the prompt" look identical; the 413 also hits the post-tool call | measured | request/response dumps | map 402/429 and 413 to distinct codes with the limit |
+| 11 | The runtime memory capsule truncates at 1,600 characters, silently (§6, §9) | Context disappears with no signal in the prompt or the run record | measured | request metadata | expose the cap and log truncation |
+| 12 | Diagnostics payloads are undocumented and their keys move between releases (§10) | Anything pinned to them breaks quietly; we diff ours in CI | measured | P01 (`posture_keys=9 capabilities=7 tools=106` on 0.1.26) | publish the schemas |
+| 13 | `Handoff` runs the peer without a timeout or approval callback (§8) | A delegated run cannot be bounded, so we keep delegation on `subagent()` | known #774 | `docs/BUILDING_BLOCKS_TESTED.md` §8 | pass the caller's limits through |
+
+Version note: the reference Patch for #1 lives in `docs/PATCH_PROPOSAL.md`, including the
+correction of our own first draft — the runtime repairs a *valid* `task_update` before
+dispatch, so the defect is the discarded-call path, not the key itself.
 
 ---
 
@@ -124,9 +154,13 @@ bound, so the probe passes there.
 
 `Agent(output_type=TriageSummary)` validates the final text, but neither the
 request nor the system prompt contains the schema (probe P09: the field names do
-not appear in any message). The model has to guess the JSON shape, so the first
-attempt usually fails `AgentOutputValidationError` — and the exception arrives
-*after* the tool work is done.
+not appear in any message, measured on the whole serialised request — messages,
+`tools` and provider fields — not only the text of one message). The model has to
+guess the JSON shape, so a first attempt can fail `AgentOutputValidationError` —
+and the exception arrives *after* the tool work is done. We did not measure how
+often: in our runs the auditor hit it once and the triage tool path avoided it by
+validating at the tool boundary instead, so this is an avoidable risk rather than
+a failure rate.
 
 There is a second failure mode once the model *does* answer with JSON: the console
 channel prefixes the final text with `<agent-id>: ` (known #567), so
@@ -170,9 +204,13 @@ The runtime copies every tool schema into the system prompt (`[TOOL SCHEMAS]`)
 | 2 | 14,665 |
 | 1 | 13,054 |
 
-On a 16k-character provider this makes a 3-tool agent impossible even though the
-native schemas alone would fit. **Fix:** for OpenAI-compatible providers, prefer
-the native `tools` array and skip the duplicated text block (or make it opt-in).
+On the free tier we used (16,000 characters, counting messages **and** tools) the
+request that failed was the four-tool triage payload; the three-tool measurement
+of 15,218 characters is under the cap, so the line that crossed it was a later
+request, not the schema block alone. What the table establishes is the slope, not
+a hard ceiling: each tool adds about 1.5k characters before any content. **Fix:**
+for OpenAI-compatible providers, prefer the native `tools` array and skip the
+duplicated text block (or make it opt-in).
 
 ---
 
@@ -185,7 +223,9 @@ fact-extraction call (`run stats`: `{"llm_calls": 6, "tool_calls": 1,
 
 This is the difference between an interactive assistant and a batch agent. A
 `lean` profile (skip freshness/judge/reflect when `output_type` is set and all
-tools are deterministic) would cut cost by ~3× without changing correctness.
+tools are deterministic) would remove three of those six calls — half — without
+changing correctness. We have not measured the token or dollar effect of that
+change; the call count is the evidence, and the cost figure is a hypothesis.
 
 ---
 

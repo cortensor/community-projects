@@ -34,14 +34,34 @@ MONO_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
-F_CODE = ImageFont.truetype(MONO, 17)
-F_CODE_B = ImageFont.truetype(MONO_B, 17)
-F_TITLE = ImageFont.truetype(SANS_B, 62)
-F_H2 = ImageFont.truetype(SANS_B, 30)
-F_SUB = ImageFont.truetype(SANS, 26)
-F_SMALL = ImageFont.truetype(MONO, 15)
-F_BADGE = ImageFont.truetype(SANS_B, 17)
-F_WAIT = ImageFont.truetype(SANS, 17)
+
+def _font_path(name: str) -> str:
+    """DejaVu ships with the OS on Debian/Ubuntu, with matplotlib elsewhere.
+
+    The recording host used the system copy; a reviewer running the same renderer
+    on a machine without `fonts-dejavu-core` gets matplotlib's copy instead of an
+    `OSError: cannot open resource`.
+    """
+    system = Path(MONO).parent / name
+    if system.is_file():
+        return str(system)
+    try:
+        import matplotlib
+        mpl = Path(matplotlib.__file__).parent / "mpl-data" / "fonts" / "ttf" / name
+        if mpl.is_file():
+            return str(mpl)
+    except ImportError:
+        pass
+    return str(system)
+
+F_CODE = ImageFont.truetype(_font_path("DejaVuSansMono.ttf"), 17)
+F_CODE_B = ImageFont.truetype(_font_path("DejaVuSansMono-Bold.ttf"), 17)
+F_TITLE = ImageFont.truetype(_font_path("DejaVuSans-Bold.ttf"), 62)
+F_H2 = ImageFont.truetype(_font_path("DejaVuSans-Bold.ttf"), 30)
+F_SUB = ImageFont.truetype(_font_path("DejaVuSans.ttf"), 26)
+F_SMALL = ImageFont.truetype(_font_path("DejaVuSansMono.ttf"), 15)
+F_BADGE = ImageFont.truetype(_font_path("DejaVuSans-Bold.ttf"), 17)
+F_WAIT = ImageFont.truetype(_font_path("DejaVuSans.ttf"), 17)
 
 
 def wrap(text: str, cols: int) -> list[str]:
@@ -191,6 +211,7 @@ def main() -> int:
                 ("issue triage and release notes on the OpenMinion 0.1 SDK", "sub", BLUE),
                 ("", "sub", FG),
                 ("Cortensor Hackathon #5  ·  real run, recorded 2026-12-02, no API key", "sub", DIM),
+                ("probes re-run 2026-12-13 on openminion 0.1.26  ·  23 tests, 3 open defects", "sub", DIM),
                 ("unedited capture, including the free tier's 16k prompt cap", "sub", DIM),
             ])
         elif t < t_report:
@@ -214,7 +235,7 @@ def main() -> int:
         elif t < t_end:
             rt = (t - t_probes) / probes_s
             budget = int(2 + rt * (len(probe_lines) + 2))
-            sc = Screen("probes/run_probes.py", "$ make probes", "10 probes · ~10 s")
+            sc = Screen("probes/run_probes.py", "$ make probes", "10 probes · openminion 0.1.26 · 2026-12-13")
             sc.lines(probe_lines[:budget])
             img = sc.img
         else:
@@ -222,7 +243,8 @@ def main() -> int:
                 ("Everything here is reproducible", "h0", FG),
                 ("", "sub", FG),
                 ("github.com/hhddyhiid/issue-radar", "mono", BLUE),
-                ("pytest: 18 offline tests      probes: 6 reproducible defects", "mono", DIM),
+                ("pytest: 23 offline tests      probes: 3 open defects on 0.1.26", "mono", DIM),
+                ("docs/BUILDING_BLOCKS_TESTED.md  ·  docs/WHAT_WE_LEARNED.md", "mono", DIM),
                 ("make demo   (no API key, no account)", "mono", GREEN),
             ])
         proc.stdin.write(img.tobytes())

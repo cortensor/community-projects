@@ -92,14 +92,14 @@ structural rather than a filter on model output.
 | `127.0.0.1` | `make demo` | the local throttle proxy |
 
 Nothing else is contacted. The demo path works fully offline against
-`examples/snapshot.json`; CI runs it with no network.
+`examples/snapshot.json`; `make demo-offline` is the offline test of it.
 
 ## 7. Supply chain and reproducibility
 
 - Runtime dependencies are `openminion` and `pydantic`; the dev extra adds `pytest`.
   `openminion` is pinned to a tested floor and capped below the next minor.
-- The lint/test/probe commands in the README are the ones CI runs, so a judge verifies
-  the same artifact the project claims.
+- The lint/test/probe commands are the README's own, and they need no key and no
+  network, so a judge verifies the same artifact the project claims with two commands.
 - The demo video is generated from a recorded run whose raw log is committed
   (`evidence/demo/run-timed.log`); nothing in it is hand-written.
 

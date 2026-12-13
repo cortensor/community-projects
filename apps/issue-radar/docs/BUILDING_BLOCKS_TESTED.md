@@ -2,16 +2,16 @@
 
 **Project:** Issue Radar — a repeatable issue-triage and release-notes agent.
 **SDK:** `openminion>=0.1.22,<0.2` (Python 3.12, Linux x86_64). The suite was re-run
-on **0.1.22, 0.1.24 and 0.1.25** (0.1.25 on 2026-12-03) and the 23 offline tests pass
-on all three.
+on **0.1.22, 0.1.24, 0.1.25 and 0.1.26** (0.1.25 on 2026-12-03, 0.1.26 on 2026-12-13) and
+the 23 offline tests pass on all four.
 
 **What changed between releases — read this before trusting a verdict:**
 
-| Verdict | 0.1.22 | 0.1.24 | 0.1.25 |
-|---|---|---|---|
-| confirmed-bug | 5 | 5 | **3** |
-| improvement | 3 | 3 | 3 |
-| pass | 2 | 2 | 4 |
+| Verdict | 0.1.22 | 0.1.24 | 0.1.25 | 0.1.26 |
+|---|---|---|---|---|
+| confirmed-bug | 5 | 5 | **3** | **3** |
+| improvement | 3 | 3 | 3 | 3 |
+| pass | 2 | 2 | 4 | 4 |
 
 P02 (a turn without `default_channel` is refused) and P03 (a failed turn binds the
 session to `channel=''` for good) **were fixed in 0.1.25** by
@@ -19,7 +19,7 @@ session to `channel=''` for good) **were fixed in 0.1.25** by
 back to `console`. Both probes pass there and fail on 0.1.22/0.1.24, which is why the
 probe suite now prints and stores the version it ran on
 (`evidence/probes/versions/0.1.25/probes.meta.json`). Three findings still reproduce on the
-latest release: P04, P09 and P10. P07 and P08 are recorded as rough edges rather than
+two latest releases checked, 0.1.25 and 0.1.26: P04, P09 and P10. P07 and P08 are recorded as rough edges rather than
 defects, because measuring the full turn showed a well-formed call is not lost: the
 runtime repairs the injected control key before dispatch, and `forced_tools` only
 narrows the *entry* request (§2, §3).

@@ -4,7 +4,7 @@
     "block": "diagnostics",
     "title": "Runtime posture, capabilities and tool inventory are inspectable offline",
     "expected": "all three reports return structured data without a provider call",
-    "observed": "posture_keys=9 capabilities=7 tools=104",
+    "observed": "posture_keys=9 capabilities=7 tools=106",
     "verdict": "pass",
     "detail": "Diagnostics are available without a model call, which is what makes the probe suite cheap. posture/capability payload shapes are undocumented; the inventory rows use different key names across versions.",
     "traceback_tail": "",
@@ -45,10 +45,10 @@
           "retrieve_service_present": true,
           "action_policy_service_present": true,
           "home_paths": {
-            "home_root": "/tmp/issue-radar-probes-11vocwiw/p01",
-            "data_root": "/tmp/issue-radar-probes-11vocwiw/p01/data",
-            "config_path": "/tmp/issue-radar-probes-11vocwiw/p01/data/agents.json",
-            "storage_path": "/tmp/issue-radar-probes-11vocwiw/p01/data/state/openminion.db",
+            "home_root": "/tmp/issue-radar-probes-g322zy4e/p01",
+            "data_root": "/tmp/issue-radar-probes-g322zy4e/p01/data",
+            "config_path": "/tmp/issue-radar-probes-g322zy4e/p01/data/agents.json",
+            "storage_path": "/tmp/issue-radar-probes-g322zy4e/p01/data/state/openminion.db",
             "path_mode": "integrated_runtime",
             "path_source": "explicit_workspace"
           },
@@ -305,7 +305,6 @@
               "name": "agent.get",
               "description": "Look up a single registered agent by exact agent identifier",
               "parameters": {
-                "description": "Arguments for ``agent.get``.",
                 "properties": {
                   "agent_id": {
                     "description": "Exact agent identifier to look up.",
@@ -330,7 +329,6 @@
               "name": "agent.list",
               "description": "List registered agents visible to the current runtime, optionally filtered by status",
               "parameters": {
-                "description": "Arguments for ``agent.list``.",
                 "properties": {
                   "status": {
                     "default": "",
@@ -1200,6 +1198,44 @@
               "source": "core"
             },
             {
+              "name": "file.copy",
+              "description": "Copy a file to a new path",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "description": "File to copy",
+                    "minLength": 1,
+                    "title": "Source",
+                    "type": "string"
+                  },
+                  "destination": {
+                    "description": "Destination file path",
+                    "minLength": 1,
+                    "title": "Destination",
+                    "type": "string"
+                  },
+                  "overwrite": {
+                    "default": false,
+                    "description": "Replace an existing destination file",
+                    "title": "Overwrite",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "source",
+                  "destination"
+                ],
+                "title": "FileCopyArgs",
+                "type": "object"
+              },
+              "enabled": true,
+              "policy_allowed": true,
+              "runtime_binding_id": "runtime.file.copy",
+              "runtime_tool_name": "file.copy",
+              "source": "core"
+            },
+            {
               "name": "file.edit",
               "description": "Apply structured exact-anchor edits to a file",
               "parameters": {
@@ -1368,6 +1404,37 @@
               "policy_allowed": true,
               "runtime_binding_id": "runtime.file.list_dir",
               "runtime_tool_name": "file.list_dir",
+              "source": "core"
+            },
+            {
+              "name": "file.mkdir",
+              "description": "Create a directory",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "description": "Directory to create",
+                    "minLength": 1,
+                    "title": "Path",
+                    "type": "string"
+                  },
+                  "parents": {
+                    "default": false,
+                    "description": "Create missing parent directories as well",
+                    "title": "Parents",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "title": "FileMkdirArgs",
+                "type": "object"
+              },
+              "enabled": true,
+              "policy_allowed": true,
+              "runtime_binding_id": "runtime.file.mkdir",
+              "runtime_tool_name": "file.mkdir",
               "source": "core"
             },
             {
@@ -4590,6 +4657,12 @@
                   "schedule": {
                     "additionalProperties": true,
                     "description": "Schedule object with a 'kind' field. For recurring: {kind: 'every', every_ms: <milliseconds>} or {kind: 'every', seconds: <n>} or {kind: 'every', minutes: <n>} or {kind: 'every', hours: <n>}. For cron: {kind: 'cron', expr: '<cron expression>'}. For one-shot at an absolute time: {kind: 'at', at: '<ISO 8601 datetime>'}. For one-shot relative to now: {kind: 'at', after_seconds: <n>}.",
+                    "properties": {
+                      "after_seconds": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
                     "title": "Schedule",
                     "type": "object"
                   },
@@ -6306,8 +6379,8 @@
             }
           ],
           "counts": {
-            "total": 104,
-            "runtime_bound": 104,
+            "total": 106,
+            "runtime_bound": 106,
             "plugin_origin": 0
           },
           "mcp_exposure": {
@@ -6344,7 +6417,6 @@
           "name": "agent.get",
           "description": "Look up a single registered agent by exact agent identifier",
           "parameters": {
-            "description": "Arguments for ``agent.get``.",
             "properties": {
               "agent_id": {
                 "description": "Exact agent identifier to look up.",
@@ -6369,7 +6441,6 @@
           "name": "agent.list",
           "description": "List registered agents visible to the current runtime, optionally filtered by status",
           "parameters": {
-            "description": "Arguments for ``agent.list``.",
             "properties": {
               "status": {
                 "default": "",
@@ -6817,9 +6888,9 @@
     "block": "security / channel authenticity",
     "title": "SDK turns need default_channel even in warn mode",
     "expected": "mode=warn records a warning and the turn proceeds",
-    "observed": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
-    "verdict": "confirmed-bug",
-    "detail": "Without default_channel every SDK turn is rejected before the model is called, even though channel_authenticity.mode defaults to 'warn'. A warn mode should let the turn proceed with a warning; here it raises. Tracked upstream as openminion/openminion#874; fixed in 0.1.25 by PR #864 (default_channel now falls back to 'console'), which this probe passes.",
+    "observed": "Agent.run succeeded without default_channel",
+    "verdict": "pass",
+    "detail": "",
     "traceback_tail": "",
     "evidence": {}
   },
@@ -6828,13 +6899,13 @@
     "block": "sessions",
     "title": "A failed turn binds the session to an empty channel for good",
     "expected": "after fixing the config, the same session id should run normally",
-    "observed": "first=RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)\nsecond=ValueError: Session 'poisoned-session' belongs to channel '', not 'console'",
-    "verdict": "confirmed-bug",
+    "observed": "first=turn succeeded\nsecond=reuse succeeded",
+    "verdict": "pass",
     "detail": "The first rejected turn still persists a session row with channel ''; once default_channel is set, resolving that session raises 'Session ... belongs to channel '', not console'. Operators must invent a new session id, losing the promised continuity. Suggested fix: do not persist the session until channel resolution succeeds, or allow an explicit channel migration.",
     "traceback_tail": "",
     "evidence": {
-      "first": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
-      "second": "ValueError: Session 'poisoned-session' belongs to channel '', not 'console'"
+      "first": "turn succeeded",
+      "second": "reuse succeeded"
     }
   },
   {
@@ -7080,7 +7151,7 @@
     "detail": "Agent(output_type=Model) enforces validation after the fact but never tells the model which fields to produce; the request carries no response_format or schema text. Unless the prompt spells the schema out (this project does), validation fails on the first try. Tracked upstream as openminion/openminion#853.",
     "traceback_tail": "",
     "evidence": {
-      "prompt_excerpt": "nce. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year.\n\nYour previous response did not return a valid FreshnessContract submit_output payload. Retry now and call submit_output with a JSON object that matches the required schema exactly. Do not respond in plain text. Schema: FreshnessContract. Schema keys: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Do not include keys outside this schema. Schema types: intent=string; time_sensitive=boolean; needs_live_data=boolean; needs_sources=boolean; needs_exact_date=boolean; reason=string.\nTool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output\nUser message: \"summarise\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+      "prompt_excerpt": "quest can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year. Local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence.\n\nYour previous response did not return a valid FreshnessContract submit_output payload. Retry now and call submit_output with a JSON object that matches the required schema exactly. Do not respond in plain text. Schema: FreshnessContract. Schema keys: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Do not include keys outside this schema. Schema types: intent=string; time_sensitive=boolean; needs_live_data=boolean; needs_sources=boolean; needs_exact_date=boolean; reason=string.\nTool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output\nUser message: \"summarise\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
     }
   },
   {

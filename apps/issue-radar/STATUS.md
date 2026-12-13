@@ -9,11 +9,13 @@
 ## ✅ Current State
 
 - Runs end to end on OpenMinion `0.1.22` (Python 3.12, Linux x86_64) with a real
-  model-backed run; tests and probes were re-run on `0.1.24` and `0.1.25` and the
-  verdicts per release are stored with the results.
+  model-backed run; tests and probes were re-run on `0.1.24`, `0.1.25` and `0.1.26`
+  (most recently 2026-12-13) and the verdicts per release are stored with the results.
 - 23 offline tests (`pytest -q`) and 10 deterministic SDK probes in about 10
-  seconds; no model or network needed for either. CI runs both on Python
-  3.11/3.12 across the pinned and latest release.
+  seconds; no model or network needed for either. Both are re-run on Python
+  3.11 and 3.12 and against the pinned and the latest `0.1.x` release before a
+  change is published; the commands are the two in the README, and each probe
+  records the release it ran on.
 - One recorded free-tier run triaged issue #922 from a public snapshot, wrote the
   report, and a second run added zero decisions (idempotent, no model calls).
 - Release-note drafting from merged PRs, a bounded `subagent()` duplicate auditor

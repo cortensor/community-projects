@@ -1,0 +1,56 @@
+{
+ "generated_at": "2026-12-13T12:02:27Z",
+ "repository": "https://github.com/hhddyhiid/issue-radar",
+ "commit": "fff8abc",
+ "environment": {
+  "os": "Linux x86_64",
+  "python": "3.12.16",
+  "openminion_pin": "0.1.22 (pyproject: >=0.1.22,<0.2)",
+  "openminion_checked": [
+   "0.1.22",
+   "0.1.24",
+   "0.1.25",
+   "0.1.26"
+  ],
+  "openminion_installed_for_this_check": "0.1.26"
+ },
+ "commands": [
+  {
+   "command": ".venv/bin/python -m pytest -q",
+   "exit": 0,
+   "result": "23 passed",
+   "evidence": "tests/"
+  },
+  {
+   "command": "PYTHONPATH=src:probes .venv/bin/python probes/run_probes.py",
+   "exit": 0,
+   "result": "10 probes: 3 confirmed-bug, 3 improvement, 4 pass on 0.1.26 (2026-12-13)",
+   "evidence": "evidence/probes/versions/0.1.26/probes.md"
+  },
+  {
+   "command": "PYTHONPATH=src python3 tools/evaluate_recorded_run.py evidence/outcome/audit-decisions.json",
+   "exit": 0,
+   "result": "3 of 12 compared, 1 model decision, 2 fallbacks",
+   "evidence": "evidence/outcome/evaluation.txt"
+  }
+ ],
+ "hashes": {
+  "examples/snapshot.json": "d365fbefdea2cba7995c41c1b9a6d61f9cb432631c12f8476fb445d79b780002",
+  "examples/reference-decisions.json": "188af8b07e9d0b7ff2b8c7ca8bf34e02f46c62a9bc86067a6a151cdde9fc9577",
+  "evidence/outcome/audit-decisions.json": "e731b01868ef07b124381f8f2159920e8f9da30105c83a76f3d1fd6af5829a79",
+  "demo/issue-radar-demo.mp4": "4315a8b14fb6842b92500ee31e34b5ad5e4b0fe85d6ffc1c3da5e9c6244ac5f5",
+  "evidence/probes/versions/0.1.26/probes.json": "7245d7a2d1514ae856bdfbf474d87e3f2230470265d50a2e8f6c8c56e0c9843f"
+ },
+ "demo_video": {
+  "file": "demo/issue-radar-demo.mp4",
+  "seconds": 92,
+  "url": "https://check.amerb.com/issue-radar/demo.mp4",
+  "note": "run footage recorded 2026-12-02 on a real free-tier run; re-rendered 2026-12-13 with the 0.1.26 probe panel and the current test count (23). The earlier cut is in git history and on the host as demo-2026-12-02.mp4."
+ },
+ "not_verified_here": [
+  "Cortensor Portal",
+  "Gemma4",
+  "a provider without the 16,000-character cap",
+  "Windows"
+ ]
+}

@@ -1,7 +1,7 @@
 # The demo video
 
 **https://check.amerb.com/issue-radar/demo.mp4** — 1 minute 32 seconds, 1280×720,
-H.264, no audio track.
+H.264, no audio track. Re-rendered 2026-12-13 (see "Which cut is this" below).
 
 ## What it shows
 
@@ -15,13 +15,22 @@ H.264, no audio track.
    stored, and the report says so.
 3. The report that run wrote: `evidence/demo/triage-e7197432f859.md` — a real
    model decision (#922, P1, confidence 0.94) with a suggested reply.
-4. The probe suite output as captured on 2026-12-02: 10 probes, seven confirmed-bug
-   verdicts. On 2026-12-03 the suite was re-run on 0.1.25 and P07 was re-scoped from
-   "defect" to "rough edge" after measuring a real turn, so the current suite reports
-   **six** confirmed-bug verdicts on the same release (P02, P03, P04, P08, P09, P10).
-   The on-screen probe text in this recording predates that re-scoping; the run
-   footage above it is untouched.
-5. A closing card with the repository link.
+4. The probe suite: the **2026-12-13 run on openminion 0.1.26**, exactly as
+   `probes/run_probes.py` printed it (`evidence/probes/versions/0.1.26/probes.md`).
+   Its own header line names the release and the date, and the window title repeats
+   them, so the panel cannot be mistaken for the recording date. It reports three
+   confirmed bugs (P04, P09, P10), three rough edges (P05, P07, P08) and four passes.
+5. A closing card with the repository, the two notes (`docs/BUILDING_BLOCKS_TESTED.md`,
+   `docs/WHAT_WE_LEARNED.md`), `pytest: 23 offline tests` and the probe count.
+
+## Which cut is this
+
+The first cut (2026-12-02) carried the probe output of that day — seven confirmed bugs,
+and a closing card that said 18 tests, the suite size at the time. Nothing in the run
+footage changed on 2026-12-13; only the probe panel (re-shot from a real 0.1.26 run) and
+the closing card were re-rendered, so the video and the repository now state the same
+numbers. The earlier cut stays in this repository's git history and beside the live file
+on the host as `demo-2026-12-02.mp4`.
 
 ## How it was produced
 
@@ -30,8 +39,12 @@ H.264, no audio track.
 ./scripts/demo.sh --limit 1 2>&1 | python3 -u tools/timestamp.py > run-timed.log
 
 # render the captured text into frames and encode with ffmpeg
-python3 tools/render_demo.py run-timed.log triage-e7197432f859.md probes.txt demo.mp4 e7197432f859
+python3 tools/render_demo.py run-timed.log triage-e7197432f859.md probes.md demo.mp4 e7197432f859
 ```
+
+`probes.md` on 2026-12-13 was the output of `PYTHONPATH=src:probes .venv/bin/python
+probes/run_probes.py` on openminion 0.1.26 (committed as
+`evidence/probes/versions/0.1.26/probes.md`).
 
 `tools/timestamp.py` is four lines:
 

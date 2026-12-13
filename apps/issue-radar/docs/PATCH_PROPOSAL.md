@@ -39,27 +39,46 @@ The model cannot see which quote or field the validator wanted, so this repeats 
 next turn or turns into a loop. Measured with three variants of the same scripted turn
 (omitted → tool ran, valid → tool ran, invalid → dropped), on all three releases.
 
-## Proposed change (small, behaviourally visible — discuss first)
+## The question to settle before any patch
 
-Execute the tool calls and treat an invalid *optional* update as a warning attached to
-the run, instead of replacing the response. Sketch:
+The defect is clear; the fix is not, because two invariants pull in opposite directions:
 
-```python
-    except ValueError:
-        state.task_context_needs_update = True
-        logger.emit(
-            "brain.task_context.rejected",
-            {"reason": "invalid_or_missing_update", "deferred": True},
-            trace_id=state.trace_id,
-            status="warning",
-        )
-        return None  # keep the turn's tool calls; the task revision simply does not advance
-```
+1. **A turn's tool calls should not be discarded for an optional field the model volunteered.**
+2. **A tool must not run while the task revision is out of date**, or the work it does is
+   attributed to the wrong objective.
 
-The trade-off is real: the task revision would no longer match what the tool did. A
-safer variant is to keep the drop for `operation: replace`, and defer only for the
-common case the model volunteers implicitly (`start` without `objective`). We would
-rather hear which of the two the maintainers want before sending a PR.
+An unconditional `return None` (execute the tools, let the revision lag) satisfies the first and
+breaks the second. Dropping the turn satisfies the second and breaks the first. Which is right
+depends on cases we have not measured, so this proposal is a question with a matrix rather than a
+patch. Each row below is a case the fix must answer; measured rows cite the evidence, unmeasured
+rows are marked as such.
+
+| # | Turn shape | Task state | Expected (arguable) | Measured? |
+|---|---|---|---|---|
+| 1 | one tool call, `task_update` omitted | no task context | tool runs, no task revision | **yes** — runs |
+| 2 | one tool call, `task_update` valid (`start` + objective + quote) | no task context | tool runs, revision created | **yes** — runs |
+| 3 | one tool call, `task_update: {operation: start}` with no `objective` | no task context | tool runs? or refuse and ask? | **yes** — turn is replaced, tool dropped |
+| 4 | one tool call, `task_update.user_quote` does not match the latest message | existing context | refuse the turn, but say which field failed | **yes** — turn replaced, no field detail |
+| 5 | one tool call, `operation: replace` with a partial payload | existing context | refuse; a replace that cannot be applied is not optional | **no** |
+| 6 | several tool calls, one invalid update | any | refuse or run? this is where "discard the turn" costs the most work | **no** |
+| 7 | a retry after a case-3 refusal (`task_context_needs_update` set) | no task context | the retry must not loop on the same message | **no** |
+
+What we would send as a PR, once rows 5–7 are measured:
+
+- **Rows 1–2 stay as they are.**
+- **Row 3 and row 4:** keep the refusal, but return a structured error that names the failing
+  field (`missing: objective`, `quote does not match message #n`) so the next turn can repair it
+  in one step instead of guessing.
+- **Row 6:** execute the tool calls only if the batch is read-only (`min_scope=READ_ONLY`), and
+  refuse when any call writes; that splits the two invariants by consequence instead of picking
+  one for every turn.
+- **Row 7:** clear `task_context_needs_update` when the model's next message carries no
+  `task_update`, so a refusal cannot become a permanent loop.
+
+That is a narrower change than the earlier draft in this file, which proposed an unconditional
+`return None`. We are not sending it as a patch until rows 5–7 are measured, and the hackathon
+rules ask the team to acknowledge a report before a fix PR, so the right first step is the
+acknowledgement on #719, not code.
 
 ## A second, smaller proposal (undiscoverable refusal)
 

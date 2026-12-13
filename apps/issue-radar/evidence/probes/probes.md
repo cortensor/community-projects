@@ -1,27 +1,26 @@
 # Probe run
 
-openminion **0.1.22**, Python 3.12.16, generated 2026-12-03T08:21:46Z — 5 confirmed-bug, 3 improvement, 2 pass.
+openminion **0.1.26**, Python 3.12.16, generated 2026-12-13T12:00:17Z — 3 confirmed-bug, 3 improvement, 4 pass.
 
 ## P01 — Runtime posture, capabilities and tool inventory are inspectable offline
 - block: diagnostics
 - verdict: **pass**
 - expected: all three reports return structured data without a provider call
-- observed: `posture_keys=9 capabilities=7 tools=104`
+- observed: `posture_keys=9 capabilities=7 tools=106`
 - note: Diagnostics are available without a model call, which is what makes the probe suite cheap. posture/capability payload shapes are undocumented; the inventory rows use different key names across versions.
 
 ## P02 — SDK turns need default_channel even in warn mode
 - block: security / channel authenticity
-- verdict: **confirmed-bug**
+- verdict: **pass**
 - expected: mode=warn records a warning and the turn proceeds
-- observed: `RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)`
-- note: Without default_channel every SDK turn is rejected before the model is called, even though channel_authenticity.mode defaults to 'warn'. A warn mode should let the turn proceed with a warning; here it raises. Tracked upstream as openminion/openminion#874; fixed in 0.1.25 by PR #864 (default_channel now falls back to 'console'), which this probe passes.
+- observed: `Agent.run succeeded without default_channel`
 
 ## P03 — A failed turn binds the session to an empty channel for good
 - block: sessions
-- verdict: **confirmed-bug**
+- verdict: **pass**
 - expected: after fixing the config, the same session id should run normally
-- observed: `first=RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
-second=ValueError: Session 'poisoned-session' belongs to channel '', not 'console'`
+- observed: `first=turn succeeded
+second=reuse succeeded`
 - note: The first rejected turn still persists a session row with channel ''; once default_channel is set, resolving that session raises 'Session ... belongs to channel '', not console'. Operators must invent a new session id, losing the promised continuity. Suggested fix: do not persist the session until channel resolution succeeds, or allow an explicit channel migration.
 
 ## P04 — Two different @tool functions may share one name in a single Agent
