@@ -1,0 +1,359 @@
+diff --git a/src/openminion/api/agent.py b/src/openminion/api/agent.py
+index a6d21d2..555ca43 100644
+--- a/src/openminion/api/agent.py
++++ b/src/openminion/api/agent.py
+@@ -324,6 +324,9 @@ class Agent(Generic[InputT, OutputT]):
+         resume: bool = False,
+     ) -> AgentRunResult[OutputT]:
+         runtime = self._ensure_runtime()
++        tool_runtime = getattr(runtime, "tools", None)
++        if tool_runtime is not None and hasattr(tool_runtime, "set_require_inline_approval"):
++            tool_runtime.set_require_inline_approval(approval_callback is None)
+         payload = self._build_payload(
+             self._serialize_input(message),
+             session_id=session_id,
+diff --git a/src/openminion/api/turns.py b/src/openminion/api/turns.py
+index 9e88096..f9a27f6 100644
+--- a/src/openminion/api/turns.py
++++ b/src/openminion/api/turns.py
+@@ -38,5 +38,6 @@ def run_turn(
+ __all__ = [
+     "TurnRequestError",
+     "TurnTimeoutError",
++    "ApprovalRequiredError",
+     "run_turn",
+ ]
+diff --git a/src/openminion/modules/brain/adapters/tool/runtime.py b/src/openminion/modules/brain/adapters/tool/runtime.py
+index ce95498..7cfafae 100644
+--- a/src/openminion/modules/brain/adapters/tool/runtime.py
++++ b/src/openminion/modules/brain/adapters/tool/runtime.py
+@@ -6,6 +6,7 @@ from contextvars import ContextVar
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Any, Iterator, Mapping
+ 
++from openminion.modules.brain.interfaces import ApprovalRequiredError
+ from openminion.base.config import resolve_data_root, resolve_home_root
+ from openminion.base.config.env import resolve_environment_config
+ from openminion.modules.artifact.refs import create_default_artifactctl
+@@ -172,6 +173,7 @@ class ToolAdapter:
+         self.policy_adapter = policy_adapter
+         self.policy_ctl = policy_ctl
+         self._approval_callback: Callable[..., bool] | None = None
++        self._require_inline_approval: bool = False
+         self.reactions_enabled = reactions_enabled
+         self.skill_api = skill_api
+         self.secret_service = secret_service
+@@ -277,6 +279,16 @@ class ToolAdapter:
+         allowlist = _TURN_TOOL_ALLOWLIST.get()
+         return allowlist is None or str(tool_name or "").strip() in allowlist
+ 
++    def set_require_inline_approval(self, required: bool) -> bool:
++        """Make a missing approval callback an error instead of a prompt.
++
++        The interactive CLI relies on the prompt; programmatic callers do not.
++        """
++
++        previous = self._require_inline_approval
++        self._require_inline_approval = bool(required)
++        return previous
++
+     def set_approval_callback(
+         self,
+         callback: Callable[..., bool] | None,
+@@ -302,6 +314,8 @@ class ToolAdapter:
+         reason_code: str = "",
+     ) -> dict[str, Any] | None:
+         if self._approval_callback is None:
++            if getattr(self, "_require_inline_approval", False):
++                raise ApprovalRequiredError(tool_name, args, approval_id)
+             return None
+         try:
+             approved = invoke_inline_approval_callback(
+diff --git a/src/openminion/modules/brain/interfaces.py b/src/openminion/modules/brain/interfaces.py
+index 2269968..1957044 100644
+--- a/src/openminion/modules/brain/interfaces.py
++++ b/src/openminion/modules/brain/interfaces.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++from typing import Any
++
+ from collections.abc import Callable
+ from typing import TYPE_CHECKING, Any, Literal, Protocol, runtime_checkable
+ 
+@@ -557,3 +559,17 @@ def ensure_runner_compatibility(runner: Any) -> None:
+         expected_version=BRAIN_RUNNER_INTERFACE_VERSION,
+         contract_label="runner",
+     )
++
++
++class ApprovalRequiredError(RuntimeError):
++    """Raised when a turn needs operator approval and no callback was supplied."""
++
++    def __init__(self, tool_name: str, args: dict[str, Any], approval_id: str) -> None:
++        self.tool_name = tool_name
++        # ``args`` is reserved by BaseException, so the call arguments get their
++        # own name or the exception message would overwrite them.
++        self.tool_args = dict(args or {})
++        self.approval_id = approval_id
++        super().__init__(
++            f"tool '{tool_name}' needs operator approval (approval_id={approval_id})"
++        )
+diff --git a/src/openminion/modules/brain/runtime/verification/policy.py b/src/openminion/modules/brain/runtime/verification/policy.py
+index 28bd5f9..fb2c2a4 100644
+--- a/src/openminion/modules/brain/runtime/verification/policy.py
++++ b/src/openminion/modules/brain/runtime/verification/policy.py
+@@ -2,6 +2,8 @@
+ 
+ from __future__ import annotations
+ 
++import re
++
+ from dataclasses import dataclass, field
+ from typing import Any, Literal
+ 
+@@ -236,9 +238,23 @@ _DATED_EVIDENCE_KEYS = frozenset(
+         "query_time",
+         "retrieved_at",
+         "utc",
++        "created_at",
++        "exported_at",
++        "started_at",
++        "timestamp",
++        "ts",
++        "updated_at",
++        "window_date",
+     }
+ )
+ 
++# Any ISO-8601 calendar date counts as dated evidence, whatever the key is called.
++_ISO_DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
++
++
++def _looks_like_iso_date(value: object) -> bool:
++    return bool(_ISO_DATE_RE.search(str(value or "")))
++
+ 
+ def _contains_dated_evidence(raw: Any) -> bool:
+     if isinstance(raw, dict):
+@@ -248,6 +264,8 @@ def _contains_dated_evidence(raw: Any) -> bool:
+                 and str(value or "").strip()
+             ):
+                 return True
++            if isinstance(value, str | int | float) and _looks_like_iso_date(value):
++                return True
+             if _contains_dated_evidence(value):
+                 return True
+         return False
+diff --git a/src/openminion/modules/storage/runtime/session_store/turn_leases.py b/src/openminion/modules/storage/runtime/session_store/turn_leases.py
+index fef5328..eecff2d 100644
+--- a/src/openminion/modules/storage/runtime/session_store/turn_leases.py
++++ b/src/openminion/modules/storage/runtime/session_store/turn_leases.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++import os
++
+ from dataclasses import dataclass
+ from datetime import datetime, timedelta, timezone
+ from typing import Any
+@@ -82,6 +84,30 @@ def _retry_after_seconds(expires_at: str, now_iso: str | None) -> int:
+     return max(1, int((expires_dt - now_dt).total_seconds()))
+ 
+ 
++def _owner_pid(owner: str) -> int | None:
++    """Read the pid out of an owner string such as ``gateway:12345:req``."""
++
++    for part in str(owner or "").split(":"):
++        if part.isdigit():
++            return int(part)
++    return None
++
++
++def _owner_is_dead(owner: str) -> bool:
++    """True when the recorded owner process no longer exists on this host."""
++
++    pid = _owner_pid(owner)
++    if pid is None or pid <= 0 or pid == os.getpid():
++        return False
++    try:
++        os.kill(pid, 0)
++    except ProcessLookupError:
++        return True
++    except PermissionError:
++        return False
++    return False
++
++
+ class RuntimeSessionTurnLeases:
+     def __init__(self, backend: RuntimeSessionStoreBackend) -> None:
+         self._backend = backend
+@@ -107,6 +133,14 @@ class RuntimeSessionTurnLeases:
+         now, expires = _lease_expiry(now_iso, ttl_s)
+         with self._backend.transaction():
+             current = self._active_row(session_id=sid, now_iso=now)
++            if current is not None and _owner_is_dead(str(current["owner"])):
++                # The process that took the lease is gone, so a killed run never
++                # released it. Reclaim it instead of waiting out the TTL.
++                self._backend.execute_count(
++                    "DELETE FROM session_turn_leases WHERE session_id = ?",
++                    (sid,),
++                )
++                current = None
+             if current is not None:
+                 if (
+                     str(current["owner"]) == lease_owner
+diff --git a/src/openminion/services/gateway/service.py b/src/openminion/services/gateway/service.py
+index 3dcdaf3..5c65167 100644
+--- a/src/openminion/services/gateway/service.py
++++ b/src/openminion/services/gateway/service.py
+@@ -3,6 +3,7 @@ import concurrent.futures
+ import contextlib
+ import inspect
+ import logging
++import os
+ import threading
+ from collections.abc import AsyncIterator
+ from typing import Any, Callable, Dict, Optional, Tuple, cast
+@@ -552,7 +553,7 @@ class GatewayService:
+         session_value = resolved_session.id
+         lease = self._sessions.acquire_session_turn_lease(
+             session_value,
+-            owner=f"gateway:{request_value}",
++            owner=f"gateway:{os.getpid()}:{request_value}",
+             request_id=request_value,
+             ttl_s=60,
+         )
+diff --git a/src/openminion/services/runtime/ingress/execution.py b/src/openminion/services/runtime/ingress/execution.py
+index d3b8695..bd1aef0 100644
+--- a/src/openminion/services/runtime/ingress/execution.py
++++ b/src/openminion/services/runtime/ingress/execution.py
+@@ -28,6 +28,37 @@ from .types import (
+ RunGatewayOnce = Callable[..., Awaitable[Any]]
+ 
+ 
++async def run_with_idle_timeout(
++    factory,
++    *,
++    idle_timeout_s: float,
++    progress_clock,
++    poll_s: float = 0.05,
++):
++    """Await a turn, cancelling it only after ``idle_timeout_s`` without progress.
++
++    A single wall-clock deadline punishes legitimate multi-tool turns: each tool
++    round trip is progress, but the total keeps growing. This keeps the deadline
++    on silence, so a slow-but-working turn finishes and a hung one still fails.
++    """
++
++    loop = asyncio.get_running_loop()
++    task = asyncio.ensure_future(factory())
++    try:
++        while True:
++            done, _pending = await asyncio.wait({task}, timeout=poll_s)
++            if task in done:
++                return task.result()
++            if loop.time() - float(progress_clock()) > float(idle_timeout_s):
++                task.cancel()
++                raise TurnTimeoutError(
++                    f"Turn made no progress for {idle_timeout_s:.2f} seconds."
++                )
++    except asyncio.CancelledError:
++        task.cancel()
++        raise
++
++
+ def execute_runtime_turn(
+     *,
+     runtime: Any,
+diff --git a/src/openminion/services/runtime/ingress/types.py b/src/openminion/services/runtime/ingress/types.py
+index 6ad8b14..f772550 100644
+--- a/src/openminion/services/runtime/ingress/types.py
++++ b/src/openminion/services/runtime/ingress/types.py
+@@ -19,7 +19,6 @@ class TurnRequestError(RuntimeError):
+ class TurnTimeoutError(RuntimeError):
+     """Raised when turn execution exceeds timeout."""
+ 
+-
+ @dataclass(frozen=True)
+ class RuntimeTurnRequest:
+     agent_id: str
+diff --git a/tests/regression/test_nodebrief_runtime_fixes.py b/tests/regression/test_nodebrief_runtime_fixes.py
+new file mode 100644
+index 0000000..75e4efd
+--- /dev/null
++++ b/tests/regression/test_nodebrief_runtime_fixes.py
+@@ -0,0 +1,73 @@
++"""Regression tests for the four runtime issues found while building NodeBrief."""
++
++from __future__ import annotations
++
++import asyncio
++import os
++
++import pytest
++
++from openminion.modules.brain.runtime.verification.policy import _contains_dated_evidence
++from openminion.modules.storage.runtime.session_store.turn_leases import _owner_is_dead
++from openminion.services.runtime.ingress.execution import run_with_idle_timeout
++from openminion.modules.brain.interfaces import ApprovalRequiredError
++from openminion.services.runtime.ingress.types import TurnTimeoutError
++
++
++def test_iso_timestamps_under_any_key_count_as_dated_evidence():
++    assert _contains_dated_evidence({"ts": "2026-12-12T00:00:00Z"})
++    assert _contains_dated_evidence({"started_at": "2026-12-12"})
++    assert _contains_dated_evidence({"rows": [{"window": "2026-12-12", "n": 1}]})
++    assert not _contains_dated_evidence({"rows": [{"n": 1}]})
++
++
++def test_approval_required_error_carries_the_request():
++    error = ApprovalRequiredError("write_brief", {"filename": "brief.md"}, "ap-1")
++    assert error.tool_name == "write_brief"
++    assert error.tool_args == {"filename": "brief.md"}
++    assert error.approval_id == "ap-1"
++    assert "write_brief" in str(error)
++
++
++def test_dead_owner_is_detected_and_live_owner_is_not():
++    assert _owner_is_dead("gateway:999999:req-1") is True
++    assert _owner_is_dead(f"gateway:{os.getpid()}:req-2") is False
++    assert _owner_is_dead("no-pid-here") is False
++
++
++def test_idle_timeout_lets_a_slow_but_progressing_turn_finish():
++    async def main():
++        clock = {"last": asyncio.get_running_loop().time()}
++
++        async def slow_but_alive():
++            for _ in range(12):
++                await asyncio.sleep(0.05)
++                clock["last"] = asyncio.get_running_loop().time()
++            return "done"
++
++        return await run_with_idle_timeout(
++            slow_but_alive,
++            idle_timeout_s=0.2,
++            progress_clock=lambda: clock["last"],
++            poll_s=0.02,
++        )
++
++    assert asyncio.run(main()) == "done"
++
++
++def test_idle_timeout_stops_a_silent_turn():
++    async def main():
++        clock = {"last": asyncio.get_running_loop().time()}
++
++        async def silent():
++            await asyncio.sleep(10)
++
++        with pytest.raises(TurnTimeoutError):
++            await run_with_idle_timeout(
++                silent,
++                idle_timeout_s=0.15,
++                progress_clock=lambda: clock["last"],
++                poll_s=0.02,
++            )
++
++    asyncio.run(main())
