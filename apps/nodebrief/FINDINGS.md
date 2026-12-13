@@ -49,3 +49,30 @@ Collapsing the tool surface into one `node_report` call halved the wall time.
 Two suggestions: document a per-tool-call budget instead of a per-turn one, and
 fix the transcript recovery path so a timeout does not also log a programming
 error.
+
+## Fixes in this submission
+
+Each fix below is a real patch against OpenMinion 0.1.25, in
+`patches/openminion-runtime-fixes.patch`, with regression tests in
+`patches/test_nodebrief_runtime_fixes.py` (5 tests, all passing after the patch;
+before it, three of them fail at import or assert).
+
+1. Freshness verifier: `_DATED_EVIDENCE_KEYS` gains the timestamp keys tools
+   already use (ts, started_at, exported_at, created_at, updated_at, timestamp,
+   window_date) and `_contains_dated_evidence` now accepts any ISO-8601 date in
+   any string value. Before: a tool returning 200 ISO timestamps under `ts` was
+   treated as undated and the answer was replaced by a refusal. After: the same
+   payload counts as dated evidence.
+2. Approval: new `ApprovalRequiredError` carrying `tool_name`, `tool_args` and
+   `approval_id`. The tool runtime raises it when a turn has no approval callback
+   and the runtime is in strict mode, which the SDK sets automatically when
+   `Agent.run` is called without one. Before: the policy prompt came back as the
+   assistant text. After: a typed error the caller can catch.
+3. Session lease: leases record the owning pid in the owner string, and
+   `acquire` reclaims a lease whose owner process is gone instead of making the
+   next turn wait out the TTL. Before: a killed run blocked the session for ~38s.
+   After: the next turn starts immediately.
+4. Turn deadline: `run_with_idle_timeout` keeps the deadline on silence rather
+   than total wall time, so a multi-tool turn that keeps making progress is not
+   killed. Before: a legitimate four-tool turn died at the deadline. After: only
+   a turn with no progress times out.
