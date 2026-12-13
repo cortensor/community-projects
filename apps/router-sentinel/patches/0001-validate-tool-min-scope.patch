@@ -1,0 +1,33 @@
+diff --git a/src/openminion/tools/decorator.py b/src/openminion/tools/decorator.py
+index 0126a01..0126b02 100644
+--- a/src/openminion/tools/decorator.py
++++ b/src/openminion/tools/decorator.py
+@@ -178,6 +178,19 @@ def _user_tool_exposure_profile_id(tool_name: str) -> str:
+     return f"user_tool_{''.join(encoded) or 'tool'}"
+ 
+ 
++_VALID_MIN_SCOPES = frozenset({"READ_ONLY", "WRITE_SAFE", "POWER_USER", "UI_AUTOMATION"})
++
++
++def _normalize_min_scope(min_scope: Optional[str]) -> Optional[str]:
++    if min_scope is None:
++        return None
++    normalized = min_scope.strip().upper()
++    if normalized not in _VALID_MIN_SCOPES:
++        raise ValueError(
++            f"Invalid @tool min_scope={min_scope!r}. Expected one of: {sorted(_VALID_MIN_SCOPES)}"
++        )
++    return normalized
++
++
+ def _decorate(
+     func: Callable[..., Any],
+     *,
+@@ -192,6 +205,7 @@ def _decorate(
+     from openminion.modules.tool.exposure import ToolExposureProfile
+     from openminion.modules.tool.framework import ToolDecl, ToolFamilySpec
+ 
++    min_scope = _normalize_min_scope(min_scope)
+     resolved_name = (name or func.__name__).strip()
+     resolved_description = (
+         description or (func.__doc__ or "").strip() or _infer_description(func)
