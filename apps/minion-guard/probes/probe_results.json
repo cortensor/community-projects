@@ -1,0 +1,30 @@
+{
+  "openminion_version": "0.1.26",
+  "probes": [
+    {
+      "probe": "finalization_status_native_tool_call_not_consumed",
+      "upstream_issue": "original (0 duplicates in openminion/openminion issues)",
+      "expected_remaining_tool_calls": [],
+      "actual_remaining_tool_calls": [
+        "finalization_status"
+      ],
+      "finalization_status_attr": null,
+      "postprocess_termination_reason": "disallowed_tool",
+      "postprocess_error_message": "act_loop_adaptive does not expose tool 'finalization_status' in the current loop. Activate it before use.",
+      "bug_reproduced": true
+    },
+    {
+      "probe": "flow_retries_non_retryable_404_provider_error",
+      "upstream_issue": "openminion/openminion#1019 (reproduced on 0.1.26, not re-filed)",
+      "expected_attempts": 1,
+      "actual_attempts": 3,
+      "bug_reproduced": true,
+      "error_code": "PROVIDER_ERROR",
+      "error_retryable_flag": false,
+      "details": {
+        "status_code": 404,
+        "retryable": false
+      }
+    }
+  ]
+}
