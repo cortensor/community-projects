@@ -7,7 +7,7 @@ Every claim in `README.md` and `docs/FIELD-REPORT.md` maps directly to a committ
 | Claim | Source / Code | Proof Artifact / Command |
 | --- | --- | --- |
 | Live telemetry from Explorer, Dashboard backend, Portal `/health` | `src/night_shift/collectors.py` | `fixtures/*.json`, `night-shift collect` |
-| Phone-friendly Telegram morning report (`5-8` lines + yesterday diff + incidents) | `src/night_shift/agent.py` | `docs/sample-report.md`, `tests/test_reliability_deep.py::test_phone_report_format_and_telegram_splitting` |
+| Phone-friendly Telegram morning report (`7-9` lines: title, metrics, yesterday diff, incidents) | `src/night_shift/agent.py` | `docs/sample-report.md`, `tests/test_reliability_deep.py::test_phone_report_format_and_telegram_splitting` |
 | Real OpenRouter Gemini 2.5 Flash-Lite 20-turn execution | `scripts/run_openrouter_20_turns.py` | `runs/openrouter-20-turns/`, `scripts/run_openrouter_20_turns.py` |
 | Dual verification (SQLite numeric check + PyClaw Verifier subagent; staged ungrounded test) | `src/night_shift/grounding.py`, `src/night_shift/agent.py` | `runs/sample-soak/verifier_correction_example.json`, `tests/test_reliability_deep.py::test_verifier_subagent_corrects_and_blocks_and_portal_compares` |
 | Multi-provider fallback chain + Portal side-by-side comparison | `src/night_shift/config.py`, `src/night_shift/agent.py` | `tests/test_watch_and_matrix.py::test_config_priority_fallback_chain_and_trust_probe`, `tests/test_watch_and_matrix.py::test_fallback_chain_switches_when_primary_provider_fails` |
