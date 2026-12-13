@@ -25,7 +25,9 @@ Highlights for reviewers:
   by `test_metadata_gate.py`. Filed upstream as
   [openminion/openminion#1095](https://github.com/openminion/openminion/issues/1095)
   with a substantive fix attempt in
-  [openminion/openminion#1096](https://github.com/openminion/openminion/pull/1096).
+  [openminion/openminion#1096](https://github.com/openminion/openminion/pull/1096)
+  (narrowed per the maintainer review to observed-evidence semantics).
+  Further reports and fix attempts: #1104 → PR #1128, #1105 → PR #1127.
 - Eight offline unit tests plus CI on Python 3.11/3.12 keep the app
   reproducible without a model server.
 - Portal and Gemma4 access were outside this run. The local OpenAI-compatible
