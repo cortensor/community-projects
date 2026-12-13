@@ -1,0 +1,49 @@
+{
+ "status": 200,
+ "body": {
+  "id": "chatcmpl-EsvNAKbZKEKdIpc9DNurSUbLgIS7u",
+  "object": "chat.completion",
+  "created": 1796758960,
+  "model": "gpt-4.1-mini-2025-04-14",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": null,
+     "tool_calls": [
+      {
+       "id": "call_IAwKNexEPh6EMPUyPnSetKIG",
+       "type": "function",
+       "function": {
+        "name": "write_test_file",
+        "arguments": "{\"filename\":\"test_pricing.py\",\"content\":\"import pytest\\nfrom examples.pricing import apply_discount, shipping_cost, order_total\\n\\n# Test apply_discount function\\n\\ndef test_apply_discount_normal_case():\\n    # 100 with a 10% discount should be 90.0\\n    assert apply_discount(100, 10) == 90.0\\n\\ndef test_apply_discount_zero_percent():\\n    # no discount returns original price\\n    assert apply_discount(50, 0) == 50\\n\\ndef test_apply_discount_hundred_percent():\\n    # 100% discount results in zero price\\n    assert apply_discount(25, 100) == 0\\n\\ndef test_apply_discount_percent_below_zero_error():\\n    with pytest.raises(ValueError):\\n        apply_discount(100, -1)  # percent below 0 should fail\\n\\ndef test_apply_discount_percent_above_hundred_error():\\n    with pytest.raises(ValueError):\\n        apply_discount(100, 101)  # percent above 100 should fail\\n\\n# Test shipping_cost function\\n\\ndef test_shipping_cost_free_threshold():\\n    # 100 or more is free shipping\\n    assert shipping_cost(100) == 0\\n    assert shipping_cost(150) == 0\\n\\ndef test_shipping_cost_charge_below_threshold():\\n    # below 100 charge 9.90\\n    assert shipping_cost(99.99) == 9.90\\n    assert shipping_cost(0) == 9.90\\n\\n# Test order_total function\\n\\ndef test_order_total_no_discount_less_than_free_shipping():\\n    # items total below 100, no discount, should have shipping charge 9.90\\n    items = [(10, 2), (20, 3)]  # 20 + 60 = 80\\n    # 80 + 9.9 = 89.9\\n    assert order_total(items) == 89.9\\n\\ndef test_order_total_with_discount_above_free_shipping():\\n    # total = (10*10) + (15*5) = 100 + 75 = 175\\n    # Apply 10% discount => 175 - 17.5 = 157.5\\n    # Free shipping above 100\\n    items = [(10, 10), (15, 5)]\\n    assert order_total(items, discount_percent=10) == 157.5\\n\\ndef test_order_total_discount_edge_case():\\n    # discount exactly 0, should be total + shipping if below 100\\n    items = [(50, 1)]  # 50\\n    # shipping 9.90\\n    assert order_total(items, discount_percent=0) == 59.9\\n\\ndef test_order_total_empty_items():\\n    # empty items list should cost shipping for 0 subtotal\\n    assert order_total([]) == 9.90\\n\\n\"}"
+       }
+      }
+     ],
+     "refusal": null,
+     "annotations": []
+    },
+    "logprobs": null,
+    "finish_reason": "tool_calls"
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 2765,
+   "completion_tokens": 636,
+   "total_tokens": 3401,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "audio_tokens": 0,
+    "accepted_prediction_tokens": 0,
+    "rejected_prediction_tokens": 0
+   }
+  },
+  "service_tier": "default",
+  "system_fingerprint": "fp_d962fa03d3"
+ }
+}
