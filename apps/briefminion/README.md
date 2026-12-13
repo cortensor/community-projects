@@ -11,7 +11,7 @@ actually fetched: a source the run did not retrieve is dropped before the
 brief is saved.
 
 - **Source repository:** https://github.com/andiPangeranm142/briefminion
-- **Demo video (1:34):** https://www.youtube.com/watch?v=TBHPKUHT2VI
+- **Demo video (1:34):** https://www.youtube.com/watch?v=ZRCa3G2ygYE
 - **DoraHacks Build:** https://dorahacks.io/build/51475
 - **License:** MIT
 
@@ -87,7 +87,7 @@ fallbacks used, session id).
 ## Evidence
 
 - Demo video (1:34, terminal replay of the 21 Nov 2026 live run, approval
-  prompt visible): https://www.youtube.com/watch?v=TBHPKUHT2VI
+  prompt visible): https://www.youtube.com/watch?v=ZRCa3G2ygYE
 - A second independent live run on a fresh topic, "AI safety regulation",
   completed 10 Dec 2026 in 501.9 s with zero fallbacks and 4 articles
   dated 7-9 Dec 2026. The brief and run record are in the source
