@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "openminion_version": "0.1.26",
+    "python": "3.13.18",
+    "date_utc": "2026-12-12T04:10:11Z",
+    "model": "scripted mock (simfix/mock_llm.py), not a real model"
+  },
+  "results": {
+    "P01_output_type_schema_in_prompt": {
+      "model_requests": 4,
+      "schema_name_sent_to_model": false,
+      "field_name_sent_to_model": false,
+      "error": "Reply did not validate against Weather: 1 validation error for Weather\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: [mock] done', input_type=str]\n    ",
+      "ok": true,
+      "seconds": 5.51
+    },
+    "P02_json_string_args_decoded": {
+      "input_final_answer_type": "str",
+      "normalized_final_answer_type": "dict",
+      "e2e_bare_json_answer": {
+        "harness_outcome": "fixed",
+        "agent_text": "openminion: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.",
+        "error": "AgentOutputValidationError: Reply did not validate against FixReport: 1 validation error for FixReport\n  Invalid JSON: expected value at line 1 column 1 [type=j"
+      },
+      "ok": true,
+      "seconds": 5.98
+    },
+    "P03_repeat_guard_same_args": {
+      "run_testbench_requested_by_model": 2,
+      "run_testbench_executed": 1,
+      "guard_message_seen": true,
+      "harness_outcome": "fixed",
+      "agent_report_status": "not_fixed",
+      "ok": true,
+      "seconds": 5.09
+    },
+    "P04_subagent_inside_tool": {
+      "child_with_tools": "child error: RuntimeError: Temporary tool registration in a cross-thread shared-runtime handoff would deadlock; use a separate runtime for the child agent",
+      "child_without_tools": "child ok: openminion: [mock] done",
+      "ok": true,
+      "seconds": 5.67
+    },
+    "P05_denied_confirmation": {
+      "agent_text": "openminion: Confirmation denied. The action was not run.",
+      "output_type_error": "AgentOutputValidationError: Reply did not validate against FixReport: 1 validation error for FixReport\n  Invalid JSON: e",
+      "approvals": 1,
+      "patch_applied": false,
+      "model_requests_total": 6,
+      "ok": true,
+      "seconds": 4.98
+    },
+    "P06_no_approval_callback": {
+      "tool_executed": false,
+      "result_text_head": "openminion: Policy confirmation required.\nwrite_note\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or ",
+      "raised": false,
+      "ok": true,
+      "seconds": 4.52
+    },
+    "P07_model_calls_per_run": {
+      "outcome": "fixed",
+      "tool_calls_executed": 8,
+      "model_requests": 20,
+      "by_purpose": {
+        "structured:UserMessageCandidateReport": 2,
+        "agent_loop:simfix": 8,
+        "structured:FreshnessContract": 2,
+        "agent_loop:reviewer": 4,
+        "structured:FinalizationStatus": 2,
+        "structured:ClosureJudgment": 2
+      },
+      "total_request_json_chars": 264633,
+      "ok": true,
+      "seconds": 6.12
+    },
+    "P08_grounding_tool_list": {
+      "names_listed_in_grounding_line": 28,
+      "line_truncated_marker": true,
+      "sample": [
+        "agent.get",
+        "agent.list",
+        "browser",
+        "code.grep",
+        "code.patch",
+        "code.repo_index",
+        "code.repo_map",
+        "code.symbol_find"
+      ],
+      "tools_actually_offered_across_requests": [
+        "ask_reviewer",
+        "propose_patch",
+        "read_source",
+        "read_spec",
+        "run_testbench",
+        "show_diff",
+        "submit_output"
+      ],
+      "ok": true,
+      "seconds": 0.0
+    },
+    "P10_judge_context_evidence": {
+      "closure_judge_requests": [
+        {
+          "agent": "reviewer",
+          "evidence_dropped": 3,
+          "sim_statuses_visible_to_judge": [
+            "pass"
+          ],
+          "candidate_answer_visible": true
+        },
+        {
+          "agent": "simfix",
+          "evidence_dropped": 3,
+          "sim_statuses_visible_to_judge": [
+            "fail",
+            "pass"
+          ],
+          "candidate_answer_visible": true
+        }
+      ],
+      "ok": true,
+      "seconds": 0.0
+    },
+    "P10b_judge_context_after_retry": {
+      "sim_results_in_order": [
+        "fail",
+        "fail",
+        "pass",
+        "pass"
+      ],
+      "closure_judge_requests": [
+        {
+          "agent": "reviewer",
+          "evidence_dropped": 3,
+          "sim_statuses_visible_to_judge": [
+            "pass"
+          ]
+        },
+        {
+          "agent": "simfix",
+          "evidence_dropped": 3,
+          "sim_statuses_visible_to_judge": [
+            "fail",
+            "fail"
+          ]
+        }
+      ],
+      "harness_outcome": "fixed",
+      "ok": true,
+      "seconds": 6.33
+    },
+    "P11_text_prefix": {
+      "agent_name_passed": "simfix",
+      "result_text": "openminion: [mock] done",
+      "ok": true,
+      "seconds": 4.66
+    },
+    "P12_doctor": {
+      "rc": 0,
+      "ok": 23,
+      "warn": 3,
+      "fail": 0,
+      "fail_lines": [],
+      "seconds": 7.51
+    },
+    "P09_config_permissions": {
+      "mode_after_setup": "0o600",
+      "agent_open_with_644": "opened",
+      "setup_again_with_644_rc": 0,
+      "setup_again_msg": "penminion/agents.json (provider: OpenAI)\nConnection not tested; no provider request was made.\nInteractive launch skipped because it was disabled for this setup.",
+      "mode_after_second_setup": "0o600",
+      "manual_observation": "On the cloud container's mounted project folder, where chmod does not stick, setup failed with: 'Setup failed: Config file permissions must be 600; observed 644.'",
+      "ok": true,
+      "seconds": 9.54
+    }
+  }
+}

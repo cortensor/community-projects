@@ -1,0 +1,13 @@
+--- a/openminion/modules/llm/providers/message_payloads.py
++++ b/openminion/modules/llm/providers/message_payloads.py
+@@ def _sanitize_decision_like_arguments(arguments: dict[str, Any]) -> dict[str, Any]:
+-    args = {key: _decode_json_like(value) for key, value in arguments.items()}
+-    if not ("mode" in args and "reason_code" in args and "confidence" in args):
+-        return args
++    # Only decision payloads need nested-JSON repair. Decoding every string that
++    # starts with "{" or "[" turns legitimate str fields (for example
++    # ClosureJudgment.final_answer holding a JSON answer) into dicts, which then
++    # fail schema validation.
++    if not ("mode" in arguments and "reason_code" in arguments and "confidence" in arguments):
++        return dict(arguments)
++    args = {key: _decode_json_like(value) for key, value in arguments.items()}
