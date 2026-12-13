@@ -204,10 +204,18 @@ index fef5328..eecff2d 100644
                  if (
                      str(current["owner"]) == lease_owner
 diff --git a/src/openminion/services/gateway/service.py b/src/openminion/services/gateway/service.py
-index 3dcdaf3..0d62c47 100644
+index 3dcdaf3..5c65167 100644
 --- a/src/openminion/services/gateway/service.py
 +++ b/src/openminion/services/gateway/service.py
-@@ -552,7 +552,7 @@ class GatewayService:
+@@ -3,6 +3,7 @@ import concurrent.futures
+ import contextlib
+ import inspect
+ import logging
++import os
+ import threading
+ from collections.abc import AsyncIterator
+ from typing import Any, Callable, Dict, Optional, Tuple, cast
+@@ -552,7 +553,7 @@ class GatewayService:
          session_value = resolved_session.id
          lease = self._sessions.acquire_session_turn_lease(
              session_value,
