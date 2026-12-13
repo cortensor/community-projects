@@ -27,6 +27,24 @@
   return canned refusals.
 - A killed run leaves a session turn lease for about 40 seconds.
 
+## Provider notes
+
+The live run uses Logfare (https://logfare.ai/v1), a free OpenAI-compatible
+provider that pays for inference with request logs. **It is temporary: Logfare
+says the service stops on 2026-12-17.** Two facts from testing it today:
+
+- Its key authenticates and `/v1/models` answers in 0.36 s.
+- `deepseek-v4.1-flash` did return a correct native tool call
+  (`window_stats {"window_id": "2026-12-12"}`) in 31.6 s, then returned 503 on
+  later attempts. `logfare/auto` answers a trivial prompt in 17.7 s but returns
+  empty content on a structured JSON ask, because it spends its token budget on
+  reasoning.
+
+One OpenMinion turn makes about four provider calls, so at 20-30 s per call a
+single turn needs 80-120 s, which is longer than one shell window here. That is
+why the recorded demo shows the deterministic path and the provider test
+separately, and why the full live turn is still outstanding.
+
 ## Live model call: pending quota
 
 The deterministic path is verified end to end: metric math on the fixture
