@@ -5,7 +5,7 @@
 Active. Submitted to Cortensor Hackathon #5 on DoraHacks
 (https://dorahacks.io/build/51475) on 21 Nov 2026. Source:
 https://github.com/andiPangeranm142/briefminion. Demo video:
-https://www.youtube.com/watch?v=TBHPKUHT2VI
+https://www.youtube.com/watch?v=ZRCa3G2ygYE
 
 Two live runs are on record: the filmed run of 21 Nov 2026 on
 "decentralized AI inference" (completed with deterministic fallbacks after
