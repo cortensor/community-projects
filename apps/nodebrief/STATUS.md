@@ -35,3 +35,11 @@ typed Brief schema, the reconciliation gate, and the approval prompt for the
 write tool. The live model call itself is pending: the free OpenRouter account
 hit its per-day free-model cap ("free-models-per-day") before a full turn could
 complete. Nothing in the app is stubbed; only the provider call is outstanding.
+
+## What changed after the first review
+
+- The reconciliation gate used to flag the digits inside identifiers such as
+  `p95` as stray numbers. It now ignores numbers that are part of a word, so a
+  clean brief passes and a tampered one still fails.
+- The four runtime issues are fixed rather than only documented: see the patch
+  set in `patches/` and the before/after notes in FINDINGS.md.

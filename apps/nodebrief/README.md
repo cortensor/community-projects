@@ -25,6 +25,14 @@ and the gate enforces the split.
 4. A second turn saves the brief with `write_brief`, a write tool that asks the
    operator for approval before it touches disk.
 
+## Demo
+
+`demo.mp4` in this directory is a 65-second walkthrough of the deterministic
+path: the two windows, the computed metrics, the typed brief, the reconciliation
+gate accepting a clean brief and rejecting one with an invented number, and the
+approval step on the write tool. The same output comes from
+`python demo_offline.py`, which needs no model provider.
+
 ## Run it
 
 ```bash

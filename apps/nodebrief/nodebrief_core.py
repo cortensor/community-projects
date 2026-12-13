@@ -145,7 +145,8 @@ from typing import Any
 
 from nodebrief_core import Brief
 
-NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# A bare number, not the digits inside an identifier such as p95 or w-2026-12-12.
+NUMBER = re.compile(r"(?<![A-Za-z0-9_.-])\d+(?:\.\d+)?")
 
 
 def _allowed(values: list[float]) -> set[str]:
