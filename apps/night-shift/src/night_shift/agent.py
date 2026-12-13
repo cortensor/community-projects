@@ -568,6 +568,7 @@ def apply_portal_line(text: str, line: str | None) -> str:
 
 _FIXED_METRIC_PREFIXES = ("- Chain:", "- Block time:", "- Nodes:", "- Portal:")
 _SCI_NOTATION = re.compile(r"\d[eE][-+]?\d")
+MAX_OPTIONAL_METRIC_LINES = 2
 
 
 def apply_fixed_lines(text: str, portal_line: str | None, yesterday_line: str, incidents_line: str) -> str:
@@ -589,6 +590,18 @@ def apply_fixed_lines(text: str, portal_line: str | None, yesterday_line: str, i
             and _SCI_NOTATION.search(r)
         )
     ]
+    # The instructions allow one or two optional metric lines. On 13 Dec 2026 the model added three
+    # (gas price, node versions, total transactions); seven metric lines failed the layout check and
+    # the deterministic report went out. Optional lines beyond the first two are dropped.
+    optional_seen = 0
+    kept: list[str] = []
+    for r in rows:
+        if r.strip().startswith("- ") and not r.strip().startswith(_FIXED_METRIC_PREFIXES):
+            optional_seen += 1
+            if optional_seen > MAX_OPTIONAL_METRIC_LINES:
+                continue
+        kept.append(r)
+    rows = kept
     while rows and not rows[-1].strip():
         rows.pop()
     tail = [yesterday_line, incidents_line]
@@ -966,7 +979,7 @@ def generate_morning_report(
         f"Previous report date: {last_rep['report_date'] if last_rep else 'none'}.\n"
         + (f"Memory continuity hint: {mem_hint}\n" if mem_hint else "")
         + (f"Public status URL: {config.public_status_url}\n" if config.public_status_url else "")
-        + "Write 5 to 8 concise phone-friendly lines summarizing network health using ONLY numbers above."
+        + "Write 7 to 9 concise phone-friendly lines in the layout above, using ONLY numbers above."
     )
 
     session_id = f"morning-{report_date}"
@@ -1155,10 +1168,12 @@ def generate_morning_report(
                 session_id=session_id,
                 grounding=grounding,
             )
-        if verifier_outcome.verdict == "unparsed" and OPENMINION_CLARIFY_MARK in verifier_outcome.reason:
-            # OpenMinion answered with its task-entry clarification instead of running the
-            # audit (the model's entry step produced no valid task update). That says nothing
-            # about the draft, so the audit runs once more in a fresh session.
+        if verifier_outcome.verdict == "unparsed":
+            # A reply without a verdict says nothing about the draft, so the audit runs once more in
+            # a fresh session. Seen so far: OpenMinion's task-entry clarification (5 and 6 Dec), "the
+            # report draft is missing" without a tool call (8 Dec), and on 13 Dec 2026 the model's
+            # own function-call syntax as plain text ("<ctrl42>call print(default_api.get_audit_inputs(...")
+            # with no tool request, so the turn ended in 2.8 s without auditing anything.
             verifier_outcome = verify_morning_report_with_subagent(
                 draft_text,
                 flat_metrics=flat_metrics,
