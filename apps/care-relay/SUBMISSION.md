@@ -27,7 +27,11 @@ Highlights for reviewers:
   with a substantive fix attempt in
   [openminion/openminion#1096](https://github.com/openminion/openminion/pull/1096)
   (narrowed per the maintainer review to observed-evidence semantics).
-  Further reports and fix attempts: #1104 → PR #1128, #1105 → PR #1127.
+  Further findings with maintainer-reviewed fix attempts: #1104 →
+  [PR #1128](https://github.com/openminion/openminion/pull/1128) (reworked to
+  the per-turn boundary), #1105 →
+  [PR #1127](https://github.com/openminion/openminion/pull/1127) (review
+  direction endorsed; compatibility table added).
 - Eight offline unit tests plus CI on Python 3.11/3.12 keep the app
   reproducible without a model server.
 - Portal and Gemma4 access were outside this run. The local OpenAI-compatible
