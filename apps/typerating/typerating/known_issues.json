@@ -1,0 +1,175 @@
+{
+ "_source": "gh search issues --repo openminion/openminion, read 2026-12-10. Symptom keys are matched against TypeRating failure reasons and wire purposes. `manoeuvres` lists the card rows each issue was checked against by hand (wire evidence in WHAT_WE_LEARNED.md).",
+ "issues": [
+  {
+   "number": 941,
+   "symptoms": [
+    "not recalled",
+    "new thread",
+    "session_id",
+    "thread_id"
+   ],
+   "title": "api: Agent.run() has no resume option, so a new Agent on an existing session_id always starts a new thread (fixed on dev with resume=True, not in 0.1.25)",
+   "manoeuvres": [
+    "M4_session",
+    "M4s_same_agent",
+    "M4t_thread"
+   ]
+  },
+  {
+   "number": 927,
+   "symptoms": [
+    "could not safely update the task conditions",
+    "question_quote"
+   ],
+   "title": "entry schema offers question_quote with no pending clarification, so a filled field always fails the task update",
+   "manoeuvres": [
+    "M4t_thread"
+   ]
+  },
+  {
+   "number": 719,
+   "symptoms": [
+    "please restate the current task",
+    "invalid optional task_update"
+   ],
+   "title": "An invalid optional task_update on a first turn ends it with \"Please restate the current task\"",
+   "manoeuvres": []
+  },
+  {
+   "number": 895,
+   "symptoms": [
+    "omits a valid task_update",
+    "canned clarify"
+   ],
+   "title": "task-context preflight discards a turn's tool calls and returns a canned clarify when the model omits a valid task_update",
+   "manoeuvres": []
+  },
+  {
+   "number": 870,
+   "symptoms": [
+    "approval-gated",
+    "could not safely update the task conditions"
+   ],
+   "title": "Multi-step task with a search tool plus an approval-gated tool returns a canned reply as a completed run",
+   "manoeuvres": []
+  },
+  {
+   "number": 777,
+   "symptoms": [
+    "freshness classifier",
+    "completion check",
+    "requests per turn"
+   ],
+   "title": "llm: measured redundant calls per turn",
+   "manoeuvres": [
+    "M1_tool",
+    "M2_chain"
+   ]
+  },
+  {
+   "number": 746,
+   "symptoms": [
+    "structured sidecar",
+    "fact-extraction"
+   ],
+   "title": "Every turn starts with an undocumented fact-extraction request that carries the agent's prompt",
+   "manoeuvres": [
+    "M1_tool",
+    "M2_chain"
+   ]
+  },
+  {
+   "number": 835,
+   "symptoms": [
+    "freshness classifier",
+    "session-recall",
+    "live-data"
+   ],
+   "title": "Freshness classifier on small local models misclassifies session-recall turns as live-data requests",
+   "manoeuvres": []
+  },
+  {
+   "number": 726,
+   "symptoms": [
+    "live-data refusal",
+    "output_type"
+   ],
+   "title": "Freshness verifier replaces answers to local, time-independent tasks with a live-data refusal",
+   "manoeuvres": []
+  },
+  {
+   "number": 898,
+   "symptoms": [
+    "timed out",
+    "TurnTimeoutError",
+    "timeout_seconds"
+   ],
+   "title": "Default provider timeout_seconds=60 is too small for local CPU models",
+   "manoeuvres": []
+  },
+  {
+   "number": 1024,
+   "symptoms": [
+    "no valid structured output",
+    "output_type"
+   ],
+   "title": "Agent(output_type=BaseModel) does not propagate JSON schema to Ollama when custom tools are attached",
+   "manoeuvres": [
+    "M3_structured"
+   ]
+  },
+  {
+   "number": 909,
+   "symptoms": [
+    "0 tool calls",
+    "forced_tools"
+   ],
+   "title": "forced_tools can end a turn with 0 tool calls and an ungrounded refusal",
+   "manoeuvres": []
+  },
+  {
+   "number": 896,
+   "symptoms": [
+    "not recalled",
+    "session recall",
+    "persisted transcript"
+   ],
+   "title": "Cross-process session recall confabulates despite persisted transcript; memory_records never written; inbound message duplicated in transcript",
+   "manoeuvres": [
+    "M4_session",
+    "M4s_same_agent"
+   ]
+  },
+  {
+   "number": 809,
+   "symptoms": [
+    "session-recall",
+    "regulation answer"
+   ],
+   "title": "Freshness guardrail intercepts session-recall questions and refuses with a \"regulation answer\" message",
+   "manoeuvres": []
+  },
+  {
+   "number": 990,
+   "symptoms": [
+    "AgentOutputValidationError",
+    "validation error"
+   ],
+   "title": "AgentOutputValidationError drops the turn's stats, run_id and session_id",
+   "manoeuvres": [
+    "M3_structured"
+   ]
+  },
+  {
+   "number": 567,
+   "symptoms": [
+    "output_type"
+   ],
+   "title": "Agent.run(output_type=...) fails on the console channel because of the 'openminion: ' prefix",
+   "manoeuvres": [
+    "M3_structured"
+   ]
+  }
+ ]
+}
