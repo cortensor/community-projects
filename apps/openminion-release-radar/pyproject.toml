@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openminion-triage-agent"
+version = "0.1.0"
+description = "Repository Health & Release Triage Agent built on the OpenMinion 0.1 Python SDK"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "openminion>=0.1.26",
+  "pydantic>=2.0",
+]
+
+[project.scripts]
+openminion-triage = "src.triage_agent:main"
