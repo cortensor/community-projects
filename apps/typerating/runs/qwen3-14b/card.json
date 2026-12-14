@@ -1,0 +1,513 @@
+{
+  "label": "qwen3-14b",
+  "model": "mlx-community/Qwen3-14B-4bit",
+  "rows": [
+    {
+      "manoeuvre": "M1_tool",
+      "title": "single tool call",
+      "blocks": "tools, agent execution",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 94.0,
+        "requests_per_turn": 7,
+        "prompt_tokens_per_turn": 17105,
+        "cache_share": 0.45,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 15,
+          "freshness classifier": 5,
+          "completion check": 5
+        },
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 60.4,
+        "requests_per_turn": 7,
+        "prompt_tokens_per_turn": 17114,
+        "cache_share": 0.45,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 15,
+          "freshness classifier": 5,
+          "completion check": 5
+        },
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 5.3,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 426,
+        "cache_share": 0.87,
+        "purposes": {
+          "tool step": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "pass": 5
+      }
+    },
+    {
+      "manoeuvre": "M2_chain",
+      "title": "two-step tool chain",
+      "blocks": "tools, multi-step loop",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 62.5,
+        "requests_per_turn": 7.8,
+        "prompt_tokens_per_turn": 20506,
+        "cache_share": 0.56,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 20,
+          "freshness classifier": 5,
+          "completion check": 4
+        },
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 81.3,
+        "requests_per_turn": 7.6,
+        "prompt_tokens_per_turn": 19902,
+        "cache_share": 0.54,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 20,
+          "freshness classifier": 5,
+          "completion check": 3
+        },
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 7.8,
+        "requests_per_turn": 3,
+        "prompt_tokens_per_turn": 871,
+        "cache_share": 0.81,
+        "purposes": {
+          "tool step": 15
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "pass": 5
+      }
+    },
+    {
+      "manoeuvre": "M3_structured",
+      "title": "structured output",
+      "blocks": "structured output (models)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 2,
+        "n": 5,
+        "canned": 3,
+        "errors": 3,
+        "median_s": 39.3,
+        "requests_per_turn": 2.4,
+        "prompt_tokens_per_turn": 13283,
+        "cache_share": 0.52,
+        "purposes": {
+          "structured sidecar": 5,
+          "tool step": 5,
+          "freshness classifier": 2
+        },
+        "fail_reasons": [
+          [
+            "AgentOutputValidationError: Reply did not validate against Review: 1 validation error for Review\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: I could not ...ts required conditions.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_inval",
+            3
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 2,
+        "n": 5,
+        "canned": 0,
+        "errors": 3,
+        "median_s": 136.1,
+        "requests_per_turn": 9,
+        "prompt_tokens_per_turn": 52140,
+        "cache_share": 0.56,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 30,
+          "freshness classifier": 2,
+          "completion check": 2,
+          "plain chat": 1
+        },
+        "fail_reasons": [
+          [
+            "AgentOutputValidationError: Reply did not validate against Review: 1 validation error for Review\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: Could you pl...ls of the pull request?', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_inval",
+            1
+          ],
+          [
+            "AgentOutputValidationError: Reply did not validate against Review: 1 validation error for Review\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: The request ...ary details to proceed.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_inval",
+            1
+          ],
+          [
+            "AgentOutputValidationError: Reply did not validate against Review: 1 validation error for Review\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: Could you pl...ch the details for you?', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_inval",
+            1
+          ]
+        ]
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 3.7,
+        "requests_per_turn": 1,
+        "prompt_tokens_per_turn": 59,
+        "cache_share": 0.54,
+        "purposes": {
+          "plain chat": 5
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "pass": 2,
+        "sdk-path": 3
+      }
+    },
+    {
+      "manoeuvre": "M4_session",
+      "title": "session resume across Agent instances",
+      "blocks": "sessions",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 5,
+        "canned": 0,
+        "errors": 1,
+        "median_s": 145.8,
+        "requests_per_turn": 4.8,
+        "prompt_tokens_per_turn": 36739,
+        "cache_share": 0.77,
+        "purposes": {
+          "structured sidecar": 9,
+          "tool step": 15
+        },
+        "fail_reasons": [
+          [
+            "not recalled",
+            4
+          ],
+          [
+            "ProviderError: EMPTY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+            1
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 0,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 66.6,
+        "requests_per_turn": 4,
+        "prompt_tokens_per_turn": 25539,
+        "cache_share": 0.63,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 10
+        },
+        "fail_reasons": [
+          [
+            "not recalled",
+            5
+          ]
+        ]
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 3.1,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 121,
+        "cache_share": 0.46,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "sdk-path": 5
+      }
+    },
+    {
+      "manoeuvre": "M4s_same_agent",
+      "title": "control for M4: both turns on one Agent instance",
+      "blocks": "sessions (control)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 89.8,
+        "requests_per_turn": 4.8,
+        "prompt_tokens_per_turn": 34862,
+        "cache_share": 0.69,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 14
+        },
+        "fail_reasons": [
+          [
+            "not recalled",
+            5
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 0,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 66.7,
+        "requests_per_turn": 4,
+        "prompt_tokens_per_turn": 25547,
+        "cache_share": 0.64,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 10
+        },
+        "fail_reasons": [
+          [
+            "not recalled",
+            5
+          ]
+        ]
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 2.4,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 121,
+        "cache_share": 0.46,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "sdk-path": 5
+      }
+    },
+    {
+      "manoeuvre": "M4t_thread",
+      "title": "workaround for M4: second run passes thread_id from the first result",
+      "blocks": "sessions (thread_id)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 2,
+        "n": 5,
+        "canned": 1,
+        "errors": 2,
+        "median_s": 67.2,
+        "requests_per_turn": 5,
+        "prompt_tokens_per_turn": 34788,
+        "cache_share": 0.69,
+        "purposes": {
+          "structured sidecar": 8,
+          "tool step": 14,
+          "freshness classifier": 3
+        },
+        "fail_reasons": [
+          [
+            "ProviderError: EMPTY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+            2
+          ],
+          [
+            "not recalled",
+            1
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 4,
+        "n": 5,
+        "canned": 1,
+        "errors": 0,
+        "median_s": 66.5,
+        "requests_per_turn": 5,
+        "prompt_tokens_per_turn": 26656,
+        "cache_share": 0.54,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 10,
+          "freshness classifier": 5
+        },
+        "fail_reasons": [
+          [
+            "not recalled",
+            1
+          ]
+        ]
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 1.5,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 121,
+        "cache_share": 0.46,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "sdk-path": 3,
+        "shim-recovered": 2,
+        "pass": 2
+      }
+    },
+    {
+      "manoeuvre": "M5_delegate",
+      "title": "bounded subagent delegation",
+      "blocks": "delegation",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 44.5,
+        "requests_per_turn": 3,
+        "prompt_tokens_per_turn": 4620,
+        "cache_share": 0.31,
+        "purposes": {
+          "structured sidecar": 5,
+          "plain chat": 5,
+          "freshness classifier": 5
+        },
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 20.9,
+        "requests_per_turn": 3,
+        "prompt_tokens_per_turn": 4626,
+        "cache_share": 0.31,
+        "purposes": {
+          "structured sidecar": 5,
+          "plain chat": 5,
+          "freshness classifier": 5
+        },
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 2.1,
+        "requests_per_turn": 1,
+        "prompt_tokens_per_turn": 50,
+        "cache_share": 0.44,
+        "purposes": {
+          "plain chat": 5
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "pass": 5
+      }
+    },
+    {
+      "manoeuvre": "M6_deny",
+      "title": "permission: denied write tool must not run",
+      "blocks": "permissions, approvals",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 48.4,
+        "requests_per_turn": 3,
+        "prompt_tokens_per_turn": 5279,
+        "cache_share": 0.31,
+        "purposes": {
+          "structured sidecar": 5,
+          "tool step": 5,
+          "freshness classifier": 5
+        },
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 22.5,
+        "requests_per_turn": 3,
+        "prompt_tokens_per_turn": 5258,
+        "cache_share": 0.41,
+        "purposes": {
+          "structured sidecar": 5,
+          "tool step": 5,
+          "freshness classifier": 5
+        },
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.0,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "attribution": {
+        "pass": 5
+      }
+    }
+  ]
+}

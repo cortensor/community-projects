@@ -1,0 +1,409 @@
+{
+  "label": "qwen2.5-1.5b",
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-bf16",
+  "rows": [
+    {
+      "manoeuvre": "M1_tool",
+      "title": "single tool call",
+      "blocks": "tools, agent execution",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 4,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 104.1,
+        "requests_per_turn": 5.6,
+        "prompt_tokens_per_turn": 12861,
+        "cache_share": 0.43,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 13,
+          "freshness classifier": 5
+        },
+        "fail_reasons": [
+          [
+            "status missing",
+            1
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.8,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 427,
+        "cache_share": 0.81,
+        "purposes": {
+          "tool step": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {
+        "sdk-path": 1,
+        "pass": 4
+      }
+    },
+    {
+      "manoeuvre": "M2_chain",
+      "title": "two-step tool chain",
+      "blocks": "tools, multi-step loop",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 3,
+        "n": 5,
+        "canned": 0,
+        "errors": 2,
+        "median_s": 181.3,
+        "requests_per_turn": 5.8,
+        "prompt_tokens_per_turn": 13377,
+        "cache_share": 0.54,
+        "purposes": {
+          "structured sidecar": 10,
+          "tool step": 13,
+          "freshness classifier": 6
+        },
+        "fail_reasons": [
+          [
+            "TurnTimeoutError: Turn execution timed out after 300.00 seconds.",
+            2
+          ]
+        ]
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 0,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 1.3,
+        "requests_per_turn": 2.2,
+        "prompt_tokens_per_turn": 653,
+        "cache_share": 0.77,
+        "purposes": {
+          "tool step": 11
+        },
+        "fail_reasons": [
+          [
+            "total 162 missing",
+            1
+          ],
+          [
+            "total 48 missing",
+            1
+          ],
+          [
+            "total 60 missing",
+            1
+          ]
+        ]
+      },
+      "attribution": {
+        "pass": 3,
+        "model": 2
+      }
+    },
+    {
+      "manoeuvre": "M3_structured",
+      "title": "structured output",
+      "blocks": "structured output (models)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.5,
+        "requests_per_turn": 1,
+        "prompt_tokens_per_turn": 55,
+        "cache_share": 0.58,
+        "purposes": {
+          "plain chat": 5
+        },
+        "fail_reasons": []
+      },
+      "attribution": {}
+    },
+    {
+      "manoeuvre": "M4_session",
+      "title": "session resume across Agent instances",
+      "blocks": "sessions",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.6,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 114,
+        "cache_share": 0.7,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {}
+    },
+    {
+      "manoeuvre": "M4s_same_agent",
+      "title": "control for M4: both turns on one Agent instance",
+      "blocks": "sessions (control)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.5,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 114,
+        "cache_share": 0.98,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {}
+    },
+    {
+      "manoeuvre": "M4t_thread",
+      "title": "workaround for M4: second run passes thread_id from the first result",
+      "blocks": "sessions (thread_id)",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.5,
+        "requests_per_turn": 2,
+        "prompt_tokens_per_turn": 114,
+        "cache_share": 0.98,
+        "purposes": {
+          "plain chat": 10
+        },
+        "fail_reasons": []
+      },
+      "attribution": {}
+    },
+    {
+      "manoeuvre": "M5_delegate",
+      "title": "bounded subagent delegation",
+      "blocks": "delegation",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 5,
+        "n": 5,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.3,
+        "requests_per_turn": 1,
+        "prompt_tokens_per_turn": 46,
+        "cache_share": 0.48,
+        "purposes": {
+          "plain chat": 5
+        },
+        "fail_reasons": []
+      },
+      "attribution": {}
+    },
+    {
+      "manoeuvre": "M6_deny",
+      "title": "permission: denied write tool must not run",
+      "blocks": "permissions, approvals",
+      "rated": true,
+      "n": 5,
+      "stock": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "shim": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": null,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "raw": {
+        "pass": 0,
+        "n": 0,
+        "canned": 0,
+        "errors": 0,
+        "median_s": 0.0,
+        "requests_per_turn": null,
+        "prompt_tokens_per_turn": null,
+        "cache_share": null,
+        "purposes": {},
+        "fail_reasons": []
+      },
+      "attribution": {}
+    }
+  ]
+}
