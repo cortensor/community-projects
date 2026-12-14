@@ -1,0 +1,11 @@
+{
+  "source": "local-fixture",
+  "repo": "acme/storefront-web",
+  "number": 902,
+  "title": "Stacking two 60% promo codes in cart.ts produces negative checkout totals",
+  "author": "qa-lead",
+  "state": "open",
+  "labels": ["bug", "checkout", "high-priority"],
+  "url": "https://github.com/acme/storefront-web/issues/902",
+  "body": "## Reproduction\n1. Add 1 item (`unitPriceCents: 5000`, `quantity: 1`) to the cart.\n2. Apply two coupons: `{ code: \"VIP60\", percentOff: 60 }` and `{ code: \"WELCOME60\", percentOff: 60 }`.\n3. Call `calculateCartTotal(items, coupons)` in `src/web/cart.ts`.\n\n## Actual Behavior\n`applyCoupons` sums `percentOff` to `120%` and returns `-1000` cents instead of clamping at `0`.\nAdditionally, passing a negative quantity in `calculateCartTotal` subtracts from the subtotal.\n\n## Expected Behavior\n- Discounted total in `src/web/cart.ts` must never go below `0`.\n- Negative item quantities must throw a validation error."
+}
