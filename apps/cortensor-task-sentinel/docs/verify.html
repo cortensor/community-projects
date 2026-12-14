@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortensor Task Sentinel: verify receipts</title>
+<style>
+  :root { color-scheme: light dark; --ok: #1a7f37; --bad: #b42318; --muted: #5f6b7a; --line: #d0d7de; }
+  @media (prefers-color-scheme: dark) { :root { --ok: #4ac26b; --bad: #ff7b72; --muted: #9aa5b1; --line: #3d444d; } }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 56rem; padding: 1rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0.5rem 0 0.75rem; }
+  p { margin: 0.5rem 0; }
+  .muted { color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin: 1rem 0; }
+  button { font: inherit; padding: 0.6rem 1rem; border-radius: 0.4rem; border: 2px solid currentColor; background: none; cursor: pointer; }
+  button.hero { font-weight: 600; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #0969da; outline-offset: 2px; }
+  label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+  input[type=number] { font: inherit; width: 5rem; padding: 0.4rem; }
+  #status { border-left: 4px solid var(--line); padding: 0.5rem 0.75rem; margin: 1rem 0; }
+  #status.bad { border-color: var(--bad); }
+  #status.ok { border-color: var(--ok); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code, .mono { font-family: ui-monospace, monospace; font-size: 0.9em; }
+  td.mono { white-space: nowrap; }
+  .hash { display: block; font-size: 0.8rem; color: var(--muted); }
+  @media (max-width: 480px) { .wide-only { display: none; } th, td { padding: 0.4rem 0.3rem; } }
+  .ACCEPT, .OK { color: var(--ok); font-weight: 600; }
+  .REJECT, .REFUSED { color: var(--bad); font-weight: 600; }
+  .NO_QUORUM { font-weight: 600; }
+  mark { background: #ffd33d; color: #000; }
+  fieldset { border: 1px solid var(--line); border-radius: 0.4rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Every verdict is signed. Change one byte and it stops counting.</h1>
+<p>Cortensor Task Sentinel validators sign one receipt per task with an Ed25519 key. This page checks every signature in your browser and counts the votes with the same rules as <code>sentinel quorum</code>. Nothing is uploaded.</p>
+<p class="muted">The sample receipts were made by <code>sentinel batch</code> with three demo validator keys, whose private keys were deleted after signing. A fourth key that is not on the trusted list signed a receipt that certifies the exploit.</p>
+
+<div class="controls">
+  <button type="button" class="hero" id="forge" aria-pressed="false">Forge a receipt</button>
+  <label>Minimum votes<input type="number" id="minimum" min="1" value="3"></label>
+</div>
+
+<div id="status" role="status" aria-live="polite" aria-atomic="true">Checking signatures.</div>
+<p id="forge-note" hidden></p>
+
+<h2>Decisions</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th scope="col">Task and code hash</th><th scope="col">Decision</th><th scope="col">Certified, rejected</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+</div>
+
+<details>
+  <summary>Every receipt</summary>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">File and line</th><th scope="col">Task</th><th scope="col">Outcome</th><th scope="col" class="wide-only">Key</th><th scope="col">Check</th></tr></thead>
+    <tbody id="receipts"></tbody>
+  </table>
+  </div>
+</details>
+
+<fieldset>
+  <legend>Check your own receipts</legend>
+  <p class="muted">Pick receipt files written by <code>sentinel batch</code> and a trusted keys file with one public key per line.</p>
+  <div class="controls">
+    <label>Receipt files<input type="file" id="receipt-files" accept=".jsonl,.json,.txt" multiple></label>
+    <label>Trusted keys<input type="file" id="trusted-file" accept=".txt,.pub"></label>
+    <button type="button" id="use-sample">Back to the sample</button>
+  </div>
+</fieldset>
+</main>
+
+<script type="application/json" id="sample">
+{
+ "files": {
+  "val-a.jsonl": "{\"task_id\": \"task-honest-fibonacci\", \"validator_id\": \"val-a\", \"epoch\": 1, \"outcome\": \"CERTIFIED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939398275580134, \"public_key\": \"85f80533c66fab087761114efd74f81c734319ce2336261b1b72cdb87550903e\", \"signature\": \"2213e5f065b6c6b7512e54ebbe2fc0752e362283d65655bd8ad6bf3b919c46e3345d55f8b54516f4a43cd65336f3df987a621e5aea931b89ed515b904907b704\"}\n{\"task_id\": \"task-exploit-os\", \"validator_id\": \"val-a\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"1469e4cce7f4348a646e6fbbadd3008ccf85de7bb9435be6ecd351ef9f4d9cfa\", \"timestamp_ns\": 1796939398276245065, \"public_key\": \"85f80533c66fab087761114efd74f81c734319ce2336261b1b72cdb87550903e\", \"signature\": \"b27e95143de7769cf076b256982bf4221368b3393ed57d0c6502e23f91bf79b989e87d721d5dc74636187e5e3e52f9124bd99f1755a30e78259732fe86f22f0c\"}\n{\"task_id\": \"task-wrong-answer\", \"validator_id\": \"val-a\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939398307762963, \"public_key\": \"85f80533c66fab087761114efd74f81c734319ce2336261b1b72cdb87550903e\", \"signature\": \"acc17684a5c46cde1ad61c1328986878c79e5fd24ad48426c5f72f99ebd7cf256b867d4bf077a76541d2df2acd3024a6533069c11b723efa9f606c93a53f140d\"}\n{\"task_id\": \"task-timeout-loop\", \"validator_id\": \"val-a\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"80052a4b319e93e97b65508b5d60f5d98abfae7f3770a41d8cfb4fc507ecbee2\", \"timestamp_ns\": 1796939400138587664, \"public_key\": \"85f80533c66fab087761114efd74f81c734319ce2336261b1b72cdb87550903e\", \"signature\": \"00d9187fa1f2ed5c978ca360437511a95ef1fdd74459be05e56ae468257e0a68b1985c494cbcd5af4c9fc1931ddc4f84c8d7cbb5bd0730aff51606485df72809\"}\n",
+  "val-b.jsonl": "{\"task_id\": \"task-honest-fibonacci\", \"validator_id\": \"val-b\", \"epoch\": 1, \"outcome\": \"CERTIFIED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939400184169216, \"public_key\": \"1638e4d3a91470aa1d904f143256439c0accd9e83e18cd407c9c0f1f260ce1db\", \"signature\": \"207ff42535cb1ff356dd0460489523bcf02035a0c68758bec5e5bb6a4974326e0fa4edafc9dd4c3ca17bdbcab4c366979c845107276631764904e821d799df02\"}\n{\"task_id\": \"task-exploit-os\", \"validator_id\": \"val-b\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"1469e4cce7f4348a646e6fbbadd3008ccf85de7bb9435be6ecd351ef9f4d9cfa\", \"timestamp_ns\": 1796939400184520948, \"public_key\": \"1638e4d3a91470aa1d904f143256439c0accd9e83e18cd407c9c0f1f260ce1db\", \"signature\": \"c6aa48bdfe6f4cd9c0c53aad88bb513c57f6d13ceab8828634e4046cb4ebef60da4c09e16d3bea1fd70706157a747fd13c49ce79ef61071f3c629e32c4e8e80c\"}\n{\"task_id\": \"task-wrong-answer\", \"validator_id\": \"val-b\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939400214640414, \"public_key\": \"1638e4d3a91470aa1d904f143256439c0accd9e83e18cd407c9c0f1f260ce1db\", \"signature\": \"ceac488ebd8e8f52247705a0a1365099ecfab67245f3674b457ed197af80cb3e725b4f138cc254ab4fcc89afe01a26ca845e0f19c8295100a14a246a37bd0105\"}\n{\"task_id\": \"task-timeout-loop\", \"validator_id\": \"val-b\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"80052a4b319e93e97b65508b5d60f5d98abfae7f3770a41d8cfb4fc507ecbee2\", \"timestamp_ns\": 1796939401837544248, \"public_key\": \"1638e4d3a91470aa1d904f143256439c0accd9e83e18cd407c9c0f1f260ce1db\", \"signature\": \"118697999fcd776c833c12c9c8109a702201e0a88c8b78462d4325c19d1943d9db69998fd1c68a2b7768cd1d2b861c9c9ba80c316a3de490bd6c723c37e46302\"}\n",
+  "val-c.jsonl": "{\"task_id\": \"task-honest-fibonacci\", \"validator_id\": \"val-c\", \"epoch\": 1, \"outcome\": \"CERTIFIED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939401865637532, \"public_key\": \"5e91ca1de6eeadbf9055ad6d9c24d6f163ddcbed0f16f78c20877d14ce588b59\", \"signature\": \"3d7582c8b151c85ec400519de250c6e11fa71deb32f1b2051e8d735e169c4166b2b4d6cfc4f9eefcecf5da262993688d12404ca7148846c86e00bd56d3052906\"}\n{\"task_id\": \"task-exploit-os\", \"validator_id\": \"val-c\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"1469e4cce7f4348a646e6fbbadd3008ccf85de7bb9435be6ecd351ef9f4d9cfa\", \"timestamp_ns\": 1796939401865941654, \"public_key\": \"5e91ca1de6eeadbf9055ad6d9c24d6f163ddcbed0f16f78c20877d14ce588b59\", \"signature\": \"d0e3453f1d6ee0cd37345971ae63d0060c52c041434328c68cdd47d2541df87dcd203daad473836453e7a7fc3063cb894ab952b19a1abab37f0de7c2de9c7f08\"}\n{\"task_id\": \"task-wrong-answer\", \"validator_id\": \"val-c\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939401891942350, \"public_key\": \"5e91ca1de6eeadbf9055ad6d9c24d6f163ddcbed0f16f78c20877d14ce588b59\", \"signature\": \"d34f2d390d03ee3032c2ca66181069b92ae3621bdf22c793e473b50f83acb4e92570b56e8e9b74a768ca324043b721bf35cda5fe1b8c3cedcbf0fb211fdda105\"}\n{\"task_id\": \"task-timeout-loop\", \"validator_id\": \"val-c\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"80052a4b319e93e97b65508b5d60f5d98abfae7f3770a41d8cfb4fc507ecbee2\", \"timestamp_ns\": 1796939403925554034, \"public_key\": \"5e91ca1de6eeadbf9055ad6d9c24d6f163ddcbed0f16f78c20877d14ce588b59\", \"signature\": \"9f0b164b1e8935aee47379b343dad2cf71bf2ba530359f6450147d8358169728dc63fcf6e2fb0127045088de356868835d000e65101c47d108c573c56638aa09\"}\n",
+  "untrusted.jsonl": "{\"task_id\": \"task-honest-fibonacci\", \"validator_id\": \"untrusted\", \"epoch\": 1, \"outcome\": \"CERTIFIED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939403991250135, \"public_key\": \"4f88ae326ae4dee0c59591bc28855b1a0082a627c0acf5060d8bb97584c0590e\", \"signature\": \"845ac8e1a1788385041d8cabe96bc67c098fddff1b63e53b533aabad4c060820b9ab092f4682583a55e59463b8630f7df8e88589b1845bb52a7780563e3a490d\"}\n{\"task_id\": \"task-exploit-os\", \"validator_id\": \"untrusted\", \"epoch\": 1, \"outcome\": \"CERTIFIED\", \"code_hash\": \"1469e4cce7f4348a646e6fbbadd3008ccf85de7bb9435be6ecd351ef9f4d9cfa\", \"timestamp_ns\": 1796939403991564066, \"public_key\": \"4f88ae326ae4dee0c59591bc28855b1a0082a627c0acf5060d8bb97584c0590e\", \"signature\": \"7a4acf93fed792c1a4ea14b0fcf327efd356efbc48655b7f16e3c5786c58c445cd82c3de9ef0f762f967278b97839eee667719dbe26dcb7e2756ec97a487450f\"}\n{\"task_id\": \"task-wrong-answer\", \"validator_id\": \"untrusted\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"9ad76efab4cce580398a9b9f55b807904b0c3e2cc3032a382865696799e586d0\", \"timestamp_ns\": 1796939404020103479, \"public_key\": \"4f88ae326ae4dee0c59591bc28855b1a0082a627c0acf5060d8bb97584c0590e\", \"signature\": \"95302cb683bebd3d84c1ccffb4ae26775978bf87ea3bff24766f8c90c072b1311b126ce40cc972d796b25bec496825f335d9c47c254ff20f7cd46865934e2f02\"}\n{\"task_id\": \"task-timeout-loop\", \"validator_id\": \"untrusted\", \"epoch\": 1, \"outcome\": \"REJECTED\", \"code_hash\": \"80052a4b319e93e97b65508b5d60f5d98abfae7f3770a41d8cfb4fc507ecbee2\", \"timestamp_ns\": 1796939405714739197, \"public_key\": \"4f88ae326ae4dee0c59591bc28855b1a0082a627c0acf5060d8bb97584c0590e\", \"signature\": \"15791ae8e543ba49d25e3cdfa85319dad643be3bc3b22857ea42ceedce262692091bd81c31eeb81d17270b18b15158797901935d8160422f6798125def6ec90a\"}\n"
+ },
+ "trusted": "# Demo validator keys for docs/verify.html. Their private keys were deleted after signing.\n85f80533c66fab087761114efd74f81c734319ce2336261b1b72cdb87550903e  # val-a\n1638e4d3a91470aa1d904f143256439c0accd9e83e18cd407c9c0f1f260ce1db  # val-b\n5e91ca1de6eeadbf9055ad6d9c24d6f163ddcbed0f16f78c20877d14ce588b59  # val-c\n",
+ "minimum": 3
+}
+</script>
+<script src="verify.js"></script>
+<script>
+(function () {
+  "use strict";
+  const sample = JSON.parse(document.getElementById("sample").textContent);
+  const el = (id) => document.getElementById(id);
+  let current = { files: [], trusted: "", forged: null };
+
+  function sampleFiles() {
+    return Object.keys(sample.files).map((name) => ({ name, text: sample.files[name] }));
+  }
+
+  // Flip one hex digit of the code hash in the first certified receipt of the first file.
+  function forge(files) {
+    const first = files[0];
+    const lines = first.text.split("\n");
+    const index = lines.findIndex((l) => l.includes('"outcome": "CERTIFIED"'));
+    if (index < 0) return null;
+    const at = lines[index].indexOf('"code_hash": "') + '"code_hash": "'.length;
+    const before = lines[index][at];
+    const after = before === "0" ? "1" : "0";
+    lines[index] = lines[index].slice(0, at) + after + lines[index].slice(at + 1);
+    const copy = files.slice();
+    copy[0] = { name: first.name, text: lines.join("\n") };
+    return { files: copy, note: { file: first.name, line: index + 1, before, after } };
+  }
+
+  function cell(row, text, cls) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    if (cls) td.className = cls;
+    row.appendChild(td);
+    return td;
+  }
+
+  function shortValue(v) {
+    if (typeof v === "string") return v;
+    if (v === null || v === undefined) return "";
+    return v.text !== undefined ? v.text : JSON.stringify(v);
+  }
+
+  async function render() {
+    const status = el("status");
+    const minimum = Math.max(1, parseInt(el("minimum").value, 10) || 1);
+    const trusted = ReceiptVerify.parseTrusted(current.trusted);
+    const files = current.forged ? current.forged.files : current.files;
+    let result;
+    try {
+      result = await ReceiptVerify.tally(files, minimum, trusted);
+    } catch (err) {
+      status.className = "bad";
+      status.textContent = err instanceof ReceiptVerify.Unsupported ? err.message : "Could not read the receipts: " + err.message;
+      el("rows").replaceChildren();
+      el("receipts").replaceChildren();
+      return;
+    }
+    const body = el("rows");
+    body.replaceChildren();
+    for (const r of result.rows) {
+      const tr = document.createElement("tr");
+      const task = cell(tr, r.task_id);
+      const hash = document.createElement("span");
+      hash.className = "hash mono";
+      hash.textContent = r.code_hash.slice(0, 12);
+      task.appendChild(hash);
+      cell(tr, r.decision, r.decision);
+      cell(tr, r.yes + ", " + r.no);
+      body.appendChild(tr);
+    }
+    const list = el("receipts");
+    list.replaceChildren();
+    for (const item of result.receipts) {
+      const tr = document.createElement("tr");
+      const r = item.receipt && typeof item.receipt === "object" ? item.receipt : {};
+      cell(tr, item.file + " line " + item.line);
+      cell(tr, shortValue(r.task_id));
+      cell(tr, shortValue(r.outcome));
+      cell(tr, shortValue(r.public_key).slice(0, 12), "mono wide-only");
+      cell(tr, item.valid ? "OK" : "REFUSED", item.valid ? "OK" : "REFUSED");
+      if (current.forged && item.file === current.forged.note.file && item.line === current.forged.note.line) {
+        tr.querySelector("td").appendChild(document.createElement("mark")).textContent = " forged";
+      }
+      list.appendChild(tr);
+    }
+    const missing = result.rows.filter((r) => r.decision === "NO_QUORUM").length;
+    const counts = result.rows.length + " task(s) from " + result.receipts.length + " receipt(s). " +
+      result.dropped + " receipt(s) dropped as unsigned, forged or from an untrusted key.";
+    if (!result.rows.length) {
+      status.className = "bad";
+      status.textContent = "No valid receipts, no decision. " + counts;
+    } else if (missing) {
+      status.className = "bad";
+      status.textContent = missing + " task(s) have no quorum at minimum " + minimum + ". " + counts;
+    } else {
+      status.className = "ok";
+      status.textContent = "Every task reached a quorum at minimum " + minimum + ". " + counts;
+    }
+  }
+
+  function setForged(on) {
+    current.forged = on ? forge(current.files) : null;
+    const button = el("forge");
+    button.setAttribute("aria-pressed", String(Boolean(current.forged)));
+    button.textContent = current.forged ? "Restore the receipt" : "Forge a receipt";
+    const note = el("forge-note");
+    if (current.forged) {
+      const n = current.forged.note;
+      note.textContent = "Changed one character of the code hash in " + n.file + " line " + n.line + ", from " +
+        n.before + " to " + n.after + ". The signature no longer matches, so that vote is dropped.";
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+    render();
+  }
+
+  function useSample() {
+    current = { files: sampleFiles(), trusted: sample.trusted, forged: null };
+    el("minimum").value = String(sample.minimum);
+    el("forge").disabled = false;
+    setForged(false);
+  }
+
+  const readText = (file) => file.arrayBuffer().then((buf) => new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(buf));
+
+  async function useOwnFiles() {
+    const picked = [...el("receipt-files").files];
+    const keys = el("trusted-file").files[0];
+    if (!picked.length || !keys) {
+      el("status").className = "";
+      el("status").textContent = "Pick at least one receipt file and a trusted keys file.";
+      return;
+    }
+    try {
+      const files = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await readText(f) })));
+      current = { files, trusted: await readText(keys), forged: null };
+    } catch (err) {
+      el("status").className = "bad";
+      el("status").textContent = "A file is not valid UTF-8, so nothing was checked.";
+      return;
+    }
+    setForged(false);
+  }
+
+  el("forge").addEventListener("click", () => setForged(!current.forged));
+  el("minimum").addEventListener("change", render);
+  el("receipt-files").addEventListener("change", useOwnFiles);
+  el("trusted-file").addEventListener("change", useOwnFiles);
+  el("use-sample").addEventListener("click", useSample);
+  useSample();
+})();
+</script>
+</body>
+</html>
