@@ -1,0 +1,81 @@
+$ python mintlens.py brief 0x48c3ae8e8129efa9d20800ac8932d8b51f85c0f0 --fresh
+{
+  "address": "0x48c3ae8e8129efa9d20800ac8932d8b51f85c0f0",
+  "checked_at": "2026-11-06T10:06:40Z",
+  "observed_at": "2026-11-06T10:06:40Z",
+  "contract": {
+    "has_code": true,
+    "code_bytes": 7398,
+    "name": "Moth Club",
+    "symbol": "MOTH",
+    "decimals": null,
+    "total_supply_raw": 415,
+    "owner": "0x293fc9e12e5db954aad233f659284f5fb5c970be"
+  },
+  "from_cache": false,
+  "verification": {
+    "verified": true,
+    "match": "exact_match",
+    "name": "MothClub",
+    "verified_at": "2026-11-05T10:17:21Z"
+  },
+  "market": {
+    "has_market": false
+  },
+  "free_paths": {
+    "has_free_path_signal": true,
+    "methods_ok": [
+      "mint(uint256)=1"
+    ],
+    "operator_wallet_methods_ok": [],
+    "probes": [
+      {
+        "method": "freeMint()",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "freeMint(uint256)=1",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "mint(uint256)=1",
+        "fresh_wallet": "ok",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "claimFree()",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "claimFree(uint256)=1",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "claim()",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "openFree()",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      },
+      {
+        "method": "mintFree(uint256,address)=(1,zero)",
+        "fresh_wallet": "revert",
+        "operator_wallet": "revert"
+      }
+    ]
+  },
+  "verdict": "Worth it",
+  "reasons": [
+    "Value-0 simulation from a fresh address passed for: mint(uint256)=1 (free-path signal \u2014 not proof; the full gate still applies).",
+    "The operator wallet did NOT pass simulation \u2014 its free quota is likely spent or blocked by another condition.",
+    "Contract is verified on Sourcify.",
+    "No DEX pair on BSC yet (DexScreener)."
+  ]
+}
