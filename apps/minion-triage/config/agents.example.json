@@ -1,0 +1,104 @@
+{
+  "default_agent": "triage-gemini",
+  "providers": {
+    "openai": {
+      "model": "gpt-4.1-mini",
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "timeout_seconds": 90,
+      "temperature": 0.1
+    },
+    "openrouter": {
+      "model": "openai/gpt-4.1-mini",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "base_url": "https://openrouter.ai/api/v1",
+      "timeout_seconds": 90,
+      "temperature": 0.1
+    },
+    "cortensor": {
+      "model": "gpt-oss-20b",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "base_url": "http://127.0.0.1:8080/api/v2/completions",
+      "timeout_seconds": 420,
+      "temperature": 0.1
+    },
+    "ollama": {
+      "model": "llama3.1",
+      "base_url": "http://127.0.0.1:11434",
+      "timeout_seconds": 120,
+      "temperature": 0.1
+    }
+  },
+  "agents": {
+    "triage-cortensor-portal": {
+      "name": "triage-cortensor-portal",
+      "role": "GitHub Issue Triage Agent (Cortensor Portal)",
+      "default_channel": "console",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "base_url": "https://api.cortensor.app/v1",
+        "api_key_env": "CORTENSOR_API_KEY",
+        "model": "oss-20b",
+        "timeout_seconds": 480,
+        "temperature": 0.1
+      }
+    },
+    "triage-cortensor-router": {
+      "name": "triage-cortensor-router",
+      "role": "GitHub Issue Triage Agent (Cortensor Router)",
+      "default_channel": "console",
+      "provider": "cortensor",
+      "provider_config_overrides": {
+        "model": "gpt-oss-20b",
+        "timeout_seconds": 420,
+        "temperature": 0.1
+      }
+    },
+    "triage-gemini": {
+      "name": "triage-gemini",
+      "role": "GitHub Issue Triage Agent (Gemini OpenAI-compatible)",
+      "default_channel": "console",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "api_key_env": "GEMINI_API_KEY",
+        "model": "gemini-3.5-flash-lite",
+        "timeout_seconds": 90,
+        "temperature": 0.1
+      }
+    },
+    "triage-openrouter": {
+      "name": "triage-openrouter",
+      "role": "GitHub Issue Triage Agent (OpenRouter)",
+      "default_channel": "console",
+      "provider": "openrouter",
+      "provider_config_overrides": {
+        "model": "openai/gpt-4.1-mini",
+        "timeout_seconds": 90,
+        "temperature": 0.1
+      }
+    },
+    "triage-openai": {
+      "name": "triage-openai",
+      "role": "GitHub Issue Triage Agent (OpenAI)",
+      "default_channel": "console",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "model": "gpt-4.1-mini",
+        "timeout_seconds": 90,
+        "temperature": 0.1
+      }
+    },
+    "triage-ollama": {
+      "name": "triage-ollama",
+      "role": "GitHub Issue Triage Agent (Local Ollama)",
+      "default_channel": "console",
+      "provider": "ollama",
+      "provider_config_overrides": {
+        "model": "llama3.1",
+        "timeout_seconds": 120,
+        "temperature": 0.1
+      }
+    }
+  }
+}

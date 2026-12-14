@@ -1,0 +1,11 @@
+{
+  "source": "local-fixture",
+  "repo": "acme/auth-gateway",
+  "number": 127,
+  "title": "Revoked access tokens are still returned by TokenCache.get_valid_token until TTL expires",
+  "author": "sec-eng",
+  "state": "open",
+  "labels": ["security", "bug", "p0"],
+  "url": "https://github.com/acme/auth-gateway/issues/127",
+  "body": "## Security Impact\nAfter calling `TokenCache.revoke(subject_id)` in `src/auth/token_cache.py`, subsequent calls to `get_valid_token(subject_id)` continue returning the revoked bearer token until `expires_at` passes.\n\n## Boundary Issue\n`get_valid_token` also checks `current <= entry.expires_at` instead of `current < entry.expires_at`, accepting a token on the exact expiration timestamp.\n\n## Suspected Files\n- `src/auth/token_cache.py` (`TokenCache.revoke`, `TokenCache.get_valid_token`)\n- `src/auth/session_store.py` (reported in old incident doc, please verify if still present)"
+}

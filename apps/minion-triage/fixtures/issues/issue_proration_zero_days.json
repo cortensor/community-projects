@@ -1,0 +1,11 @@
+{
+  "source": "local-fixture",
+  "repo": "acme/billing-core",
+  "number": 418,
+  "title": "ZeroDivisionError in calculate_prorated_credit when billing_period_days is 0 during same-day trial cancel",
+  "author": "ops-oncall",
+  "state": "open",
+  "labels": ["bug", "billing", "production"],
+  "url": "https://github.com/acme/billing-core/issues/418",
+  "body": "## Summary\nWhen a customer cancels on the same day a zero-length trial adjustment runs, webhook processing crashes with `ZeroDivisionError: division by zero` inside `src/billing/proration.py`.\n\n## Stack Trace\n```python\nFile \"src/billing/proration.py\", line 23, in calculate_prorated_credit\n    daily_delta = (change.new_plan_cents - change.old_plan_cents) / change.billing_period_days\nZeroDivisionError: division by zero\n```\n\n## Additional Notes\n- Also check if `src/billing/legacy_tax.py` still calls `calculate_prorated_credit` (may have been removed in the Q3 refactor).\n- `summarize_invoice_line` in `src/billing/proration.py` bubbles the unhandled exception straight to the Stripe webhook handler, causing retry storms.\n- Expected behavior: raise a clean `ValueError` for `billing_period_days <= 0` (or return `0` when `days_remaining == 0`) and clamp `days_remaining`."
+}
