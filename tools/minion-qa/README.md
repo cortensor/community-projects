@@ -124,3 +124,4 @@ MIT — see [`LICENSE`](LICENSE).
   - Bug report: [openminion/openminion#1168](https://github.com/openminion/openminion/issues/1168)
   - Fix PR: [openminion/openminion#1169](https://github.com/openminion/openminion/pull/1169) (`fix(api): scan subsequent JSON objects and respond envelopes in Agent._coerce_output`)
   - Closure-gate report: [openminion/openminion#1170](https://github.com/openminion/openminion/issues/1170)
+  - Closure-gate bridge fix PR: [openminion/openminion#1194](https://github.com/openminion/openminion/pull/1194) (`fix(llm): preserve JSON-valued text fields in bridge argument normalization`)
