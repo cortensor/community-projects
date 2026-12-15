@@ -1,0 +1,196 @@
+"""Run one check script against one OpenMinion version, N times, in clean isolation.
+
+Check contract (every script in checks/ follows it):
+  exit 0 and a "FIXED:" line -> the fixed behaviour is observed
+  exit 1 and a "BUG:" line   -> the reported bug reproduces
+  anything else              -> setup error / crash / timeout (a crash also exits 1, hence the marker)
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+CACHE = Path(os.environ.get("FIXWATCH_CACHE", Path.home() / ".cache" / "fixwatch"))
+DEV_SPEC = "openminion @ git+https://github.com/OpenMinion/openminion@dev"
+TAIL = 1500
+
+
+@dataclass
+class Run:
+    version: str
+    rc: int
+    seconds: float
+    stdout_tail: str
+    stderr_tail: str
+    output_sha256: str
+
+
+def _python(venv: Path) -> Path:
+    return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def tail(s: str, n: int = TAIL) -> str:
+    """Last n chars, minus the cut first line, so a cut inside "DEBUG: ..." cannot start a line with "BUG:"."""
+    cut = s[-n:]
+    return cut.partition("\n")[2] if len(s) > n and "\n" in cut else cut
+
+
+def _run_holding(cmd: list[str], lock: Path) -> None:
+    """subprocess.run(check=True), touching the lock every minute so a long install never looks stale."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    while True:
+        try:
+            out, err = p.communicate(timeout=60)
+            break
+        except subprocess.TimeoutExpired:
+            try:
+                os.utime(lock)
+            except FileNotFoundError:  # a waiter judged it stale: take it back so no second install starts
+                lock.touch()
+    if p.returncode:
+        raise subprocess.CalledProcessError(p.returncode, cmd, out, err)
+
+
+def ensure_env(version: str, refresh: bool = False) -> Path:
+    """One cached venv per version. `dev` installs the dev branch HEAD; refresh=True reinstalls it."""
+    venv = CACHE / "venvs" / version
+    py = _python(venv)
+    done = venv / ".fixwatch-ready"
+    if done.exists() and not refresh:
+        return py
+    venv.parent.mkdir(parents=True, exist_ok=True)
+    lock = venv.parent / f"{version}.lock"
+    while True:  # several fixwatch processes may share the cache
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL)
+            break
+        except FileExistsError:
+            try:
+                stale = time.time() - lock.stat().st_mtime > 1800  # the holder touches it every minute while installing
+            except FileNotFoundError:
+                continue  # holder released it between our open and stat
+            if stale:
+                lock.unlink(missing_ok=True)  # stale lock from a killed process
+            time.sleep(2)
+    try:
+        if refresh or not done.exists():
+            done.unlink(missing_ok=True)
+            if not py.exists():
+                _run_holding(["uv", "venv", "-q", "-p", "3.12", str(venv)], lock)
+            spec = DEV_SPEC if version == "dev" else f"openminion=={version}"
+            again = ["--refresh-package", "openminion", "--reinstall-package", "openminion"] if refresh else []
+            _run_holding(["uv", "pip", "install", "-q", "--python", str(py), *again, spec], lock)
+            done.touch()
+    finally:
+        os.close(fd)
+        lock.unlink(missing_ok=True)
+    return py
+
+
+def installed_version(py: Path) -> str:
+    out = subprocess.run([str(py), "-c", "import openminion;print(openminion.__version__)"],
+                         capture_output=True, text=True)
+    return out.stdout.strip() or "unknown"
+
+
+def dev_commit(py: Path) -> str | None:
+    """Commit the dev venv was installed from (PEP 610 direct_url.json)."""
+    for f in py.parent.parent.glob("**/site-packages/openminion-*.dist-info/direct_url.json"):
+        return json.loads(f.read_text(encoding="utf-8")).get("vcs_info", {}).get("commit_id")
+    return None
+
+
+KEEP_ENV = ("PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "LANG")
+
+
+def check_env(tmp: str) -> dict:
+    """Allowlisted env for untrusted check code: no secrets, no OPENMINION_*/PYTHON* overrides, home is tmp."""
+    env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
+    for k in ("TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "OPENMINION_HOME"):
+        env[k] = tmp
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1")
+    return env
+
+
+def _kill_tree(p: subprocess.Popen) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def scrub(text: str, tmp: str) -> str:
+    """Drop local paths (the run's temp dir, the temp root, the home dir) so stored output names no user."""
+    for path, mark in ((tmp, "<tmp>"), (tempfile.gettempdir(), "<tmp>"), (str(Path.home()), "~")):
+        text = text.replace(path, mark)
+    return text
+
+
+def run_once(script: Path, version: str, timeout: int = 300) -> Run:
+    py = ensure_env(version)
+    with tempfile.TemporaryDirectory(prefix="fixwatch-", ignore_cleanup_errors=True) as tmp:  # Windows: sqlite -shm may still be locked
+        # Fresh home per run so no state leaks between versions or repeats; -I drops PYTHON* vars, user site, script dir.
+        # Output goes to files, not pipes: a leftover grandchild holding a pipe must not hide a finished check's output.
+        t = time.monotonic()
+        with open(Path(tmp, ".out"), "w+", encoding="utf-8", errors="replace") as fo, \
+                open(Path(tmp, ".err"), "w+", encoding="utf-8", errors="replace") as fe:
+            p = subprocess.Popen([str(py), "-I", str(script.resolve())], cwd=tmp, env=check_env(tmp),
+                                 stdout=fo, stderr=fe, start_new_session=os.name != "nt")
+            try:
+                rc = p.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                rc = None
+            _kill_tree(p)  # always: on POSIX the session kill also reaps orphans
+            p.wait()
+            fo.seek(0)
+            fe.seek(0)
+            out, err = scrub(fo.read(), tmp), scrub(fe.read(), tmp)
+        rc, err = (124, "TIMEOUT") if rc is None else (rc, err)
+    return Run(version, rc, round(time.monotonic() - t, 2), tail(out), tail(err),
+               hashlib.sha256((out + err).encode()).hexdigest()[:16])
+
+
+def run_check(script: Path, version: str, repeats: int = 3, timeout: int = 300) -> list[Run]:
+    return [run_once(script, version, timeout) for _ in range(repeats)]
+
+
+def has_marker(text: str, kind: str) -> bool:
+    """True if a line starts with `KIND:` (so "DEBUG:" is not BUG and "UNFIXED:" is not FIXED)."""
+    return re.search(rf"(?m)^{re.escape(kind)}:", text) is not None
+
+
+def classify(r: Run) -> str:
+    if r.rc == 0 and has_marker(r.stdout_tail, "FIXED"):
+        return "FIXED"
+    if r.rc == 1 and has_marker(r.stdout_tail, "BUG"):
+        return "BUG"
+    return "ERROR"
+
+
+def outcome(runs: list[Run]) -> str:
+    """Collapse repeats: all FIXED, all BUG, FIXED/BUG mix is FLAKY, any ERROR is ERROR."""
+    kinds = {classify(r) for r in runs}
+    if not kinds or "ERROR" in kinds:
+        return "ERROR"
+    return kinds.pop() if len(kinds) == 1 else "FLAKY"
+
+
+def host() -> dict:
+    return {"os": platform.platform(), "python": "3.12 (uv)", "runner_python": sys.version.split()[0]}
+
+
+def as_dict(r: Run) -> dict:
+    return asdict(r)

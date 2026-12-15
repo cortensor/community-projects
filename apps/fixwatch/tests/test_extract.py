@@ -1,0 +1,193 @@
+"""Offline extractor tests: no model, no network, no openminion venvs."""
+import json
+
+import pytest
+
+from fixwatch import agree, extract
+from fixwatch.extract import add_usage, decide, digest, fix_not_in_wheel, make_approval, make_try_check, normalise
+
+
+def test_proof_needs_bug_marker_at_line_start():
+    debug = [{"version": "0.1.18", "rc": 1, "stdout": "DEBUG: loading config\n", "code": "x"}]
+    assert decide(1, "0.1.18", debug, "").status == "CANNOT_REPRODUCE"
+    bug = [{"version": "0.1.18", "rc": 1, "stdout": "loading\nBUG: seen\n", "code": "x"}]
+    assert decide(1, "0.1.18", bug, "").status == "READY"
+
+
+@pytest.fixture
+def gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(extract, "APPROVED", tmp_path / "approved.json")
+    shown, answers = [], []
+    monkeypatch.setattr("builtins.print", lambda *a, **k: shown.append(" ".join(map(str, a))))
+    monkeypatch.setattr("builtins.input", lambda _: answers.pop(0))
+    return shown, answers
+
+
+RAW = 'import sys\\nprint("café")\\nsys.exit(1)'  # one line with literal \n, as small models send it
+
+
+def test_approved_string_is_the_executed_string(gate, monkeypatch):
+    shown, answers = gate
+    ran = []
+    monkeypatch.setattr(extract.runner, "run_once",
+                        lambda p, v, timeout: ran.append(p.read_text(encoding="utf-8")) or
+                        extract.runner.Run(v, 1, 0, "BUG: x", "", ""))
+    answers.append("y")
+    assert make_approval(False)("try_check", {"code": RAW, "version": "0.1.18"}, "id")
+    log = []
+    make_try_check(log)(code=RAW, version="0.1.18")
+    code = normalise(RAW)
+    assert code == 'import sys\nprint("café")\nsys.exit(1)'  # non-ASCII survives the decode
+    assert ran == [code] and log[0]["code"] == code and code in shown[0]
+    assert digest(code, "0.1.18") in json.loads(extract.APPROVED.read_text())
+
+
+def test_version_is_validated_and_part_of_the_hash(gate, monkeypatch):
+    shown, answers = gate
+    approve = make_approval(False)
+    answers += ["y", "n"]
+    assert approve("try_check", {"code": "x", "version": "0.1.18"}, "a")
+    assert not approve("try_check", {"code": "x", "version": "0.1.19"}, "b")  # asked again, human said no
+    assert not approve("try_check", {"code": "x", "version": "../../x"}, "c")  # denied without asking
+    assert answers == []
+    monkeypatch.setattr(extract.runner, "run_once", lambda *a, **k: pytest.fail("must not run"))
+    assert "error" in make_try_check([])(code="x", version="9.9.9")
+
+
+def test_auto_approval_does_not_count_as_human(gate):
+    shown, answers = gate
+    assert make_approval(True)("try_check", {"code": "x", "version": "dev"}, "a")
+    assert json.loads(extract.APPROVED.read_text()) == {digest("x", "dev"): {"by": "auto"}}
+    answers.append("n")
+    assert not make_approval(False)("try_check", {"code": "x", "version": "dev"}, "b")
+    assert answers == []  # the human was asked
+
+
+def test_fix_not_in_wheel_rule():
+    docs = {"prs": [{"number": 656, "files": ["examples/sdk/a.py", "CHANGELOG.md"]},
+                    {"number": 728, "files": ["tests/x.py", "docs/y.md"]}]}
+    assert "#656, #728" in fix_not_in_wheel(docs)
+    docs["prs"][1]["files"].append("src/openminion/x.py")
+    assert fix_not_in_wheel(docs) is None
+    assert fix_not_in_wheel({"prs": []}) is None and fix_not_in_wheel(None) is None
+    assert fix_not_in_wheel({"prs": [{"number": 1, "files": []}]}) is None  # unknown files: let the agent look
+
+
+def test_fix_not_in_wheel_skips_the_model(monkeypatch):
+    monkeypatch.setattr(extract, "Agent", lambda *a, **k: pytest.fail("model must not be called"))
+    issue = {"number": 526, "title": "t", "body": "b", "createdAt": "2026-11-01T00:00:00Z"}
+    res = extract.extract(issue, fix={"prs": [{"number": 656, "files": ["examples/a.py"]}]})
+    assert res.status == "FIX_NOT_IN_WHEEL" and res.usage["llm_calls"] == 0
+
+
+def test_usage_sums_turns():
+    u = add_usage({}, {"input_tokens": 10, "llm_calls": 2, "duration_ms": 5})
+    add_usage(u, {"input_tokens": 1, "output_tokens": 3, "cache_read_tokens": 9})
+    assert u == {"input_tokens": 11, "output_tokens": 3, "llm_calls": 2, "tool_calls": 0, "tool_errors": 0,
+                 "duration_ms": 5, "turns": 2}
+
+
+def rec(verdict, fixed_in, outcome):
+    return {"verdict": {"verdict": verdict, "first_fixed_in": fixed_in}, "outcome": outcome}
+
+
+def test_agree_counts_and_lists_disagreements():
+    agent = {1: rec("FIXED", "0.1.18", {"0.1.17": "BUG", "0.1.18": "FIXED"}),
+             2: rec("FIXED", "0.1.19", {"0.1.18": "BUG", "0.1.19": "FIXED"}),
+             3: rec("STILL_REPRODUCES", None, {"0.1.18": "BUG"})}
+    golden = {1: agent[1], 2: rec("FIXED", "0.1.18", {"0.1.18": "FIXED"}),
+              3: rec("FIXED", "0.1.18", {"0.1.18": "FIXED"})}
+    s = agree.compare(agent, golden, {4: {"status": "NEEDS_SERVICE"}, 5: {"status": "CANNOT_REPRODUCE"}},
+                      {4: {"status": "NEEDS_SERVICE"}, 6: {"status": "FIX_NOT_IN_WHEEL"}},
+                      [{"llm_calls": 3, "input_tokens": 100}, {"llm_calls": 2, "input_tokens": 50}])
+    assert (s["compared"], s["agree"], s["fixed_in_compared"], s["fixed_in_agree"]) == (3, 2, 2, 1)
+    assert [n for n, _, _ in s["disagree"]] == [2, 3]
+    assert s["confusion"] == {("CHECK_RAN", "CHECK_RAN"): 3, ("NEEDS_SERVICE", "NEEDS_SERVICE"): 1}
+    assert s["usage"] == {"llm_calls": 5, "input_tokens": 150}
+    md = agree.render(s)
+    assert "2/3 (67%)" in md and "1/2 (50%)" in md and "### #3: agent STILL_REPRODUCES" in md and "| agent | BUG |" in md
+
+
+def test_packaging_only_fix_changes_the_wheel():
+    pr723 = {"prs": [{"number": 723, "files": ["CHANGELOG.md", "pyproject.toml"]}]}  # data/fixes.json #678
+    assert fix_not_in_wheel(pr723) is None
+    assert fix_not_in_wheel({"prs": [{"number": 2, "files": ["src_legacy/a.py", "src/other/b.py"]}]})
+
+
+GOOD = 'import sys\nr = f()\nbug_present = r is None\nif bug_present:\n    print("BUG: none")\n    sys.exit(1)\nprint("FIXED: ok")\n'
+TAUT = 'import sys\nbug_present = True\nif bug_present:\n    print(f"BUG: {1}")\n    sys.exit(1)\nprint("FIXED: ok")\n'
+BARE = 'import sys\nprint("BUG: always")\nsys.exit(1)\n'
+
+
+def test_tautological_check_is_not_ready():
+    assert not extract.unconditional_bug(GOOD) and extract.unconditional_bug(TAUT) and extract.unconditional_bug(BARE)
+    assert extract.unconditional_bug('if True:\n    print("BUG: x")\n')
+    run = lambda code, v="0.1.18", by="agent", out="BUG: x": {"by": by, "version": v, "rc": 1, "stdout": out, "code": code}
+    assert decide(1, "0.1.18", [run(GOOD)], "").status == "READY"
+    for code in (TAUT, BARE):
+        assert decide(1, "0.1.18", [run(code)], "").status == "CANNOT_REPRODUCE"  # no control run
+        assert decide(1, "0.1.18", [run(code), run(code, "0.1.27", "control")], "").status == "CANNOT_REPRODUCE"
+    # a control run that did not print BUG shows the script does depend on the version
+    fixed = dict(run(BARE, "0.1.27", "control", "FIXED: ok"), rc=0)
+    assert decide(1, "0.1.18", [run(BARE), fixed], "").status == "READY"
+    assert "without testing" in extract.feedback(run(TAUT), "0.1.18")
+    # L2: a control that crashed is not evidence the script depends on the version
+    crashed = dict(run(BARE, "0.1.27", "control", "Traceback"), rc=2)
+    assert decide(1, "0.1.18", [run(BARE), crashed], "").status == "CANNOT_REPRODUCE"
+
+
+# H2: bug_present bound to False, then to True in an except, does test something
+EXCEPT = ('import sys\nbug_present = False\ntry:\n    from openminion import thing\n    thing()\n'
+          'except ImportError:\n    bug_present = True\nif bug_present:\n    print("BUG: x")\n    sys.exit(1)\n'
+          'print("FIXED: ok")\n')
+
+
+def test_name_bound_to_two_literals_is_a_real_test():
+    assert extract.unconditional_bug(EXCEPT) is False
+    assert extract.unconditional_bug(EXCEPT.replace("bug_present = False", "bug_present = True"))
+
+
+def test_control_version_and_rc_releases(monkeypatch):
+    monkeypatch.setattr(extract, "RELEASES", {"0.1.27": "2026-11-01T00:00:00", "0.1.28rc1": "2026-12-01T00:00:00"})
+    assert extract.reported_version("2026-12-10T00:00:00Z") == "0.1.28rc1"  # used to crash on int("28rc1")
+    assert extract.control_version("0.1.27") == "0.1.28rc1" and extract.control_version("0.1.28rc1") == "dev"
+
+
+def test_agree_fixed_in_ranges_and_missing_versions():
+    agent = {1: rec("FIXED", ">0.1.20,<=0.1.23", {}), 2: rec("STILL_REPRODUCES", None, {}),
+             3: rec("FIXED", "<=0.1.21", {})}
+    golden = {1: rec("FIXED", "0.1.21", {}), 2: rec("STILL_REPRODUCES", None, {}), 3: rec("FIXED", "0.1.20", {})}
+    s = agree.compare(agent, golden, {}, {}, [])
+    assert (s["agree"], s["fixed_in_compared"], s["fixed_in_agree"], s["fixed_in_exact"]) == (3, 2, 2, 0)
+    assert s["disagree"] == []
+    assert not agree.fixed_in_consistent(">0.1.21,<=0.1.23", "0.1.21")
+    assert agree.fixed_in_consistent(">0.1.20,<=0.1.22", ">0.1.21,<=0.1.25")
+    assert not agree.fixed_in_consistent("<=0.1.20", ">0.1.20,<=0.1.22")
+
+
+def test_prompt_parts_fix_facts_example_and_import_hint():
+    fix = {"prs": [{"number": 500, "title": "fix(sdk): x", "files": ["src/openminion/tools/decorator.py", "tests/t.py"]}]}
+    assert extract.fix_facts(fix) == 'Merged fix PR(s):\n#500 "fix(sdk): x" (src/openminion/tools/decorator.py)'
+    assert extract.fix_facts(None) == "No merged fix PR is recorded."
+    assert "positional-only" not in extract.instructions_for(474) and "positional-only" in extract.instructions_for(612)
+    last = {"rc": 1, "stdout": "", "stderr": "ModuleNotFoundError: No module named 'openminion.freshness'", "code": "x"}
+    assert "issue's repro code" in extract.feedback(last, "0.1.14")
+
+
+def test_attempts_are_scrubbed_of_home_path():
+    log = [{"by": "agent", "version": "0.1.14", "rc": 2, "code": "x", "stdout": "",
+            "stderr": f"File {extract.HOME}\\x.py, line 1"}]
+    trail = decide(1, "0.1.14", log, "").attempts
+    assert trail[0]["stderr"] == "File ~\\x.py, line 1" and trail[0]["rc"] == 2
+
+
+def test_ollama_preflight_refuses_small_context(monkeypatch, tmp_path):
+    from fixwatch import cli
+    (tmp_path / ".openminion").mkdir()
+    (tmp_path / ".openminion" / "agents.json").write_text(json.dumps({"providers": {"ollama": {"model": "m"}}}))
+    monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
+    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: 4096)
+    with pytest.raises(SystemExit, match="num_ctx 4096"):
+        cli.preflight()
+    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: 12288)
+    cli.preflight()
