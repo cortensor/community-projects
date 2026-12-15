@@ -126,6 +126,12 @@ $ head -2 runs/trace.jsonl
 {"schema_version": "openminion.phase-status.v1", "trace_id": "prep-6fbd9c600855", "status_key": "analyzing", "label": "Analyzing request...", "sequence": 2}
 ```
 
+Running the trace needs a configured provider, exactly like `review` on its own:
+`openminion setup` plus either a provider key or a local Ollama model. There is no
+bundled run in this repository, so the first trace is the one you produce. What you
+get is one line per event the runtime emits, and then a `run_summary` line carrying
+the verdict, the score, the run id and the session id.
+
 `--timeout` raises the runtime's 90-second per-turn ceiling, which a slow local
 provider needs: `--timeout 600` against Ollama on a laptop. The writer itself is
 `src/pr_conformance/trace.py` and needs no model, no key and no network, which is
