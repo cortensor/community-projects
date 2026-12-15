@@ -59,6 +59,8 @@ def build_isolated_runtime(
         if base_url:
             provider_cfg.base_url = base_url
         provider_cfg.timeout_seconds = int(timeout_seconds)
+        if hasattr(provider_cfg, "tool_call_strategy"):
+            provider_cfg.tool_call_strategy = "native"
     elif normalized_provider != "echo":
         raise ValueError(f"Unsupported provider: {provider!r}")
 

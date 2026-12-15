@@ -251,3 +251,39 @@ def test_explicit_error_handling_for_provider_validation_and_timeout(tmp_path: P
                 api_mode="openai_chat",
                 timeout_seconds=1,
             )
+
+
+def test_ollama_runtime_uses_native_tools_and_cli_live_flags(tmp_path: Path) -> None:
+    from cortensor_poi_sentinel.cli import build_parser
+
+    rt = build_isolated_runtime(
+        state_dir=tmp_path / "state_ollama",
+        provider="ollama",
+        model="qwen2.5:14b",
+        timeout_seconds=180,
+    )
+    try:
+        assert rt.config.providers.ollama.model == "qwen2.5:14b"
+        assert rt.config.providers.ollama.timeout_seconds == 180
+        assert rt.config.providers.ollama.tool_call_strategy == "native"
+    finally:
+        rt.close()
+
+    args = build_parser().parse_args(
+        [
+            "audit",
+            "examples/sample_cortensor_app",
+            "--provider",
+            "ollama",
+            "--model",
+            "qwen2.5:14b",
+            "--timeout",
+            "180",
+            "--report-dir",
+            "docs/examples",
+        ]
+    )
+    assert args.provider == "ollama"
+    assert args.model == "qwen2.5:14b"
+    assert args.timeout == 180
+    assert args.report_dir == "docs/examples"

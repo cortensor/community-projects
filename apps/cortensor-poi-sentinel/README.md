@@ -4,7 +4,7 @@
 
 Built for **Cortensor Hackathon #5** (DoraHacks `#2418`, Cortensor Mainnet Full Alpha).
 
-- **Demo Video (56s):** [Watch / Download `cortensor-poi-sentinel_emma.mp4`](https://github.com/XYZyrAI/cortensor-poi-sentinel/releases/download/v0.1.0/cortensor-poi-sentinel_emma.mp4)
+- **Demo Video (71.8s):** [Watch / Download `cortensor-poi-sentinel_emma.mp4`](https://github.com/XYZyrAI/cortensor-poi-sentinel/releases/download/v0.1.0/cortensor-poi-sentinel_emma.mp4)
 - **Standalone Repository:** https://github.com/XYZyrAI/cortensor-poi-sentinel
 
 ## What It Does
@@ -44,9 +44,24 @@ python -m venv .venv
 .\.venv\Scripts\cortensor-poi-sentinel.exe stream-demo
 ```
 
-## Live Cortensor / Ollama / OpenRouter Usage
+## Live Real-Model Run (Ollama `qwen2.5:14b`) & Cortensor Usage
 
-Set your endpoint and API key (never commit `.env` or inline keys):
+Verified live against local Ollama (`qwen2.5:14b`, `43.59s`, `critic.grounded: true`, approval-gated report written):
+
+```powershell
+.\.venv\Scripts\cortensor-poi-sentinel.exe audit examples\sample_cortensor_app `
+  --provider ollama `
+  --model qwen2.5:14b `
+  --timeout 180 `
+  --write-report `
+  --allow-write `
+  --report-dir docs\examples
+```
+
+- Recorded live JSON output: [`docs/examples/live-ollama-qwen2.5-14b-audit.json`](docs/examples/live-ollama-qwen2.5-14b-audit.json)
+- Approval-gated Markdown report: [`docs/examples/live-ollama-qwen2.5-14b-report.md`](docs/examples/live-ollama-qwen2.5-14b-report.md)
+
+For Cortensor Router / Portal (never commit `.env` or inline keys):
 
 ```powershell
 $env:CORTENSOR_API_KEY = "your_cortensor_key"

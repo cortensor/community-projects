@@ -45,9 +45,12 @@ def build_parser() -> argparse.ArgumentParser:
     audit_cmd.add_argument("--model", default=None)
     audit_cmd.add_argument("--base-url", default=None)
     audit_cmd.add_argument("--api-mode", default="openai_chat")
+    audit_cmd.add_argument("--endpoint", action="append", default=None, help="Endpoint URL to probe for PoI consensus (repeatable)")
+    audit_cmd.add_argument("--timeout", type=int, default=None, help="Per-turn timeout in seconds (default: 30 mock, 180 live)")
     audit_cmd.add_argument("--offline-mock", action="store_true", help="Use local MockCortensorRouter")
     audit_cmd.add_argument("--write-report", action="store_true")
     audit_cmd.add_argument("--allow-write", action="store_true")
+    audit_cmd.add_argument("--report-dir", default=None, help="Directory for poi-audit-report.md (defaults to temp dir)")
     audit_cmd.add_argument("--bundle-out", default=None)
 
     stream_cmd = sub.add_parser("stream-demo", help="Run APIRuntime.submit_turn() streaming demo.")
@@ -101,18 +104,21 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             bundle_out = Path(args.bundle_out) if args.bundle_out else None
+            report_dir = Path(args.report_dir) if args.report_dir else (tmp_path / "reports")
+            timeout_s = args.timeout if args.timeout is not None else (30 if args.offline_mock else 180)
             try:
                 if args.offline_mock:
                     with MockCortensorRouter() as router:
                         report = run_poi_audit(
                             workspace_dir=Path(args.workspace),
                             state_dir=tmp_path / "state",
-                            report_dir=tmp_path / "reports",
+                            report_dir=report_dir,
                             provider="cortensor",
                             model=args.model or "gpt-oss-20b",
                             base_url=router.base_v1_url,
                             api_mode="openai_chat",
-                            endpoints=[router.v2_completions_url, router.chat_completions_url],
+                            endpoints=args.endpoint or [router.v2_completions_url, router.chat_completions_url],
+                            timeout_seconds=timeout_s,
                             write_report=args.write_report,
                             allow_write_approval=args.allow_write,
                             bundle_path=bundle_out,
@@ -121,11 +127,13 @@ def main(argv: list[str] | None = None) -> int:
                     report = run_poi_audit(
                         workspace_dir=Path(args.workspace),
                         state_dir=tmp_path / "state",
-                        report_dir=tmp_path / "reports",
+                        report_dir=report_dir,
                         provider=args.provider,
                         model=args.model,
                         base_url=args.base_url,
                         api_mode=args.api_mode,
+                        endpoints=args.endpoint,
+                        timeout_seconds=timeout_s,
                         write_report=args.write_report,
                         allow_write_approval=args.allow_write,
                         bundle_path=bundle_out,

@@ -128,7 +128,7 @@ def run_poi_audit(
             ledger.consensus.model_dump() if ledger.consensus is not None else None
         )
         primary_prompt = (
-            "Inspect the workspace config using inspect_workspace_config, combine with the "
+            'Call inspect_workspace_config(target_subdir="") to inspect the workspace, combine with the '
             f"recorded PoI consensus snapshot ({json.dumps(consensus_snapshot)}), and return "
             "a strict JSON PoIAuditVerdict."
         )
@@ -137,8 +137,14 @@ def run_poi_audit(
             name="poi-sentinel",
             runtime=active_runtime,
             instructions=(
-                "You are Cortensor PoI Sentinel. Always call inspect_workspace_config before "
-                "producing a PoIAuditVerdict JSON object grounded strictly in observed data."
+                'You are Cortensor PoI Sentinel. Always call inspect_workspace_config with target_subdir="" first, '
+                "then output ONLY a valid JSON object (no prose) matching PoIAuditVerdict with exact keys: "
+                '"verdict" ("PASS"|"WARN"|"FAIL"), '
+                '"consensus_score" (float 0.0..1.0; use 1.0 if consensus snapshot is null), '
+                '"agreement_ratio" (float 0.0..1.0; use 1.0 if consensus snapshot is null), '
+                '"hygiene_issue_count" (int matching observed hygiene_issue_count from inspect_workspace_config), '
+                '"verified_claims" (list[str]), "findings" (list[str]), "summary" (str), '
+                '"recommended_actions" (list[str]). Ground every number strictly in observed tool output.'
             ),
             tools=[tools_map["inspect_workspace_config"], tools_map["probe_poi_consensus"]],
             forced_tools=["inspect_workspace_config"],
@@ -155,8 +161,10 @@ def run_poi_audit(
                 primary_agent,
                 name="poi-critic",
                 instructions=(
-                    "Verify the primary agent's claimed metrics against recorded evidence by "
-                    "calling verify_evidence_claims, then return CriticReview JSON."
+                    "Call verify_evidence_claims passing the exact JSON object string from "
+                    "CLAIMED_METRICS= as claimed_metrics_json, then return ONLY a strict JSON "
+                    'object matching CriticReview with exact keys: "grounded" (bool), '
+                    '"unverified_claims" (list[str]), "notes" (str).'
                 ),
                 tools=[tools_map["verify_evidence_claims"]],
                 output_type=CriticReview,
@@ -170,7 +178,10 @@ def run_poi_audit(
                 }
             )
             critic_result = critic.run(
-                f"Verify these claimed audit metrics.\nCLAIMED_METRICS={claimed_json}"
+                "Call verify_evidence_claims with claimed_metrics_json equal to the CLAIMED_METRICS JSON "
+                "below, and reply ONLY with a strict JSON object containing keys "
+                '"grounded" (bool), "unverified_claims" (list[str]), and "notes" (str).\n'
+                f"CLAIMED_METRICS={claimed_json}"
             )
             critic_review: CriticReview = critic_result.output
 
@@ -179,13 +190,20 @@ def run_poi_audit(
             with Agent(
                 name="poi-reporter",
                 runtime=active_runtime,
-                instructions="Write the verified audit report using write_audit_report.",
+                instructions=(
+                    'Call write_audit_report with filename="poi-audit-report.md" and content '
+                    "containing a concise Markdown PoI audit report."
+                ),
                 tools=[tools_map["write_audit_report"]],
                 forced_tools=["write_audit_report"],
                 session_id=session_id,
             ) as reporter:
                 reporter.run(
-                    "Write the PoI audit report markdown file.",
+                    (
+                        'Write "poi-audit-report.md" via write_audit_report summarizing: '
+                        f"verdict={verdict.verdict}, hygiene_issue_count={verdict.hygiene_issue_count}, "
+                        f"agreement_ratio={verdict.agreement_ratio}, critic_grounded={critic_review.grounded}."
+                    ),
                     timeout_seconds=float(timeout_seconds),
                     approval_callback=default_approval_callback(allow_write_approval),
                 )
