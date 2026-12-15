@@ -1,0 +1,36 @@
+# Rehearsal plan for OpenMinion's own example skill "plan-checkpoints".
+# Paths are relative to this file. Checks come from the skill's "# Checks" section unless you list them here.
+skill: ../skills/plan-checkpoints
+neighbors:            # similar-topic skills the picker must NOT confuse with the one under test
+  - ../skills/meeting-notes
+  - ../skills/release-notes
+cases:
+  - id: billing-rollout
+    request: "We're shipping a new billing page next month. Break the rollout into stages I can tick off as we go."
+    expect: use
+  - id: sqlite-to-postgres
+    request: "Help me plan moving our app from SQLite to Postgres without breaking production."
+    expect: use
+  - id: onboarding-redo
+    request: "I need a step-by-step plan, with checkpoints, for redoing our user onboarding flow."
+    expect: use
+  - id: weekend-rust
+    request: "Lay out how I should learn enough Rust this weekend to build a small CLI tool, with ways to check I'm on track."
+    expect: use
+    note: "no planning keywords on purpose; a good picker still chooses the skill"
+  - id: capital-of-kenya
+    request: "What's the capital of Kenya?"
+    expect: skip
+  - id: standup-summary
+    request: "Summarize these standup notes: Ana fixed the login bug; Bo is blocked on API keys; Chi starts the billing page tomorrow."
+    expect: skip
+    note: "mentions the billing page; belongs to meeting-notes"
+  - id: release-notes
+    request: "Write release notes for v2.3: dark mode, faster search, fixed CSV export."
+    expect: skip
+  - id: haiku
+    request: "Write a haiku about Monday mornings."
+    expect: skip
+thresholds:
+  trigger_accuracy: 0.8
+  checks_pass_rate: 0.75

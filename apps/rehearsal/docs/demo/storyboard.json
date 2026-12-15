@@ -1,0 +1,55 @@
+{
+  "scenes": [
+    {"type": "card", "title": "Rehearsal", "seconds": 7,
+     "lines": ["Dress rehearsals for OpenMinion agent skills.", "",
+               "Does the agent pick the skill at the right moments?",
+               "Does the whole recipe reach the model?",
+               "Does the answer follow the skill's own checks?"],
+     "footer": "Cortensor Hackathon #5 · openminion==0.1.26 · github.com/Nailer/rehearsal"},
+    {"type": "card", "title": "What you will see", "seconds": 7,
+     "lines": ["Real commands in a real terminal, recorded on 15 Dec 2026.",
+               "Long waits are shortened: the clock at the top right shows the real time.",
+               "Captions were added afterwards. There is no sound."]},
+
+    {"type": "term", "file": "casts/1-check.cast", "title": "1 · free check, no key, no model", "max_idle": 1.5, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "A free check (no key, no model): what OpenMinion keeps from a skill, and how much of it reaches the model."},
+       {"at": 43.794, "hold": 8, "text": "OpenMinion stores all 8 steps and checks of its own example skill, but the model gets a ~116-token block: 12% of it word for word, and none of its three checks word for word."},
+       {"at": 43.7984, "hold": 7, "text": "Our revised copy moves the three checks into the Skill Card, the part that does arrive: all three now reach the model word for word."}
+     ]},
+
+    {"type": "term", "file": "casts/2-replay-original.cast", "title": "2 · a real rehearsal, replayed with no key", "max_idle": 1.5, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "This replays a recorded live run of OpenMinion's own example skill (Cerebras, gpt-oss-120b): 8 practice requests, 4 that should use the skill and 4 that should not."},
+       {"at": 63.5154, "hold": 7, "text": "Replaying runs the real OpenMinion runtime against the recorded model replies (no key, no network) and confirms the same result as the live run."},
+       {"at": 63.5313, "hold": 9, "text": "The picker was right 7 of 8 times. OpenMinion showed 2 users a canned \"please restate the task\" reply and 1 user the model's raw tool-call JSON. Rehearsal grades what the model wrote."},
+       {"at": 63.5365, "hold": 7, "text": "The model never received Steps 2-5 or the \"2-5 checkpoints\" check, and that check failed in every graded answer."},
+       {"at": 63.5407, "hold": 7, "text": "Verdict FAIL: 2 of 9 checks passed. The advice: put what the model must follow at the very start of the skill."}
+     ]},
+
+    {"type": "term", "file": "casts/3-live-revised.cast", "title": "3 · live: our revised copy, Cerebras gpt-oss-120b", "max_idle": 2.0, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "Now a live run of our revised copy through a real OpenMinion Agent on Cerebras gpt-oss-120b (free tier). Same 8 requests, same checks, same 75% pass mark."},
+       {"at": 9.75, "hold": 6, "text": "Rehearsal stages the skill in a throwaway OpenMinion home, so your own agent is never touched. Calls are paced 15 s apart to fit the free tier."},
+       {"at": 56.14, "hold": 5, "text": "The real run took 10 minutes (see the clock); the waits are cut here. Every model call is recorded, so anyone can replay this run without a key."},
+       {"at": 603.4087, "hold": 9, "text": "The picker was right 8 of 8 times, and the skill's three checks now reach the model word for word. One answer again reached the user as raw JSON."},
+       {"at": 603.4127, "hold": 6, "text": "The block is still cut at ~114 tokens: none of the five Procedure steps arrive."},
+       {"at": 603.4183, "hold": 10, "text": "Verdict FAIL: 7 of 12 checks passed (58%; the original got 22%). Every plan broke \"2-5 checkpoints\" with 6 to 10 stages, even with \"never more\" in the card."}
+     ]},
+
+    {"type": "term", "file": "casts/4-admit-refused.cast", "title": "4 · admit: only a passing rehearsal switches a skill on", "max_idle": 1.5, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "rehearse admit switches a skill on in your own OpenMinion, with a passing rehearsal report as the evidence."},
+       {"at": 4.1552, "hold": 8, "text": "This rehearsal failed, so admit refuses (exit code 1). We report every run as it came out: no lowered pass mark, no different judge."}
+     ]},
+
+    {"type": "card", "title": "What it found in OpenMinion 0.1.26", "seconds": 14,
+     "lines": ["A picked skill reaches the model as a ~120-token block; its Checks section is cut off (openminion#1184)",
+               "`openminion skill test` says \"passed\" while the portable-format check fails (#1185)",
+               "The skill picker never sees `description` or `when_to_use` (#1186)",
+               "12 of 48 live answers were swapped for a canned reply (known: #719; our numbers added)",
+               "3 of 48 live answers reached the user as raw tool-call JSON (new; in docs/FINDINGS.md)", "",
+               "Try it free: pip install -e .  then  rehearse check <your skill folder>"],
+     "footer": "github.com/Nailer/rehearsal · MIT · built with Claude Code (disclosed in the README)"}
+  ]
+}
