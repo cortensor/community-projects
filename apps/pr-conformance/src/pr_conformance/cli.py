@@ -85,6 +85,7 @@ def cmd_review(args) -> int:
     from openminion.api import AgentOutputValidationError
 
     from pr_conformance.agent import build_agent
+    from pr_conformance.trace import TurnTraceWriter
 
     snapshot = _snapshot_from_args(args)
     result = _check(snapshot)
@@ -106,6 +107,8 @@ def cmd_review(args) -> int:
         )
 
     agent = build_agent(approval_callback=None if not args.save else _ask)
+    trace = TurnTraceWriter(args.trace) if args.trace else None
+    on_delta = trace if trace else None
     try:
         with agent:
             run = None
@@ -113,13 +116,17 @@ def cmd_review(args) -> int:
             for attempt in range(3):
                 try:
                     if attempt == 0:
-                        run = agent.run(prompt)
+                        run = agent.run_stream(
+                            prompt, on_delta=on_delta, timeout_seconds=args.timeout
+                        )
                     else:
-                        run = agent.run(
+                        run = agent.run_stream(
                             "Your previous answer did not match the schema: "
                             f"{last_error}. Return the JSON object only, "
                             "with the exact keys and the allowed verdict values.",
                             resume=True,
+                            on_delta=on_delta,
+                            timeout_seconds=args.timeout,
                         )
                     break
                 except AgentOutputValidationError as exc:
@@ -142,6 +149,18 @@ def cmd_review(args) -> int:
     payload["score"] = result.score
     payload["max_score"] = result.max_score
     print(json.dumps(payload, indent=2, ensure_ascii=False))
+    if trace is not None:
+        trace.summary(
+            pr=snapshot.get("pr"),
+            verdict=payload.get("verdict"),
+            score=payload["score"],
+            max_score=payload["max_score"],
+            run_id=run.run_id,
+            session_id=run.session_id,
+            events=trace.written,
+        )
+        trace.close()
+        print(f"trace written to {trace.path} ({trace.written} events)", file=sys.stderr)
     return 0
 
 
@@ -173,6 +192,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_rev.add_argument("--fixture")
     p_rev.add_argument("--check-only", action="store_true")
     p_rev.add_argument("--save", action="store_true", help="let the agent save the verdict after approval")
+    p_rev.add_argument(
+        "--timeout",
+        type=float,
+        default=None,
+        help="seconds to allow one model turn, for slow local providers",
+    )
+    p_rev.add_argument(
+        "--trace",
+        help="write the OpenMinion turn-stream to this JSONL file, one event per line",
+    )
     p_rev.set_defaults(func=cmd_review)
     return parser
 
