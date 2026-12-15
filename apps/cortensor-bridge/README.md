@@ -1,6 +1,8 @@
 # cortensor-bridge
 
-`cortensor-bridge` is a reusable OpenMinion `0.1.25` local manifest plugin and streamed cutover workbench for Cortensor Mainnet Alpha. It helps builders move an OpenMinion agent configuration from local or hosted OpenAI-compatible testing to Cortensor Portal (`/v1`) or Cortensor Router (`/api/v2/completions`) with endpoint checks, PoI consistency probes, posture audits, and approval-gated config generation.
+[![CI](https://github.com/Terrakin99/cortensor-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Terrakin99/cortensor-bridge/actions/workflows/ci.yml)
+
+`cortensor-bridge` is a reusable OpenMinion `0.1.27` local manifest plugin and streamed cutover workbench for Cortensor Mainnet Alpha. It helps builders move an OpenMinion agent configuration from local or hosted OpenAI-compatible testing to Cortensor Portal (`/v1`) or Cortensor Router (`/api/v2/completions`) with endpoint checks, PoI consistency probes, posture audits, and approval-gated config generation.
 
 Built for Cortensor Hackathon #5 (MIT License).
 
@@ -53,18 +55,17 @@ python examples/run_live_verification.py --portal-only
 
 ## Live Real-Model Verification Summary
 
-Recorded in `examples/live_runs/live_verification_report.json` on `openminion==0.1.25` (Python 3.15.2, Windows):
+Recorded in `examples/live_runs/live_verification_report.json` (Cortensor Portal re-verified on `openminion==0.1.27` on `2026-12-15`, Python 3.15.2, Windows; Gemini, Gemma 4, and Groq rows retained from the earlier multi-provider run):
 
 | Provider / Model | Check | Outcome | Observed Numbers |
 |---|---|---|---|
-| Cortensor Portal (`api.cortensor.app/v1`) | `GET /v1/models` | Pass | HTTP 200 (`879-2,228ms`), lists `gemma4`, `oss-120b`, `oss-20b`, `qwen` |
-| Cortensor Portal (`oss-20b`) | `check_tool_fidelity` (3 runs) | Pass | `100%` valid JSON, `100%` exact sum, `100%` PoI agreement, `21.5s` p50 |
-| Cortensor Portal (`oss-20b`) | Streaming SSE + compact tool call | Pass | SSE `20.7s` (`delta.reasoning` + `delta.content`); native tool call `16.1-25.8s` |
-| Cortensor Portal (`oss-20b`) | `/v1/completions` & `/v1/messages` | Pass (with quirk) | `/v1/completions` `18.8s` (nested `data.choices` envelope); `/v1/messages` `17.4s` |
-| Cortensor Portal (`oss-20b`) | `CortensorProvider(api_mode="openai_chat")` | Pass | `17.9-18.2s`, `97-98` total tokens (`api_key` passed directly) |
-| Cortensor Portal (`gemma4`) | `check_tool_fidelity` (3 runs) | Pass (with timeout) | `100%` valid JSON, `100%` PoI agreement, `14.8s` p50; `max_tokens=64` & tools timed out at `60s` |
-| Cortensor Portal (`qwen`) | `check_tool_fidelity` (2 runs) | Fail | `run_1` timed out at `45s`, `run_2` returned HTTP `503` (`5.0s`) |
-| Cortensor Portal (`oss-20b`) | `openminion doctor` + `submit_turn` | Partial / Fail | Static doctor `22 ok, 0 fail`; `doctor --check-turn` (`77.5s`) & Brain `submit_output` hit HTTP `502` schema mismatch (`53.4-77.1s`) / `turn_timeout` at `180s` |
+| Cortensor Portal (`api.cortensor.app/v1`) | `GET /v1/models` | Pass | HTTP 200 (`799-940ms`), lists `gemma4`, `oss-120b`, `oss-20b`, `qwen` |
+| Cortensor Portal (`oss-20b`) | `probe_endpoint` + `check_tool_fidelity` (3 runs) | Pass | `probe_endpoint` HTTP 200 (`27.6s`, 0 findings); `100%` valid JSON, `100%` exact sum, `100%` PoI agreement, `21.5s` p50 (`23.0s` max) |
+| Cortensor Portal (`oss-20b`) | `/v1/completions` & `/v1/messages` | Pass (with quirk) | `/v1/completions` `16.1s` (nested `data.choices` envelope); `/v1/messages` `22.3s` |
+| Cortensor Portal (`oss-20b`) | `CortensorProvider(api_mode="openai_chat")` | Pass | `17.8s`, `97` total tokens (`api_key` passed directly) |
+| Cortensor Portal (`gemma4`) | `check_tool_fidelity` (3 runs) | Pass | `100%` valid JSON, `100%` exact sum, `100%` PoI agreement, `21.1s` p50 (`26.6s` max) |
+| Cortensor Portal (`qwen`) | `check_tool_fidelity` (2 runs) | Fail | `run_1` and `run_2` both timed out at `45s` |
+| Cortensor Portal (`oss-20b`) | `openminion doctor` + `submit_turn` (`0.1.27`) | Partial / Fail | Static doctor `22 ok, 4 warn, 0 fail`; `doctor --check-turn` timed out at `90s`; `submit_turn` audit/deny/allow turns all hit `turn_timeout` at `180s` |
 | Gemini `gemini-3.1-flash-lite-preview` | `openminion doctor --check-turn --json` | Pass | `23` ok, `4` warn, `0` fail |
 | Gemini `gemini-3.1-flash-lite-preview` | `submit_turn` read-only `audit_posture` | Pass | `8.3s`, `1` tool call, `28` chunks |
 | Gemini `gemini-3.1-flash-lite-preview` | `submit_turn` streamed `deny` | Pass | `5.0s`, `1` approval chunk, `0` files written |
@@ -76,7 +77,7 @@ Recorded in `examples/live_runs/live_verification_report.json` on `openminion==0
 
 ## Upstream OpenMinion Issues Filed
 
-Every bug below was reproduced identically on PyPI `openminion==0.1.25` and `dev` (`e2689d8`) with scripts in `repros/`. All four issues were independently reproduced and confirmed by `@wireindevice` on `dev` (`e2689d8e`, `#1012` flagged high-priority). Fix PRs `#1013`, `#1014`, and `#1015` are parked in Draft while the OpenMinion core hold is active (follow-up >= Dec 13 UTC).
+Every bug below was reproduced identically on PyPI `openminion==0.1.25`, `dev` (`e2689d8`), and re-verified on PyPI `openminion==0.1.27` (`2026-12-15`) with scripts in `repros/`. All four issues were independently reproduced and confirmed by `@wireindevice` on `dev` (`e2689d8e`, `#1012` flagged high-priority). Fix PRs `#1013`, `#1014`, and `#1015` remain parked in Draft while the OpenMinion core hold is active.
 
 - [#1009](https://github.com/openminion/openminion/issues/1009): `api: APIRuntime.submit_turn() rejects omitted session_id and drops target` (Draft PR [#1013](https://github.com/openminion/openminion/pull/1013))
 - [#1010](https://github.com/openminion/openminion/issues/1010): `llm(cortensor): CortensorProvider fails on top-level "message" with valid choices and overrides explicit max_output_tokens below 4096` (Draft PR [#1014](https://github.com/openminion/openminion/pull/1014))
@@ -93,7 +94,7 @@ Additional documented findings and reproduction scripts live in `BUILDING_BLOCKS
 
 ## Documentation Index
 
-- `BUILDING_BLOCKS_TESTED.md`: Component-by-component OpenMinion 0.1.25 and model test matrix
+- `BUILDING_BLOCKS_TESTED.md`: Component-by-component OpenMinion 0.1.27 and model test matrix
 - `WHAT_WE_LEARNED.md`: Actionable SDK, Portal, and provider feedback
 - `STATUS.md`: Current project status and verification state
-- `RELEASE.md`: Release changelog (`v0.2.0`, `v0.1.0`)
+- `RELEASE.md`: Release changelog (`v0.3.0`, `v0.2.0`, `v0.1.0`)

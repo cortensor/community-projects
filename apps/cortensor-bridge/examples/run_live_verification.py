@@ -1,4 +1,4 @@
-"""Run live $0 model verification across Cortensor Portal, Gemini, Gemma 4, and Groq using OpenMinion 0.1.25."""
+"""Run live $0 model verification across Cortensor Portal, Gemini, Gemma 4, and Groq using OpenMinion 0.1.27."""
 
 from __future__ import annotations
 
@@ -646,7 +646,7 @@ def run_cortensor_portal(mod: Any, *, model: str = "oss-20b") -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run live OpenMinion 0.1.25 model verification.")
+    parser = argparse.ArgumentParser(description="Run live OpenMinion 0.1.27 model verification.")
     parser.add_argument(
         "--portal-only",
         action="store_true",
@@ -673,7 +673,7 @@ def main(argv: list[str] | None = None) -> int:
             report["cortensor_portal"] = run_cortensor_portal(mod, model=args.portal_model)
 
     serialized = json.dumps(report, indent=2) + "\n"
-    for forbidden in ("ctp_", "gsk_", "ghp_", "AQ.Ab8"):
+    for forbidden in ("ctp_", "gsk_", "sk-", "AIza", "ghp_", "github_pat_", "AQ.Ab8"):
         assert forbidden not in serialized, f"Potential secret prefix {forbidden} detected"
     out_path.write_text(serialized, encoding="utf-8")
     print("Wrote:", out_path, flush=True)

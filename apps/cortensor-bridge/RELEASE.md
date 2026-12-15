@@ -1,5 +1,14 @@
 # Release History
 
+## v0.3.0 (2026-12-15)
+
+- Upgraded package version to `0.3.0` (`pyproject.toml`, `src/cortensor_bridge/__init__.py`, `plugins/cortensor_bridge/cortensor_bridge.manifest.json`) and bumped pinned dependency to `openminion==0.1.27`.
+- Verified `11/11` automated tests (`pytest -v`), `0` ruff lint errors, `cortensor-bridge doctor --json`, and `cortensor-bridge simulate --json` on `openminion==0.1.27` with zero breaking changes.
+- Re-ran all 5 upstream reproduction scripts (`repros/repro_1_submit_turn.py` through `repro_5_submit_turn_replay.py`) on `openminion==0.1.27`: confirmed that issues `#1009`-`#1012` and the `build_recipe()` unknown `tool_id` rough edge (`repro_4`) still reproduce on `0.1.27`.
+- Re-verified live Cortensor Portal (`https://api.cortensor.app/v1`) on `2026-12-15` and refreshed `examples/live_runs/live_verification_report.json`: `/v1/models` (`940ms`), `/v1/completions` (`16.1s`), `/v1/messages` (`22.3s`), `CortensorProvider(api_mode="openai_chat")` (`17.8s`, `97` tokens), `oss-20b` PoI fidelity (`100%` JSON / `100%` PoI, `21.5s` p50), `gemma4` PoI fidelity (`100%` JSON / `100%` PoI, `21.1s` p50), `qwen` (both runs timed out at `45s`), static `openminion doctor --json` (`22 ok, 0 fail`), while `doctor --check-turn` (`90s` timeout) and full `submit_turn` Brain runs (`180s` `turn_timeout`) remain blocked on Portal `oss-20b`.
+- Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) testing Python `3.12` and `3.13` on `ubuntu-latest` (`ruff`, `pytest -v`, `cortensor-bridge doctor --json`, `cortensor-bridge simulate --json`) plus the CI status badge in `README.md`.
+- Expanded secret-prefix guards in `examples/run_live_verification.py` and updated `README.md`, `STATUS.md`, `PROJECTS.yml`, `BUILDING_BLOCKS_TESTED.md`, `WHAT_WE_LEARNED.md`, and `DORAHACKS_SUBMISSION.md`.
+
 ## v0.2.0 (2026-12-06)
 
 - Ran live verification against Cortensor Portal (`https://api.cortensor.app/v1`) across `/v1/models`, `/v1/chat/completions` (`oss-20b`, `gemma4`, `qwen`), `/v1/completions`, `/v1/messages`, `CortensorProvider(api_mode="openai_chat")`, `openminion doctor --check-turn --json`, and `APIRuntime.submit_turn()`.
