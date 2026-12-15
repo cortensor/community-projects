@@ -25,7 +25,7 @@ are fixed, each with a test (49 tests now, 6 of them through the real OpenMinion
 - **Recorder.** It needs a per-run local key, so other programs on the machine cannot spend your provider key.
   Paths written in JSON's escaped form (non-ASCII user names, Windows paths) are scrubbed too.
 - **Skill files.** Steps and checks under `##` headings, "Checklist" / "Validation"-style headings, a UTF-8
-  byte-order mark and Windows line ends. OpenMinion's 23 example skills parse exactly as before.
+  byte-order mark and Windows line ends. The 23 OpenMinion skills in the sweep parse exactly as before.
 - **Observation.** Skill ids match exactly (`release-notes` is no longer read as skill `notes`). An
   unrecognised picker prompt makes picks unknown, with a warning, instead of "not picked". Rehearsal warns
   when OpenMinion is not 0.1.26.
@@ -56,4 +56,4 @@ are fixed, each with a test (49 tests now, 6 of them through the real OpenMinion
   reads a typed judge's verdicts from the model's reply when OpenMinion drops them.
 - Recordings are scrubbed of local paths and carry the run's result, so `replay` confirms it reproduces it. A live
   Cerebras `gpt-oss-120b` run is included: `examples/recordings/plan-checkpoints.jsonl`.
-- Sweep of OpenMinion's 23 example skills (`scripts/sweep_openminion_examples.sh`), findings in `docs/FINDINGS.md`.
+- Sweep of 23 skills from OpenMinion's repo, its 22 examples and `docs/skills/blockchain-evm` (`scripts/sweep_openminion_examples.sh`), findings in `docs/FINDINGS.md`.

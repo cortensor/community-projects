@@ -9,9 +9,9 @@ after the owner's go.
 - [x] Starred and forked `openminion/openminion` (Nailer)
 - [ ] Followed `openminion` and `cortensor` on GitHub and X (owner's accounts; the CLI token cannot follow)
 - [x] Live rehearsals with a real model: six runs on Cerebras `gpt-oss-120b`; two recordings in `examples/recordings/` replay to the same result
-- [x] Demo video, 3 minutes: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@8f101db/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
+- [x] Demo video, 3 minutes: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
 - [x] Issues filed upstream for the new findings: [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187), plus live numbers on [#719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067) and evidence on [#1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594) (15 Dec, as Nailer)
-- [ ] PR to `cortensor/community-projects` adding `apps/rehearsal/`
+- [x] PR to `cortensor/community-projects` adding `apps/rehearsal/`: [#213](https://github.com/cortensor/community-projects/pull/213) (16 Dec)
 - [ ] DoraHacks BUIDL submitted (deadline: 18 Dec 2026, Pacific time)
 - [x] AI assistance disclosed (README, "How this was built")
 
@@ -30,7 +30,7 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 `rehearse admit` switches a skill on only with a passing report as its verification evidence.
 
 - **Public repo:** https://github.com/Nailer/rehearsal
-- **Demo video (3 min):** https://cdn.jsdelivr.net/gh/Nailer/rehearsal@8f101db/docs/demo/rehearsal-demo.mp4 (plays in the browser; the file is `docs/demo/rehearsal-demo.mp4` in the repo)
+- **Demo video (3 min):** https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4 (plays in the browser; the file is `docs/demo/rehearsal-demo.mp4` in the repo)
 - **OpenMinion SDK:** `openminion==0.1.26` (Python 3.11+; built and tested on 3.12, macOS; CI on Linux)
 - **Tests:** 49 (`pytest`), 6 of them through the real OpenMinion runtime, including replays of both saved live runs
 - **Live runs:** Cerebras `gpt-oss-120b`, six rehearsals of 8 practice requests (48 turns). Two recordings are in
@@ -38,18 +38,20 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 
 ## Headline findings
 - **The model gets ~120 tokens of a selected skill.** OpenMinion stores the whole recipe, but in a plain SDK turn
-  the model receives a block of about 120 tokens, then `[truncated]` (`skills_tokens=120`). 21 of the 23
-  example skills OpenMinion ships are cut off, and none of their 55 checks arrives word for word. Filed as
-  openminion#1184.
+  the model receives a block of about 120 tokens, then `[truncated]` (`skills_tokens=120`). 21 of 23 skills
+  in OpenMinion's repo (its 22 examples and one docs skill) are cut off, and none of their 55 checks arrives
+  word for word. Filed as openminion#1184; an OpenMinion team member confirmed the cut and found a second
+  cause (the plan phase leaves the checks out by design).
 - **Following that advice helps only so far.** A revised copy with its checks in the Skill Card got all three to
   the model; checks passed rose from 22% to 58%, but the plans still ignored "2-5 checkpoints", so it still FAILs
   and `rehearse admit` refuses it. We did not lower the pass mark or change the judge.
 - **OpenMinion swapped 12 of 48 live answers for a canned "please restate the task" reply** while reporting the
   turn as completed (known: #719, #895; our numbers added), and **showed 3 users the model's raw tool-call JSON**
   (new). Rehearsal flags both and grades what the model wrote.
-- `skill test` says "passed" for 21 example skills that fail its own portable-format check, and the picker never
-  sees `description` or `when_to_use` (filed as #1185, #1186; plus #1187 to name the selected skill in the result).
-  Details and reproduction steps: `docs/FINDINGS.md`.
+- `skill test` says "passed" by default for 21 skills that fail its own portable-format check (by design, the
+  maintainers say; they treat the output as unclear), and the picker is not shown front-matter `when_to_use`
+  (filed as #1185, #1186; plus #1187 to name the selected skill in the result). All four were triaged by the
+  OpenMinion team as `maintainer-investigation`. Details, their replies and reproduction steps: `docs/FINDINGS.md`.
 
 ## Hackathon #5 checklist
 - [x] Starred & forked `openminion/openminion`
@@ -82,13 +84,13 @@ It prints a scorecard, keeps a recording anyone can replay with no key, and swit
 passing report as its verification evidence. A free check (`rehearse check`) needs no key at all.
 
 What it found on `openminion==0.1.26`: the model receives only ~120 tokens of a selected skill, so steps after
-the first and the Checks section never arrive (21 of the 23 example skills OpenMinion ships are cut off). In six
+the first and the Checks section never arrive (21 of 23 skills in OpenMinion's repo are cut off). In six
 live runs on Cerebras `gpt-oss-120b` (48 turns), OpenMinion swapped 12 answers for a canned reply while reporting
 success, and showed 3 users the model's raw tool-call JSON. We then followed our own advice: a revised skill got
 all its checks to the model and passed 58% of them, up from 22%, but still failed, and Rehearsal refused to admit
-it. Four findings are filed upstream (openminion#1184–#1187), all with reproduction steps and replayable
-recordings.
+it. Four findings are filed upstream (openminion#1184–#1187), with reproduction steps and replayable
+recordings; an OpenMinion team member triaged all four, confirming the 120-token cut.
 
 Built with AI assistance (Claude Code), disclosed in the README.
 
-Links: repo https://github.com/Nailer/rehearsal · demo video https://cdn.jsdelivr.net/gh/Nailer/rehearsal@8f101db/docs/demo/rehearsal-demo.mp4 · community-projects PR TODO-pr-url
+Links: repo https://github.com/Nailer/rehearsal · demo video https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4 · community-projects PR https://github.com/cortensor/community-projects/pull/213

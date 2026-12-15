@@ -7,8 +7,11 @@ numbers for F6 were added to #719 (links at the end). F7 is not filed yet.
 
 Two sources:
 
-- **Sweep (no key):** `scripts/sweep_openminion_examples.sh` runs `rehearse check` over the 23 example
-  skills OpenMinion ships (commit `737d479`, 10 Dec 2026) against the `openminion==0.1.26` package.
+- **Sweep (no key):** `scripts/sweep_openminion_examples.sh` runs `rehearse check` over 23 skills from
+  OpenMinion's repository at commit `737d479` (10 Dec 2026), against the `openminion==0.1.26` package:
+  the 22 example skills in `examples/skills/` (its 3 deliberate negative fixtures in
+  `cli-chat-smoke-invalid/` left out) and the one skill in `docs/skills/`, `blockchain-evm`. Until 16 Dec
+  we called all 23 "example skills"; an OpenMinion maintainer rightly asked us to name the list (#1185).
   Table: [sweep-openminion-examples.md](sweep-openminion-examples.md).
 - **Live rehearsals:** three runs of `examples/rehearsals/plan-checkpoints.yaml` (8 practice requests:
   4 should use the skill, 4 should not) on Cerebras `gpt-oss-120b`, 14–15 Dec 2026: 24 turns in all.
@@ -45,8 +48,9 @@ then the start of its Procedure, ending in `[truncated]`. OpenMinion *stores* th
 `snippets.verify`), but what reaches the model is capped.
 
 **Evidence (sweep).**
-- 21 of 23 skills arrive cut off, at 104–124 tokens (median of all 23: 118) whatever the skill's size
-  (130 to ~2,321 tokens); `blockchain-evm` delivers 124 of ~2,321. That is OpenMinion's skills budget
+- 21 of 23 skills arrive cut off (20 of the 22 examples), at 104–124 tokens (median 118, with or without
+  the docs skill) whatever the skill's size (130 to ~2,321 tokens); the docs skill `blockchain-evm`
+  delivers 124 of ~2,321. That is OpenMinion's skills budget
   for the turn: `skills_tokens=120` (see "Where the cap comes from").
 - 27 of 159 recipe parts (17%) reach the model word for word; the median skill delivers 15%; 9 skills
   deliver none.
@@ -85,8 +89,9 @@ shows every step stored.
 `max_tokens = max(80, skills_tokens // len(skill_refs))`. `skills_tokens` comes from the context
 budget presets in `modules/context/schemas/budgets.py` (between 40 and 250; the `decide` preset is
 120) and is raised only in `act` (≥ 240) and `plan` (≥ 320) modes by
-`modules/context/pack/budgeting.py` → `_apply_mode_budget_bias()`. Selecting two or more skills
-divides it further. We found no configuration key or environment variable that changes it.
+`modules/context/pack/budgeting.py` → `_apply_mode_budget_bias()`. With two skills selected, each gets
+the 80-token floor (`max(80, 120 // 2)`). We found no configuration key or environment variable that
+changes it.
 
 **Why it matters.** Steps after the first and the Checks section are invisible to the model, while
 `skill test` passes and the run result looks normal. Authors cannot see the loss. Rules survive only
@@ -97,11 +102,19 @@ if the skill repeats them in its Skill Card, and only in that card's words.
 answering; (3) at minimum, report it: `skill_snippet_truncated`, stored vs delivered size, in run
 metadata.
 
+**Maintainer triage (15 Dec, dev `9240d6d7`).** Confirmed with OpenMinion's own ingestion and rendering of
+`plan-checkpoints`: the decide budget (120) truncates it. They found a second mechanism we had not: the
+plan phase (budget 1500) is not truncated but leaves out the verification section by design of its
+section selection, so a bigger budget alone would not fix it; the act (240) and verify (1500) phases do
+include the checks. With two selected skills the floor gives 80 tokens each, not half. They asked for a
+bounded proposal (which phase must carry required verification instructions, traced through the real
+delivery path) rather than a budget raise or a full-skill fallback; brain/core changes are on hold.
+
 ## F2 — `openminion skill test` reports "passed" when the portable-format check fails (new; filed as openminion#1185)
 
 **What happens.** `skill test` returns `outcome: "passed"` while
 `bundle_results[0].portable_conformance` is `{"ok": false, "errors": ["portable.name_invalid"]}`.
-In the sweep, **21 of 23** of OpenMinion's own example skills fail the portable check
+In the sweep, **21 of the 22** example skills fail the portable check (the docs skill passes it)
 (`portable.name_invalid` ×18; `front_matter_required` + `name_required` + `description_required` ×3),
 and `skill test` reports every one of them as **passed**.
 
@@ -115,15 +128,22 @@ openminion skill test examples/skills/plan-checkpoints   # outcome: passed
 **Suggested fix.** Show portable-format errors in the summary and outcome (e.g. `passed_with_warnings`),
 or default `--require-portable` on for skills that declare Agent Skills front matter.
 
-## F3 — The picker is never shown `description` or `when_to_use` (new; filed as openminion#1186)
+**Maintainer response (15 Dec, dev `9240d6d7`).** This is the intended contract: `skill test` reports the
+native harness result by default, and `--require-portable` also gates on portable conformance (an existing
+test protects it). They track it as output and guidance clarity, not a gate bypass, and welcome a concise
+proposal that makes the two results unmistakable. So read F2 as "the default output is easy to misread",
+not "the check is broken".
+
+## F3 — The picker is not shown front-matter `when_to_use`, and `description` only as a fallback (new; filed as openminion#1186)
 
 **What happens.** The picker prompt lists each skill as `id | canonical_name | name | summary | tags | tools`.
 `summary` is the Skill Card / Summary section. The front-matter `description` is not shown, and
 `when_to_use`, the natural place to say when a skill applies, is dropped at ingest as an unknown key.
-In the sweep, `when_to_use` is dropped at ingest in **14 of 23** example skills (`unknown_front_matter_key`),
+In the sweep, `when_to_use` is dropped at ingest in **14 of the 22** example skills (`unknown_front_matter_key`),
 along with `scopes_required` (13) and `outputs` (13); 14 skills also get `h2_flattened_into_parent` warnings.
 What the picker is actually shown, per skill, is in the sweep table. The front-matter `description`
-appears for **2 of 20** skills that have one, both without a Skill Card (it stands in as the summary).
+appears for **2 of 20** skills that have one (one example and the docs skill), both without a Skill Card
+(it stands in as the summary).
 `when_to_use` text appears for **1 of 14**, only because that skill repeats the same phrases in its Skill
 Card's `**Triggers:**` line.
 
@@ -141,6 +161,13 @@ per skill (see the per-skill sections of the sweep table).
 next to the Skill Card summary rather than only in its place; or update the examples to keys OpenMinion
 reads, and warn louder at ingest.
 
+**Maintainer response (15 Dec).** Confirmed: front-matter `when_to_use` is an unrecognized key (the
+supported input is a Markdown "When to use" section), and `description` is a summary fallback. They point
+out that `plan-checkpoints`' summary still carries its goal, triggers and rules, so "the picker has no
+trigger information" is not established, nor that the field caused the `weekend-rust` misses. That is
+fair: we showed the field is not shown to the picker, not that it caused the misses. They asked for the
+smallest correction to the examples or author guidance first.
+
 ## F4 — The SDK result does not say which skill was picked (new; filed as openminion#1187)
 
 **What happens.** `AgentRunResult.metadata["llm_call_counts_by_purpose"]` shows
@@ -149,6 +176,11 @@ were selected, why, or how much of each was delivered. Rehearsal has to read the
 
 **Suggested fix.** Add `selected_skill_ids`, `skill_selection_mode` / `reason` and the delivered
 snippet size to run metadata and the timeline.
+
+**Maintainer response (15 Dec).** Called it a useful observability proposal: OpenMinion already emits
+`skill.prerouting` and `skill.selected` telemetry events with the selected ids, mode, reason and version,
+but they do not reach the result or the session timeline. They asked for a compatibility proposal that maps
+those events to result and timeline fields, with delivery facts measured by the renderer itself.
 
 ## F5 — Run metadata values are JSON strings (minor)
 
@@ -250,9 +282,13 @@ the recording.
 
 ## Filed upstream (15 Dec 2026, as Nailer)
 
+All four issues were triaged by an OpenMinion team member on 15 Dec and labelled
+`status:maintainer-investigation`; their replies are summarised under F1–F4. None is approved for a fix
+yet (they asked for bounded proposals, and brain/core changes are on hold), so we have opened no fix PRs.
+
 - F1: [openminion#1184](https://github.com/openminion/openminion/issues/1184): a selected skill reaches the model cut to about 120 tokens; its Checks section never arrives
 - F2: [openminion#1185](https://github.com/openminion/openminion/issues/1185): `skill test` reports "passed" while `portable_conformance.ok` is false
-- F3: [openminion#1186](https://github.com/openminion/openminion/issues/1186): the picker never sees `description` or `when_to_use`
+- F3: [openminion#1186](https://github.com/openminion/openminion/issues/1186): the picker is not shown front-matter `when_to_use`, and `description` only as a fallback
 - F4: [openminion#1187](https://github.com/openminion/openminion/issues/1187): `AgentRunResult` does not say which skill was selected (enhancement)
 - F6: [live numbers added to #719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067)
 

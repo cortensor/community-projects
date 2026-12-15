@@ -17,7 +17,7 @@ with the passing report attached as evidence.
 
 Built for Cortensor Hackathon #5 on `openminion==0.1.26`. MIT licensed.
 
-**Demo video (3 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@8f101db/docs/demo/rehearsal-demo.mp4) (served from this repo by the
+**Demo video (3 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) (served from this repo by the
 jsDelivr CDN; the file is [docs/demo/rehearsal-demo.mp4](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)). Real terminal recordings of a free
 check, a replayed live run, a live run of our revised skill and `admit` refusing it, with captions added
 afterwards. [docs/DEMO.md](docs/DEMO.md) says how it was made.
@@ -28,7 +28,8 @@ afterwards. [docs/DEMO.md](docs/DEMO.md) says how it was made.
 (8 practice requests each, 24 turns):
 
 - **The skill picker did well**: 22 of 24 decisions right, no false alarms. Both misses were the same
-  request, one the skill's `when_to_use` covers; the picker is never shown `when_to_use`.
+  request, one the skill's `when_to_use` covers; the picker is never shown `when_to_use` (we have not
+  shown that this caused the misses).
 - **The model got the skill's summary card and Step 1 of 5, every time.** The one check that never
   reached it ("2–5 checkpoints") failed in all 7 graded answers, which had 7 to 19 checkpoints. The two
   rules the summary card repeats did arrive, and were followed in 2 of 7.
@@ -57,19 +58,25 @@ afterwards. [docs/DEMO.md](docs/DEMO.md) says how it was made.
 Run 3's recording and the last revised run's are in the repo, so you can replay them with no key (see
 Quick start, step 2). Four of the new
 findings are filed upstream (the raw-JSON one is not yet): [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187).
+An OpenMinion team member triaged all four on 15 Dec (labelled "maintainer-investigation"): they confirmed
+the 120-token cut and found a second cause of missing checks, and they disagreed in part on #1185 and
+#1186. Their replies are summarised in [docs/FINDINGS.md](docs/FINDINGS.md).
 
-**A free check** (`rehearse check`, no key) over all 23 example skills OpenMinion ships:
+**A free check** (`rehearse check`, no key) over 23 skills from OpenMinion's repo (commit `737d479`): its
+22 example skills in `examples/skills/` and the `blockchain-evm` skill in `docs/skills/`:
 
 - **All 23 load, and OpenMinion stores their recipes**: in full for 19 of the 22 that have steps or checks
   (the other 3 lose sections OpenMinion does not read, such as "Stop Conditions").
 - **But the model gets a capped excerpt.** In a plain SDK turn the chosen skill arrives as a block of
   about 120 tokens, OpenMinion's skills budget for that turn (`skills_tokens=120`), however long the skill
-  is: **21 of 23** are cut off with `[truncated]`, at 104–124 tokens. The largest, `blockchain-evm`, is
-  ~2,321 tokens, and 124 of them reach the model.
+  is: **21 of 23** are cut off with `[truncated]` (20 of the 22 examples), at 104–124 tokens. The
+  largest, `blockchain-evm`, is ~2,321 tokens, and 124 of them reach the model.
 - **17% of the recipe arrives word for word**: 27 of 159 steps and checks. 9 skills deliver none.
 - **No check reaches the model word for word**: 0 of 55, across the 20 skills that have checks. 6 arrive
   in other words, because 4 skills restate them in their Skill Card; the other 49 never arrive in any form.
-- **`openminion skill test` says "passed" for 21 skills that fail its own portable-format check.**
+- **`openminion skill test` says "passed" for 21 skills that fail its own portable-format check.** That is
+  the default by design (`--require-portable` makes it fail); the maintainers treat the output as unclear,
+  not the check as broken.
 - **The skill picker rarely sees what authors wrote about when to use a skill**: the front-matter
   `description` is shown for 2 of 20 skills that have one (only where there is no Skill Card), and
   `when_to_use`, dropped at ingest as an unknown key in 14 skills, for 1 of 14.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run `rehearse check` (no key, no model) over every example skill OpenMinion ships.
+# Run `rehearse check` (no key, no model) over 23 skills from OpenMinion's repo at $COMMIT: the 22 example
+# skills in examples/skills/ (the 3 negative fixtures in cli-chat-smoke-invalid/ left out) and docs/skills/blockchain-evm.
 # Usage: scripts/sweep_openminion_examples.sh [output.md]
 set -euo pipefail
 COMMIT="${OPENMINION_COMMIT:-737d4797b5b2ab8218ef29bc6d8e0445924073de}"   # openminion/openminion main, 2026-12-10

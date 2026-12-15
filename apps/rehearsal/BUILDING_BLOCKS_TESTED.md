@@ -21,12 +21,12 @@ steps are in [docs/FINDINGS.md](docs/FINDINGS.md).
 | provider request timeout (`timeout_seconds`) | raised to 300 s in the throwaway home | the 60 s default is shorter than a free tier's back-off, so OpenMinion re-sends a request the recorder is still retrying |
 | `instructions=` | short judge/writer instructions | long instructions are silently truncated — known (#811), designed around |
 | `openminion setup --provider custom-openai-compatible` | writes the throwaway config, pointed at the recorder | worked; needs `OPENAI_COMPATIBLE_API_KEY` set even for a local endpoint |
-| skill `test` | structural + portable-format check | reports **passed** while `portable_conformance.ok` is false — **new**, filed as #1185 |
+| skill `test` | structural + portable-format check | reports **passed** while `portable_conformance.ok` is false — **new**, filed as #1185; by design unless `--require-portable` is given, the maintainers replied, and they are treating the output as unclear |
 | skill `ingest` | stages SKILL.md | drops `when_to_use`, `scopes_required`, `outputs` from OpenMinion's own example as unknown keys — **new**, filed as #1186 |
 | skill `admit` | switches the skill on with verification evidence and compare-and-swap | worked, including replacing an active version |
 | skill `show` | reads the per-mode snippets OpenMinion stored | worked; shows the whole recipe *is* stored |
 | LLM skill selection | the thing being rehearsed | live: 46 of 48 decisions right, no false picks; the choice is not exposed in the result or the timeline — **new**, filed as #1187 (Rehearsal reads it from the model traffic) |
-| skill snippet delivery | the recipe the model actually gets | cut to about 120 tokens in a plain SDK turn (`skills_tokens=120`); the Checks section never arrives (rules the Skill Card repeats do) — **new**, filed as #1184; the headline finding, the same in every live turn |
+| skill snippet delivery | the recipe the model actually gets | cut to about 120 tokens in a plain SDK turn (`skills_tokens=120`); the Checks section never arrives (rules the Skill Card repeats do) — **new**, filed as #1184 and confirmed by the maintainers, who also found the plan phase leaves checks out by design; the headline finding, the same in every live turn |
 | provider presets | Cerebras / Groq / Gemini / Cortensor Portal / custom | Cerebras' free trial ran six full rehearsals at 15 s pacing (throttled calls were retried); Groq's free tier (8K tokens/min) is below one answer turn (~8K prompt tokens measured) — practical note |
 
 ## Cortensor-specific
