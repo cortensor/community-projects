@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>First Handoff | Conversion audit</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#282037;--line:#d9d4cc;--red:#ad351a;--green:#116859;--dim:#645e6b}
+body{margin:0 auto;width:min(1120px,92%);background:#faf8f2;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.tools,.bar,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--ink)}
+.brand{font-weight:750;letter-spacing:-.035em;font-size:21px;gap:9px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #bcb6bf;background:transparent;padding:10px 16px;border-radius:7px;cursor:pointer;font-size:14px;font-weight:600}
+button:hover,select:hover{background:#ebe6de}
+button.primary{background:var(--ink);color:white;border-color:transparent}
+button.primary:hover{background:#51386c}
+button svg{width:17px;vertical-align:-4px;margin-right:8px}
+:focus-visible{outline:3px solid #9970d1;outline-offset:2px}
+::selection{background:#ffccab;color:var(--ink)}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(40px,5.3vw,76px)/1.06 "Baskerville",Georgia,serif;letter-spacing:-.04em;text-wrap:balance}
+h1{margin:48px 0 12px}
+em{color:var(--red)}
+p,footer{color:var(--dim)}
+.lead{font-size:18px}
+.bar{margin:38px 0 14px;flex-wrap:wrap}
+select{padding:9px;background:#fffdf8}
+main{display:grid;grid-template-columns:56% 44%;border:1px solid var(--line);background:#fffefb;border-radius:14px;overflow:hidden}
+#rows{padding:16px}
+.row{display:grid;align-items:center;grid-template-columns:38px 1fr auto;gap:14px;text-align:left;width:100%;padding:18px 15px;border:1px solid transparent;position:relative;font-size:17px;overflow-wrap:anywhere}
+.row:hover{background:#f7f4ee}
+.row[aria-pressed=true]{background:#f0ecf6;border-color:#d5cae2}
+.row.bad[aria-pressed=true]{background:#ffede2;border-color:#f1b698}
+.num{border:1px solid var(--line);background:#fffefb;width:36px;height:36px;border-radius:50%;text-align:center;line-height:34px;font:600 14px/34px ui-monospace,monospace}
+.row:not(:last-child):after{content:"";position:absolute;left:33px;top:calc(50% + 18px);height:calc(50% - 16px);border-left:1px solid var(--line)}
+.row+.row:before{content:"";position:absolute;left:33px;bottom:calc(50% + 18px);height:calc(50% - 16px);border-left:1px solid var(--line)}
+.bad .num{background:var(--red);color:white;border:0}
+small{display:block;font-weight:450;color:var(--dim);font-size:14px}
+.status{font-size:13px;color:var(--dim)}
+.bad .status,#error{color:var(--red)}
+.good .status{color:var(--green)}
+aside{background:#30253f;color:#fffaf1;padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;overflow-wrap:anywhere}
+aside h2{font-size:39px}
+aside p,aside small{color:#ddd4e8}
+aside p{margin:14px 0 20px}
+.proof{margin:0 0 24px;padding:16px 0;border-block:1px solid #60536e;display:grid;gap:12px}
+.proof strong{display:block;font-size:clamp(19px,2vw,28px);letter-spacing:-.025em}
+.wrong{color:#ffb391;text-decoration:line-through;text-decoration-thickness:1px}
+.correct{color:#a5ebd2}
+aside button{margin-top:auto;background:#fffaf1;color:var(--ink);border:0;padding:13px}
+footer{padding:20px 0 36px;font-size:13px;flex-wrap:wrap}
+dialog{border:1px solid var(--line);border-radius:14px;background:#fffefb;color:inherit;width:min(540px,94%);padding:26px}
+dialog::backdrop{background:#23193488}
+dialog h2{font-size:36px}
+dialog p{margin:12px 0}
+textarea{width:100%;height:32vh;cursor:text;font:14px/1.5 ui-monospace,monospace;resize:vertical}
+input{max-width:100%;margin-bottom:12px}
+@media(max-width:800px){
+main{grid-template-columns:100%}header{flex-wrap:wrap;padding:15px 0}.tools{gap:7px}button{padding:10px}
+h1{margin-top:26px}.lead{font-size:16px}.bar{margin:24px 0 10px;gap:8px}
+#rows{padding:7px}.row{gap:8px;padding:10px 6px;font-size:15px}.row+.row:before,.row:not(:last-child):after{left:24px}
+.status{font-size:12px}aside h2{font-size:30px}.proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+<header>
+<div class="brand"><svg width="36" height="33" viewBox="0 0 36 33" fill="none" stroke="#30253f" stroke-width="4"><path d="M3 30V5h19M3 17h12"/><path stroke="#c64422" d="M20 29V14m0 7h12m0-15v23"/></svg>First Handoff</div>
+<div class="tools">
+<button id="load"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 14V2M5 7l5-5 5 5M2 12v5h16v-5"/></svg>Import JSON</button>
+<button class="primary" id="save"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v11M5 8l5 5 5-5M2 13v5h16v-5"/></svg>Export replay</button>
+</div></header>
+<h1>Find the <em>first bad</em> handoff.</h1>
+<p class="lead">Trace a quantity through each conversion. See where it changed and which steps passed the error on.</p>
+<div class="bar"><select style="min-height:36px" id="cases" aria-label="Choose a trace"><option>Example · Fabric order</option><option>Example · Flour delivery</option><option>Example · Water sample</option><option disabled hidden>Imported trace</option></select><strong id="summary" aria-live="polite"></strong></div>
+<main><div id="rows"></div><aside id="detail" aria-live="polite"></aside></main>
+<footer><span id="origin"></span><span>Runs on this device only. OpenMinion integration is unverified.</span></footer>
+<dialog id="modal"><h2>Import a trace</h2><p>Choose a JSON file or edit the trace below. Keep the starting value first. Use decimal strings and units from one group.</p>
+<p>mm, cm, m, km &nbsp; / &nbsp; mg, g, kg &nbsp; / &nbsp; mL, L</p>
+<input type="file" id="file" accept=".json,application/json" aria-label="Choose JSON file">
+<textarea id="raw" spellcheck="false" aria-label="Trace JSON"></textarea>
+<p id="error" role="alert"></p>
+<div class="tools"><button id="cancel">Cancel</button><button id="audit" class="primary">Check trace</button></div></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const examples=[
+ [['2.4','m'],['240','cm'],['240','mm'],['24','cm'],['0.24','m']],
+ [['1.5','kg'],['150','g'],['150000','mg'],['1.5','kg']],
+ [['0.75','L'],['750','mL'],['0.75','L']]
+].map(list=>list.map(([value,unit])=>({value,unit})))
+const units={mm:[0,0],cm:[0,1],m:[0,3],km:[0,6],mg:[1,0],g:[1,3],kg:[1,6],mL:[2,0],L:[2,3]}
+function parse(text){
+ if(text.length>65536)throw Error('Use less than 64 KiB.')
+ let data
+ try{data=JSON.parse(text)}catch{throw Error('Check the JSON brackets, commas and quotation marks.')}
+ const t=data?.trace
+ if(!Array.isArray(t)||t.length<3||t.length>25)throw Error('Include a trace with 3 to 25 entries.')
+ return t.map((row,i)=>{
+  const {value,unit}=row||{}
+  if(typeof value!=='string'||!/^\d{1,24}(\.\d{1,24})?$/.test(value))throw Error('Entry '+(i+1)+' needs a positive decimal or zero in quotes. Use up to 24 digits on each side.')
+  if(typeof unit!=='string'||!Object.hasOwn(units,unit)||units[unit][0]!==units[t[0].unit][0])throw Error('Check the unit in entry '+(i+1)+'. Use one unit group.')
+  return {value,unit}
+ })
+}
+// Decimal shifts give the expected readings. A separate integer comparison
+// checks conservation in the smallest unit at 24 decimal places.
+const power=u=>units[u][1]
+function convert({value,unit},to){
+ const [whole,part='']=value.split('.')
+ const digits='000000'+whole+part+'000000'
+ const cut=6+whole.length+power(unit)-power(to)
+ const fraction=digits.slice(cut).replace(/0+$/,'')
+ return digits.slice(0,cut).replace(/^0+(?=\d)/,'')+(fraction?'.'+fraction:'')
+}
+function base({value,unit}){
+ const [a,b='']=value.split('.')
+ return BigInt(a+b)*10n**BigInt(24+power(unit)-b.length)
+}
+function verify(trace){
+ return trace.map((q,i)=>{
+  const prev=trace[i?i-1:0],expected=convert(prev,q.unit),original=convert(trace[0],q.unit)
+  const local=base(prev)===base(q),same=base(trace[0])===base(q)
+  const normal=convert(q,q.unit)
+  if(local!==(expected===normal)||same!==(original===normal))throw Error('The two checks disagree.')
+  return {expected,original,local,same}
+ })
+}
+let trace,checks,first,selected,source
+const show=q=>q.value+' '+q.unit
+function start(t,kind){
+ const result=verify(t)
+ trace=t;checks=result;source=kind
+ first=checks.findIndex(r=>!r.local)
+ $('summary').textContent=first<0?'All conversions match':'First error at step '+first
+ $('origin').textContent=(kind===3?'Imported data':'Handwritten example')+' · '+(t.length-1)+' conversions checked'
+ $('cases').selectedIndex=kind
+ $('rows').innerHTML=t.map((q,i)=>{
+  const r=result[i],tag=!i?'Starting value':i===first?'First error':!r.local?'New mismatch':!r.same?'Carried error':'Correct'
+  return '<button class="row '+(!r.local?'bad':i&&r.same?'good':'')+'"><span class="num">'+String(i).padStart(2,'0')+'</span><span>'+show(q)+'<small>'+(!i?'Original quantity':t[i-1].unit+' to '+q.unit)+'</small></span><span class="status">'+tag+'</span></button>'
+ }).join('')
+ Array.from($('rows').children).forEach((b,i)=>b.onclick=()=>{select(i);if(matchMedia('(max-width:800px)').matches)$('detail').scrollIntoView({block:'nearest'})})
+ select(first<0?t.length-1:first)
+}
+function select(i){
+ selected=i
+ Array.from($('rows').children).forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
+ const r=checks[i],q=trace[i],prev=trace[i?i-1:0],d=power(prev.unit)-power(q.unit)
+ const action=d===0?'Keep the value':(d>0?'Multiply by ':'Divide by ')+10**Math.abs(d)
+ const title=!i?'Starting quantity':i===first?'Step '+i+' changed the quantity':!r.local?'Another mismatch':!r.same?'An earlier error carried on':'Step '+i+' is correct'
+ const message=!i?'Every step is checked against this value.':('The input was '+show(prev)+'. '+action+' to get '+r.expected+' '+q.unit+'. '+(!r.local&&r.same?'This change restores the original quantity.':r.local&&!r.same?'The maths works here, but the input was already wrong.':''))
+ const next=i===trace.length-1?0:i+1
+ $('detail').innerHTML='<h2>'+title+'</h2><p>'+message+'</p><div class="proof"><div><small>Recorded value</small><strong class="'+(r.same?'':'wrong')+'">'+show(q)+'</strong></div><div><small>From the original quantity</small><strong class="correct">'+r.original+' '+q.unit+'</strong></div></div><button id="next">'+(first>=0&&i!==first?'Show first error':i===first&&i<trace.length-1?'Follow the error to step '+next:next?'Inspect step '+next:'Back to the start')+'</button>'
+ $('next').onclick=()=>{select(first>=0&&i!==first?first:next);$('next').focus({preventScroll:true})}
+}
+function replay(){return JSON.stringify({version:1,trace,firstBadStep:first<0?null:first,checks},null,2)}
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([replay()],{type:'application/json'}))
+ a.download='handoff.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('cases').onchange=e=>start(examples[e.target.selectedIndex],e.target.selectedIndex)
+$('load').onclick=()=>{
+ $('raw').value=JSON.stringify({trace},null,2);$('file').value='';$('error').textContent='';$('modal').showModal()
+}
+$('cancel').onclick=()=>$('modal').close()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ $('raw').value=''
+ try{if(f.size>65536)throw Error();$('raw').value=await f.text();$('error').textContent=''}
+ catch{$('error').textContent='Choose a readable JSON file up to 64 KiB.'}
+}
+$('audit').onclick=()=>{
+ try{start(parse($('raw').value),3);$('modal').close()}
+ catch(e){$('error').textContent=e.message}
+}
+start(examples[0],0)
+</script></html>
