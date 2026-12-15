@@ -3,7 +3,7 @@
 [![tests](https://github.com/zero-bots/spam-sentry/actions/workflows/test.yml/badge.svg)](https://github.com/zero-bots/spam-sentry/actions/workflows/test.yml)
 
 **Bot-spam triage for GitHub issues and pull requests, built on the OpenMinion 0.1 Python SDK.**
-Cortensor Hackathon #5 entry · **[sentry.zerobots.network](https://sentry.zerobots.network)** · [demo video (1:43)](demo/spam-sentry-demo.mp4) · [submission PR](https://github.com/cortensor/community-projects/pull/170)
+Cortensor Hackathon #5 entry · **[sentry.zerobots.network](https://sentry.zerobots.network)** · [demo video (1:57, YouTube)](https://youtu.be/CNWpUKFFhOM) · [submission PR](https://github.com/cortensor/community-projects/pull/170)
 
 Airdrop bait, copy-paste issues from fresh accounts and waves of "Update README.md" pull requests cost maintainers time every week. Spam Sentry reads the newest issues and PRs of a repo, scores each one with signals a person can check, and has an OpenMinion agent write a short note saying what to look at first.
 
@@ -30,7 +30,7 @@ The output is a Markdown report (`report.md`) with:
 | Tests | `pytest -q` (10 tests, real `Agent` with the `echo` provider); CI badge above |
 | SDK findings, with upstream issue links | [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) |
 | Measured reliability | 20 single turns: 9 usable, 9 closure-judge errors, 2 with no tool call ([`runs/reliability-batch*.txt`](runs/)) |
-| Demo | [demo video (1:43)](demo/spam-sentry-demo.mp4) |
+| Demo | [demo video (1:57, YouTube)](https://youtu.be/CNWpUKFFhOM) |
 
 Fastest check, no model and no key: `pip install -r requirements.txt && pytest -q && python -m spam_sentry example/repo --fixture examples/synthetic.json --no-agent`
 
