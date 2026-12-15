@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "runbook-router"
+version = "0.1.0"
+description = "Field Manual: answer ops questions from team runbooks with verbatim citations, or refuse when the runbooks do not cover the question."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Sangmin Lee" }]
+dependencies = [
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+llm = ["openminion==0.1.25"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+runbook-router = "runbook_router.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "sdk: exercises the real openminion CLI (offline, needs the openminion package)",
+  "slow: slower end-to-end checks",
+]
