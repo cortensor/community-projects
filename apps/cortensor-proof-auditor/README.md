@@ -96,10 +96,16 @@ apps/cortensor-proof-auditor/
     └── test_agent_and_cli.py
 ```
 
+## Demo Video (85 s)
+
+- Included directly in this repository: [`demo/proof-auditor-demo.mp4`](demo/proof-auditor-demo.mp4) (1280×720 HD, 85 s)
+- Public GitHub link: https://github.com/OnTechnologyCo/community-projects/blob/dev-OnTechnologyCo/apps/cortensor-proof-auditor/demo/proof-auditor-demo.mp4
+
 ## Documentation & Building-Block Feedback
 
 - [docs/BUILDING_BLOCKS_TESTED.md](docs/BUILDING_BLOCKS_TESTED.md) — Exact OpenMinion `0.1.27` building blocks exercised, pass/friction table, and measured live-run output.
 - [docs/WHAT_WE_LEARNED.md](docs/WHAT_WE_LEARNED.md) — Concrete DX findings, edge cases observed on Windows/Python 3.12, and actionable improvement suggestions for OpenMinion 0.1.x.
+- Upstream SDK bug report filed during this hackathon: [`openminion/openminion#1193`](https://github.com/openminion/openminion/issues/1193) (`llm(ollama): provider-prefixed model 'ollama/<tag>' is sent verbatim and retried 8x on deterministic HTTP 404`).
 
 ## License
 
