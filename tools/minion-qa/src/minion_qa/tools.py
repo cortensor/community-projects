@@ -47,7 +47,7 @@ def qa_compare_history(target: str) -> dict[str, Any]:
     return _stamp(compare_with_previous_qa_run(target))
 
 
-# Intentionally marked POWER_USER so OpenMinion's action policy triggers approval.
+# Intentionally uses default WRITE_SAFE scope (not READ_ONLY) so OpenMinion's ActionPolicy triggers interactive approval.
 @tool(idempotent=True)
 def qa_execute_tests(target: str) -> dict[str, Any]:
     """Run bounded Python syntax compilation and smoke/pytest verification for a local project."""
