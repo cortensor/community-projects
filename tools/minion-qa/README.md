@@ -119,7 +119,7 @@ MIT — see [`LICENSE`](LICENSE).
 - **What We Learned (Actionable SDK Feedback):** [`docs/WHAT_WE_LEARNED.md`](docs/WHAT_WE_LEARNED.md)
 - **Detailed SDK Field Notes:** [`docs/SDK_FINDINGS.md`](docs/SDK_FINDINGS.md)
 - **Verified Outputs:** [`docs/demo/sample-audit.json`](docs/demo/sample-audit.json), [`examples/sample-agent-brief.txt`](examples/sample-agent-brief.txt), [`examples/sample-api-brief.txt`](examples/sample-api-brief.txt)
-- **Demo Video (1m 18s):** [`docs/demo/minion-qa-demo.mp4`](docs/demo/minion-qa-demo.mp4)
+- **Demo Video (1m 12s):** [`docs/demo/minion-qa-demo.mp4`](docs/demo/minion-qa-demo.mp4)
 - **Upstream OpenMinion Contributions:**
   - Bug report: [openminion/openminion#1168](https://github.com/openminion/openminion/issues/1168)
   - Fix PR: [openminion/openminion#1169](https://github.com/openminion/openminion/pull/1169) (`fix(api): scan subsequent JSON objects and respond envelopes in Agent._coerce_output`)
