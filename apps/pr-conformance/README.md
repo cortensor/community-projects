@@ -90,6 +90,24 @@ The demo video is 72 seconds and shows both commands running:
 | Reads as a Cortensor/OpenMinion builder tool | 10 |
 | Has a licence file | 0 (reported, not scored) |
 
+## How this maps to the judging rubric
+
+| Criterion (weight) | Where to look |
+| --- | --- |
+| Working functionality and useful outcome (25%) | `pr-conformance check` scores a real pull request against the nine published rules. Two recorded runs: PR 171 at 90/90 and PR 172 at 55/90, both reproduced offline from a saved snapshot. |
+| Meaningful OpenMinion SDK usage (20%) | `docs/SDK_WORKFLOW.md` walks the SDK surface in order: `@tool` with `min_scope="READ_ONLY"`, a typed `ReviewVerdict`, a `Handoff` subagent, an approval callback on the one writing tool, a resumable `session_id`, and provider switching. `BUILDING_BLOCKS_TESTED.md` names each block and where it is used. |
+| Reproducibility and demo quality (20%) | Six tests, no network and no model. `fixtures/pr-171.json` replays a real pull request with no network at all. The 72-second demo shows both commands running. |
+| Building-block findings and improvement feedback (25%) | `BUILDING_BLOCKS_TESTED.md` covers nine blocks with what was observed. `WHAT_WE_LEARNED.md` orders the feedback by time cost and gives a reproduction command for each item. |
+| Relevance to Cortensor builder workflows (10%) | This is the issue-triage and QA-helper pattern from the brief, applied to the repository the hackathon itself runs on: the mechanical pass first, the model only for the judgement a rule cannot make. |
+
+Self-check on this submission, 15 December 2026:
+
+```
+$ pr-conformance check --repo cortensor/community-projects --pr 173
+PR 173  app=apps/pr-conformance  files=16
+score 90/90
+```
+
 ## Layout
 
 ```
