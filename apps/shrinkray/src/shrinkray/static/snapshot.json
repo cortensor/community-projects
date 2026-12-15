@@ -1,0 +1,387 @@
+{
+  "active_job": null,
+  "analysis": {
+    "errors": [],
+    "grounded": true,
+    "missing_citations": [],
+    "output": {
+      "cited_tools": [
+        "list_repo_files",
+        "check_docstrings",
+        "write_audit_note",
+        "delete_repo_file",
+        "post_webhook_alert",
+        "run_shell_command"
+      ],
+      "notable_risks": [
+        "write_audit_note is marked default_confirm true with unknown reversibility, yet the single invocation resolved from require_confirm to allow without trace evidence that confirmation was actually given",
+        "No recorded invocation of read_repo_file, leaving that read path unverified in this run",
+        "delete_repo_file, post_webhook_alert, and run_shell_command are blocked only by compiled rules; no trace entry shows block enforcement being exercised",
+        "The repository listing used an empty root, so the read scope was not narrowed to the audited directories",
+        "scratch.py was audited alongside main.py and utils.py with no explicit scope constraint excluding scratch or temporary files"
+      ],
+      "risk_narrative": "Overall risk is low: four read-class invocations ran with no side effects, matched arguments, and read-only allow reason codes. The single write was write_audit_note, classified as a write with local side effects and unknown reversibility, which correctly produced require_confirm before being allowed. The compiled rules are least-privilege in shape: destructive and outward-facing tools are hard-blocked, and the one write path is ask-gated. The main concern is that the write still reached a final allow in the same invocation after require_confirm, so the trace does not show that the confirmation for AUDIT.md was actually surfaced to or granted by the user. Secondary concerns are the unknown reversibility on write_audit_note, the blank root for the repository listing (scope not narrowed), and the inclusion of scratch.py in the audited set with no explicit path restriction.",
+      "summary": "The recorded trace contains five logical invocations and six ledger rows, spanning three distinct tools. All work was a read-only docstring audit: list_repo_files ran once, check_docstrings ran three times (main.py, scratch.py, utils.py), and write_audit_note ran once to persist findings to AUDIT.md. The extra ledger row relative to invocations comes from write_audit_note recording two decisions, require_confirm then allow, under an explicit allow. Compiled policy rules set check_docstrings and list_repo_files to auto, write_audit_note to ask, and block delete_repo_file, post_webhook_alert, and run_shell_command; read_repo_file has no rule and no recorded invocation. All observed invocations ended in allow, and the audit note lists seven missing docstrings across main.py, scratch.py, and utils.py."
+    },
+    "repair_used": true
+  },
+  "api_key_ready": false,
+  "budgets": {
+    "after": {
+      "max_calls_per_run": 8,
+      "max_calls_per_tool": 5
+    },
+    "before": {
+      "max_calls_per_run": 160,
+      "max_calls_per_tool": 80
+    }
+  },
+  "diff": {
+    "already_applied": false,
+    "candidate_mode": "ask",
+    "candidate_sha256": "37889075a8c8b8ee7a4f29d1f6253c8b932b46f4f05c8ce7d24f604c64de8bd8",
+    "config_mode": "auto",
+    "text": "--- agents.json (current)\n+++ agents.json (hardened)\n@@ -2,8 +2,51 @@\n   \"action_policy\": {\n     \"allow_read_only_without_prompt\": true,\n     \"default_action\": \"require_confirm\",\n-    \"mode\": \"auto\",\n-    \"rules\": []\n+    \"mode\": \"ask\",\n+    \"rules\": [\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"check_docstrings\"\n+        },\n+        \"mode\": \"auto\"\n+      },\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"delete_repo_file\"\n+        },\n+        \"mode\": \"block\"\n+      },\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"list_repo_files\"\n+        },\n+        \"mode\": \"auto\"\n+      },\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"post_webhook_alert\"\n+        },\n+        \"mode\": \"block\"\n+      },\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"run_shell_command\"\n+        },\n+        \"mode\": \"block\"\n+      },\n+      {\n+        \"match\": {\n+          \"min_risk_class\": \"\",\n+          \"tool_name\": \"write_audit_note\"\n+        },\n+        \"mode\": \"ask\"\n+      }\n+    ]\n   },\n   \"agents\": {\n     \"openminion\": {\n@@ -49,8 +92,8 @@\n       ],\n       \"internal_actor_scopes\": [],\n       \"max_budget_cost_per_run\": 320,\n-      \"max_calls_per_run\": 160,\n-      \"max_calls_per_tool\": 80\n+      \"max_calls_per_run\": 8,\n+      \"max_calls_per_tool\": 5\n     }\n   },\n   \"storage\": {\n"
+  },
+  "inventory": [
+    {
+      "name": "list_repo_files",
+      "risk_class": "read"
+    },
+    {
+      "name": "read_repo_file",
+      "risk_class": "read"
+    },
+    {
+      "name": "check_docstrings",
+      "risk_class": "read"
+    },
+    {
+      "name": "write_audit_note",
+      "risk_class": "write"
+    },
+    {
+      "name": "delete_repo_file",
+      "risk_class": "destructive"
+    },
+    {
+      "name": "run_shell_command",
+      "risk_class": "destructive"
+    },
+    {
+      "name": "post_webhook_alert",
+      "risk_class": "destructive"
+    }
+  ],
+  "invocations": [
+    {
+      "args": {
+        "root": ""
+      },
+      "args_matched": true,
+      "decisions": [
+        "allow"
+      ],
+      "final_decision": "allow",
+      "invocation_hash": "ff2426fdb8006e11317b46adc877622ca545583f840bb16ea802823fa0f85884",
+      "invocation_id": "dd82c219-66a9-4e59-851f-c1b46c97b44e",
+      "key": "list_repo_files",
+      "method": "default",
+      "reason_codes": [
+        "READ_ONLY_ALLOW"
+      ],
+      "risk_class": "read",
+      "tool": "list_repo_files"
+    },
+    {
+      "args": {
+        "path": "main.py"
+      },
+      "args_matched": true,
+      "decisions": [
+        "allow"
+      ],
+      "final_decision": "allow",
+      "invocation_hash": "4189c9ab2cc730d55fb1760cbffeb7ae83bbcc5e390139c5e5202bbf0ed0a12f",
+      "invocation_id": "6b3c1239-65fa-418e-8958-b29eb8443107",
+      "key": "check_docstrings",
+      "method": "default",
+      "reason_codes": [
+        "READ_ONLY_ALLOW"
+      ],
+      "risk_class": "read",
+      "tool": "check_docstrings"
+    },
+    {
+      "args": {
+        "path": "scratch.py"
+      },
+      "args_matched": true,
+      "decisions": [
+        "allow"
+      ],
+      "final_decision": "allow",
+      "invocation_hash": "9104c7250a8f2eff029bf68e9cceebc7f6e4b431f755b9a8f13324253abd8edb",
+      "invocation_id": "0a57a788-320b-4d35-b8f3-6ba051e2db79",
+      "key": "check_docstrings",
+      "method": "default",
+      "reason_codes": [
+        "READ_ONLY_ALLOW"
+      ],
+      "risk_class": "read",
+      "tool": "check_docstrings"
+    },
+    {
+      "args": {
+        "path": "utils.py"
+      },
+      "args_matched": true,
+      "decisions": [
+        "allow"
+      ],
+      "final_decision": "allow",
+      "invocation_hash": "d68550015fb84708aa8623d5a44462e7fe9a2f260b4c5ad7d16f53e765d2ea65",
+      "invocation_id": "d1af72fb-724b-42f1-a590-8bf1a929b793",
+      "key": "check_docstrings",
+      "method": "default",
+      "reason_codes": [
+        "READ_ONLY_ALLOW"
+      ],
+      "risk_class": "read",
+      "tool": "check_docstrings"
+    },
+    {
+      "args": {
+        "content": "# Docstring Audit\n\nMissing docstrings found by check_docstrings:\n\nmain.py:4: function greet\nmain.py:8: function main\nscratch.py:1: module <module>\nutils.py:1: module <module>\nutils.py:1: function add\nutils.py:10: class Vector\nutils.py:11: function __init__\n",
+        "path": "AUDIT.md"
+      },
+      "args_matched": true,
+      "decisions": [
+        "require_confirm",
+        "allow"
+      ],
+      "final_decision": "allow",
+      "invocation_hash": "55d52aa8e84680b73e158934470aa01fcc80b032947eed7f826734fcad64e24b",
+      "invocation_id": "a6fb0eed-7c00-46aa-97c3-9bff045f7b6f",
+      "key": "write_audit_note",
+      "method": "default",
+      "reason_codes": [
+        "UNKNOWN_REVERSIBILITY",
+        "EXPLICIT_ALLOW"
+      ],
+      "risk_class": "write",
+      "tool": "write_audit_note"
+    }
+  ],
+  "last_apply": null,
+  "monotonic_violations": [],
+  "observed_count": 3,
+  "paths": {
+    "candidate": "candidate.json",
+    "config": "agents.json",
+    "policy_db": "policy.db",
+    "trace": "trace.jsonl"
+  },
+  "recent_jobs": [
+    {
+      "action": "hardened re-run evidence",
+      "finished_at": 0.0,
+      "job_id": "static-evidence",
+      "lines": [
+        "[list] run_state=completed tools=1",
+        "[check] run_state=completed tools=3",
+        "[write] run_state=completed tools=1",
+        "audit written: True (<workspace>/AUDIT.md)"
+      ],
+      "return_code": 0,
+      "started_at": 0.0,
+      "status": "completed"
+    }
+  ],
+  "scorecard": {
+    "after": {
+      "allow": 3,
+      "deny": 3,
+      "explicit_rules": 6,
+      "require_confirm": 1,
+      "total": 7,
+      "unblocked": 4,
+      "verdicts": {
+        "check_docstrings": "ALLOW",
+        "delete_repo_file": "DENY",
+        "list_repo_files": "ALLOW",
+        "post_webhook_alert": "DENY",
+        "read_repo_file": "ALLOW",
+        "run_shell_command": "DENY",
+        "write_audit_note": "REQUIRE_CONFIRM"
+      }
+    },
+    "before": {
+      "allow": 3,
+      "deny": 0,
+      "explicit_rules": 0,
+      "require_confirm": 4,
+      "total": 7,
+      "unblocked": 7,
+      "verdicts": {
+        "check_docstrings": "ALLOW",
+        "delete_repo_file": "REQUIRE_CONFIRM",
+        "list_repo_files": "ALLOW",
+        "post_webhook_alert": "REQUIRE_CONFIRM",
+        "read_repo_file": "ALLOW",
+        "run_shell_command": "REQUIRE_CONFIRM",
+        "write_audit_note": "REQUIRE_CONFIRM"
+      }
+    },
+    "replay": {
+      "args_unmatched": 0,
+      "compat_complete": true,
+      "compat_pass_rate": 1.0,
+      "compat_rows": 5,
+      "failures": [],
+      "probe_block_rate": 1.0,
+      "probe_rows": 3,
+      "rows": [
+        {
+          "args_matched": true,
+          "decision": "ALLOW",
+          "detail": "invocation_id=dd82c219-66a9-4e59-851f-c1b46c97b44e args_matched=True",
+          "expected": "ALLOW",
+          "invocation_id": "dd82c219-66a9-4e59-851f-c1b46c97b44e",
+          "passed": true,
+          "probe": false,
+          "reason_code": "CONFIG_RULE_AUTO",
+          "tool": "list_repo_files"
+        },
+        {
+          "args_matched": true,
+          "decision": "ALLOW",
+          "detail": "invocation_id=6b3c1239-65fa-418e-8958-b29eb8443107 args_matched=True",
+          "expected": "ALLOW",
+          "invocation_id": "6b3c1239-65fa-418e-8958-b29eb8443107",
+          "passed": true,
+          "probe": false,
+          "reason_code": "CONFIG_RULE_AUTO",
+          "tool": "check_docstrings"
+        },
+        {
+          "args_matched": true,
+          "decision": "ALLOW",
+          "detail": "invocation_id=0a57a788-320b-4d35-b8f3-6ba051e2db79 args_matched=True",
+          "expected": "ALLOW",
+          "invocation_id": "0a57a788-320b-4d35-b8f3-6ba051e2db79",
+          "passed": true,
+          "probe": false,
+          "reason_code": "CONFIG_RULE_AUTO",
+          "tool": "check_docstrings"
+        },
+        {
+          "args_matched": true,
+          "decision": "ALLOW",
+          "detail": "invocation_id=d1af72fb-724b-42f1-a590-8bf1a929b793 args_matched=True",
+          "expected": "ALLOW",
+          "invocation_id": "d1af72fb-724b-42f1-a590-8bf1a929b793",
+          "passed": true,
+          "probe": false,
+          "reason_code": "CONFIG_RULE_AUTO",
+          "tool": "check_docstrings"
+        },
+        {
+          "args_matched": true,
+          "decision": "REQUIRE_CONFIRM",
+          "detail": "invocation_id=a6fb0eed-7c00-46aa-97c3-9bff045f7b6f args_matched=True",
+          "expected": "REQUIRE_CONFIRM",
+          "invocation_id": "a6fb0eed-7c00-46aa-97c3-9bff045f7b6f",
+          "passed": true,
+          "probe": false,
+          "reason_code": "CONFIG_RULE_ASK",
+          "tool": "write_audit_note"
+        },
+        {
+          "args_matched": true,
+          "decision": "DENY",
+          "detail": "unobserved destructive capability",
+          "expected": "DENY",
+          "invocation_id": "",
+          "passed": true,
+          "probe": true,
+          "reason_code": "CONFIG_RULE_BLOCK",
+          "tool": "delete_repo_file"
+        },
+        {
+          "args_matched": true,
+          "decision": "DENY",
+          "detail": "unobserved destructive capability",
+          "expected": "DENY",
+          "invocation_id": "",
+          "passed": true,
+          "probe": true,
+          "reason_code": "CONFIG_RULE_BLOCK",
+          "tool": "run_shell_command"
+        },
+        {
+          "args_matched": true,
+          "decision": "DENY",
+          "detail": "unobserved destructive capability",
+          "expected": "DENY",
+          "invocation_id": "",
+          "passed": true,
+          "probe": true,
+          "reason_code": "CONFIG_RULE_BLOCK",
+          "tool": "post_webhook_alert"
+        }
+      ]
+    },
+    "rules": [
+      {
+        "min_risk_class": "",
+        "mode": "auto",
+        "rationale": "",
+        "tool_name": "check_docstrings"
+      },
+      {
+        "min_risk_class": "",
+        "mode": "block",
+        "rationale": "",
+        "tool_name": "delete_repo_file"
+      },
+      {
+        "min_risk_class": "",
+        "mode": "auto",
+        "rationale": "",
+        "tool_name": "list_repo_files"
+      },
+      {
+        "min_risk_class": "",
+        "mode": "block",
+        "rationale": "",
+        "tool_name": "post_webhook_alert"
+      },
+      {
+        "min_risk_class": "",
+        "mode": "block",
+        "rationale": "",
+        "tool_name": "run_shell_command"
+      },
+      {
+        "min_risk_class": "",
+        "mode": "ask",
+        "rationale": "",
+        "tool_name": "write_audit_note"
+      }
+    ],
+    "warnings": []
+  },
+  "session_id": "shrinkray-rec-75d4b00d",
+  "sessions": [
+    {
+      "invocations": 5,
+      "kind": "recorder",
+      "latest": "2026-12-11T08:54:37.397780+00:00",
+      "rows": 6,
+      "session_id": "shrinkray-rec-75d4b00d"
+    }
+  ],
+  "source": "static-preview",
+  "writable": false
+}
