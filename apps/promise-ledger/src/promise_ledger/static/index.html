@@ -3,254 +3,388 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Promise Ledger — Grounded Commitment Ledger</title>
+  <meta name="pl-token" content="__PL_TOKEN__" />
+  <title>Promise Ledger — Release Commitment Register &amp; Memory Diagnostics</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-title">Promise Ledger</span>
-        <span class="meta-pill">openminion==0.1.27</span>
+      <div class="topbar-left">
+        <span class="app-name">Promise Ledger</span>
+        <span id="ledgerTelemetry" class="mono telemetry-line">loading</span>
+        <span id="chainBadge" class="chain-badge mono">chain</span>
       </div>
 
-      <nav class="tabs" aria-label="Workspace Views">
-        <button class="tab-btn is-active" data-tab="board" type="button">
-          Board <kbd>1</kbd>
+      <nav class="view-tabs" aria-label="Primary Views">
+        <button class="view-tab is-active" data-view="register" type="button">
+          Register <kbd>1</kbd>
         </button>
-        <button class="tab-btn" data-tab="attribution" type="button">
-          Handover &amp; Attribution <kbd>2</kbd>
+        <button class="view-tab" data-view="gate" type="button">
+          Grounding Gate <kbd>2</kbd>
         </button>
-        <button class="tab-btn" data-tab="corpus" type="button">
-          Corpus &amp; Findings <kbd>3</kbd>
+        <button class="view-tab" data-view="diagnostics" type="button">
+          Memory Diagnostics <kbd>3</kbd>
         </button>
       </nav>
 
-      <div class="controls">
-        <label class="field-inline">
-          <span class="field-label">Mode</span>
+      <div class="topbar-controls">
+        <label class="ctrl-inline">
+          <span class="ctrl-label">Overdue as of</span>
+          <div class="iso-date-ctrl">
+            <button id="asOfPrevBtn" class="btn-step" type="button" title="Previous day" aria-label="Previous day">&lsaquo;</button>
+            <input
+              id="asOfInput"
+              type="text"
+              inputmode="numeric"
+              pattern="\d{4}-\d{2}-\d{2}"
+              class="mono iso-date-input"
+              value="2026-12-16"
+              aria-label="Overdue threshold ISO date"
+            />
+            <button id="asOfNextBtn" class="btn-step" type="button" title="Next day" aria-label="Next day">&rsaquo;</button>
+          </div>
+        </label>
+
+        <label class="ctrl-inline" id="modeWrap">
+          <span class="ctrl-label">Mode</span>
           <select id="modeSelect" aria-label="Execution mode">
-            <option value="offline">Offline Replay</option>
-            <option value="gemini" id="geminiOption">Gemini 3.5 Live</option>
+            <option value="offline">Replay (offline)</option>
+            <option value="gemini" id="geminiOption">Live · gemini-3.5-flash-lite</option>
           </select>
         </label>
 
-        <label class="field-inline">
-          <span class="field-label">As of</span>
-          <input id="asOfInput" type="date" value="2026-12-16" aria-label="Board reference date" />
-        </label>
-
-        <button id="themeToggle" class="btn btn-secondary btn-sm" type="button" aria-label="Toggle Paper or Slate theme">
-          Slate
+        <button id="ingestBtn" class="btn btn-secondary btn-sm" type="button">
+          Ingest
+        </button>
+        <button id="themeToggle" class="btn btn-secondary btn-sm" type="button" aria-label="Toggle Light or Dark theme">
+          Dark
+        </button>
+        <button id="jobStatusPill" class="job-pill mono" type="button" title="Jump to active job or approval">
+          job: idle
+        </button>
+        <span class="ctrl-spacer" aria-hidden="true"></span>
+        <button id="resetBtn" class="btn btn-danger-outline btn-sm" type="button" title="Reset ledger and outbox to seeded offline state">
+          Reset
         </button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div id="errorBanner" class="banner banner-error" hidden role="alert"></div>
+  <main class="shell">
+    <div id="errorBanner" class="alert-bar alert-error" hidden role="alert">
+      <span id="errorBannerText"></span>
+      <button id="errorDismissBtn" class="btn btn-secondary btn-sm" type="button">Dismiss</button>
+    </div>
 
-    <!-- TAB 1: BOARD -->
-    <section id="tab-board" class="tab-panel is-active">
-      <div class="summary-bar">
-        <div class="stats-row">
-          <div class="stat">
-            <span class="stat-label">Notes</span>
-            <span id="statNotes" class="stat-val mono">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Open</span>
-            <span id="statOpen" class="stat-val mono">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Flagged</span>
-            <span id="statFlagged" class="stat-val mono">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Gemini Key</span>
-            <span id="statKey" class="stat-val mono">checking</span>
-          </div>
-        </div>
-
-        <div class="actions-row">
-          <button id="resetDemoBtn" class="btn btn-secondary" type="button">
-            Reset Offline Demo
-          </button>
-          <button id="runIngestBtn" class="btn btn-primary" type="button">
-            Run Ingest
-          </button>
-        </div>
+    <div id="ingestTraceBar" class="trace-strip" hidden>
+      <div class="trace-strip-head">
+        <span id="ingestTraceSummary" class="mono"></span>
+        <button id="closeIngestTraceBtn" class="btn btn-secondary btn-sm" type="button">Hide</button>
       </div>
+      <div id="ingestTraceItems" class="trace-chips"></div>
+    </div>
 
-      <div id="ingestTraceCard" class="card trace-card" hidden>
-        <div class="card-header">
-          <h2 class="card-title">Ingestion Trace</h2>
-          <button id="closeTraceBtn" class="btn btn-secondary btn-sm" type="button">Hide</button>
-        </div>
-        <div id="ingestTraceBody" class="trace-list"></div>
-      </div>
-
-      <div class="workspace-grid">
-        <div class="main-col">
-          <div class="section-heading">
-            <h1>Commitment Board</h1>
-            <p class="section-subtitle">
-              Deterministic flags ordered by severity (<code>CONFLICT</code> &gt; <code>OVERDUE</code> &gt; <code>MOVED</code> &gt; <code>SILENT</code>) with verbatim SQLite quote provenance.
-            </p>
-          </div>
-          <div id="boardCards" class="cards-stack"></div>
-        </div>
-
-        <aside class="side-col">
-          <section class="card">
-            <div class="card-header">
-              <h2 class="card-title">Ask Ledger</h2>
-              <span class="meta-pill">submit_turn</span>
+    <!-- VIEW 1: REGISTER (MASTER-DETAIL SPLIT + BOTTOM ASK BAR) -->
+    <section id="view-register" class="view-panel is-active">
+      <div class="register-split">
+        <section class="pane pane-register" aria-label="Commitment Register">
+          <div class="pane-head">
+            <div class="pane-title-row">
+              <h1 class="view-title">Commitment Register</h1>
+              <span id="registerCounts" class="mono counts-line">0 flagged</span>
             </div>
-            <form id="askForm" class="ask-form">
-              <label class="sr-only" for="askInput">Question for Promise Ledger</label>
-              <textarea
-                id="askInput"
-                rows="3"
-                placeholder="Ask a question grounded in the SQLite ledger..."
-              >Which due date is authoritative for c-01 and why is there a conflict?</textarea>
-              <div class="ask-actions">
-                <span id="askModeHint" class="hint-text">Direct SQLite lookup in Offline mode; live APIRuntime.submit_turn in Gemini mode.</span>
-                <button id="askBtn" class="btn btn-primary btn-sm" type="submit">Ask</button>
-              </div>
-            </form>
-            <div id="askOutput" class="ask-output" hidden>
-              <div id="askStatusList" class="status-pills"></div>
-              <pre id="askAnswer" class="answer-block"></pre>
+            <div class="key-hints mono">
+              <span>j/k select</span>
+              <span>Enter note</span>
+              <span>/ ask</span>
             </div>
-          </section>
-
-          <section class="card">
-            <div class="card-header">
-              <h2 class="card-title">Outbox Files</h2>
-              <span id="outboxCount" class="mono muted">0 files</span>
-            </div>
-            <div id="outboxList" class="outbox-list"></div>
-          </section>
-
-          <section class="card">
-            <div class="card-header">
-              <h2 class="card-title">SQLite Event Ledger</h2>
-              <span id="eventCount" class="mono muted">0 events</span>
-            </div>
-            <div id="eventList" class="ledger-list"></div>
-          </section>
-        </aside>
-      </div>
-    </section>
-
-    <!-- TAB 2: HANDOVER & ATTRIBUTION -->
-    <section id="tab-attribution" class="tab-panel" hidden>
-      <div class="two-col-equal">
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Cross-Runtime Memory Handover</h2>
-              <p class="card-desc">
-                Exports SQLite <code>MemoryService</code> bundle with superseded records and tests import recovery from the append-only ledger.
-              </p>
-            </div>
-            <button id="runHandoverBtn" class="btn btn-primary" type="button">
-              Run Handover
-            </button>
           </div>
 
-          <div id="handoverEmpty" class="empty-note">
-            Click <strong>Run Handover</strong> to execute real OpenMinion 0.1.27 SQLite bundle export/import and observe fallback recovery.
+          <div class="table-scroll">
+            <table class="register-table">
+              <thead>
+                <tr>
+                  <th class="col-flag">F</th>
+                  <th class="col-id">ID</th>
+                  <th class="col-subject">Subject</th>
+                  <th class="col-owner">Owner</th>
+                  <th class="col-due">Due</th>
+                  <th class="col-slip">Slip</th>
+                  <th class="col-seen">Seen</th>
+                </tr>
+              </thead>
+              <tbody id="registerBody"></tbody>
+            </table>
           </div>
 
-          <div id="handoverResult" class="handover-stages" hidden>
-            <div class="stage-box stage-fail">
-              <div class="stage-head">
-                <span class="badge badge-conflict">STAGE 1: UPSTREAM IMPORT</span>
-                <span id="handoverExportCount" class="mono muted"></span>
-              </div>
-              <pre id="handoverError" class="code-inline"></pre>
+          <div class="outbox-strip">
+            <div class="strip-head">
+              <span class="block-label">VERIFIED OUTBOX</span>
+              <span id="outboxCount" class="mono muted">0 files · 0 B</span>
             </div>
-            <div class="stage-box stage-ok">
-              <div class="stage-head">
-                <span class="badge badge-consistent">STAGE 2: LEDGER REBUILD</span>
-                <span id="handoverRecoveredCount" class="mono"></span>
-              </div>
-              <p class="stage-note">
-                Caught <code>sqlite3.IntegrityError</code> and rebuilt target store memory scope (<code id="handoverScope"></code>) deterministically from SQLite ledger events.
-              </p>
-            </div>
+            <div id="outboxList" class="outbox-items"></div>
           </div>
         </section>
 
-        <section class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Three-Layer Memory Attribution</h2>
-              <p class="card-desc">
-                Separates memory-store supersession bugs (<code>store_divergent</code>) from retrieval misses (<code>context_missing</code>) and model errors (<code>model_divergent</code>).
-              </p>
+        <section class="pane pane-inspector" id="inspectorPane" aria-label="Commitment Inspector">
+          <div id="inspectorEmpty" class="empty-block">
+            Select a commitment from the Register to trace its drift timeline, inspect hashed note spans, or gate an outbox nudge.
+          </div>
+
+          <div id="inspectorContent" class="inspector-body" hidden>
+            <div class="inspector-head">
+              <div class="inspector-title-group">
+                <span id="inspSeverityBadge" class="sev-badge"></span>
+                <span id="inspCid" class="mono cid-label"></span>
+                <h2 id="inspSubject" class="insp-subject"></h2>
+              </div>
+              <div class="inspector-meta mono">
+                <span id="inspOwner"></span>
+                <span id="inspStatus"></span>
+              </div>
             </div>
-            <div class="attr-controls">
-              <label class="checkbox-inline">
-                <input id="injectFaultToggle" type="checkbox" />
-                <span>Inject fault: <code>skip-supersede</code></span>
-              </label>
-              <button id="runAttributeBtn" class="btn btn-primary" type="button">
-                Run Attribution
+
+            <!-- Dedicated slot above DUE HISTORY when a human approval request is waiting -->
+            <div id="pendingGateSlot" hidden></div>
+
+            <div class="detail-block" id="dueHistoryBlock">
+              <span class="block-label">DUE HISTORY</span>
+              <div id="inspRedline" class="redline-row mono"></div>
+            </div>
+
+            <div class="detail-block">
+              <span class="block-label">TIMELINE</span>
+              <div id="inspTimeline" class="timeline-grid"></div>
+            </div>
+
+            <div class="detail-block">
+              <div class="block-head-row">
+                <span class="block-label">EVIDENCE</span>
+                <button id="evidenceDisclosureBtn" class="btn btn-secondary btn-sm" type="button" hidden></button>
+              </div>
+              <div id="inspEvidence" class="evidence-list"></div>
+            </div>
+
+            <div class="detail-block">
+              <div class="block-head-row">
+                <span class="block-label">SOURCE</span>
+                <span id="noteIntegrityBadge" class="integrity-badge mono">select evidence</span>
+              </div>
+              <div id="sourceNoteMeta" class="source-meta mono muted"></div>
+              <div id="sourceNoteLines" class="source-viewer" tabindex="0"></div>
+            </div>
+
+            <div class="detail-block gate-section" id="nudgeGateBlock">
+              <div class="block-head-row">
+                <span class="block-label" title="Executes @tool(dangerous=True) write_nudge strictly under outbox/">
+                  NUDGE · write_nudge
+                </span>
+                <button id="draftNudgeBtn" class="btn btn-primary btn-sm" type="button">
+                  Draft Nudge
+                </button>
+              </div>
+              <div id="nudgeGateArea" class="nudge-gate-area"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="ask-dock" aria-label="Ask the Ledger">
+        <form id="askForm" class="ask-row">
+          <label class="ask-label" for="askInput">Ask ledger</label>
+          <input
+            id="askInput"
+            type="text"
+            class="ask-input"
+            value="Which due date is authoritative for c-01 and why is there a conflict?"
+            placeholder="Ask about a commitment ID or deadline conflict (press / to focus)..."
+          />
+          <button id="askBtn" class="btn btn-primary btn-sm" type="submit">Ask</button>
+        </form>
+        <div id="askResultBox" class="ask-result" hidden>
+          <div class="ask-result-head">
+            <span id="askModeBadge" class="mono muted"></span>
+            <details class="trace-details">
+              <summary class="mono muted">Execution trace (<span id="askTraceCount">0</span>)</summary>
+              <div id="askTraceChips" class="trace-chips"></div>
+            </details>
+          </div>
+          <div id="askAnswerBody" class="ask-answer-body"></div>
+          <details id="askUnparsedDetails" class="trace-details" hidden>
+            <summary class="mono muted">Raw unparsed tool envelope</summary>
+            <pre id="askUnparsedRaw" class="raw-pre mono"></pre>
+          </details>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: GROUNDING GATE (PREVIEW-ONLY SANDBOX) -->
+    <section id="view-gate" class="view-panel" hidden>
+      <div class="gate-split">
+        <section class="pane">
+          <div class="pane-head">
+            <h1 class="view-title">Grounding &amp; Reconciliation Gate (Preview Only)</h1>
+            <span class="mono muted">Pure check · zero DB writes</span>
+          </div>
+
+          <span class="block-label">STRESS TEST FIXTURES</span>
+          <div id="fixtureButtons" class="fixture-grid"></div>
+
+          <div class="gate-form">
+            <label class="field-stack">
+              <span class="block-label">MEETING DATE (ISO)</span>
+              <div class="iso-date-ctrl">
+                <button id="gateDatePrevBtn" class="btn-step" type="button" title="Previous day" aria-label="Previous day">&lsaquo;</button>
+                <input
+                  id="gateDateInput"
+                  type="text"
+                  inputmode="numeric"
+                  pattern="\d{4}-\d{2}-\d{2}"
+                  class="mono iso-date-input"
+                  value="2026-12-15"
+                  aria-label="Preview meeting ISO date"
+                />
+                <button id="gateDateNextBtn" class="btn-step" type="button" title="Next day" aria-label="Next day">&rsaquo;</button>
+              </div>
+            </label>
+
+            <label class="field-stack">
+              <span class="block-label">CANDIDATE NOTE TEXT</span>
+              <textarea id="gateNoteInput" rows="3" spellcheck="false"></textarea>
+            </label>
+
+            <label class="field-stack">
+              <span class="block-label">PROPOSED MODEL OPS (JSON)</span>
+              <textarea id="gateOpsInput" rows="12" class="mono" spellcheck="false"></textarea>
+            </label>
+
+            <div class="gate-run-row">
+              <button id="runGatePreviewBtn" class="btn btn-primary" type="button">
+                Run Gate Preview
               </button>
             </div>
           </div>
+        </section>
 
-          <div id="attrEmpty" class="empty-note">
-            Click <strong>Run Attribution</strong> cleanly or toggle <code>skip-supersede</code> to demonstrate live layer-2 divergence isolation.
+        <section class="pane">
+          <div class="pane-head">
+            <h2 class="view-title">Deterministic Plan Output</h2>
+            <span id="gateSummaryLine" class="mono muted">Select a fixture or edit ops</span>
           </div>
 
-          <div id="attrTableWrap" class="table-wrap" hidden>
-            <div id="attrModeNote" class="attr-mode-note muted"></div>
+          <div id="gateVerdictBanner" class="gate-verdict-banner" hidden></div>
+
+          <div id="gateResultsWrap" class="table-scroll">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Commitment</th>
-                  <th>Ledger Due</th>
-                  <th>Store Active Dues</th>
-                  <th>Context Records</th>
-                  <th>Truncated</th>
-                  <th>Model Due</th>
-                  <th>Verdict</th>
+                  <th>#</th>
+                  <th>Op</th>
+                  <th>Ref &rarr; ID</th>
+                  <th>Due</th>
+                  <th>Disposition</th>
+                  <th>Reason Code</th>
                 </tr>
               </thead>
-              <tbody id="attrTableBody"></tbody>
+              <tbody id="gatePlanBody"></tbody>
             </table>
+          </div>
+
+          <div class="detail-block">
+            <span class="block-label">MATCHED QUOTE SPAN</span>
+            <div id="gateNotePreview" class="source-viewer"></div>
+          </div>
+
+          <div class="detail-block">
+            <div class="block-head-row">
+              <span class="block-label">LEDGER GATE LOG · COMMITTED NOTES (NOT THIS PREVIEW)</span>
+              <span id="gateLogCount" class="mono muted">0 records</span>
+            </div>
+            <div id="ledgerGateLog" class="gate-log-list mono"></div>
           </div>
         </section>
       </div>
     </section>
 
-    <!-- TAB 3: CORPUS & FINDINGS -->
-    <section id="tab-corpus" class="tab-panel" hidden>
-      <div class="two-col-corpus">
-        <section class="card">
-          <div class="card-header">
+    <!-- VIEW 3: MEMORY DIAGNOSTICS -->
+    <section id="view-diagnostics" class="view-panel" hidden>
+      <div class="diag-stack">
+        <section class="pane">
+          <div class="pane-head">
             <div>
-              <h2 class="card-title">Synthetic 4-Week Corpus</h2>
-              <p class="card-desc">Normalized Markdown notes with explicit front-matter dates and SHA-256 provenance.</p>
+              <h1 class="view-title">Cross-Runtime SQLite Handover</h1>
+              <p class="pane-note">
+                Mirrors events via <code>MemoryService</code> + <code>supersede_by_contradiction</code>, exercises upstream bundle import, and verifies target active memory equals open ledger commitments.
+              </p>
             </div>
+            <button id="runHandoverBtn" class="btn btn-primary" type="button">Run Handover</button>
           </div>
-          <div id="corpusTabs" class="corpus-selector"></div>
-          <div class="corpus-meta muted mono" id="corpusMeta"></div>
-          <pre id="corpusBody" class="corpus-pre"></pre>
+
+          <div id="handoverStrip" class="handover-strip">
+            <div class="empty-block">Click Run Handover to test SQLite bundle portability and ledger recovery.</div>
+          </div>
         </section>
 
-        <section class="card">
-          <div class="card-header">
+        <section class="pane">
+          <div class="pane-head">
             <div>
-              <h2 class="card-title">Verified Upstream OpenMinion Findings</h2>
-              <p class="card-desc">All four novel bugs reproduced on <code>openminion==0.1.27</code> and <code>dev</code> HEAD <code>9240d6d</code> with strict <code>xfail</code> tests.</p>
+              <h2 class="view-title">Three-Layer Diagnostic Flight Recorder</h2>
+              <p class="pane-note">
+                Isolates faults across <strong>L1 Ledger</strong>, <strong>L2 Store</strong>, <strong>L3a Context</strong>, and <strong>L3b Model</strong>. Replay checks L1 vs L2 honestly and marks L3 as <code>NOT RUN</code>.
+              </p>
+            </div>
+            <div class="diag-actions">
+              <label class="checkbox-ctrl">
+                <input id="injectFaultToggle" type="checkbox" />
+                <span>Inject fault: <code>skip-supersede</code></span>
+              </label>
+              <button id="runAttrBtn" class="btn btn-primary" type="button">Run Attribution</button>
             </div>
           </div>
-          <div id="findingsList" class="findings-list"></div>
+
+          <div id="attrEmpty" class="empty-block">
+            Run clean attribution or toggle <code>skip-supersede</code> to watch Layer 2 fail while Layer 1 stays intact and Layer 3 is marked masked.
+          </div>
+
+          <div id="attrWrap" hidden>
+            <div id="attrMetaLine" class="mono muted attr-meta-line"></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>L1 Ledger</th>
+                    <th>L2 Store Active</th>
+                    <th>L3a Context</th>
+                    <th>L3b Model Due</th>
+                    <th>Verdict</th>
+                  </tr>
+                </thead>
+                <tbody id="attrBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane">
+          <div class="pane-head">
+            <h2 class="view-title">Filed Upstream OpenMinion 0.1 Findings</h2>
+            <span class="mono muted">Reproduced on 0.1.27 &amp; dev 9240d6d</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Upstream Issue</th>
+                  <th>Summary</th>
+                  <th>Verification &amp; Status</th>
+                </tr>
+              </thead>
+              <tbody id="findingsBody"></tbody>
+            </table>
+          </div>
         </section>
       </div>
     </section>

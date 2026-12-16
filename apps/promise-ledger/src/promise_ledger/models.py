@@ -51,6 +51,8 @@ class PlannedOp(BaseModel):
     disposition: Literal["accept", "reject", "needs_human"]
     reason: str
     resolved_commitment_id: str | None = None
+    span: tuple[int, int] | None = None
+    prev_due: date | None = None
 
 
 class ReconcilePlan(BaseModel):
@@ -59,6 +61,7 @@ class ReconcilePlan(BaseModel):
     note_id: str
     note_sha256: str
     plan_hash: str
+    base_seq: int = 0
     items: list[PlannedOp] = Field(default_factory=list)
 
 

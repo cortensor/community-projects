@@ -1,36 +1,33 @@
-"""Lightweight stdlib HTTP server and JSON API for the Promise Ledger Web UI."""
+"""Hardened stdlib HTTP server transport for Promise Ledger v2 (localhost-only)."""
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
-import tempfile
+import secrets
+import sqlite3
+import sys
 import threading
-import time
 import uuid
 import webbrowser
-from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from promise_ledger.ask import ask_streaming
-from promise_ledger.attribution import classify_attribution, evaluate_attribution
-from promise_ledger.board import build_board
-from promise_ledger.demo_data import corpus_changesets
-from promise_ledger.extract import extract_note
-from promise_ledger.memory_mirror import MemoryMirror, handover_memory
-from promise_ledger.models import AttributionRow, BoardItem, Commitment
-from promise_ledger.notes import load_notes_from_dir
-from promise_ledger.nudge import draft_nudge
-from promise_ledger.presets import PRESETS
-from promise_ledger.reconcile import reconcile_changeset
-from promise_ledger.runtime import guarded_approval_callback, open_runtime
-from promise_ledger.store import LedgerStore
-from promise_ledger.tools import ToolContext, build_nudge_tool
+from promise_ledger.jobs import ApprovalBroker, JobRunner, UserFacingError, WebAppContext
+from promise_ledger.notes import NoteFormatError
+from promise_ledger.web_api import (
+    ensure_seeded,
+    get_note_payload,
+    get_state_payload,
+    preview_gate,
+    reset_ledger_state,
+    start_job_request,
+)
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _STATIC_TYPES: dict[str, str] = {
@@ -38,572 +35,51 @@ _STATIC_TYPES: dict[str, str] = {
     "app.js": "application/javascript; charset=utf-8",
 }
 _MAX_BODY_BYTES = 1_048_576
-
-_FINDINGS_CATALOG: list[dict[str, str]] = [
-    {
-        "id": "FK-IMPORT",
-        "title": "SQLite MemoryService.import_bundle_snapshot FK crash on superseded records",
-        "status": "Filed openminion#1208 (0.1.27 + dev)",
-        "test": "test_upstream_sqlite_bundle_import_with_superseded_records_succeeds",
-        "patch": "0001-memory-import-two-pass-supersession-links.patch",
-        "doc": "docs/findings/memory-sqlite-bundle-import-fk.md",
-    },
-    {
-        "id": "F8-PORTAL",
-        "title": "openminion setup --provider cortensor-portal overwrites global providers.openai",
-        "status": "Filed openminion#1209 (0.1.27 + dev)",
-        "test": "test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai",
-        "patch": "Scoped workaround in presets.py (model_connections overrides)",
-        "doc": "docs/findings/setup-cortensor-portal-overwrites-providers-openai.md",
-    },
-    {
-        "id": "B-F2-SNIFF",
-        "title": "CortensorProvider._looks_like_offchain_result_pending scans answer text",
-        "status": "Filed openminion#1210 (0.1.27 + dev)",
-        "test": "test_upstream_bf2_not_found_in_answer_text_is_not_pending",
-        "patch": "0002-cortensor-pending-check-skip-answer-text.patch",
-        "doc": "docs/findings/cortensor-pending-detection-scans-answer-text.md",
-    },
-    {
-        "id": "B-F3-POLL",
-        "title": "CortensorProvider._post_with_retries re-POSTs instead of polling offchain result",
-        "status": "Filed openminion#1211 (0.1.27 + dev)",
-        "test": "test_upstream_bf3_post_with_retries_polls_offchain_endpoint",
-        "patch": "Proposed in issue report",
-        "doc": "docs/findings/cortensor-resubmits-completion-while-pending.md",
-    },
-    {
-        "id": "TIMEOUT-90S",
-        "title": "SDK turn deadline defaults to 90.00s (runtime.chat_turn_timeout_seconds)",
-        "status": "Comment on openminion#1148",
-        "test": "Verified explicit timeout_seconds in runtime.py",
-        "patch": "Mitigated with per-preset TURN_TIMEOUT_S (180s / 900s)",
-        "doc": "docs/findings/sdk-turn-deadline-90s-under-portal-preset.md",
-    },
-]
+_CSP_HEADER = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; connect-src 'self'; base-uri 'none'; "
+    "form-action 'none'; frame-ancestors 'none'"
+)
 
 
-@dataclass
-class WebAppContext:
-    """Shared state configuration and write lock for the Web UI server."""
-
-    data_dir: Path
-    outbox_dir: Path
-    corpus_dir: Path
-    ledger_name: str = "default"
-    default_as_of: date = date(2026, 12, 16)
-    lock: threading.Lock = field(default_factory=threading.Lock)
-
-    @property
-    def db_path(self) -> Path:
-        return self.data_dir / f"{self.ledger_name}.db"
+class _LocalThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
 
 
-def _has_gemini_key() -> bool:
-    return bool((os.environ.get("GEMINI_API_KEY") or "").strip())
+def _is_loopback_host(host: str) -> bool:
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
 
 
-def _seed_offline_ledger(ctx: WebAppContext, *, reset: bool = False) -> list[dict[str, Any]]:
-    ctx.data_dir.mkdir(parents=True, exist_ok=True)
-    ctx.outbox_dir.mkdir(parents=True, exist_ok=True)
-    if reset:
-        for suffix in ("", "-wal", "-shm"):
-            target = Path(f"{ctx.db_path}{suffix}")
-            if target.exists():
-                target.unlink()
-        if ctx.outbox_dir.is_dir():
-            for existing in ctx.outbox_dir.glob("*.md"):
-                existing.unlink()
-
-    notes = load_notes_from_dir(ctx.corpus_dir)
-    changesets = corpus_changesets()
-    trace: list[dict[str, Any]] = []
-    with LedgerStore(ctx.db_path) as store:
-        for note in notes:
-            if store.has_note_sha(note.sha256):
-                trace.append(
-                    {
-                        "note_id": note.note_id,
-                        "status": "skipped",
-                        "detail": "Already ingested (matching SHA-256)",
-                    }
-                )
-                continue
-            cs = changesets.get(note.note_id)
-            if cs is None:
-                continue
-            plan = reconcile_changeset(note, cs, store.fold())
-            events = store.apply_plan(
-                note=note,
-                plan=plan,
-                run_id=f"offline-replay-{note.note_id}",
-                provider="offline-replay",
-                model="recorded-changeset",
-                approved_at=f"{note.meeting_date.isoformat()}T00:00:00Z",
-            )
-            trace.append(
-                {
-                    "note_id": note.note_id,
-                    "status": "committed",
-                    "plan_hash": plan.plan_hash,
-                    "committed_events": len(events),
-                    "items": [
-                        {
-                            "disposition": it.disposition,
-                            "reason": it.reason,
-                            "op": it.op.op,
-                            "commitment_id": it.resolved_commitment_id,
-                            "due": it.op.due.isoformat() if it.op.due else None,
-                            "quote": it.op.source_quote,
-                        }
-                        for it in plan.items
-                    ],
-                }
-            )
-    return trace
-
-
-def ensure_seeded(ctx: WebAppContext) -> None:
-    """Populate the initial SQLite ledger offline if it does not yet exist."""
-    with ctx.lock:
-        if not ctx.db_path.is_file():
-            _seed_offline_ledger(ctx, reset=False)
-
-
-def _read_outbox(outbox_dir: Path) -> list[dict[str, str]]:
-    if not outbox_dir.is_dir():
-        return []
-    files: list[dict[str, str]] = []
-    for path in sorted(outbox_dir.glob("*.md")):
-        if path.is_file():
-            files.append(
-                {
-                    "name": path.name,
-                    "content": path.read_text(encoding="utf-8"),
-                }
-            )
-    return files
-
-
-def build_state_payload(ctx: WebAppContext, as_of: date) -> dict[str, Any]:
-    """Read current board, ledger events, and outbox state without secrets."""
-    ensure_seeded(ctx)
-    with ctx.lock:
-        with LedgerStore(ctx.db_path) as store:
-            commitments = store.fold()
-            note_ids = store.list_ingested_note_ids()
-            events = store.list_events()
-            board = build_board(commitments, note_ids, as_of)
-            outbox_files = _read_outbox(ctx.outbox_dir)
-
-    return {
-        "as_of": as_of.isoformat(),
-        "has_gemini_key": _has_gemini_key(),
-        "board": board.model_dump(mode="json"),
-        "commitments": {
-            cid: comp.model_dump(mode="json")
-            for cid, comp in sorted(commitments.items())
-        },
-        "events": [ev.model_dump(mode="json") for ev in events],
-        "outbox_files": outbox_files,
-        "findings": _FINDINGS_CATALOG,
+def _allowed_host_header(host_header: str, bound_port: int, allow_portless: bool) -> bool:
+    raw = host_header.strip().lower()
+    if not raw:
+        return False
+    allowed = {
+        f"127.0.0.1:{bound_port}",
+        f"localhost:{bound_port}",
+        f"[::1]:{bound_port}",
     }
+    if raw in allowed:
+        return True
+    host_only = raw.split(":", 1)[0]
+    if allow_portless and host_only.endswith(".localhost"):
+        return True
+    return False
 
 
-def _offline_answer(question: str, commitments: dict[str, Commitment]) -> str:
-    q = question.strip().casefold()
-    matched = [
-        (cid, comp)
-        for cid, comp in sorted(commitments.items())
-        if cid.casefold() in q or any(w in comp.subject.casefold() for w in q.split() if len(w) > 3)
-    ]
-    if not matched:
-        matched = sorted(commitments.items())
-
-    lines = ["SQLite Ledger Lookup (offline mode):"]
-    for cid, comp in matched:
-        due_s = comp.due.isoformat() if comp.due else "unscheduled"
-        line = (
-            f"- {cid} ({comp.subject}, owner={comp.owner_role}, "
-            f"status={comp.status}): authoritative due is {due_s}."
-        )
-        if comp.restated_dues:
-            restated = ", ".join(d.isoformat() for d, _ in comp.restated_dues)
-            line += f" Conflicting restatement(s): {restated}."
-        lines.append(line)
-    return "\n".join(lines)
-
-
-def _offline_nudge_text(item: BoardItem) -> str:
-    quote_lines = "\n".join(f'- [{ev.note_id}] "{ev.quote}"' for ev in item.evidence)
-    due_s = item.due.isoformat() if item.due else "unscheduled"
-    return (
-        f"Hi {item.owner_role},\n\n"
-        f"Flag [{item.flag}] on {item.commitment_id} (current ledger due {due_s}):\n"
-        f"{item.headline}\n\n"
-        f"Evidence:\n{quote_lines}\n\n"
-        f"Please confirm the authoritative target date."
-    )
-
-
-def handle_ingest(
-    ctx: WebAppContext,
-    *,
-    mode: str,
-    as_of: date,
-    reset: bool,
-) -> dict[str, Any]:
-    with ctx.lock:
-        if mode == "offline":
-            trace = _seed_offline_ledger(ctx, reset=reset)
-            return {
-                "mode": "offline",
-                "trace": trace,
-                "state": _unsafe_read_state(ctx, as_of),
-            }
-
-        if not _has_gemini_key():
-            raise ValueError(
-                "GEMINI_API_KEY is not set in the environment. "
-                "Switch to Offline Replay mode or set GEMINI_API_KEY and restart."
-            )
-
-        if reset:
-            for suffix in ("", "-wal", "-shm"):
-                target = Path(f"{ctx.db_path}{suffix}")
-                if target.exists():
-                    target.unlink()
-
-        notes = load_notes_from_dir(ctx.corpus_dir)
-        notes_by_id = {n.note_id: n for n in notes}
-        trace = []
-        with LedgerStore(ctx.db_path) as store:
-            with open_runtime("gemini", data_dir=ctx.data_dir, memory_enabled=False) as bundle:
-                tool_ctx = ToolContext(
-                    store=store,
-                    notes_by_id=notes_by_id,
-                    outbox_dir=ctx.outbox_dir,
-                )
-                for idx, note in enumerate(notes):
-                    if store.has_note_sha(note.sha256):
-                        trace.append(
-                            {
-                                "note_id": note.note_id,
-                                "status": "skipped",
-                                "detail": "Already ingested (matching SHA-256)",
-                            }
-                        )
-                        continue
-                    if idx > 0:
-                        time.sleep(4.0)
-                    res = extract_note(bundle, note, tool_ctx, ledger_name=ctx.ledger_name)
-                    now_iso = datetime.now(UTC).isoformat()
-                    if res.changeset is None:
-                        store.record_run_status(
-                            run_id=f"run-{note.note_id}",
-                            note_id=note.note_id,
-                            note_sha256=note.sha256,
-                            preset="gemini",
-                            status=res.status,
-                            detail=res.error or "no_changeset",
-                            created_at=now_iso,
-                        )
-                        trace.append(
-                            {
-                                "note_id": note.note_id,
-                                "status": res.status,
-                                "detail": res.error or "Extraction failed",
-                            }
-                        )
-                        continue
-
-                    meta = res.metadata or {}
-                    plan = reconcile_changeset(note, res.changeset, store.fold())
-                    events = store.apply_plan(
-                        note=note,
-                        plan=plan,
-                        run_id=f"run-{note.note_id}-{plan.plan_hash}",
-                        provider="gemini",
-                        model=str(meta.get("model") or PRESETS["gemini"].default_model),
-                        approved_at=now_iso,
-                    )
-                    trace.append(
-                        {
-                            "note_id": note.note_id,
-                            "status": "committed",
-                            "plan_hash": plan.plan_hash,
-                            "calls": meta.get("llm_calls_count"),
-                            "in_tokens": meta.get("total_input_tokens_used"),
-                            "ms": meta.get("turn_duration_ms"),
-                            "committed_events": len(events),
-                            "items": [
-                                {
-                                    "disposition": it.disposition,
-                                    "reason": it.reason,
-                                    "op": it.op.op,
-                                    "commitment_id": it.resolved_commitment_id,
-                                    "due": it.op.due.isoformat() if it.op.due else None,
-                                    "quote": it.op.source_quote,
-                                }
-                                for it in plan.items
-                            ],
-                        }
-                    )
-        return {
-            "mode": "gemini",
-            "trace": trace,
-            "state": _unsafe_read_state(ctx, as_of),
-        }
-
-
-def _unsafe_read_state(ctx: WebAppContext, as_of: date) -> dict[str, Any]:
-    with LedgerStore(ctx.db_path) as store:
-        commitments = store.fold()
-        note_ids = store.list_ingested_note_ids()
-        events = store.list_events()
-        board = build_board(commitments, note_ids, as_of)
-    return {
-        "as_of": as_of.isoformat(),
-        "has_gemini_key": _has_gemini_key(),
-        "board": board.model_dump(mode="json"),
-        "commitments": {
-            cid: comp.model_dump(mode="json")
-            for cid, comp in sorted(commitments.items())
-        },
-        "events": [ev.model_dump(mode="json") for ev in events],
-        "outbox_files": _read_outbox(ctx.outbox_dir),
-        "findings": _FINDINGS_CATALOG,
-    }
-
-
-def handle_nudge(
-    ctx: WebAppContext,
-    *,
-    commitment_id: str,
-    as_of: date,
-    allow: bool,
-    mode: str,
-) -> dict[str, Any]:
-    ensure_seeded(ctx)
-    with ctx.lock:
-        with LedgerStore(ctx.db_path) as store:
-            board = build_board(store.fold(), store.list_ingested_note_ids(), as_of)
-            target = next((i for i in board.items if i.commitment_id == commitment_id), None)
-            if target is None:
-                raise ValueError(f"Commitment {commitment_id!r} is not flagged on the board.")
-            tool_ctx = ToolContext(store=store, notes_by_id={}, outbox_dir=ctx.outbox_dir)
-
-            if mode == "gemini":
-                if not _has_gemini_key():
-                    raise ValueError(
-                        "GEMINI_API_KEY is missing. Use Offline mode or set GEMINI_API_KEY."
-                    )
-                with open_runtime(
-                    "gemini",
-                    data_dir=ctx.data_dir,
-                    memory_enabled=False,
-                ) as bundle:
-                    res = draft_nudge(
-                        bundle,
-                        target,
-                        tool_ctx,
-                        allow=allow,
-                        ledger_name=ctx.ledger_name,
-                    )
-                    approval_events = res.approval_events
-                    outbox_new = res.outbox_files
-                    final_text = res.final_text
-            else:
-                before_files = (
-                    {p.name for p in ctx.outbox_dir.glob("*.md")}
-                    if ctx.outbox_dir.is_dir()
-                    else set()
-                )
-                audit_log: list[dict[str, Any]] = []
-                cb = guarded_approval_callback(allow_write_nudge=allow, audit_log=audit_log)
-                nudge_tool = build_nudge_tool(tool_ctx)
-                draft_text = _offline_nudge_text(target)
-                approved = cb(
-                    "write_nudge",
-                    {"commitment_id": target.commitment_id, "text": draft_text},
-                    f"offline-{target.commitment_id}-{uuid.uuid4().hex[:6]}",
-                )
-                if approved:
-                    nudge_tool(target.commitment_id, draft_text)
-                    final_text = f"Approved and wrote outbox/{target.commitment_id}.md."
-                else:
-                    final_text = "Confirmation denied by approval_callback. Outbox unchanged."
-                after_files = (
-                    {p.name for p in ctx.outbox_dir.glob("*.md")}
-                    if ctx.outbox_dir.is_dir()
-                    else set()
-                )
-                approval_events = audit_log
-                outbox_new = sorted(after_files - before_files)
-
-            all_outbox = _read_outbox(ctx.outbox_dir)
-    return {
-        "mode": mode,
-        "commitment_id": commitment_id,
-        "allow": allow,
-        "approval_events": approval_events,
-        "outbox_files": outbox_new,
-        "all_outbox": all_outbox,
-        "final_text": final_text,
-    }
-
-
-def handle_handover(ctx: WebAppContext) -> dict[str, Any]:
-    ensure_seeded(ctx)
-    with ctx.lock:
-        with LedgerStore(ctx.db_path) as store:
-            events = store.list_events()
-            with tempfile.TemporaryDirectory(prefix="pl-ui-handover-") as tmp:
-                tmp_path = Path(tmp)
-                with open_runtime(
-                    "offline-fake",
-                    data_dir=tmp_path / "src",
-                    memory_enabled=True,
-                ) as src_bundle:
-                    MemoryMirror(src_bundle.runtime).sync_from_events(ctx.ledger_name, events)
-                    with open_runtime(
-                        "offline-fake",
-                        data_dir=tmp_path / "dst",
-                        memory_enabled=True,
-                    ) as dst_bundle:
-                        report = handover_memory(
-                            source_runtime=src_bundle.runtime,
-                            target_runtime=dst_bundle.runtime,
-                            store=store,
-                            ledger_name=ctx.ledger_name,
-                        )
-    return {
-        "scope": report.scope,
-        "exported_records": report.exported_records,
-        "upstream_import_succeeded": report.upstream_import_succeeded,
-        "upstream_error": report.upstream_error,
-        "rebuilt_from_ledger": report.rebuilt_from_ledger,
-        "target_active_count": report.target_active_count,
-    }
-
-
-def handle_attribute(
-    ctx: WebAppContext,
-    *,
-    mode: str,
-    inject: str | None,
-) -> dict[str, Any]:
-    ensure_seeded(ctx)
-    with ctx.lock:
-        with LedgerStore(ctx.db_path) as store:
-            events = store.list_events()
-            commitments = store.fold()
-
-        with tempfile.TemporaryDirectory(prefix="pl-ui-attr-") as tmp:
-            if mode == "gemini":
-                if not _has_gemini_key():
-                    raise ValueError(
-                        "GEMINI_API_KEY is missing. Use Offline mode or set GEMINI_API_KEY."
-                    )
-                with open_runtime(
-                    "gemini",
-                    data_dir=Path(tmp),
-                    memory_enabled=True,
-                ) as recall_bundle:
-                    rows = evaluate_attribution(
-                        recall_bundle,
-                        commitments,
-                        events,
-                        ledger_name=ctx.ledger_name,
-                        inject_fault=inject,
-                    )
-                result_mode = "gemini"
-            else:
-                with open_runtime(
-                    "offline-fake",
-                    data_dir=Path(tmp),
-                    memory_enabled=True,
-                ) as recall_bundle:
-                    mirror = MemoryMirror(recall_bundle.runtime)
-                    rows = []
-                    for cid, comp in sorted(commitments.items()):
-                        if comp.status != "open":
-                            continue
-                        row_scope = f"session:pl:{ctx.ledger_name}:ui-attr:{cid}"
-                        cid_events = [ev for ev in events if ev.commitment_id == cid]
-                        mirror.sync_from_events(
-                            ctx.ledger_name,
-                            cid_events,
-                            scope_override=row_scope,
-                            skip_supersede=(inject == "skip-supersede"),
-                        )
-                        active_map = mirror.active_dues_by_commitment(
-                            ctx.ledger_name,
-                            scope_override=row_scope,
-                        )
-                        store_active = active_map.get(cid, [])
-                        verdict = classify_attribution(
-                            ledger_due=comp.due,
-                            store_active_dues=store_active,
-                            turn_memory_record_count=None,
-                            model_due=comp.due,
-                        )
-                        rows.append(
-                            AttributionRow(
-                                commitment_id=cid,
-                                ledger_due=comp.due,
-                                store_active_dues=store_active,
-                                turn_memory_record_count=None,
-                                turn_memory_truncated=None,
-                                model_due=comp.due,
-                                verdict=verdict,
-                            )
-                        )
-                result_mode = "offline-store-check"
-
-    return {
-        "mode": result_mode,
-        "inject": inject,
-        "rows": [row.model_dump(mode="json") for row in rows],
-    }
-
-
-def handle_ask(ctx: WebAppContext, *, question: str, mode: str) -> dict[str, Any]:
-    clean_q = question.strip()
-    if not clean_q:
-        raise ValueError("Question cannot be empty.")
-    ensure_seeded(ctx)
-    with ctx.lock:
-        with LedgerStore(ctx.db_path) as store:
-            commitments = store.fold()
-
-        if mode == "gemini":
-            if not _has_gemini_key():
-                raise ValueError(
-                    "GEMINI_API_KEY is missing. Use Offline mode or set GEMINI_API_KEY."
-                )
-            with open_runtime(
-                "gemini",
-                data_dir=ctx.data_dir,
-                memory_enabled=False,
-            ) as bundle:
-                res = ask_streaming(
-                    bundle,
-                    clean_q,
-                    commitments=commitments,
-                    ledger_name=ctx.ledger_name,
-                )
-            return {
-                "mode": "gemini",
-                "status_events": res.status_events,
-                "final_text": res.final_text,
-            }
-
-    return {
-        "mode": "offline-ledger-lookup",
-        "status_events": ["offline: queried SQLite ledger directly"],
-        "final_text": _offline_answer(clean_q, commitments),
-    }
+def _origin_matches(origin: str, bound_port: int, allow_portless: bool) -> bool:
+    try:
+        parsed = urlparse(origin)
+    except ValueError:
+        return False
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return False
+    return _allowed_host_header(parsed.netloc, bound_port, allow_portless)
 
 
 def create_server(
@@ -612,18 +88,39 @@ def create_server(
     host: str = "127.0.0.1",
     port: int | None = None,
 ) -> ThreadingHTTPServer:
-    """Create a configured ThreadingHTTPServer bound to localhost."""
+    """Create a loopback-only HTTP server with CSRF/Host/Origin/CSP middleware."""
+    if not _is_loopback_host(host):
+        raise ValueError(f"Refusing non-loopback UI bind address: {host!r}")
+
+    env_port = (os.environ.get("PORT") or "").strip()
     if port is None:
-        raw_port = (os.environ.get("PORT") or "").strip()
-        resolved_port = int(raw_port) if raw_port else 8741
+        resolved_port = int(env_port) if env_port else 8741
     else:
         resolved_port = port
+    allow_portless = bool(env_port)
 
     ensure_seeded(ctx)
+    session_token = secrets.token_urlsafe(32)
+    runner = JobRunner()
+    broker = ApprovalBroker(runner)
 
     class _Handler(BaseHTTPRequestHandler):
+        timeout = 10
+
+        def version_string(self) -> str:
+            return "PromiseLedger"
+
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
+
+        def _send_security_headers(self) -> None:
+            self.send_header("Content-Security-Policy", _CSP_HEADER)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.send_header("Cache-Control", "no-store")
 
         def _send_bytes(
             self,
@@ -634,38 +131,174 @@ def create_server(
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(payload)))
-            self.send_header("Cache-Control", "no-store")
+            self._send_security_headers()
             self.end_headers()
             self.wfile.write(payload)
+
+        def _send_error_json(self, status: HTTPStatus, code: str, message: str) -> None:
+            self.close_connection = True
+            if not getattr(self, "_body_consumed", False):
+                te = str(self.headers.get("Transfer-Encoding") or "").lower()
+                try:
+                    length = int(self.headers.get("Content-Length") or "0")
+                except ValueError:
+                    length = 0
+                if "chunked" not in te and 0 < length <= 4096:
+                    try:
+                        self.connection.settimeout(0.05)
+                        self.rfile.read(length)
+                    except OSError:
+                        pass
+                    finally:
+                        self.connection.settimeout(self.timeout)
+                    self._body_consumed = True
+            err_id = uuid.uuid4().hex[:8]
+            body = json.dumps(
+                {"error": {"code": code, "message": message, "error_id": err_id}},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            self._send_bytes(status, "application/json; charset=utf-8", body)
 
         def _send_json(self, status: HTTPStatus, data: Any) -> None:
             raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self._send_bytes(status, "application/json; charset=utf-8", raw)
 
+        def _bound_port(self) -> int:
+            return int(self.server.server_address[1])
+
+        def _check_request_guards(self, *, is_post: bool) -> bool:
+            host_hdr = str(self.headers.get("Host") or "")
+            bound_port = self._bound_port()
+            if not _allowed_host_header(host_hdr, bound_port, allow_portless):
+                self._send_error_json(
+                    HTTPStatus.MISDIRECTED_REQUEST,
+                    "invalid_host",
+                    "Host header rejected.",
+                )
+                return False
+
+            if is_post:
+                te = str(self.headers.get("Transfer-Encoding") or "").lower()
+                if "chunked" in te:
+                    self._send_error_json(
+                        HTTPStatus.LENGTH_REQUIRED,
+                        "chunked_rejected",
+                        "Chunked encoding is not supported.",
+                    )
+                    return False
+
+                ct = str(self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                if ct != "application/json":
+                    self._send_error_json(
+                        HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "unsupported_media_type",
+                        "Content-Type must be application/json.",
+                    )
+                    return False
+
+                origin = str(self.headers.get("Origin") or "").strip()
+                if origin and not _origin_matches(origin, bound_port, allow_portless):
+                    self._send_error_json(
+                        HTTPStatus.FORBIDDEN,
+                        "origin_forbidden",
+                        "Cross-origin requests are forbidden.",
+                    )
+                    return False
+
+                sec_site = str(self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+                if sec_site and sec_site not in {"same-origin", "none"}:
+                    self._send_error_json(
+                        HTTPStatus.FORBIDDEN,
+                        "fetch_site_forbidden",
+                        "Cross-site requests are forbidden.",
+                    )
+                    return False
+
+                tok = str(self.headers.get("X-PL-Token") or "")
+                if not secrets.compare_digest(tok, session_token):
+                    self._send_error_json(
+                        HTTPStatus.FORBIDDEN,
+                        "invalid_token",
+                        "Missing or invalid X-PL-Token.",
+                    )
+                    return False
+
+            return True
+
         def _read_json(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0"))
+            raw_len = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_len)
+            except ValueError as exc:
+                raise UserFacingError(
+                    "invalid_content_length",
+                    "Invalid Content-Length header.",
+                    HTTPStatus.BAD_REQUEST,
+                ) from exc
             if length <= 0:
                 return {}
             if length > _MAX_BODY_BYTES:
-                raise ValueError("Request body too large.")
-            raw = self.rfile.read(length).decode("utf-8")
-            obj = json.loads(raw) if raw else {}
+                raise UserFacingError(
+                    "payload_too_large",
+                    "Request body exceeds 1 MiB limit.",
+                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                )
+            raw = self.rfile.read(length).decode("utf-8", errors="strict")
+            self._body_consumed = True
+            try:
+                obj = json.loads(raw) if raw else {}
+            except json.JSONDecodeError as exc:
+                raise UserFacingError(
+                    "invalid_json",
+                    "Malformed JSON body.",
+                    HTTPStatus.BAD_REQUEST,
+                ) from exc
             if not isinstance(obj, dict):
-                raise ValueError("JSON body must be an object.")
+                raise UserFacingError(
+                    "invalid_json_type",
+                    "JSON body must be an object.",
+                    HTTPStatus.BAD_REQUEST,
+                )
             return obj
 
+        def _handle_exception(self, exc: Exception) -> None:
+            if isinstance(exc, UserFacingError):
+                self._send_error_json(exc.status, exc.code, exc.message)
+                return
+            if isinstance(exc, sqlite3.OperationalError) and "locked" in str(exc).lower():
+                self._send_error_json(
+                    HTTPStatus.SERVICE_UNAVAILABLE,
+                    "db_locked",
+                    "Database is temporarily busy; retry shortly.",
+                )
+                return
+            if isinstance(exc, NoteFormatError):
+                self._send_error_json(HTTPStatus.BAD_REQUEST, "note_format_error", str(exc))
+                return
+            err_id = uuid.uuid4().hex[:8]
+            sys.stderr.write(f"[promise-ledger] unhandled {type(exc).__name__} ({err_id})\n")
+            self._send_error_json(
+                HTTPStatus.INTERNAL_SERVER_ERROR,
+                "internal_error",
+                f"Internal server error (ref {err_id}).",
+            )
+
         def do_GET(self) -> None:  # noqa: N802
+            if not self._check_request_guards(is_post=False):
+                return
             parsed = urlparse(self.path)
             path = parsed.path
             try:
                 if path in {"/", "/index.html"}:
-                    html = (_STATIC_DIR / "index.html").read_bytes()
-                    self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
+                    html = (_STATIC_DIR / "index.html").read_text(encoding="utf-8")
+                    rendered = html.replace("__PL_TOKEN__", session_token).encode("utf-8")
+                    self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", rendered)
                     return
 
                 if path == "/favicon.ico":
                     self.send_response(HTTPStatus.NO_CONTENT)
                     self.send_header("Content-Length", "0")
+                    self._send_security_headers()
                     self.end_headers()
                     return
 
@@ -673,7 +306,11 @@ def create_server(
                     asset_name = path.removeprefix("/static/")
                     ctype = _STATIC_TYPES.get(asset_name)
                     if ctype is None:
-                        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Asset not found"})
+                        self._send_error_json(
+                            HTTPStatus.NOT_FOUND,
+                            "asset_not_found",
+                            "Static asset not found.",
+                        )
                         return
                     asset_bytes = (_STATIC_DIR / asset_name).read_bytes()
                     self._send_bytes(HTTPStatus.OK, ctype, asset_bytes)
@@ -682,98 +319,92 @@ def create_server(
                 if path == "/api/state":
                     qs = parse_qs(parsed.query)
                     raw_as_of = (qs.get("as_of") or [ctx.default_as_of.isoformat()])[0]
-                    as_of = date.fromisoformat(raw_as_of)
-                    self._send_json(HTTPStatus.OK, build_state_payload(ctx, as_of))
+                    try:
+                        as_of = date.fromisoformat(raw_as_of)
+                    except ValueError as exc:
+                        raise UserFacingError(
+                            "invalid_date",
+                            "as_of must be YYYY-MM-DD.",
+                            HTTPStatus.BAD_REQUEST,
+                        ) from exc
+                    self._send_json(HTTPStatus.OK, get_state_payload(ctx, as_of))
                     return
 
-                if path == "/api/corpus":
-                    notes = load_notes_from_dir(ctx.corpus_dir)
-                    self._send_json(
-                        HTTPStatus.OK,
-                        {"notes": [n.model_dump(mode="json") for n in notes]},
-                    )
+                if path.startswith("/api/notes/"):
+                    note_id = path.removeprefix("/api/notes/")
+                    qs = parse_qs(parsed.query)
+                    quote = (qs.get("quote") or [None])[0]
+                    self._send_json(HTTPStatus.OK, get_note_payload(ctx, note_id, quote))
                     return
 
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Route not found"})
-            except ValueError as exc:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                if path.startswith("/api/jobs/"):
+                    job_id = path.removeprefix("/api/jobs/")
+                    qs = parse_qs(parsed.query)
+                    raw_since = (qs.get("since") or ["0"])[0]
+                    try:
+                        since = max(0, int(raw_since))
+                    except ValueError as exc:
+                        raise UserFacingError(
+                            "invalid_since",
+                            "since must be a non-negative integer.",
+                            HTTPStatus.BAD_REQUEST,
+                        ) from exc
+                    self._send_json(HTTPStatus.OK, runner.get_job(job_id, since=since))
+                    return
+
+                self._send_error_json(HTTPStatus.NOT_FOUND, "not_found", "Route not found.")
             except Exception as exc:
-                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                self._handle_exception(exc)
 
         def do_POST(self) -> None:  # noqa: N802
+            if not self._check_request_guards(is_post=True):
+                return
             path = urlparse(self.path).path
             try:
                 body = self._read_json()
-                as_of_raw = str(body.get("as_of") or ctx.default_as_of.isoformat())
-                as_of = date.fromisoformat(as_of_raw)
-                mode = str(body.get("mode") or "offline")
-                if mode not in {"offline", "gemini"}:
-                    raise ValueError(f"Unsupported mode: {mode!r}")
 
-                if path == "/api/demo":
-                    with ctx.lock:
-                        trace = _seed_offline_ledger(ctx, reset=True)
-                        state = _unsafe_read_state(ctx, as_of)
-                    self._send_json(
-                        HTTPStatus.OK,
-                        {"mode": "offline", "trace": trace, "state": state},
-                    )
+                if path == "/api/gate/preview":
+                    self._send_json(HTTPStatus.OK, preview_gate(ctx, body))
                     return
 
-                if path == "/api/ingest":
-                    reset = bool(body.get("reset", False))
-                    self._send_json(
-                        HTTPStatus.OK,
-                        handle_ingest(ctx, mode=mode, as_of=as_of, reset=reset),
-                    )
+                if path == "/api/jobs":
+                    res = start_job_request(ctx, runner, broker, body)
+                    self._send_json(HTTPStatus.ACCEPTED, res)
                     return
 
-                if path == "/api/nudge":
-                    cid = str(body.get("commitment_id") or "").strip()
-                    allow = bool(body.get("allow", False))
-                    self._send_json(
-                        HTTPStatus.OK,
-                        handle_nudge(
-                            ctx,
-                            commitment_id=cid,
-                            as_of=as_of,
-                            allow=allow,
-                            mode=mode,
-                        ),
-                    )
+                if path.startswith("/api/approvals/"):
+                    approval_id = path.removeprefix("/api/approvals/")
+                    decision = str(body.get("decision") or "").strip()
+                    args_sha = str(body.get("args_sha256") or "").strip()
+                    res = broker.decide(approval_id, decision=decision, args_sha256=args_sha)
+                    self._send_json(HTTPStatus.OK, res)
                     return
 
-                if path == "/api/handover":
-                    self._send_json(HTTPStatus.OK, handle_handover(ctx))
+                if path == "/api/reset":
+                    self._send_json(HTTPStatus.OK, reset_ledger_state(ctx, runner))
                     return
 
-                if path == "/api/attribute":
-                    raw_inject = body.get("inject")
-                    inject = str(raw_inject) if raw_inject else None
-                    if inject is not None and inject != "skip-supersede":
-                        raise ValueError(f"Unsupported inject value: {inject!r}")
-                    self._send_json(
-                        HTTPStatus.OK,
-                        handle_attribute(ctx, mode=mode, inject=inject),
-                    )
-                    return
-
-                if path == "/api/ask":
-                    question = str(body.get("question") or "")
-                    self._send_json(
-                        HTTPStatus.OK,
-                        handle_ask(ctx, question=question, mode=mode),
-                    )
-                    return
-
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Route not found"})
-            except ValueError as exc:
-                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                self._send_error_json(HTTPStatus.NOT_FOUND, "not_found", "Route not found.")
             except Exception as exc:
-                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                self._handle_exception(exc)
 
-    ThreadingHTTPServer.allow_reuse_address = True
-    return ThreadingHTTPServer((host, resolved_port), _Handler)
+        def _reject_method(self) -> None:
+            self._send_error_json(
+                HTTPStatus.METHOD_NOT_ALLOWED,
+                "method_not_allowed",
+                "Only GET and POST are supported.",
+            )
+
+        def do_PUT(self) -> None:  # noqa: N802
+            self._reject_method()
+
+        def do_DELETE(self) -> None:  # noqa: N802
+            self._reject_method()
+
+        def do_PATCH(self) -> None:  # noqa: N802
+            self._reject_method()
+
+    return _LocalThreadingHTTPServer((host, resolved_port), _Handler)
 
 
 def run_ui_server(
@@ -802,8 +433,8 @@ def run_ui_server(
 
 __all__ = [
     "WebAppContext",
-    "build_state_payload",
     "create_server",
     "ensure_seeded",
+    "get_state_payload",
     "run_ui_server",
 ]

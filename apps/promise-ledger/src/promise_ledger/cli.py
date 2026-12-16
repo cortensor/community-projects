@@ -12,7 +12,7 @@ from pathlib import Path
 
 from promise_ledger.ask import ask_streaming
 from promise_ledger.attribution import evaluate_attribution
-from promise_ledger.board import build_board
+from promise_ledger.board import build_board, flag_all
 from promise_ledger.demo_data import corpus_changesets
 from promise_ledger.extract import extract_note
 from promise_ledger.memory_mirror import MemoryMirror, handover_memory
@@ -175,8 +175,8 @@ def _run_nudge(args: argparse.Namespace) -> int:
     db_path = data_dir / f"{args.ledger}.db"
     outbox_dir = Path(args.outbox_dir)
     with LedgerStore(db_path) as store:
-        board = build_board(store.fold(), store.list_ingested_note_ids(), as_of)
-        target = next((i for i in board.items if i.commitment_id == args.commitment_id), None)
+        items = flag_all(store.fold(), store.list_ingested_note_ids(), as_of)
+        target = next((i for i in items if i.commitment_id == args.commitment_id), None)
         if target is None:
             sys.stderr.write(f"Commitment {args.commitment_id!r} is not flagged on the board.\n")
             return 1
@@ -268,6 +268,8 @@ def _run_handover(args: argparse.Namespace) -> int:
                 "upstream_error": report.upstream_error,
                 "rebuilt_from_ledger": report.rebuilt_from_ledger,
                 "target_active_count": report.target_active_count,
+                "open_count": report.open_count,
+                "partial_import_records": report.partial_import_records,
             },
             indent=2,
         )

@@ -1,7 +1,3 @@
-Hi release-lead,
-
-There is a conflict on commitment c-01 regarding freezing the v2.4 API schema:
-- Our ledger states it is due on 2026-12-18 (moved pending error-code review in 2026-W50).
-- Restated expectations for 2026-W51 indicate it is still due on 2026-12-11 so client teams can cut release candidates.
-
-Please clarify the target date for freezing the v2.4 API schema.
+Hi release-lead, there is a scheduling conflict regarding commitment c-01 (freeze v2.4 API schema). 
+Evidence shows you moved the freeze date to 2026-12-18 pending error-code review, while backend-lead noted it is still due 2026-12-11 for client prep. 
+Please clarify the correct target date.

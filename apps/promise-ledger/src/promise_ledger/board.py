@@ -1,4 +1,4 @@
-"""Pure deterministic board computation. Zero OpenMinion imports."""
+"""Pure deterministic board and full-register flagging. Zero OpenMinion imports."""
 
 from __future__ import annotations
 
@@ -32,19 +32,18 @@ def _latest_evidence(commitment: Commitment) -> list[Evidence]:
     return [ev] if ev is not None else []
 
 
-def build_board(
+def flag_all(
     commitments: dict[str, Commitment],
     note_ids: list[str],
     as_of: date,
-) -> Board:
-    """Compute the top actionable board items as of an explicit date."""
+) -> list[BoardItem]:
+    """Compute and sort every flagged open commitment untruncated."""
     recent_notes = set(note_ids[-2:]) if len(note_ids) >= 2 else set(note_ids)
     open_commitments = [c for c in commitments.values() if c.status == "open"]
 
     items: list[BoardItem] = []
     for c in open_commitments:
         if c.restated_dues:
-            # CONFLICT: show authoritative due quote + conflicting restate quote
             ev_list: list[Evidence] = []
             if c.due_history:
                 auth_ev = _evidence_for_event(c, c.due_history[-1][1])
@@ -137,9 +136,20 @@ def build_board(
             item.commitment_id,
         )
     )
+    return items
+
+
+def build_board(
+    commitments: dict[str, Commitment],
+    note_ids: list[str],
+    as_of: date,
+) -> Board:
+    """Compute the top actionable board items as of an explicit date."""
+    open_count = sum(1 for c in commitments.values() if c.status == "open")
+    items = flag_all(commitments, note_ids, as_of)
     return Board(
         as_of=as_of,
         note_count=len(note_ids),
-        open_count=len(open_commitments),
+        open_count=open_count,
         items=items[:MAX_BOARD_ITEMS],
     )

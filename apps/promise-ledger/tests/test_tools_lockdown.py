@@ -88,21 +88,43 @@ def test_lockdown_hides_builtin_tools_and_blocks_exfiltration(spaced_tmp_dir: Pa
 
 
 def test_write_nudge_enforces_outbox_path_and_approval_boundary(spaced_tmp_dir: Path) -> None:
+    from promise_ledger.demo_data import corpus_changesets
+    from promise_ledger.notes import load_notes_from_dir
+    from promise_ledger.reconcile import reconcile_changeset
+
     outbox = spaced_tmp_dir / "outbox"
+    corpus = Path(__file__).resolve().parents[1] / "examples" / "corpus"
+    note1 = load_notes_from_dir(corpus)[0]
+    cs1 = corpus_changesets()[note1.note_id]
+
     with LedgerStore(spaced_tmp_dir / "ledger.db") as store:
+        plan = reconcile_changeset(note1, cs1, store.fold())
+        store.apply_plan(
+            note=note1,
+            plan=plan,
+            run_id="r1",
+            provider="offline",
+            model="test",
+            approved_at="2026-11-24T00:00:00Z",
+        )
         ctx = ToolContext(store=store, notes_by_id={}, outbox_dir=outbox)
         nudge_tool = build_nudge_tool(ctx)
 
-        # Direct path traversal must fail
-        with pytest.raises(ValueError, match="Invalid commitment_id"):
-            nudge_tool("../escape", "hello")
+        for bad_id in ("../escape", "CON", "c-01:x"):
+            with pytest.raises(ValueError, match="Invalid commitment_id"):
+                nudge_tool(bad_id, "hello")
 
-        # Valid call writes strictly inside outbox/
+        with pytest.raises(ValueError, match="not an open commitment"):
+            nudge_tool("c-99", "hello")
+
+        # Valid call writes atomically under outbox/ and returns relative path only
         result = nudge_tool("c-01", "Please clarify the v2.4 freeze date.")
         assert result["written"] is True
-        written_path = Path(result["path"])
-        assert written_path.parent == outbox.resolve()
-        assert written_path.name == "c-01.md"
+        assert result["path"] == "outbox/c-01.md"
+        assert result["bytes"] > 0
+        assert len(result["sha256"]) == 64
+        written_path = outbox / "c-01.md"
+        assert written_path.is_file()
 
 
 def test_nudge_deny_leaves_zero_files_in_outbox(spaced_tmp_dir: Path) -> None:

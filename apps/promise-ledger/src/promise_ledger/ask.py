@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import re
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from promise_ledger.envelope import parse_reply, sanitize_status_event, verify_answer_dates
 from promise_ledger.models import Commitment
 from promise_ledger.runtime import ALLOWED_APPROVAL_TOOLS, RuntimeBundle, make_session_id
 
@@ -19,7 +20,11 @@ class StreamResult:
     session_id: str
     final_text: str
     status_events: list[str] = field(default_factory=list)
+    structured_status: list[dict[str, str]] = field(default_factory=list)
     approvals_seen: int = 0
+    envelope_kind: str = "plain"
+    unparsed_raw: str | None = None
+    unverified_dates: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _chunk_field(chunk: Any, key: str) -> Any:
@@ -27,23 +32,6 @@ def _chunk_field(chunk: Any, key: str) -> Any:
     if isinstance(data, dict) and key in data:
         return data[key]
     return getattr(chunk, key, None)
-
-
-_INTERNAL_MARKER = "[//]: # (Capped instruction execution)"
-_TASK_FENCE_RE = re.compile(
-    r"^(?:ledger:\s*)?```json\s*\{[\s\S]*?\"task_update\"[\s\S]*?\}\s*```"
-    r"(?:\s*\[//\]:\s*#\s*\([^\n]*\))?\s*",
-    re.MULTILINE,
-)
-
-
-def _strip_internal_task_prefix(text: str) -> str:
-    if _INTERNAL_MARKER in text:
-        return text.split(_INTERNAL_MARKER, 1)[1].strip()
-    cleaned = _TASK_FENCE_RE.sub("", text, count=1).strip()
-    if cleaned:
-        return cleaned
-    return text
 
 
 def _format_ledger_context(commitments: dict[str, Commitment] | None) -> str:
@@ -76,13 +64,19 @@ def ask_streaming(
 ) -> StreamResult:
     """Submit a ledger-grounded question via APIRuntime.submit_turn and stream TurnChunks."""
     ledger_prompt = _format_ledger_context(commitments)
-    session_id = make_session_id(ledger_name, "ask", question)
+    call_salt = uuid.uuid4().hex[:8]
+    session_id = make_session_id(ledger_name, "ask", f"{question}:{call_salt}")
     status_events: list[str] = []
-    final_text = ""
+    structured_status: list[dict[str, str]] = []
+    raw_final = ""
     approvals_seen = 0
 
     for attempt in range(1, 3):
-        session_id = make_session_id(ledger_name, "ask", f"{question}:a{attempt}")
+        session_id = make_session_id(
+            ledger_name,
+            "ask",
+            f"{question}:{call_salt}:a{attempt}",
+        )
         payload: dict[str, object] = {
             "message": question,
             "agent_id": "ledger",
@@ -95,6 +89,7 @@ def ask_streaming(
         handle = bundle.runtime.submit_turn(payload=payload)
 
         status_events = []
+        structured_status = []
         final_parts: list[str] = []
         approvals_seen = 0
 
@@ -105,7 +100,13 @@ def ask_streaming(
                 detail = str(
                     _chunk_field(chunk, "detail_text") or _chunk_field(chunk, "text") or ""
                 )
-                msg = f"{key}: {detail}".strip(": ")
+                entry = sanitize_status_event(key, detail)
+                structured_status.append(entry)
+                msg = (
+                    f"{entry['key']}: {entry['detail']}".strip(": ")
+                    if entry["detail"]
+                    else entry["label"]
+                )
                 if msg:
                     status_events.append(msg)
                     if on_status is not None:
@@ -126,16 +127,27 @@ def ask_streaming(
                 if text:
                     final_parts.append(text)
 
-        final_text = _strip_internal_task_prefix("".join(final_parts).strip())
-        if "could not safely update" in final_text.lower() and attempt < 2:
+        raw_final = "".join(final_parts).strip()
+        reply = parse_reply(raw_final)
+        should_retry = (
+            "could not safely update" in raw_final.lower()
+            or reply.envelope_kind == "unparsed"
+            or (bundle.preset != "offline-fake" and not reply.answer)
+        )
+        if should_retry and attempt < 3:
             if bundle.preset != "offline-fake":
-                time.sleep(2.0)
+                time.sleep(1.5)
             continue
         break
 
+    unverified = verify_answer_dates(reply.answer, commitments or {})
     return StreamResult(
         session_id=session_id,
-        final_text=final_text,
+        final_text=reply.answer,
         status_events=status_events,
+        structured_status=structured_status,
         approvals_seen=approvals_seen,
+        envelope_kind=reply.envelope_kind,
+        unparsed_raw=reply.unparsed_raw,
+        unverified_dates=unverified,
     )

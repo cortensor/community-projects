@@ -36,7 +36,7 @@ Expected output from `promise-ledger demo --as-of 2026-12-16`:
 
 ## Web UI (Optional Visual Workspace)
 
-Launch the zero-dependency editorial workspace backed directly by the SQLite ledger and OpenMinion `0.1.27` runtime (zero Node/npm setup required; works offline and with live `GEMINI_API_KEY`):
+Launch the zero-dependency workspace backed by the SQLite ledger and OpenMinion `0.1.27` runtime (zero Node/npm setup required; works offline and with live `GEMINI_API_KEY`):
 
 ```bash
 python -m promise_ledger ui
@@ -44,7 +44,13 @@ python -m promise_ledger ui
 portless promise-ledger python -m promise_ledger ui --no-open
 ```
 
-The UI exposes three focused views (`Board`, `Handover & Attribution`, and `Corpus & Findings`), Paper/Slate theme switching, side-by-side `CONFLICT` evidence comparison, live `approval_callback` Deny/Approve nudge controls, real FK-crash -> ledger-rebuild handover, and three-layer attribution with an interactive `skip-supersede` fault toggle.
+The UI is structured around three operational views:
+
+- **Register (`1`):** Master-detail commitment table sorted by risk (`CONFLICT`, `OVERDUE`, `MOVED`, `SILENT`, closed), per-commitment due-history diff and weekly timeline (`NEW` / `MOVE` / `RESTATE`), source note inspector with character-span highlighting and on-disk SHA-256 verification badges, a non-blocking single-flight `ApprovalBroker` write gate for `write_nudge` (preview exact bytes and `args_sha256` before writing or denying with `0` bytes), and a sticky streaming `Ask ledger` bar with ungrounded-date detection (`verify_answer_dates`).
+- **Grounding Gate (`2`):** Interactive preview inspector with 8 built-in adversarial stress fixtures (quote contradiction, `v2.4` version bait, fabricated quote, dateless remark / injection, closed-commitment move, prior-date move, and subject-reference mismatch) running `check_op_grounding_with_span` and `reconcile_changeset` with zero database writes.
+- **Memory Diagnostics (`3`):** Light/Dark theme toggle, `Handover Check` demonstrating the real SQLite FK `IntegrityError` recovery to `4 active == 4 open`, `Attribution Check` (`L1 Ledger` -> `L2 OpenMinion Store` -> `L3a Context` -> `L3b Model`) with an interactive `skip-supersede` fault injector, and upstream OpenMinion issue references (`#1208`–`#1211`).
+
+All HTTP writes enforce loopback-only binding, strict `Host`/`Origin`/`Sec-Fetch-Site`/`X-PL-Token` CSRF checks, lockless WAL reads, single-flight job serialization (`409` when busy), and `Content-Security-Policy` + `nosniff` headers (`0` `innerHTML` calls in static assets).
 
 ## Live Run (Free-Tier Provider or Cortensor Portal / Router)
 
@@ -66,21 +72,20 @@ Supported presets: `gemini` (defaults to `gemini-3.5-flash-lite`; `gemini-2.5-fl
 ### Live Run Evidence
 
 A complete verified end-to-end live run against `gemini` (`gemini-3.5-flash-lite`) is recorded under [`examples/runs/gemini/`](examples/runs/gemini/run.md):
-- **Ingest (`4/4` first-pass):** `accept=4/3/2/2`, `reject=0`, `needs_human=0` (`calls=2` per note, `~3.0-3.5s` per note).
-- **Board (`--as-of 2026-12-16`):** surfaced all four expected flags (`[CONFLICT] c-01`, `[OVERDUE] c-03`, `[MOVED] c-05`, `[SILENT] c-02`) backed by verbatim quotes ([`board.md`](examples/runs/gemini/board.md)).
-- **Known limitation (live extraction precision miss):** live extraction also created `c-06` (`due=none`) from the `2026-W50` re-link remark, yielding `5` live open rows vs `4` in the offline golden fixture.
-- **Handover:** caught upstream SQLite `IntegrityError: FOREIGN KEY constraint failed` (`9` exported records) and rebuilt `6` active records cleanly from the SQLite ledger ([`handover.json`](examples/runs/gemini/handover.json)).
-- **Attribution:** `5/5` commitments scored `consistent` with `Context Records = 1` and `Truncated = false` ([`attribution.md`](examples/runs/gemini/attribution.md)); `attribute --inject skip-supersede` demonstrates live `store_divergent` fault isolation.
-- **Nudge & Ask:** deny left `0` files in `outbox/`; `--allow` wrote [`nudge_c-01.md`](examples/runs/gemini/nudge_c-01.md); streaming `ask` returned `[status]` events and cited `2026-12-18` vs restated `2026-12-11`.
+- **Ingest (`4/4` notes, `4 open / 1 closed` exact golden parity):** `accept=4/3/1/2`, `reject=0`; `c-04` closed cleanly via `done`, and `2026-W50`'s non-scheduled `"docs-lead will re-link it after sync"` remark was withheld under `needs_human:new_without_due`.
+- **Board (`--as-of 2026-12-16`):** `4` open / `4` flagged matching the golden baseline (`[CONFLICT] c-01`, `[OVERDUE] c-03`, `[MOVED] c-05`, `[SILENT] c-02`) backed by verbatim quotes ([`board.md`](examples/runs/gemini/board.md)).
+- **Handover:** caught upstream SQLite `IntegrityError: FOREIGN KEY constraint failed` (`9` exported records) and rebuilt `4` active records cleanly matching `open_count=4` with closure tombstones retiring `c-04` ([`handover.json`](examples/runs/gemini/handover.json)).
+- **Attribution:** `4/4` open commitments scored `consistent` with `Context Records = 1` and `Truncated = false` ([`attribution.md`](examples/runs/gemini/attribution.md)); `attribute --inject skip-supersede` demonstrates live `store_divergent` fault isolation.
+- **Nudge & Ask:** deny left `0` files in `outbox/`; `--allow` atomically wrote [`nudge_c-01.md`](examples/runs/gemini/nudge_c-01.md); `ask` parsed Brain reply envelopes into grounded prose citing `2026-12-18` vs restated `2026-12-11` with `0` unverified dates.
 
 ## How It Uses OpenMinion 0.1
 
 | Workflow | OpenMinion Building Block | Isolation & Guardrails |
 |---|---|---|
-| `ingest` | `Agent(output_type=Changeset)` + `@tool(min_scope="READ_ONLY", idempotent=True)` `open_commitments` and `note_text` | Extraction runtime runs with `memory_enabled: false`; explicit `timeout_seconds` (`180s` / `900s`); fresh `session_id` per turn (`pl:<ledger>:<purpose>:<sha12>`) |
-| `nudge` | `@tool(dangerous=True)` `write_nudge` + `approval_callback(tool_name, args, approval_id) -> bool` | Writes strictly under `outbox/<commitment_id>.md`; callback denies every tool outside `{"write_nudge"}`; deny leaves 0 bytes |
-| `ask` | `APIRuntime.submit_turn` streaming `TurnChunk` (`status` / `approval` / `final_text`) + `handle.resolve_approval` | Always passes explicit `session_id` and `timeout_seconds`; never passes `deliver=False` |
-| `handover` | Internal `MemoryService` (`write_record`, `supersede_by_contradiction`, `export_bundle_snapshot`, `import_bundle_snapshot`) | Isolated in `src/promise_ledger/memory_mirror.py`, pinned to `openminion==0.1.27`; catches upstream SQLite FK `IntegrityError` and rebuilds target store from ledger |
+| `ingest` | `Agent(output_type=Changeset)` + `@tool(min_scope="READ_ONLY", idempotent=True)` `open_commitments` and `note_text` | Extraction runs with `memory_enabled: false`; `dates.py` + `spans.py` + `grounding.py` enforce quote spans and due-date consistency; server allocates sequential `c-NN` IDs inside `BEGIN IMMEDIATE` + SHA-256 event hash chain (`verify_chain`) |
+| `nudge` | `@tool(dangerous=True)` `write_nudge` + `approval_callback(tool_name, args, approval_id) -> bool` | Writes atomically strictly under `outbox/<commitment_id>.md` on open commitments only; single-flight `ApprovalBroker` binds preview SHA-256 & `args_sha256` with 120s TTL; single deny is final (`0` bytes) |
+| `ask` | `APIRuntime.submit_turn` streaming `TurnChunk` (`status` / `approval` / `final_text`) + `handle.resolve_approval` | `envelope.py` normalizes Brain reply wrappers without `eval()`; `verify_answer_dates` flags ungrounded dates; sanitized status events only; explicit `session_id` + `timeout_seconds` |
+| `handover` | Internal `MemoryService` (`write_record`, `supersede_by_contradiction`, `export_bundle_snapshot`, `import_bundle_snapshot`) | Isolated in `src/promise_ledger/memory_mirror.py`, pinned to `openminion==0.1.27`; idempotent `{cid}:{event_id}` upserts + `done`/`drop` closures (`4 active == 4 open`); catches SQLite FK `IntegrityError` and rebuilds from ledger |
 | `attribute` | Recall runtime `Agent(output_type=RecallAnswer)` + `AgentRunResult.metadata` (`memory_context_record_count`, `memory_envelope_truncated`) | Classifies every open commitment as `consistent`, `store_divergent`, `context_missing`, or `model_divergent` |
 | `presets` | Per-preset `agents.json` under `.pl-data/<preset>/` | Writes overrides strictly in `model_connections[].provider_config_overrides` so global `providers.openai` is never overwritten |
 

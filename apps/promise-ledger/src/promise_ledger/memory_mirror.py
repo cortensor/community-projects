@@ -46,11 +46,11 @@ def commitment_scope(ledger_name: str) -> str:
     return f"session:pl:{ledger_name}:memory"
 
 
-def _format_record_content(ev: LedgerEvent) -> str:
-    due_s = ev.due.isoformat() if ev.due else "none"
+def _format_record_content(ev: LedgerEvent, *, status_label: str = "open") -> str:
+    due_s = ev.due.isoformat() if (ev.due and status_label == "open") else "none"
     return (
         f"commitment={ev.commitment_id} subject={ev.subject} "
-        f"owner={ev.owner_role} due={due_s} note={ev.note_id}"
+        f"owner={ev.owner_role} due={due_s} status={status_label} note={ev.note_id}"
     )
 
 
@@ -71,6 +71,8 @@ class HandoverReport:
     upstream_error: str | None
     rebuilt_from_ledger: bool
     target_active_count: int
+    open_count: int = 0
+    partial_import_records: int = 0
 
 
 class MemoryMirror:
@@ -93,24 +95,36 @@ class MemoryMirror:
         scope = scope_override or commitment_scope(ledger_name)
         latest_record_by_cid: dict[str, str] = {}
 
-        for idx, ev in enumerate(events):
-            if ev.op not in {"new", "move"}:
+        for ev in events:
+            if ev.op not in {"new", "move", "done", "drop"}:
                 continue
-            key = f"{ev.commitment_id}:v{idx}"
+            key = f"{ev.commitment_id}:{ev.event_id}"
+            is_closure = ev.op in {"done", "drop"}
             rec_id = self._service.write_record(
                 scope=scope,
                 record_type="fact",
                 key=key,
                 title=f"{ev.commitment_id}: {ev.subject}",
-                content=_format_record_content(ev),
+                content=_format_record_content(
+                    ev,
+                    status_label="closed" if is_closure else "open",
+                ),
             )
             prev_id = latest_record_by_cid.get(ev.commitment_id)
-            if not skip_supersede and ev.op == "move" and prev_id is not None:
-                self._service.supersede_by_contradiction(
-                    prev_id,
-                    rec_id,
-                    reason=f"moved in {ev.note_id}",
-                )
+            if prev_id is not None and prev_id != rec_id:
+                if is_closure:
+                    # Retire closed commitments cleanly regardless of move-fault injection
+                    self._service.supersede_by_contradiction(
+                        prev_id,
+                        rec_id,
+                        reason=f"{ev.op} in {ev.note_id}",
+                    )
+                elif ev.op == "move" and not skip_supersede:
+                    self._service.supersede_by_contradiction(
+                        prev_id,
+                        rec_id,
+                        reason=f"moved in {ev.note_id}",
+                    )
             latest_record_by_cid[ev.commitment_id] = rec_id
 
         return latest_record_by_cid
@@ -121,7 +135,7 @@ class MemoryMirror:
         *,
         scope_override: str | None = None,
     ) -> dict[str, list[date | None]]:
-        """Read active (non-superseded, non-deleted) dues directly from the memory store."""
+        """Read active (non-superseded, non-deleted, non-closed) dues from memory store."""
         records = (
             getattr(
                 self.export_snapshot(ledger_name, scope_override=scope_override),
@@ -134,11 +148,14 @@ class MemoryMirror:
         for rec in records:
             if getattr(rec, "is_deleted", False) or getattr(rec, "superseded_by_id", None):
                 continue
+            content = str(getattr(rec, "content", ""))
+            if "status=closed" in content:
+                continue
             key = str(getattr(rec, "key", "") or "")
             cid = key.split(":", 1)[0] if ":" in key else key
             if not cid:
                 continue
-            due = _parse_due_from_content(str(getattr(rec, "content", "")))
+            due = _parse_due_from_content(content)
             out.setdefault(cid, []).append(due)
         return out
 
@@ -176,24 +193,29 @@ def handover_memory(
 ) -> HandoverReport:
     """Export memory from source_runtime and import into target_runtime.
 
-    On upstream SQLite FK IntegrityError (superseded record cycle), falls back
-    to rebuilding target_runtime's memory store directly from the SQLite ledger.
+    On upstream SQLite FK IntegrityError (superseded record cycle), records any
+    partial import count and rebuilds target_runtime deterministically from the ledger.
     """
     src_mirror = MemoryMirror(source_runtime, agent_id=agent_id)
     dst_mirror = MemoryMirror(target_runtime, agent_id=agent_id)
     snapshot = src_mirror.export_snapshot(ledger_name)
     exported_count = len(getattr(snapshot, "records", []) or [])
+    events = store.list_events()
+    open_count = sum(1 for c in store.fold().values() if c.status == "open")
 
     upstream_ok = False
     upstream_err: str | None = None
     rebuilt = False
+    partial_count = 0
 
     try:
         dst_mirror.import_snapshot_raw(snapshot, conflict_mode="skip", id_mode="preserve")
         upstream_ok = True
     except sqlite3.IntegrityError as exc:
         upstream_err = f"{type(exc).__name__}: {exc}"
-        dst_mirror.sync_from_events(ledger_name, store.list_events())
+        pre_snap = dst_mirror.export_snapshot(ledger_name)
+        partial_count = len(getattr(pre_snap, "records", []) or [])
+        dst_mirror.sync_from_events(ledger_name, events)
         rebuilt = True
 
     active_map = dst_mirror.active_dues_by_commitment(ledger_name)
@@ -205,4 +227,6 @@ def handover_memory(
         upstream_error=upstream_err,
         rebuilt_from_ledger=rebuilt,
         target_active_count=target_active,
+        open_count=open_count,
+        partial_import_records=partial_count,
     )

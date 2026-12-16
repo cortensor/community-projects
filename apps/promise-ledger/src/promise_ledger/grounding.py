@@ -1,64 +1,75 @@
-"""Deterministic quote grounding and date-token checks. Zero OpenMinion imports."""
+"""Deterministic quote grounding and date-candidate checks. Zero OpenMinion imports."""
 
 from __future__ import annotations
 
-import re
-import unicodedata
+from datetime import date
 
+from promise_ledger.dates import date_candidates, has_temporal_expr, prior_dates_after_from
 from promise_ledger.models import CommitmentOp, Note
+from promise_ledger.spans import enclosing_line, locate_quote_span, normalize_with_map
 
-_QUOTE_TRANSLATION = str.maketrans(
-    {
-        "\u2018": "'",
-        "\u2019": "'",
-        "\u201c": '"',
-        "\u201d": '"',
-        "\u2013": "-",
-        "\u2014": "-",
-        "\u2212": "-",
-        "\u00a0": " ",
-    }
-)
-
-_WHITESPACE_RE = re.compile(r"\s+")
-_DATE_TOKEN_RE = re.compile(
-    r"(?:\d|"
-    r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|"
-    r"january|february|march|april|june|july|august|september|october|november|december|"
-    r"mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun|"
-    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)",
-    re.IGNORECASE,
-)
+_DEFAULT_REF_DATE = date(2026, 12, 16)
+MIN_QUOTE_WORDS = 3
+MIN_QUOTE_CHARS = 15
 
 
 def normalize_for_grounding(text: str) -> str:
-    """Normalize text for deterministic substring grounding."""
-    nfc = unicodedata.normalize("NFC", text.replace("\r\n", "\n").replace("\r", "\n"))
-    translated = nfc.translate(_QUOTE_TRANSLATION).casefold()
-    return _WHITESPACE_RE.sub(" ", translated).strip()
+    """Normalize text for deterministic substring grounding (strips Cf zero-width chars)."""
+    norm, _ = normalize_with_map(text)
+    return norm
 
 
 def quote_in_note(quote: str, note_text: str) -> bool:
     """Return True iff the normalized non-empty quote appears verbatim in the note."""
-    norm_quote = normalize_for_grounding(quote)
-    if not norm_quote:
-        return False
-    return norm_quote in normalize_for_grounding(note_text)
+    return locate_quote_span(quote, note_text) is not None
 
 
-def quote_has_date_token(quote: str) -> bool:
-    """Return True iff the quote contains a digit, month name, or weekday token."""
-    return bool(_DATE_TOKEN_RE.search(quote))
+def quote_has_date_token(quote: str, meeting_date: date | None = None) -> bool:
+    """Return True iff the quote contains an explicit date expression or temporal phrase."""
+    ref = meeting_date or _DEFAULT_REF_DATE
+    return bool(date_candidates(quote, ref)) or has_temporal_expr(quote)
+
+
+def check_op_grounding_with_span(
+    op: CommitmentOp,
+    note: Note,
+) -> tuple[bool, str, tuple[int, int] | None]:
+    """Validate quote presence, length, and due-date grounding; also return original span."""
+    span = locate_quote_span(op.source_quote, note.text)
+    if span is None:
+        return False, "quote_not_in_note", None
+
+    norm_quote = normalize_for_grounding(op.source_quote)
+    words = [w for w in norm_quote.split(" ") if w]
+    if len(words) < MIN_QUOTE_WORDS or len(norm_quote) < MIN_QUOTE_CHARS:
+        return False, "quote_too_short", span
+
+    if op.due is None or op.op in {"done", "drop"}:
+        return True, "grounded", span
+
+    q_dates = date_candidates(op.source_quote, note.meeting_date)
+    if op.due in q_dates:
+        if op.op == "move":
+            from_dates, target_dates = prior_dates_after_from(op.source_quote, note.meeting_date)
+            if op.due in from_dates and any(d != op.due for d in target_dates):
+                return False, "due_is_prior_date", span
+        return True, "grounded", span
+
+    line = enclosing_line(note.text, span)
+    line_dates = date_candidates(line, note.meeting_date)
+    if op.due in line_dates:
+        return True, "grounded_in_line", span
+
+    if q_dates:
+        return False, "due_contradicts_quote", span
+
+    if has_temporal_expr(op.source_quote):
+        return False, "due_unresolvable", span
+
+    return False, "due_unverified", span
 
 
 def check_op_grounding(op: CommitmentOp, note: Note) -> tuple[bool, str]:
-    """Validate that an op is grounded verbatim in the note text.
-
-    This also serves as an exfiltration guard: text not present in the note
-    cannot enter the ledger.
-    """
-    if not quote_in_note(op.source_quote, note.text):
-        return False, "quote_not_in_note"
-    if op.due is not None and not quote_has_date_token(op.source_quote):
-        return False, "due_unverified"
-    return True, "grounded"
+    """Validate that an op is grounded verbatim in the note text and date-consistent."""
+    ok, reason, _ = check_op_grounding_with_span(op, note)
+    return ok, reason

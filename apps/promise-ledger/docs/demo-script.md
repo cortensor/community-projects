@@ -1,43 +1,32 @@
-# Demo Script (Target Runtime: 2m 45s)
+# Demo Script (Target Runtime: ~2m 45s)
 
-Keep the terminal font large (16pt+), clear the screen before recording, and run against the synthetic 4-week corpus (`examples/corpus/`). You can either narrate the CLI directly or walk through the three focal moments in the local Web UI (`python -m promise_ledger ui`) alongside a second pane showing live logs/tests.
+Run against the 4-week synthetic corpus (`examples/corpus/`) via the zero-dependency Web UI (`python -m promise_ledger ui`) backed by SQLite + `gemini-3.5-flash-lite`.
 
-## Focal Moment 1: Grounded Extraction & Deterministic Board (0:00 – 0:55)
+## Scene 1: Commitment Register & Character-Span Traceability (0:00 – 0:30)
 
-1. Show `examples/corpus/week-03.md` and `week-04.md` side by side (`release-lead` moves `c-01` to `2026-12-18` in W50; `backend-lead` cites stale `2026-12-11` in W51).
-2. Run interactive review on a single note directory without `--yes` (showing the full grounded plan table and `[y/N]` prompt), then run the full 4-week ingest + board:
-   ```bash
-   python -m promise_ledger ingest examples/corpus --preset gemini --yes
-   python -m promise_ledger board --as-of 2026-12-16
-   ```
-3. Point out the 4 flags (`CONFLICT`, `OVERDUE`, `MOVED`, `SILENT`), highlighting `[CONFLICT] c-01` with **both verbatim quotes** and SHA-256 note prefixes.
+1. Open View 1 (`Register [1]`) showing `4 flagged · 4 open · 1 closed`, `chain verified` badge, and master-detail timeline (`c-01` Freeze v2.4 API schema `2026-12-04 -> 2026-12-11 -> 2026-12-18 != 2026-12-11`).
+2. Click evidence on `c-01`: the source note pane verifies the file SHA-256 on disk (`on disk: verified`) and highlights the exact line span in `2026-W51`.
+3. Inspect `[OVERDUE] c-03` (`5d late`) and `[MOVED] c-05` (`+3d`), then return to `c-01`.
 
-## Focal Moment 2: Approval-Gated Dangerous Tool (0:55 – 1:40)
+## Scene 2: Grounding & Reconciliation Gate Sandbox (0:30 – 1:00)
 
-1. Run nudge with deny (default) and highlight `approval_events` showing `write_nudge` with `allowed: false`, `approval_id`, and `outbox/` empty (`0` files):
-   ```bash
-   python -m promise_ledger nudge c-01 --as-of 2026-12-16 --preset gemini
-   ```
-2. Run nudge with `--allow`, highlight `allowed: true` + the new `approval_id`, and display `outbox/c-01.md`:
-   ```bash
-   python -m promise_ledger nudge c-01 --as-of 2026-12-16 --preset gemini --allow
-   ```
+1. Switch to View 2 (`Grounding Gate [2]`, zero DB writes).
+2. Click **Fixture 2 (Quote vs due contradiction)** (`due_contradicts_quote`) showing rejected rewrite from `2026-12-11` to `2026-12-25` with red inline span underline.
+3. Click **Fixture 3 (Version bait v2.4)** proving `v2.4`, `W51`, and `48h` are excluded as calendar dates (`due_unverified`).
 
-## Focal Moment 3: Handover Absorbs Real Upstream FK Crash + Attribution (1:40 – 2:45)
+## Scene 3: Live `gemini-3.5-flash-lite` Approval Gate & Grounded Ask (1:00 – 1:45)
 
-1. Run cross-runtime handover:
-   ```bash
-   python -m promise_ledger handover --preset gemini
-   ```
-2. Highlight the JSON output:
-   - `"upstream_import_succeeded": false`
-   - `"upstream_error": "IntegrityError: FOREIGN KEY constraint failed"`
-   - `"rebuilt_from_ledger": true`
-   - `"target_active_count": 6`
-3. Run three-layer attribution first cleanly (`5/5 consistent`) and then with `--inject skip-supersede` (showing `c-01` and `c-05` flipping to `store_divergent`), followed by `pytest -q`:
-   ```bash
-   python -m promise_ledger attribute --preset gemini
-   python -m promise_ledger attribute --preset gemini --inject skip-supersede
-   pytest -q
-   ```
-4. Close on the 4 strict `xfail` regression tests and the two verified fix patches under `docs/findings/patches/`.
+1. Switch mode selector to `Live (gemini-3.5-flash-lite)` on `c-01` and click **Draft Nudge**.
+2. Inspect the `ApprovalBroker` panel (`target: outbox/c-01.md`, byte size, `args_sha256` hash binding) and click **Deny (0 bytes)** -> `outbox/` stays empty (`0 files`).
+3. Click **Draft Nudge** again and click **Approve and write** -> `outbox/c-01.md` writes atomically with verified bytes and SHA-256.
+4. Submit the sticky **Ask ledger** question about `c-01`; OpenMinion `submit_turn` streams sanitized status events and returns clean prose grounded in `2026-12-18` vs restated `2026-12-11`.
+
+## Scene 4: Dark Mode Memory Diagnostics & Three-Layer Attribution (1:45 – 2:20)
+
+1. Toggle **Dark** mode and switch to View 3 (`Memory Diagnostics [3]`).
+2. Run **Handover Check** showing the live upstream `openminion==0.1.27` SQLite FK `IntegrityError` absorbed and rebuilt cleanly from ledger (`4 active == 4 open`, `0` partial records).
+3. Run **Attribution Check** (`L1 Ledger` -> `L2 OpenMinion Store` -> `L3a Context` -> `L3b Model`), then walk through upstream bug cards `openminion/openminion#1208`–`#1211`.
+
+## Scene 5: Closing Verification Card (2:20 – 2:45)
+
+1. Show final verified summary: deterministic SQLite ledger + grounded gate + `ApprovalBroker` + `MemoryMirror` recovery (`48 passed, 4 strict xfailed`, `ruff 0`, GitHub Actions `4/4`, `cortensor/community-projects#225`).
