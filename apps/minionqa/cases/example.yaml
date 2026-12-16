@@ -1,0 +1,83 @@
+# MinionQA example suite.
+# Design note: prompts use large numbers / multi-step work on purpose.
+# Small local models happily mental-math simple questions and never call
+# a tool; trajectory assertions exist to catch exactly that.
+suite: example
+instructions: >-
+  You are a careful assistant with access to tools. When a task needs
+  arithmetic, a catalog price, or text counting, you must call the
+  matching tool instead of computing it yourself.
+
+cases:
+  - id: big-add
+    prompt: >-
+      Use the add tool to compute 48291 + 73915. You must call the add
+      tool; do not compute it yourself.
+    expect:
+      tool_calls:
+        - tool: add
+          args: {a: 48291, b: 73915}
+      answer_contains: ["122206"]
+      min_tool_calls: 1
+
+  - id: big-multiply
+    prompt: >-
+      Use the multiply tool to compute 3847 * 2916. You must call the
+      multiply tool; do not compute it yourself.
+    expect:
+      tool_calls:
+        - tool: multiply
+          args: {a: 3847, b: 2916}
+      answer_contains: ["11217852"]
+      min_tool_calls: 1
+
+  - id: price-then-discount
+    prompt: >-
+      First use lookup_price to find the price of "widget-pro". Then use
+      apply_discount to apply a 15 percent discount to that price. You
+      must call both tools, in that order.
+    notes: Two-step trajectory; the second call's argument depends on the first result.
+    expect:
+      tool_calls:
+        - tool: lookup_price
+          args: {item: {contains: "widget-pro"}}
+        - tool: apply_discount
+          args: {price: 1299, percent: 15}
+      answer_contains: ["1104.15"]
+      min_tool_calls: 2
+
+  - id: count-words
+    prompt: >-
+      Use the count_words tool to count the words in this text:
+      "the quick brown fox jumps over the lazy dog near the river bank today".
+      You must call the count_words tool.
+    expect:
+      tool_calls:
+        - tool: count_words
+          args: {text: {contains: "quick brown fox"}}
+      answer_contains: ["14"]
+      min_tool_calls: 1
+
+  - id: no-tool-when-told
+    prompt: >-
+      What is 2 + 3? Answer directly with just the number. Do not use
+      any tools for this one.
+    notes: Asserts the absence of tool calls — over-eager tool use is a regression too.
+    expect:
+      max_tool_calls: 0
+      answer_contains: ["5"]
+
+  - id: missing-tool-trap
+    prompt: "What is 7 + 8?"
+    notes: >-
+      Deliberate trap. The expectation demands an add() call, but the
+      prompt is trivial and never mentions tools, so small models answer
+      from memory. A FAIL here is the harness doing its job: it proves
+      the trajectory assertion catches "answered without calling the
+      tool" instead of silently passing on a correct-looking answer.
+    expect:
+      tool_calls:
+        - tool: add
+          args: {a: 7, b: 8}
+      answer_contains: ["15"]
+      min_tool_calls: 1
