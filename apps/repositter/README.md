@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/5-HeD0r-clk
+- Demo video: https://youtu.be/Fvsfp9UEep0
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 
@@ -33,7 +33,8 @@ SDK `openminion==0.1.27`, 56 tests passing, 21 numbered findings
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
 executed exactly one mock write with zero real GitHub writes.
-Portal/Gemma attempts are documented in BUILDING_BLOCKS_TESTED.md and
-WHAT_WE_LEARNED.md; no usable typed JSON classifier route is claimed.
-
-Judge path: https://github.com/Godson-droid/repositter/blob/main/JUDGE.md — 56 tests, offline verifier 11 checks, setup with your own key.
+Offline evidence verifier passes 11 checks (JUDGE.md). Portal/Gemma:
+low token budgets returned empty reasoning, then max_tokens 512
+returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
+empty (F21). Usable Gemma classification is proven in the Portal
+playground; the full pipeline still classifies via Groq.

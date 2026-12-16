@@ -3,7 +3,7 @@
 Updated 2026-12-16. Twenty one numbered findings, F1 to F21, are in
 `FINDINGS.md` in https://github.com/Godson-droid/repositter
 SDK `openminion==0.1.27`, 56 tests passing.
-Demo: https://youtu.be/5-HeD0r-clk
+Demo: https://youtu.be/Fvsfp9UEep0
 
 Highlights:
 
@@ -24,7 +24,8 @@ Highlights:
 - Approval resume is proven on SDK 0.1.27: propose held with zero
   writes, approval resumed the same thread, exactly one mock write
   executed, zero real GitHub writes.
-- Portal/Gemma (F21): a signed in Portal key reaches Gemma, but
-  attempts returned empty reasoning, HTTP 429, and HTTP 503 with no
-  usable JSON. Access and routing are proven; a usable typed JSON
-  classifier route is not claimed.
+- Portal/Gemma (F21): Gemma reasoning starves low token budgets.
+  Empty reasoning and 429/503 capacity attempts came first; raising
+  max_tokens to 512 returned usable bug JSON and 1024 usable docs
+  JSON, while 128 stayed empty. Budget 512 or more for structured
+  Gemma replies. The full pipeline still classifies via Groq.

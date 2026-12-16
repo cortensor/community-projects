@@ -27,6 +27,8 @@ in https://github.com/Godson-droid/repositter
 9. Diagnostics: doctor checks, run ids, telemetry, relay request log.
 10. Cortensor Portal gateway: public health, key gated model access,
     signed in Portal key creation, and authenticated Gemma attempts.
-    Gemma returned HTTP 200 with empty reasoning and usable JSON at max_tokens 512+ on retry,
-    plus HTTP 429 and HTTP 503 (F21). No usable typed JSON classifier
-    route claimed; no key stored in repo, proof, or bundle.
+    Low token budgets returned empty reasoning plus HTTP 429 and 503;
+    max_tokens 512 returned usable bug JSON and 1024 usable docs JSON,
+    while 128 stayed empty (F21). Usable Gemma classification is proven
+    in the Portal playground; the full pipeline still classifies via
+    Groq. No key stored in repo, proof, or bundle.
