@@ -1,5 +1,24 @@
 # What We Learned — Actionable OpenMinion 0.1.27 Feedback
 
+## Single-report validation
+
+[Upstream report #1218](https://github.com/openminion/openminion/issues/1218) covers the single-report contract in OpenMinion 0.1.27. Run `python repro_output_shape.py` alongside `agent.py`. This experiment uses a fixed runtime reply and the real public `Agent.run` and `Agent.run_stream` methods with our Pydantic `TriageReport`. It isolates SDK parsing from provider variability. No model service or credentials are needed.
+
+| Reply | SDK result for both methods | Application result |
+|---|---|---|
+| One report for 541 | GO for 541 | GO for 541 |
+| Array containing only 541 | GO for 541 | Reject |
+| Array containing 274 then 541 | SKIP for 274 | Reject |
+| Array containing 541 then 274 | GO for 541 | Reject |
+| Array containing 274 then an empty object | SKIP for 274 | Reject |
+| Empty array | Reject | Reject |
+
+The SDK selected a nested object in eight of the twelve controlled calls. This counts chosen fixtures, not the frequency of errors from live providers. Pydantic itself rejects every array for the single-report schema. The SDK recovery step looks for an object after validation fails, even when the entire reply is already a JSON array.
+
+The application uses `APIRuntime.run_turn` directly. Its earlier parser rejected JSON array strings but treated Python lists as message histories. Only an explicit `messages` history ending in an assistant message now takes that route. A report must also match the requested issue and repository. This is an application-side change. The upstream report is awaiting maintainer review.
+
+## Earlier configuration findings
+
 We reproduced two previously reported configuration problems on Windows with Python 3.12.10 and OpenMinion 0.1.27. Earlier reports cover [the migration hint (#1066)](https://github.com/openminion/openminion/issues/1066) and [unsupported model keys (#1075)](https://github.com/openminion/openminion/issues/1075). This project contributes an offline comparison, a local diagnostic patch and a runtime integration example. No original discovery or upstream acceptance is claimed.
 
 ---

@@ -54,6 +54,7 @@ def test_ignore_earlier_assistant_and_user_json():
 
 @pytest.mark.parametrize("mode,status,attempts", [
     ("valid", "verified", 1), ("fenced", "verified", 1), ("retry", "verified", 2),
+    ("batch", "fallback", 2),
     ("other_issue", "fallback", 2), ("invalid", "fallback", 2), ("conflict", "conflict", 1),
 ])
 def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
@@ -69,6 +70,8 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
                                competition_level="HIGH", summary="Example"))
         if mode == "invalid" or (mode == "retry" and len(calls) == 1):
             body = "Invalid"
+        if mode == "batch":
+            body = json.dumps([json.loads(body)])
         if mode == "fenced":
             body = "default: " + chr(96)*3 + "json\n" + body + "\n" + chr(96)*3
         return RuntimeTurnResult(id="test", channel="console", target="user", body=body,
@@ -87,3 +90,23 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
     assert details["verification"]["rule_consistent"] is {
         "verified": True, "conflict": False, "fallback": None
     }[status]
+
+
+@pytest.mark.parametrize("field", ["body", "output", "data", "reply"])
+@pytest.mark.parametrize("size", [1, 2])
+def test_single_report_never_selects_an_array_element(field, size):
+    reports = [
+        dict(repo="a/b", issue_number=i, verdict="GO", competition_level="LOW", summary="test")
+        for i in range(1, size + 1)
+    ]
+    for value in (reports, json.dumps(reports), "default: " + json.dumps(reports)):
+        assert agent._extract_json_verdict({field: value}) == (None, "")
+
+
+def test_only_final_assistant_message_can_supply_report():
+    report = dict(repo="a/b", issue_number=1, verdict="GO", competition_level="LOW", summary="test")
+    last = {"role": "assistant", "text": json.dumps(report)}
+    parsed, _ = agent._extract_json_verdict({"messages": [{"role": "user", "text": "hi"}, last]})
+    assert parsed.issue_number == 1
+    assert agent._extract_json_verdict({"messages": [last, report]}) == (None, "")
+    assert agent._extract_json_verdict([report]) == (None, "")

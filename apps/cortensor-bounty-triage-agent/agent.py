@@ -147,10 +147,16 @@ def _extract_json_verdict(obj: object) -> tuple[TriageReport | None, str]:
         else:
             for field in ("body", "reply", "assistant_text", "output", "response", "content", "text", "messages", "result", "data"):
                 if field in obj and obj[field] is not None:
-                    return _extract_json_verdict(obj[field])
+                    value = obj[field]
+                    # Only a message history may be unwrapped. A batch is not one verdict.
+                    if field == "messages":
+                        if not isinstance(value, list) or not value:
+                            return None, ""
+                        value = value[-1]
+                        if not isinstance(value, dict) or value.get("role") != "assistant":
+                            return None, ""
+                    return _extract_json_verdict(value)
             return None, ""
-    if isinstance(obj, list):
-        return _extract_json_verdict(obj[-1]) if obj else (None, "")
     if isinstance(obj, str):
         raw = obj.strip()
         # Console transport can prefix the assistant body with its agent name.
