@@ -1,0 +1,89 @@
+"""Offline regressions for GitHub evidence, SDK payloads, and decision review."""
+import asyncio
+import json
+from types import SimpleNamespace
+
+import httpx
+import pytest
+from openminion.services.runtime.ingress.types import RuntimeTurnResult
+
+import agent
+
+
+@pytest.mark.parametrize("state,comments,signals,expected", [
+    ("open", 2, 0, ("LOW", "GO")),
+    ("open", 3, 0, ("MEDIUM", "NEEDS_INFO")),
+    ("open", 8, 2, ("MEDIUM", "NEEDS_INFO")),
+    ("open", 9, 1, ("HIGH", "SKIP")),
+    ("open", 4, 3, ("HIGH", "SKIP")),
+    ("closed", 0, 0, ("LOW", "SKIP")),
+])
+def test_rules(state, comments, signals, expected):
+    assert agent.competition_rules(state, comments, signals) == expected
+
+
+def github_stub(monkeypatch, incomplete=False):
+    def get(self, url, **kwargs):
+        if "page=100&page=" not in url:
+            result = {"title": "Example", "comments": 101, "state": "open"}
+        elif url.endswith("page=1"):
+            result = [{"id": i, "body": "hello"} for i in range(100)]
+        else:
+            result = [] if incomplete else [{"id": 100, "body": "/claim"}]
+        return httpx.Response(200, json=result, request=httpx.Request("GET", url))
+    monkeypatch.setattr(httpx.Client, "get", get)
+
+
+def test_second_page_counts(monkeypatch):
+    github_stub(monkeypatch)
+    assert agent.fetch_github_issue("a/b", 1)["attempt_claim_count"] == 1
+
+
+def test_incomplete_comments_stop_triage(monkeypatch):
+    github_stub(monkeypatch, True)
+    with pytest.raises(RuntimeError, match="incomplete"):
+        agent.fetch_github_issue("a/b", 1)
+
+
+def test_ignore_earlier_assistant_and_user_json():
+    report = dict(repo="a/b", issue_number=1, verdict="GO", competition_level="LOW", summary="test")
+    payload = {"messages": [{"role": "assistant", "text": json.dumps(report)},
+                            {"role": "user", "text": json.dumps(report)}]}
+    assert agent._extract_json_verdict(payload) == (None, "")
+
+
+@pytest.mark.parametrize("mode,status,attempts", [
+    ("valid", "verified", 1), ("fenced", "verified", 1), ("retry", "verified", 2),
+    ("other_issue", "fallback", 2), ("invalid", "fallback", 2), ("conflict", "conflict", 1),
+])
+def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
+    monkeypatch.chdir(tmp_path)
+    github_stub(monkeypatch)
+    calls = []
+    closed = []
+
+    def turn(*, payload):
+        calls.append(payload)
+        body = json.dumps(dict(repo="a/b", issue_number=2 if mode == "other_issue" else 1,
+                               verdict="GO" if mode == "conflict" else "SKIP",
+                               competition_level="HIGH", summary="Example"))
+        if mode == "invalid" or (mode == "retry" and len(calls) == 1):
+            body = "Invalid"
+        if mode == "fenced":
+            body = "default: " + chr(96)*3 + "json\n" + body + "\n" + chr(96)*3
+        return RuntimeTurnResult(id="test", channel="console", target="user", body=body,
+                                 metadata={}, agent_id="default").as_payload()
+
+    runtime = SimpleNamespace(run_turn=turn, close=lambda: closed.append(True))
+    monkeypatch.setattr(agent.APIRuntime, "from_config", lambda **kw: runtime)
+    details = asyncio.run(agent.run_triage_with_details("a/b", 1))
+    assert len(calls) == attempts and closed == [True]
+    assert len({call["session_id"] for call in calls}) == attempts
+    assert details["runtime"]["attempts"] == attempts
+    assert details["runtime"]["session_id"] == calls[-1]["session_id"]
+    assert details["verification"]["status"] == status
+    assert details["report"]["issue_number"] == 1
+    assert details["verdict_source"].startswith("RULE" if status == "fallback" else "LLM")
+    assert details["verification"]["rule_consistent"] is {
+        "verified": True, "conflict": False, "fallback": None
+    }[status]
