@@ -14,5 +14,7 @@
 - Full offline & HTTP test suite (`pytest -q`: `48 passed, 4 xfailed` encoding all 4 novel upstream bugs; `ruff check`: `0` errors; byte-exact golden output match).
 - Filed 4 novel upstream issues + `#1148` diagnostic comment on `openminion/openminion` (`#1208`, `#1209`, `#1210`, `#1211`, `#1148` comment), verified on `openminion==0.1.27` and `dev` HEAD `9240d6d`, plus two hardened minimal fix patches passing `20/20` upstream focused tests (awaiting maintainer issue acknowledgment before opening fix PRs).
 
-## Pending Before Final Submission
-- Submit on DoraHacks `#2418` referencing the public repository, `cortensor/community-projects` PR `#225`, and https://youtu.be/n1dNXR4Iph8 before `2026-12-19 14:59 GMT+7`.
+## Submission Status
+- Submitted to **Cortensor Hackathon #5** (DoraHacks `#2418`): https://dorahacks.io/build/54991
+- Community Projects PR: https://github.com/cortensor/community-projects/pull/225
+- Public Demo Video (`1080p`, `3:54`): https://youtu.be/n1dNXR4Iph8
