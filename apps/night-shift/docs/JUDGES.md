@@ -3,7 +3,7 @@
 Live figures change every 15 minutes, so this page links to them instead of copying them: the
 [status page](https://bck-stack.github.io/night-shift/status/) (and its
 [`status.json`](https://bck-stack.github.io/night-shift/status/status.json)) and the
-[Telegram channel](https://t.me/s/cortensor_night_shift). The 2-minute demo video: https://youtu.be/7s4f-yDdH44.
+[Telegram channel](https://t.me/s/cortensor_night_shift). The 2-minute demo video: https://youtu.be/NE9oUW226Rg.
 
 ## Try it in 3 minutes
 
@@ -31,7 +31,7 @@ Node operators can send `/watch <node address>` to [@Night_Shift_2026_bot](https
 |---|---|---|
 | Working functionality and useful outcome (25%) | A monitor that has run on its own since 3 Dec: 15-minute collection from the explorer, dashboard and Portal; a morning report with no unverified number; per-node `/watch` alerts for operators; `/ask` answered from stored records; a public status page | [Channel](https://t.me/s/cortensor_night_shift), [status page](https://bck-stack.github.io/night-shift/status/) |
 | Meaningful OpenMinion SDK usage (20%) | Agent turns only where a model helps (report, verification, anomaly triage); tools with approval gates; delegation; memory; maintenance and diagnostics on a schedule | [README: OpenMinion SDK Workflow](../README.md#openminion-sdk-workflow), [Building Blocks Tested](FIELD-REPORT.md#building-blocks-tested) |
-| Reproducibility and demo quality (20%) | Offline test suite with recorded real fixtures; replayable sample run; a 3-minute live path that needs no key; [demo video](https://youtu.be/7s4f-yDdH44) | Section above, [README: How to Test](../README.md#how-to-test-in-a-few-minutes) |
+| Reproducibility and demo quality (20%) | Offline test suite with recorded real fixtures; replayable sample run; a 3-minute live path that needs no key; [demo video](https://youtu.be/NE9oUW226Rg) | Section above, [README: How to Test](../README.md#how-to-test-in-a-few-minutes) |
 | Building-block findings and improvement feedback (25%) | Two OpenMinion bugs filed, confirmed by a maintainer, with fix PRs; differences between 0.1.24, 0.1.25 and 0.1.26; product feedback ranked by usefulness; 24 of the field report's 31 numbered items are faults in our own code, each fixed with a test (the other seven are OpenMinion findings, the Portal measurement, the 0.1.27 check and the day-by-day summary) | [FIELD-REPORT.md](FIELD-REPORT.md), [field log](https://bck-stack.github.io/night-shift/status/#field-log) |
 | Relevance to Cortensor builder workflows (10%) | Watches the Cortensor network itself; measures Portal models every day; gives node operators `/watch`; reports explorer and dashboard slow spells with numbers | [Portal health](https://bck-stack.github.io/night-shift/status/#portal-health), [SOURCES.md](SOURCES.md) |
 

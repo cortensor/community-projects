@@ -7,7 +7,7 @@ Night Shift is a PyClaw (OpenMinion) agent that has watched the Cortensor networ
 
 **7-day unattended run (VM, 3 Dec 08:02 to 10 Dec 08:02 UTC):** 4,055 collections OK and 1 failed (an upstream timeout, [item 10](docs/FIELD-REPORT.md#found-in-the-second-days-report-and-logs-4-dec-2026)); 7 of 7 morning reports delivered, every posted number taken from the store; 0 crash restarts, 1 in-loop recovery; peak memory 199 MB of a 700 MB cap; 38 Cortensor Portal requests from 5 to 10 Dec. Numbers, Portal results and cost in [the 7-day run](docs/FIELD-REPORT.md#the-7-day-run-3-dec-0802--10-dec-0802-utc); every process start in the [field report](docs/FIELD-REPORT.md#process-starts-on-the-vm-all-planned).
 
-**Demo video (2 min):** https://youtu.be/7s4f-yDdH44: the week on the channel, the checks behind each number, the Portal probe, /watch for node operators and the upstream fixes.
+**Demo video (2 min):** https://youtu.be/NE9oUW226Rg: the week on the channel, the checks behind each number, the Portal probe, /watch and /ask for node operators, and the upstream fixes.
 
 **Try it in 3 minutes:** read the [Telegram channel](https://t.me/s/cortensor_night_shift), open the [status page](https://bck-stack.github.io/night-shift/status/), then run one live collection and a grounded report with no key:
 
