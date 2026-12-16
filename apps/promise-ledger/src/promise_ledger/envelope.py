@@ -80,22 +80,53 @@ def _is_raw_task_json(text: str) -> bool:
     )
 
 
+def _extract_answer_from_obj(obj: Any, *, depth: int = 0) -> str | None:
+    """Recursively unwrap answer strings from OpenMinion JSON command/list envelopes."""
+    if depth > 6:
+        return None
+    if isinstance(obj, list):
+        for item in obj:
+            found = _extract_answer_from_obj(item, depth=depth + 1)
+            if found is not None:
+                return found
+        return None
+    if not isinstance(obj, dict):
+        return None
+
+    raw_ans = obj.get("answer")
+    if isinstance(raw_ans, str) and raw_ans.strip():
+        return raw_ans.strip()
+
+    if obj.get("name") == "respond" or obj.get("id") == "respond":
+        args = obj.get("arguments")
+        if isinstance(args, str):
+            try:
+                args = json.loads(args)
+            except (json.JSONDecodeError, ValueError):
+                args = None
+        if args is not None:
+            found = _extract_answer_from_obj(args, depth=depth + 1)
+            if found is not None:
+                return found
+
+    cmd = obj.get("command")
+    if isinstance(cmd, dict):
+        return _extract_answer_from_obj(cmd, depth=depth + 1)
+    return None
+
+
 def _extract_json_answer(text: str) -> str | None:
-    """Extract 'answer' when OpenMinion emits a raw JSON respond payload."""
+    """Extract 'answer' when OpenMinion emits a raw JSON respond payload or list."""
     candidate = text.strip()
     if candidate.startswith("```"):
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE).strip()
-    if not candidate.startswith("{"):
+    if not candidate or candidate[0] not in "{[":
         return None
     try:
         parsed = json.loads(candidate)
     except (json.JSONDecodeError, ValueError):
         return None
-    if isinstance(parsed, dict) and isinstance(parsed.get("answer"), str):
-        ans = parsed["answer"].strip()
-        if ans:
-            return ans
-    return None
+    return _extract_answer_from_obj(parsed)
 
 
 def parse_reply(raw: str) -> Reply:
@@ -104,12 +135,12 @@ def parse_reply(raw: str) -> Reply:
     if not stripped:
         return Reply(answer="", envelope_kind="plain")
 
-    if _is_raw_task_json(stripped):
-        return Reply(answer="", envelope_kind="unparsed", unparsed_raw=stripped)
-
     json_ans = _extract_json_answer(stripped)
     if json_ans is not None:
         return Reply(answer=json_ans, envelope_kind="respond_json")
+
+    if _is_raw_task_json(stripped):
+        return Reply(answer="", envelope_kind="unparsed", unparsed_raw=stripped)
 
     no_speaker = _SPEAKER_PREFIX_RE.sub("", stripped, count=1).strip()
     if no_speaker.startswith("[") and no_speaker.endswith("]"):

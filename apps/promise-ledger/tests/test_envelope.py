@@ -56,6 +56,20 @@ def test_parse_reply_handles_ast_regex_unparsed_and_plain() -> None:
     assert json_ans.envelope_kind == "respond_json"
     assert json_ans.answer == "Authoritative due is 2026-12-18."
 
+    tool_list_ans = parse_reply(
+        '[{"name": "respond", "arguments": {"answer": "Due is 2026-12-18.", '
+        '"freshness": "local_only"}}]'
+    )
+    assert tool_list_ans.envelope_kind == "respond_json"
+    assert tool_list_ans.answer == "Due is 2026-12-18."
+
+    cmd_ans = parse_reply(
+        '{"task_update": {"action": "start"}, "command": {"name": "respond", '
+        '"arguments": {"answer": "Conflict is 12-18 vs 12-11."}}}'
+    )
+    assert cmd_ans.envelope_kind == "respond_json"
+    assert cmd_ans.answer == "Conflict is 12-18 vs 12-11."
+
 
 def test_sanitize_status_event_strips_internal_envelopes() -> None:
     hidden = sanitize_status_event("call", 'respond(answer="secret", token=1)')
