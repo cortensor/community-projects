@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promise Ledger — Grounded Commitment Ledger</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">Promise Ledger</span>
+        <span class="meta-pill">openminion==0.1.27</span>
+      </div>
+
+      <nav class="tabs" aria-label="Workspace Views">
+        <button class="tab-btn is-active" data-tab="board" type="button">
+          Board <kbd>1</kbd>
+        </button>
+        <button class="tab-btn" data-tab="attribution" type="button">
+          Handover &amp; Attribution <kbd>2</kbd>
+        </button>
+        <button class="tab-btn" data-tab="corpus" type="button">
+          Corpus &amp; Findings <kbd>3</kbd>
+        </button>
+      </nav>
+
+      <div class="controls">
+        <label class="field-inline">
+          <span class="field-label">Mode</span>
+          <select id="modeSelect" aria-label="Execution mode">
+            <option value="offline">Offline Replay</option>
+            <option value="gemini" id="geminiOption">Gemini 3.5 Live</option>
+          </select>
+        </label>
+
+        <label class="field-inline">
+          <span class="field-label">As of</span>
+          <input id="asOfInput" type="date" value="2026-12-16" aria-label="Board reference date" />
+        </label>
+
+        <button id="themeToggle" class="btn btn-secondary btn-sm" type="button" aria-label="Toggle Paper or Slate theme">
+          Slate
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="banner banner-error" hidden role="alert"></div>
+
+    <!-- TAB 1: BOARD -->
+    <section id="tab-board" class="tab-panel is-active">
+      <div class="summary-bar">
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Notes</span>
+            <span id="statNotes" class="stat-val mono">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Open</span>
+            <span id="statOpen" class="stat-val mono">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Flagged</span>
+            <span id="statFlagged" class="stat-val mono">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Gemini Key</span>
+            <span id="statKey" class="stat-val mono">checking</span>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="resetDemoBtn" class="btn btn-secondary" type="button">
+            Reset Offline Demo
+          </button>
+          <button id="runIngestBtn" class="btn btn-primary" type="button">
+            Run Ingest
+          </button>
+        </div>
+      </div>
+
+      <div id="ingestTraceCard" class="card trace-card" hidden>
+        <div class="card-header">
+          <h2 class="card-title">Ingestion Trace</h2>
+          <button id="closeTraceBtn" class="btn btn-secondary btn-sm" type="button">Hide</button>
+        </div>
+        <div id="ingestTraceBody" class="trace-list"></div>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="main-col">
+          <div class="section-heading">
+            <h1>Commitment Board</h1>
+            <p class="section-subtitle">
+              Deterministic flags ordered by severity (<code>CONFLICT</code> &gt; <code>OVERDUE</code> &gt; <code>MOVED</code> &gt; <code>SILENT</code>) with verbatim SQLite quote provenance.
+            </p>
+          </div>
+          <div id="boardCards" class="cards-stack"></div>
+        </div>
+
+        <aside class="side-col">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ask Ledger</h2>
+              <span class="meta-pill">submit_turn</span>
+            </div>
+            <form id="askForm" class="ask-form">
+              <label class="sr-only" for="askInput">Question for Promise Ledger</label>
+              <textarea
+                id="askInput"
+                rows="3"
+                placeholder="Ask a question grounded in the SQLite ledger..."
+              >Which due date is authoritative for c-01 and why is there a conflict?</textarea>
+              <div class="ask-actions">
+                <span id="askModeHint" class="hint-text">Direct SQLite lookup in Offline mode; live APIRuntime.submit_turn in Gemini mode.</span>
+                <button id="askBtn" class="btn btn-primary btn-sm" type="submit">Ask</button>
+              </div>
+            </form>
+            <div id="askOutput" class="ask-output" hidden>
+              <div id="askStatusList" class="status-pills"></div>
+              <pre id="askAnswer" class="answer-block"></pre>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Outbox Files</h2>
+              <span id="outboxCount" class="mono muted">0 files</span>
+            </div>
+            <div id="outboxList" class="outbox-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">SQLite Event Ledger</h2>
+              <span id="eventCount" class="mono muted">0 events</span>
+            </div>
+            <div id="eventList" class="ledger-list"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: HANDOVER & ATTRIBUTION -->
+    <section id="tab-attribution" class="tab-panel" hidden>
+      <div class="two-col-equal">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cross-Runtime Memory Handover</h2>
+              <p class="card-desc">
+                Exports SQLite <code>MemoryService</code> bundle with superseded records and tests import recovery from the append-only ledger.
+              </p>
+            </div>
+            <button id="runHandoverBtn" class="btn btn-primary" type="button">
+              Run Handover
+            </button>
+          </div>
+
+          <div id="handoverEmpty" class="empty-note">
+            Click <strong>Run Handover</strong> to execute real OpenMinion 0.1.27 SQLite bundle export/import and observe fallback recovery.
+          </div>
+
+          <div id="handoverResult" class="handover-stages" hidden>
+            <div class="stage-box stage-fail">
+              <div class="stage-head">
+                <span class="badge badge-conflict">STAGE 1: UPSTREAM IMPORT</span>
+                <span id="handoverExportCount" class="mono muted"></span>
+              </div>
+              <pre id="handoverError" class="code-inline"></pre>
+            </div>
+            <div class="stage-box stage-ok">
+              <div class="stage-head">
+                <span class="badge badge-consistent">STAGE 2: LEDGER REBUILD</span>
+                <span id="handoverRecoveredCount" class="mono"></span>
+              </div>
+              <p class="stage-note">
+                Caught <code>sqlite3.IntegrityError</code> and rebuilt target store memory scope (<code id="handoverScope"></code>) deterministically from SQLite ledger events.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Three-Layer Memory Attribution</h2>
+              <p class="card-desc">
+                Separates memory-store supersession bugs (<code>store_divergent</code>) from retrieval misses (<code>context_missing</code>) and model errors (<code>model_divergent</code>).
+              </p>
+            </div>
+            <div class="attr-controls">
+              <label class="checkbox-inline">
+                <input id="injectFaultToggle" type="checkbox" />
+                <span>Inject fault: <code>skip-supersede</code></span>
+              </label>
+              <button id="runAttributeBtn" class="btn btn-primary" type="button">
+                Run Attribution
+              </button>
+            </div>
+          </div>
+
+          <div id="attrEmpty" class="empty-note">
+            Click <strong>Run Attribution</strong> cleanly or toggle <code>skip-supersede</code> to demonstrate live layer-2 divergence isolation.
+          </div>
+
+          <div id="attrTableWrap" class="table-wrap" hidden>
+            <div id="attrModeNote" class="attr-mode-note muted"></div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Commitment</th>
+                  <th>Ledger Due</th>
+                  <th>Store Active Dues</th>
+                  <th>Context Records</th>
+                  <th>Truncated</th>
+                  <th>Model Due</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="attrTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 3: CORPUS & FINDINGS -->
+    <section id="tab-corpus" class="tab-panel" hidden>
+      <div class="two-col-corpus">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Synthetic 4-Week Corpus</h2>
+              <p class="card-desc">Normalized Markdown notes with explicit front-matter dates and SHA-256 provenance.</p>
+            </div>
+          </div>
+          <div id="corpusTabs" class="corpus-selector"></div>
+          <div class="corpus-meta muted mono" id="corpusMeta"></div>
+          <pre id="corpusBody" class="corpus-pre"></pre>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Verified Upstream OpenMinion Findings</h2>
+              <p class="card-desc">All four novel bugs reproduced on <code>openminion==0.1.27</code> and <code>dev</code> HEAD <code>9240d6d</code> with strict <code>xfail</code> tests.</p>
+            </div>
+          </div>
+          <div id="findingsList" class="findings-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

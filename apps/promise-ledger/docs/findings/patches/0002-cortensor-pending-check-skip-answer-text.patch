@@ -1,0 +1,33 @@
+﻿diff --git a/src/openminion/modules/llm/providers/cortensor/adapter.py b/src/openminion/modules/llm/providers/cortensor/adapter.py
+index 35638f9..1a172f8 100644
+--- a/src/openminion/modules/llm/providers/cortensor/adapter.py
++++ b/src/openminion/modules/llm/providers/cortensor/adapter.py
+@@ -787,17 +787,26 @@ class CortensorProvider:
+         if not self._response_has_text_or_tool_calls(payload):
+             return True
+ 
++        # Only inspect top-level metadata fields (never assistant answer text)
++        # so valid answers mentioning "not found" or "s3" do not trigger retries.
++        meta_payload = {
++            k: v
++            for k, v in payload.items()
++            if k in {"status", "error", "message", "detail", "reason"}
++        }
++        if not meta_payload:
++            return False
++        meta_serialized = json.dumps(meta_payload, sort_keys=True, default=str).lower()
+         pending_tokens = (
+             "no content",
+             "not found",
+             "does not exist",
+             "missing object",
+-            "s3",
+             "off-chain result unavailable",
+             "offchain result unavailable",
+             "result unavailable",
+         )
+-        return any(token in serialized for token in pending_tokens)
++        return any(token in meta_serialized for token in pending_tokens)
+ 
+     def _resolve_transport_timeout_seconds(
+         self,

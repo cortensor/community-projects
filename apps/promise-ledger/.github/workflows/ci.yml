@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12", "3.14"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and dev tools
+        run: python -m pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check src tests
+
+      - name: Run offline test suite
+        run: pytest -q
+
+      - name: Verify offline demo matches golden board
+        shell: python
+        run: |
+          import pathlib, subprocess, sys
+          proc = subprocess.run(
+              [sys.executable, "-m", "promise_ledger", "demo", "--as-of", "2026-12-16", "--json"],
+              capture_output=True, text=True, encoding="utf-8", check=True,
+          )
+          actual = proc.stdout.replace("\r\n", "\n")
+          expected = pathlib.Path("tests/golden/board_asof_2026-12-16.json").read_text(encoding="utf-8").replace("\r\n", "\n")
+          if actual != expected:
+              print("Offline demo output drifted from golden board!")
+              sys.exit(1)
+
+      - name: Scan public directories for leaked credentials
+        shell: python
+        run: |
+          import pathlib, re, sys
+          pattern = re.compile(r"AIza|gsk_|sk-[A-Za-z0-9]{20}|csk-|ctp_|Bearer [A-Za-z0-9]{10,}")
+          hits = []
+          for root in ("examples", "tests/cassettes", "docs", "config"):
+              p = pathlib.Path(root)
+              if not p.exists():
+                  continue
+              for f in p.rglob("*"):
+                  if f.is_file():
+                      text = f.read_text(encoding="utf-8", errors="ignore")
+                      if pattern.search(text):
+                          hits.append(str(f))
+          if hits:
+              print("Potential secret leaked in:", hits)
+              sys.exit(1)

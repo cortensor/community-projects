@@ -1,0 +1,115 @@
+﻿diff --git a/src/openminion/modules/memory/portability/merger.py b/src/openminion/modules/memory/portability/merger.py
+index d1c029d..65acc4e 100644
+--- a/src/openminion/modules/memory/portability/merger.py
++++ b/src/openminion/modules/memory/portability/merger.py
+@@ -1,5 +1,6 @@
+ from dataclasses import asdict, replace
+ import uuid
++from dataclasses import replace
+ from typing import Any
+ 
+ from openminion.base.time import utc_now_iso as _now_iso
+@@ -337,6 +338,7 @@ class MemoryMerger:
+         conflicts: list[dict[str, Any]] = []
+         imported_records = 0
+         skipped_records = 0
++        deferred_links: list[tuple[MemoryRecord, str | None, str | None]] = []
+ 
+         for source_record, record in zip(snapshot.records, rewritten_records):
+             existing_exact = self._service._store.get(record.id)  # noqa: SLF001
+@@ -390,7 +392,16 @@ class MemoryMerger:
+                 continue
+ 
+             if not options.dry_run:
+-                self._service._store.put(record)  # noqa: SLF001
++                has_sup_links = (
++                    record.supersedes_id is not None
++                    or record.superseded_by_id is not None
++                )
++                if has_sup_links:
++                    self._service._store.put(  # noqa: SLF001
++                        replace(record, supersedes_id=None, superseded_by_id=None)
++                    )
++                else:
++                    self._service._store.put(record)  # noqa: SLF001
+                 if conflict_reason == "normalized_key_conflict" and conflict_target:
+                     updated = self._service.supersede_by_contradiction(
+                         conflict_target,
+@@ -399,11 +410,48 @@ class MemoryMerger:
+                     )
+                     record_id_map[source_record.id] = updated.id
+                 else:
++                    if has_sup_links:
++                        deferred_links.append(
++                            (record, record.supersedes_id, record.superseded_by_id)
++                        )
+                     record_id_map[source_record.id] = record.id
+             else:
+                 record_id_map[source_record.id] = record.id
+             imported_records += 1
+ 
++        if not options.dry_run and deferred_links:
++            store = self._service._store  # noqa: SLF001
++            raw_store = getattr(store, "_store", store)
++            for record, old_sup_id, old_sup_by_id in deferred_links:
++                mapped_sup = (
++                    record_id_map.get(old_sup_id, old_sup_id) if old_sup_id else None
++                )
++                mapped_sup_by = (
++                    record_id_map.get(old_sup_by_id, old_sup_by_id)
++                    if old_sup_by_id
++                    else None
++                )
++                if mapped_sup is not None and store.get(mapped_sup) is None:
++                    mapped_sup = None
++                if mapped_sup_by is not None and store.get(mapped_sup_by) is None:
++                    mapped_sup_by = None
++                if mapped_sup is None and mapped_sup_by is None:
++                    continue
++                if hasattr(raw_store, "update_supersession_links"):
++                    raw_store.update_supersession_links(
++                        record.id,
++                        supersedes_id=mapped_sup,
++                        superseded_by_id=mapped_sup_by,
++                    )
++                else:
++                    store.put(
++                        replace(
++                            record,
++                            supersedes_id=mapped_sup,
++                            superseded_by_id=mapped_sup_by,
++                        )
++                    )
++
+         if conflicts:
+             return MemoryBundleImportResult(
+                 applied=False,
+diff --git a/src/openminion/modules/memory/storage/sqlite/store.py b/src/openminion/modules/memory/storage/sqlite/store.py
+index f89593b..c6eff04 100644
+--- a/src/openminion/modules/memory/storage/sqlite/store.py
++++ b/src/openminion/modules/memory/storage/sqlite/store.py
+@@ -294,6 +294,24 @@ class SQLiteMemoryStore(MemoryStore):
+     ) -> MemoryRecord:
+         return _upsert_impl(self, scope, type, key, record_patch)
+ 
++    def update_supersession_links(
++        self,
++        record_id: str,
++        *,
++        supersedes_id: str | None,
++        superseded_by_id: str | None,
++    ) -> None:
++        """Update self-referential supersession FKs after two-pass bundle import."""
++        with self._connect() as conn:
++            conn.execute(
++                """
++                UPDATE memory_records
++                SET supersedes_id = ?, superseded_by_id = ?
++                WHERE id = ?
++                """,
++                (supersedes_id, superseded_by_id, record_id),
++            )
++
+     def get(self, record_id: str) -> MemoryRecord | None:
+         with self._connect() as conn:
+             row = conn.execute(
