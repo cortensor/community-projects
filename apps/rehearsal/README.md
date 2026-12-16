@@ -61,7 +61,10 @@ Quick start, step 2). Four of the new
 findings are filed upstream (the raw-JSON one is not yet): [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187).
 An OpenMinion team member triaged all four on 15 Dec (labelled "maintainer-investigation"): they confirmed
 the 120-token cut and found a second cause of missing checks, and they disagreed in part on #1185 and
-#1186. Their replies are summarised in [docs/FINDINGS.md](docs/FINDINGS.md).
+#1186. They also checked our evidence on #1170 (the judge's decoding bug) and #719 (the canned reply)
+against their code and confirmed both mechanisms; another contributor has since opened a fix PR for the
+first, [#1194](https://github.com/openminion/openminion/pull/1194). Their replies are summarised in
+[docs/FINDINGS.md](docs/FINDINGS.md).
 
 **A free check** (`rehearse check`, no key) over 23 skills from OpenMinion's repo (commit `737d479`): its
 22 example skills in `examples/skills/` and the `blockchain-evm` skill in `docs/skills/`:

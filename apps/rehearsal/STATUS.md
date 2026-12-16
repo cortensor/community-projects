@@ -22,6 +22,7 @@
 - Token-aware pacing: Rehearsal paces free tiers by requests per minute, but providers also cap tokens per minute.
 - A second model for the judge by default, and a check of the judge against human grading.
 - Upstream: filed openminion#1184–#1187, live numbers on #719, and evidence on #1170 pointing to #1087
-  (15 Dec); corrections posted on [#1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) and [#1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (16 Dec). F7 (raw tool-call JSON
+  (15 Dec); the team confirmed our #719 and #1170 evidence the same day, and another contributor opened
+  fix PR #1194 for #1170; corrections posted on [#1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) and [#1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (16 Dec). F7 (raw tool-call JSON
   shown to the user) is not filed yet. Possible follow-up: a patch
   exposing the selected skill ids in run metadata (#1187).

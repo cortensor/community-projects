@@ -212,6 +212,16 @@ skill (below) lost 6 more of 24 answers (2 per run) with the same trigger: 12 of
 description says "start/replace requires a resolved objective". A model that follows the schema may
 leave it out.
 
+**Maintainer response on #719 (15 Dec, dev `9240d6d7`).** An OpenMinion team member traced our case
+through the task-entry code. With the same first-turn input, no `task_update` keeps the answer; a `start`
+update with a valid revision and quote but no `objective` raises "A new task requires an objective", and
+OpenMinion turns that into its clarification reply; adding the `objective` keeps the answer. They wrote
+that this "supports the operation-specific schema/validator gap". They did not confirm that the missing
+field was the only difference across all 24 requests: our frequencies and replay remain our evidence.
+For a fix they ruled out making `objective` always required (it is optional for update and cancel) or
+filling it in silently, and asked that it stay in the existing task-update code; brain/core changes are on
+hold, so this is evidence review, not approval of a fix.
+
 **Typed agents fail differently (known: #1087; our evidence is on #1170).** The judge is
 `Agent(output_type=JudgeReport)` with instructions that end "Return JSON only, matching the schema." In 1 of
 3 gradings in runs 2 and 3, the judge model's reply was valid `JudgeReport` JSON, and the closure judge
@@ -222,6 +232,18 @@ and `Agent.run` raised `AgentOutputValidationError` on that text (telemetry:
 `brain.closure_gate.invalid_structured_output`, then `brain.fail_closed.judge_invalid_output`). The
 recorded reply reproduces it offline; details in [our comment on #1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594). We first put it down to
 #720 (a truncated copy), then to #1170's raw-JSON instructions, until the recording showed the cause.
+
+**Maintainer response on #1170 (15 Dec).** An OpenMinion team member independently checked our recording
+(commit `8e43c58`, line 16) against their current code: the raw `submit_output` arguments validate as
+`ClosureJudgment`, and the real normalisation step turns the JSON-text `final_answer` into a dict, which
+then fails validation. They wrote that this "substantiates the adapter-decoding mechanism for this
+recorded case and belongs with #1087". It does not establish the cause of every earlier #1170 report, and
+our replay, the 2-of-9 frequency and the manifest figures remain our evidence (they did not rerun a
+model). The same day another contributor opened fix PR
+[openminion#1194](https://github.com/openminion/openminion/pull/1194) (`Refs #1170`, `Refs #1087`). On
+16 Dec the team member requested changes (two schema cases still lose valid data, a format check fails,
+and they want the smallest correction in the existing code) and said provider/brain/core scope stays on
+hold. We have not opened a fix PR of our own.
 
 **Suggested fix.** Make `objective` required for `start`/`replace` in the schema (or split the
 operations); keep the answer and drop or repair an invalid `task_update` rather than discarding the
@@ -285,6 +307,8 @@ the recording.
 All four issues were triaged by an OpenMinion team member on 15 Dec and labelled
 `status:maintainer-investigation`; their replies are summarised under F1–F4. None is approved for a fix
 yet (they asked for bounded proposals, and brain/core changes are on hold), so we have opened no fix PRs.
+The same team member also checked our evidence on #719 and #1170 against their code and confirmed both
+mechanisms (see F6); for #1170, another contributor has since opened fix PR #1194, which is under review.
 
 On 16 Dec we corrected our own figures in public: [on #1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) (the block is ~120 tokens, not
 ~150, with the corrected sizes and counts) and [on #1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (the exact list of 23 skills, with
@@ -294,10 +318,11 @@ figures for the 22 examples alone).
 - F2: [openminion#1185](https://github.com/openminion/openminion/issues/1185): `skill test` reports "passed" while `portable_conformance.ok` is false
 - F3: [openminion#1186](https://github.com/openminion/openminion/issues/1186): the picker is not shown front-matter `when_to_use`, and `description` only as a fallback
 - F4: [openminion#1187](https://github.com/openminion/openminion/issues/1187): `AgentRunResult` does not say which skill was selected (enhancement)
-- F6: [live numbers added to #719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067)
+- F6: [live numbers added to #719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067); the mechanism was [confirmed by the team](https://github.com/openminion/openminion/issues/719#issuecomment-7737360072) on 15 Dec
 
 - F6, typed judge: [evidence on #1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594): the recorded request/response, schema and manifest, plus an
-  offline check showing #1087's decoder breaks the closure judge's `final_answer`
+  offline check showing #1087's decoder breaks the closure judge's `final_answer`; [confirmed by the team](https://github.com/openminion/openminion/issues/1170#issuecomment-7737358950)
+  on 15 Dec, and the subject of another contributor's fix PR [#1194](https://github.com/openminion/openminion/pull/1194)
 
 ## Following our own advice: a revised copy of the skill
 
