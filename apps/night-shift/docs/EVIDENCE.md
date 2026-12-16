@@ -20,7 +20,7 @@ Every claim in `README.md` and `docs/FIELD-REPORT.md` maps directly to a committ
 | Per-node operator watch (`/watch`, `/unwatch`, `/status`), `/ask` answered from stored records only, and 10 s Telegram command polling | `src/night_shift/watch.py`, `src/night_shift/agent.py`, `src/night_shift/endurance.py` | `docs/SOURCES.md`, `tests/test_watch_and_matrix.py`, `tests/test_p0_p1_upgrades.py` |
 | Public status page, republished hourly from the VM (https://bck-stack.github.io/night-shift/status/) | `src/night_shift/status_page.py`, `deploy/publish-status.sh` | `night-shift status-page --out docs/status`, `gh-pages` branch |
 | Cortensor Corgent/Bardiel trust-layer availability check | `src/night_shift/agent.py::probe_cortensor_trust_layer` | `night-shift trust-probe` |
-| Automated unit/integration tests in CI (`openminion==0.1.26`) | `.github/workflows/ci.yml`, `tests/*.py` | `pytest -v` (`245 passed`) |
+| Automated unit/integration tests in CI (`openminion==0.1.26`) | `.github/workflows/ci.yml`, `tests/*.py` | `pytest -v` (`251 passed`) |
 
 ## 2. Error, Incomplete Work, and Unexpected Result Handling
 

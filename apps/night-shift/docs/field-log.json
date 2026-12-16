@@ -2,6 +2,15 @@
   "note": "Real events from the VM run, newest first. Times are UTC. Each fix shipped with tests; details in docs/FIELD-REPORT.md.",
   "entries": [
     {
+      "seen_at": "2026-12-16T09:07Z",
+      "source": "morning report",
+      "saw": "The draft carried the right report inside a third spelling of OpenMinion's respond call (respond, then answer=\"...\" on the next line, no bracket), so the layout check rejected it and the deterministic report went out.",
+      "did": "Unwrap the respond call with a parenthesis, a brace or neither, drop metric lines that repeat the stored change and incident lines, and keep the recorded draft as a test.",
+      "result": "The recorded draft now comes out as the full report; three isolated reruns with the 16 Dec data passed every check with the verifier's approval.",
+      "fixed_at": "2026-12-16T09:22Z",
+      "commit": "3c406e9"
+    },
+    {
       "seen_at": "2026-12-13T09:05Z",
       "source": "morning report + OpenMinion telemetry",
       "saw": "The verifier replied with raw model function-call syntax as plain text (<ctrl42>call print(default_api.get_audit_inputs(...))) with 0 tool requests, ending in 2.8 s as unparsed, and the draft included three optional metric lines where the layout allows two.",

@@ -69,9 +69,10 @@ def _unwrap_agent_text(raw: str) -> str:
             txt = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:]).strip()
     # Some models answer with OpenMinion's action syntax as plain text ("task_update {...}" then
     # respond(answer="...")): the report is the answer string (9 Dec 2026 morning report). The same
-    # call also came as respond { answer: "..." freshness: local_only } (12 Dec 2026 morning report).
+    # call also came as respond { answer: "..." freshness: local_only } (12 Dec 2026 morning report)
+    # and with no bracket, respond and answer="..." on separate lines (16 Dec 2026 morning report).
     leaked = re.search(
-        r'respond\s*(?:\(\s*answer\s*=|\{\s*answer\s*:)\s*"((?:[^"\\]|\\.)*)"', txt, re.S
+        r'\brespond\s*[({]?\s*"?answer"?\s*[:=]\s*"((?:[^"\\]|\\.)*)"', txt, re.S
     )
     if leaked:
         try:
@@ -887,6 +888,7 @@ def apply_portal_line(text: str, line: str | None) -> str:
 
 _FIXED_METRIC_PREFIXES = ("- Chain:", "- Block time:", "- Nodes:", "- Portal:")
 _SCI_NOTATION = re.compile(r"\d[eE][-+]?\d")
+_REPEATS_FIXED_LINE = re.compile(r"since yesterday|\bincidents?\b", re.I)
 MAX_OPTIONAL_METRIC_LINES = 2
 
 
@@ -918,6 +920,17 @@ def apply_fixed_lines(text: str, portal_line: str | None, yesterday_line: str, i
             continue
         without_takeaway.append(r)
     rows = without_takeaway
+    # On 16 Dec 2026 the model also wrote the changes and the incident status as metric lines
+    # ("- Transactions today +104 since yesterday.", "- No incidents reported."); the stored lines
+    # at the end already say both, so those repeats are dropped.
+    rows = [
+        r for r in rows
+        if not (
+            r.strip().startswith("- ")
+            and not r.strip().startswith(_FIXED_METRIC_PREFIXES)
+            and _REPEATS_FIXED_LINE.search(r)
+        )
+    ]
     # The instructions allow one or two optional metric lines. On 13 Dec 2026 the model added three
     # (gas price, node versions, total transactions); seven metric lines failed the layout check and
     # the deterministic report went out. Optional lines beyond the first two are dropped.
