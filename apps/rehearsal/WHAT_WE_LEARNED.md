@@ -58,8 +58,9 @@
    failures on a known truncation bug (#720); replaying the recording showed OpenMinion's own message
    and telemetry, and the recorded reply then reproduced the real cause offline: a decoder bug (#1087).
     Our own measurement had a bug too: the skill block we measured ran into the next message, so we first
-    reported ~150 tokens where the model gets ~120. A review before submission caught it, and every
-    document in this repo now gives the corrected figure.
+    reported ~150 tokens where the model gets ~120. A review before submission caught it, every
+    document in this repo now gives the corrected figure, and we posted the correction on the issue
+    itself ([#1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017)).
 
 11. **A live run is a sample.** The same plan gave 7, 8 and 7 right picks, and 3, 1 and 2 swapped
     answers, over three runs. A recording makes one run repeatable, not representative: rehearse more

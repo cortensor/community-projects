@@ -286,6 +286,10 @@ All four issues were triaged by an OpenMinion team member on 15 Dec and labelled
 `status:maintainer-investigation`; their replies are summarised under F1–F4. None is approved for a fix
 yet (they asked for bounded proposals, and brain/core changes are on hold), so we have opened no fix PRs.
 
+On 16 Dec we corrected our own figures in public: [on #1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) (the block is ~120 tokens, not
+~150, with the corrected sizes and counts) and [on #1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (the exact list of 23 skills, with
+figures for the 22 examples alone).
+
 - F1: [openminion#1184](https://github.com/openminion/openminion/issues/1184): a selected skill reaches the model cut to about 120 tokens; its Checks section never arrives
 - F2: [openminion#1185](https://github.com/openminion/openminion/issues/1185): `skill test` reports "passed" while `portable_conformance.ok` is false
 - F3: [openminion#1186](https://github.com/openminion/openminion/issues/1186): the picker is not shown front-matter `when_to_use`, and `description` only as a fallback
