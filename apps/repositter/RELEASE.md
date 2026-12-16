@@ -4,7 +4,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated 2026-12-16.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/Y56ADLbgwMk
+- Demo video: https://youtu.be/5-HeD0r-clk
 - SDK: `openminion==0.1.27`
 - Tests: 52 passing
 - Findings: 21 numbered findings, F1 to F21

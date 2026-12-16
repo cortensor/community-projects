@@ -5,7 +5,7 @@ Updated 2026-12-16. Prepared locally; not published by this edit.
 - SDK: `openminion==0.1.27`
 - Tests: 52 passing
 - Findings: 21 numbered findings, F1 to F21
-- Demo: https://youtu.be/Y56ADLbgwMk
+- Demo: https://youtu.be/5-HeD0r-clk
 - Dashboard: https://godson-droid.github.io/repositter/
 - BUIDL: https://dorahacks.io/build/51339
 - Community PR: https://github.com/cortensor/community-projects/pull/224
