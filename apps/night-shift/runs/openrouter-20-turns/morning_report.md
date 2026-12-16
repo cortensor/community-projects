@@ -1,11 +1,9 @@
-2026-12-02
-Active Nodes (10m): 19
-Total Registered Nodes: 36
-Distinct Node Versions: 4
-Average Block Time: 4834 ms
-Transactions Today: 37566
-Total Transactions: 6249939
-Healthy Portals: 1
-Total Model Sessions: 11
-What changed since yesterday: Baseline day (first recorded run).
-Incidents: No incidents.
+Cortensor Night Shift — 2026-12-16
+- Chain: 3366076 blocks, 34535 tx today.
+- Block time: 5.984s avg.
+- Nodes: 19 active / 36 registered.
+- Portal: health check ok, 11 sessions.
+- Gas Price: 0.29
+- Total Addresses: 172
+What changed since yesterday: active nodes unchanged, tx today +104, blocks +18605.
+Incidents: None in the last 24 hours.

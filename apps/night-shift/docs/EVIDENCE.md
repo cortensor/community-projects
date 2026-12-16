@@ -8,7 +8,7 @@ Every claim in `README.md` and `docs/FIELD-REPORT.md` maps directly to a committ
 | --- | --- | --- |
 | Live telemetry from Explorer, Dashboard backend, Portal `/health` | `src/night_shift/collectors.py` | `fixtures/*.json`, `night-shift collect` |
 | Phone-friendly Telegram morning report (`7-9` lines: title, metrics, yesterday diff, incidents) | `src/night_shift/agent.py` | `docs/sample-report.md`, `tests/test_reliability_deep.py::test_phone_report_format_and_telegram_splitting` |
-| Real OpenRouter Gemini 2.5 Flash-Lite 20-turn execution | `scripts/run_openrouter_20_turns.py` | `runs/openrouter-20-turns/`, `scripts/run_openrouter_20_turns.py` |
+| Real OpenRouter Gemini 2.5 Flash-Lite 20-turn execution | `scripts/run_openrouter_20_turns.py` | `runs/openrouter-20-turns/` (16 Dec, `openminion` 0.1.26), `runs/sample-soak/openrouter_20_turns.jsonl` (2 Dec), `tests/test_scripts_import.py` |
 | Dual verification (SQLite numeric check + PyClaw Verifier subagent; staged wrong draft and real mornings) | `src/night_shift/grounding.py`, `src/night_shift/agent.py` | `runs/sample-soak/verifier_correction_example.json`, `runs/vm-morning-reports/`, `tests/test_reliability_deep.py::test_verifier_subagent_corrects_and_blocks_and_portal_compares` |
 | Multi-provider fallback chain + Portal side-by-side comparison | `src/night_shift/config.py`, `src/night_shift/agent.py` | `tests/test_watch_and_matrix.py::test_config_priority_fallback_chain_and_trust_probe`, `tests/test_watch_and_matrix.py::test_fallback_chain_switches_when_primary_provider_fails` |
 | Anomaly detection + `Handoff` + TTL approval gate + OpenMinion durable approval events | `src/night_shift/incidents.py`, `src/night_shift/openminion_ops.py` | `tests/test_incidents.py`, `tests/test_openminion_lifecycle.py::test_durable_approval_and_kill_switch_audit_survive_restart` |
@@ -20,7 +20,7 @@ Every claim in `README.md` and `docs/FIELD-REPORT.md` maps directly to a committ
 | Per-node operator watch (`/watch`, `/unwatch`, `/status`), `/ask` answered from stored records only, and 10 s Telegram command polling | `src/night_shift/watch.py`, `src/night_shift/agent.py`, `src/night_shift/endurance.py` | `docs/SOURCES.md`, `tests/test_watch_and_matrix.py`, `tests/test_p0_p1_upgrades.py` |
 | Public status page, republished hourly from the VM (https://bck-stack.github.io/night-shift/status/) | `src/night_shift/status_page.py`, `deploy/publish-status.sh` | `night-shift status-page --out docs/status`, `gh-pages` branch |
 | Cortensor Corgent/Bardiel trust-layer availability check | `src/night_shift/agent.py::probe_cortensor_trust_layer` | `night-shift trust-probe` |
-| Automated unit/integration tests in CI (`openminion==0.1.26`) | `.github/workflows/ci.yml`, `tests/*.py` | `pytest -v` (`251 passed`) |
+| Automated unit/integration tests in CI (`openminion==0.1.26`) | `.github/workflows/ci.yml`, `tests/*.py` | `pytest -v` (`253 passed`) |
 
 ## 2. Error, Incomplete Work, and Unexpected Result Handling
 

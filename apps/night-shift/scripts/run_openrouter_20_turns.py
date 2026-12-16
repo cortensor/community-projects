@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -20,11 +20,12 @@ from night_shift.agent import (
     compute_yesterday_deltas,
     extract_agent_telemetry,
     generate_morning_report,
+    previous_report_metrics,
     run_collection_cycle,
 )
 from night_shift.config import NightShiftConfig
 from night_shift.grounding import verify_report_grounding
-from night_shift.storage import get_latest_metrics, get_previous_day_metrics, init_db, utc_now_iso
+from night_shift.storage import get_latest_metrics, init_db, utc_now_iso
 
 
 def main() -> int:
@@ -48,7 +49,11 @@ def main() -> int:
     tz = ZoneInfo(cfg.timezone)
     yesterday_line, extra_vals = compute_yesterday_deltas(
         flat_metrics,
-        get_previous_day_metrics(cfg.db_path, before_iso_date=datetime.now(tz).strftime("%Y-%m-%d")),
+        previous_report_metrics(
+            cfg.db_path,
+            report_date=datetime.now(tz).strftime("%Y-%m-%d"),
+            now_utc=datetime.now(timezone.utc),
+        ),
     )
 
     try:
