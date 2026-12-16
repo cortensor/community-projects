@@ -5,7 +5,8 @@
 ## Works
 
 - `firstbad demo`: the keyless OpenMinion #251 bisect, with a plain yes/no bisect for comparison.
-- `firstbad check`: bisects any PyPI package's releases with your own test, using three verdicts.
+- `firstbad check`: bisects any PyPI package's releases with your own test, using three verdicts. `--env` passes
+  named variables to the test.
 - `firstbad report`: from a GitHub issue, a file or text, an OpenMinion agent writes the test and FirstBad checks it
   against a ledger, searches the releases and finds the release-note line behind the change.
 - Markdown and JSON reports, the release strip, a verdict cache, and per-release environments (uv or venv).
@@ -24,5 +25,4 @@
 
 - `firstbad sweep OWNER/REPO`: run `report` over a repository's open bug issues.
 - Let the agent see the release where the bug is fixed while it writes the test, so it can make the test pass there.
-- An `--env NAME` option for `check`, to pass named variables to your own test.
-- Publish to PyPI.
+- Publish to PyPI. The package builds and passes `twine check`, and the name is free; see [RELEASE.md](RELEASE.md).

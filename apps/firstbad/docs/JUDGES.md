@@ -44,4 +44,4 @@ The same demo runs on every push in [CI](../.github/workflows/ci.yml), and the j
   fully right in any of the 9 runs that reached the model, though one found the right fix release. The search is
   reliable; writing the test is the hard part for the model.
 - Model-written tests run without inherited secrets and with an empty home folder, but not in a sandbox.
-- The `run_state` finding is filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207); no fix PR yet. The unexplained 300 s stop is not filed, because we could not reproduce it.
+- The `run_state` finding is filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207), with a fix PR open: [openminion#1212](https://github.com/openminion/openminion/pull/1212) adds `AgentRunResult.brain_status` so callers can tell an unfinished turn from finished work. The unexplained 300 s stop is not filed, because we could not reproduce it.

@@ -15,7 +15,7 @@ from . import __version__
 from .bisect import Result, as_yes_no, search
 from .pypi import PackageNotFound, Release, fetch_project, releases_from_json, select_range
 from .report import print_answer, write_reports
-from .runner import TestRunner
+from .runner import TestRunner, env_from_args
 from .strip import strip_lines
 from .verdict import Status, Verdict
 
@@ -94,6 +94,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     if not test.is_file():
         console.print(f"[red]No test file at {test}[/red]")
         return 2
+    try:
+        env = env_from_args(args.env)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        return 2
     releases = _load_releases(console, args.package, args.first, args.last, args.pre)
     runner = TestRunner(
         args.package,
@@ -101,6 +106,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         symptom=args.symptom,
         extra_requirements=args.with_,
         timeout=args.timeout,
+        env=env,
         use_cache=not args.no_cache,
     )
     result = run_search(
@@ -207,6 +213,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="extra requirement to install next to the package (repeatable)",
+    )
+    c.add_argument(
+        "--env",
+        action="append",
+        default=[],
+        metavar="NAME[=VALUE]",
+        help="pass a variable to your test: NAME from your shell, or NAME=VALUE (repeatable). "
+        "Tests get no other variables from your shell.",
     )
     c.add_argument("--pre", action="store_true", help="include pre-releases")
     common(c)

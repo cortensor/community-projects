@@ -1,7 +1,9 @@
+import pytest
 from conftest import LocalEnvs
 
 from firstbad.pypi import Release
-from firstbad.runner import TestRunner
+from firstbad.runner import TestRunner, env_from_args
+from firstbad.runner import test_key as cache_key
 from firstbad.verdict import Status
 
 
@@ -73,3 +75,68 @@ def test_inspect_only_runs_the_packages_own_modules():
     assert refused in inspect_release(python, "rich", "object", "os.system")
     assert "rich.console" in inspect_release(python, "rich", "object", "rich.console.Console")
     assert "usage" in inspect_release(python, "rich", "help", "rich.markdown").lower()
+
+
+def test_env_from_args_reads_the_shell_or_takes_a_value():
+    shell = {"TOKEN": "from-shell", "OTHER": "x"}
+    assert env_from_args(["TOKEN", "MODE=fast", "EMPTY="], shell) == {
+        "TOKEN": "from-shell",
+        "MODE": "fast",
+        "EMPTY": "",
+    }
+    with pytest.raises(ValueError, match="MISSING: not set"):
+        env_from_args(["MISSING"], shell)
+    with pytest.raises(ValueError, match="no variable name"):
+        env_from_args(["=x"], shell)
+
+
+def test_extra_env_changes_the_cache_key_only_when_set():
+    base = cache_key("src", None, [], "py")
+    assert cache_key("src", None, [], "py", {}) == base
+    assert cache_key("src", None, [], "py", {"A": "1"}) != base
+    assert cache_key("src", None, [], "py", {"A": "1"}) != cache_key(
+        "src", None, [], "py", {"A": "2"}
+    )
+
+
+def test_check_passes_only_the_named_variables(tmp_path, monkeypatch):
+    from firstbad import cli
+
+    monkeypatch.setenv("FB_WANTED", "yes")
+    monkeypatch.setenv("FB_SECRET", "no")
+    test = write(
+        tmp_path,
+        "import os\n"
+        "assert os.environ.get('FB_WANTED') == 'yes', 'named variable missing'\n"
+        "assert os.environ.get('FB_MODE') == 'fast', 'NAME=VALUE missing'\n"
+        "assert 'FB_SECRET' not in os.environ, 'unnamed variable leaked'\n",
+    )
+    seen = {}
+
+    class Runner(TestRunner):
+        def __init__(self, *a, **kw):
+            kw.update(envs=LocalEnvs(), cache_dir=tmp_path / "c")
+            super().__init__(*a, **kw)
+
+        def check(self, release):
+            seen[release.version] = verdict = super().check(release)
+            return verdict
+
+    releases = [Release(v, "", None, False) for v in ("1.0", "1.1")]
+    monkeypatch.setattr(cli, "TestRunner", Runner)
+    monkeypatch.setattr(cli, "_load_releases", lambda *a: releases)
+    args = [
+        "check",
+        "pkg",
+        "--test",
+        str(test),
+        "--plain",
+        "--env",
+        "FB_WANTED",
+        "--env",
+        "FB_MODE=fast",
+    ]
+    assert cli.main(args) == 0
+    assert seen and all(v.status is Status.OK for v in seen.values()), seen
+    monkeypatch.delenv("FB_WANTED")
+    assert cli.main(args) == 2

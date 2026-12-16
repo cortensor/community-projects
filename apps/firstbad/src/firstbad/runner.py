@@ -42,9 +42,34 @@ def isolated_env(work: Path) -> dict[str, str]:
     return env
 
 
-def test_key(test_source: str, symptom: str | None, extra: list[str], python: str) -> str:
-    material = json.dumps([test_source, symptom or "", sorted(extra), python, _ENV_RULES])
-    return hashlib.sha256(material.encode()).hexdigest()[:16]
+def test_key(
+    test_source: str,
+    symptom: str | None,
+    extra: list[str],
+    python: str,
+    env: dict[str, str] | None = None,
+) -> str:
+    material = [test_source, symptom or "", sorted(extra), python, _ENV_RULES]
+    if env:  # only when set, so existing cache entries keep their keys
+        material.append(sorted(env.items()))
+    return hashlib.sha256(json.dumps(material).encode()).hexdigest()[:16]
+
+
+def env_from_args(items: list[str], source: dict[str, str] | None = None) -> dict[str, str]:
+    """`NAME` takes NAME from your shell; `NAME=VALUE` sets it. Raises ValueError if unset."""
+    source = os.environ if source is None else source
+    env: dict[str, str] = {}
+    for item in items:
+        name, sep, value = item.partition("=")
+        name = name.strip()
+        if not name:
+            raise ValueError(f"--env {item!r}: no variable name")
+        if not sep:
+            if name not in source:
+                raise ValueError(f"--env {name}: not set in this shell")
+            value = source[name]
+        env[name] = value
+    return env
 
 
 class VerdictCache:
@@ -103,7 +128,7 @@ class TestRunner:
         self.envs = envs or EnvManager(
             package, extra_requirements=extra_requirements, root=cache_dir
         )
-        key = test_key(self.source, symptom, self.envs.extra, self.envs.python)
+        key = test_key(self.source, symptom, self.envs.extra, self.envs.python, self.extra_env)
         self.cache = VerdictCache(package, key, cache_dir) if use_cache else None
         self.runs = 0
 
