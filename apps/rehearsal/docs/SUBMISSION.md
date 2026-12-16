@@ -7,7 +7,7 @@ after the owner's go.
 
 - [x] Public repo (https://github.com/Nailer/rehearsal), `PROJECTS.yml` filled in
 - [x] Starred and forked `openminion/openminion` (Nailer)
-- [ ] Followed `openminion` and `cortensor` on GitHub and X (owner's accounts; the CLI token cannot follow)
+- [x] Followed `openminion` and `cortensor` on GitHub (as Nailer) and on X (16 Dec)
 - [x] Live rehearsals with a real model: six runs on Cerebras `gpt-oss-120b`; two recordings in `examples/recordings/` replay to the same result
 - [x] Demo video, 3 minutes: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
 - [x] Issues filed upstream for the new findings: [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187), plus live numbers on [#719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067) and evidence on [#1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594) (15 Dec, as Nailer)
@@ -56,7 +56,7 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 
 ## Hackathon #5 checklist
 - [x] Starred & forked `openminion/openminion`
-- [ ] Followed `openminion` + `cortensor` (owner, by hand)
+- [x] Followed `openminion` + `cortensor` on GitHub and X
 - [x] Uses `openminion==0.1.26` as the core runtime: `Agent`, `agent_id` profiles + `skill_catalog`, typed
       `output_type`, `approval_callback`, `ProviderError`/`TurnTimeoutError`/`AgentOutputValidationError`, run
       metadata/stats, `openminion setup`, skill `test`/`ingest`/`admit`/`show`, LLM skill selection
