@@ -1,37 +1,38 @@
 # Fixwatch report
 
-Open `status:awaiting-release` issues in OpenMinion/openminion: **68**. Checks that ran: **50**. Not in the matrix, with a typed reason: **18**.
+Open `status:awaiting-release` issues in OpenMinion/openminion: **68**. Checks that ran: **53**. Not in the matrix, with a typed reason: **15**.
 
 | Verdict | Issues |
 |---|---|
-| FIXED | 49 |
-| NOT_IN_WHEEL | 8 |
-| FIX_NOT_IN_WHEEL | 4 |
-| NEEDS_SERVICE | 3 |
-| STILL_REPRODUCES | 1 |
+| FIXED | 53 |
+| NOT_IN_WHEEL | 7 |
+| FIX_NOT_IN_WHEEL | 5 |
+| NEEDS_SERVICE | 1 |
 | FLAKY_UPSTREAM | 1 |
-| NO_PASS_FAIL | 1 |
 | NEEDS_MODEL | 1 |
 
-**Fixed in a released wheel but still labelled awaiting-release: 49.**
+**Fixed in a released wheel but still labelled awaiting-release: 53.**
 
 ## Matrix
 
-Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = runs disagreed, err = check could not run, blank = not tested.
+Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = runs disagreed, err = check could not run, inst = install failed, blank = not tested.
 
 | Issue | Verdict | First fixed in | 0.1.10 | 0.1.11 | 0.1.12 | 0.1.13 | 0.1.14 | 0.1.15 | 0.1.16 | 0.1.17 | 0.1.18 | 0.1.19 | 0.1.20 | 0.1.21 | 0.1.22 | 0.1.23 | 0.1.24 | 0.1.25 | 0.1.26 | 0.1.27 | dev |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [#384](https://github.com/OpenMinion/openminion/issues/384) Agent.run returns run_state="completed" when the runtime hit | FIXED | 0.1.12 | BUG | BUG | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | [#474](https://github.com/OpenMinion/openminion/issues/474) @tool handler crashes with TypeError for functions with posi | FIXED | 0.1.25 |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok |
-| [#478](https://github.com/OpenMinion/openminion/issues/478) Freshness/grounding guard requires no live evidence for news | STILL_REPRODUCES |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG |
+| [#478](https://github.com/OpenMinion/openminion/issues/478) Freshness/grounding guard requires no live evidence for news | FIXED | 0.1.24 |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#483](https://github.com/OpenMinion/openminion/issues/483) segments_to_messages emits 'memory' and 'self_awareness' sys | FIXED | 0.1.24 |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#484](https://github.com/OpenMinion/openminion/issues/484) BlobStoreFS loses content-addressability when identical cont | FIXED | 0.1.24 |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#490](https://github.com/OpenMinion/openminion/issues/490) utility.calculate_expression raises raw Python exceptions fo | FIXED | 0.1.18 |  |  |  |  | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | [#492](https://github.com/OpenMinion/openminion/issues/492) file.find and file.search glob patterns match across path se | FIXED | 0.1.25 |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok |
 | [#556](https://github.com/OpenMinion/openminion/issues/556) openminion run --session returns the settled first turn inst | FIXED | 0.1.18 |  |  |  |  |  |  | BUG | BUG | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
+| [#557](https://github.com/OpenMinion/openminion/issues/557) Shared Python 3.11 CI failure in execution allowlist tests | FIXED | 0.1.17 |  |  |  |  |  |  | BUG | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | [#564](https://github.com/OpenMinion/openminion/issues/564) Migration v14 fails on SQLite < 3.33 (UPDATE ... FROM), bloc | FIXED | 0.1.18 |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok | ok |
 | [#602](https://github.com/OpenMinion/openminion/issues/602) brain: truncated or safety-filtered provider responses are r | FIXED | 0.1.23 |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok | ok |
 | [#612](https://github.com/OpenMinion/openminion/issues/612) tools: async @tool handlers are never awaited; the tool resu | FIXED | 0.1.25 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok |
+| [#639](https://github.com/OpenMinion/openminion/issues/639) trace: recordings cannot be re-executed and failures have no | FIXED | 0.1.24 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
+| [#654](https://github.com/OpenMinion/openminion/issues/654) Kubernetes exec can leave a dispatched attempt unfinished wh | FIXED | 0.1.24 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#663](https://github.com/OpenMinion/openminion/issues/663) Reject malformed RPC nonce values during blockchain preparat | FIXED | 0.1.24 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#677](https://github.com/OpenMinion/openminion/issues/677) expired memory records stay retrievable: expires_at is only  | FIXED | 0.1.24 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | BUG | BUG | BUG | ok | ok | ok | ok | ok |
 | [#678](https://github.com/OpenMinion/openminion/issues/678) destructive-action approval gate is unwired dead code and ha | FIXED | 0.1.21 |  |  |  |  |  |  |  |  | BUG | BUG | BUG | ok | ok | ok | ok | ok | ok | ok | ok |
@@ -79,16 +80,13 @@ Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = 
 | #446 | NEEDS_SERVICE | needs a live PostgreSQL database |
 | #526 | FIX_NOT_IN_WHEEL | fix PRs #656 and #728 change only examples/, CHANGELOG.md and tests; the wheel has no examples/, so no installed version |
 | #527 | FLAKY_UPSTREAM | race that reproduces in about half of submit_turn + cancel runs; no reliable offline check within budget |
-| #557 | NOT_IN_WHEEL | hosted Python 3.11 CI failure in the repo's own tests, not package behaviour |
-| #639 | NO_PASS_FAIL | design / feature request with no concrete pass or fail behaviour |
-| #654 | NEEDS_SERVICE | needs the Kubernetes client and an exec stream |
 | #709 | NOT_IN_WHEEL | the validator script and its TSV baseline live only in the repo |
 | #779 | FIX_NOT_IN_WHEEL | fix PR #781 changes only docs/ and documents both fields as unused, accepted by the maintainer as published in v0.1.23 ( |
 | #797 | NEEDS_MODEL | needs a provider that makes a real tool call plus a turn timeout; the package has no fake provider for it |
 | #1005 | FIX_NOT_IN_WHEEL | fix PR #1085 changes only docs/runtime-surfaces.md, tests and CHANGELOG.md; empty include list publishing every eligible |
 | #1051 | NOT_IN_WHEEL | about the repo checkout and its test setup, not the installed package |
 | #1052 | NOT_IN_WHEEL | about the repo checkout and its test setup, not the installed package |
-| #1054 | NEEDS_SERVICE | needs a real auto-started daemon on fixed port 18789 plus a provider stub; the issue also asks what the lifecycle should |
+| #1054 | FIX_NOT_IN_WHEEL | fix PR #1079 documents SDK runtime ownership and daemon lifecycle and adds tests; no src change, so no installed version |
 | #1107 | NOT_IN_WHEEL | about the repo checkout and its test setup, not the installed package |
 | #1109 | NOT_IN_WHEEL | the doc file is not in the wheel and the issue says the CLI behaviour is intended |
 | #1111 | NOT_IN_WHEEL | the doc file is not in the wheel and the issue says the CLI behaviour is intended |

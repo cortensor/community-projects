@@ -2,8 +2,7 @@
 
 Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels people actually install. Each issue gets a small check script. Fixwatch runs it 3 times on every released `openminion` wheel, from the version the bug was reported against up to 0.1.27, plus the `dev` branch. It records which release first shows the fixed behaviour.
 
-<!-- counts below come from REPORT_GOLDEN.md and ACCEPTANCE.md; update them after each CI run -->
-**Result (Linux CI run [49585007238](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49585007238), openminion 0.1.27 and `dev` 9240d6d):** of the 68 open `status:awaiting-release` issues on 2026-12-15, 50 can be checked from a wheel. 49 already show the accepted fix in a released wheel, 38 of them first in 0.1.24, 0.1.25 or 0.1.26. 1 still reproduces on 0.1.27. The other 18 can't be checked from a wheel, and each has a typed reason. Every FIXED verdict has a BUG cell on an older release as its control. One row per fixed issue: [ACCEPTANCE.md](ACCEPTANCE.md). Since that run, 3 golden checks were added (#557, #639, #654), #478's check now tests the accepted fix #796, and #1054 moved to `FIX_NOT_IN_WHEEL`, so the tree has 53 checks and 15 typed skips. The next CI run replaces these numbers.
+**Result (Linux CI run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939), openminion 0.1.27 and `dev` 9240d6d):** of the 68 open `status:awaiting-release` issues on 2026-12-15, 53 can be checked from a wheel, and all 53 already show the accepted fix in a released wheel, 41 of them first in 0.1.24, 0.1.25 or 0.1.26. None still reproduces on 0.1.27. The other 15 can't be checked from a wheel, and each has a typed reason. Every FIXED verdict has a BUG cell on an older release as its control. One row per fixed issue: [ACCEPTANCE.md](ACCEPTANCE.md).
 
 Built with the OpenMinion Python SDK (`openminion==0.1.27`) for Cortensor Hackathon #5.
 
@@ -19,16 +18,16 @@ The title is not always what the label tracks. For 8 of the 68 issues, the fix t
 
 ## Results
 
-From Linux CI run 49585007238 on commit 989b9be: 50 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 9240d6d.
+From Linux CI run 49626545939 on commit a0f2245: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 9240d6d.
 
 | Verdict | Issues |
 |---|---|
-| FIXED in a released wheel, still labelled awaiting-release | 49 |
-| STILL_REPRODUCES on 0.1.27 and `dev` | 1 |
+| FIXED in a released wheel, still labelled awaiting-release | 53 |
+| STILL_REPRODUCES on 0.1.27 and `dev` | 0 |
 | FLAKY or INCONCLUSIVE | 0 |
-| Not checkable from a wheel, typed reason | 18 |
+| Not checkable from a wheel, typed reason | 15 |
 
-First fixed in: 0.1.12 (1), 0.1.18 (3), 0.1.21 (1), 0.1.22 (1), 0.1.23 (5), 0.1.24 (16), 0.1.25 (15), 0.1.26 (7). None needed 0.1.27.
+First fixed in: 0.1.12 (1), 0.1.17 (1), 0.1.18 (3), 0.1.21 (1), 0.1.22 (1), 0.1.23 (5), 0.1.24 (19), 0.1.25 (15), 0.1.26 (7). None needed 0.1.27.
 
 Some rows:
 
@@ -36,7 +35,7 @@ Some rows:
 - #612 first fixed in 0.1.25. #614 was judged incomplete.
 - #868 first fixed in 0.1.26. Its check can't run on the reported 0.1.24 (`err`), because the code under test arrived later, so its control is the BUG on 0.1.25.
 - #678 first fixed in 0.1.21. The gate in the title stays unwired on purpose. The check tests the accepted fixes, #690 and #723.
-- #478 is the STILL_REPRODUCES row in this run, because its check then tested the unapproved title bug. It now tests #796, the fix the label tracks ([STILL_REPRODUCES.md](STILL_REPRODUCES.md)).
+- #478 first fixed in 0.1.24, via #796, the fix the label tracks. The freshness-guard bug in the title was never approved and still reproduces on 0.1.27 and `dev`. Its check is kept in `checks/not_in_wheel/478.py`, outside the matrix ([STILL_REPRODUCES.md](STILL_REPRODUCES.md)).
 
 Testing the accepted fix rather than the first draft moved four first-fixed releases later: #474 and #612 to 0.1.25, #483 and #484 to 0.1.24.
 
@@ -75,7 +74,7 @@ On a cold cache this takes about 3 minutes. Each version needs a venv (30 to 60 
 uv run fixwatch matrix --source golden
 ```
 
-This runs 53 checks x (reported version .. 0.1.27, plus `dev`) x 3 repeats. The last Linux CI run (all 50 checks, 3 repeats) took 50 minutes. Allow several hours on Windows. Each run is killed after 300 s (exit 124, counted as could not run). Nothing prints until the first version of the first issue finishes. Results are saved after every version, so if you stop it, the next run resumes. Useful flags:
+This runs 53 checks x (reported version .. 0.1.27, plus `dev`) x 3 repeats. The last Linux CI run (all 53 checks, 3 repeats) took 43 minutes. Allow several hours on Windows. Each run is killed after 300 s (exit 124, counted as could not run). Nothing prints until the first version of the first issue finishes. Results are saved after every version, so if you stop it, the next run resumes. Useful flags:
 
 - `--issue N` runs one issue.
 - `--versions 0.1.26,0.1.27,dev` limits the columns.
@@ -244,7 +243,7 @@ uv run fixwatch agree
 
 ## CI
 
-`.github/workflows/matrix.yml` runs on every push to `main` and on manual dispatch, on Ubuntu with Python 3.12. It installs the project, runs the tests, deletes `results/golden/` so that nothing is resumed from a committed Windows run, runs the full golden matrix with 3 repeats, and uploads `results/` and `REPORT_GOLDEN.md` as the `fixwatch-golden` artifact. A newer push cancels a run that's still in progress. Run [49585007238](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49585007238) completed green on commit 989b9be in 50m26s over all 50 checks. The committed `results/golden/` and `REPORT_GOLDEN.md` are taken from its artifact.
+`.github/workflows/matrix.yml` runs on every push to `main` and on manual dispatch, on Ubuntu with Python 3.12. It installs the project, runs the tests, deletes `results/golden/` so that nothing is resumed from a committed Windows run, runs the full golden matrix with 3 repeats, and uploads `results/` and `REPORT_GOLDEN.md` as the `fixwatch-golden` artifact. A newer push cancels a run that's still in progress. Run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939) completed green on commit a0f2245 in 43m13s over all 53 checks. The committed `results/golden/` and `REPORT_GOLDEN.md` are taken from its artifact.
 
 ## How this differs from related projects
 
