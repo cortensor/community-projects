@@ -10,9 +10,9 @@
 - OpenMinion 0.1 integration (`presets`, `runtime`, `tools`, `extract`, `envelope`, `nudge`, `ask`, `memory_mirror`, `attribution`) plus zero-dependency operational Web UI (`web_api.py`, `jobs.py`, `web.py`: Register + Grounding Gate + Memory Diagnostics, `ApprovalBroker` with `args_sha256` binding, CSRF/Host/Origin/CSP middleware).
 - 4-week synthetic corpus exercising `CONFLICT`, `OVERDUE`, `MOVED`, and `SILENT` flags plus B-F2 `"not found"` text.
 - Verified fresh end-to-end live run on `gemini` (`gemini-3.5-flash-lite`) achieving `4 open / 1 closed` parity with the offline golden baseline (`open_count=4`, `handover 4 == 4`, `4/4 consistent` attribution) saved under `examples/runs/gemini/`.
+- Published narrated 1080p live demo video (`3:54`) to Public YouTube: https://youtu.be/n1dNXR4Iph8.
 - Full offline & HTTP test suite (`pytest -q`: `48 passed, 4 xfailed` encoding all 4 novel upstream bugs; `ruff check`: `0` errors; byte-exact golden output match).
 - Filed 4 novel upstream issues + `#1148` diagnostic comment on `openminion/openminion` (`#1208`, `#1209`, `#1210`, `#1211`, `#1148` comment), verified on `openminion==0.1.27` and `dev` HEAD `9240d6d`, plus two hardened minimal fix patches passing `20/20` upstream focused tests (awaiting maintainer issue acknowledgment before opening fix PRs).
 
 ## Pending Before Final Submission
-- Publish the narrated 1080p live demo video to Public YouTube and add its URL to `README.md` and DoraHacks `#2418`.
-- Submit on DoraHacks `#2418` referencing the public repository, `cortensor/community-projects` PR, and demo video before `2026-12-19 14:59 GMT+7`.
+- Submit on DoraHacks `#2418` referencing the public repository, `cortensor/community-projects` PR `#225`, and https://youtu.be/n1dNXR4Iph8 before `2026-12-19 14:59 GMT+7`.

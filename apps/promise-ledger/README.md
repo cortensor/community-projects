@@ -4,6 +4,15 @@ Promise Ledger is a grounded commitment tracker and conflict-detection agent bui
 
 > Privacy note: the included corpus (`examples/corpus/week-01.md`..`week-04.md`) is synthetic and uses role handles only (`release-lead`, `backend-lead`, `docs-lead`, `infra-lead`, `qa-lead`). Do not run live cloud presets on confidential meeting notes containing personal or client information.
 
+## Demo Video
+
+- **Public 1080p Walkthrough (`3:54`):** https://youtu.be/n1dNXR4Iph8
+  - `0:00` — Commitment Register (`4 flagged · 4 open · 1 closed`), SHA-256 hash chain, and character-span note traceability
+  - `1:03` — Grounding Gate sandbox (zero DB writes): quote contradiction (`due_contradicts_quote`) and `v2.4` version bait rejection (`due_unverified`)
+  - `1:51` — Live `gemini-3.5-flash-lite` `ApprovalBroker` `write_nudge` gate (`Deny 0 bytes` -> `Approve` atomic `outbox/c-01.md`) and sanitized `Ask ledger` Q&A
+  - `2:44` — Dark Mode Memory Diagnostics: real SQLite FK `IntegrityError` absorbed -> rebuilt `4 active = 4 open`, 3-layer attribution, and filed issues `#1208`–`#1211`
+  - `3:28` — Verification summary (`48 passed, 4 strict xfailed`, `ruff 0`, CI `4/4` green across Ubuntu & Windows, `cortensor/community-projects#225`)
+
 ## Problem
 
 Multi-week release syncs fail quietly when one person moves a deadline in week 3 and another team still plans against the week-2 date in week 4. Storing raw notes in an agent's memory without deterministic grounding creates two failure modes:
