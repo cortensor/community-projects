@@ -28,8 +28,8 @@ first. Full steps are in the repository README.
 
 ## Current proof state (2026-12-16)
 
-SDK `openminion==0.1.27`, 56 tests passing, 21 numbered findings
-(F1 to F21). Live scan fetched 25 open items, classify returned a
+SDK `openminion==0.1.27`, 65 tests passing, 22 numbered findings
+(F1 to F22). Live scan fetched 25 open items, classify returned a
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
 executed exactly one mock write with zero real GitHub writes.
@@ -37,4 +37,4 @@ Offline evidence verifier passes 11 checks (JUDGE.md). Portal/Gemma:
 low token budgets returned empty reasoning, then max_tokens 512
 returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
 empty (F21). Usable Gemma classification is proven in the Portal
-playground; the full pipeline still classifies via Groq.
+playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback.

@@ -1,7 +1,7 @@
 # Building Blocks Tested
 
-Updated 2026-12-16. SDK `openminion==0.1.27`, 56 tests passing,
-21 numbered findings (F1 to F21). Full evidence is in `FINDINGS.md`
+Updated 2026-12-16. SDK `openminion==0.1.27`, 65 tests passing,
+22 numbered findings (F1 to F22). Full evidence is in `FINDINGS.md`
 in https://github.com/Godson-droid/repositter
 
 1. Agent execution with typed outputs, fresh sessions, run ids, and
@@ -30,5 +30,6 @@ in https://github.com/Godson-droid/repositter
     Low token budgets returned empty reasoning plus HTTP 429 and 503;
     max_tokens 512 returned usable bug JSON and 1024 usable docs JSON,
     while 128 stayed empty (F21). Usable Gemma classification is proven
-    in the Portal playground; the full pipeline still classifies via
-    Groq. No key stored in repo, proof, or bundle.
+    in the Portal playground; the pipeline classifies via Portal Gemma
+    when CORTENSOR_API_KEY is set (max_tokens floored at 512, retry
+    1024, subagent fallback, F22). No key stored in repo, proof, or bundle.

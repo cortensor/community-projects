@@ -7,7 +7,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated 2026-12-16.
 - Demo video: https://youtu.be/Fvsfp9UEep0
 - SDK: `openminion==0.1.27`
 - Tests: 56 passing
-- Findings: 21 numbered findings, F1 to F21
+- Findings: 22 numbered findings, F1 to F22
 
 This release state includes scan, classify, record, and propose proof
 on SDK 0.1.27, including approved resume with exactly one mock write

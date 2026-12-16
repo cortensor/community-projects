@@ -1,8 +1,8 @@
 # What We Learned
 
-Updated 2026-12-16. Twenty one numbered findings, F1 to F21, are in
+Updated 2026-12-16. Twenty one numbered findings, F1 to F22, are in
 `FINDINGS.md` in https://github.com/Godson-droid/repositter
-SDK `openminion==0.1.27`, 56 tests passing.
+SDK `openminion==0.1.27`, 65 tests passing.
 Demo: https://youtu.be/Fvsfp9UEep0
 
 Highlights:
@@ -28,4 +28,4 @@ Highlights:
   Empty reasoning and 429/503 capacity attempts came first; raising
   max_tokens to 512 returned usable bug JSON and 1024 usable docs
   JSON, while 128 stayed empty. Budget 512 or more for structured
-  Gemma replies. The full pipeline still classifies via Groq.
+  Gemma replies. The pipeline classifies via Portal Gemma with subagent fallback.

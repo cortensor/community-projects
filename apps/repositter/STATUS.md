@@ -4,7 +4,7 @@ Updated 2026-12-16. Prepared locally; not published by this edit.
 
 - SDK: `openminion==0.1.27`
 - Tests: 56 passing
-- Findings: 21 numbered findings, F1 to F21
+- Findings: 22 numbered findings, F1 to F22
 - Demo: https://youtu.be/Fvsfp9UEep0
 - Dashboard: https://godson-droid.github.io/repositter/
 - BUIDL: https://dorahacks.io/build/51339
@@ -21,5 +21,5 @@ Portal/Gemma: signed in Portal key created. Low token budgets
 returned empty reasoning plus HTTP 429 and 503; max_tokens 512
 returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
 empty (F21). Usable Gemma classification is proven in the Portal
-playground; the full pipeline still classifies via Groq. No key
+playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback. No key
 stored in repo, proof, or bundle. Offline verifier: 11 checks.
