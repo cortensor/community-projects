@@ -28,10 +28,12 @@ first. Full steps are in the repository README.
 
 ## Current proof state (2026-12-16)
 
-SDK `openminion==0.1.27`, 52 tests passing, 21 numbered findings
+SDK `openminion==0.1.27`, 56 tests passing, 21 numbered findings
 (F1 to F21). Live scan fetched 25 open items, classify returned a
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
 executed exactly one mock write with zero real GitHub writes.
 Portal/Gemma attempts are documented in BUILDING_BLOCKS_TESTED.md and
 WHAT_WE_LEARNED.md; no usable typed JSON classifier route is claimed.
+
+Judge path: https://github.com/Godson-droid/repositter/blob/main/JUDGE.md — 56 tests, offline verifier 11 checks, setup with your own key.

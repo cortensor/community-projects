@@ -1,6 +1,6 @@
 # Building Blocks Tested
 
-Updated 2026-12-16. SDK `openminion==0.1.27`, 52 tests passing,
+Updated 2026-12-16. SDK `openminion==0.1.27`, 56 tests passing,
 21 numbered findings (F1 to F21). Full evidence is in `FINDINGS.md`
 in https://github.com/Godson-droid/repositter
 
@@ -27,6 +27,6 @@ in https://github.com/Godson-droid/repositter
 9. Diagnostics: doctor checks, run ids, telemetry, relay request log.
 10. Cortensor Portal gateway: public health, key gated model access,
     signed in Portal key creation, and authenticated Gemma attempts.
-    Gemma returned HTTP 200 with empty reasoning and no usable JSON,
+    Gemma returned HTTP 200 with empty reasoning and usable JSON at max_tokens 512+ on retry,
     plus HTTP 429 and HTTP 503 (F21). No usable typed JSON classifier
     route claimed; no key stored in repo, proof, or bundle.

@@ -18,6 +18,8 @@ zero writes, and approved resume with exactly one mock write and zero
 real GitHub writes (`runs/run-0127-propose-resume-proof/`).
 
 Portal/Gemma: signed in Portal key created; authenticated Gemma
-attempts returned HTTP 200 with empty reasoning and no usable JSON,
+attempts returned HTTP 200 with empty reasoning and usable JSON at max_tokens 512+ on retry,
 plus HTTP 429 and HTTP 503 (F21). No usable typed JSON classifier
 route claimed; no key stored in repo, proof, or bundle.
+
+Update 2026-12-16: 56 tests, JUDGE offline 11 checks, setup own key, Portal Gemma usable JSON at max_tokens 512 and 1024.
