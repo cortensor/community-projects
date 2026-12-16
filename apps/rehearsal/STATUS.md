@@ -13,6 +13,8 @@
   with recording and replay, the key-free check, `admit` in a throwaway home, `ping`, and replays of both
   saved live recordings. CI runs them on every push.
 - **Demo:** `docs/demo/rehearsal-demo.mp4` (3 min), rendered from real terminal recordings.
+- **Submitted (16 Dec 2026):** [community-projects PR #213](https://github.com/cortensor/community-projects/pull/213)
+  and the [DoraHacks BUIDL](https://dorahacks.io/build/54957), both under review.
 - **Cortensor Portal:** preset included (`--provider cortensor-portal`), untested without Portal access.
 
 ## Next

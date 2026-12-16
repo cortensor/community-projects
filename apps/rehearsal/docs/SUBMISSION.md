@@ -12,7 +12,7 @@ after the owner's go.
 - [x] Demo video, 3 minutes: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
 - [x] Issues filed upstream for the new findings: [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187), plus live numbers on [#719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067) and evidence on [#1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594) (15 Dec, as Nailer)
 - [x] PR to `cortensor/community-projects` adding `apps/rehearsal/`: [#213](https://github.com/cortensor/community-projects/pull/213) (16 Dec)
-- [ ] DoraHacks BUIDL submitted (deadline: 18 Dec 2026, Pacific time)
+- [x] DoraHacks BUIDL submitted: [dorahacks.io/build/54957](https://dorahacks.io/build/54957) (16 Dec, under review; logo `docs/logo.png`)
 - [x] AI assistance disclosed (README, "How this was built")
 
 ## PR to cortensor/community-projects
@@ -31,6 +31,7 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 
 - **Public repo:** https://github.com/Nailer/rehearsal
 - **Demo video (3 min):** https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4 (plays in the browser; the file is `docs/demo/rehearsal-demo.mp4` in the repo)
+- **DoraHacks BUIDL:** https://dorahacks.io/build/54957
 - **OpenMinion SDK:** `openminion==0.1.26` (Python 3.11+; built and tested on 3.12, macOS; CI on Linux)
 - **Tests:** 49 (`pytest`), 6 of them through the real OpenMinion runtime, including replays of both saved live runs
 - **Live runs:** Cerebras `gpt-oss-120b`, six rehearsals of 8 practice requests (48 turns). Two recordings are in
@@ -69,6 +70,10 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 ```
 
 ## DoraHacks BUIDL description
+
+Posted on 16 Dec as https://dorahacks.io/build/54957 (Default Track, under review). The long description there expands this
+text into sections: the problem, how it works, what it found, tech stack, hackathon requirements, honest
+limits and links.
 
 **Name:** Rehearsal
 

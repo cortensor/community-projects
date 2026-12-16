@@ -15,7 +15,8 @@ agent and answers three questions:
 It prints a scorecard, keeps a recording you can replay with no key, and can switch the skill on
 with the passing report attached as evidence.
 
-Built for Cortensor Hackathon #5 on `openminion==0.1.26`. MIT licensed.
+Built for Cortensor Hackathon #5 on `openminion==0.1.26`. MIT licensed. Entry: [DoraHacks BUIDL](https://dorahacks.io/build/54957) ·
+[community-projects PR #213](https://github.com/cortensor/community-projects/pull/213).
 
 **Demo video (3 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) (served from this repo by the
 jsDelivr CDN; the file is [docs/demo/rehearsal-demo.mp4](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)). Real terminal recordings of a free
