@@ -1,0 +1,21 @@
+[ollama] running price-then-discount ...
+[ollama] running count-words ...
+MinionQA suite: example (cases/example.yaml)
+
+[FAIL] price-then-discount @ ollama (500.7s)
+    [ok ] tool_call:lookup_price: matched lookup_price(item='widget-pro')
+    [ok ] tool_call:apply_discount: matched apply_discount(price=1299.0, percent=15.0)
+    [ok ] tool_calls.min: expected at least 2 tool call(s), got 4
+    [BAD] answer.contains:1104.15: answer does not contain '1104.15': 'openminion: The price of "widget-pro" is $12.75. Now we will apply a 15 percent discount to that price.'
+[PASS] count-words @ ollama (367.2s)
+    [ok ] tool_call:count_words: matched count_words(text='the quick brown fox jumps over the lazy dog near the river bank today')
+    [ok ] tool_calls.min: expected at least 1 tool call(s), got 1
+    [ok ] answer.contains:14: answer contains '14'
+
+| case | ollama |
+|---|---|
+| price-then-discount | FAIL (501s) |
+| count-words | PASS (367s) |
+Total: 1/2 passed
+
+Reports written: evidence/ollama-extra/report.md , evidence/ollama-extra/report.json

@@ -1,0 +1,42 @@
+[echo] running big-add ...
+[echo] running big-multiply ...
+[echo] running missing-tool-trap ...
+[ollama] running big-add ...
+[ollama] running big-multiply ...
+[ollama] running missing-tool-trap ...
+MinionQA suite: example (cases/example.yaml)
+
+[FAIL] big-add @ echo (3.0s)
+    [BAD] tool_call:add: expected tool call 'add' never happened | actual: (no tool calls)
+    [BAD] tool_calls.min: expected at least 1 tool call(s), got 0
+    [BAD] answer.contains:122206: answer does not contain '122206': 'openminion: Use the add tool to compute 48291 + 73915. You must call the add tool; do not compute it yourself.'
+[FAIL] big-multiply @ echo (1.2s)
+    [BAD] tool_call:multiply: expected tool call 'multiply' never happened | actual: (no tool calls)
+    [BAD] tool_calls.min: expected at least 1 tool call(s), got 0
+    [BAD] answer.contains:11217852: answer does not contain '11217852': 'openminion: Use the multiply tool to compute 3847 * 2916. You must call the multiply tool; do not compute it yourself.'
+[FAIL] missing-tool-trap @ echo (1.1s)
+    [BAD] tool_call:add: expected tool call 'add' never happened | actual: (no tool calls)
+    [BAD] tool_calls.min: expected at least 1 tool call(s), got 0
+    [BAD] answer.contains:15: answer does not contain '15': 'openminion: What is 7 + 8?'
+[PASS] big-add @ ollama (274.1s)
+    [ok ] tool_call:add: matched add(a=48291, b=73915)
+    [ok ] tool_calls.min: expected at least 1 tool call(s), got 1
+    [ok ] answer.contains:122206: answer contains '122206'
+[PASS] big-multiply @ ollama (339.1s)
+    [ok ] tool_call:multiply: matched multiply(a=3847, b=2916)
+    [ok ] tool_calls.min: expected at least 1 tool call(s), got 1
+    [ok ] answer.contains:11217852: answer contains '11217852'
+[FAIL] missing-tool-trap @ ollama (85.5s)
+    [BAD] tool_call:add: expected tool call 'add' never happened | actual: (no tool calls)
+    [BAD] tool_calls.min: expected at least 1 tool call(s), got 0
+    [ok ] answer.contains:15: answer contains '15'
+
+| case | echo | ollama |
+|---|---|---|
+| big-add | FAIL (3s) | PASS (274s) |
+| big-multiply | FAIL (1s) | PASS (339s) |
+| missing-tool-trap | FAIL (1s) | FAIL (85s) |
+Total: 2/6 passed
+
+Reports written: evidence/ollama-vs-echo/report.md , evidence/ollama-vs-echo/report.json
+cli-exit=1

@@ -1,0 +1,122 @@
+{
+  "suite": "example",
+  "source": "cases/example.yaml",
+  "generated_utc": "2026-12-16T03:03:50.660796+00:00",
+  "passed": 1,
+  "total": 2,
+  "results": [
+    {
+      "case_id": "price-then-discount",
+      "provider": "ollama",
+      "passed": false,
+      "error": null,
+      "elapsed_s": 500.74,
+      "session_id": "minionqa-ollama-price-then-discount-d522252c",
+      "answer": "openminion: The price of \"widget-pro\" is $12.75. Now we will apply a 15 percent discount to that price.",
+      "trajectory": [
+        {
+          "tool": "lookup_price",
+          "args": {
+            "item": "widget-pro"
+          },
+          "result": 1299,
+          "error": null
+        },
+        {
+          "tool": "apply_discount",
+          "args": {
+            "price": 15.0,
+            "percent": 15.0
+          },
+          "result": 12.75,
+          "error": null
+        },
+        {
+          "tool": "lookup_price",
+          "args": {
+            "item": "widget-pro"
+          },
+          "result": 1299,
+          "error": null
+        },
+        {
+          "tool": "apply_discount",
+          "args": {
+            "price": 1299.0,
+            "percent": 15.0
+          },
+          "result": 1104.15,
+          "error": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "tool_call:lookup_price",
+          "passed": true,
+          "detail": "matched lookup_price(item='widget-pro')"
+        },
+        {
+          "name": "tool_call:apply_discount",
+          "passed": true,
+          "detail": "matched apply_discount(price=1299.0, percent=15.0)"
+        },
+        {
+          "name": "tool_calls.min",
+          "passed": true,
+          "detail": "expected at least 2 tool call(s), got 4"
+        },
+        {
+          "name": "answer.contains:1104.15",
+          "passed": false,
+          "detail": "answer does not contain '1104.15': 'openminion: The price of \"widget-pro\" is $12.75. Now we will apply a 15 percent discount to that price.'"
+        }
+      ],
+      "metadata": {
+        "tool_calls_count": "2",
+        "brain_status": "done",
+        "llm_call_counts_by_purpose": "{\"act\": 7, \"decide\": 0, \"entry\": 3, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 2, \"plan\": 0, \"reflect\": 1, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}"
+      }
+    },
+    {
+      "case_id": "count-words",
+      "provider": "ollama",
+      "passed": true,
+      "error": null,
+      "elapsed_s": 367.18,
+      "session_id": "minionqa-ollama-count-words-98305980",
+      "answer": "openminion: The text contains 14 words.",
+      "trajectory": [
+        {
+          "tool": "count_words",
+          "args": {
+            "text": "the quick brown fox jumps over the lazy dog near the river bank today"
+          },
+          "result": 14,
+          "error": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "tool_call:count_words",
+          "passed": true,
+          "detail": "matched count_words(text='the quick brown fox jumps over the lazy dog near the river bank today')"
+        },
+        {
+          "name": "tool_calls.min",
+          "passed": true,
+          "detail": "expected at least 1 tool call(s), got 1"
+        },
+        {
+          "name": "answer.contains:14",
+          "passed": true,
+          "detail": "answer contains '14'"
+        }
+      ],
+      "metadata": {
+        "tool_calls_count": "1",
+        "brain_status": "done",
+        "llm_call_counts_by_purpose": "{\"act\": 3, \"decide\": 0, \"entry\": 2, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 1, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}"
+      }
+    }
+  ]
+}
