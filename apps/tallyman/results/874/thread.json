@@ -1,0 +1,24 @@
+{
+  "number": 874,
+  "title": "gateway: omitting default_channel in agents.json raises RuntimeError even when channel_authenticity mode=warn",
+  "url": "https://github.com/openminion/openminion/issues/874",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:config",
+    "status:awaiting-release"
+  ],
+  "body": "### Environment\n- `openminion==0.1.24` (Python 3.15, macOS)\n\n### Minimal Reproduction\nCreate a minimal `agents.json` where the configured agent omits `\"default_channel\"`, leaving `channel_authenticity.mode` at its default (`\"warn\"`), then run `Agent(config_path=..., agent_id=\"...\").run(\"hi\")`:\n\n```python\nfrom openminion import Agent\n# agents.json has agents.my_agent without \"default_channel\"\nwith Agent(config_path=str(cfg_path), agent_id=\"shield-auditor\") as ag:\n    ag.run(\"hi\")\n```\n\n### Actual Behavior\nRaises a hard `RuntimeError` at `openminion/services/gateway/security.py:132`:\n```text\nRuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)\n```\n\n### Expected Behavior\nEither default `agent.default_channel` to `\"console\"` during config parsing when omitted, or emit a warning instead of raising when `mode=\"warn\"`.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-26T05:21:05Z",
+      "body": "Confirmed the current-dev configuration boundary at4bdc03a5: an omitted agent default_channel parses to an empty string, while explicit console remains console. The authenticity owner deliberately rejects an invalid/empty channel before its warn/enforce treatment; the gateway then raises for a denied decision. Warn mode is not permission to accept a structurally invalid channel.\n\nThe omission-only default correction is already tracked in #864 (prior source review6039183265). Linking that existing work preserves its contributor ownership; please do not open a competing fix or weaken authenticity enforcement. Keep explicit empty/null/false/other supplied values subject to their existing contract instead of treating every falsey value as omission. An explicit default_channel: console is the supported local SDK configuration neighbor, not a bypass for other channels. This issue-only pass does not review the current PR or claim delivery/release qualification. wireindevice remains accountable; keep this report open until the existing correction is delivered and verified in a containing published package."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-28T14:34:25Z",
+      "body": "The existing omission-only correction is delivered through @LHorTL's #864 as dev `13ba201c53fcf57a669c7aa7b2c9e1776009200f`, from exact head `70cee9d2fa19e69402acc7a319bf3c598baffc89` on `f3d9dbdd`. The independently tested and landed tree `16c80ef7badd72dee182101e8a99e489934279dc`, both parents and containment were verified.\n\nOnly omitted default_channel now defaults to console in the existing dataclass/parser owners. Explicit cli, empty string, null, False, zero, list and dict values retain their original typed values and downstream behavior; authenticity enforcement is unchanged. Independent fresh current integration:91 config/gateway/API controls, critical561/4 existing skips, repository Ruff check/format and make lint4282 pass. All18 exact-head hosted checks pass; seven actual relevant logs are bound to the checkout/base/head/tree/event/first-execution attempt. Earlier2fail/6pass base-owner controls and restored8pass remain qualified at their original binding, not presented as newly rerun.\n\nKeep #874 OPEN awaiting published acceptance. Identify an installed version containing this commit, run the original programmatic APIRuntime/Agent omitted-channel case, verify explicit console/cli behavior and explicit empty/invalid configuration refusal remains unchanged, and retain required/signature-invalid channel denial and runtime cleanup neighbors. Source/fixture and hosted checks are not an installed Windows or live-provider qualification. Preserve LHorTL's implementation and reporter credit, fork/branch, and wireindevice accountability. No release or issue closure was performed."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "number": 1111,
+  "title": "docs: the opsctl command-plan example in system-operations.md fails with \"No such option: -a\"",
+  "url": "https://github.com/openminion/openminion/issues/1111",
+  "state": "OPEN",
+  "labels": [
+    "status:awaiting-release"
+  ],
+  "body": "- `docs/system-operations.md` shows `opsctl command-plan staging-web uname -a --session SESSION_ID --config /path/to/openminion.yaml`.\n- `command-plan` takes the remote command as a variadic argument (`argv: list[str] = typer.Argument(...)` in `src/openminion/tools/ops/cli.py`), so a dashed word inside it is read as an `opsctl` option.\n- Reproduction on `dev` `8b627058`: the documented line exits 2 with `No such option: -a`, before the configuration is loaded. With the command after `--` (`opsctl command-plan staging-web --session SESSION_ID --config ... -- uname -a`) it parses and the plan carries `\"argv\": [\"uname\", \"-a\"]`.\n- Proposed smallest scope: move the remote command after `--` in the example and add one control in `tests/tools/ops/test_operator_surfaces.py` using the existing local service fixture. No CLI change. If you would rather have `command-plan` accept dashed words without the separator, that is a CLI change and I will leave it to you. I can submit the documentation fix.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-12T05:02:29Z",
+      "body": "Delivered by @LBCron in #1112, merged to dev as `7deb51e5f687f28ffb2a8af1d29194f3a1e594a6`. The tested and landed tree `3ad8b3d72dd265af585cad93a42a122790cbc248` and both parents were verified. This corrects the published-source candidate guidance and preserves existing runtime behavior.\n\nKeep this issue open until the release containing that commit is published and its source documentation shows the corrected instruction; verify the documented command against that release as applicable. Current local/hosted source checks are not a published-package claim. Contributor credit/branch are retained; @wireindevice remains accountable for release acceptance."
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+{
+  "issue": 824,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c2 fails on 0.1.23 and passes on 0.1.24: The installed package's purge_soft_deleted reuses the canonical expiry predicates (sqlite expiry_clause/expiry_bind_params and postgres EXPIRY_CLAUSE) instead of comparing expires_at as text.",
+    "c3 fails on 0.1.23 and passes on 0.1.24: Physical memory garbage collection preserves a live record whose expires_at is a future instant expressed in a negative UTC offset.",
+    "c4 fails on 0.1.23 and passes on 0.1.24: Physical memory garbage collection deletes an expired record whose expires_at is expressed in a positive UTC offset.",
+    "c5 fails on 0.1.23 and passes on 0.1.24: Physical memory garbage collection deletes an expired record whose expires_at is a Z-suffixed instant in the same second as the GC reference instant.",
+    "c6 fails on 0.1.23 and passes on 0.1.24: Physical memory garbage collection preserves records whose expires_at is a non-expiry marker or a calendar/clock-invalid timestamp.",
+    "c10 fails on 0.1.23 and passes on 0.1.24: Physical memory garbage collection deletes a record whose expires_at equals the garbage-collection reference instant.",
+    "partial: c18 not verifiable here (The PostgreSQL purge path applies the same canonical expiry predicate at runtime against a live PostgreSQL server.)",
+    "unconfirmed: c17 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed published release is 0.1.24 or newer (the release that first contains merge 6d67500 / PR #829) and the backend under test is the shipped SQLite memory store.",
+        "pass": false,
+        "observed": "installed_version=0.1.23 backend=sqlite store=SQLiteMemoryStore tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_config', 'memory_capture_bundle_rece",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed package's purge_soft_deleted reuses the canonical expiry predicates (sqlite expiry_clause/expiry_bind_params and postgres EXPIRY_CLAUSE) instead of comparing expires_at as text.",
+        "pass": false,
+        "observed": "purge uses sqlite expiry_clause=False postgres EXPIRY_CLAUSE=False canonical_predicates_defined=False leftover_text_compare=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Physical memory garbage collection preserves a live record whose expires_at is a future instant expressed in a negative UTC offset.",
+        "pass": false,
+        "observed": "expires_at=2026-12-15T00:46:10.391689-12:00 now=2026-12-15T08:46:10.391689+00:00 survived_purge=False insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Physical memory garbage collection deletes an expired record whose expires_at is expressed in a positive UTC offset.",
+        "pass": false,
+        "observed": "expires_at=2026-12-15T18:46:10.391689+14:00 now=2026-12-15T08:46:10.391689+00:00 purged=False insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Physical memory garbage collection deletes an expired record whose expires_at is a Z-suffixed instant in the same second as the GC reference instant.",
+        "pass": false,
+        "observed": "expires_at=2026-12-15T08:46:10Z now=2026-12-15T08:46:10.391689+00:00 expired-Z-same-second purged=False insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Physical memory garbage collection preserves records whose expires_at is a non-expiry marker or a calendar/clock-invalid timestamp.",
+        "pass": false,
+        "observed": "surviving=[] expected=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] {\"deleted_records\": 4, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Physical memory garbage collection preserves a record that has no expires_at at all.",
+        "pass": true,
+        "observed": "expires_at=NULL survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Physical memory garbage collection preserves a record with a plain future UTC expires_at.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T10:46:10.391689+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Physical memory garbage collection deletes a record with a plain past UTC expires_at.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T06:46:10.391689+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "Physical memory garbage collection deletes a record whose expires_at equals the garbage-collection reference instant.",
+        "pass": false,
+        "observed": "expires_at=2026-12-15T08:46:10.391689+00:00 equals GC reference instant purged=False insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Physical memory garbage collection preserves a record whose expires_at is a fractional future instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:11.391689+00:00 fractional-future survived_purge=True insert=raw-insert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "Physical memory garbage collection deletes a record whose expires_at is a fractional past instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:09.391689+00:00 fractional-past purged=True insert=raw-insert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "The existing supersession protection still keeps an expired record that a live record supersedes out of the purge set.",
+        "pass": true,
+        "observed": "expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The existing supersession protection still keeps an expired record that a live record references as superseded_by out of the purge set.",
+        "pass": true,
+        "observed": "expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The existing behaviour of physically removing soft-deleted rows is preserved.",
+        "pass": true,
+        "observed": "is_deleted=1 row purged=True {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "The existing candidate protection keeps an expired record that a live candidate row references out of the purge set.",
+        "pass": true,
+        "observed": "candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The existing artifact-reference protection keeps an expired record that a live artifact-reference row points at out of the purge set.",
+        "pass": false,
+        "observed": "EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_con",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c18",
+        "claim": "The PostgreSQL purge path applies the same canonical expiry predicate at runtime against a live PostgreSQL server.",
+        "pass": false,
+        "observed": "no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predicate is covered statically by c2",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.2,
+    "stdout_tail": "ates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Physical memory garbage collection deletes a record whose expires_at equals the garbage-collection reference instant.\", \"pass\": false, \"observed\": \"expires_at=2026-12-15T08:46:10.391689+00:00 equals GC reference instant purged=False insert=raw-insert {\\\"deleted_records\\\": 0, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Physical memory garbage collection preserves a record whose expires_at is a fractional future instant.\", \"pass\": true, \"observed\": \"expires_at=2026-12-15T08:46:11.391689+00:00 fractional-future survived_purge=True insert=raw-insert\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"Physical memory garbage collection deletes a record whose expires_at is a fractional past instant.\", \"pass\": true, \"observed\": \"expires_at=2026-12-15T08:46:09.391689+00:00 fractional-past purged=True insert=raw-insert\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The existing supersession protection still keeps an expired record that a live record supersedes out of the purge set.\", \"pass\": true, \"observed\": \"expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\\\"deleted_records\\\": 0, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"The existing supersession protection still keeps an expired record that a live record references as superseded_by out of the purge set.\", \"pass\": true, \"observed\": \"expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\\\"deleted_records\\\": 0, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The existing behaviour of physically removing soft-deleted rows is preserved.\", \"pass\": true, \"observed\": \"is_deleted=1 row purged=True {\\\"deleted_records\\\": 1, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"The existing candidate protection keeps an expired record that a live candidate row references out of the purge set.\", \"pass\": true, \"observed\": \"candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The existing artifact-reference protection keeps an expired record that a live artifact-reference row points at out of the purge set.\", \"pass\": false, \"observed\": \"EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_con\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c18\", \"claim\": \"The PostgreSQL purge path applies the same canonical expiry predicate at runtime against a live PostgreSQL server.\", \"pass\": false, \"observed\": \"no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predicate is covered statically by c2\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed published release is 0.1.24 or newer (the release that first contains merge 6d67500 / PR #829) and the backend under test is the shipped SQLite memory store.",
+        "pass": true,
+        "observed": "installed_version=0.1.24 backend=sqlite store=SQLiteMemoryStore tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_config', 'memory_capture_bundle_rece",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed package's purge_soft_deleted reuses the canonical expiry predicates (sqlite expiry_clause/expiry_bind_params and postgres EXPIRY_CLAUSE) instead of comparing expires_at as text.",
+        "pass": true,
+        "observed": "purge uses sqlite expiry_clause=True postgres EXPIRY_CLAUSE=True canonical_predicates_defined=True leftover_text_compare=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Physical memory garbage collection preserves a live record whose expires_at is a future instant expressed in a negative UTC offset.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T00:46:10.394688-12:00 now=2026-12-15T08:46:10.394688+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Physical memory garbage collection deletes an expired record whose expires_at is expressed in a positive UTC offset.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T18:46:10.394688+14:00 now=2026-12-15T08:46:10.394688+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Physical memory garbage collection deletes an expired record whose expires_at is a Z-suffixed instant in the same second as the GC reference instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:10Z now=2026-12-15T08:46:10.394688+00:00 expired-Z-same-second purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Physical memory garbage collection preserves records whose expires_at is a non-expiry marker or a calendar/clock-invalid timestamp.",
+        "pass": true,
+        "observed": "surviving=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] expected=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compress",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Physical memory garbage collection preserves a record that has no expires_at at all.",
+        "pass": true,
+        "observed": "expires_at=NULL survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Physical memory garbage collection preserves a record with a plain future UTC expires_at.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T10:46:10.394688+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Physical memory garbage collection deletes a record with a plain past UTC expires_at.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T06:46:10.394688+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "Physical memory garbage collection deletes a record whose expires_at equals the garbage-collection reference instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:10.394688+00:00 equals GC reference instant purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Physical memory garbage collection preserves a record whose expires_at is a fractional future instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:11.394688+00:00 fractional-future survived_purge=True insert=raw-insert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "Physical memory garbage collection deletes a record whose expires_at is a fractional past instant.",
+        "pass": true,
+        "observed": "expires_at=2026-12-15T08:46:09.394688+00:00 fractional-past purged=True insert=raw-insert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "The existing supersession protection still keeps an expired record that a live record supersedes out of the purge set.",
+        "pass": true,
+        "observed": "expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The existing supersession protection still keeps an expired record that a live record references as superseded_by out of the purge set.",
+        "pass": true,
+        "observed": "expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The existing behaviour of physically removing soft-deleted rows is preserved.",
+        "pass": true,
+        "observed": "is_deleted=1 row purged=True {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_records\": 0, \"capacity_evicted_records\": 0, \"compressed_summaries\": 0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "The existing candidate protection keeps an expired record that a live candidate row references out of the purge set.",
+        "pass": true,
+        "observed": "candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The existing artifact-reference protection keeps an expired record that a live artifact-reference row points at out of the purge set.",
+        "pass": false,
+        "observed": "EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_con",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c18",
+        "claim": "The PostgreSQL purge path applies the same canonical expiry predicate at runtime against a live PostgreSQL server.",
+        "pass": false,
+        "observed": "no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predicate is covered statically by c2",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.3,
+    "stdout_tail": "idates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Physical memory garbage collection deletes a record whose expires_at equals the garbage-collection reference instant.\", \"pass\": true, \"observed\": \"expires_at=2026-12-15T08:46:10.394688+00:00 equals GC reference instant purged=True insert=raw-insert {\\\"deleted_records\\\": 1, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Physical memory garbage collection preserves a record whose expires_at is a fractional future instant.\", \"pass\": true, \"observed\": \"expires_at=2026-12-15T08:46:11.394688+00:00 fractional-future survived_purge=True insert=raw-insert\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"Physical memory garbage collection deletes a record whose expires_at is a fractional past instant.\", \"pass\": true, \"observed\": \"expires_at=2026-12-15T08:46:09.394688+00:00 fractional-past purged=True insert=raw-insert\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The existing supersession protection still keeps an expired record that a live record supersedes out of the purge set.\", \"pass\": true, \"observed\": \"expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\\\"deleted_records\\\": 0, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"The existing supersession protection still keeps an expired record that a live record references as superseded_by out of the purge set.\", \"pass\": true, \"observed\": \"expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\\\"deleted_records\\\": 0, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The existing behaviour of physically removing soft-deleted rows is preserved.\", \"pass\": true, \"observed\": \"is_deleted=1 row purged=True {\\\"deleted_records\\\": 1, \\\"deleted_candidates\\\": 0, \\\"cleaned_fts_rows\\\": 0, \\\"cleaned_entity_rows\\\": 0, \\\"decayed_records\\\": 0, \\\"capacity_evicted_records\\\": 0, \\\"compressed_summaries\\\": 0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"The existing candidate protection keeps an expired record that a live candidate row references out of the purge set.\", \"pass\": true, \"observed\": \"candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The existing artifact-reference protection keeps an expired record that a live artifact-reference row points at out of the purge set.\", \"pass\": false, \"observed\": \"EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities', 'memory_fts', 'memory_fts_data', 'memory_fts_idx', 'memory_fts_content', 'memory_fts_docsize', 'memory_fts_con\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c18\", \"claim\": \"The PostgreSQL purge path applies the same canonical expiry predicate at runtime against a live PostgreSQL server.\", \"pass\": false, \"observed\": \"no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predicate is covered statically by c2\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "ee8b8a2f5a8b1bdd6d9f3fb637ace695b731011fcae189d243a6936141e7885b",
+  "decided_at": "2026-12-15T08:46:13+00:00"
+}

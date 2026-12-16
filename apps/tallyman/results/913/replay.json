@@ -1,0 +1,205 @@
+{
+  "issue": 913,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.24 and passes on 0.1.25: durable audit adapter present",
+    "c2 fails on 0.1.24 and passes on 0.1.25: ordinary sink failure swallowed",
+    "c3 fails on 0.1.24 and passes on 0.1.25: cancellation propagated",
+    "unconfirmed: c5, c6 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "rA",
+        "claim": "recon manager surface",
+        "pass": true,
+        "observed": "init=turn_executor,max_agents_hot,max_global_concurrency,agent_ttl_seconds,sweep_interval_seconds,on_runtime_event,on_agent_create,on_agent_evict,telemetryctl kill=grace_s meth=cancel_turn,get_active_turn_handle,get_or_create_agent,get_turn_handle,kill_switch,list_agents,shutdown,submit_turn",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rB",
+        "claim": "recon safety surface",
+        "pass": true,
+        "observed": "init=telemetryctl kill=(self, *, session_id: str | None = None, reason: str = '', metadata: dict[str, typing.Any] | None = None) -> bool emit=emit_module_telemetry",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rC",
+        "claim": "recon runtime audit helpers",
+        "pass": true,
+        "observed": "AuditAppendOnlyViolation | AuditEvent(kind: 'AuditEventKind', actor_ref: 'str', target_ref: 'str', timestamp: 'datetime', trace_id: 'str', session_id: 'str', policy_ref: 'str', artifact_refs: 'tuple[str, ...]', redaction_mode: 'str', immutable: 'bool') -> None | AuditEventKind(*args, **kwargs) | ...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rD",
+        "claim": "recon controlplane store",
+        "pass": true,
+        "observed": "builder=NONE stores=InMemoryControlPlaneStore();ControlplaneStore(args,kwargs);_ControlPlaneStoreMixin(args,kwargs);SQLiteControlPlaneStore( backend=?",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "durable audit adapter present",
+        "pass": false,
+        "observed": "AssertionError: no durable adapter class",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "ordinary sink failure swallowed",
+        "pass": false,
+        "observed": "AssertionError: no best-effort helper",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "cancellation propagated",
+        "pass": false,
+        "observed": "AssertionError: no best-effort helper",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "adapter uses controlplane store",
+        "pass": false,
+        "observed": "AssertionError: no durable adapter class",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "durable readback after restart",
+        "pass": false,
+        "observed": "AssertionError: no durable adapter class",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "per-trace and aggregate records",
+        "pass": false,
+        "observed": "AssertionError: no durable adapter class",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.9,
+    "stdout_tail": "CHECK {\"id\": \"rA\", \"claim\": \"recon manager surface\", \"pass\": true, \"observed\": \"init=turn_executor,max_agents_hot,max_global_concurrency,agent_ttl_seconds,sweep_interval_seconds,on_runtime_event,on_agent_create,on_agent_evict,telemetryctl kill=grace_s meth=cancel_turn,get_active_turn_handle,get_or_create_agent,get_turn_handle,kill_switch,list_agents,shutdown,submit_turn\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rB\", \"claim\": \"recon safety surface\", \"pass\": true, \"observed\": \"init=telemetryctl kill=(self, *, session_id: str | None = None, reason: str = '', metadata: dict[str, typing.Any] | None = None) -> bool emit=emit_module_telemetry\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rC\", \"claim\": \"recon runtime audit helpers\", \"pass\": true, \"observed\": \"AuditAppendOnlyViolation | AuditEvent(kind: 'AuditEventKind', actor_ref: 'str', target_ref: 'str', timestamp: 'datetime', trace_id: 'str', session_id: 'str', policy_ref: 'str', artifact_refs: 'tuple[str, ...]', redaction_mode: 'str', immutable: 'bool') -> None | AuditEventKind(*args, **kwargs) | ...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rD\", \"claim\": \"recon controlplane store\", \"pass\": true, \"observed\": \"builder=NONE stores=InMemoryControlPlaneStore();ControlplaneStore(args,kwargs);_ControlPlaneStoreMixin(args,kwargs);SQLiteControlPlaneStore( backend=?\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"durable audit adapter present\", \"pass\": false, \"observed\": \"AssertionError: no durable adapter class\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"ordinary sink failure swallowed\", \"pass\": false, \"observed\": \"AssertionError: no best-effort helper\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"cancellation propagated\", \"pass\": false, \"observed\": \"AssertionError: no best-effort helper\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"adapter uses controlplane store\", \"pass\": false, \"observed\": \"AssertionError: no durable adapter class\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"durable readback after restart\", \"pass\": false, \"observed\": \"AssertionError: no durable adapter class\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"per-trace and aggregate records\", \"pass\": false, \"observed\": \"AssertionError: no durable adapter class\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 163, in c1\n    raise AssertionError(\"no durable adapter class\")\nAssertionError: no durable adapter class\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 174, in c2\n    raise AssertionError(\"no best-effort helper\")\nAssertionError: no best-effort helper\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 205, in c3\n    raise AssertionError(\"no best-effort helper\")\nAssertionError: no best-effort helper\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 239, in c4\n    raise AssertionError(\"no durable adapter class\")\nAssertionError: no durable adapter class\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 254, in c5\n    raise AssertionError(\"no durable adapter class\")\nAssertionError: no durable adapter class\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-9vjauwlp\\probe.py\", line 278, in c6\n    raise AssertionError(\"no durable adapter class\")\nAssertionError: no durable adapter class\n\n"
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "rA",
+        "claim": "recon manager surface",
+        "pass": true,
+        "observed": "init=turn_executor,max_agents_hot,max_global_concurrency,agent_ttl_seconds,sweep_interval_seconds,on_runtime_event,on_agent_create,on_agent_evict,telemetryctl,audit_log kill=grace_s meth=cancel_turn,get_active_turn_handle,get_or_create_agent,get_turn_handle,kill_switch,list_agents,shutdown,submit...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rB",
+        "claim": "recon safety surface",
+        "pass": true,
+        "observed": "init=telemetryctl,audit_log kill=(self, *, session_id: str | None = None, reason: str = '', metadata: dict[str, typing.Any] | None = None) -> bool emit=emit_module_telemetry",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rC",
+        "claim": "recon runtime audit helpers",
+        "pass": true,
+        "observed": "AuditAppendOnlyViolation | AuditAppendOutcome(recorded: 'int', failed: 'int', failure: 'str | None') -> None | AuditEvent(kind: 'AuditEventKind', actor_ref: 'str', target_ref: 'str', timestamp: 'datetime', trace_id: 'str', session_id: 'str', policy_ref: 'str', artifact_refs: 'tuple[str, ...]', re...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rD",
+        "claim": "recon controlplane store",
+        "pass": true,
+        "observed": "builder=(*, base_config: openminion.base.config.core.OpenMinionConfig, home_root: pathlib.Path, data_root: pathlib.Path) -> openminion.modules.controlplane.runtime.audit.ControlPlaneAuditLog stores=InMemoryControlPlaneStore();ControlplaneStore(args,kwargs);_ControlPlaneStoreMixin(args,kwargs);SQL...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "durable audit adapter present",
+        "pass": true,
+        "observed": "adapter=ControlPlaneAuditLog methods ok",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "ordinary sink failure swallowed",
+        "pass": true,
+        "observed": "sink error swallowed",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "cancellation propagated",
+        "pass": true,
+        "observed": "CancelledError propagated",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "adapter uses controlplane store",
+        "pass": true,
+        "observed": "put=1 list=8",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "durable readback after restart",
+        "pass": false,
+        "observed": "AssertionError: not read back, rows=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "per-trace and aggregate records",
+        "pass": false,
+        "observed": "ValueError: audit event trace_id is required by cp_audit_events",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.9,
+    "stdout_tail": "CHECK {\"id\": \"rA\", \"claim\": \"recon manager surface\", \"pass\": true, \"observed\": \"init=turn_executor,max_agents_hot,max_global_concurrency,agent_ttl_seconds,sweep_interval_seconds,on_runtime_event,on_agent_create,on_agent_evict,telemetryctl,audit_log kill=grace_s meth=cancel_turn,get_active_turn_handle,get_or_create_agent,get_turn_handle,kill_switch,list_agents,shutdown,submit...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rB\", \"claim\": \"recon safety surface\", \"pass\": true, \"observed\": \"init=telemetryctl,audit_log kill=(self, *, session_id: str | None = None, reason: str = '', metadata: dict[str, typing.Any] | None = None) -> bool emit=emit_module_telemetry\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rC\", \"claim\": \"recon runtime audit helpers\", \"pass\": true, \"observed\": \"AuditAppendOnlyViolation | AuditAppendOutcome(recorded: 'int', failed: 'int', failure: 'str | None') -> None | AuditEvent(kind: 'AuditEventKind', actor_ref: 'str', target_ref: 'str', timestamp: 'datetime', trace_id: 'str', session_id: 'str', policy_ref: 'str', artifact_refs: 'tuple[str, ...]', re...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rD\", \"claim\": \"recon controlplane store\", \"pass\": true, \"observed\": \"builder=(*, base_config: openminion.base.config.core.OpenMinionConfig, home_root: pathlib.Path, data_root: pathlib.Path) -> openminion.modules.controlplane.runtime.audit.ControlPlaneAuditLog stores=InMemoryControlPlaneStore();ControlplaneStore(args,kwargs);_ControlPlaneStoreMixin(args,kwargs);SQL...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"durable audit adapter present\", \"pass\": true, \"observed\": \"adapter=ControlPlaneAuditLog methods ok\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"ordinary sink failure swallowed\", \"pass\": true, \"observed\": \"sink error swallowed\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"cancellation propagated\", \"pass\": true, \"observed\": \"CancelledError propagated\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"adapter uses controlplane store\", \"pass\": true, \"observed\": \"put=1 list=8\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"durable readback after restart\", \"pass\": false, \"observed\": \"AssertionError: not read back, rows=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"per-trace and aggregate records\", \"pass\": false, \"observed\": \"ValueError: audit event trace_id is required by cp_audit_events\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-tlaku1eb\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-tlaku1eb\\probe.py\", line 264, in c5\n    raise AssertionError(\"not read back, rows=%d\" % len(flat))\nAssertionError: not read back, rows=0\n\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-tlaku1eb\\probe.py\", line 29, in run\n    r = fn()\n        ^^^^\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-tlaku1eb\\probe.py\", line 283, in c6\n    ad.append(mk_event(ra, trace_id=\"\", session_id=\"\", aggregate=True))\n  File \"C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\modules\\controlplane\\runtime\\audit.py\", line 344, in append\n    record = _audit_record(event)\n             ^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\modules\\controlplane\\runtime\\audit.py\", line 214, in _audit_record\n    raise ValueError(\"audit event trace_id is required by cp_audit_events\")\nValueError: audit event trace_id is required by cp_audit_events\n\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "f054564626b7a4b8f8326398d00e9646d031efdaac4aa521ab70eda78c5ac50c",
+  "decided_at": "2026-12-15T08:47:02+00:00"
+}

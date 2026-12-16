@@ -1,0 +1,210 @@
+{
+  "issue": 825,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c2 fails on 0.1.24 and passes on 0.1.25: RepoMapCache.refresh returns symbols for Python files in nested subdirectories (pkg/sub.py, pkg/deep/leaf.py).",
+    "c3 fails on 0.1.24 and passes on 0.1.25: RepoMapCache.refresh(root) yields exactly the same symbols as a direct builder.parse(root).",
+    "c4 fails on 0.1.24 and passes on 0.1.25: Symbols returned by the cached refresh carry root-relative paths down to the subroot (pkg/deep/leaf.py).",
+    "c5 fails on 0.1.24 and passes on 0.1.25: After save_to()/load_from(), refreshing an unchanged tree still returns the full symbol set.",
+    "c6 fails on 0.1.24 and passes on 0.1.25: build_repo_map_section with a cache produces the same section string as the direct cache-less build.",
+    "c7 fails on 0.1.24 and passes on 0.1.25: A legacy cache file with entries but no cached symbols is invalidated instead of yielding empty symbols.",
+    "c8 fails on 0.1.24 and passes on 0.1.25: The cache is invalidated when the builder's parser_version changes, so the new builder's symbols are used.",
+    "c9 fails on 0.1.24 and passes on 0.1.25: After a file change and a file deletion, the refreshed cache matches a fresh direct parse.",
+    "c10 fails on 0.1.24 and passes on 0.1.25: A builder exposing only parse() is still supported by the cached refresh path."
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The code under test is the installed openminion package, not a source checkout (version and site-packages identity recorded).",
+        "pass": true,
+        "observed": "v=0.1.24 site=True chk=False mk=cached_symbols",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "RepoMapCache.refresh returns symbols for Python files in nested subdirectories (pkg/sub.py, pkg/deep/leaf.py).",
+        "pass": false,
+        "observed": "n=1 names=top_fn",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "RepoMapCache.refresh(root) yields exactly the same symbols as a direct builder.parse(root).",
+        "pass": false,
+        "observed": "eq=False n=1/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Symbols returned by the cached refresh carry root-relative paths down to the subroot (pkg/deep/leaf.py).",
+        "pass": false,
+        "observed": "eq=False deepest=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "After save_to()/load_from(), refreshing an unchanged tree still returns the full symbol set.",
+        "pass": false,
+        "observed": "keys=entries,parser_version n=0/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "build_repo_map_section with a cache produces the same section string as the direct cache-less build.",
+        "pass": false,
+        "observed": "eq=False len=40/100",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A legacy cache file with entries but no cached symbols is invalidated instead of yielding empty symbols.",
+        "pass": false,
+        "observed": "legacy_entries=3 n=0/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The cache is invalidated when the builder's parser_version changes, so the new builder's symbols are used.",
+        "pass": false,
+        "observed": "names=Alpha calls=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "After a file change and a file deletion, the refreshed cache matches a fresh direct parse.",
+        "pass": false,
+        "observed": "n=1/2 names=top_fn",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A builder exposing only parse() is still supported by the cached refresh path.",
+        "pass": false,
+        "observed": "n=1/3 calls=3",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 1.2,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The code under test is the installed openminion package, not a source checkout (version and site-packages identity recorded).\", \"pass\": true, \"observed\": \"v=0.1.24 site=True chk=False mk=cached_symbols\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"RepoMapCache.refresh returns symbols for Python files in nested subdirectories (pkg/sub.py, pkg/deep/leaf.py).\", \"pass\": false, \"observed\": \"n=1 names=top_fn\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"RepoMapCache.refresh(root) yields exactly the same symbols as a direct builder.parse(root).\", \"pass\": false, \"observed\": \"eq=False n=1/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Symbols returned by the cached refresh carry root-relative paths down to the subroot (pkg/deep/leaf.py).\", \"pass\": false, \"observed\": \"eq=False deepest=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"After save_to()/load_from(), refreshing an unchanged tree still returns the full symbol set.\", \"pass\": false, \"observed\": \"keys=entries,parser_version n=0/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"build_repo_map_section with a cache produces the same section string as the direct cache-less build.\", \"pass\": false, \"observed\": \"eq=False len=40/100\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A legacy cache file with entries but no cached symbols is invalidated instead of yielding empty symbols.\", \"pass\": false, \"observed\": \"legacy_entries=3 n=0/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The cache is invalidated when the builder's parser_version changes, so the new builder's symbols are used.\", \"pass\": false, \"observed\": \"names=Alpha calls=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"After a file change and a file deletion, the refreshed cache matches a fresh direct parse.\", \"pass\": false, \"observed\": \"n=1/2 names=top_fn\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A builder exposing only parse() is still supported by the cached refresh path.\", \"pass\": false, \"observed\": \"n=1/3 calls=3\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The code under test is the installed openminion package, not a source checkout (version and site-packages identity recorded).",
+        "pass": true,
+        "observed": "v=0.1.25 site=True chk=False mk=cached_symbols|parse_file",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "RepoMapCache.refresh returns symbols for Python files in nested subdirectories (pkg/sub.py, pkg/deep/leaf.py).",
+        "pass": true,
+        "observed": "n=3 names=SubClass,leaf_fn,top_fn",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "RepoMapCache.refresh(root) yields exactly the same symbols as a direct builder.parse(root).",
+        "pass": true,
+        "observed": "eq=True n=3/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Symbols returned by the cached refresh carry root-relative paths down to the subroot (pkg/deep/leaf.py).",
+        "pass": true,
+        "observed": "eq=True deepest=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "After save_to()/load_from(), refreshing an unchanged tree still returns the full symbol set.",
+        "pass": true,
+        "observed": "keys=cached_symbols,entries,parser_version,root n=3/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "build_repo_map_section with a cache produces the same section string as the direct cache-less build.",
+        "pass": true,
+        "observed": "eq=True len=100/100",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A legacy cache file with entries but no cached symbols is invalidated instead of yielding empty symbols.",
+        "pass": true,
+        "observed": "legacy_entries=3 n=3/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The cache is invalidated when the builder's parser_version changes, so the new builder's symbols are used.",
+        "pass": true,
+        "observed": "names=Beta calls=1",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "After a file change and a file deletion, the refreshed cache matches a fresh direct parse.",
+        "pass": true,
+        "observed": "n=2/2 names=top_fn,updated_sub",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A builder exposing only parse() is still supported by the cached refresh path.",
+        "pass": true,
+        "observed": "n=3/3 calls=1",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.1,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The code under test is the installed openminion package, not a source checkout (version and site-packages identity recorded).\", \"pass\": true, \"observed\": \"v=0.1.25 site=True chk=False mk=cached_symbols|parse_file\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"RepoMapCache.refresh returns symbols for Python files in nested subdirectories (pkg/sub.py, pkg/deep/leaf.py).\", \"pass\": true, \"observed\": \"n=3 names=SubClass,leaf_fn,top_fn\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"RepoMapCache.refresh(root) yields exactly the same symbols as a direct builder.parse(root).\", \"pass\": true, \"observed\": \"eq=True n=3/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Symbols returned by the cached refresh carry root-relative paths down to the subroot (pkg/deep/leaf.py).\", \"pass\": true, \"observed\": \"eq=True deepest=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"After save_to()/load_from(), refreshing an unchanged tree still returns the full symbol set.\", \"pass\": true, \"observed\": \"keys=cached_symbols,entries,parser_version,root n=3/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"build_repo_map_section with a cache produces the same section string as the direct cache-less build.\", \"pass\": true, \"observed\": \"eq=True len=100/100\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A legacy cache file with entries but no cached symbols is invalidated instead of yielding empty symbols.\", \"pass\": true, \"observed\": \"legacy_entries=3 n=3/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The cache is invalidated when the builder's parser_version changes, so the new builder's symbols are used.\", \"pass\": true, \"observed\": \"names=Beta calls=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"After a file change and a file deletion, the refreshed cache matches a fresh direct parse.\", \"pass\": true, \"observed\": \"n=2/2 names=top_fn,updated_sub\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A builder exposing only parse() is still supported by the cached refresh path.\", \"pass\": true, \"observed\": \"n=3/3 calls=1\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "01f4f1c9254f64a0af70d1b883e6c96cf3f3536be8981dbb7dea8c68646347bb",
+  "decided_at": "2026-12-15T08:46:15+00:00"
+}

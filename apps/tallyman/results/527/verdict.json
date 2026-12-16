@@ -1,0 +1,186 @@
+{
+  "issue": 527,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.20; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.20",
+  "r_fix": "0.1.21",
+  "prev": {
+    "version": "0.1.20",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.20\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19",
+    "record_ok": 2800,
+    "record_files": 2800,
+    "checks": [
+      {
+        "id": "p1",
+        "claim": "Turn payload keys are discovered.",
+        "pass": true,
+        "observed": "metadata,stats,id,session_id,run_id,run_state,provider,kind,data,trace_id,c",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p2",
+        "claim": "Dangerous-tool declaration sites are discovered.",
+        "pass": true,
+        "observed": "runtime.py:496:dangerous=bool(getattr(spec, \"dangerous\", False)), || metric",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p3",
+        "claim": "Built-in tool modules are discovered.",
+        "pass": true,
+        "observed": "__init__.py,__main__.py,__init__.py,interfaces.py,plugin.py,registrar.py,__",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p4",
+        "claim": "RuntimeTurnHandle approval API is discovered.",
+        "pass": true,
+        "observed": "(self, *, approval_id: str, decision: str) -> bool",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p5",
+        "claim": "list_runs signature is discovered.",
+        "pass": true,
+        "observed": "(config_path: str | None, *, session_id: str, limit: int = 20, runtime: ope",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p6",
+        "claim": "list_run_events signature is discovered.",
+        "pass": true,
+        "observed": "(config_path: str | None, *, session_id: str, run_id: str, limit: int = 200",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p7",
+        "claim": "Approval event emission sites are discovered.",
+        "pass": true,
+        "observed": "types.py:99:def resolve_approval(self, *, approval_id: str, decision: str) ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p8",
+        "claim": "Scripted provider tool_calls format is discovered.",
+        "pass": true,
+        "observed": "\"choices\": [{\"index\": 0, \"message\": msg, \"finish_reason\": \"tool_calls\" if m",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "p9",
+        "claim": "Terminal run status vocabulary is discovered.",
+        "pass": true,
+        "observed": "handoff.py:87:\"cancelled\": self.cancelled, || acp.py:352:return RequestPerm",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 23.3,
+    "stdout_tail": "CHECK {\"id\": \"p1\", \"claim\": \"Turn payload keys are discovered.\", \"pass\": true, \"observed\": \"metadata,stats,id,session_id,run_id,run_state,provider,kind,data,trace_id,c\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p2\", \"claim\": \"Dangerous-tool declaration sites are discovered.\", \"pass\": true, \"observed\": \"runtime.py:496:dangerous=bool(getattr(spec, \\\"dangerous\\\", False)), || metric\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p3\", \"claim\": \"Built-in tool modules are discovered.\", \"pass\": true, \"observed\": \"__init__.py,__main__.py,__init__.py,interfaces.py,plugin.py,registrar.py,__\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p4\", \"claim\": \"RuntimeTurnHandle approval API is discovered.\", \"pass\": true, \"observed\": \"(self, *, approval_id: str, decision: str) -> bool\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p5\", \"claim\": \"list_runs signature is discovered.\", \"pass\": true, \"observed\": \"(config_path: str | None, *, session_id: str, limit: int = 20, runtime: ope\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p6\", \"claim\": \"list_run_events signature is discovered.\", \"pass\": true, \"observed\": \"(config_path: str | None, *, session_id: str, run_id: str, limit: int = 200\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p7\", \"claim\": \"Approval event emission sites are discovered.\", \"pass\": true, \"observed\": \"types.py:99:def resolve_approval(self, *, approval_id: str, decision: str) \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p8\", \"claim\": \"Scripted provider tool_calls format is discovered.\", \"pass\": true, \"observed\": \"\\\"choices\\\": [{\\\"index\\\": 0, \\\"message\\\": msg, \\\"finish_reason\\\": \\\"tool_calls\\\" if m\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"p9\", \"claim\": \"Terminal run status vocabulary is discovered.\", \"pass\": true, \"observed\": \"handoff.py:87:\\\"cancelled\\\": self.cancelled, || acp.py:352:return RequestPerm\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.21",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.21\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "6e444c362dbf880e865f278b38370a915297c457cabc145ebdc233ab93aa4833",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "p1",
+        "claim": "Turn payload keys are discovered.",
+        "pass": true,
+        "observed": "metadata,stats,id,session_id,run_id,run_state,provider,kind,data,trace_id,c",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p2",
+        "claim": "Dangerous-tool declaration sites are discovered.",
+        "pass": true,
+        "observed": "runtime.py:492:dangerous=bool(getattr(spec, \"dangerous\", False)), || metric",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p3",
+        "claim": "Built-in tool modules are discovered.",
+        "pass": true,
+        "observed": "__init__.py,__main__.py,__init__.py,interfaces.py,plugin.py,registrar.py,__",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p4",
+        "claim": "RuntimeTurnHandle approval API is discovered.",
+        "pass": true,
+        "observed": "(self, *, approval_id: str, decision: str) -> bool",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p5",
+        "claim": "list_runs signature is discovered.",
+        "pass": true,
+        "observed": "(config_path: str | None, *, session_id: str, limit: int = 20, runtime: ope",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p6",
+        "claim": "list_run_events signature is discovered.",
+        "pass": true,
+        "observed": "(config_path: str | None, *, session_id: str, run_id: str, limit: int = 200",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p7",
+        "claim": "Approval event emission sites are discovered.",
+        "pass": true,
+        "observed": "types.py:99:def resolve_approval(self, *, approval_id: str, decision: str) ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "p8",
+        "claim": "Scripted provider tool_calls format is discovered.",
+        "pass": true,
+        "observed": "\"choices\": [{\"index\": 0, \"message\": msg, \"finish_reason\": \"tool_calls\" if m",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "p9",
+        "claim": "Terminal run status vocabulary is discovered.",
+        "pass": true,
+        "observed": "handoff.py:87:\"cancelled\": self.cancelled, || acp.py:352:return RequestPerm",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 23.1,
+    "stdout_tail": "CHECK {\"id\": \"p1\", \"claim\": \"Turn payload keys are discovered.\", \"pass\": true, \"observed\": \"metadata,stats,id,session_id,run_id,run_state,provider,kind,data,trace_id,c\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p2\", \"claim\": \"Dangerous-tool declaration sites are discovered.\", \"pass\": true, \"observed\": \"runtime.py:492:dangerous=bool(getattr(spec, \\\"dangerous\\\", False)), || metric\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p3\", \"claim\": \"Built-in tool modules are discovered.\", \"pass\": true, \"observed\": \"__init__.py,__main__.py,__init__.py,interfaces.py,plugin.py,registrar.py,__\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p4\", \"claim\": \"RuntimeTurnHandle approval API is discovered.\", \"pass\": true, \"observed\": \"(self, *, approval_id: str, decision: str) -> bool\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p5\", \"claim\": \"list_runs signature is discovered.\", \"pass\": true, \"observed\": \"(config_path: str | None, *, session_id: str, limit: int = 20, runtime: ope\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p6\", \"claim\": \"list_run_events signature is discovered.\", \"pass\": true, \"observed\": \"(config_path: str | None, *, session_id: str, run_id: str, limit: int = 200\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p7\", \"claim\": \"Approval event emission sites are discovered.\", \"pass\": true, \"observed\": \"types.py:99:def resolve_approval(self, *, approval_id: str, decision: str) \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"p8\", \"claim\": \"Scripted provider tool_calls format is discovered.\", \"pass\": true, \"observed\": \"\\\"choices\\\": [{\\\"index\\\": 0, \\\"message\\\": msg, \\\"finish_reason\\\": \\\"tool_calls\\\" if m\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"p9\", \"claim\": \"Terminal run status vocabulary is discovered.\", \"pass\": true, \"observed\": \"handoff.py:87:\\\"cancelled\\\": self.cancelled, || acp.py:352:return RequestPerm\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "c772fecee8ebf41c47ab1c831d0fccd587049475b2d859399ea103354bd1e55e",
+  "decided_at": "2026-12-14T19:33:46+00:00"
+}

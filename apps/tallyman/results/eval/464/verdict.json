@@ -1,0 +1,154 @@
+{
+  "issue": 464,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.18; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "prev": {
+    "version": "0.1.18",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169",
+    "record_ok": 2790,
+    "record_files": 2790,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "policy service class and check() signature",
+        "pass": true,
+        "observed": "PolicyCtl.check(invocation: 'Any', ctx: 'Any', *, risk_override: 'Optional[RiskSpec]' = None, trusted_risk_override: 'Optiona",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "policy check() implementation",
+        "pass": true,
+        "observed": "def check( self, invocation: Any, ctx: Any, *, risk_override: Optional[RiskSpec] = None, trusted_risk_override: Optional[RiskSpec] = None, config_overrides: Optional[PolicyConfig] = None, confirmation_preview: ConfirmationPreviewInput | None = None, confirmation_preview_error: str | None = None, ) -",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "family spec of a READ_ONLY idempotent tool",
+        "pass": true,
+        "observed": "RO_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000002332D684FE0>, description='Look up the",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "family spec of a bare tool",
+        "pass": true,
+        "observed": "bare_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000002332D685940>, description='Look up the",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "tool registry ids after registering the family",
+        "pass": true,
+        "observed": "reg=['add', 'all_categories', 'bind_registry_manager', 'bind_sidecar_autostart', 'category_for_tool', 'ensure_sidecar_autostart', 'execute_calls', 'exposure_ser",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "derive_tool_risk_spec on family spec vs function",
+        "pass": true,
+        "observed": "from_spec=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[] | from_fn=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "does the wheel ship the sdk tool_agent example",
+        "pass": true,
+        "observed": "site=site-packages py=4671 example_files=[]",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.7,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"policy service class and check() signature\", \"pass\": true, \"observed\": \"PolicyCtl.check(invocation: 'Any', ctx: 'Any', *, risk_override: 'Optional[RiskSpec]' = None, trusted_risk_override: 'Optiona\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"policy check() implementation\", \"pass\": true, \"observed\": \"def check( self, invocation: Any, ctx: Any, *, risk_override: Optional[RiskSpec] = None, trusted_risk_override: Optional[RiskSpec] = None, config_overrides: Optional[PolicyConfig] = None, confirmation_preview: ConfirmationPreviewInput | None = None, confirmation_preview_error: str | None = None, ) -\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"family spec of a READ_ONLY idempotent tool\", \"pass\": true, \"observed\": \"RO_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000002332D684FE0>, description='Look up the\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"family spec of a bare tool\", \"pass\": true, \"observed\": \"bare_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000002332D685940>, description='Look up the\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"tool registry ids after registering the family\", \"pass\": true, \"observed\": \"reg=['add', 'all_categories', 'bind_registry_manager', 'bind_sidecar_autostart', 'category_for_tool', 'ensure_sidecar_autostart', 'execute_calls', 'exposure_ser\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"derive_tool_risk_spec on family spec vs function\", \"pass\": true, \"observed\": \"from_spec=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[] | from_fn=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"does the wheel ship the sdk tool_agent example\", \"pass\": true, \"observed\": \"site=site-packages py=4671 example_files=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.19",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.19\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "186d310f1ef753b058dd6e48dfc1282bcbea0e52ba7c78314f063fafc8b27436",
+    "record_ok": 2799,
+    "record_files": 2799,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "policy service class and check() signature",
+        "pass": true,
+        "observed": "PolicyCtl.check(invocation: 'Any', ctx: 'Any', *, risk_override: 'Optional[RiskSpec]' = None, trusted_risk_override: 'Optiona",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "policy check() implementation",
+        "pass": true,
+        "observed": "def check( self, invocation: Any, ctx: Any, *, risk_override: Optional[RiskSpec] = None, trusted_risk_override: Optional[RiskSpec] = None, config_overrides: Optional[PolicyConfig] = None, confirmation_preview: ConfirmationPreviewInput | None = None, confirmation_preview_error: str | None = None, ) -",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "family spec of a READ_ONLY idempotent tool",
+        "pass": true,
+        "observed": "RO_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000001240BE55260>, description='Look up the",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "family spec of a bare tool",
+        "pass": true,
+        "observed": "bare_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000001240BE55BC0>, description='Look up the",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "tool registry ids after registering the family",
+        "pass": true,
+        "observed": "reg=['add', 'all_categories', 'bind_registry_manager', 'bind_sidecar_autostart', 'category_for_tool', 'ensure_sidecar_autostart', 'execute_calls', 'exposure_ser",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "derive_tool_risk_spec on family spec vs function",
+        "pass": true,
+        "observed": "from_spec=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[] | from_fn=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "does the wheel ship the sdk tool_agent example",
+        "pass": true,
+        "observed": "site=site-packages py=4680 example_files=[]",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.7,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"policy service class and check() signature\", \"pass\": true, \"observed\": \"PolicyCtl.check(invocation: 'Any', ctx: 'Any', *, risk_override: 'Optional[RiskSpec]' = None, trusted_risk_override: 'Optiona\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"policy check() implementation\", \"pass\": true, \"observed\": \"def check( self, invocation: Any, ctx: Any, *, risk_override: Optional[RiskSpec] = None, trusted_risk_override: Optional[RiskSpec] = None, config_overrides: Optional[PolicyConfig] = None, confirmation_preview: ConfirmationPreviewInput | None = None, confirmation_preview_error: str | None = None, ) -\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"family spec of a READ_ONLY idempotent tool\", \"pass\": true, \"observed\": \"RO_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000001240BE55260>, description='Look up the\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"family spec of a bare tool\", \"pass\": true, \"observed\": \"bare_spec=ToolFamilySpec(module_id='openminion.tools.user.lookup_order', tools=(ToolDecl(name='lookup_order', args_model=<class 'openminion.tools.decorator.lookup_orderArgs'>, handler=<function _decorate.<locals>._handler at 0x000001240BE55BC0>, description='Look up the\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"tool registry ids after registering the family\", \"pass\": true, \"observed\": \"reg=['add', 'all_categories', 'bind_registry_manager', 'bind_sidecar_autostart', 'category_for_tool', 'ensure_sidecar_autostart', 'execute_calls', 'exposure_ser\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"derive_tool_risk_spec on family spec vs function\", \"pass\": true, \"observed\": \"from_spec=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[] | from_fn=RiskSpec(risk_class='read', side_effects='none', reversibility='reversible', default_confirm=False, sensitive_targets=[\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"does the wheel ship the sdk tool_agent example\", \"pass\": true, \"observed\": \"site=site-packages py=4680 example_files=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "65c8139d649873a739356b09516112c0fd88ee937343d62a57712ae3b33ef986",
+  "decided_at": "2026-12-15T07:18:32+00:00"
+}

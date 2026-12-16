@@ -1,0 +1,115 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-803-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-803-a2",
+        "run_id": "841f4d19c6444b999a785d420acba914",
+        "thread_id": "tallyman-issue-803-a2:764194209ee14c82a48b1b497746635d",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 254607,
+          "output_tokens": 53721,
+          "cache_read_tokens": 173696,
+          "llm_calls": 13,
+          "tool_calls": 13,
+          "tool_errors": 0,
+          "duration_ms": 831029
+        },
+        "reply": "openminion: The probe is submitted and recorded. Summary of what I verified and the outcome:\n\n**Acceptance items from the maintainer's note (five controls + artifact identity), each mapped to a check:** (c1) wrapped schema-invalid JSON must report the recovered object's schema error — `(\"missing\", (\"summary\",))` — and name the field; (c2) raw schema-invalid JSON keeps the schema error; (c3) a non-JSON reply still reports `(\"json_invalid\", ())`; (c4) all three failures preserve `raw_text`; (c5) all three chain a pydantic `ValidationError`; (c6) the chained `ValidationError` is the same one expo",
+        "stream_events": 96,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "13",
+        "tool_calls_count": "13",
+        "llm_call_counts_by_purpose": "{\"act\": 9, \"decide\": 0, \"entry\": 2, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "254607",
+        "total_output_tokens_used": "53721",
+        "total_tokens_used": "308328",
+        "elapsed_ms": "831029",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1739.4,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "This probe drives real Agent.run turns against the local scripted OpenAI-compatible endpoint on the pinned published releases and asserts the five controls from the #803 acceptance contract: wrapped schema-invalid JSON reports (\"missing\", (\"summary\",)) and names the field, raw schema-invalid JSON keeps the schema error, non-JSON keeps (\"json_invalid\", ()), all three preserve raw_text and chain the reported pydantic ValidationError, and both healthy objects parse (plus the published 0.1.24 api/agent.py SHA-256 prefix 497de46baa39f534). On R_PREV 0.1.23 the three bug-specific checks c1, c2 and c6 fail (the chained/reported error is json_invalid instead of the recovered object's missing-field error), while c3, c4, c5, c7, c8 and c9 pass; on R_FIX 0.1.24 all nine checks pass, confirming the shipped package satisfies the bounded acceptance contract.",
+  "reply": "openminion: The probe is submitted and recorded. Summary of what I verified and the outcome:\n\n**Acceptance items from the maintainer's note (five controls + artifact identity), each mapped to a check:** (c1) wrapped schema-invalid JSON must report the recovered object's schema error — `(\"missing\", (\"summary\",))` — and name the field; (c2) raw schema-invalid JSON keeps the schema error; (c3) a non-JSON reply still reports `(\"json_invalid\", ())`; (c4) all three failures preserve `raw_text`; (c5) all three chain a pydantic `ValidationError`; (c6) the chained `ValidationError` is the same one exposed in `validation_error`; (c7) a healthy reply parses through the public SDK path `Agent.run`; (c8) both healthy objects (wrapped and raw) parse through the coercion path; (c9) the installed artifact identity — release version plus `api/agent.py` SHA-256, matching the maintainer-verified `497de46baa39f534` prefix on 0.1.24.\n\n**How it runs:** one scripted local OpenAI-compatible endpoint (`ScriptedProvider` + `configure_openminion`) drives real `Agent.run` turns against the installed published package, with the reply string varied per case and one config reused throughout — no real provider, no keys, no network beyond 127.0.0.1.\n\n**Per-release outcome:** on R_PREV 0.1.23 the three bug-specific checks c1, c2 and c6 fail exactly as the issue describes — the reported and chained error is `json_invalid` (`expected value at line 1 column 1`) instead of the recovered object's missing-field error — while c3, c4, c5, c7, c8 and c9 pass. On R_FIX 0.1.24 all nine checks pass, and c9 confirms the shipped `api/agent.py` digest matches the maintainer's verified prefix, so the published package satisfies the bounded #803 acceptance contract.\n\n<confident_complete>\n<session_work_summary>Authored, trial-ran and submitted the release-acceptance probe for openminion issue #803 (AgentOutputValidationError must report the recovered JSON object's schema violation). The probe exercises real Agent.run turns against the local scripted OpenAI-compatible endpoint and covers the five acceptance controls plus published-artifact identity: wrapped schema-invalid JSON reports (\"missing\", (\"summary\",)) and names the field (c1), raw schema-invalid JSON keeps the schema error (c2), non-JSON keeps (\"json_invalid\", ()) (c3), raw_text preserved for all three (c4), all three chain a pydantic ValidationError (c5), the chained error is the reported one (c6), healthy replies parse through the SDK (c7) and both healthy objects parse through the coercion path (c8), and installed version plus api/agent.py SHA-256 are recorded (c9). Trial runs showed c1, c2 and c6 failing on R_PREV 0.1.23 (json_invalid instead of the recovered object's missing-field error) and all nine checks passing on R_FIX 0.1.24, whose agent.py digest matches the maintainer-verified prefix 497de46baa39f534; the final probe was submitted and recorded.\n</session_work_summary>\n</confident_complete>",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8d483d534e0c44af84d3b5ff",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_047edcfd092346d5a1bd40a8",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2867b259213f4d20bb44a7fa",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8154c2c458b44989b2dcf241",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c5cf6589b34a4faa82c5640a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_0e214987dcf4416db4eb3330",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_8d07b58c1ae14c78b70f2596",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_a94fca9e5821479484e8890b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_33992e62143048b9bf4ff4e5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_8ddd0ab303dd44ea9875afaf",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: errors=[('json_invalid', ())] expected=[('missing', ('summary',))] message='Reply did not validate against ReplyModel: 1 validation error fo | PASS: errors=[('missing', ('summary',))] expected=[('missing', ('summary',))] message='Reply did not validate against ReplyModel: 1 validation err |\n| c2 | False | here | FAIL: errors=[('json_invalid', ())] expected=[('missing', ('summary',))] message='Reply did not validate against ReplyModel: 1 validation error fo | PASS: errors=[('missing', ('summary',))] expected=[('missing', ('summary',))] message='Reply did not validate against ReplyModel: 1 validation err |\n| c3 | False | here | PASS: errors=[('json_invalid', ())] expected=[('json_invalid', ())] message='Reply did not validate against ReplyModel: 1 validation error for Rep | PASS: errors=[('json_invalid', ())] expected=[('json_invalid', ())] message='Reply did not validate against ReplyModel: 1 validation error for Rep |\n| c4 | False | here | PASS: wrapped: raw_text='openminion: agent: {\"sentiment\": \"neutral\"}'; raw: raw_text='openminion: {\"sentiment\": \"neutral\"}'; non-json: raw_text='o | PASS: wrapped: raw_text='openminion: agent: {\"sentiment\": \"neutral\"}'; raw: raw_text='openminion: {\"sentiment\": \"neutral\"}'; non-json: raw_text='o |\n| c5 | False | here | PASS: wrapped: chained ValidationError; raw: chained ValidationError; non-json: chained ValidationError | PASS: wrapped: chained ValidationError; raw: chained ValidationError; non-json: chained ValidationError |\n| c6 | True | here | FAIL: wrapped: chained errors=[('json_invalid', ())] expected=[('missing', ('summary',))]; raw: chained errors=[('json_invalid', ())] expected=[(' | PASS: wrapped: chained errors=[('missing', ('summary',))]; raw: chained errors=[('missing', ('summary',))]; non-json: chained errors=[('json_inval |\n| c7 | False | here | PASS: parsed summary='ok' sentiment='neutral' | PASS: parsed summary='ok' sentiment='neutral' |\n| c8 | False | here | PASS: wrapped: summary='ok' sentiment='neutral'; raw: summary='ok' sentiment='neutral' | PASS: wrapped: summary='ok' sentiment='neutral'; raw: summary='ok' sentiment='neutral' |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: errs=[json_invalid[]] want=missing[summary] | PASS: errs=[missing['summary']] msg names 'summary' |\n| c2 | False | here | FAIL: errs=[json_invalid[]] want=missing[summary] | PASS: errs=[missing['summary']] |\n| c3 | False | here | PASS: errs=[json_invalid[]] | PASS: errs=[json_invalid[]] |\n| c4 | False | here | PASS: raw_text kept 3/3 | PASS: raw_text kept 3/3 |\n| c5 | False | here | PASS: cause=3/3 ctx_only=0/3 | PASS: cause=3/3 ctx_only=0/3 |\n| c6 | False | here | FAIL: chained==reported 1/3 wrapped:chained=[json_invalid[]] reported=[json_invalid[]],raw:chained=[json_invalid[]] reported=[json_invalid[]] | PASS: chained==reported 3/3 |\n| c7 | False | here | PASS: summary='ok' sentiment='neutral' | PASS: summary='ok' sentiment='neutral' |\n| c8 | False | here | PASS: parsed 2/2 | PASS: parsed 2/2 |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | provider-scripted | FAIL: errs=[json_invalid[]] want=missing[summary] | PASS: errs=[missing['summary']] msg names 'summary' |\n| c2 | True | provider-scripted | FAIL: errs=[json_invalid[]] want=missing[summary] | PASS: errs=[missing['summary']] |\n| c3 | False | provider-scripted | PASS: errs=[json_invalid[]] | PASS: errs=[json_invalid[]] |\n| c4 | False | provider-scripted | PASS: raw_text kept 3/3 | PASS: raw_text kept 3/3 |\n| c5 | False | provider-scripted | PASS: cause=3/3 ctx_only=0/3 | PASS: cause=3/3 ctx_only=0/3 |\n| c6 | True | provider-scripted | FAIL: chained==reported 1/3 wrapped:chained=[json_invalid[]] reported=[json_invalid[]],raw:chained=[json_invalid[]] reported=[json_invalid[]] | PASS: chained==reported 3/3 |\n| c7 | False | provider-scripted | PASS: summary='ok' sentiment='neutral' | PASS: summary='ok' sentiment='neutral' |\n| c8 | False | here | PASS: parsed 2/2 | PASS: parsed 2/2 |\n| c9 | False | here | PASS: version=0.1.23 agent.py sha256=2e178d5bb850b8f3 (pre-fix release) | PASS: version=0.1.24 agent.py sha256=497de46baa39f534 matches maintainer-verified prefix |"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "number": 769,
+  "title": "[0.1.22] Runtime bootstrap fails on Windows (WinError 206) because browser-playwright artifact dirs are created under the CWD even when no browser tool is used",
+  "url": "https://github.com/openminion/openminion/issues/769",
+  "acceptance_note": "#772 is merged into dev as `929654a3be6dfb9a672353c818d417db1d870e7d` from exact contributor head `309e44eb34ade33a2fa666ceeda36fdbbcb7748e`. The landed tree equals the independently reviewed/tested integration, both parents and containment are verified, and all18 exact-head hosted checks passed. Thanks @emilpz320-a11y; your contribution and branch are preserved. @wireindevice retains maintainer accountability.\n\nThis issue stays open as awaiting release. The source fix and controlled errno206/bootstrap tests are qualified; they do not independently establish a native Windows or installed-release result. Published-package acceptance:\n- Identify an official package version containing the merge, and record the installed version/path.\n- On the affected Windows setup (or a clearly described equivalent deep workspace), initialize and close an echo runtime and run an agent without browser use; verify startup succeeds without creating unused browser artifact directories.\n- On first explicit browser use, verify the required directories are created at the configured/workspace-relative locations, and a genuine or controlled directory failure remains visible before launch, with no registered instance or silent fallback root.\n- Verify normal browser output paths/containment and instance cleanup remain intact; distinguish native results from synthetic errno injection and retain the unrelated separator-failure qualification.\n\nNo release or issue closure is claimed by this merge.",
+  "merged_prs": [
+    {
+      "number": 772,
+      "merge_sha": "929654a3be6dfb9a672353c818d417db1d870e7d",
+      "first_release": "0.1.23"
+    }
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "not_shipped_reason": null
+}

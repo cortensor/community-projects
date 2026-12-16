@@ -1,0 +1,202 @@
+{
+  "issue": 663,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.23; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "s0",
+        "claim": "stub optional blockchain deps",
+        "pass": true,
+        "observed": "web3,eth_abi,eth_utils,eth_typing,eth_account",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d1",
+        "claim": "nonce helper accepts supported values and rejects malformed ones",
+        "pass": true,
+        "observed": "ABSENT(no _pending_nonce helper)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "prepared transaction builder client usage",
+        "pass": true,
+        "observed": "uses=['account.address', 'client.eth', 'client.to_checksum_address', 'request.contract_address', 'request.data', 'request.function_abi', 'request.function_args', 'request.kind', 'request.to_address', 'request.value_wei'] calls=['CallContext', '_PreparationReverted', '_chain_id', '_rpc', 'a",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "blockchain config resolution source",
+        "pass": true,
+        "observed": "def resolve_blockchain_config(context: Any | None) -> BlockchainToolRuntimeConfig: return ( resolve_runtime_tool_config(context).blockchain or BlockchainToolRuntimeConfig() )",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "structured result codes in runtime module",
+        "pass": true,
+        "observed": "BROADCAST_UNKNOWN,CHAIN_MISMATCH,FEATURE_DISABLED,FEATURE_UNAVAILABLE,FEE_CAP_EXCEEDED,INVALID_ARGUMENT,POLICY_MODE_UNSUPPORTED,RECEIPT_PENDING,RPC_UNAVAILABLE,SIGNER_MISMATCH,SIGNER_UNAVAILABLE,SIMULATION_REVERTED,STALE_PREPARATION,TRANSACTION_REVERTED",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "structured error helper source",
+        "pass": true,
+        "observed": "def _error( code: str, message: str, details: Mapping[str, Any] | None = None ) -> dict[str, Any]: return { \"ok\": False, \"state\": \"failed\", \"error\": { \"code\": code, \"message\": message, \"retryable\": False, \"details\": dict(details or {}), }, }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "runtime module public names",
+        "pass": true,
+        "observed": "Any, CallContext, Callable, INSPECT_REQUEST_ADAPTER, Mapping, PREPARE_REQUEST_ADAPTER, PreparedTransactionResult, ResolvedPreparedTransaction, SEND_REQUEST_ADAPTER, SendTransactionArgs, ValidationError, _ChainMismatch, _PreparationReverted, _RpcFailure, _build_prepared_transaction, _chain_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "prepare request adapter fields",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "blockchain related environment variable names",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9",
+        "claim": "prepare_transaction source head",
+        "pass": true,
+        "observed": "def prepare_transaction( args: Mapping[str, Any], context: Any | None, *, web3: Any | None = None, ) -> dict[str, Any]: config = resolve_blockchain_config(context) if not config.enabled: return _error( \"FEATURE_DISABLED\", \"Blockchain capability is disabled.\", {\"feature\": \"blockchain\"}, ) i",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.6,
+    "stdout_tail": "CHECK {\"id\": \"s0\", \"claim\": \"stub optional blockchain deps\", \"pass\": true, \"observed\": \"web3,eth_abi,eth_utils,eth_typing,eth_account\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d1\", \"claim\": \"nonce helper accepts supported values and rejects malformed ones\", \"pass\": true, \"observed\": \"ABSENT(no _pending_nonce helper)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"prepared transaction builder client usage\", \"pass\": true, \"observed\": \"uses=['account.address', 'client.eth', 'client.to_checksum_address', 'request.contract_address', 'request.data', 'request.function_abi', 'request.function_args', 'request.kind', 'request.to_address', 'request.value_wei'] calls=['CallContext', '_PreparationReverted', '_chain_id', '_rpc', 'a\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"blockchain config resolution source\", \"pass\": true, \"observed\": \"def resolve_blockchain_config(context: Any | None) -> BlockchainToolRuntimeConfig: return ( resolve_runtime_tool_config(context).blockchain or BlockchainToolRuntimeConfig() )\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"structured result codes in runtime module\", \"pass\": true, \"observed\": \"BROADCAST_UNKNOWN,CHAIN_MISMATCH,FEATURE_DISABLED,FEATURE_UNAVAILABLE,FEE_CAP_EXCEEDED,INVALID_ARGUMENT,POLICY_MODE_UNSUPPORTED,RECEIPT_PENDING,RPC_UNAVAILABLE,SIGNER_MISMATCH,SIGNER_UNAVAILABLE,SIMULATION_REVERTED,STALE_PREPARATION,TRANSACTION_REVERTED\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"structured error helper source\", \"pass\": true, \"observed\": \"def _error( code: str, message: str, details: Mapping[str, Any] | None = None ) -> dict[str, Any]: return { \\\"ok\\\": False, \\\"state\\\": \\\"failed\\\", \\\"error\\\": { \\\"code\\\": code, \\\"message\\\": message, \\\"retryable\\\": False, \\\"details\\\": dict(details or {}), }, }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"runtime module public names\", \"pass\": true, \"observed\": \"Any, CallContext, Callable, INSPECT_REQUEST_ADAPTER, Mapping, PREPARE_REQUEST_ADAPTER, PreparedTransactionResult, ResolvedPreparedTransaction, SEND_REQUEST_ADAPTER, SendTransactionArgs, ValidationError, _ChainMismatch, _PreparationReverted, _RpcFailure, _build_prepared_transaction, _chain_\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"prepare request adapter fields\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"blockchain related environment variable names\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d9\", \"claim\": \"prepare_transaction source head\", \"pass\": true, \"observed\": \"def prepare_transaction( args: Mapping[str, Any], context: Any | None, *, web3: Any | None = None, ) -> dict[str, Any]: config = resolve_blockchain_config(context) if not config.enabled: return _error( \\\"FEATURE_DISABLED\\\", \\\"Blockchain capability is disabled.\\\", {\\\"feature\\\": \\\"blockchain\\\"}, ) i\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "s0",
+        "claim": "stub optional blockchain deps",
+        "pass": true,
+        "observed": "web3,eth_abi,eth_utils,eth_typing,eth_account",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d1",
+        "claim": "nonce helper accepts supported values and rejects malformed ones",
+        "pass": true,
+        "observed": "9->9 0->0 0x9->_RpcFailure 0x0->_RpcFailure 0x1->_RpcFailure T->_RpcFailure F->_RpcFailure 1.75->_RpcFailure None->_RpcFailure -1->_RpcFailure abc->_RpcFailure '9'->_RpcFailure",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "prepared transaction builder client usage",
+        "pass": true,
+        "observed": "uses=['account.address', 'client.eth', 'client.to_checksum_address', 'request.contract_address', 'request.data', 'request.function_abi', 'request.function_args', 'request.kind', 'request.to_address', 'request.value_wei'] calls=['CallContext', '_PreparationReverted', '_chain_id', '_pending_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "blockchain config resolution source",
+        "pass": true,
+        "observed": "def resolve_blockchain_config(context: Any | None) -> BlockchainToolRuntimeConfig: return ( resolve_runtime_tool_config(context).blockchain or BlockchainToolRuntimeConfig() )",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "structured result codes in runtime module",
+        "pass": true,
+        "observed": "BROADCAST_UNKNOWN,CHAIN_MISMATCH,FEATURE_DISABLED,FEATURE_UNAVAILABLE,FEE_CAP_EXCEEDED,INVALID_ARGUMENT,POLICY_MODE_UNSUPPORTED,RECEIPT_PENDING,RPC_UNAVAILABLE,SIGNER_MISMATCH,SIGNER_UNAVAILABLE,SIMULATION_REVERTED,STALE_PREPARATION,TRANSACTION_REVERTED",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "structured error helper source",
+        "pass": true,
+        "observed": "def _error( code: str, message: str, details: Mapping[str, Any] | None = None ) -> dict[str, Any]: return { \"ok\": False, \"state\": \"failed\", \"error\": { \"code\": code, \"message\": message, \"retryable\": False, \"details\": dict(details or {}), }, }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "runtime module public names",
+        "pass": true,
+        "observed": "Any, CallContext, Callable, INSPECT_REQUEST_ADAPTER, Mapping, PREPARE_REQUEST_ADAPTER, PreparedTransactionResult, ResolvedPreparedTransaction, SEND_REQUEST_ADAPTER, SendTransactionArgs, ValidationError, _ChainMismatch, _PreparationReverted, _RpcFailure, _build_prepared_transaction, _chain_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "prepare request adapter fields",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "blockchain related environment variable names",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9",
+        "claim": "prepare_transaction source head",
+        "pass": true,
+        "observed": "def prepare_transaction( args: Mapping[str, Any], context: Any | None, *, web3: Any | None = None, ) -> dict[str, Any]: config = resolve_blockchain_config(context) if not config.enabled: return _error( \"FEATURE_DISABLED\", \"Blockchain capability is disabled.\", {\"feature\": \"blockchain\"}, ) i",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.6,
+    "stdout_tail": "CHECK {\"id\": \"s0\", \"claim\": \"stub optional blockchain deps\", \"pass\": true, \"observed\": \"web3,eth_abi,eth_utils,eth_typing,eth_account\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d1\", \"claim\": \"nonce helper accepts supported values and rejects malformed ones\", \"pass\": true, \"observed\": \"9->9 0->0 0x9->_RpcFailure 0x0->_RpcFailure 0x1->_RpcFailure T->_RpcFailure F->_RpcFailure 1.75->_RpcFailure None->_RpcFailure -1->_RpcFailure abc->_RpcFailure '9'->_RpcFailure\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"prepared transaction builder client usage\", \"pass\": true, \"observed\": \"uses=['account.address', 'client.eth', 'client.to_checksum_address', 'request.contract_address', 'request.data', 'request.function_abi', 'request.function_args', 'request.kind', 'request.to_address', 'request.value_wei'] calls=['CallContext', '_PreparationReverted', '_chain_id', '_pending_\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"blockchain config resolution source\", \"pass\": true, \"observed\": \"def resolve_blockchain_config(context: Any | None) -> BlockchainToolRuntimeConfig: return ( resolve_runtime_tool_config(context).blockchain or BlockchainToolRuntimeConfig() )\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"structured result codes in runtime module\", \"pass\": true, \"observed\": \"BROADCAST_UNKNOWN,CHAIN_MISMATCH,FEATURE_DISABLED,FEATURE_UNAVAILABLE,FEE_CAP_EXCEEDED,INVALID_ARGUMENT,POLICY_MODE_UNSUPPORTED,RECEIPT_PENDING,RPC_UNAVAILABLE,SIGNER_MISMATCH,SIGNER_UNAVAILABLE,SIMULATION_REVERTED,STALE_PREPARATION,TRANSACTION_REVERTED\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"structured error helper source\", \"pass\": true, \"observed\": \"def _error( code: str, message: str, details: Mapping[str, Any] | None = None ) -> dict[str, Any]: return { \\\"ok\\\": False, \\\"state\\\": \\\"failed\\\", \\\"error\\\": { \\\"code\\\": code, \\\"message\\\": message, \\\"retryable\\\": False, \\\"details\\\": dict(details or {}), }, }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"runtime module public names\", \"pass\": true, \"observed\": \"Any, CallContext, Callable, INSPECT_REQUEST_ADAPTER, Mapping, PREPARE_REQUEST_ADAPTER, PreparedTransactionResult, ResolvedPreparedTransaction, SEND_REQUEST_ADAPTER, SendTransactionArgs, ValidationError, _ChainMismatch, _PreparationReverted, _RpcFailure, _build_prepared_transaction, _chain_\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"prepare request adapter fields\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"blockchain related environment variable names\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d9\", \"claim\": \"prepare_transaction source head\", \"pass\": true, \"observed\": \"def prepare_transaction( args: Mapping[str, Any], context: Any | None, *, web3: Any | None = None, ) -> dict[str, Any]: config = resolve_blockchain_config(context) if not config.enabled: return _error( \\\"FEATURE_DISABLED\\\", \\\"Blockchain capability is disabled.\\\", {\\\"feature\\\": \\\"blockchain\\\"}, ) i\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "97496c24471708eb70fc5d42514320a12664188f398674f7034666a4c01a876d",
+  "decided_at": "2026-12-15T02:46:18+00:00"
+}

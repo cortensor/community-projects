@@ -1,0 +1,171 @@
+{
+  "issue": 910,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.24; the probe does not detect the original defect",
+    "unconfirmed: d1, d2, d3 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "daemon-style approval.requested persists in the session store",
+        "pass": false,
+        "observed": "ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "GET /v1/approvals/pending lists unresolved durable approvals",
+        "pass": false,
+        "observed": "ERR AttributeError: no handle_list_pending_approvals",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "durable-only approval decision grants nothing",
+        "pass": false,
+        "observed": "ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-a10nqz3t\\.openminion\\agents.json",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "daemon creates approval requests through the turn handle",
+        "pass": true,
+        "observed": "approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_event=cancel_event, | ) | turn_result = execute_runtime_turn( | runtime=runtime, | request=ingress_request, | progress_callback=progress_callback, | cancel_event",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "turn handle live approval API surface",
+        "pass": true,
+        "observed": "init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview', 'source_callback_id', 'timeout_s', 'on_event'] res=['self', 'approval_id', 'decision'] settle=['self', 'outcome', 'decision', 'approval_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "approval helper signatures",
+        "pass": false,
+        "observed": "ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "canonical and legacy approval event reading",
+        "pass": true,
+        "observed": "hits=sessions.py:127:\"canonical_event_id\": record.canonical_e",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d0",
+        "claim": "probe environment configured",
+        "pass": true,
+        "observed": "cfg=agents.json",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 35.3,
+    "stdout_tail": "CHECK {\"id\": \"d1\", \"claim\": \"daemon-style approval.requested persists in the session store\", \"pass\": false, \"observed\": \"ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"GET /v1/approvals/pending lists unresolved durable approvals\", \"pass\": false, \"observed\": \"ERR AttributeError: no handle_list_pending_approvals\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"durable-only approval decision grants nothing\", \"pass\": false, \"observed\": \"ERR ConfigManagerError: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-a10nqz3t\\\\.openminion\\\\agents.json\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"daemon creates approval requests through the turn handle\", \"pass\": true, \"observed\": \"approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_event=cancel_event, | ) | turn_result = execute_runtime_turn( | runtime=runtime, | request=ingress_request, | progress_callback=progress_callback, | cancel_event\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"turn handle live approval API surface\", \"pass\": true, \"observed\": \"init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview', 'source_callback_id', 'timeout_s', 'on_event'] res=['self', 'approval_id', 'decision'] settle=['self', 'outcome', 'decision', 'approval_id']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"approval helper signatures\", \"pass\": false, \"observed\": \"ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"canonical and legacy approval event reading\", \"pass\": true, \"observed\": \"hits=sessions.py:127:\\\"canonical_event_id\\\": record.canonical_e\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d0\", \"claim\": \"probe environment configured\", \"pass\": true, \"observed\": \"cfg=agents.json\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "daemon-style approval.requested persists in the session store",
+        "pass": false,
+        "observed": "ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-61vnmzm2\\.openminion\\agents.json",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "GET /v1/approvals/pending lists unresolved durable approvals",
+        "pass": false,
+        "observed": "ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-61vnmzm2\\.openminion\\agents.json",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "durable-only approval decision grants nothing",
+        "pass": false,
+        "observed": "ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-61vnmzm2\\.openminion\\agents.json",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "daemon creates approval requests through the turn handle",
+        "pass": true,
+        "observed": "approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_event=cancel_event, | ) | turn_result = execute_runtime_turn( | runtime=runtime, | request=ingress_request, | progress_callback=progress_callback, | cancel_event",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "turn handle live approval API surface",
+        "pass": true,
+        "observed": "init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview', 'source_callback_id', 'timeout_s', 'on_event'] res=['self', 'approval_id', 'decision'] settle=['self', 'outcome', 'decision', 'approval_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "approval helper signatures",
+        "pass": true,
+        "observed": "aae=['sessions', 'session_id', 'phase', 'payload', 'agent_id', 'live'] rec=['event'] exp=['requested_payload', 'now'] lpa=['config_path', 'session_id', 'agent_id', 'runtime']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "canonical and legacy approval event reading",
+        "pass": true,
+        "observed": "hits=approval.py:30:def approval_canonical_event_id(approval ; approval.py:90:\"\"\"Append one canonical approval event a ; approval.py:103:canonical_event_id=approval_canonical_ev ; approval.py:116:\"canonical_event_id\": getattr(event, \"ca ; approval.py:124:\"\"\"Group approval events by id, preferri ; ap",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d0",
+        "claim": "probe environment configured",
+        "pass": true,
+        "observed": "cfg=agents.json",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 36.1,
+    "stdout_tail": "CHECK {\"id\": \"d1\", \"claim\": \"daemon-style approval.requested persists in the session store\", \"pass\": false, \"observed\": \"ERR ConfigManagerError: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-61vnmzm2\\\\.openminion\\\\agents.json\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"GET /v1/approvals/pending lists unresolved durable approvals\", \"pass\": false, \"observed\": \"ERR ConfigManagerError: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-61vnmzm2\\\\.openminion\\\\agents.json\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"durable-only approval decision grants nothing\", \"pass\": false, \"observed\": \"ERR ConfigManagerError: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-61vnmzm2\\\\.openminion\\\\agents.json\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"daemon creates approval requests through the turn handle\", \"pass\": true, \"observed\": \"approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_event=cancel_event, | ) | turn_result = execute_runtime_turn( | runtime=runtime, | request=ingress_request, | progress_callback=progress_callback, | cancel_event\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"turn handle live approval API surface\", \"pass\": true, \"observed\": \"init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview', 'source_callback_id', 'timeout_s', 'on_event'] res=['self', 'approval_id', 'decision'] settle=['self', 'outcome', 'decision', 'approval_id']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"approval helper signatures\", \"pass\": true, \"observed\": \"aae=['sessions', 'session_id', 'phase', 'payload', 'agent_id', 'live'] rec=['event'] exp=['requested_payload', 'now'] lpa=['config_path', 'session_id', 'agent_id', 'runtime']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"canonical and legacy approval event reading\", \"pass\": true, \"observed\": \"hits=approval.py:30:def approval_canonical_event_id(approval ; approval.py:90:\\\"\\\"\\\"Append one canonical approval event a ; approval.py:103:canonical_event_id=approval_canonical_ev ; approval.py:116:\\\"canonical_event_id\\\": getattr(event, \\\"ca ; approval.py:124:\\\"\\\"\\\"Group approval events by id, preferri ; ap\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d0\", \"claim\": \"probe environment configured\", \"pass\": true, \"observed\": \"cfg=agents.json\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "6abb9555011f757d88a1f8af0316938cece75aed974adb26873dc6c9c900bac8",
+  "decided_at": "2026-12-14T22:15:04+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "number": 745,
+  "title": "README `Agent` + `@tool` snippet stops at a policy confirmation: its bare `lookup_order` is the #464 pattern, and the `@tool` risk options are undocumented",
+  "url": "https://github.com/openminion/openminion/issues/745",
+  "acceptance_note": "The two published-acceptance checklist items are satisfied for0.1.23 within the stated scope. Thank you, @AliceMessi.\n\nI pinned the evidence to minionprobe d4c91efc93fe127668bd53842d3a9eda3025c616 and read the probe, call-through policy recorder, runtime setup and result assertions. I independently inspected Linux run44235524924 / job134570618039 (workflow_dispatch, attempt1, runner checkout58af2534), decoded its supplied probe bundle and matched all five files to the committed evidence. Its actual logs show installed0.1.23 exit0/5passed and the0.1.21 control exit1/2passed3failed. The downloaded artifact digest73de53ed4f24eba9502c1587ad875c706740478f6bfa332c41e4403a1e92cb53 matches the hosted upload, and all12 corresponding committed Linux evidence files match its contents. The outer runner script always exits0, so acceptance relies on those actual probe exits/assertions, not the green job alone.\n\nThe installed public Agent/APIRuntime path uses fresh default action policy and a scripted loopback provider. The README declaration yields ALLOW/READ_ONLY_ALLOW and its return value reaches the next model request without a confirmation prompt; the undeclared negative yields REQUIRE_CONFIRM/UNKNOWN_REVERSIBILITY and no successful tool result. Linux reports isolated CPython3.12.16/site-packages. The matching Windows11/CPython3.12.11 result files are reviewed contributor evidence, not a native Windows run performed by this monitor. This is installed-package plus controlled-provider evidence, not a live external-model result.\n\nI also independently matched the published README/PyPI description, tagged SDK guidance/example, and decorator bytes in the digest-verified official wheel/sdist to v0.1.23, and verified #747's reviewed head and merge ancestry. The qualified docstring is present. Existing unchanged denial/sensitive-target/explicit-policy/grant controls are retained without requesting duplicate execution; #464 stays separate. No policy alteration is needed. This monitor leaves the issue OPEN under its standing no-closure instruction; the publication checklist is now accepted, with contributor credit preserved.",
+  "merged_prs": [
+    {
+      "number": 747,
+      "merge_sha": "443d5e33ea86ec8b572fbbe8f4cba44709182a9d",
+      "first_release": "0.1.22"
+    }
+  ],
+  "r_prev": "0.1.21",
+  "r_fix": "0.1.22",
+  "not_shipped_reason": null
+}

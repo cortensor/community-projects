@@ -1,0 +1,107 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-1051-a1",
+        "run_id": "1369372990e4423bb2f7545a422c936a",
+        "thread_id": "tallyman-issue-1051-a1:9097f81800df40379dab8a44cac36b63",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20840,
+          "output_tokens": 6115,
+          "cache_read_tokens": 3712,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 32189
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20840",
+        "total_output_tokens_used": "6115",
+        "total_tokens_used": "26955",
+        "elapsed_ms": "32189",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-1051-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-1051-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 1834.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_e19454ef6c004a338d87ea60",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3b29f38277a84bdf91a0b6fa",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_08c573fdca7d468ab1b5047a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4f8b6cce57d9477d95cb664d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_37a8ea000e4b4271adc6ef3f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e7487a509fb543f496cc6244",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e6af7d14fc484948a9af01f4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e1e4370cbd264b29b2929394",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c0 | True | here | FAIL: installed openminion version=0.1.25; expected first release containing fix commit 3a2437a8 = 0.1.26 | PASS: installed openminion version=0.1.26; expected first release containing fix commit 3a2437a8 = 0.1.26 |\n| c1 | True | here | FAIL: published 0.1.25 ships no test_self_improvement_product_loop.py (installed dist files=2819); released fixture field cannot be verified from  | FAIL: published 0.1.26 ships no test_self_improvement_product_loop.py (installed dist files=2819); released fixture field cannot be verified from  |\n| c2 | False | here | PASS: adaptive/context.py sha256=70b29f27194926a0 direct_read_ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None | PASS: adaptive/context.py sha256=70b29f27194926a0 direct_read_ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None |\n| c3 | True | env-missing | FAIL: released test source not shipped in the published distribution; the released fixture cannot be replayed against production _adaptive_loop_me | FAIL: released test source not shipped in the published distribution; the released fixture cannot be replayed against production _adaptive_loop_me |\n| c4 | True | env-missing | FAIL: released test source not shipped in the published distribution; the targeted test cannot be run from released source in this environment | FAIL: released test source not shipped in the published distribution; the targeted test cannot be run from released source in this environment |\n| c5 | False | env-missing | FAIL: released test source not shipped in the published distribution; targeted test body cannot be inspected | FAIL: released test source not shipped in the published distribution; targeted test body cannot be inspected |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed openminion=0.1.25 (first release that can contain fix commit 3a2437a8 = 0.1.26); no reachable index listing | PASS: installed openminion=0.1.26 (first release that can contain fix commit 3a2437a8 = 0.1.26); no reachable index listing |\n| c2 | True | env-missing | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the published wheel ins | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the published wheel ins |\n| c3 | True | env-missing | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the targeted readiness  | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the targeted readiness  |\n| c4 | False | env-missing | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the targeted test body  | FAIL: released test source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the targeted test body  |\n| c5 | False | here | PASS: adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; st | PASS: adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; st |\n| c6 | False | env-missing | FAIL: released source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the released source cannot b | FAIL: released source unavailable (no source distribution published on the reachable index (sdists found=0, notes=)); the released source cannot b |\n| c7 | False | here | FAIL: TypeError: unsupported required parameter 'purpose' | FAIL: TypeError: unsupported required parameter 'purpose' |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed published openminion=0.1.25; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source | PASS: installed published openminion=0.1.26; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source |\n| c2 | True | env-missing | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No  | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No  |\n| c3 | True | env-missing | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No  | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No  |\n| c4 | False | env-missing | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No  | FAIL: released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No  |\n| c5 | False | here | PASS: adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; st | PASS: adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; st |\n| c6 | False | env-missing | FAIL: released source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No modul | FAIL: released source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No modul |\n| c7 | False | here | FAIL: AttributeError: 'types.SimpleNamespace' object has no attribute 'state' | FAIL: AttributeError: 'types.SimpleNamespace' object has no attribute 'state' |\n| c8 | False | env-missing | FAIL: installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (d | FAIL: installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (d |"
+    }
+  ]
+}

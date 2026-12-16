@@ -1,0 +1,107 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-910-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-910-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-910-a3",
+        "run_id": "21eecfb4f0fa43108671810dbdf6656f",
+        "thread_id": "tallyman-issue-910-a3:e6e41c3e314245e8932dacc7a6cd7231",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20839,
+          "output_tokens": 1114,
+          "cache_read_tokens": 11264,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 7344
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 15,312 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20839",
+        "total_output_tokens_used": "1114",
+        "total_tokens_used": "21953",
+        "elapsed_ms": "7344",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1812.4,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 15,312 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f22441244ed54eae9eb05f6f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_482fa55f6e4f412cab5dd007",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d92b8cb1d59645feb3bbe87d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_90f612e2e0634d39a0c42130",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_353271201f3248569bc8f875",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_5ac6d02d35094ded86d0939c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_40d638f75dfe41c48542bebf",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_58e40fcbed914cc2977122ae",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| d1 | True | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | PASS: ver=0.1.25 names=['APPROVAL_DECISIONS', 'APPROVAL_EVENT_PREFIX', 'APPROVAL_EVENT_REQUESTED', 'APPROVAL_EVENT_RESOLVED', 'APPROVAL_OUTCOMES', |\n| d2 | False | here | PASS: append_session_event(config_path: str | None, *, session_id: str, event_type: str, payload: Optional[Mapping[str, Any]] = None, runtime: ope | PASS: append_session_event(config_path: str | None, *, session_id: str, event_type: str, payload: Optional[Mapping[str, Any]] = None, runtime: ope |\n| d3 | False | here | PASS: list_session_events(config_path: str | None, *, session_id: str, after_id: int = 0, limit: int = 100, runtime: openminion.api.runtime.APIRun | PASS: list_session_events(config_path: str | None, *, session_id: str, after_id: int = 0, limit: int = 100, runtime: openminion.api.runtime.APIRun |\n| d4 | False | here | PASS: sessions lits=[' was not found.', 'Session ', 'Session query helpers for the developer API.', '`after_id` must not be negative.', '`event_ty | PASS: sessions lits=['\\n ),\\n ', ' was not found.', ') or ', '),\\n ', ').strip()\\n if approval_id and phase in {', ').strip().lower()\\n approval_i |\n| d5 | False | here | FAIL: ERR AttributeError: module 'openminion.api.operations.approve_pending' has no attribute 'handle_list_pending_approvals' | PASS: pending(ctx: openminion.api.routes.contracts.APIRouteContext, *, query: str | None) -> openminion.api.routes.contracts.RouteResult |\n| d6 | False | here | FAIL: ERR AttributeError: module 'openminion.api.operations.approve_pending' has no attribute 'handle_list_pending_approvals' | PASS: pending lits=['\\n session_id = query_value(query, ', 'List one session', '`session_id` is required.', 'agent_id', 'invalid_request', 'ok', ' |\n| d7 | False | here | PASS: no _load_approval_record | PASS: load lits=['requested', 'resolved', 'session_not_found'] |\n| d8 | False | here | PASS: decision lits=['OPS_APPROVAL_NOT_FOUND', 'Pending command approval was not found.', 'Resolve an exact active or server-owned approval reques | PASS: decision lits=['OPS_APPROVAL_NOT_FOUND', 'Pending command approval was not found.', 'Resolve an exact active or server-owned approval reques |\n| d9 | False | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | PASS: build(*, phase: 'str', payload: 'Mapping[str, Any]', session_id: 'str', agent_id: 'str' = '', live: 'bool | None' = None) -> 'dict[str, Any] |\n| d10 | False | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | PASS: rec(event: 'Any') -> 'dict[str, Any]' exp(requested_payload: 'Mapping[str, Any]', *, now: 'datetime | None' = None) -> 'bool' |\n| d11 | False | here | PASS: ctx(config_path: str | None, runtime: openminion.api.runtime.APIRuntime | None, runtime_bootstrap_error: str | None, request_headers: Option | PASS: ctx(config_path: str | None, runtime: openminion.api.runtime.APIRuntime | None, runtime_bootstrap_error: str | None, request_headers: Option |\n| d12 | False | here | PASS: ctxhits=['api\\\\server\\\\dispatch.py:74:APIRouteContext('] | PASS: ctxhits=['api\\\\server\\\\dispatch.py:75:APIRouteContext('] |\n| d13 | False | here | PASS: reqhits=[] | PASS: reqhits=['modules\\\\session\\\\approval.py:13:APPROVAL_EVENT_REQUESTED = \"approval.requested\"', 'modules\\\\session\\\\approval.py:21:\"requested\":  |\n| d14 | False | here | PASS: appendhits=['api\\\\operations\\\\events.py:9:append_session_event,', 'api\\\\operations\\\\events.py:66:def handle_append_session_event(', 'api\\\\op | PASS: appendhits=['api\\\\operations\\\\events.py:9:append_session_event,', 'api\\\\operations\\\\events.py:66:def handle_append_session_event(', 'api\\\\op |\n| d15 | False | here | PASS: TurnHandle(self, *, trace_id: 'str', on_cancel: 'Callable[[str], bool]', background: 'bool' = False, agent_id: 'str' = '', session_id: 'str' | PASS: TurnHandle(self, *, trace_id: 'str', on_cancel: 'Callable[[str], bool]', background: 'bool' = False, agent_id: 'str' = '', session_id: 'str' |\n| d16 | False | here | PASS: req(self, *, tool_name: 'str', consent_preview: 'str', source_callback_id: 'str', timeout_s: 'float', on_event: 'ApprovalEventHook | None' = | PASS: req(self, *, tool_name: 'str', consent_preview: 'str', source_callback_id: 'str', timeout_s: 'float', on_event: 'ApprovalEventHook | None' = |\n| d17 | False | here | PASS: AgentRuntimeManager(self, *, turn_executor: Callable[[openminion.modules.runtime.contracts.TurnRequest, Callable[[openminion.modules.runtime | PASS: AgentRuntimeManager(self, *, turn_executor: Callable[[openminion.modules.runtime.contracts.TurnRequest, Callable[[openminion.modules.runtime |\n| d18 | False | here | PASS: AgentHandle(self, agent_id: str) -> None m=[] || AgentRuntimeManager(self, *, turn_executor: Callable[[openminion.modules.runtime.contracts. | PASS: AgentHandle(self, agent_id: str) -> None m=[] || AgentRuntimeManager(self, *, turn_executor: Callable[[openminion.modules.runtime.contracts. |\n| d19 | False | here | PASS: mods=['app', 'auth', 'dispatch', 'images', 'observability', 'streaming'] names=['APIRuntime', 'Any', 'HTTPStatus', 'Mapping', 'PathLike', 'a | PASS: mods=['app', 'auth', 'dispatch', 'images', 'observability', 'streaming'] names=['APIRuntime', 'Any', 'HTTPStatus', 'Mapping', 'PathLike', 'a |\n| d20 | False | here | PASS: cfg=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-cwjpdu14\\.openminion\\agents.json content={ \"action_policy\": { \"affirmative_tokens\": [ \" | PASS: cfg=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-o9vu0hab\\.openminion\\agents.json content={ \"action_policy\": { \"affirmative_tokens\": [ \" |\n| d21 | False | here | PASS: sessionmods=['__main__', 'capture', 'cli', 'config', 'constants', 'diagnostics', 'fork_restore', 'interfaces', 'project', 'retention', 'runt | PASS: sessionmods=['__main__', 'approval', 'capture', 'cli', 'config', 'constants', 'diagnostics', 'fork_restore', 'interfaces', 'project', 'reten |\n| d22 | True | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | FAIL: ERR TypeError: missing ['config_path']; sig=(config_path: str | None, *, session_id: str, event_type: str, payload: Optional[Mapping[str, An |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | PASS: NO handle_list_pending_approvals module=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\api\\operations\\approve_pe | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-e9l8ty8m\\.openminion\\agents.json |\n| c2 | True | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-e9l8ty8m\\.openminion\\agents.json |\n| c3 | False | here | PASS: init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview',  | PASS: init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview',  |\n| c4 | True | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-e9l8ty8m\\.openminion\\agents.json |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| d1 | True | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-t7sp4usw\\.openminion\\agents.json |\n| d2 | True | here | FAIL: ERR AttributeError: no handle_list_pending_approvals | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-t7sp4usw\\.openminion\\agents.json |\n| d3 | True | here | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-grqy69i7\\.openminion\\agents.json | FAIL: ERR ConfigManagerError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-t7sp4usw\\.openminion\\agents.json |\n| d4 | False | here | PASS: approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_e | PASS: approval_callback = _approval_callback_for_t | runtime=runtime, | request=request, | timeout_seconds=ingress_request.timeout_seco | cancel_e |\n| d5 | False | here | PASS: init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview',  | PASS: init=['self', 'trace_id', 'on_cancel', 'background', 'agent_id', 'session_id', 'request_meta'] req=['self', 'tool_name', 'consent_preview',  |\n| d6 | False | here | FAIL: ERR ModuleNotFoundError: No module named 'openminion.modules.session.approval' | PASS: aae=['sessions', 'session_id', 'phase', 'payload', 'agent_id', 'live'] rec=['event'] exp=['requested_payload', 'now'] lpa=['config_path', 's |\n| d7 | False | here | PASS: hits=sessions.py:127:\"canonical_event_id\": record.canonical_e | PASS: hits=approval.py:30:def approval_canonical_event_id(approval ; approval.py:90:\"\"\"Append one canonical approval event a ; approval.py:103:can |\n| d0 | False | provider-scripted | PASS: cfg=agents.json | PASS: cfg=agents.json |"
+    }
+  ]
+}

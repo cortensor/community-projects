@@ -1,0 +1,16 @@
+{
+  "number": 752,
+  "title": "cli: bare `openminion replay` crashes with AttributeError instead of usage",
+  "url": "https://github.com/openminion/openminion/issues/752",
+  "acceptance_note": "#753 is delivered on dev as `e0aa4b8d552fc8172fb84f1d9579538607a8fdbe` from faust-dark's exact head `40b975d2e48ee5b3c1f1e437abd1b9c243fd7ee9`. The independently tested and landed tree `02c8d4ae51166ff2645894a0f8f06ee4fd861aa0`, both parents and containment are verified. The final parser-only correction, existing-harness controls, accurate note and PR wording are accepted. Current integration: 17 focused tests, critical 559 passed / 4 existing skips, repository Ruff check/format, make lint 4297 and CLI docs108; all18 exact-head hosted checks and seven relevant actual logs passed. Contributor credit, both assignees and the contributor branch are retained.\n\nKeep #752 OPEN, now awaiting published CLI acceptance:\n- Identify a published version containing this merge and a clean installation's Python/OS, import path and installed version.\n- On that installation, bare `openminion replay` must exit 2, print usage naming `replay_command` on stderr, keep stdout empty and avoid traceback/config/runtime/DB construction.\n- Retain `replay --help`, missing-required-argument behavior, supported valid subcommands, and a sibling group's rejection contract.\n- Record exact commands, exit codes, outputs and the no-side-effect evidence. Source checkout/hosted tests alone do not establish installed-release acceptance.\n\nfaust-dark remains the contributor owner; wireindevice remains accountable for release acceptance. No release, main promotion or issue closure was performed.",
+  "merged_prs": [
+    {
+      "number": 753,
+      "merge_sha": "e0aa4b8d552fc8172fb84f1d9579538607a8fdbe",
+      "first_release": "0.1.23"
+    }
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "not_shipped_reason": null
+}

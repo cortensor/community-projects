@@ -1,0 +1,112 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-823-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-823-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-823-a3",
+        "run_id": "784c74e8f9704cc9815d5d8b5a71cafa",
+        "thread_id": "tallyman-issue-823-a3:22593029206d46b082c3c7f57734f283",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20447,
+          "output_tokens": 2340,
+          "cache_read_tokens": 4736,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 11260
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20447",
+        "total_output_tokens_used": "2340",
+        "total_tokens_used": "22787",
+        "elapsed_ms": "11260",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1812.9,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6411efae41354642b39dbb24",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_767a085889fd40ba8db92c4c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4afe0e1906064bb2aca8bc09",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_e1063d6df2b44f37b617f90f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f980cd2cdaa6452abd9c561c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_edc300dfb9bd45f7869ccab7",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_93c9a14d041a4c01b2d7e7ac",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_548cbc90513a4f66be7d5643",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0ed470e4530b4129906a2080",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed=0.1.23 delivered_markers=none | PASS: installed=0.1.24 delivered_markers=_CANCELLED,_PENDING,_read_ssm_command_id |\n| c2 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tr | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tr |\n| c3 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 3, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tr | FAIL: EXC RuntimeError: SSM command outcome is unknown after provider acceptance (cmd-1): Success with ResponseCode=3 |\n| c4 | True | here | FAIL: unknown=[] {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": | FAIL: EXC RuntimeError: SSM command outcome is unknown after provider acceptance (cmd-1): Failed with ResponseCode=0 |\n| c5 | True | here | FAIL: unknown=[] {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": -1, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\" | FAIL: EXC RuntimeError: SSM command outcome is unknown after provider acceptance (cmd-1): Failed (Undeliverable) with ResponseCode=-1 |\n| c6 | True | here | FAIL: unknown=[] {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": | FAIL: EXC RuntimeError: SSM command terminal status invalid (cmd-1): missing |\n| c7 | True | here | FAIL: EXC TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType' | FAIL: EXC RuntimeError: SSM command terminal status invalid (cmd-1): missing |\n| c8 | True | here | FAIL: unknown=[] {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": | FAIL: EXC RuntimeError: SSM command terminal status invalid (cmd-1): bool |\n| c9 | True | here | FAIL: EXC ValueError: invalid literal for int() with base 10: 'abc' | FAIL: EXC RuntimeError: SSM command terminal status invalid (cmd-1): str |\n| c10 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": true, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tru | PASS: {\"argv\": [\"true\"], \"cancelled\": true, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tru |\n| c11 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": true, \"tru | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": true, \"tru |\n| c12 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": true, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tru | PASS: {\"argv\": [\"true\"], \"cancelled\": true, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tru |\n| c13 | False | here | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 7, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tr | PASS: {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 7, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": false, \"tr |\n| c14 | False | here | PASS: get_calls=3 {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\" | PASS: get_calls=3 {\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 0, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\" |\n| c15 | True | here | FAIL: None->no-error; {}->KeyError('Command'); {'Command': None}->TypeError('NoneType' object is not subscriptable); {'Command': {}}->KeyError('Co | FAIL: None->no-error; {}->RuntimeError(SSM send_command response invalid: Command); {'Command': None}->RuntimeError(SSM send_command response inva |\n| c16 | False | here | PASS: raised AccessDeniedException: denied | PASS: raised AccessDeniedException: denied |\n| c17 | False | here | PASS: first={\"argv\": [\"true\"], \"cancelled\": false, \"provider_request_id\": \"cmd-1\", \"return_code\": 4, \"stderr\": \"\", \"stdout\": \"\", \"timed_out\": fals | FAIL: EXC RuntimeError: SSM command outcome is unknown after provider acceptance (cmd-1): Success with ResponseCode=4 |\n| c18 | False | here | FAIL: EXC AccessDeniedException: denied | FAIL: EXC AccessDeniedException: denied |\n| c19 | False | env-missing | FAIL: no AWS credentials or live managed instance here; controlled AWS-client fixtures only | FAIL: no AWS credentials or live managed instance here; controlled AWS-client fixtures only |\n| d1 | False | here | PASS: init=(self, *, targets: 'TargetRegistry | None' = None, transports: 'Mapping[str, TargetTransport] | None' = None, jobs: 'OperationJobStore  | PASS: init=(self, *, targets: 'TargetRegistry | None' = None, transports: 'Mapping[str, TargetTransport] | None' = None, jobs: 'OperationJobStore  |\n| d2 | False | here | PASS: module=Any,Callable,CommandPlan,CommandPlanStore,CredentialRef,EvidenceRecord,EvidenceStore,FileReadTransport,JobStat build_evidence=(reques | PASS: module=Any,Callable,CommandPlan,CommandPlanStore,CredentialRef,EvidenceRecord,EvidenceStore,FileReadTransport,JobStat build_evidence=(reques |\n| d3 | False | here | PASS: contracts=Annotated,AttemptPhase,BaseModel,CancelStatus,ChangePlan,ClaimStatus,CommandPlan,ConfigDict,ConfiguredOperationTarget,ContainerRun | PASS: contracts=Annotated,AttemptPhase,BaseModel,CancelStatus,ChangePlan,ClaimStatus,CommandPlan,ConfigDict,ConfiguredOperationTarget,ContainerRun |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| d2 | False | here | PASS: EXC-TypeError | PASS: EXC-TypeError |\n| d3 | False | here | PASS: (True, 'Canc=EXC-TypeError Time=EXC-TypeError Canc=EXC-TypeError Poll=EXC') | PASS: (True, 'Canc=EXC-TypeError Time=EXC-TypeError Canc=EXC-TypeError Poll=EXC') |\n| d4 | False | here | PASS: (True, 'Miss=EXC-TypeError Nul=EXC-TypeError Bool=EXC-TypeError Str=EXC-TypeError Neg=EXC-TypeError') | PASS: (True, 'Miss=EXC-TypeError Nul=EXC-TypeError Bool=EXC-TypeError Str=EXC-TypeError Neg=EXC-TypeError') |\n| d5 | False | here | PASS: (True, 'svc=Any,Ca | pkg=ALL_OPS_') | PASS: (True, 'svc=Any,Ca | pkg=ALL_OPS_') |\n| d6 | False | here | PASS: (True, \"init=(self, *, targets: 'TargetRegistry | None' = None, transport | meths=cancel_job,close,continue_command_approval,inspect_evidenc | PASS: (True, \"init=(self, *, targets: 'TargetRegistry | None' = None, transport | meths=cancel_job,close,continue_command_approval,inspect_evidenc |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| b1 | True | here | PASS: True | PASS: True |\n| b2 | True | here | PASS: True | PASS: True |\n| b3 | True | here | PASS: True | PASS: True |\n| d_matrix | False | here | PASS: True | PASS: True |\n| d_svc | False | here | PASS: True | PASS: True |\n| d_sigs | False | here | PASS: True | PASS: True |"
+    }
+  ]
+}

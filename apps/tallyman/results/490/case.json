@@ -1,0 +1,16 @@
+{
+  "number": 490,
+  "title": "utility.calculate_expression raises raw Python exceptions for negative powers and complex results",
+  "url": "https://github.com/openminion/openminion/issues/490",
+  "acceptance_note": "Merged #512 as `6cc308787cfaa67efabd2c07ad5d45f29fc10b8a` after independent current-dev integration and all18 exact-head checks. Keeping this report **OPEN / awaiting-release**.\n\nPublished-release verification\n\n- Record the installed published package version and import path. Through the ordinary registered CLI/SDK tool path, verify `0 ** -1` and `(-1) ** 0.5` return structured `INVALID_ARGUMENT`, without raw `ZeroDivisionError`/`TypeError`.\n- Verify `2 ** -1` remains `0.5`, ordinary supported arithmetic works, and division-by-zero, excessive-exponent and unsupported-syntax restrictions remain intact.\n- No release has been published or installed-package qualification claimed by this merge.\n",
+  "merged_prs": [
+    {
+      "number": 512,
+      "merge_sha": "6cc308787cfaa67efabd2c07ad5d45f29fc10b8a",
+      "first_release": "0.1.18"
+    }
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "not_shipped_reason": null
+}

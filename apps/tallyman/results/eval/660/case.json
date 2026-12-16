@@ -1,0 +1,16 @@
+{
+  "number": 660,
+  "title": "Repeated-tool answer-only closeouts omit current-turn user steering",
+  "url": "https://github.com/openminion/openminion/issues/660",
+  "acceptance_note": "Published-package acceptance is now complete. Thanks @nooon41 for the bounded correction and regression controls.\n\nIndependent execution used official PyPI OpenMinion 0.1.20, Python 3.11.15 on macOS arm64. Wheel SHA256: afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19; all 2769 installed package files freshly match the wheel. Tag 85b6ee7031693cb1757df46493ac5d509d03dc03 contains the relevant merged changes. The interpreter is `/Users/j/repos/base/agent-frameworks/workspace-tmp/issue-closure-triage-20261111/venv/bin/python`; `-I`, installed-package preloading and final module-path guards exclude checkout imports.\n\nThe six existing published regression modules passed unchanged: 44 tests, no skips or expected failures. They include six actual `Agent.run` SDK cases using the real OpenAI-compatible HTTP transport to a scripted local server, 22 actual installed adaptive-loop/closeout controls using controlled runtime fixtures, and 16 real queue controls. These are installed execution results, not copied source-CI counts.\n\nFor #660: all eight repeated-tool controls cover circular and duplicate-batch closeouts with no correction, earlier-applied and pending corrections, a correction arriving during retry, and compact retry. They inspect ordered single inclusion in the final tool-free request, preserve original requirements/evidence, retain the allowed-tool set, return the exact controlled answer and execute the underlying lookup only once. Three actual SDK duplicate-batch cases exercise applied/pending/no-steering arrival through real HTTP serialization, queue completion and the returned pickup-code answer. Foreign-scope isolation and application/compensation behavior are checked by the shared budget/queue controls; the budget prerequisite is present in the official release.\n\nThe provider is scripted; this does not establish a live-model success rate. Steering is injected into the real queue at the active brain scope, as in the accepted regression; public ingress/session mapping remains separate. No permissions, stop rules, duplicate suppression, budgets or product code changed, and no assertions were weakened. Earlier source/hosted proof and historical Focus-diagnostic limitations remain separate.\n\nEvidence: `workspace-tmp/issue-closure-followup-20261111/{steering.xml,steering.log,steering-imports.json,installed-bytes-verification.json}`. Closing this report as completed.",
+  "merged_prs": [
+    {
+      "number": 665,
+      "merge_sha": "85383b0ec18d09153a89f2246d17cd60878d8ef6",
+      "first_release": "0.1.19"
+    }
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "not_shipped_reason": null
+}

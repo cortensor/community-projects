@@ -1,0 +1,285 @@
+{
+  "issue": 766,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c4 fails on 0.1.22 and passes on 0.1.23: An agents.json with storage.path=\"\" loads through APIRuntime.from_config_path, closes cleanly and its SQLite file is <data_root>/state/openminion.db.",
+    "c2 fails on 0.1.22 and passes on 0.1.23: resolve_database_path('') resolves to <data_root>/state/openminion.db, identical to resolve_database_path(None).",
+    "c3 fails on 0.1.22 and passes on 0.1.23: build_runtime_storage('') bootstraps the sqlite store without sqlite3.OperationalError and creates <data_root>/state/openminion.db.",
+    "partial: c12 not verifiable here (PostgreSQL-backed storage behaviour is distinguished from the sqlite evidence available in this environment.); c13 not verifiable here (Live-provider behaviour is distinguished from the local scripted endpoint available in this environment.)"
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "prev": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c4",
+        "claim": "An agents.json with storage.path=\"\" loads through APIRuntime.from_config_path, closes cleanly and its SQLite file is <data_root>/state/openminion.db.",
+        "pass": false,
+        "observed": "OperationalError: unable to open database file",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c2",
+        "claim": "resolve_database_path('') resolves to <data_root>/state/openminion.db, identical to resolve_database_path(None).",
+        "pass": false,
+        "observed": "resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c2\\data | resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c2\\data\\state\\openminion.db | expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c2\\data\\state\\openminion.db",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "build_runtime_storage('') bootstraps the sqlite store without sqlite3.OperationalError and creates <data_root>/state/openminion.db.",
+        "pass": false,
+        "observed": "OperationalError: unable to open database file",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The actual command and result proving the imported package comes from the installed release are recorded.",
+        "pass": true,
+        "observed": "$ python -c 'import openminion; ...' rc=0 out=0.1.22 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A spaced filename is preserved as its own file under data_root instead of collapsing to the data root or the default database file.",
+        "pass": true,
+        "observed": "resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A whitespace-only storage path is not treated as an omitted path (it stays distinct from the default database file).",
+        "pass": true,
+        "observed": "resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c6\\data (name='data') treated_as_omission=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The existing containment refusal is intact: a relative storage path escaping data_root is rejected with a data_root error.",
+        "pass": true,
+        "observed": "relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c11\\data), got C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c11\\escape.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The existing absolute-path policy is preserved: an explicit absolute path is kept verbatim outside data_root.",
+        "pass": true,
+        "observed": "resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c10\\explicit_absolute.db preserved=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "The published release under test is recorded with version, install source, Python/OS and imported package location.",
+        "pass": true,
+        "observed": "version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_pkgs=True git_checkout=False install_source=no dist-info",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An omitted storage path still resolves to <data_root>/state/openminion.db.",
+        "pass": true,
+        "observed": "resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c5\\data\\state\\openminion.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "An explicit relative storage path still resolves under data_root as <data_root>/rel.db.",
+        "pass": true,
+        "observed": "resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c8\\data\\rel.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "An explicit pathlib.Path storage value resolves identically to its string form.",
+        "pass": true,
+        "observed": "resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4\\c9\\data\\rel2.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "PostgreSQL-backed storage behaviour is distinguished from the sqlite evidence available in this environment.",
+        "pass": false,
+        "observed": "not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is verified here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c13",
+        "claim": "Live-provider behaviour is distinguished from the local scripted endpoint available in this environment.",
+        "pass": false,
+        "observed": "not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c15",
+        "claim": "The probe's temporary artefacts are removed and the cleanup is recorded.",
+        "pass": true,
+        "observed": "removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_oxtk78j4 still_exists=False runtime_db_removed=None",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 5.7,
+    "stdout_tail": "file under data_root instead of collapsing to the data root or the default database file.\", \"pass\": true, \"observed\": \"resolve(' spaced.db ')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c7\\\\data\\\\ spaced.db  (name=' spaced.db ') under_data_root=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A whitespace-only storage path is not treated as an omitted path (it stays distinct from the default database file).\", \"pass\": true, \"observed\": \"resolve(' ')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c6\\\\data (name='data') treated_as_omission=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The existing containment refusal is intact: a relative storage path escaping data_root is rejected with a data_root error.\", \"pass\": true, \"observed\": \"relative escape refused: ConfigError: database_path must be under data_root (C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c11\\\\data), got C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c11\\\\escape.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The existing absolute-path policy is preserved: an explicit absolute path is kept verbatim outside data_root.\", \"pass\": true, \"observed\": \"resolve(abs)->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c10\\\\explicit_absolute.db preserved=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"The published release under test is recorded with version, install source, Python/OS and imported package location.\", \"pass\": true, \"observed\": \"version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.22\\\\Lib\\\\site-packages\\\\openminion\\\\__init__.py site_pkgs=True git_checkout=False install_source=no dist-info\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An omitted storage path still resolves to <data_root>/state/openminion.db.\", \"pass\": true, \"observed\": \"resolve(None)->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c5\\\\data\\\\state\\\\openminion.db expected=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c5\\\\data\\\\state\\\\openminion.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"An explicit relative storage path still resolves under data_root as <data_root>/rel.db.\", \"pass\": true, \"observed\": \"resolve('rel.db')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c8\\\\data\\\\rel.db expected=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c8\\\\data\\\\rel.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"An explicit pathlib.Path storage value resolves identically to its string form.\", \"pass\": true, \"observed\": \"resolve(Path('rel2.db'))->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c9\\\\data\\\\rel2.db | resolve('rel2.db')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4\\\\c9\\\\data\\\\rel2.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"PostgreSQL-backed storage behaviour is distinguished from the sqlite evidence available in this environment.\", \"pass\": false, \"observed\": \"not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is verified here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Live-provider behaviour is distinguished from the local scripted endpoint available in this environment.\", \"pass\": false, \"observed\": \"not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The probe's temporary artefacts are removed and the cleanup is recorded.\", \"pass\": true, \"observed\": \"removed=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_oxtk78j4 still_exists=False runtime_db_removed=None\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c4",
+        "claim": "An agents.json with storage.path=\"\" loads through APIRuntime.from_config_path, closes cleanly and its SQLite file is <data_root>/state/openminion.db.",
+        "pass": true,
+        "observed": "storage.path='' -> APIRuntime ok, closed=close, db_exists=True, sqlite_header=True, tables=20, db=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-8p7r9nxl\\.openminion\\state\\openminion.db",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c2",
+        "claim": "resolve_database_path('') resolves to <data_root>/state/openminion.db, identical to resolve_database_path(None).",
+        "pass": true,
+        "observed": "resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c2\\data\\state\\openminion.db | resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c2\\data\\state\\openminion.db | expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c2\\data\\state\\openminion.db",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "build_runtime_storage('') bootstraps the sqlite store without sqlite3.OperationalError and creates <data_root>/state/openminion.db.",
+        "pass": true,
+        "observed": "build_runtime_storage('') ok, closed=close, db_exists=True, db=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c3\\data\\state\\openminion.db",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The actual command and result proving the imported package comes from the installed release are recorded.",
+        "pass": true,
+        "observed": "$ python -c 'import openminion; ...' rc=0 out=0.1.23 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A spaced filename is preserved as its own file under data_root instead of collapsing to the data root or the default database file.",
+        "pass": true,
+        "observed": "resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A whitespace-only storage path is not treated as an omitted path (it stays distinct from the default database file).",
+        "pass": true,
+        "observed": "resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c6\\data (name='data') treated_as_omission=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The existing containment refusal is intact: a relative storage path escaping data_root is rejected with a data_root error.",
+        "pass": true,
+        "observed": "relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c11\\data), got C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c11\\escape.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The existing absolute-path policy is preserved: an explicit absolute path is kept verbatim outside data_root.",
+        "pass": true,
+        "observed": "resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c10\\explicit_absolute.db preserved=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "The published release under test is recorded with version, install source, Python/OS and imported package location.",
+        "pass": true,
+        "observed": "version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_pkgs=True git_checkout=False install_source=no dist-info",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An omitted storage path still resolves to <data_root>/state/openminion.db.",
+        "pass": true,
+        "observed": "resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c5\\data\\state\\openminion.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "An explicit relative storage path still resolves under data_root as <data_root>/rel.db.",
+        "pass": true,
+        "observed": "resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c8\\data\\rel.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "An explicit pathlib.Path storage value resolves identically to its string form.",
+        "pass": true,
+        "observed": "resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\c9\\data\\rel2.db",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "PostgreSQL-backed storage behaviour is distinguished from the sqlite evidence available in this environment.",
+        "pass": false,
+        "observed": "not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is verified here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c13",
+        "claim": "Live-provider behaviour is distinguished from the local scripted endpoint available in this environment.",
+        "pass": false,
+        "observed": "not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c15",
+        "claim": "The probe's temporary artefacts are removed and the cleanup is recorded.",
+        "pass": true,
+        "observed": "removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko still_exists=False runtime_db_removed=True",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 7.1,
+    "stdout_tail": "file under data_root instead of collapsing to the data root or the default database file.\", \"pass\": true, \"observed\": \"resolve(' spaced.db ')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c7\\\\data\\\\ spaced.db  (name=' spaced.db ') under_data_root=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A whitespace-only storage path is not treated as an omitted path (it stays distinct from the default database file).\", \"pass\": true, \"observed\": \"resolve(' ')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c6\\\\data (name='data') treated_as_omission=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The existing containment refusal is intact: a relative storage path escaping data_root is rejected with a data_root error.\", \"pass\": true, \"observed\": \"relative escape refused: ConfigError: database_path must be under data_root (C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c11\\\\data), got C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c11\\\\escape.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The existing absolute-path policy is preserved: an explicit absolute path is kept verbatim outside data_root.\", \"pass\": true, \"observed\": \"resolve(abs)->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c10\\\\explicit_absolute.db preserved=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"The published release under test is recorded with version, install source, Python/OS and imported package location.\", \"pass\": true, \"observed\": \"version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.23\\\\Lib\\\\site-packages\\\\openminion\\\\__init__.py site_pkgs=True git_checkout=False install_source=no dist-info\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An omitted storage path still resolves to <data_root>/state/openminion.db.\", \"pass\": true, \"observed\": \"resolve(None)->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c5\\\\data\\\\state\\\\openminion.db expected=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c5\\\\data\\\\state\\\\openminion.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"An explicit relative storage path still resolves under data_root as <data_root>/rel.db.\", \"pass\": true, \"observed\": \"resolve('rel.db')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c8\\\\data\\\\rel.db expected=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c8\\\\data\\\\rel.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"An explicit pathlib.Path storage value resolves identically to its string form.\", \"pass\": true, \"observed\": \"resolve(Path('rel2.db'))->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c9\\\\data\\\\rel2.db | resolve('rel2.db')->C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko\\\\c9\\\\data\\\\rel2.db\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"PostgreSQL-backed storage behaviour is distinguished from the sqlite evidence available in this environment.\", \"pass\": false, \"observed\": \"not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is verified here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Live-provider behaviour is distinguished from the local scripted endpoint available in this environment.\", \"pass\": false, \"observed\": \"not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The probe's temporary artefacts are removed and the cleanup is recorded.\", \"pass\": true, \"observed\": \"removed=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\om766_probe_g3p0okko still_exists=False runtime_db_removed=True\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": " 1, 'channels': 1}\n2026-12-15 09:44:14,493 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 104, 'providers_loaded': 11}\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.schemas\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.tables\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.types\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.constraints\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.defaults\n2026-12-15 09:44:14,814 INFO alembic.runtime.plugins: setup plugin alembic.autogenerate.comments\n2026-12-15 09:44:14,856 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 09:44:14,856 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 09:44:14,865 INFO alembic.runtime.migration: Running upgrade  -> 0001_baseline\n2026-12-15 09:44:14,895 INFO alembic.runtime.migration: Running upgrade 0001_baseline -> 0002_blockchain_confirmations\n2026-12-15 09:44:14,941 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 09:44:14,944 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 09:44:14,978 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 1: v1_baseline\n2026-12-15 09:44:14,981 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 2: v2_candidate_meta\n2026-12-15 09:44:14,981 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 3: v3_record_last_hit\n2026-12-15 09:44:14,981 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 4: v4_record_supersession_reason\n2026-12-15 09:44:14,981 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 5: v5_record_tiering\n2026-12-15 09:44:14,981 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 6: v6_record_delete_audit\n2026-12-15 09:44:14,983 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 7: v7_record_bitemporal\n2026-12-15 09:44:14,983 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 8: v8_record_goal_tag\n2026-12-15 09:44:14,983 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 9: v9_record_namespace\n2026-12-15 09:44:14,983 INFO openminion.modules.memory.storage.sqlite.migrations: Applying migration 10: v10_capture_bundle_receipts\n2026-12-15 09:44:15,006 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 09:44:15,006 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 09:44:15,012 INFO alembic.runtime.migration: Running upgrade  -> 0001_baseline\n2026-12-15 09:44:15,096 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-15 09:44:15,101 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_g3p0okko\\home path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-15 09:44:15,102 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-15 09:44:15,111 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-15T08:44:15.111417+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-15T08:44:15.111417+00:00\"}\n2026-12-15 09:44:15,111 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "afbce32da9e8b9ea1c7b5ce64261516c1ea7678061f336cb288662c32704cce2",
+  "decided_at": "2026-12-15T08:44:16+00:00"
+}

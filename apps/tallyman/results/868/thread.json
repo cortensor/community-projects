@@ -1,0 +1,24 @@
+{
+  "number": 868,
+  "title": "Security repair child scope overwrites concurrently committed task metadata",
+  "url": "https://github.com/openminion/openminion/issues/868",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:runtime",
+    "status:awaiting-release"
+  ],
+  "body": "Outside-merge review of #860, head 6b119786725c629c65c8fc35ef92ee9aaf6bf775. The affected policy, lifecycle repository and agent caller files survive byte-identically on dev 4bdc03a5a5e061f0b5df132c5c9adb220daf3ca8.\n\n`security_repair_child_scope` reads task metadata and replaces the complete snapshot with `update_task_metadata` on entry. On exit it reads/checks the active binding and then replaces another full snapshot. The check and replacement are not atomic. The actual callers are the delegated repair and artifact-review paths in tools/agent/plugin.py; the repository UPDATE has no compare-and-swap.\n\nA controlled test using two actual TaskManager/SQLite connections to the same database reproduced both cases:\n- A peer commits an unrelated metadata field between entry's read and write; entering the scope erases that field.\n- A peer commits an unrelated field and a newer security_repair_child binding between cleanup's read/check and write; exiting the old scope erases both.\n- With no interleaving, ordinary cleanup removes the original binding as expected.\n\nThis is deterministic store-boundary evidence, not a live production incident. The existing 429 relevant local controls pass but do not cover these interleavings.\n\nPlease correct the existing scope owner using the existing transactional `mutate_task_metadata` operation. Perform binding admission and conditional removal against the metadata read inside that transaction; preserve unrelated fields and a newer binding. Preserve child authority, checkpoint identity, worktree/read-only restrictions and cleanup after successful and failing child calls. Add small real-store interleaving controls that fail with the current owner, plus the healthy cleanup neighbor. Do not add a second metadata/lease owner, retry, broad exception suppression or relaxed gate. wireindevice is accountable; a concrete implementation claim should include scope and ETA. Keep this issue open through delivery and published acceptance.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T07:04:28Z",
+      "body": "Maintainer implementation claim: I am taking the bounded #868 correction in `security_repair_child_scope`, using the existing transactional `mutate_task_metadata` owner for entry and conditional cleanup. No active contributor claim or open linked PR is present at intake. I will preserve binding identity, child/read-only authority, and exception propagation, add deterministic two-connection regression controls plus cleanup neighbors, and run the current critical and quality gates. Target: a reviewable PR in this work session; hosted checks remain a delivery gate. No broader metadata rewrite or release claim.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T07:47:04Z",
+      "body": "Delivered to dev through #964, merge `c80605e13eb22fa2280f6c1cfbe9ca65676b8bef`, from head `af019d759fd8e1ea1bc15fc09496c994ad2374e1` on `75575ce67fc210fa421b9dc2878494e354b405f4`. The independently tested and landed tree is `9a8d06ab440de79875bc2a4a7da00ac720210997`; both parents and containment verified.\n\nThe existing scope now uses transactional metadata mutation on entry and conditional cleanup. The three real-SQLite interleaving controls fail on the original owner and pass with the fix. Seven new controls, 161 focused/caller checks, 561 critical checks (four existing skips), quality gates and all 18 exact-head hosted checks pass. Actual hosted Python: 22,674 passed, 24 skipped, 1,793 deselected, one existing xfail. The local full run's four missing-interpreter-path setup failures are retained in the PR evidence; all 11 affected env-guard tests passed after correcting the isolated checkout setup, without source/assertion changes.\n\nKeep this issue OPEN, awaiting release. Published acceptance:\n- Identify an official wheel/sdist containing this exact fix and verify the artifact/version provenance.\n- Exercise scope admission and cleanup through two managers on the same SQLite database: preserve a peer field on entry, preserve a peer field on cleanup, and preserve a newer child binding.\n- Confirm normal and failing child cleanup, checkpoint/parent/target/workspace identity and read-only review restrictions on that published package.\n\nThis is dev delivery and controlled source/caller evidence, not installed-package or live-provider acceptance. wireindevice retains follow-through.\n"
+    }
+  ]
+}

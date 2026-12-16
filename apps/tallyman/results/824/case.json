@@ -1,0 +1,16 @@
+{
+  "number": 824,
+  "title": "memory: purge_soft_deleted compares expires_at as text, deleting live offset/non-expiry records and skipping expired offset/Z records",
+  "url": "https://github.com/openminion/openminion/issues/824",
+  "acceptance_note": "Delivered #829 into dev as 6d67500f59214e4019c635d16714c5525c2c9110 from exact head 34b0003022a052e87b7a00a8c1492b16058e1042. The independently tested integration tree equals the landed tree, and both parents/containment were verified. Physical memory garbage collection now reuses the canonical expiry predicates, preserving future/invalid/non-expiring rows and deleting expired/equal instants. Focused controls, current critical559/4 existing skips, repository Ruff check/format, make lint4294 and all18 exact-head hosted checks passed, with actual relevant logs inspected.\n\nThis issue stays OPEN awaiting published-package acceptance. Verify the published version contains this merge; exercise future/past offset and fractional boundaries, equality, invalid/non-expiring values, and existing supersession/candidate/artifact protections on the claimed backend. Report the installed version, backend and results.\n\nLBCron retains implementation credit and the contributor branch; wireindevice remains accountable. Dev delivery is not installed-package or live-provider acceptance.",
+  "merged_prs": [
+    {
+      "number": 829,
+      "merge_sha": "6d67500f59214e4019c635d16714c5525c2c9110",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

@@ -1,0 +1,71 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "The published openminion artifact under test is identified by version and module.",
+      "pass": true,
+      "observed": "openminion==0.1.27 store=store.py",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "Creating and closing an in-memory SQLiteSessionStore removes the owned 'openminion-session-store-*' temporary directory.",
+      "pass": true,
+      "observed": "prefix_ok=1 existed=1 exists_after_close=0",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "Closing an in-memory SQLiteSessionStore twice is idempotent and releases the owned temporary-root reference.",
+      "pass": true,
+      "observed": "absent_after_first=1 absent_after_second=1 second_close_error=None ref_released=1",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "A construction failure after the temporary root is created still removes that directory and closes the record store before re-raising.",
+      "pass": true,
+      "observed": "_migrate:raised=RuntimeError/leaked=0/conn=closed | _finalize_module_metadata:raised=RuntimeError/leaked=0/conn=closed | _initialize_store_components:raised=RuntimeError/leaked=0/conn=closed",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "A caller-supplied persistent database path and its directory are untouched by close() and no owned session temp directory is created for it.",
+      "pass": true,
+      "observed": "db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c6",
+      "claim": "When removal of the owned temp directory fails, a later explicit close() still removes it.",
+      "pass": true,
+      "observed": "first_close_error=PermissionError dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=1",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "Live PostgreSQL qualification of the session store (PostgreSQL-shaped injected stores are not live qualification).",
+      "pass": false,
+      "observed": "live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432)",
+      "bug_specific": false,
+      "scope": "env-missing"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 3.3,
+  "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The published openminion artifact under test is identified by version and module.\", \"pass\": true, \"observed\": \"openminion==0.1.27 store=store.py\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Creating and closing an in-memory SQLiteSessionStore removes the owned 'openminion-session-store-*' temporary directory.\", \"pass\": true, \"observed\": \"prefix_ok=1 existed=1 exists_after_close=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Closing an in-memory SQLiteSessionStore twice is idempotent and releases the owned temporary-root reference.\", \"pass\": true, \"observed\": \"absent_after_first=1 absent_after_second=1 second_close_error=None ref_released=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A construction failure after the temporary root is created still removes that directory and closes the record store before re-raising.\", \"pass\": true, \"observed\": \"_migrate:raised=RuntimeError/leaked=0/conn=closed | _finalize_module_metadata:raised=RuntimeError/leaked=0/conn=closed | _initialize_store_components:raised=RuntimeError/leaked=0/conn=closed\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A caller-supplied persistent database path and its directory are untouched by close() and no owned session temp directory is created for it.\", \"pass\": true, \"observed\": \"db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"When removal of the owned temp directory fails, a later explicit close() still removes it.\", \"pass\": true, \"observed\": \"first_close_error=PermissionError dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Live PostgreSQL qualification of the session store (PostgreSQL-shaped injected stores are not live qualification).\", \"pass\": false, \"observed\": \"live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432)\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+  "stderr_tail": ""
+}

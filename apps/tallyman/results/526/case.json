@@ -1,0 +1,21 @@
+{
+  "number": 526,
+  "title": "[0.1.15] examples/sdk/delegation.py --mode handoff always ends at a policy confirmation, and Handoff has no way to declare the handoff's risk",
+  "url": "https://github.com/openminion/openminion/issues/526",
+  "acceptance_note": "Thanks @0xmago77 — #728 is now merged into dev as `9482b900f105f960a1c7053108b6cce3297997cd` from reviewed head `dec26dc67a577abd16fd6a653ce4671456ebd7c2`. The landed tree matches the tested integration. The example checks the actual confirmation outcome before the selected approval option: real denial gets denial output without pause guidance; an ordinary answer with no confirmation stays unchanged for deny, allow_once and pause. Approval scope, one-time consumption and target-execution boundaries are unchanged.\n\nIndependent source/integration evidence: 11 focused controls; previous-printer substitution fails deny/no-confirmation with five neighboring controls passing; critical559/four existing skips, Ruff check/format, make lint and CLI documentation checks pass. All18 exact-head hosted checks passed, with actual relevant logs and matching checkout parents/tree verified. This is source delivery, not published-package acceptance.\n\nKeeping #526 OPEN awaiting release. After a release containing this merge, record the official package version/digest and matching example revision, then verify the real denied-result output has no pause/waiting-thread guidance and no target execution. Also verify an ordinary no-confirmation answer is printed unchanged under all three approval choices with zero callbacks and zero target runs. Preserve the earlier accepted pause/allow_once, kept-open waiting-thread continuation, unrelated-tool refusal and repeated-handoff refusal evidence; repeat only where the released revision changes those contracts. Record actual Agent/APIRuntime and installed-package evidence separately from live-provider results. Existing contributor credit and maintainer accountability remain.\n",
+  "merged_prs": [
+    {
+      "number": 656,
+      "merge_sha": "dc814e35f453d11817746f666b4311cee0df25ae",
+      "first_release": "0.1.19"
+    },
+    {
+      "number": 728,
+      "merge_sha": "9482b900f105f960a1c7053108b6cce3297997cd",
+      "first_release": "0.1.21"
+    }
+  ],
+  "r_prev": "0.1.20",
+  "r_fix": "0.1.21",
+  "not_shipped_reason": null
+}

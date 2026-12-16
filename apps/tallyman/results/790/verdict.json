@@ -1,0 +1,235 @@
+{
+  "issue": 790,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.23; the probe does not detect the original defect",
+    "unconfirmed: c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A tool-result string longer than the 1200-char cap is rendered with truncation facts naming the field, the kept length and the original total length.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A tool-result sequence longer than the item cap is rendered with truncation facts reporting the kept item count and the original item count.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A long tool error message is rendered with truncation facts for the error message field while the error code is preserved.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "When many fields are truncated the per-field truncation facts stay bounded and the omitted field count is reported.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A truncated file-module tool result carries a reference hint naming the source path.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A truncated tool result with a supported canonical artifact reference carries that reference as a usable reference hint.",
+        "pass": false,
+        "observed": "EXC ValidationError: 3 validation errors for ActionResult command_id String should have at least 1 character [",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An ordinary untruncated tool result is passed through unchanged and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "An untruncated error tool result preserves its error code, error message and error status and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "An approval-pending tool result preserves its approval status and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC AssertionError: no approval status literal and no approval field; statuses=['success', 'retry', 'failed', ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A screenshot is attached as a separate vision content part and the text part keeps its truncation facts.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A real truncated tool result reaches the provider chat/completions request carrying truncation facts with accurate kept and original bounds.",
+        "pass": false,
+        "observed": "EXC AssertionError: tool message has no truncation object: For a clarification or new input with a CURRENT TAS",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c12",
+        "claim": "The configured tool-message caps are unchanged by the fix (string 1200, sequence 16, depth 8).",
+        "pass": true,
+        "observed": "STRING=1200 SEQUENCE=16 DEPTH=8",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 43.3,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A tool-result string longer than the 1200-char cap is rendered with truncation facts naming the field, the kept length and the original total length.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A tool-result sequence longer than the item cap is rendered with truncation facts reporting the kept item count and the original item count.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A long tool error message is rendered with truncation facts for the error message field while the error code is preserved.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"When many fields are truncated the per-field truncation facts stay bounded and the omitted field count is reported.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A truncated file-module tool result carries a reference hint naming the source path.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A truncated tool result with a supported canonical artifact reference carries that reference as a usable reference hint.\", \"pass\": false, \"observed\": \"EXC ValidationError: 3 validation errors for ActionResult command_id String should have at least 1 character [\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An ordinary untruncated tool result is passed through unchanged and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"An untruncated error tool result preserves its error code, error message and error status and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"An approval-pending tool result preserves its approval status and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC AssertionError: no approval status literal and no approval field; statuses=['success', 'retry', 'failed', \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A screenshot is attached as a separate vision content part and the text part keeps its truncation facts.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A real truncated tool result reaches the provider chat/completions request carrying truncation facts with accurate kept and original bounds.\", \"pass\": false, \"observed\": \"EXC AssertionError: tool message has no truncation object: For a clarification or new input with a CURRENT TAS\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The configured tool-message caps are unchanged by the fix (string 1200, sequence 16, depth 8).\", \"pass\": true, \"observed\": \"STRING=1200 SEQUENCE=16 DEPTH=8\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A tool-result string longer than the 1200-char cap is rendered with truncation facts naming the field, the kept length and the original total length.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A tool-result sequence longer than the item cap is rendered with truncation facts reporting the kept item count and the original item count.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A long tool error message is rendered with truncation facts for the error message field while the error code is preserved.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "When many fields are truncated the per-field truncation facts stay bounded and the omitted field count is reported.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A truncated file-module tool result carries a reference hint naming the source path.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A truncated tool result with a supported canonical artifact reference carries that reference as a usable reference hint.",
+        "pass": false,
+        "observed": "EXC ValidationError: 3 validation errors for ActionResult command_id String should have at least 1 character [",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An ordinary untruncated tool result is passed through unchanged and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "An untruncated error tool result preserves its error code, error message and error status and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "An approval-pending tool result preserves its approval status and carries no truncation block.",
+        "pass": false,
+        "observed": "EXC AssertionError: no approval status literal and no approval field; statuses=['success', 'retry', 'failed', ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A screenshot is attached as a separate vision content part and the text part keeps its truncation facts.",
+        "pass": false,
+        "observed": "EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A real truncated tool result reaches the provider chat/completions request carrying truncation facts with accurate kept and original bounds.",
+        "pass": false,
+        "observed": "EXC AssertionError: tool message has no truncation object: For a clarification or new input with a CURRENT TAS",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c12",
+        "claim": "The configured tool-message caps are unchanged by the fix (string 1200, sequence 16, depth 8).",
+        "pass": true,
+        "observed": "STRING=1200 SEQUENCE=16 DEPTH=8",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 42.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A tool-result string longer than the 1200-char cap is rendered with truncation facts naming the field, the kept length and the original total length.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A tool-result sequence longer than the item cap is rendered with truncation facts reporting the kept item count and the original item count.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A long tool error message is rendered with truncation facts for the error message field while the error code is preserved.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"When many fields are truncated the per-field truncation facts stay bounded and the omitted field count is reported.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A truncated file-module tool result carries a reference hint naming the source path.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A truncated tool result with a supported canonical artifact reference carries that reference as a usable reference hint.\", \"pass\": false, \"observed\": \"EXC ValidationError: 3 validation errors for ActionResult command_id String should have at least 1 character [\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An ordinary untruncated tool result is passed through unchanged and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"An untruncated error tool result preserves its error code, error message and error status and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"An approval-pending tool result preserves its approval status and carries no truncation block.\", \"pass\": false, \"observed\": \"EXC AssertionError: no approval status literal and no approval field; statuses=['success', 'retry', 'failed', \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A screenshot is attached as a separate vision content part and the text part keeps its truncation facts.\", \"pass\": false, \"observed\": \"EXC ValidationError: 1 validation error for ActionResult command_id String should have at least 1 character [t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A real truncated tool result reaches the provider chat/completions request carrying truncation facts with accurate kept and original bounds.\", \"pass\": false, \"observed\": \"EXC AssertionError: tool message has no truncation object: For a clarification or new input with a CURRENT TAS\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The configured tool-message caps are unchanged by the fix (string 1200, sequence 16, depth 8).\", \"pass\": true, \"observed\": \"STRING=1200 SEQUENCE=16 DEPTH=8\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "cb4abffec5f71bc5ab4881abeca20cd911c3465db154a7f89766fa94104d648c",
+  "decided_at": "2026-12-14T22:10:11+00:00"
+}

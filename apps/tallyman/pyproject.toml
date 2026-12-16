@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tallyman"
+version = "0.1.0"
+description = "Checks shipped OpenMinion fixes against the maintainer's acceptance notes on the published wheel, with the previous release as a negative control."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "openminion==0.1.26",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+mcp = ["mcp>=2.3"]
+
+[project.scripts]
+tallyman = "tallyman.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tallyman"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

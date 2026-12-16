@@ -1,0 +1,18 @@
+{
+  "number": 663,
+  "title": "Reject malformed RPC nonce values during blockchain preparation and send checks",
+  "url": "https://github.com/openminion/openminion/issues/663",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "status:awaiting-release"
+  ],
+  "body": "On dev `9ea40b172e270b12ad1abcdc0cc9913e6a5339fd`, a malformed RPC nonce can produce a successful transaction preparation. The preparation's digest then describes an integer the node never returned.\n\nI called the public native-transfer preparation with the real Web3 client and a controlled JSON-RPC provider. For the same request and all other responses identical:\n\n- Valid hex quantities `\"0x9\"` and `\"0x1\"` prepared nonce 9 and 1.\n- JSON boolean `true` and JSON number `1.75` each prepared nonce 1, successfully simulated, and returned exactly the digest of the valid `\"0x1\"` control.\n- JSON `null` escaped as TypeError before simulation.\n\nIn `tools/blockchain/runtime.py`, `_build_prepared_transaction` applies `int()` to the result of `eth.get_transaction_count(sender, \"pending\")` after the protected provider call. The send-time pending nonce check also coerces the provider result. The simulation here was local. No signing, broadcast or on-chain effect was exercised.\n\nPlease reject malformed pending nonce observations at the existing chain-read owner in preparation and in the pre-sign check. Keep supported Web3 integer results, valid zero, canonical decimal serialization, exact persisted digest and one-time authorization. Use the existing structured provider-failure result. Cover a valid control, falsey/malformed quantities and absence of simulation or submission on the affected path. No new transaction framework or broad retry is needed.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-19T02:07:43Z",
+      "body": "LBCron’s #799 is delivered to dev as b634792a6f13ad242bb529e4e54a696a0df43d61. Exact head e6cce239c0926165c6c9732e82210a9e7ee8ef67, reviewed/tested/landed tree f45d59aff8f9b98455b324fbd948f44cecc40a38 and both merge parents/containment were verified. Independent prepare/send controls: 68 passed; critical paths: 559 passed with 4 existing skips; repository Ruff check/format and make lint passed. All 18 exact-head hosted checks succeeded, with actual relevant logs verified. Replacing the runtime owner with the exact base detects the malformed observations; restoring the head passes. This is core trust-boundary work despite the PR checklist’s N/A wording: preparation and authorized pre-sign callers, malformed provider data, digest persistence, failure receipts, grant consumption and absence of broadcast were explicitly reviewed.\n\nKeep this issue OPEN awaiting published-package acceptance. On the release that includes this merge, record package version/platform and verify valid zero/positive nonce serialization and digest; reject boolean, float, null, negative and malformed observations in preparation and pre-sign checks with structured chain_read failure, no simulation/submission, and preserved one-time authorization/terminal receipt. A controlled JSON-RPC provider is sufficient for this acceptance; do not perform a live transaction just to qualify it. No installed-package or live-chain verification is claimed here. LBCron retains implementation credit and branch ownership; wireindevice retains maintainer accountability."
+    }
+  ]
+}

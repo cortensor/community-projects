@@ -1,0 +1,138 @@
+{
+  "issue": 1133,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c2 fails on published 0.1.27: The published guide explicitly states that the doctor session check does not establish session existence, ownership or reachability. — observed: guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not establish existence, ownership or reachability | shipped tex"
+  ],
+  "r_prev": "0.1.26",
+  "r_fix": "0.1.27",
+  "prev": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The published release ships guide text explaining Cortensor session-id resolution: the session_id ordering and its default of 1.",
+        "pass": true,
+        "observed": "adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\"session_retry_rounds\"), default_value=_as_int(config.get(\"session_retry_rounds\"), 1), ) failures: list[str] = [] url =",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The published guide explicitly states that the doctor session check does not establish session existence, ownership or reachability.",
+        "pass": false,
+        "observed": "guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not establish existence, ownership or reachability | shipped text files=5599 (.md=5) | RECORD entries=2819 (.md/.rst=5, docs/*=0) | dist-info=openminion-0.1.26.dist",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The fix changed no runtime behavior: the default Cortensor session_id is still 1 and probe_provider_session on an unconfigured config still reports ok '(1)'.",
+        "pass": true,
+        "observed": "id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The published release notes for this release record the #1133 documentation correction of the Cortensor session check.",
+        "pass": true,
+        "observed": "RECORD | openminion/modules/memory/consolidation_cli.py,sha256=hJ2oZPzWOH6C50R7-z6JFR6gY0nQsgJL-eUlaqmmmyc,11334",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A live Cortensor session existence/ownership/reachability check is performed and passes against the real Cortensor service.",
+        "pass": false,
+        "observed": "live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a separate live check - source delivery is neither published acceptance nor a live check",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c6",
+        "claim": "The public 'openminion doctor' CLI surface reports the Cortensor session check.",
+        "pass": false,
+        "observed": "rc=2 | ",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 19.7,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The published release ships guide text explaining Cortensor session-id resolution: the session_id ordering and its default of 1.\", \"pass\": true, \"observed\": \"adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\\\"session_retry_rounds\\\"), default_value=_as_int(config.get(\\\"session_retry_rounds\\\"), 1), ) failures: list[str] = [] url =\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The published guide explicitly states that the doctor session check does not establish session existence, ownership or reachability.\", \"pass\": false, \"observed\": \"guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not establish existence, ownership or reachability | shipped text files=5599 (.md=5) | RECORD entries=2819 (.md/.rst=5, docs/*=0) | dist-info=openminion-0.1.26.dist\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The fix changed no runtime behavior: the default Cortensor session_id is still 1 and probe_provider_session on an unconfigured config still reports ok '(1)'.\", \"pass\": true, \"observed\": \"id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The published release notes for this release record the #1133 documentation correction of the Cortensor session check.\", \"pass\": true, \"observed\": \"RECORD | openminion/modules/memory/consolidation_cli.py,sha256=hJ2oZPzWOH6C50R7-z6JFR6gY0nQsgJL-eUlaqmmmyc,11334\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A live Cortensor session existence/ownership/reachability check is performed and passes against the real Cortensor service.\", \"pass\": false, \"observed\": \"live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a separate live check - source delivery is neither published acceptance nor a live check\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The public 'openminion doctor' CLI surface reports the Cortensor session check.\", \"pass\": false, \"observed\": \"rc=2 | \", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.27",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The published release ships guide text explaining Cortensor session-id resolution: the session_id ordering and its default of 1.",
+        "pass": true,
+        "observed": "adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\"session_retry_rounds\"), default_value=_as_int(config.get(\"session_retry_rounds\"), 1), ) failures: list[str] = [] url =",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The published guide explicitly states that the doctor session check does not establish session existence, ownership or reachability.",
+        "pass": false,
+        "observed": "guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not establish existence, ownership or reachability | shipped text files=5599 (.md=5) | RECORD entries=2819 (.md/.rst=5, docs/*=0) | dist-info=openminion-0.1.27.dist",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The fix changed no runtime behavior: the default Cortensor session_id is still 1 and probe_provider_session on an unconfigured config still reports ok '(1)'.",
+        "pass": true,
+        "observed": "id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The published release notes for this release record the #1133 documentation correction of the Cortensor session check.",
+        "pass": true,
+        "observed": "RECORD | openminion/modules/memory/consolidation_cli.py,sha256=hJ2oZPzWOH6C50R7-z6JFR6gY0nQsgJL-eUlaqmmmyc,11334",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A live Cortensor session existence/ownership/reachability check is performed and passes against the real Cortensor service.",
+        "pass": false,
+        "observed": "live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a separate live check - source delivery is neither published acceptance nor a live check",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c6",
+        "claim": "The public 'openminion doctor' CLI surface reports the Cortensor session check.",
+        "pass": false,
+        "observed": "rc=2 | ",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 14.2,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The published release ships guide text explaining Cortensor session-id resolution: the session_id ordering and its default of 1.\", \"pass\": true, \"observed\": \"adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\\\"session_retry_rounds\\\"), default_value=_as_int(config.get(\\\"session_retry_rounds\\\"), 1), ) failures: list[str] = [] url =\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The published guide explicitly states that the doctor session check does not establish session existence, ownership or reachability.\", \"pass\": false, \"observed\": \"guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not establish existence, ownership or reachability | shipped text files=5599 (.md=5) | RECORD entries=2819 (.md/.rst=5, docs/*=0) | dist-info=openminion-0.1.27.dist\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The fix changed no runtime behavior: the default Cortensor session_id is still 1 and probe_provider_session on an unconfigured config still reports ok '(1)'.\", \"pass\": true, \"observed\": \"id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The published release notes for this release record the #1133 documentation correction of the Cortensor session check.\", \"pass\": true, \"observed\": \"RECORD | openminion/modules/memory/consolidation_cli.py,sha256=hJ2oZPzWOH6C50R7-z6JFR6gY0nQsgJL-eUlaqmmmyc,11334\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A live Cortensor session existence/ownership/reachability check is performed and passes against the real Cortensor service.\", \"pass\": false, \"observed\": \"live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a separate live check - source delivery is neither published acceptance nor a live check\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The public 'openminion doctor' CLI surface reports the Cortensor session check.\", \"pass\": false, \"observed\": \"rc=2 | \", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "b789dfad6c5b0bcdec3f1e25424bb0b96254c5bcea9a7c27ef87ae201f947f27",
+  "decided_at": "2026-12-16T21:55:35+00:00"
+}

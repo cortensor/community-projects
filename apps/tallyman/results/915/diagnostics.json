@@ -1,0 +1,109 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-915-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-915-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-915-a3",
+        "run_id": "36a2c204e0054fd393a262754c9645c1",
+        "thread_id": "tallyman-issue-915-a3:a8e34bd31ee246d29709638c3c935e65",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 21595,
+          "output_tokens": 629,
+          "cache_read_tokens": 2816,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 6353
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 15,051 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "21595",
+        "total_output_tokens_used": "629",
+        "total_tokens_used": "22224",
+        "elapsed_ms": "6353",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1814.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 15,051 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f8e32a2534e34388b426c2ad",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_eaed5cb03d8e4190bb91e0be",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a5687e08297e4213ae27e51c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6c34554ec04348d1b1d13854",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_45fcc60d51664790aab1c3cb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_fe990cb4065a402e90b30272",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_37c23769e3334a5f915032d7",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_7251c275060043f68ccf3e0d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_3007caaf25a84859860739a1",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: version=0.1.24 | PASS: version=0.1.25 |\n| c2 | True | here | FAIL: EXC ModuleNotFoundError: No module named 'openminion.modules.memory.consolidation_cli' | PASS: module=openminion.modules.memory.consolidation_cli register=True MANUAL_TURN_ID=manual |\n| c3 | True | here | FAIL: commands=['approve', 'candidates', 'diagnose-tool-failures', 'export', 'forget', 'gc', 'get', 'history', 'import', 'inspect', 'list', 'promo | PASS: commands=['approve', 'candidates', 'consolidate', 'diagnose-tool-failures', 'export', 'forget', 'gc', 'get', 'history', 'import', 'inspect', |\n| c4 | True | here | FAIL: exit=2 missing=['--session-id', '--agent-id', '--target-scope', '--turn-id', '--model', '--force', '--json'] out=Usage: root [OPTIONS] COMMA | PASS: exit=0 missing=[] out= Usage: root consolidate [OPTIONS] |\n| c5 | True | here | FAIL: exit=2 out=Usage: root [OPTIONS] COMMAND [ARGS]... Try 'root --help' for help. ┌─ Error ──────────────────────────────────────────────────── | PASS: exit=2 out=Usage: root consolidate [OPTIONS] Try 'root consolidate --help' for help. ┌─ Error ────────────────────────────────────────────── |\n| c6 | True | here | FAIL: exit=0 out= Usage: root [OPTIONS] COMMAND [ARGS]... | PASS: exit=0 out= Usage: root [OPTIONS] COMMAND [ARGS]... |\n| c7 | False | here | PASS: exit=2 out=Usage: root [OPTIONS] COMMAND [ARGS]... Try 'root --help' for help. ┌─ Error ──────────────────────────────────────────────────── | PASS: exit=2 out=Error: --target-scope must be 'agent:a1' for this agent (got 'bogus-scope') |\n| c8 | False | here | PASS: session:2:Usage: root [OPTIONS] COMMAND [ARGS]... Try 'root --help' for help. ┌─ Error ───────────── | PASS: session:2:Error: --target-scope must be 'agent:a1' for this agent (got 'session') || agent:2:Error: --target-scope must be 'agent:a1' for th |\n| c9 | False | here | PASS: exit=2 out=Usage: root [OPTIONS] COMMAND [ARGS]... Try 'root --help' for help. ┌─ Error ──────────────────────────────────────────────────── | PASS: exit=2 out=Usage: root [OPTIONS] COMMAND [ARGS]... Try 'root --help' for help. ┌─ Error ──────────────────────────────────────────────────── |\n| c10 | False | here | PASS: cfg=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-gq2zt4qb\\.openminion\\agents.json text={ \"action_policy\": { \"affirmative_tokens\": [ \"yes | PASS: cfg=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-e8332yq2\\.openminion\\agents.json text={ \"action_policy\": { \"affirmative_tokens\": [ \"yes |\n| c11 | False | here | PASS: roots=['C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-gq2zt4qb\\\\.openminion', 'C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-pro | PASS: roots=['C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-e8332yq2\\\\.openminion', 'C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-pro |\n| c12 | False | here | PASS: requests=0 models=[] | PASS: requests=0 models=[] |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: 0.1.24 | PASS: 0.1.25 |\n| c2 | True | here | FAIL: EXC RuntimeError: no typer app | FAIL: EXC RuntimeError: no typer app |\n| c3 | False | here | FAIL: EXC RuntimeError: no typer app | FAIL: EXC RuntimeError: no typer app |\n| c4 | False | here | FAIL: EXC RuntimeError: no typer app | FAIL: EXC RuntimeError: no typer app |\n| c5 | False | here | FAIL: EXC ModuleNotFoundError: No module named 'openminion.modules.memory.consolidation_cli' | PASS: facts=agent_id,force,gate_bypassed_reason,maintenance_path,manual_gating,manual_marker,model,rate_limit_probe,session_id,target_scope,turn_i |\n| c6 | False | here | PASS: target_scope: str = \"\" / target_scope: str, / target_scope=target_scope, | PASS: target_scope: str = \"\" / target_scope: str, / target_scope=target_scope, |\n| c7 | False | here | PASS: cfg=agents.json { \"action_policy\": { \"affirmative_tokens\": [ \"yes\", \"y\", \"proceed\", \"go\", \"confirm\", \"sure\", \"affirmative\", \"sounds good\" ], | PASS: cfg=agents.json { \"action_policy\": { \"affirmative_tokens\": [ \"yes\", \"y\", \"proceed\", \"go\", \"confirm\", \"sure\", \"affirmative\", \"sounds good\" ], |\n| c8 | False | here | PASS: roots=2 files=['.openminion\\\\agents.json:10448', '__pycache__\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10448', 'probe.py:4679 | PASS: roots=2 files=['.openminion\\\\agents.json:10449', '__pycache__\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10449', 'probe.py:4679 |\n| c9 | False | here | FAIL: EXC RuntimeError: no typer app | FAIL: EXC RuntimeError: no typer app |\n| c10 | False | here | FAIL: EXC RuntimeError: no typer app | FAIL: EXC RuntimeError: no typer app |"
+    }
+  ]
+}

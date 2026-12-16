@@ -1,0 +1,96 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-941-a1",
+        "run_id": "8ef5e6daf53b4fa4807bd9c0ee0b6b47",
+        "thread_id": "tallyman-issue-941-a1:207db58404b84b91b129b1359e10cf02",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 188144,
+          "output_tokens": 56868,
+          "cache_read_tokens": 140544,
+          "llm_calls": 12,
+          "tool_calls": 16,
+          "tool_errors": 0,
+          "duration_ms": 604641
+        },
+        "reply": "openminion: Confirmation denied. The action was not run.",
+        "stream_events": 103,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "12",
+        "tool_calls_count": "16",
+        "llm_call_counts_by_purpose": "{\"act\": 10, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "188144",
+        "total_output_tokens_used": "56868",
+        "total_tokens_used": "245012",
+        "elapsed_ms": "604641",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 612.2,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Confirmation denied. The action was not run.",
+  "approvals": [
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_a74cf4bafc404f70ad9ac95b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_123d718b1f4d4ac19134a6c7",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_f7038d18ea6a46a2bede2628",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_b0617c7bb1804d058ee01482",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_00f4bc9ce8a9468492f9e99f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_bf8b537126354b4b807f0fe9",
+      "allowed": false
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: Agent.run has no 'resume' param; params=['self', 'message', 'session_id', 'thread_id', 'timeout_seconds', 'approval_callback', 'cancel_event | PASS: Agent.run(resume default=False, kind=KEYWORD_ONLY) |\n| c2 | True | here | FAIL: Agent.run_stream has no 'resume' param; params=['self', 'message', 'session_id', 'thread_id', 'on_delta', 'timeout_seconds', 'approval_callb | PASS: Agent.run_stream(resume default=False, kind=KEYWORD_ONLY) |\n| c3 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'} session_id='probe_sess' |\n| c4 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'} |\n| c5 | True | provider-scripted | FAIL: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: first_thread=probe_sess:60fd1987c48d420fb2258850ec6bf42e resumed_thread=probe_sess:60fd1987c48d420fb2258850ec6bf42e model_calls=8 |\n| c6 | False | here | FAIL: md_docs=5 mentioning_resume=[] | FAIL: md_docs=5 mentioning_resume=[] |\n| c7 | False | here | PASS: rc=0 cli_run_help_has_--resume=True | PASS: rc=0 cli_run_help_has_--resume=True |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: no 'resume' parameter on Agent.run | PASS: resume default=False KEYWORD_ONLY |\n| c2 | True | here | FAIL: no 'resume' parameter on Agent.run_stream | PASS: resume default=False KEYWORD_ONLY |\n| c3 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'} |\n| c4 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'} |\n| c5 | True | provider-scripted | FAIL: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: first=..7b834d2f resumed=..7b834d2f |\n| c6 | True | here | FAIL: run_stream forwards resume=False | PASS: run_stream forwards resume=True |\n| c7 | True | provider-scripted | FAIL: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: latest=..67a1c343 explicit=..7b834d2f landed=..7b834d2f |\n| c8 | False | here | FAIL: doc mentions resume=False thread_id=False | PASS: doc mentions resume=True thread_id=True |\n| c9 | False | here | PASS: rc=0 help has --resume=True | PASS: rc=0 help has --resume=True |\n| c10 | False | env-missing | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv only holds the published wheel | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv only holds the published wheel |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | — | PASS: Agent.run resume default=False KEYWORD_ONLY |\n| c2 | True | here | — | PASS: Agent.run_stream resume default=False KEYWORD_ONLY |\n| c3 | True | here | — | PASS: run() and run_stream() accept resume=True as a call argument |\n| c4 | True | here | — | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'} |\n| c5 | True | here | — | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'} |\n| c6 | True | here | — | PASS: run_stream forwards resume into the payload path=True |\n| c7 | True | provider-scripted | — | PASS: first=..947bcced resumed=..947bcced (same thread=True) |\n| c8 | False | provider-scripted | — | PASS: same session without resume started a new thread: first=..947bcced newest=..9dd3ef88 |\n| c9 | True | provider-scripted | — | PASS: explicit thread_id=..947bcced landed=..947bcced (newest session thread was ..9dd3ef88) |\n| c10 | False | here | — | PASS: doc mentions resume=True thread_id=True |\n| c11 | False | here | — | PASS: rc=0 help documents --resume=True |\n| c12 | True | provider-scripted | — | PASS: resumed turn model requests=4 carry earlier turn text=True |\n| c13 | False | env-missing | — | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel |\n| c0 | False | here | FAIL: TypeError: Agent.run() got an unexpected keyword argument 'resume' | — |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: Agent.run has no 'resume' parameter | PASS: Agent.run resume default=False KEYWORD_ONLY |\n| c2 | True | here | FAIL: Agent.run_stream has no 'resume' parameter | PASS: Agent.run_stream resume default=False KEYWORD_ONLY |\n| c3 | True | here | FAIL: call binding rejected resume=True: got an unexpected keyword argument 'resume' | PASS: run() and run_stream() accept resume=True as a call argument |\n| c4 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'} |\n| c5 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'} |\n| c6 | True | here | FAIL: run_stream forwards resume into the payload path=False | PASS: run_stream forwards resume into the payload path=True |\n| c10 | False | here | FAIL: doc mentions resume=False thread_id=False | PASS: doc mentions resume=True thread_id=True |\n| c11 | False | here | PASS: rc=0 help documents --resume=True | PASS: rc=0 help documents --resume=True |\n| c7 | True | provider-scripted | FAIL: resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: first=..1f5938c9 resumed=..1f5938c9 same_thread=True |\n| c8 | False | provider-scripted | PASS: without resume the same session starts a new thread: first=..cd2d44be newest=..9a8c6a52 | PASS: without resume the same session starts a new thread: first=..1f5938c9 newest=..d8e79cc4 |\n| c9 | True | provider-scripted | FAIL: explicit-thread turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: explicit thread_id=..1f5938c9 landed=..1f5938c9 newest session thread was ..d8e79cc4 |\n| c12 | True | provider-scripted | FAIL: resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: resumed requests=4 distinct_user_texts=4 earlier_turn_visible=True history_carried=True |\n| c13 | False | env-missing | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: Agent.run has no 'resume' parameter | PASS: Agent.run resume default=False KEYWORD_ONLY |\n| c2 | True | here | FAIL: Agent.run_stream has no 'resume' parameter | PASS: Agent.run_stream resume default=False KEYWORD_ONLY |\n| c3 | True | here | FAIL: call binding rejected resume=True: got an unexpected keyword argument 'resume' | PASS: run() and run_stream() accept resume=True as a call argument |\n| c4 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'} |\n| c5 | True | here | FAIL: TypeError: Agent._build_payload() got an unexpected keyword argument 'resume' | PASS: inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'} |\n| c6 | True | here | FAIL: run_stream forwards resume into the payload path=False | PASS: run_stream forwards resume into the payload path=True |\n| c10 | True | here | FAIL: doc mentions resume=False thread_id=False | PASS: doc mentions resume=True thread_id=True |\n| c11 | False | here | PASS: rc=0 help documents --resume=True | PASS: rc=0 help documents --resume=True |\n| c7 | True | provider-scripted | FAIL: resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: resumed turn landed on thread=..314c2677 existing threads=..5c46cd83/..314c2677 joined_existing=True |\n| c8 | True | provider-scripted | FAIL: resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: resume picked the session's latest thread: latest=..314c2677 resumed=..314c2677 (oldest=..5c46cd83) |\n| c9 | True | provider-scripted | FAIL: explicit-thread turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: explicit thread_id=..5c46cd83 landed=..5c46cd83 session newest was ..314c2677 |\n| c12 | True | provider-scripted | FAIL: resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume' | PASS: resumed requests=4 earlier turn text present=True |\n| c13 | False | env-missing | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel | FAIL: env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel |"
+    }
+  ]
+}

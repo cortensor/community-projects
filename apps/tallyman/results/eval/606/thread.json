@@ -1,0 +1,42 @@
+{
+  "number": 606,
+  "title": "file.search expects `query` while file.find expects `pattern`, and neither accepts the other's key",
+  "url": "https://github.com/openminion/openminion/issues/606",
+  "state": "CLOSED",
+  "labels": [
+    "bug"
+  ],
+  "body": "## Summary\n\n`file.find` takes `pattern` (glob) and `file.search` takes `query` (text/regex, with `file_glob` for glob filtering). Neither accepts the other's key, and the validation error names only the offending field, so a model that mixes the two sibling tools gets a rejection with no hint of the correct name.\n\n## Cause\n\n`src/openminion/tools/file/plugin.py`:\n\n- `FileFindArgs.pattern` — `AliasChoices(\"pattern\", ...)` covers glob synonyms only.\n- `FileSearchArgs.query` — separate alias group; `pattern` is not among its aliases, and `extra=\"forbid\"` rejects it.\n\nBoth models set `model_config = ConfigDict(extra=\"forbid\")`, so the sibling key is an error rather than ignored. The alias mechanism that would bridge them already exists in the same module — `FileReadArgs.path` accepts `path`/`file_path`/`filename`, and `FileWriteArgs.path` accepts four names.\n\n## Reproduction\n\nModel-facing results through the tool registry:\n\n```\nfile.search {\"pattern\": \"line\"}\n  → ok=false, \"Invalid tool arguments: query missing_required\"\n     data: {\"error_code\": \"invalid_arguments\",\n            \"tcrp.validation_errors\": [{\"field_path\": \"query\", \"error_code\": \"missing_required\"}, ...]}\n\nfile.find {\"query\": \"*.txt\"}\n  → ok=false, \"Invalid tool arguments: query extra_forbidden\"\n\nfile.search {\"query\": \"line\"}   → ok=true (works)\n```\n\n## Expected\n\nReusing one tool's key on the other gives either the same answer (if the semantics can be reconciled) or a message that names the right key for this tool. The two tools are adjacent in the catalog and take the same conceptual argument.\n\n## Actual\n\n`missing_required` / `extra_forbidden`, both without a hint, and silently different success/failure depending on which sibling the model just used.\n\n## Environment\n\n- `dev` at `ce462ffa`, source checkout, Python 3.11.16\n- Linux 7.2.11-arch1-1 x86_64\n- probe: `file.search` / `file.find` invoked through `execute_tool_spec_call` with the real arg models\n\n## Suggested fix\n\nAccept `pattern` as an alias for `query` in `FileSearchArgs` (and, if the semantics are acceptable, `query` as an alias for `pattern` in `FileFindArgs`), documented in the field description so the catalog shows both names. If aliasing is rejected, extend the argument-error payload for these two tools with a \"did you mean\" pointing at the sibling key — `tcrp.validation_errors` already carries `field_path`, so the message can name the expected argument without a new framework.\n",
+  "comments": [
+    {
+      "author": "faust-dark",
+      "created": "2026-11-04T13:33:38Z",
+      "body": "Claiming this one.\n\nScope: accept `pattern` as an alias for `query` in `FileSearchArgs` (documented in the field description so the catalog shows both names), following the existing alias-group pattern in the same module. `file.find`'s `pattern` keeps glob semantics; I will not add a `query` alias there unless you want the reverse direction too, since a text query read as a glob would silently return nothing.\n\nTests: `file.search {\"pattern\": \"...\"}` resolves to the same result as `query`; an unknown key still fails with `extra_forbidden`; `file.find` is unchanged.\n\nETA: a few hours.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-04T13:40:14Z",
+      "body": "Implemented as PR #609 (head `1064a647`). `FileSearchArgs.query` accepts `pattern` as a validation alias, documented in the field description (content search, not a glob; `file_glob` still filters files). `file.find` is deliberately untouched so a text query cannot be read as a glob. Controls: alias returns identical matches, schema documents it, unrelated keys still fail with `extra_forbidden`, and `file.find` still rejects `query`. `tests/tools/file`: 112 passed.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-05T07:23:34Z",
+      "body": "Thanks @faust-dark. #609 landed on dev as `0849b2671`. Keeping this report open for the first published package containing the merge. Record the installed version, executable/import path and observed results.\n\nUse file.search on a disposable directory through the normal tool entry. Compare query and pattern for identical matches, with and without file_glob. Check missing/invalid input and confirm file.find still treats its pattern as a filename glob. Verify the installed schema describes the content search and normal permission checks.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-06T18:42:28Z",
+      "body": "Closing the loop from the code side: `pattern` is accepted as an alias for `file.search`'s `query` — PR #609, merged 2026-11-05.\n\nfix(file): accept pattern as an alias for file.search query (Refs #606)\n\nThe red-first control, exact suite counts and merge commit are in that PR. This report stays open for published-package acceptance on your side."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-07T18:04:10Z",
+      "body": "Environment for every item: `openminion 0.1.19` from PyPI, `openminion.__file__` = `/…/rel019-venv/lib/python3.11/site-packages/openminion/__init__.py`, Python 3.11.16, CLI from that venv, `PYTHONPATH` unset and no repo path on `sys.path` (asserted per run), throwaway `OPENMINION_HOME`.\n\n`pattern` and `query` produce identical matches (5/5 plain, 1/1 `**/*.md`, 3/3 `**/*.txt`); missing, empty, invalid-regex and nonexistent inputs return structured errors; `file.find` still treats its `pattern` as a filename glob (`count 2` then `1`); the installed schema reads \"Search file contents by query or regex\" with `alias: pattern` and `file_glob`. `/etc` and `../..` both return `POLICY_DENIED`. One boundary worth knowing: supplying **both** keys is rejected with `pattern extra_forbidden` rather than merged. No live provider was available (echo only); contributor-run evidence, and the checklist/retirement stay with you."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-11T11:22:24Z",
+      "body": "Closing as completed after independent acceptance of the official PyPI `openminion==0.1.20` wheel on Python 3.11.15 / macOS arm64. Thanks @faust-dark for the report and #609.\n\nThe installed `python -I -m openminion tools run` entry, using its ordinary policy and a disposable workspace, returned identical content-search results for `query` and `pattern`, both without a filter (two matching files) and with `file_glob=*.txt` (one matching file). Missing query, empty query, non-string inputs and a path outside the configured workspace failed with nonzero exit and no successful result. `file.find` still selected filenames with its `*.txt` glob rather than searching contents.\n\nThe installed `tools schema file.search` describes `pattern` as the query alias, distinguishes content text/regex from filename globbing, points to `file_glob`, and reports the normal policy. Successful results retain READ_ONLY scope. All 11 CLI observations/checks passed with the actual installed entrypoint; no product source, policy or assertions were changed. Wheel identity/import guards match the official 0.1.20 package. Evidence: November 11 issue-closure drive `606-results.json`, `606-acceptance.json`, `606.log` and import guard."
+    }
+  ]
+}

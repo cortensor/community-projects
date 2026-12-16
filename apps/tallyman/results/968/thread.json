@@ -1,0 +1,30 @@
+{
+  "number": 968,
+  "title": "cli: global --demo flag is ignored by `openminion run`",
+  "url": "https://github.com/openminion/openminion/issues/968",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "documentation",
+    "status:awaiting-release",
+    "area:cli"
+  ],
+  "body": "## Summary\n\nThe global `--demo` flag is documented as \"Use the built-in demo provider without external credentials\", but `openminion run` ignores it. With an existing config, `openminion --demo run \"...\"` still calls the configured provider.\n\n## Version\n\n- `openminion==0.1.25` from PyPI, CPython 3.12.13, Windows 11\n- Same code path on `main` at `a9a798c`\n\n## Steps to reproduce\n\n1. Use any config whose default agent uses a real provider, for example `ollama`.\n2. Point the provider at a closed port so a real call fails fast: `OLLAMA_BASE_URL=http://127.0.0.1:9`.\n3. Run `openminion --home-root <root> --config <agents.json> --demo --no-interactive run \"Reply with OK\"`.\n\n## Expected\n\nThe turn runs on the built-in demo (`echo`) provider and needs no credentials, as the help text says. Alternatively, the help text says the flag only applies to first-run onboarding.\n\n## Actual\n\n```text\ngateway turn failed channel=console target=cli-user session_id=cli-run ... error=PROVIDER_ERROR: The configured model provider failed before it could return a decision (ollama request failed: ...)\n```\n\nExit code `2`.\n\n## Where\n\n- `src/openminion/cli/parser/flags.py` defines `--demo` on the global parser.\n- The only reader is `src/openminion/cli/commands/interactive.py`, which maps it to `OnboardingRequestedMode.DEMO` for onboarding.\n- `src/openminion/cli/commands/run.py` never reads `args.demo`.\n\n## Possible fix\n\nWhen `args.demo` is set, run that one `openminion run` turn on the `echo` provider without writing the config, and add a test that `--demo run` succeeds with an unreachable provider. I can open a PR if this direction works for you.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T13:51:21Z",
+      "body": "Current-source review confirms that the global `--demo` help promises more than the `run` path implements: the flag is consumed by interactive onboarding, while an ordinary configured run still uses its configured provider. Your paid-request observation remains attributed; I did not repeat a live call.\n\nThe smallest safe correction is truthful help/operator guidance for the existing onboarding demo behavior, with an actual parser/main control. Do not silently override a configured provider on every `--demo run` invocation as a cleanup. A one-turn demo feature needs its explicit config, persistence, credentials and side-effect contract reviewed separately. @wireindevice remains accountable; please claim the bounded help/docs correction with an ETA if you want to implement it."
+    },
+    {
+      "author": "bck-stack",
+      "created": "2026-12-03T17:42:27Z",
+      "body": "Claiming the bounded help/docs correction: #983 against `dev`. It changes only the `--demo` help text, the getting-started demo paragraph and the Unreleased notes, so they describe the current behaviour (bare interactive launch skips setup checks; `run` and other subcommands keep the configured provider). No runtime change; a one-turn demo override for `run` stays out of scope as you suggested. Tests read the real parser help and run `--demo run` through the real entry point. I will answer review comments within a day."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-10T04:35:43Z",
+      "body": "The corrected demo-flag help and getting-started guidance are delivered through #983 at dev `e5741fc8ef9d6b39a97dac9dba2d1ae01e165146`. Tested/landed tree `053010ca70c3e140517b89cd4d05dcc533d9d5db`, both parents and containment are verified. Thanks @bck-stack. Runtime behavior and provider selection are unchanged.\n\n#968 remains OPEN awaiting published acceptance: identify a release containing this commit; check installed `openminion --help` describes the bare interactive launch only; verify `--demo --no-interactive run` with no config still reports the missing config rather than selecting an echo provider; and verify the released getting-started guidance describes the separate explicit echo configuration path accurately. This delivery does not implement a run-subcommand provider override or certify a live provider."
+    }
+  ]
+}

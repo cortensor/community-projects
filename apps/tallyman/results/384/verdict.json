@@ -1,0 +1,106 @@
+{
+  "issue": 384,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.11; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.11",
+  "r_fix": "0.1.12",
+  "prev": {
+    "version": "0.1.11",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.11\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "90bbe2bc1fe0f57bc74dbe478c96411006ccc2429295e12fe0b05fd79db6e29b",
+    "record_ok": 2768,
+    "record_files": 2768,
+    "checks": [
+      {
+        "id": "e1",
+        "claim": "_response_run_state source",
+        "pass": true,
+        "observed": "ERR AttributeError(\"module 'openminion.services.gateway.turn.flow_models' has no attribute '_response_run_state'\")",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e2",
+        "claim": "AgentRunResult fields and list_runs signature",
+        "pass": true,
+        "observed": "fields=output,text,raw,run_id,run_state,session_id,id,metadata,stats sig=list_runs(config_path: str | None, *, session_id: str, limit: int = 20, runtime: openminion.api.runtime.APIRuntime | None = None) -> dict[s",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e3",
+        "claim": "run_state and error_code vocabulary",
+        "pass": true,
+        "observed": "states= codes=ABI_DECODE_FAILED,BLOCKED_HOST,EMPTY_PROVIDER_RESPONSE,EXPORT_CONFIGURATION_UNREADABLE,EXPORT_PROBE_RECORDING_FAILED,FETCH_EXCEPTION,FETCH_HTTP_ERROR,FETCH_URL_ERROR,FINAL_ORIGIN_NOT_ALLOWED,INVALID_FEED,INVALID_FILE_TYPE,INVALID_MARKDOWN,INVALID_SCHEME,INVALID_TOOL_ARGUMENTS,KNOWLEDGE",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e4",
+        "claim": "cancel approval timeout entry points",
+        "pass": true,
+        "observed": "APIRuntime:capability_runtime_diagnostics,evict_agent_runtime,get_agent_runtime_info,run_turn,runtime_posture,runtime_self_model approve:APPROVAL_CHOICES;Any(*args, **kwargs);Mapping(*args, **kwargs);OpsService(*, tar events:APIRouteContext(config_path: str | None, runtime: openminion.api.runti",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 5.5,
+    "stdout_tail": "CHECK {\"id\": \"e1\", \"claim\": \"_response_run_state source\", \"pass\": true, \"observed\": \"ERR AttributeError(\\\"module 'openminion.services.gateway.turn.flow_models' has no attribute '_response_run_state'\\\")\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e2\", \"claim\": \"AgentRunResult fields and list_runs signature\", \"pass\": true, \"observed\": \"fields=output,text,raw,run_id,run_state,session_id,id,metadata,stats sig=list_runs(config_path: str | None, *, session_id: str, limit: int = 20, runtime: openminion.api.runtime.APIRuntime | None = None) -> dict[s\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e3\", \"claim\": \"run_state and error_code vocabulary\", \"pass\": true, \"observed\": \"states= codes=ABI_DECODE_FAILED,BLOCKED_HOST,EMPTY_PROVIDER_RESPONSE,EXPORT_CONFIGURATION_UNREADABLE,EXPORT_PROBE_RECORDING_FAILED,FETCH_EXCEPTION,FETCH_HTTP_ERROR,FETCH_URL_ERROR,FINAL_ORIGIN_NOT_ALLOWED,INVALID_FEED,INVALID_FILE_TYPE,INVALID_MARKDOWN,INVALID_SCHEME,INVALID_TOOL_ARGUMENTS,KNOWLEDGE\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e4\", \"claim\": \"cancel approval timeout entry points\", \"pass\": true, \"observed\": \"APIRuntime:capability_runtime_diagnostics,evict_agent_runtime,get_agent_runtime_info,run_turn,runtime_posture,runtime_self_model approve:APPROVAL_CHOICES;Any(*args, **kwargs);Mapping(*args, **kwargs);OpsService(*, tar events:APIRouteContext(config_path: str | None, runtime: openminion.api.runti\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.12",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.12\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "0d9c241e8575a42d54169d50a3db112c23f9980737a593d914ce30090ca74812",
+    "record_ok": 2769,
+    "record_files": 2769,
+    "checks": [
+      {
+        "id": "e1",
+        "claim": "_response_run_state source",
+        "pass": true,
+        "observed": "def _response_run_state(response: Any) -> str: # Only the brain's `fatal_error` transition leaves its working state ERROR; # a recoverable tool-failure reply keeps it ACTIVE, so that turn completes. metadata = getattr(response, \"metadata\", None) or {} states = {metadata.get(\"brain_status\")",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e2",
+        "claim": "AgentRunResult fields and list_runs signature",
+        "pass": true,
+        "observed": "fields=output,text,raw,run_id,run_state,session_id,id,metadata,stats sig=list_runs(config_path: str | None, *, session_id: str, limit: int = 20, runtime: openminion.api.runtime.APIRuntime | None = None) -> dict[s",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e3",
+        "claim": "run_state and error_code vocabulary",
+        "pass": true,
+        "observed": "states= codes=ABI_DECODE_FAILED,BLOCKED_HOST,EMPTY_PROVIDER_RESPONSE,EXPORT_CONFIGURATION_UNREADABLE,EXPORT_PROBE_RECORDING_FAILED,FETCH_EXCEPTION,FETCH_HTTP_ERROR,FETCH_URL_ERROR,FINAL_ORIGIN_NOT_ALLOWED,INVALID_FEED,INVALID_FILE_TYPE,INVALID_MARKDOWN,INVALID_SCHEME,INVALID_TOOL_ARGUMENTS,KNOWLEDGE",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e4",
+        "claim": "cancel approval timeout entry points",
+        "pass": true,
+        "observed": "APIRuntime:capability_runtime_diagnostics,evict_agent_runtime,get_agent_runtime_info,run_turn,runtime_posture,runtime_self_model approve:APPROVAL_CHOICES;Any(*args, **kwargs);Mapping(*args, **kwargs);OpsService(*, tar events:APIRouteContext(config_path: str | None, runtime: openminion.api.runti",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 6.0,
+    "stdout_tail": "CHECK {\"id\": \"e1\", \"claim\": \"_response_run_state source\", \"pass\": true, \"observed\": \"def _response_run_state(response: Any) -> str: # Only the brain's `fatal_error` transition leaves its working state ERROR; # a recoverable tool-failure reply keeps it ACTIVE, so that turn completes. metadata = getattr(response, \\\"metadata\\\", None) or {} states = {metadata.get(\\\"brain_status\\\")\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e2\", \"claim\": \"AgentRunResult fields and list_runs signature\", \"pass\": true, \"observed\": \"fields=output,text,raw,run_id,run_state,session_id,id,metadata,stats sig=list_runs(config_path: str | None, *, session_id: str, limit: int = 20, runtime: openminion.api.runtime.APIRuntime | None = None) -> dict[s\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e3\", \"claim\": \"run_state and error_code vocabulary\", \"pass\": true, \"observed\": \"states= codes=ABI_DECODE_FAILED,BLOCKED_HOST,EMPTY_PROVIDER_RESPONSE,EXPORT_CONFIGURATION_UNREADABLE,EXPORT_PROBE_RECORDING_FAILED,FETCH_EXCEPTION,FETCH_HTTP_ERROR,FETCH_URL_ERROR,FINAL_ORIGIN_NOT_ALLOWED,INVALID_FEED,INVALID_FILE_TYPE,INVALID_MARKDOWN,INVALID_SCHEME,INVALID_TOOL_ARGUMENTS,KNOWLEDGE\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e4\", \"claim\": \"cancel approval timeout entry points\", \"pass\": true, \"observed\": \"APIRuntime:capability_runtime_diagnostics,evict_agent_runtime,get_agent_runtime_info,run_turn,runtime_posture,runtime_self_model approve:APPROVAL_CHOICES;Any(*args, **kwargs);Mapping(*args, **kwargs);OpsService(*, tar events:APIRouteContext(config_path: str | None, runtime: openminion.api.runti\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "b5db3535d741b3ea6f4cbd28d33c431ef7f38a2dfe071f2172f43527ddcb5e8c",
+  "decided_at": "2026-12-15T02:02:59+00:00"
+}

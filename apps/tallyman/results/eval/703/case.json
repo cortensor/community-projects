@@ -1,0 +1,16 @@
+{
+  "number": 703,
+  "title": "subagent(parent, tools=[...]) crashes with TypeError when passed @tool-decorated functions",
+  "url": "https://github.com/openminion/openminion/issues/703",
+  "acceptance_note": "Independent published-package acceptance completed on the official PyPI `openminion==0.1.20` wheel (SHA256 `afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19`), Python 3.11.15 / macOS arm64. Imports were guarded to the clean installation at `issue-closure-triage-20261111/venv/lib/python3.11/site-packages/openminion`; no checkout runtime was substituted. \n\nThe installed subagent ran default-name and explicitly named decorated tools mixed with a registered string tool through real Agent.run, executing all three handlers. Resolved allowlist metadata contained only string names. Omitted/empty/string-only neighbors completed; invalid undecorated input still raised TypeError. Parent-only tools were absent from provider schemas, temporary tools/profiles were cleaned up, and the pre-existing string registration survived. All 35 published handoff controls and the additional actual-runtime control passed. The registered-string fixture used the existing SDK registration lifecycle; no product exposure or permission policy was changed.\n\nThis is deterministic installed SDK/localhost-provider evidence, not a live-provider claim. Published acceptance is satisfied; closing as completed. Thanks @LBCron for the report and focused fix. Original report and ownership are preserved.",
+  "merged_prs": [
+    {
+      "number": 704,
+      "merge_sha": "0004347893ce86df6b258e7a6243d834a3043ddd",
+      "first_release": "0.1.20"
+    }
+  ],
+  "r_prev": "0.1.19",
+  "r_fix": "0.1.20",
+  "not_shipped_reason": null
+}

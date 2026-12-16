@@ -1,0 +1,171 @@
+{
+  "issue": 556,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.25; the probe does not detect the original defect",
+    "unconfirmed: c2, c4 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A second `openminion run --session <id>` starts a new turn and returns its own reply instead of the settled first turn's reply.",
+        "pass": true,
+        "observed": "run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c2",
+        "claim": "Each one-shot run persists exactly one delivery acknowledgement and a distinct run ID in the SQLite event store.",
+        "pass": false,
+        "observed": "db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows),skills.db(3 rows),telemetry.db(878 rows),20261214T210722178328Z-0-0001_baseline.sqlite(4 rows),20261214T210746868029Z-0-0001_baseline.sqlite(4 rows),20261214T",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c3",
+        "claim": "Default continuation (no --resume) sends a new turn whose provider request does NOT carry the previous assistant response.",
+        "pass": true,
+        "observed": "previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "`--resume` continues the settled thread and includes the previous assistant response in the new turn's provider request.",
+        "pass": false,
+        "observed": "previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "`--reset-session` forces a fresh thread whose provider request omits the prior assistant responses again.",
+        "pass": true,
+        "observed": "prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c6",
+        "claim": "An actual standalone `openminion daemon serve` process is launched through the installed startup owner and serves the one-shot runs.",
+        "pass": false,
+        "observed": "cmd=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe -I -m openminion.daemon_main serve runtime_source=inproc alive=False prompt_evidence=none delivered_events=8 note=daemon run failed (rc!=0); fell back to inproc",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The original live DeepSeek route is verified against the live provider.",
+        "pass": false,
+        "observed": "No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays OPEN on the live route).",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c8",
+        "claim": "The exact owned daemon child process is terminated and reaped during probe cleanup.",
+        "pass": true,
+        "observed": "cleanup=no owned child to reap",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 149.3,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A second `openminion run --session <id>` starts a new turn and returns its own reply instead of the settled first turn's reply.\", \"pass\": true, \"observed\": \"run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Each one-shot run persists exactly one delivery acknowledgement and a distinct run ID in the SQLite event store.\", \"pass\": false, \"observed\": \"db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows),skills.db(3 rows),telemetry.db(878 rows),20261214T210722178328Z-0-0001_baseline.sqlite(4 rows),20261214T210746868029Z-0-0001_baseline.sqlite(4 rows),20261214T\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Default continuation (no --resume) sends a new turn whose provider request does NOT carry the previous assistant response.\", \"pass\": true, \"observed\": \"previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"`--resume` continues the settled thread and includes the previous assistant response in the new turn's provider request.\", \"pass\": false, \"observed\": \"previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"`--reset-session` forces a fresh thread whose provider request omits the prior assistant responses again.\", \"pass\": true, \"observed\": \"prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An actual standalone `openminion daemon serve` process is launched through the installed startup owner and serves the one-shot runs.\", \"pass\": false, \"observed\": \"cmd=C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe -I -m openminion.daemon_main serve runtime_source=inproc alive=False prompt_evidence=none delivered_events=8 note=daemon run failed (rc!=0); fell back to inproc\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The original live DeepSeek route is verified against the live provider.\", \"pass\": false, \"observed\": \"No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays OPEN on the live route).\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The exact owned daemon child process is terminated and reaped during probe cleanup.\", \"pass\": true, \"observed\": \"cleanup=no owned child to reap\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A second `openminion run --session <id>` starts a new turn and returns its own reply instead of the settled first turn's reply.",
+        "pass": true,
+        "observed": "run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c2",
+        "claim": "Each one-shot run persists exactly one delivery acknowledgement and a distinct run ID in the SQLite event store.",
+        "pass": false,
+        "observed": "db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows),skills.db(3 rows),telemetry.db(1086 rows),20261214T210648486006Z-0-0001_baseline.sqlite(4 rows),20261214T210647018356Z-0-0002_blockchain_confirmations.sqlite(",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c3",
+        "claim": "Default continuation (no --resume) sends a new turn whose provider request does NOT carry the previous assistant response.",
+        "pass": true,
+        "observed": "previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "`--resume` continues the settled thread and includes the previous assistant response in the new turn's provider request.",
+        "pass": false,
+        "observed": "previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "`--reset-session` forces a fresh thread whose provider request omits the prior assistant responses again.",
+        "pass": true,
+        "observed": "prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c6",
+        "claim": "An actual standalone `openminion daemon serve` process is launched through the installed startup owner and serves the one-shot runs.",
+        "pass": true,
+        "observed": "cmd=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe -I -m openminion.daemon_main serve runtime_source=daemon alive=True prompt_evidence=none delivered_events=8 note=-",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The original live DeepSeek route is verified against the live provider.",
+        "pass": false,
+        "observed": "No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays OPEN on the live route).",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c8",
+        "claim": "The exact owned daemon child process is terminated and reaped during probe cleanup.",
+        "pass": true,
+        "observed": "cleanup=terminated and reaped rc=1",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 113.5,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A second `openminion run --session <id>` starts a new turn and returns its own reply instead of the settled first turn's reply.\", \"pass\": true, \"observed\": \"run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Each one-shot run persists exactly one delivery acknowledgement and a distinct run ID in the SQLite event store.\", \"pass\": false, \"observed\": \"db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows),skills.db(3 rows),telemetry.db(1086 rows),20261214T210648486006Z-0-0001_baseline.sqlite(4 rows),20261214T210647018356Z-0-0002_blockchain_confirmations.sqlite(\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Default continuation (no --resume) sends a new turn whose provider request does NOT carry the previous assistant response.\", \"pass\": true, \"observed\": \"previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"`--resume` continues the settled thread and includes the previous assistant response in the new turn's provider request.\", \"pass\": false, \"observed\": \"previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"`--reset-session` forces a fresh thread whose provider request omits the prior assistant responses again.\", \"pass\": true, \"observed\": \"prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An actual standalone `openminion daemon serve` process is launched through the installed startup owner and serves the one-shot runs.\", \"pass\": true, \"observed\": \"cmd=C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe -I -m openminion.daemon_main serve runtime_source=daemon alive=True prompt_evidence=none delivered_events=8 note=-\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The original live DeepSeek route is verified against the live provider.\", \"pass\": false, \"observed\": \"No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays OPEN on the live route).\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The exact owned daemon child process is terminated and reaped during probe cleanup.\", \"pass\": true, \"observed\": \"cleanup=terminated and reaped rc=1\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "807f9d42ecdf08d10e73990cebe372cc5f0eb4dda14ee81114d62872e1c21566",
+  "decided_at": "2026-12-14T21:08:15+00:00"
+}

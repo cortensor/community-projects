@@ -1,0 +1,90 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-446-a1",
+        "error": "ProviderError: TIMEOUT The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-446-a2",
+        "error": "ProviderError: TIMEOUT The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-446-a3",
+        "run_id": "49a8b308bd7b4ce89cd4849bde4f2806",
+        "thread_id": "tallyman-issue-446-a3:6a3eca0039bb40f093f010631b88c9d9",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20251,
+          "output_tokens": 2592,
+          "cache_read_tokens": 4608,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 23036
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20251",
+        "total_output_tokens_used": "2592",
+        "total_tokens_used": "22843",
+        "elapsed_ms": "23036",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 887.5,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "ProviderError: TIMEOUT The configured model provider timed out before it could return a decision (openai request timed out: The read operation timed out). Please retry.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_959490c6cb784928bd55c2ce",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e10587270d424423ab8a7b91",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_6f937366c5a0440a94b94ab9",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_77cdf3bc7642465a82d92530",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.16 | 0.1.17 |\n|---|---|---|---|---|\n| d1 | False | here | PASS: version=0.1.16 path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.16\\Lib\\site-packages\\openminion | PASS: version=0.1.17 path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion |\n| d2 | False | here | PASS: sock5432=closed:ConnectionRefusedError mods=psycopg=MISSING,psycopg2=MISSING,sqlalchemy=2.1.10,alembic=1.18.4 env={} | PASS: sock5432=closed:ConnectionRefusedError mods=psycopg=MISSING,psycopg2=MISSING,sqlalchemy=2.1.10,alembic=1.18.4 env={} |\n| d3 | False | here | PASS: rc=0 out=usage: openminion [-h] [--version] [--home-root HOME_ROOT] |                   [--data-root DATA_ROOT] [--generated-root GENERATED_ | PASS: rc=0 out=usage: openminion [-h] [--version] [--home-root HOME_ROOT] |                   [--data-root DATA_ROOT] [--generated-root GENERATED_ |\n| d4 | False | here | PASS: rc=0 out=usage: openminion storage migrate [-h] [--sqlite SQLITE] |                                   [--backend {sqlite,postgres}] |        | PASS: rc=0 out=usage: openminion storage migrate [-h] [--sqlite SQLITE] |                                   [--backend {sqlite,postgres}] |        |\n| d5 | False | here | PASS: sig=(sqlite_path: 'str | Path', *, env: 'EnvironmentConfig | Mapping[str, Any] | None' = None, record_backend: 'str' = 'record.sqlite', reco | PASS: sig=(sqlite_path: 'str | Path', *, env: 'EnvironmentConfig | Mapping[str, Any] | None' = None, record_backend: 'str' = 'record.sqlite', reco |\n| d6 | False | here | PASS: base\\config\\core.py:268:postgres_url: str = \"\" ;; base\\config\\core.py:278:if self.backend == \"postgres\" and not self.postgres_url.strip(): ; | PASS: base\\config\\core.py:268:postgres_url: str = \"\" ;; base\\config\\core.py:278:if self.backend == \"postgres\" and not self.postgres_url.strip(): ; |\n| d7 | False | here | PASS: modules\\storage\\migrations\\alembic.py:184:text(\"SELECT version_num FROM alembic_version LIMIT 1\") ;; modules\\storage\\migrations\\runner.py:46 | PASS: modules\\storage\\migrations\\alembic.py:184:text(\"SELECT version_num FROM alembic_version LIMIT 1\") ;; modules\\storage\\migrations\\postgres_sch |\n| d8 | False | here | PASS: base\\config\\parser\\storage.py ;; cli\\commands\\debug\\providers\\modules.py ;; cli\\commands\\storage.py ;; modules\\__init__.py ;; modules\\a2a\\__ | PASS: base\\config\\parser\\storage.py ;; cli\\commands\\debug\\providers\\modules.py ;; cli\\commands\\storage.py ;; modules\\__init__.py ;; modules\\a2a\\__ |\n| d9 | False | here | PASS: def openminion_config_from_dict(payload: dict[str, Any]) -> OpenMinionConfig: |     if \"agent\" in payload: |         raise ConfigError( |    | PASS: def openminion_config_from_dict(payload: dict[str, Any]) -> OpenMinionConfig: |     if \"agent\" in payload: |         raise ConfigError( |    |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.16 | 0.1.17 |\n|---|---|---|---|---|\n| r1 | False | here | PASS: rc=0 flags=--backend,--help,--json,--module,--plan,--postgres-url,--sqlite,--verify err= | PASS: rc=0 flags=--backend,--help,--json,--module,--plan,--postgres-url,--sqlite,--verify err= |\n| r2 | False | here | PASS: rc=1 out={ \"modules\": [ { \"module_id\": \"session\", \"status\": \"error\", \"error\": \"Cannot migrate missing DB: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\ | PASS: rc=1 out={ \"modules\": [ { \"module_id\": \"session\", \"status\": \"error\", \"error\": \"Cannot migrate missing DB: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\ |\n| r3 | False | here | PASS: rc=1 out={ \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"Cannot migrate missing DB: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\ | PASS: rc=1 out={ \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"Cannot migrate missing DB: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\ |\n| r4 | False | here | PASS: tables= ledgers= | PASS: tables= ledgers= |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.16 | 0.1.17 |\n|---|---|---|---|---|\n| s1 | False | here | PASS: rc=0 keys=module_id,status,success st=ok app=None err= | PASS: rc=0 keys=module_id,status,success st=ok app=None err= |\n| s2 | False | here | PASS: rc=1 st=error app=None err=application_id mismatch for module 'artifact': exp | PASS: rc=1 st=error app=None err=application_id mismatch for module 'artifact': exp |\n| s3 | False | here | PASS: tabs=alembic_version,compression_checkpoints,cron_jobs,cron_runs,cron_sched av=[('0005_cron_scheduler_control',)] | PASS: tabs=alembic_version,compression_checkpoints,cron_jobs,cron_runs,cron_sched av=[('0005_cron_scheduler_control',)] |\n| s4 | False | here | PASS: (sqlite_path: 'str | Path', *, env: 'EnvironmentConfig | Mapping[str, Any] | None' = None, record_backend: 'str' = 'reco | PASS: (sqlite_path: 'str | Path', *, env: 'EnvironmentConfig | Mapping[str, Any] | None' = None, record_backend: 'str' = 'reco |\n| s5 | False | here | PASS: modules\\storage\\migrations\\alembic.py:184 text(\"SELECT version_num FROM alembic_version LIMIT 1\") || modules\\storage\\mig | PASS: modules\\storage\\migrations\\alembic.py:184 text(\"SELECT version_num FROM alembic_version LIMIT 1\") || modules\\storage\\mig |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.16 | 0.1.17 |\n|---|---|---|---|---|\n| C1 | False | here | PASS: rc=0 { \"modules\": [ { \"module_id\": \"session\", \"status\": \"ok\", \"success\": true } ] } | PASS: rc=0 { \"modules\": [ { \"module_id\": \"session\", \"status\": \"ok\", \"success\": true } ] } |\n| C2 | False | here | PASS: rc=1 { \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"application_id mismatch for module 'artifact': expected 13304463 | PASS: rc=1 { \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"application_id mismatch for module 'artifact': expected 13304463 |\n| C3 | False | here | PASS: res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_ | PASS: res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_ |\n| C4 | False | here | PASS: res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea after | PASS: res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea after |\n| C5 | False | here | PASS: res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exi | PASS: res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exi |\n| C6 | False | here | PASS: api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the r | PASS: api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the r |\n| C7 | False | here | PASS: api/core/exposure.py:isolation_mode=\"target-network-namespace\", | api/core/exposure.py:\"isolation_mode\": \"target-network-namespace\", | api/c | PASS: api/core/exposure.py:isolation_mode=\"target-network-namespace\", | api/core/exposure.py:\"isolation_mode\": \"target-network-namespace\", | api/c |\n| C8 | False | here | PASS: modules/storage/migrations/alembic.py:text(\"SELECT version_num FROM alembic_version LIMIT 1\") | modules/storage/migrations/runner.py:CREATE  | PASS: modules/storage/migrations/alembic.py:text(\"SELECT version_num FROM alembic_version LIMIT 1\") | modules/storage/migrations/postgres_schema.p |"
+    }
+  ]
+}

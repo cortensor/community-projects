@@ -1,0 +1,61 @@
+{
+  "number": 557,
+  "title": "Shared Python 3.11 CI failure in execution allowlist tests",
+  "url": "https://github.com/openminion/openminion/issues/557",
+  "acceptance_note": "The focused correction is merged through #558. It recognizes the root-owned Ubuntu rust-coreutils directory without changing permission-check code, executable-name restrictions, host enablement, approval logic or explicit overrides. Local Ubuntu/macOS execution controls, CLI checks and exact-head hosted CI are recorded on the PR.\n\nKeeping this issue **OPEN, awaiting release verification**. Verify against the installed published package on Ubuntu 26.04 and record its version, artifact identity and results:\n\n- [ ] With host execution explicitly enabled, the default `whoami` request succeeds through the system `/usr/bin` symlink.\n- [ ] The existing unavailable-sandbox fallback succeeds under the same authorized host policy.\n- [ ] With the safe-bin list restricted to `echo,sleep`, `echo hi` succeeds and `whoami` remains denied.\n- [ ] Unlisted executable names, neighboring directories and symlinks whose resolved targets escape trusted directories remain denied.\n- [ ] An explicit trusted-directory override replaces the defaults and can exclude the coreutils directory.\n- [ ] Host-disabled behavior and approval-required behavior remain enforced.\n\nSource tests, a local Ubuntu container and hosted CI are not installed published-package proof. No release was published and this issue is not closed by the merge.\n",
+  "merged_prs": [
+    {
+      "number": 558,
+      "merge_sha": "1f2e2ce4b99e27427dd30fa2f1ed391c9ebb4eda",
+      "first_release": "0.1.17"
+    },
+    {
+      "number": 559,
+      "merge_sha": "f46f75188b930a05a2efa2fc44180a1df6aeff40",
+      "first_release": "0.1.17"
+    },
+    {
+      "number": 500,
+      "merge_sha": "bad3e99be5d40f448e8694900be25cfdd53bc867",
+      "first_release": "0.1.18"
+    },
+    {
+      "number": 503,
+      "merge_sha": "f8a4b711f41b5da1885e364fe69757a87e2a3617",
+      "first_release": "0.1.18"
+    },
+    {
+      "number": 506,
+      "merge_sha": "a835da2439f76ece6583f1a306c32c53db7ed621",
+      "first_release": "0.1.19"
+    },
+    {
+      "number": 507,
+      "merge_sha": "ca584155a0500ae5609aec651b3b199ea6141995",
+      "first_release": "0.1.19"
+    },
+    {
+      "number": 508,
+      "merge_sha": "6fbac76c80be3fec067bad4b8a56a001bd038a29",
+      "first_release": "0.1.19"
+    },
+    {
+      "number": 512,
+      "merge_sha": "6cc308787cfaa67efabd2c07ad5d45f29fc10b8a",
+      "first_release": "0.1.18"
+    },
+    {
+      "number": 513,
+      "merge_sha": "4476b647485bc3cb55f48f7d5c36360dbfd48d87",
+      "first_release": "0.1.18"
+    },
+    {
+      "number": 563,
+      "merge_sha": "34ce71d76d54133de9622dbb56f0818fc4f0c7b9",
+      "first_release": "0.1.18"
+    }
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "not_shipped_reason": null
+}

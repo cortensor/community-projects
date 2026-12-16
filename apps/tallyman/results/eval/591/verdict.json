@@ -1,0 +1,207 @@
+{
+  "issue": 591,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.18 and passes on 0.1.19: Bare `openminion status` in a fresh temporary home exits 2 with an argparse usage error that names status_command as required and prints nothing on stdout.",
+    "c2 fails on 0.1.18 and passes on 0.1.19: Bare `openminion service` in a fresh temporary home exits 2 with an argparse usage error that names service_command as required and prints nothing on stdout.",
+    "c3 fails on 0.1.18 and passes on 0.1.19: The CLI parser rejects a bare `status` or `service` group with SystemExit(2) naming <group>_command as required.",
+    "c4 fails on 0.1.18 and passes on 0.1.19: With a config present in a configured temporary home, bare `status` and `service` still exit 2 with usage, no setup instruction and empty stdout.",
+    "c9 fails on 0.1.18 and passes on 0.1.19: Bare `status` and `service` never enter the onboarding/config owner: they print no setup/config-file instruction and create no new filesystem state.",
+    "partial: c10 not verifiable here (A fresh PTY-driven interactive onboarding session confirms the bare interactive onboarding path end to end.)"
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "prev": {
+    "version": "0.1.18",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169",
+    "record_ok": 2790,
+    "record_files": 2790,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Bare `openminion status` in a fresh temporary home exits 2 with an argparse usage error that names status_command as required and prints nothing on stdout.",
+        "pass": false,
+        "observed": "rc=2 stdout=0B usage status_command",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Bare `openminion service` in a fresh temporary home exits 2 with an argparse usage error that names service_command as required and prints nothing on stdout.",
+        "pass": false,
+        "observed": "rc=2 stdout=0B usage service_command",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The CLI parser rejects a bare `status` or `service` group with SystemExit(2) naming <group>_command as required.",
+        "pass": false,
+        "observed": "status=no-SystemExit service=no-SystemExit",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "With a config present in a configured temporary home, bare `status` and `service` still exit 2 with usage, no setup instruction and empty stdout.",
+        "pass": false,
+        "observed": "status=rc1 service=rc1 usage no-setup stdout=0B",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Valid subcommands status readiness, status runtime, service status and service list still parse into the matching command and <group>_command attributes.",
+        "pass": true,
+        "observed": "4 subcommands parse to cmd+sub",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "An explicit `openminion service list` exits 0 and prints a service listing.",
+        "pass": true,
+        "observed": "rc=0 service listing printed",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "`openminion service status` keeps the healthy/unhealthy exit-code contract of 0 (healthy) or 1 (unhealthy) and never exits with a usage or missing-config error.",
+        "pass": true,
+        "observed": "rc=1 (0 healthy / 1 unhealthy contract)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The ordinary bare `openminion` invocation still routes to its existing onboarding/config owner instead of an argparse usage error.",
+        "pass": true,
+        "observed": "rc=2 routed to setup/config owner",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Bare `status` and `service` never enter the onboarding/config owner: they print no setup/config-file instruction and create no new filesystem state.",
+        "pass": false,
+        "observed": "markers=3 new_files=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A fresh PTY-driven interactive onboarding session confirms the bare interactive onboarding path end to end.",
+        "pass": false,
+        "observed": "env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is retained separately by the maintainer).",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 31.1,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Bare `openminion status` in a fresh temporary home exits 2 with an argparse usage error that names status_command as required and prints nothing on stdout.\", \"pass\": false, \"observed\": \"rc=2 stdout=0B usage status_command\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Bare `openminion service` in a fresh temporary home exits 2 with an argparse usage error that names service_command as required and prints nothing on stdout.\", \"pass\": false, \"observed\": \"rc=2 stdout=0B usage service_command\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The CLI parser rejects a bare `status` or `service` group with SystemExit(2) naming <group>_command as required.\", \"pass\": false, \"observed\": \"status=no-SystemExit service=no-SystemExit\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"With a config present in a configured temporary home, bare `status` and `service` still exit 2 with usage, no setup instruction and empty stdout.\", \"pass\": false, \"observed\": \"status=rc1 service=rc1 usage no-setup stdout=0B\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Valid subcommands status readiness, status runtime, service status and service list still parse into the matching command and <group>_command attributes.\", \"pass\": true, \"observed\": \"4 subcommands parse to cmd+sub\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An explicit `openminion service list` exits 0 and prints a service listing.\", \"pass\": true, \"observed\": \"rc=0 service listing printed\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"`openminion service status` keeps the healthy/unhealthy exit-code contract of 0 (healthy) or 1 (unhealthy) and never exits with a usage or missing-config error.\", \"pass\": true, \"observed\": \"rc=1 (0 healthy / 1 unhealthy contract)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The ordinary bare `openminion` invocation still routes to its existing onboarding/config owner instead of an argparse usage error.\", \"pass\": true, \"observed\": \"rc=2 routed to setup/config owner\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"Bare `status` and `service` never enter the onboarding/config owner: they print no setup/config-file instruction and create no new filesystem state.\", \"pass\": false, \"observed\": \"markers=3 new_files=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A fresh PTY-driven interactive onboarding session confirms the bare interactive onboarding path end to end.\", \"pass\": false, \"observed\": \"env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is retained separately by the maintainer).\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.19",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.19\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "186d310f1ef753b058dd6e48dfc1282bcbea0e52ba7c78314f063fafc8b27436",
+    "record_ok": 2799,
+    "record_files": 2799,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Bare `openminion status` in a fresh temporary home exits 2 with an argparse usage error that names status_command as required and prints nothing on stdout.",
+        "pass": true,
+        "observed": "rc=2 stdout=0B usage status_command",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Bare `openminion service` in a fresh temporary home exits 2 with an argparse usage error that names service_command as required and prints nothing on stdout.",
+        "pass": true,
+        "observed": "rc=2 stdout=0B usage service_command",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The CLI parser rejects a bare `status` or `service` group with SystemExit(2) naming <group>_command as required.",
+        "pass": true,
+        "observed": "status=SystemExit(2) service=SystemExit(2)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "With a config present in a configured temporary home, bare `status` and `service` still exit 2 with usage, no setup instruction and empty stdout.",
+        "pass": true,
+        "observed": "status=rc2 service=rc2 usage no-setup stdout=0B",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Valid subcommands status readiness, status runtime, service status and service list still parse into the matching command and <group>_command attributes.",
+        "pass": true,
+        "observed": "4 subcommands parse to cmd+sub",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "An explicit `openminion service list` exits 0 and prints a service listing.",
+        "pass": true,
+        "observed": "rc=0 service listing printed",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "`openminion service status` keeps the healthy/unhealthy exit-code contract of 0 (healthy) or 1 (unhealthy) and never exits with a usage or missing-config error.",
+        "pass": true,
+        "observed": "rc=1 (0 healthy / 1 unhealthy contract)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The ordinary bare `openminion` invocation still routes to its existing onboarding/config owner instead of an argparse usage error.",
+        "pass": true,
+        "observed": "rc=2 routed to setup/config owner",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Bare `status` and `service` never enter the onboarding/config owner: they print no setup/config-file instruction and create no new filesystem state.",
+        "pass": true,
+        "observed": "markers=0 new_files=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A fresh PTY-driven interactive onboarding session confirms the bare interactive onboarding path end to end.",
+        "pass": false,
+        "observed": "env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is retained separately by the maintainer).",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 26.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Bare `openminion status` in a fresh temporary home exits 2 with an argparse usage error that names status_command as required and prints nothing on stdout.\", \"pass\": true, \"observed\": \"rc=2 stdout=0B usage status_command\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Bare `openminion service` in a fresh temporary home exits 2 with an argparse usage error that names service_command as required and prints nothing on stdout.\", \"pass\": true, \"observed\": \"rc=2 stdout=0B usage service_command\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The CLI parser rejects a bare `status` or `service` group with SystemExit(2) naming <group>_command as required.\", \"pass\": true, \"observed\": \"status=SystemExit(2) service=SystemExit(2)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"With a config present in a configured temporary home, bare `status` and `service` still exit 2 with usage, no setup instruction and empty stdout.\", \"pass\": true, \"observed\": \"status=rc2 service=rc2 usage no-setup stdout=0B\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Valid subcommands status readiness, status runtime, service status and service list still parse into the matching command and <group>_command attributes.\", \"pass\": true, \"observed\": \"4 subcommands parse to cmd+sub\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An explicit `openminion service list` exits 0 and prints a service listing.\", \"pass\": true, \"observed\": \"rc=0 service listing printed\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"`openminion service status` keeps the healthy/unhealthy exit-code contract of 0 (healthy) or 1 (unhealthy) and never exits with a usage or missing-config error.\", \"pass\": true, \"observed\": \"rc=1 (0 healthy / 1 unhealthy contract)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The ordinary bare `openminion` invocation still routes to its existing onboarding/config owner instead of an argparse usage error.\", \"pass\": true, \"observed\": \"rc=2 routed to setup/config owner\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"Bare `status` and `service` never enter the onboarding/config owner: they print no setup/config-file instruction and create no new filesystem state.\", \"pass\": true, \"observed\": \"markers=0 new_files=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A fresh PTY-driven interactive onboarding session confirms the bare interactive onboarding path end to end.\", \"pass\": false, \"observed\": \"env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is retained separately by the maintainer).\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "823853324f0093b17fd3f58cea3d49951951c9e4b67e6a0febafeebbe5b239a1",
+  "decided_at": "2026-12-15T07:09:13+00:00"
+}

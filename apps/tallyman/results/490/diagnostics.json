@@ -1,0 +1,116 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-490-a1",
+        "run_id": "ed247e81a0b446ebb0ed422cf63eb069",
+        "thread_id": "tallyman-issue-490-a1:8c60ee66e9a74dea97ac390f6d5924c6",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 295552,
+          "output_tokens": 47273,
+          "cache_read_tokens": 227072,
+          "llm_calls": 15,
+          "tool_calls": 22,
+          "tool_errors": 0,
+          "duration_ms": 349857
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 134,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "22",
+        "llm_call_counts_by_purpose": "{\"act\": 13, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "295552",
+        "total_output_tokens_used": "47273",
+        "total_tokens_used": "342825",
+        "elapsed_ms": "349857",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 354.9,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6d7cb14e98ad4e27b33a2b09",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4008a3c8ccd34aae8592511e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_61190cbb34b04a5b9650159c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_111175d3253a48ffbf2bf747",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d87e3d27509b4aea93a79843",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_3850e7df658845a8838386c8",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_115408f2754b4edfbd29a0ec",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_cc2d212b41214ca0b308bb4d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_d68a0df322e94a409235acda",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ff8784ae8dee4734a4c5f7da",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.17 | 0.1.18 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.17 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion\\__init__.py | PASS: version=0.1.18 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py |\n| c2 | True | here | FAIL: raw ZeroDivisionError escaped: 0.0 cannot be raised to a negative power | PASS: ToolRuntimeError code=INVALID_ARGUMENT msg='Division by zero' |\n| c3 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT msg='Expression result is not finite' |\n| c4 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT msg='Expression result is not finite' |\n| c5 | False | here | PASS: result=0.5 (expected 0.5) | PASS: result=0.5 (expected 0.5) |\n| c6 | False | here | PASS: 7 expressions ok: 2+3*4=14, (1+2)*3=9, 10/4=2.5, 2**10=1024, 7%%4=3, 9//2=4, 10-3-2=5 | PASS: 7 expressions ok: 2+3*4=14, (1+2)*3=9, 10/4=2.5, 2**10=1024, 7%%4=3, 9//2=4, 10-3-2=5 |\n| c7 | False | here | PASS: '1 / 0', '10 % 0', '5 // 0' all -> structured INVALID_ARGUMENT | PASS: '1 / 0', '10 % 0', '5 // 0' all -> structured INVALID_ARGUMENT |\n| c8 | False | here | PASS: '2 ** 100', '2 ** 65', '2 ** -100' all -> structured INVALID_ARGUMENT | PASS: '2 ** 100', '2 ** 65', '2 ** -100' all -> structured INVALID_ARGUMENT |\n| c9 | False | here | PASS: 'import os', '1 << 2', '__import__(..)', 'open(..)', '1 + 2; 3' -> INVALID_ARGUMENT | PASS: 'import os', '1 << 2', '__import__(..)', 'open(..)', '1 + 2; 3' -> INVALID_ARGUMENT |\n| c10 | False | here | PASS: no registry object discoverable; plugin registers 'calculate_expression'=True args_model_has_expression=True route=registered tool spec hand | PASS: no registry object discoverable; plugin registers 'calculate_expression'=True args_model_has_expression=True route=registered tool spec hand |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.17 | 0.1.18 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.17 path=site-packages//openminion/__init__.py | PASS: version=0.1.18 path=site-packages//openminion/__init__.py |\n| c2 | True | here | FAIL: raw ZeroDivisionError: 0.0 cannot be raised to a negative power | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c3 | True | here | FAIL: raw TypeError: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c4 | True | here | FAIL: raw TypeError: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c5 | False | here | PASS: result=0.5 (want 0.5) | PASS: result=0.5 (want 0.5) |\n| c6 | False | here | PASS: 7 exprs ok: 14,9,2.5,1024,3,4,5 | PASS: 7 exprs ok: 14,9,2.5,1024,3,4,5 |\n| c7 | False | here | PASS: 1/0, 10%0, 5//0 -> INVALID_ARGUMENT | PASS: 1/0, 10%0, 5//0 -> INVALID_ARGUMENT |\n| c8 | False | here | PASS: 2**100, 2**65, 2**-100 -> INVALID_ARGUMENT | PASS: 2**100, 2**65, 2**-100 -> INVALID_ARGUMENT |\n| c9 | False | here | PASS: 5 syntax/unsupported exprs -> INVALID_ARGUMENT | PASS: 5 syntax/unsupported exprs -> INVALID_ARGUMENT |\n| c10 | False | here | PASS: plugin-registered=True expr_field=True route=plugin handler | PASS: plugin-registered=True expr_field=True route=plugin handler |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.17 | 0.1.18 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: v=0.1.17 site-packages//openminion/__init__.py | PASS: v=0.1.18 site-packages//openminion/__init__.py |\n| c2 | True | here | FAIL: raw ZeroDivisionError escaped: 0.0 cannot be raised to a negative power | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c3 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c4 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c5 | False | here | PASS: result=0.5 (want 0.5) | PASS: result=0.5 (want 0.5) |\n| c6 | False | here | PASS: 7 arithmetic expressions correct | PASS: 7 arithmetic expressions correct |\n| c7 | False | here | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT |\n| c8 | False | here | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT |\n| c9 | False | here | PASS: 5 unsupported exprs -> INVALID_ARGUMENT | PASS: 5 unsupported exprs -> INVALID_ARGUMENT |\n| c10 | False | here | PASS: reg=utility.calculate_expression route=plugin field=True | PASS: reg=utility.calculate_expression route=plugin field=True |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.17 | 0.1.18 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.17 import_path=site-packages/openminion/__init__.py | PASS: version=0.1.18 import_path=site-packages/openminion/__init__.py |\n| c2 | True | here | FAIL: raw ZeroDivisionError escaped: 0.0 cannot be raised to a negative power | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c3 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c4 | True | here | FAIL: raw TypeError escaped: must be real number, not complex | PASS: ToolRuntimeError code=INVALID_ARGUMENT |\n| c5 | False | here | PASS: result=0.5 (want 0.5) | PASS: result=0.5 (want 0.5) |\n| c6 | False | here | PASS: 7 arithmetic expressions correct | PASS: 7 arithmetic expressions correct |\n| c7 | False | here | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT |\n| c8 | False | here | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT |\n| c9 | False | here | PASS: 5 unsupported exprs -> INVALID_ARGUMENT | PASS: 5 unsupported exprs -> INVALID_ARGUMENT |\n| c10 | False | here | PASS: name=utility.calculate_expression route=plugin-handler expr_field=True | PASS: name=utility.calculate_expression route=plugin-handler expr_field=True |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.17 | 0.1.18 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.17 path=site-packages/openminion/__init__.py | PASS: version=0.1.18 path=site-packages/openminion/__init__.py |\n| c2 | True | here | FAIL: raw ZeroDivisionError escaped | PASS: ToolRuntimeError INVALID_ARGUMENT |\n| c3 | True | here | FAIL: raw TypeError escaped | PASS: ToolRuntimeError INVALID_ARGUMENT |\n| c4 | True | here | FAIL: raw TypeError escaped | PASS: ToolRuntimeError INVALID_ARGUMENT |\n| c5 | False | here | PASS: result=0.5 (want 0.5) | PASS: result=0.5 (want 0.5) |\n| c6 | False | here | PASS: 7 arithmetic expressions correct | PASS: 7 arithmetic expressions correct |\n| c7 | False | here | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT | PASS: 3 div-by-zero exprs -> INVALID_ARGUMENT |\n| c8 | False | here | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT | PASS: 3 large-exponent exprs -> INVALID_ARGUMENT |\n| c9 | False | here | PASS: 5 unsupported exprs -> INVALID_ARGUMENT | PASS: 5 unsupported exprs -> INVALID_ARGUMENT |\n| c10 | False | here | PASS: registered name=utility.calculate_expression route=plugin-handler expr_field=True | PASS: registered name=utility.calculate_expression route=plugin-handler expr_field=True |"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "issue": 950,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.25 and passes on 0.1.26: Re-superseding an already-superseded record raises InvalidArgumentError, not sqlite3.IntegrityError",
+    "c3 fails on 0.1.25 and passes on 0.1.26: Superseding a record that is already deleted is refused with InvalidArgumentError",
+    "c4 fails on 0.1.25 and passes on 0.1.26: Superseding a record that is already invalidated is refused with InvalidArgumentError",
+    "partial: c9 not verifiable here (The same guarded supersession holds for the PostgreSQL backend (separate PR #955)); c10 not verifiable here (Contributor credit and maintainer accountability for the delivered fix are recorded)",
+    "unconfirmed: c2, c7 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Re-superseding an already-superseded record raises InvalidArgumentError, not sqlite3.IntegrityError",
+        "pass": false,
+        "observed": "IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A refused stale supersession preserves every stored row and artifact.",
+        "pass": false,
+        "observed": "ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Superseding a record that is already deleted is refused with InvalidArgumentError",
+        "pass": false,
+        "observed": "supersede of deleted row (is_deleted=True) accepted",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Superseding a record that is already invalidated is refused with InvalidArgumentError",
+        "pass": false,
+        "observed": "supersede of invalidated row (valid_to='2026-12-12T22:40:37.041906+00:00') accepted",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An ordinary supersession succeeds: the old record is marked superseded by the new one and no extra row is written",
+        "pass": true,
+        "observed": "superseded_by_id='r-new'; rows=2; new.key='k_r-old'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A supersession with a mismatching expected scope is refused with InvalidArgumentError reporting the scope mismatch",
+        "pass": true,
+        "observed": "InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Replaying the exact expected-scope supersession is refused and performs no duplicate write",
+        "pass": false,
+        "observed": "exact expected-scope replay accepted via memory.InMemoryRecordStore",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The installed published artifact and its version are identified, and the memory storage code carries the stale-supersession guard",
+        "pass": true,
+        "observed": "openminion==0.1.25 at C:/Users/egori/.cache/tallyman/envs/om-0.1.25/Lib/site-packages/openminion; guard messag",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The published SQLite storage implementation contains the stale-supersession guard added by the fix",
+        "pass": true,
+        "observed": "openminion 0.1.25: SQLite storage carries the guard (write.py)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The same guarded supersession holds for the PostgreSQL backend (separate PR #955)",
+        "pass": false,
+        "observed": "no PostgreSQL server/client here; PR #955 is a separate delivery",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c10",
+        "claim": "Contributor credit and maintainer accountability for the delivered fix are recorded",
+        "pass": false,
+        "observed": "repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 12.0,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Re-superseding an already-superseded record raises InvalidArgumentError, not sqlite3.IntegrityError\", \"pass\": false, \"observed\": \"IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A refused stale supersession preserves every stored row and artifact.\", \"pass\": false, \"observed\": \"ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Superseding a record that is already deleted is refused with InvalidArgumentError\", \"pass\": false, \"observed\": \"supersede of deleted row (is_deleted=True) accepted\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Superseding a record that is already invalidated is refused with InvalidArgumentError\", \"pass\": false, \"observed\": \"supersede of invalidated row (valid_to='2026-12-12T22:40:37.041906+00:00') accepted\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An ordinary supersession succeeds: the old record is marked superseded by the new one and no extra row is written\", \"pass\": true, \"observed\": \"superseded_by_id='r-new'; rows=2; new.key='k_r-old'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A supersession with a mismatching expected scope is refused with InvalidArgumentError reporting the scope mismatch\", \"pass\": true, \"observed\": \"InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Replaying the exact expected-scope supersession is refused and performs no duplicate write\", \"pass\": false, \"observed\": \"exact expected-scope replay accepted via memory.InMemoryRecordStore\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The installed published artifact and its version are identified, and the memory storage code carries the stale-supersession guard\", \"pass\": true, \"observed\": \"openminion==0.1.25 at C:/Users/egori/.cache/tallyman/envs/om-0.1.25/Lib/site-packages/openminion; guard messag\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The published SQLite storage implementation contains the stale-supersession guard added by the fix\", \"pass\": true, \"observed\": \"openminion 0.1.25: SQLite storage carries the guard (write.py)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The same guarded supersession holds for the PostgreSQL backend (separate PR #955)\", \"pass\": false, \"observed\": \"no PostgreSQL server/client here; PR #955 is a separate delivery\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Contributor credit and maintainer accountability for the delivered fix are recorded\", \"pass\": false, \"observed\": \"repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Re-superseding an already-superseded record raises InvalidArgumentError, not sqlite3.IntegrityError",
+        "pass": true,
+        "observed": "InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A refused stale supersession preserves every stored row and artifact.",
+        "pass": false,
+        "observed": "ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Superseding a record that is already deleted is refused with InvalidArgumentError",
+        "pass": true,
+        "observed": "InvalidArgumentError (deleted is_deleted=True): supersession records are stale: already superseded, deleted, o",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Superseding a record that is already invalidated is refused with InvalidArgumentError",
+        "pass": true,
+        "observed": "InvalidArgumentError (invalid valid_to='2026-12-12T22:40:36.533883+00:00'): supersession records are stale: al",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An ordinary supersession succeeds: the old record is marked superseded by the new one and no extra row is written",
+        "pass": true,
+        "observed": "superseded_by_id='r-new'; rows=2; new.key='k_r-old'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A supersession with a mismatching expected scope is refused with InvalidArgumentError reporting the scope mismatch",
+        "pass": true,
+        "observed": "InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Replaying the exact expected-scope supersession is refused and performs no duplicate write",
+        "pass": false,
+        "observed": "exact expected-scope replay accepted via memory.InMemoryRecordStore",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The installed published artifact and its version are identified, and the memory storage code carries the stale-supersession guard",
+        "pass": true,
+        "observed": "openminion==0.1.26 at C:/Users/egori/.cache/tallyman/envs/om-0.1.26/Lib/site-packages/openminion; guard messag",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The published SQLite storage implementation contains the stale-supersession guard added by the fix",
+        "pass": true,
+        "observed": "openminion 0.1.26: SQLite storage carries the guard (write.py)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The same guarded supersession holds for the PostgreSQL backend (separate PR #955)",
+        "pass": false,
+        "observed": "no PostgreSQL server/client here; PR #955 is a separate delivery",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c10",
+        "claim": "Contributor credit and maintainer accountability for the delivered fix are recorded",
+        "pass": false,
+        "observed": "repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 12.0,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Re-superseding an already-superseded record raises InvalidArgumentError, not sqlite3.IntegrityError\", \"pass\": true, \"observed\": \"InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A refused stale supersession preserves every stored row and artifact.\", \"pass\": false, \"observed\": \"ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Superseding a record that is already deleted is refused with InvalidArgumentError\", \"pass\": true, \"observed\": \"InvalidArgumentError (deleted is_deleted=True): supersession records are stale: already superseded, deleted, o\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Superseding a record that is already invalidated is refused with InvalidArgumentError\", \"pass\": true, \"observed\": \"InvalidArgumentError (invalid valid_to='2026-12-12T22:40:36.533883+00:00'): supersession records are stale: al\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An ordinary supersession succeeds: the old record is marked superseded by the new one and no extra row is written\", \"pass\": true, \"observed\": \"superseded_by_id='r-new'; rows=2; new.key='k_r-old'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A supersession with a mismatching expected scope is refused with InvalidArgumentError reporting the scope mismatch\", \"pass\": true, \"observed\": \"InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Replaying the exact expected-scope supersession is refused and performs no duplicate write\", \"pass\": false, \"observed\": \"exact expected-scope replay accepted via memory.InMemoryRecordStore\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The installed published artifact and its version are identified, and the memory storage code carries the stale-supersession guard\", \"pass\": true, \"observed\": \"openminion==0.1.26 at C:/Users/egori/.cache/tallyman/envs/om-0.1.26/Lib/site-packages/openminion; guard messag\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The published SQLite storage implementation contains the stale-supersession guard added by the fix\", \"pass\": true, \"observed\": \"openminion 0.1.26: SQLite storage carries the guard (write.py)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The same guarded supersession holds for the PostgreSQL backend (separate PR #955)\", \"pass\": false, \"observed\": \"no PostgreSQL server/client here; PR #955 is a separate delivery\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Contributor credit and maintainer accountability for the delivered fix are recorded\", \"pass\": false, \"observed\": \"repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "5dc401097caf87fee65789ee55d20cb2ff7981551ff4cbe231032e2728f4c01e",
+  "decided_at": "2026-12-14T22:40:39+00:00"
+}

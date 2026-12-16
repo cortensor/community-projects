@@ -1,0 +1,16 @@
+{
+  "number": 527,
+  "title": "Cancelling a turn during approval can persist a successful terminal state",
+  "url": "https://github.com/openminion/openminion/issues/527",
+  "acceptance_note": "#722 is merged into dev as `28a1e61052ef7fc774389da60200f703bed1b93a` from @jeffrey-graham's exact head `53d2687f3e29c825bd7db808ced94b2f00ed62f7`. The landed tree equals the independently tested integration, with both parents and base/head containment verified. Thanks to @Afar88 for the original report and reproduction; @wireindevice remains accountable for release acceptance.\n\nThe bounded cancellation repair passed independent source/loopback controls (167 focused, critical 559 with four existing skips, Ruff/format and `make lint`) and all 18 exact-head hosted checks. Actual hosted Python 3.11 finished with 21,606 passed, 24 skipped, 1,526 deselected and one existing xfail; Focus, macOS PTY, PostgreSQL and quality logs were inspected. The committed API post-allow test proves the forced interleaving and terminal contract; it is not independently red-before/green-after evidence of the original race. Separate daemon mutation and real SQLite pending/grant controls detect the affected failures.\n\nKeep this issue OPEN as awaiting release. On an official published package containing this merge:\n\n- Record release/tag, wheel or sdist digest, installed import paths, platform/Python/dependency versions and the containing revision.\n- Run the pinned issue reproduction with repeated approval-wait cancellation. Assert no tool execution, empty final text, refused stale approval ID, and one correlated non-success terminal run/event that remains stable before shutdown.\n- Preserve explicit deny, allow-once, approval expiry, deadline, ordinary completion and callback-error controls; distinguish cancellation from ordinary operator denial.\n- Verify canonical pending confirmations settle denied without a grant or replay after cancellation, including the inline callback and thread-bridge paths.\n\nNo installed published-package, live-provider, cross-platform or broader #384 closure claim is made by this dev delivery. The contributor branch is preserved; no competing implementation is needed.\n",
+  "merged_prs": [
+    {
+      "number": 722,
+      "merge_sha": "28a1e61052ef7fc774389da60200f703bed1b93a",
+      "first_release": "0.1.21"
+    }
+  ],
+  "r_prev": "0.1.20",
+  "r_fix": "0.1.21",
+  "not_shipped_reason": null
+}

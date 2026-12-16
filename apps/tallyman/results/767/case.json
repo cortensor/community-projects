@@ -1,0 +1,16 @@
+{
+  "number": 767,
+  "title": "cli: add `config diff` so an import can be previewed before it overwrites the config",
+  "url": "https://github.com/openminion/openminion/issues/767",
+  "acceptance_note": "#768 is now merged into `dev` as `829b0da704f4884506c59065f5aee706f862c050`, from reviewed head `4977511a501e5470d9a00c4136ce23fa3e51a9fd`. The independent tested tree and landed tree are identical (`0f7ffaacf1da8cb86afecd91c631078284b44467`), both parents/containment are verified, and all 18 exact-head hosted checks passed. Thank you @faust-dark for the implementation and revisions; @wireindevice retains maintainer accountability.\n\nKeep this issue OPEN awaiting published acceptance. The delivered contract compares parser-effective configuration, reports secret-only changes without values, preserves structural keys (including dotted header names), redacts nested credential containers truthfully, and leaves the active file and comparison inputs unchanged. It does not promise a raw stored-byte diff when environment overrides mask a setting.\n\nPublished acceptance should record the released version/artifact and exercise its actual CLI: text and JSON merge/replace previews; unchanged and secret-only exit 0/1 cases; URL credentials, custom environment credentials, dotted headers and nested channel credentials with nonsecret neighbors; missing-candidate exit 2; and byte-identical active configuration before/after success and error. Check `config export` redaction as well. The independent source/controlled CLI and hosted evidence establishes development delivery, not an installed-package, production or live-provider claim.",
+  "merged_prs": [
+    {
+      "number": 768,
+      "merge_sha": "829b0da704f4884506c59065f5aee706f862c050",
+      "first_release": "0.1.23"
+    }
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "not_shipped_reason": null
+}

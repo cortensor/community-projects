@@ -1,0 +1,101 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-805-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-805-a2",
+        "run_id": "e1c7ccb6589840a3bb31e7f5ebcc3355",
+        "thread_id": "tallyman-issue-805-a2:58f5a098ca5742388b40684b78f6b51d",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 23336,
+          "output_tokens": 1927,
+          "cache_read_tokens": 5632,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 43840
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "23336",
+        "total_output_tokens_used": "1927",
+        "total_tokens_used": "25263",
+        "elapsed_ms": "43840",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-805-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 1855.9,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_5bfb2c527ffa4f5b934ab54b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4fcf0f8b685d4affb71a6734",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c5b3b553a2a4468d9a8cee68",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_016c7827b0b0433dbec76ef2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_cb208d3f7d0a4aef842d6f53",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3eb21583f13a40d4aaeef83a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ff1cebdd130e404196e045f7",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6159ecce4f1b45f1929d17ae",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: rc=1 db=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ───────────── | PASS: rc=0 db=['.memctl\\\\memory.db'] markers=[] out=Scope: all Active records: 0 Soft-deleted records: 0 Supersession chains: 0 (max depth 0) Per- |\n| c2 | True | here | FAIL: no database created under c2_home_a rc=1 out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egor | PASS: relative store paths across two fresh HOMEs: ['.memctl\\\\memory.db', '.memctl\\\\memory.db'] |\n| c3 | True | here | FAIL: load_config() raised FileNotFoundError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_bl1n88kn\\c3_home\\memory.yaml | PASS: backend=sqlite sqlite_path=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2tl975bn\\c3_home\\.memctl\\memory.db |\n| c4 | False | here | FAIL: rc=1 db=[] under_openminion_home=[] markers=['config file not found', 'FileNotFoundError'] | PASS: rc=0 db=['.openminion\\\\.openminion\\\\memory\\\\memory.db'] under_openminion_home=['.openminion\\\\.openminion\\\\memory\\\\memory.db'] markers=[] |\n| c5 | False | here | FAIL: rc=1 data_root_dbs=[] home_dbs=[] markers=['config file not found', 'FileNotFoundError'] | PASS: rc=0 data_root_dbs=['memory\\\\memory.db'] home_dbs=[] markers=[] |\n| c6 | False | here | PASS: FileNotFoundError as required: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_bl1n88kn\\c6_home\\absent-memory.yaml | PASS: FileNotFoundError as required: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2tl975bn\\c6_home\\absent-memory.yaml |\n| c7 | False | here | PASS: rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ───── | PASS: rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ───── |\n| c8 | False | here | PASS: rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs | PASS: rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs |\n| c9 | False | here | PASS: rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs | PASS: rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs |\n| c10 | False | here | FAIL: no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sq | FAIL: no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sq |\n| c11 | False | here | FAIL: no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sq | FAIL: no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sq |\n| c12 | False | env-missing | FAIL: env-missing: memctl --help exposes no --db option in this release | FAIL: env-missing: memctl --help exposes no --db option in this release |\n| c13 | False | here | PASS: version=0.1.24 backend=None sqlite_path=None home=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_bl1n88kn\\c13_home data_root=C:\\Users\\egori\\App | PASS: version=0.1.25 backend=sqlite sqlite_path=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2tl975bn\\c13_data\\memory\\memory.db home=C:\\Users\\egori |"
+    }
+  ]
+}

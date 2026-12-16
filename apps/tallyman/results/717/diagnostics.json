@@ -1,0 +1,146 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-717-a1",
+        "run_id": "0d2e257fbf2b4e00941617b55296be62",
+        "thread_id": "tallyman-issue-717-a1:f19234a1d5684a43915571d26a498af6",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 305973,
+          "output_tokens": 67462,
+          "cache_read_tokens": 229504,
+          "llm_calls": 15,
+          "tool_calls": 18,
+          "tool_errors": 0,
+          "duration_ms": 415641
+        },
+        "reply": "openminion: ## What I verified\n\nI turned the #717 maintainer acceptance note into an executable probe and ran it on both published releases via the trial runner (4 of 5 trial runs used). The probe drives the **installed** transport → retry → routing path through the local scripted OpenAI-compatible endpoint (no live provider, no network beyond 127.0.0.1), and the discriminating result is exactly where the note says the behaviour must change.\n\n**Per-release outcome**\n\n| check | scope | bug_specific | 0.1.23 (R_PREV, negative control) | 0.1.24 (R_FIX) |\n|---|---|---|---|---|\n| s1 — scripted-prov",
+        "stream_events": 117,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "18",
+        "llm_call_counts_by_purpose": "{\"act\": 13, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "305973",
+        "total_output_tokens_used": "67462",
+        "total_tokens_used": "373435",
+        "elapsed_ms": "415641",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-717-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-717-a3",
+        "run_id": "2bc6959e321f44f6a510fbc471a569c0",
+        "thread_id": "tallyman-issue-717-a3:1ed70721973940c886522cfcfcebd811",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 21663,
+          "output_tokens": 4098,
+          "cache_read_tokens": 11392,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 22469
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "21663",
+        "total_output_tokens_used": "4098",
+        "total_tokens_used": "25761",
+        "elapsed_ms": "22469",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1344.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4b60966ee16844feb534f6b6",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6fc0742eecc8482195ecbcca",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_449c634da2a34f9ea8c995e4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_520bf83e492b4d17b0415136",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_b2b4a01d704b47fda51c2c01",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_7369007d14af4ac89db86b9c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_d760341b3254407b9c31219b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_020b83d270054054b2c74cfb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9eb805998545407b9f0aa78b",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| d1 | False | here | FAIL: version=0.1.23 retry_after_seconds_present=False | PASS: version=0.1.24 retry_after_seconds_present=True |\n| d2 | False | here | PASS: { |   \"action_policy\": { |     \"affirmative_tokens\": [ |       \"yes\", |       \"y\", |       \"proceed\", |       \"go\", |       \"confirm\", |     | PASS: { |   \"action_policy\": { |     \"affirmative_tokens\": [ |       \"yes\", |       \"y\", |       \"proceed\", |       \"go\", |       \"confirm\", |     |\n| d3 | False | here | FAIL:  | FAIL:  |\n| d4 | False | here | FAIL:  | PASS: from ..providers.transport.error_facts import retry_after_seconds || raw = str((getattr(error, \"details\", None) or {}).get(\"retry_after\") or |\n| d5 | False | here | FAIL: ERR AttributeError(\"module 'openminion.modules.llm.providers.transport.error_facts' has no attribute 'retry_after_seconds'\") | PASS: def retry_after_seconds(value: str, *, now: float) -> float | None: \"\"\"Seconds a ``Retry-After`` value asks to wait from epoch ``now``; None |\n| d6 | False | here | PASS: Agent(self, *, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' =  :: run(self, m | PASS: Agent(self, *, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' =  :: run(self, m |\n| c1 | True | provider-scripted | FAIL: gaps=[0.312, 0.594, 0.047, 0.016] reqs=5 elapsed=7.09 err=None | FAIL: gaps=[2.016, 0.594, 0.078, 0.031] reqs=5 elapsed=8.64 err=None |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| g1 | False | here | PASS: _retry_config; _request_logical_call_id; _provider_call_request_and_config; _call_with_retries; parse_call_payload | PASS: _retry_config; _request_logical_call_id; _provider_call_request_and_config; _call_with_retries; parse_call_payload |\n| g2 | False | here | FAIL: 685:time.sleep(max(0.0, (backoff_ms / 1000.0) * (2**attempt))) | PASS: 33:from ..providers.transport.error_facts import retry_after_seconds | 63:raw = str((getattr(error, \"details\", None) or {}).get(\"retry_after |\n| g3 | False | here | PASS: api\\handoff.py:259:deadline_iso: str = \"\", | api\\handoff.py:294:timeout_seconds = _bounded_timeout_seconds(timeout_seconds, deadline_i | api | PASS: api\\handoff.py:259:deadline_iso: str = \"\", | api\\handoff.py:294:timeout_seconds = _bounded_timeout_seconds(timeout_seconds, deadline_i | api |\n| g4 | False | here | PASS: modules\\brain\\runtime\\delegation.py=60; tools\\mcp\\transport.py=30; modules\\runtime\\sync.py=25; tools\\blockchain\\public_https.py=23; modules\\ | PASS: modules\\brain\\runtime\\delegation.py=60; tools\\mcp\\transport.py=30; modules\\runtime\\sync.py=28; tools\\blockchain\\public_https.py=23; modules\\ |\n| g5 | False | here | PASS: self,instructions,output_type,runtime,config_path,agent_id,model,tools,forced_tools,handoffs,name,session_id,subagent_context,delegated_memo | PASS: self,instructions,output_type,runtime,config_path,agent_id,model,tools,forced_tools,handoffs,name,session_id,subagent_context,delegated_memo |\n| g6 | False | here | PASS: run(self,message,session_id,thread_id,timeou) | run_stream(self,message,session_id,thread_id,on_del) | close(self) | PASS: run(self,message,session_id,thread_id,timeou) | run_stream(self,message,session_id,thread_id,on_del) | close(self) |\n| g7 | False | here | PASS: init:self,config,config_path,home_root,data_root,storage_path,memory_root,tool_workspace_root,runtime_storage,storage_connection,telemetry_s | PASS: init:self,config,config_path,home_root,data_root,storage_path,memory_root,tool_workspace_root,runtime_storage,storage_connection,telemetry_s |\n| g8 | True | here | FAIL: ERR ImportError(\"cannot import name 'retry_after_seconds' from 'openminion.modules.llm.providers.transport.error_facts' (C:\\\\Users\\\\egori\\\\. | FAIL: {'num': 5.0, 'date': 11.8, 'zero': 0.0, 'past': -1, 'bad': None} |\n| g9 | False | here | PASS: mode=direct base_in_cfg=True keys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agen | PASS: mode=direct base_in_cfg=True keys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agen |\n| g10 | False | provider-scripted | PASS: gaps=[0.313, 0.047, 0.031] reqs=4 elapsed=8.53 err=None emsg= | PASS: gaps=[2.016, 0.063, 0.078] reqs=4 elapsed=10.72 err=None emsg= |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| D1 | False | here | FAIL: def _redact_text(value: str, mode: str) -> str: | if mode == \"off\": | return value | import re | redacted = value | patterns_normal = [ | r\" | PASS: finally: | _route_admission.reset(token) | def _hint_not_before(response: LLMResponse) -> float | None: | error = response.error | if error  |\n| D2 | False | here | PASS: extra=_extra_with_latency(attempt_extra, response=response), | ) | if err_code in RETRYABLE_CODES and attempt < max_retries: | client._emit_ | PASS: return None if not wait else time.monotonic() + wait | def _hinted_wait_fits(not_before: float, step: float = 0.0) -> bool: | remaining: flo |\n| D3 | False | here | PASS: _retry_config@255 | PASS: _hinted_wait_fits@68,_wait_until@74,_retry_config@293 |\n| D4 | False | here | PASS: self,instructions,output_type,runtime,config_path,agent_id,model,tools,forced_tools,handoffs,name,session_id,s :: run(self,message,session_i | PASS: self,instructions,output_type,runtime,config_path,agent_id,model,tools,forced_tools,handoffs,name,session_id,s :: run(self,message,session_i |\n| D5 | False | here | PASS: base=True keys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent', 'enabled_channe | PASS: base=True keys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent', 'enabled_channe |\n| D6 | False | provider-scripted | PASS: reqs=4 gaps=[0.31, 0.12, 0.09] t=10.06 no-error | PASS: reqs=4 gaps=[2.03, 0.11, 0.12] t=12.73 no-error |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| s1 | False | here | PASS: self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event | PASS: self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event |\n| s2 | True | provider-scripted | FAIL: gaps=[0.31, 0.16, 0.06] reqs=4 t=7.0 err=None code=None keys | PASS: gaps=[2.0, 0.05, 0.03] reqs=4 t=8.2 err=None code=None keys= |\n| s3 | False | provider-scripted | PASS: gaps=[0.31, 0.08, 0.06] reqs=4 t=3.0 err=None code=None keys=[] | PASS: gaps=[2.02, 0.08, 0.11] reqs=4 t=5.1 err=None code=None keys=[] |\n| s4 | False | here | PASS: _hinted_wait_fits:MISSING | PASS: remaining: float = remaining_turn_timeout(math.inf) wait = max(not_be |\n| s5 | False | here | PASS: _hint_not_before:MISSING | PASS: error = response.error if error is None or error.code not i |\n| s6 | False | here | PASS: keys=['action_policy', 'agents', 'channel_authenticity', 'ch | PASS: keys=['action_policy', 'agents', 'channel_authenticity', 'ch |"
+    }
+  ]
+}

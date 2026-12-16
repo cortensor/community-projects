@@ -1,0 +1,92 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-825-a1",
+        "run_id": "2779c4fb36e64d92b729bfc57d2b673b",
+        "thread_id": "tallyman-issue-825-a1:c2eb287190d2423494819e34856a04a2",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 287300,
+          "output_tokens": 45034,
+          "cache_read_tokens": 206976,
+          "llm_calls": 15,
+          "tool_calls": 16,
+          "tool_errors": 0,
+          "duration_ms": 220280
+        },
+        "reply": "openminion: I authored and submitted the release-acceptance probe for issue #825, which first records the installed-package identity (openminion 0.1.24 / 0.1.25 loaded from site-packages, with no source checkout in the working directory), then exercises the full acceptance contract on `RepoMapCache` / `build_repo_map_section`: nested subdirectory symbols (root-relative paths down to `pkg/deep/leaf.py`), an unchanged-tree `save_to()`/`load_from()` refresh that still returns the complete symbol set, cached-refresh equality with a direct `AstRepoMapBuilder.parse`, cached-vs-direct `build_repo_map",
+        "stream_events": 110,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "16",
+        "llm_call_counts_by_purpose": "{\"act\": 11, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 2, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "287300",
+        "total_output_tokens_used": "45034",
+        "total_tokens_used": "332334",
+        "elapsed_ms": "220280",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 223.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "The probe exercises the installed openminion package's RepoMapCache contract for issue #825: it records package/version/site-packages identity, then checks nested-subdirectory symbols, root-relative paths down to pkg/deep/leaf.py, cached-refresh equality with a direct parse, save_to/load_from refresh of an unchanged tree, cached-vs-direct build_repo_map_section equality, parser-version and legacy-cache invalidation, change/deletion handling, and parse-only builder support. On 0.1.24 (R_PREV) all nine bug-specific checks fail exactly as the report describes (1 symbol instead of 3, empty symbols after load_from, section 40 vs 100 chars), while on 0.1.25 (R_FIX) all ten checks pass with full symbol sets and equal section strings.",
+  "reply": "openminion: I authored and submitted the release-acceptance probe for issue #825, which first records the installed-package identity (openminion 0.1.24 / 0.1.25 loaded from site-packages, with no source checkout in the working directory), then exercises the full acceptance contract on `RepoMapCache` / `build_repo_map_section`: nested subdirectory symbols (root-relative paths down to `pkg/deep/leaf.py`), an unchanged-tree `save_to()`/`load_from()` refresh that still returns the complete symbol set, cached-refresh equality with a direct `AstRepoMapBuilder.parse`, cached-vs-direct `build_repo_map_section` string equality, parser-version and legacy-cache invalidation, correct handling of a changed file and a deleted file, and continued support for the parse-only builder. On the negative control R_PREV (0.1.24) the nine bug-specific checks fail exactly as reported — only 1 symbol instead of 3, zero symbols after `load_from()`, a 40-char cached section against a 100-char direct one, and no parser-version invalidation — while the package-identity check still passes; on R_FIX (0.1.25) all ten checks pass with full symbol sets, equal section strings, and one parse call per refresh. The probe is recorded and set for a from-scratch re-run; no paid model run was needed for this cache contract.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4bbdbf15217d4028a4a14dcd",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_62f195b47c2047a18384cdc2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c5f3873a894d493b8488cf39",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_1b7f2768accf4383aa8a0957",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ba06768c4ea84a54be558037",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_bfa160d8c71449e08165cbff",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_bb660f6307a44fc9a5e9aad7",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: openminion==0.1.24 module=cache.py site_packages=True checkout_in_cwd=False fix_markers=cached_symbols | PASS: openminion==0.1.25 module=cache.py site_packages=True checkout_in_cwd=False fix_markers=cached_symbols,parse_file |\n| c2 | True | here | FAIL: n=1 paths=['top.py'] names=['top_fn'] | FAIL: n=3 paths=['pkg\\\\deep\\\\leaf.py', 'pkg\\\\sub.py', 'top.py'] names=['SubClass', 'leaf_fn', 'top_fn'] |\n| c3 | True | here | FAIL: exact_eq=False refreshed=[('top.py', 'top_fn', 'function', 1)] direct=[('pkg\\\\deep\\\\leaf.py', 'leaf_fn', 'function', 1), ('pkg\\\\sub.py', 'Su | PASS: exact_eq=True refreshed=[('pkg\\\\deep\\\\leaf.py', 'leaf_fn', 'function', 1), ('pkg\\\\sub.py', 'SubClass', 'class', 1), ('top.py', 'top_fn', 'fu |\n| c4 | True | here | FAIL: refresh_paths=['top.py'] direct_paths=['pkg\\\\deep\\\\leaf.py', 'pkg\\\\sub.py', 'top.py'] | FAIL: refresh_paths=['pkg\\\\deep\\\\leaf.py', 'pkg\\\\sub.py', 'top.py'] direct_paths=['pkg\\\\deep\\\\leaf.py', 'pkg\\\\sub.py', 'top.py'] |\n| c5 | True | here | FAIL: payload_keys=['entries', 'parser_version'] n_refresh=0 n_direct=3 | PASS: payload_keys=['cached_symbols', 'entries', 'parser_version', 'root'] n_refresh=3 n_direct=3 |\n| c6 | True | here | FAIL: direct_len=100 cached_len=40 equal=False head='[REPO MAP]\\n[repo map]\\npkg\\\\sub.py:\\n  class SubClass' | PASS: direct_len=100 cached_len=100 equal=True head='[REPO MAP]\\n[repo map]\\npkg\\\\sub.py:\\n  class SubClass' |\n| c7 | True | here | FAIL: legacy_entries=3 n_refresh=0 n_direct=3 | PASS: legacy_entries=3 n_refresh=3 n_direct=3 |\n| c8 | True | here | FAIL: names=['Alpha'] v2_parse_calls=0 cache_parser_version=ast-1 | PASS: names=['Beta'] v2_parse_calls=1 cache_parser_version=probe-builder-v2 |\n| c9 | True | here | FAIL: names=['top_fn'] n_refresh=1 n_direct=2 | PASS: names=['top_fn', 'updated_sub'] n_refresh=2 n_direct=2 |\n| c10 | False | here | FAIL: n_refresh=1 n_direct=3 parse_calls=3 | PASS: n_refresh=3 n_direct=3 parse_calls=1 |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: v=0.1.24 site=True chk=False mk=cached_symbols | PASS: v=0.1.25 site=True chk=False mk=cached_symbols|parse_file |\n| c2 | True | here | FAIL: n=1 names=top_fn | PASS: n=3 names=SubClass,leaf_fn,top_fn |\n| c3 | True | here | FAIL: eq=False n=1/3 | PASS: eq=True n=3/3 |\n| c4 | True | here | FAIL: eq=False deepest=False | PASS: eq=True deepest=True |\n| c5 | True | here | FAIL: keys=entries,parser_version n=0/3 | PASS: keys=cached_symbols,entries,parser_version,root n=3/3 |\n| c6 | True | here | FAIL: eq=False len=40/100 | PASS: eq=True len=100/100 |\n| c7 | True | here | FAIL: legacy_entries=3 n=0/3 | PASS: legacy_entries=3 n=3/3 |\n| c8 | True | here | FAIL: names=Alpha calls=0 | PASS: names=Beta calls=1 |\n| c9 | True | here | FAIL: n=1/2 names=top_fn | PASS: n=2/2 names=top_fn,updated_sub |\n| c10 | True | here | FAIL: n=1/3 calls=3 | PASS: n=3/3 calls=1 |"
+    }
+  ]
+}

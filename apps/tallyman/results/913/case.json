@@ -1,0 +1,16 @@
+{
+  "number": 913,
+  "title": "runtime: persist audit events and record kill-switch interventions",
+  "url": "https://github.com/openminion/openminion/issues/913",
+  "acceptance_note": "#914 is delivered to dev as 01c20e5c60fa4f7e74ab0223ce2a40033018791a from faust-dark’s exact 967b645d094ad7ee31c62d71aec3fbdb7b78f5d4. Tested and landed tree 893b4b58107c504518ac7c1c6ee5e4e99d93882c, both parents and containment verified. Fresh current-integration 62 focused tests, critical 561 with four existing skips, Ruff check/format and make lint passed; all 18 exact-head hosted checks passed and seven actual relevant logs match the same integration. Contributor credit and branch are retained.\n\nKeep #913 OPEN awaiting release. On an installed published package containing this fix, verify manager kill with active and zero traces, per-trace plus aggregate records read after restart, SafetyService’s session event and no-session aggregate, exact actor/target/policy fields, ordinary sink-failure diagnostics without blocking kill, cancellation propagation after terminal state and cleanup, alternate-agent sharing and close behavior. The durable adapter uses the existing controlplane store; bounded-read overflow is explicit and retention stays with the controlplane janitor. This is not a claim of production or live PostgreSQL audit qualification.",
+  "merged_prs": [
+    {
+      "number": 914,
+      "merge_sha": "01c20e5c60fa4f7e74ab0223ce2a40033018791a",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

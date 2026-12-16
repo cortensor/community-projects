@@ -1,0 +1,151 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-950-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-950-a2",
+        "run_id": "a00def4d137f4c1aa9ad73a8b2f2868d",
+        "thread_id": "tallyman-issue-950-a2:4ffb2dc1f1364b7da0fb3517debc3126",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 204480,
+          "output_tokens": 100176,
+          "cache_read_tokens": 144512,
+          "llm_calls": 12,
+          "tool_calls": 17,
+          "tool_errors": 0,
+          "duration_ms": 544489
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 107,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "12",
+        "tool_calls_count": "17",
+        "llm_call_counts_by_purpose": "{\"act\": 10, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "204480",
+        "total_output_tokens_used": "100176",
+        "total_tokens_used": "304656",
+        "elapsed_ms": "544489",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-950-a3",
+        "run_id": "77b5cd1e34ae4be6b12e547dd96e2173",
+        "thread_id": "tallyman-issue-950-a3:861ecc7d318e490b99e5262d21cbc2cd",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 22023,
+          "output_tokens": 2208,
+          "cache_read_tokens": 5632,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 11686
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "22023",
+        "total_output_tokens_used": "2208",
+        "total_tokens_used": "24231",
+        "elapsed_ms": "11686",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1467.5,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_23d0ae13570a4f55be69869c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a9b3ad28f87c44e290cfcbfe",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4fb54fac83234caa93cb55e5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c7f62bcd0b814386b9848633",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_29b86a9598b34005b6a87c1b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4f89aae382bc4a8f8e53bef4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_a47d24d1b917421cb7826732",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_52247259256f4372a22efc92",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_4d2fcb14eac546c886066c1b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e67e85eb1cc245f58ce1085c",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: raised sqlite3.IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key | PASS: InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated |\n| c2 | False | here | FAIL: refusal raised sqlite3.IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key | PASS: InvalidArgumentError; 3 rows and all table counts unchanged (['r-new', 'r-newer', 'r-old']) |\n| c3 | False | here | FAIL: supersede of a deleted record was accepted [store.candidate_delete('r-old') (row not flagged deleted); put(is_deleted=True)] | PASS: InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated [store.candidate_delete('r-old') (row not  |\n| c4 | False | here | FAIL: supersede of an invalidated record was accepted [store.invalidate failed: TypeError: SQLiteMemoryStore.invalidate() missing 2 required keywo | PASS: InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated [store.invalidate failed: TypeError: SQLit |\n| c5 | False | here | PASS: old[deleted_at=None, deleted_reason=None, expires_at=None, is_deleted=1, superseded_by_id='r-new', supersedes_id=None, valid_to='2026-12-14T | PASS: old[deleted_at=None, deleted_reason=None, expires_at=None, is_deleted=1, superseded_by_id='r-new', supersedes_id=None, valid_to='2026-12-14T |\n| c6 | False | here | FAIL: SQLite store supersede_by_contradiction has no expected_scope parameter: ['old_record_id', 'new_record_id', 'reason'] | FAIL: SQLite store supersede_by_contradiction has no expected_scope parameter: ['old_record_id', 'new_record_id', 'reason'] |\n| c7 | False | here | FAIL: SQLite store supersede_by_contradiction has no expected_scope parameter: ['old_record_id', 'new_record_id', 'reason'] | FAIL: SQLite store supersede_by_contradiction has no expected_scope parameter: ['old_record_id', 'new_record_id', 'reason'] |\n| c8 | False | here | PASS: openminion==0.1.25 at C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion; sqlite write.py present=True | PASS: openminion==0.1.26 at C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion; sqlite write.py present=True |\n| c9 | False | env-missing | FAIL: PostgreSQL server/client not available in this probe environment; PR #955 is a separate delivery and #950 covers the SQLite store only | FAIL: PostgreSQL server/client not available in this probe environment; PR #955 is a separate delivery and #950 covers the SQLite store only |\n| c10 | False | env-missing | FAIL: Repository provenance (contributor @dannytungadi5, maintainer-reviewed merge 8f721b64c) is not verifiable at runtime from the installed arti | FAIL: Repository provenance (contributor @dannytungadi5, maintainer-reviewed merge 8f721b64c) is not verifiable at runtime from the installed arti |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: IntegrityError: UNIQUE constraint failed: mem | PASS: InvalidArgumentError: supersession records ar |\n| c2 | True | here | FAIL: IntegrityError: UNIQUE constraint failed: mem | PASS: InvalidArgumentError; 14 tables/rows unchange |\n| c3 | False | here | FAIL: AttributeError: 'mappingproxy' object has no  | FAIL: AttributeError: 'mappingproxy' object has no  |\n| c4 | False | here | FAIL: AttributeError: 'mappingproxy' object has no  | FAIL: AttributeError: 'mappingproxy' object has no  |\n| c5 | False | here | PASS: superseded_by_id='r-new'; rows=2; new.key='k_ | PASS: superseded_by_id='r-new'; rows=2; new.key='k_ |\n| c6 | False | here | FAIL: no expected_scope-capable supersession API in | FAIL: no expected_scope-capable supersession API in |\n| c7 | False | here | FAIL: no expected_scope-capable supersession API in | FAIL: no expected_scope-capable supersession API in |\n| c8 | False | here | PASS: openminion 0.1.25; guard marker in modules\\me | PASS: openminion 0.1.26; guard marker in modules\\me |\n| c9 | False | env-missing | FAIL: no PostgreSQL server/client in this environme | FAIL: no PostgreSQL server/client in this environme |\n| c10 | False | env-missing | FAIL: repo provenance (contributor @dannytungadi5,  | FAIL: repo provenance (contributor @dannytungadi5,  |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: IntegrityError: UNIQUE constraint failed: mem | PASS: InvalidArgumentError: supersession records ar |\n| c2 | True | here | FAIL: IntegrityError: UNIQUE constraint failed: mem | PASS: InvalidArgumentError; 14 tables unchanged |\n| c3 | False | here | FAIL: supersede of deleted row (is_deleted=True) ac | PASS: InvalidArgumentError (deleted is_deleted=True |\n| c4 | False | here | FAIL: supersede of invalidated row (valid_to='2026- | PASS: InvalidArgumentError (invalid valid_to='2026- |\n| c5 | False | here | PASS: superseded_by_id='r-new'; rows=2; new.key='k_ | PASS: superseded_by_id='r-new'; rows=2; new.key='k_ |\n| c6 | False | here | FAIL: memory.InMemoryRecordStore raised NotFoundErr | FAIL: memory.InMemoryRecordStore raised NotFoundErr |\n| c7 | False | here | FAIL: exact-scope supersession failed via memory.In | FAIL: exact-scope supersession failed via memory.In |\n| c8 | False | here | PASS: openminion 0.1.25; guard at modules\\memory\\st | PASS: openminion 0.1.26; guard at modules\\memory\\st |\n| c9 | False | env-missing | FAIL: no PostgreSQL server/client here; PR #955 is  | FAIL: no PostgreSQL server/client here; PR #955 is  |\n| c10 | False | env-missing | FAIL: repo provenance (@dannytungadi5, merge 8f721b | FAIL: repo provenance (@dannytungadi5, merge 8f721b |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key | PASS: InvalidArgumentError: supersession records are stale: already superseded, deleted, or invalidated |\n| c2 | True | here | FAIL: ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000 | FAIL: ArtifactCtlError: NOT_FOUND: Artifact not found: 0000000000000000000000000000000000000000000000000000000000000 |\n| c3 | True | here | FAIL: supersede of deleted row (is_deleted=True) accepted | PASS: InvalidArgumentError (deleted is_deleted=True): supersession records are stale: already superseded, deleted, o |\n| c4 | True | here | FAIL: supersede of invalidated row (valid_to='2026-12-12T22:40:12.514606+00:00') accepted | PASS: InvalidArgumentError (invalid valid_to='2026-12-12T22:40:12.953938+00:00'): supersession records are stale: al |\n| c5 | False | here | PASS: superseded_by_id='r-new'; rows=2; new.key='k_r-old' | PASS: superseded_by_id='r-new'; rows=2; new.key='k_r-old' |\n| c6 | False | here | PASS: InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st | PASS: InvalidArgumentError via memory.InMemoryRecordStore(expected_scope): consolidation supersession records are st |\n| c7 | False | here | FAIL: exact expected-scope replay accepted via memory.InMemoryRecordStore | FAIL: exact expected-scope replay accepted via memory.InMemoryRecordStore |\n| c8 | False | here | PASS: openminion==0.1.25 at C:/Users/egori/.cache/tallyman/envs/om-0.1.25/Lib/site-packages/openminion; guard messag | PASS: openminion==0.1.26 at C:/Users/egori/.cache/tallyman/envs/om-0.1.26/Lib/site-packages/openminion; guard messag |\n| c11 | True | here | PASS: openminion 0.1.25: SQLite storage carries the guard (write.py) | PASS: openminion 0.1.26: SQLite storage carries the guard (write.py) |\n| c9 | False | env-missing | FAIL: no PostgreSQL server/client here; PR #955 is a separate delivery | FAIL: no PostgreSQL server/client here; PR #955 is a separate delivery |\n| c10 | False | env-missing | FAIL: repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable | FAIL: repo provenance (@dannytungadi5, merge 8f721b64c) not runtime-verifiable |"
+    }
+  ]
+}

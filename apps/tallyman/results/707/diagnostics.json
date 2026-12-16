@@ -1,0 +1,99 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-707-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-707-a2",
+        "run_id": "5b98df64b5cd4a778c3eda93006373b3",
+        "thread_id": "tallyman-issue-707-a2:738b27ac836146528ff83b87132b5edb",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 67793,
+          "output_tokens": 2989,
+          "cache_read_tokens": 39680,
+          "llm_calls": 5,
+          "tool_calls": 6,
+          "tool_errors": 0,
+          "duration_ms": 168800
+        },
+        "reply": "openminion: Policy confirmation required.\ntally_explore\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+        "stream_events": 31,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "5",
+        "tool_calls_count": "6",
+        "llm_call_counts_by_purpose": "{\"act\": 3, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "67793",
+        "total_output_tokens_used": "2989",
+        "total_tokens_used": "70782",
+        "elapsed_ms": "168800",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "policy_confirmation_prompt"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-707-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 1993.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Policy confirmation required.\ntally_explore\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3e78f3920d6a41f3a34cccd4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_7b15f592d6064c71ac847aa1",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2d49dce025d04f0bb992f3bc",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_cb175a416e51494782f95505",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_f5381d20470f4042a53afbc4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_dafd66786f4347a6b410225d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_cb5b12cf452d452f8e7346e4",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| cc1 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| cc2 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| cc3 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| c4 | False | here | PASS: apply_calls=0 console='No probe environment variable was found.\\n(model setup cancelled)\\n' | PASS: apply_calls=0 console='No probe environment variable was found.\\n(model setup cancelled)\\n' |\n| cc5 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| cc6 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| c7 | False | here | PASS: source_head='    async def present_permission_picker_async(self) -> str | None:\\n        lines = [\\n            \"Choose permissions:\",\\n     | PASS: source_head='    async def present_permission_picker_async(self) -> str | None:\\n        lines = [\\n            \"Choose permissions:\",\\n     |\n| c8 | False | here | FAIL: installed_version=0.1.23 delivered_markers=['Connection number or id', 'Current agent default: unchanged'] | PASS: installed_version=0.1.24 delivered_markers=['_save_confirm_prompt', 'Connection number or id', 'Current agent default: unchanged'] |\n| c9 | False | here | PASS: os=Windows release=11 python=3.12.11 TERM=xterm-256color WT_SESSION=yes prompt_toolkit=yes | PASS: os=Windows release=11 python=3.12.11 TERM=xterm-256color WT_SESSION=yes prompt_toolkit=yes |\n| cc10 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |\n| cc11 | False | here | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' | FAIL: exception: AttributeError: 'str' object has no attribute 'display_label' |"
+    }
+  ]
+}

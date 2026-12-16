@@ -1,0 +1,282 @@
+{
+  "issue": 751,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c12 fails on published 0.1.25: A denied or inactive profile causes zero execution of the time command. — observed: no denial knob found; cfgkeys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent', 'enabled_channels', 'enabled_plugins', 'gateway', 'identity'"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The default API/daemon tool route resolves the per-action name time.now and executes it instead of answering tool_not_found.",
+        "pass": false,
+        "observed": "v=0.1.24 status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.now\", \"details\": {\"tool\": \"time.now\"}, shape=arguments:404/ok=False,args:404/ok=False,parameters:404/ok=F",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The default API/daemon tool route resolves time.in_zone and executes it with its own timezone argument.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The default API/daemon tool route resolves time.convert and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The default API/daemon tool route resolves time.parse_iso and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The default API/daemon tool route resolves time.diff and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The default API/daemon tool route resolves time.format and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The default API/daemon tool route resolves time.start_of_day and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The default API/daemon tool route resolves time.end_of_day and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The default API/daemon tool route resolves time.next_cron and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "An unregistered time command name is refused by exact name and is never aliased to another time command.",
+        "pass": true,
+        "observed": "status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.bogus_command\", \"details\": {\"tool\": \"time.bogus_command\"}, \"retryable\": false,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The canonical name time resolves only to time.now and never to an alternate time command.",
+        "pass": false,
+        "observed": "canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=404 keys=['error', 'meta', 'ok']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A denied or inactive profile causes zero execution of the time command.",
+        "pass": true,
+        "observed": "denied via ['tools', 'time', 'enabled'] -> status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.now\", \"details\": {\"tool\": \"ti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "The model-facing tool inventory still exposes the canonical time tool.",
+        "pass": true,
+        "observed": "inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.kill,exec.list,exec.paste,exec.poll,e has_time_now=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "An unrelated neighboring tool family still resolves over the same route, so the change is time specific.",
+        "pass": true,
+        "observed": "neighbor=exec.clear status=400 body={\"ok\": false, \"trace_id\": \"1cac0dd3134b41dbac74729f4f703900\", \"artifact_refs\": [{\"ref\": \"artifact://tool/tools/1cac0dd3134b41dbac7",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The CLI command `openminion time now` succeeds on the default daemon route.",
+        "pass": true,
+        "observed": "CLI ok rc=0 out={ \"artifact_refs\": [ { \"ref\": \"artifact://tool/time-cli/time.now\", \"tool\": \"time.now\", \"type\": \"tool_result\" } ], \"ok\": true, \"runtime_fallback_re",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 133.0,
+    "stdout_tail": "\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The default API/daemon tool route resolves time.convert and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The default API/daemon tool route resolves time.parse_iso and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The default API/daemon tool route resolves time.diff and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The default API/daemon tool route resolves time.format and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The default API/daemon tool route resolves time.start_of_day and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The default API/daemon tool route resolves time.end_of_day and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The default API/daemon tool route resolves time.next_cron and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"An unregistered time command name is refused by exact name and is never aliased to another time command.\", \"pass\": true, \"observed\": \"status=404 body={\\\"ok\\\": false, \\\"error\\\": {\\\"code\\\": \\\"tool_not_found\\\", \\\"message\\\": \\\"Unknown tool: time.bogus_command\\\", \\\"details\\\": {\\\"tool\\\": \\\"time.bogus_command\\\"}, \\\"retryable\\\": false,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The canonical name time resolves only to time.now and never to an alternate time command.\", \"pass\": false, \"observed\": \"canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=404 keys=['error', 'meta', 'ok']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A denied or inactive profile causes zero execution of the time command.\", \"pass\": true, \"observed\": \"denied via ['tools', 'time', 'enabled'] -> status=404 body={\\\"ok\\\": false, \\\"error\\\": {\\\"code\\\": \\\"tool_not_found\\\", \\\"message\\\": \\\"Unknown tool: time.now\\\", \\\"details\\\": {\\\"tool\\\": \\\"ti\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The model-facing tool inventory still exposes the canonical time tool.\", \"pass\": true, \"observed\": \"inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.kill,exec.list,exec.paste,exec.poll,e has_time_now=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"An unrelated neighboring tool family still resolves over the same route, so the change is time specific.\", \"pass\": true, \"observed\": \"neighbor=exec.clear status=400 body={\\\"ok\\\": false, \\\"trace_id\\\": \\\"1cac0dd3134b41dbac74729f4f703900\\\", \\\"artifact_refs\\\": [{\\\"ref\\\": \\\"artifact://tool/tools/1cac0dd3134b41dbac7\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The CLI command `openminion time now` succeeds on the default daemon route.\", \"pass\": true, \"observed\": \"CLI ok rc=0 out={ \\\"artifact_refs\\\": [ { \\\"ref\\\": \\\"artifact://tool/time-cli/time.now\\\", \\\"tool\\\": \\\"time.now\\\", \\\"type\\\": \\\"tool_result\\\" } ], \\\"ok\\\": true, \\\"runtime_fallback_re\", \"bug_specific\": true, \"scope\": \"here\"}\n",
+    "stderr_tail": ".memory)\n2026-12-14 22:52:39,485 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-14 22:52:39,485 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 22:52:39,486 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 22:52:39,486 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 22:52:39,486 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 22:52:39,486 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 22:52:39,656 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 22:52:39,678 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 22:52:39,682 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-14 22:52:39,741 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 22:52:39,741 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 22:52:39,839 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 22:52:39,846 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 22:52:39,958 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 22:52:39,958 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 22:52:40,033 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 22:52:40,052 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-mvjgdda6 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 22:52:40,062 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 22:52:40,062 INFO openminion.api: api request start method=POST path=/v1/tools/time.now/run request_id=a2c99166d73241e99d29310e6a907eb2\n2026-12-14 22:52:40,067 INFO openminion.api: api request done method=POST path=/v1/tools/time.now/run route=POST /v1/tools/{tool}/run status=404 status_class=4xx request_id=a2c99166d73241e99d29310e6a907eb2 session_id= run_id= duration_ms=5\n2026-12-14 22:52:40,081 INFO openminion.api: api request start method=POST path=v1/tools/time.now/run request_id=8b8ecff0fd154481b3d408736ad159ba\n2026-12-14 22:52:40,081 INFO openminion.api: api request done method=POST path=v1/tools/time.now/run route=POST /<unknown> status=404 status_class=4xx request_id=8b8ecff0fd154481b3d408736ad159ba session_id= run_id= duration_ms=0\n2026-12-14 22:52:40,083 INFO openminion.api: api request start method=POST path=/v1/tools/exec.clear/run request_id=1cac0dd3134b41dbac74729f4f703900\n2026-12-14 22:52:40,113 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 22:52:40,129 INFO openminion.api: api request done method=POST path=/v1/tools/exec.clear/run route=POST /v1/tools/{tool}/run status=400 status_class=4xx request_id=1cac0dd3134b41dbac74729f4f703900 session_id=tools run_id=1cac0dd3134b41dbac74729f4f703900 duration_ms=45\n2026-12-14 22:52:40,129 INFO openminion.api: api request start method=POST path=v1/tools/exec.clear/run request_id=54467a7a4e6a483292c93fe0f9b0f67e\n2026-12-14 22:52:40,129 INFO openminion.api: api request done method=POST path=v1/tools/exec.clear/run route=POST /<unknown> status=404 status_class=4xx request_id=54467a7a4e6a483292c93fe0f9b0f67e session_id= run_id= duration_ms=0\n"
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The default API/daemon tool route resolves the per-action name time.now and executes it instead of answering tool_not_found.",
+        "pass": true,
+        "observed": "v=0.1.25 status=200 body={\"ok\": true, \"trace_id\": \"f2e7e8a9127d4bb4928e2d8dd43dc574\", \"artifact_refs\": [{\"ref\": \"artifact://tool/tools/f2e7e8a912 shape=arguments:200/ok=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The default API/daemon tool route resolves time.in_zone and executes it with its own timezone argument.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The default API/daemon tool route resolves time.convert and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The default API/daemon tool route resolves time.parse_iso and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The default API/daemon tool route resolves time.diff and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The default API/daemon tool route resolves time.format and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The default API/daemon tool route resolves time.start_of_day and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The default API/daemon tool route resolves time.end_of_day and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The default API/daemon tool route resolves time.next_cron and executes it with its own registered arguments.",
+        "pass": false,
+        "observed": "TypeError: 'ToolRegistry' object is not iterable",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "An unregistered time command name is refused by exact name and is never aliased to another time command.",
+        "pass": true,
+        "observed": "status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.bogus_command\", \"details\": {\"tool\": \"time.bogus_command\"}, \"retryable\": false,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The canonical name time resolves only to time.now and never to an alternate time command.",
+        "pass": true,
+        "observed": "canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A denied or inactive profile causes zero execution of the time command.",
+        "pass": false,
+        "observed": "no denial knob found; cfgkeys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent', 'enabled_channels', 'enabled_plugins', 'gateway', 'identity', 'providers', 'runtime', 'security', 'self_improvement', 'storage', 'system'] rtkeys=['agent_loop_m",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "The model-facing tool inventory still exposes the canonical time tool.",
+        "pass": true,
+        "observed": "inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.kill,exec.list,exec.paste,exec.poll,e has_time_now=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "An unrelated neighboring tool family still resolves over the same route, so the change is time specific.",
+        "pass": true,
+        "observed": "neighbor=exec.clear status=400 body={\"ok\": false, \"trace_id\": \"addb7353465040989da51173c232761d\", \"artifact_refs\": [{\"ref\": \"artifact://tool/tools/addb7353465040989da",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The CLI command `openminion time now` succeeds on the default daemon route.",
+        "pass": true,
+        "observed": "CLI ok rc=0 out={ \"artifact_refs\": [ { \"ref\": \"artifact://tool/time-cli/time.now\", \"tool\": \"time.now\", \"type\": \"tool_result\" } ], \"ok\": true, \"runtime_fallback_re",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 125.0,
+    "stdout_tail": "nts.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The default API/daemon tool route resolves time.parse_iso and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The default API/daemon tool route resolves time.diff and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The default API/daemon tool route resolves time.format and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The default API/daemon tool route resolves time.start_of_day and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The default API/daemon tool route resolves time.end_of_day and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The default API/daemon tool route resolves time.next_cron and executes it with its own registered arguments.\", \"pass\": false, \"observed\": \"TypeError: 'ToolRegistry' object is not iterable\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"An unregistered time command name is refused by exact name and is never aliased to another time command.\", \"pass\": true, \"observed\": \"status=404 body={\\\"ok\\\": false, \\\"error\\\": {\\\"code\\\": \\\"tool_not_found\\\", \\\"message\\\": \\\"Unknown tool: time.bogus_command\\\", \\\"details\\\": {\\\"tool\\\": \\\"time.bogus_command\\\"}, \\\"retryable\\\": false,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The canonical name time resolves only to time.now and never to an alternate time command.\", \"pass\": true, \"observed\": \"canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A denied or inactive profile causes zero execution of the time command.\", \"pass\": false, \"observed\": \"no denial knob found; cfgkeys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent', 'enabled_channels', 'enabled_plugins', 'gateway', 'identity', 'providers', 'runtime', 'security', 'self_improvement', 'storage', 'system'] rtkeys=['agent_loop_m\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The model-facing tool inventory still exposes the canonical time tool.\", \"pass\": true, \"observed\": \"inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.kill,exec.list,exec.paste,exec.poll,e has_time_now=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"An unrelated neighboring tool family still resolves over the same route, so the change is time specific.\", \"pass\": true, \"observed\": \"neighbor=exec.clear status=400 body={\\\"ok\\\": false, \\\"trace_id\\\": \\\"addb7353465040989da51173c232761d\\\", \\\"artifact_refs\\\": [{\\\"ref\\\": \\\"artifact://tool/tools/addb7353465040989da\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The CLI command `openminion time now` succeeds on the default daemon route.\", \"pass\": true, \"observed\": \"CLI ok rc=0 out={ \\\"artifact_refs\\\": [ { \\\"ref\\\": \\\"artifact://tool/time-cli/time.now\\\", \\\"tool\\\": \\\"time.now\\\", \\\"type\\\": \\\"tool_result\\\" } ], \\\"ok\\\": true, \\\"runtime_fallback_re\", \"bug_specific\": true, \"scope\": \"here\"}\n",
+    "stderr_tail": "ph)\n2026-12-14 22:52:37,228 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 22:52:37,228 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 22:52:37,229 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 22:52:37,229 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 22:52:37,230 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 22:52:37,366 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 22:52:37,433 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 22:52:37,436 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-14 22:52:37,484 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 22:52:37,485 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 22:52:37,542 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 22:52:37,545 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 22:52:37,600 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 22:52:37,600 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 22:52:37,651 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 22:52:37,664 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-3o1v0zn7 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 22:52:37,711 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 22:52:37,711 INFO openminion.api: api request start method=POST path=/v1/tools/time.now/run request_id=07f3a19960d0443b82073f2e58dc8039\n2026-12-14 22:52:37,725 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 22:52:37,758 INFO openminion.api: api request done method=POST path=/v1/tools/time.now/run route=POST /v1/tools/{tool}/run status=200 status_class=2xx request_id=07f3a19960d0443b82073f2e58dc8039 session_id=tools run_id=07f3a19960d0443b82073f2e58dc8039 duration_ms=47\n2026-12-14 22:52:37,758 INFO openminion.api: api request start method=POST path=v1/tools/time.now/run request_id=4b4fd16eb508447ea39b51cf9ddeae69\n2026-12-14 22:52:37,758 INFO openminion.api: api request done method=POST path=v1/tools/time.now/run route=POST /<unknown> status=404 status_class=4xx request_id=4b4fd16eb508447ea39b51cf9ddeae69 session_id= run_id= duration_ms=0\n2026-12-14 22:52:37,759 INFO openminion.api: api request start method=POST path=/v1/tools/exec.clear/run request_id=addb7353465040989da51173c232761d\n2026-12-14 22:52:37,765 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 22:52:37,772 INFO openminion.api: api request done method=POST path=/v1/tools/exec.clear/run route=POST /v1/tools/{tool}/run status=400 status_class=4xx request_id=addb7353465040989da51173c232761d session_id=tools run_id=addb7353465040989da51173c232761d duration_ms=13\n2026-12-14 22:52:37,772 INFO openminion.api: api request start method=POST path=v1/tools/exec.clear/run request_id=b1794f5bbde94cc8ad11cc02d963c854\n2026-12-14 22:52:37,772 INFO openminion.api: api request done method=POST path=v1/tools/exec.clear/run route=POST /<unknown> status=404 status_class=4xx request_id=b1794f5bbde94cc8ad11cc02d963c854 session_id= run_id= duration_ms=0\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "bf12442df2324ad5f943ad8be267ec5b1160c57d8965659dd75e44c5c783195c",
+  "decided_at": "2026-12-14T21:53:41+00:00"
+}

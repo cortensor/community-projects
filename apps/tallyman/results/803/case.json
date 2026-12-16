@@ -1,0 +1,16 @@
+{
+  "number": 803,
+  "title": "AgentOutputValidationError reports \"Invalid JSON\" when the recovered JSON object fails the schema",
+  "url": "https://github.com/openminion/openminion/issues/803",
+  "acceptance_note": "@bagusardin25 the supplied published-package evidence satisfies the bounded #803 acceptance contract. I independently ran the five controls through actual Agent.run using the digest-verified official 0.1.24 wheel extracted into an isolated scratch path with shared dependencies: wrapped schema-invalid JSON reports missing summary, raw invalid JSON retains the schema error, non-JSON retains json_invalid, all three preserve raw_text and chain the reported ValidationError, and both healthy objects parse. The agent.py SHA-256 prefix is 497de46baa39f534, matching your reported installed file. This independent run is Darwin/Python 3.11 artifact-source execution, not a fresh Windows installation; your Windows/Python 3.12 isolated-install results remain attributed to you. No provider or paid rerun was used. #567 and outcome-before-coercion work remain separate. Recording the acceptance here for maintainer release closeout; this triage leaves the issue open.",
+  "merged_prs": [
+    {
+      "number": 810,
+      "merge_sha": "42c72dce7891717fc8b5dd76706e3762274ca328",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

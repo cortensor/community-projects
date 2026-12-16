@@ -1,0 +1,16 @@
+{
+  "number": 629,
+  "title": "cli: cancellation and unexpected failures recover badly (Ctrl-C hangs, corrupted store tracebacks, stale PID after daemon death)",
+  "url": "https://github.com/openminion/openminion/issues/629",
+  "acceptance_note": "Thanks @faust-dark. #630 merged into dev as 61d4747bd694ad50dd1af49676ccc185de6a8c33 from exact head 5e24e435b4b77b944c76effaca5cd39e17b78caf. Tested/landed tree 977be492873cf4622e6eba8039103f951d5ad972 and base/head containment verified. Full final/every-delta/caller review, 61 focused controls, critical 554/4 existing skips, Ruff/format/make lint and CLI docs 104 qualified; all 18 exact-head hosted checks passed and actual Python 21529/24 skips/one existing xfail, Focus 586, macOS PTY 4, PostgreSQL 32 and lint logs were inspected.\n\nThis issue remains OPEN awaiting published-package acceptance. On an installed release containing this commit, record the package version/source provenance and verify:\n- The console entrypoint and python -m openminion run exit 130/143 promptly for SIGINT/SIGTERM during a controlled in-flight call, with the cancellation/termination diagnostic; retain real process exit and latency evidence.\n- Imported main leaves host SIGTERM handlers and finally cleanup intact; default SIGINT returns 130 with host cleanup. Non-run commands preserve host dispositions.\n- A representative supported dispatched SQLite/ValueError failure produces the exact INTERNAL_ERROR JSON envelope or one physical plain stderr line with exit 1; JSON preserves multiline detail. Verbosity flag/environment/preference retain their documented traceback behavior.\n- ConfigError/RuntimeError/KeyError retain exit 2 at all verbosity levels; pre-dispatch and excluded programming errors retain existing behavior.\n\nThe published check is still pending; controlled source and hosted results do not establish it. Daemon fallback identity remains with #603 and PID ownership with #616; this delivery does not close those scopes. Contributor branch/fork preserved.",
+  "merged_prs": [
+    {
+      "number": 630,
+      "merge_sha": "61d4747bd694ad50dd1af49676ccc185de6a8c33",
+      "first_release": "0.1.20"
+    }
+  ],
+  "r_prev": "0.1.19",
+  "r_fix": "0.1.20",
+  "not_shipped_reason": null
+}

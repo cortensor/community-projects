@@ -1,0 +1,16 @@
+{
+  "number": 484,
+  "title": "BlobStoreFS loses content-addressability when identical content is stored under two extensions",
+  "url": "https://github.com/openminion/openminion/issues/484",
+  "acceptance_note": "PR #800 by @LBCron is delivered to dev as ab51832794fbb1af893edf66d5c1ace9b0f69023, with tested and landed tree equality verified. Exact-head hosted checks and independent current-integration controls passed. The existing owner now consistently excludes unrelated hash-prefix files from digest lookup as well as deletion.\n\nKeep #484 open until a published package containing this commit is verified: exercise the BlobStoreFS and FileSystemCAS consumer lookup/read/exists path before and after deletion, confirm unrelated prefix files remain untouched and are not returned, and retain legacy owned siblings, caller-owned BlobRef paths and first-write metadata behavior. Record package version/provenance and the exercised results. This dev merge is not installed-release acceptance; contributor credit and branch remain intact.",
+  "merged_prs": [
+    {
+      "number": 800,
+      "merge_sha": "ab51832794fbb1af893edf66d5c1ace9b0f69023",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

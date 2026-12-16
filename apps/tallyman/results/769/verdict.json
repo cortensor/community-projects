@@ -1,0 +1,234 @@
+{
+  "issue": 769,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c4 fails on published 0.1.23: Running an agent that does not use the browser succeeds and creates no browser-playwright artifact directories anywhere. — observed: agent_err=None artifact_dirs_anywhere=[] browser_tool_mentions=6 reply=AgentRunResult(output='openminion: pong'"
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "prev": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion release version and package path are recorded so the published release containing merge #772 can be identified.",
+        "pass": true,
+        "observed": "version=0.1.22 path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py config=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-3jxq53j1\\.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Initializing and closing a runtime in a deep workspace without browser use succeeds and creates no browser-playwright artifact directories.",
+        "pass": false,
+        "observed": "deep_ws_len=237 actions=['from_config_path'] runtime_err=None agent_err=None artifact_dirs=['C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-3jxq53j1\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxx",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "On native Windows, bootstrapping from a >260-character workspace raises no path-length (WinError 206) failure and creates no artifact directories.",
+        "pass": false,
+        "observed": "native windows deep_cwd_len=254 native_mkdir=created_ok runtime_err=None artifact_dirs=['C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-3jxq53j1\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxx",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Running an agent that does not use the browser succeeds and creates no browser-playwright artifact directories anywhere.",
+        "pass": false,
+        "observed": "agent_err=None artifact_dirs_anywhere=['C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-3jxq53j1\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\.openmini",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "A controlled OSError (errno 206) while creating browser artifact directories degrades the browser tool family instead of failing runtime bootstrap.",
+        "pass": true,
+        "observed": "synthetic errno206 injection: runtime_err=None actions=['from_config_path'] new_artifact_dirs=[]",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "After a controlled artifact-directory failure the runtime still starts, registers no browser instance and silently creates no fallback artifacts root.",
+        "pass": true,
+        "observed": "synthetic errno206: runtime_err=None new_browser_dirs=[] registered_playwright_instances=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Normal browser output path definitions and data-root containment remain intact (artifacts root under ${data_root}, workspace-relative subpath, screenshots/pdf/traces subdirectories).",
+        "pass": true,
+        "observed": "mismatched=[] ensure_under_data_root_present=True artifacts_root=${data_root}/browser-playwright/artifacts",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "On first explicit browser use the required screenshots/pdf/traces directories are created at the configured/workspace-relative location.",
+        "pass": false,
+        "observed": "env-missing: no artifact-dir creation entry point could be invoked from the installed openminion browser package, and playwright browser binaries are absent, so first explicit browser use cannot be executed",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c9",
+        "claim": "A controlled directory failure at that creation point stays visible before launch, with no registered instance and no silent fallback root.",
+        "pass": false,
+        "observed": "env-missing: no artifact-dir creation entry point available to inject a controlled directory failure, and no browser binaries to launch",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c10",
+        "claim": "Browser instance-registry cleanup (remove/list) remains intact in the published package.",
+        "pass": false,
+        "observed": "TypeError: %d format: a real number is required, not list",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Live browser instance cleanup after a real browser session remains intact.",
+        "pass": false,
+        "observed": "env-missing: playwright package/browser binaries are not installed in this offline environment, so live browser instance cleanup cannot be exercised",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c12",
+        "claim": "The unrelated separator-failure qualification carried by the source fix remains distinguishable in the published release.",
+        "pass": true,
+        "observed": "separator-related code still present in installed package: ['api/core/exposure.py:31', 'api/operations/a2a.py:342', 'api/server/app.py:202']",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 210.4,
+    "stdout_tail": "here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"On native Windows, bootstrapping from a >260-character workspace raises no path-length (WinError 206) failure and creates no artifact directories.\", \"pass\": false, \"observed\": \"native windows deep_cwd_len=254 native_mkdir=created_ok runtime_err=None artifact_dirs=['C:\\\\\\\\Users\\\\\\\\egori\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\tallyman-probe-3jxq53j1\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxx\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Running an agent that does not use the browser succeeds and creates no browser-playwright artifact directories anywhere.\", \"pass\": false, \"observed\": \"agent_err=None artifact_dirs_anywhere=['C:\\\\\\\\Users\\\\\\\\egori\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\tallyman-probe-3jxq53j1\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\dxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\\\\\\\.openmini\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A controlled OSError (errno 206) while creating browser artifact directories degrades the browser tool family instead of failing runtime bootstrap.\", \"pass\": true, \"observed\": \"synthetic errno206 injection: runtime_err=None actions=['from_config_path'] new_artifact_dirs=[]\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"After a controlled artifact-directory failure the runtime still starts, registers no browser instance and silently creates no fallback artifacts root.\", \"pass\": true, \"observed\": \"synthetic errno206: runtime_err=None new_browser_dirs=[] registered_playwright_instances=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Normal browser output path definitions and data-root containment remain intact (artifacts root under ${data_root}, workspace-relative subpath, screenshots/pdf/traces subdirectories).\", \"pass\": true, \"observed\": \"mismatched=[] ensure_under_data_root_present=True artifacts_root=${data_root}/browser-playwright/artifacts\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"On first explicit browser use the required screenshots/pdf/traces directories are created at the configured/workspace-relative location.\", \"pass\": false, \"observed\": \"env-missing: no artifact-dir creation entry point could be invoked from the installed openminion browser package, and playwright browser binaries are absent, so first explicit browser use cannot be executed\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A controlled directory failure at that creation point stays visible before launch, with no registered instance and no silent fallback root.\", \"pass\": false, \"observed\": \"env-missing: no artifact-dir creation entry point available to inject a controlled directory failure, and no browser binaries to launch\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Browser instance-registry cleanup (remove/list) remains intact in the published package.\", \"pass\": false, \"observed\": \"TypeError: %d format: a real number is required, not list\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Live browser instance cleanup after a real browser session remains intact.\", \"pass\": false, \"observed\": \"env-missing: playwright package/browser binaries are not installed in this offline environment, so live browser instance cleanup cannot be exercised\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The unrelated separator-failure qualification carried by the source fix remains distinguishable in the published release.\", \"pass\": true, \"observed\": \"separator-related code still present in installed package: ['api/core/exposure.py:31', 'api/operations/a2a.py:342', 'api/server/app.py:202']\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "on.tools.search.providers.brave)\n2026-12-14 23:04:46,486 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-14 23:04:46,486 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-14 23:04:46,486 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 23:04:46,487 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 23:04:46,489 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 23:04:46,489 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 23:04:46,615 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 23:04:46,644 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 23:04:46,648 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 104, 'providers_loaded': 11}\n2026-12-14 23:04:46,772 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:04:46,772 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:04:46,873 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:04:46,875 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:04:46,965 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:04:46,965 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:04:47,057 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 23:04:47,069 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-3jxq53j1 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 23:04:47,074 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 23:04:47,079 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-14T22:04:47.079980+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-14T22:04:47.079980+00:00\"}\n2026-12-14 23:04:47,081 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "fix": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion release version and package path are recorded so the published release containing merge #772 can be identified.",
+        "pass": true,
+        "observed": "version=0.1.23 path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py config=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-6y7982rm\\.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Initializing and closing a runtime in a deep workspace without browser use succeeds and creates no browser-playwright artifact directories.",
+        "pass": true,
+        "observed": "deep_ws_len=237 actions=['from_config_path'] runtime_err=None agent_err=None artifact_dirs=[] all_browser_dirs=[]",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "On native Windows, bootstrapping from a >260-character workspace raises no path-length (WinError 206) failure and creates no artifact directories.",
+        "pass": true,
+        "observed": "native windows deep_cwd_len=254 native_mkdir=created_ok runtime_err=None artifact_dirs=[] actions=['from_config_path']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Running an agent that does not use the browser succeeds and creates no browser-playwright artifact directories anywhere.",
+        "pass": false,
+        "observed": "agent_err=None artifact_dirs_anywhere=[] browser_tool_mentions=6 reply=AgentRunResult(output='openminion: pong'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "A controlled OSError (errno 206) while creating browser artifact directories degrades the browser tool family instead of failing runtime bootstrap.",
+        "pass": true,
+        "observed": "synthetic errno206 injection: runtime_err=None actions=['from_config_path'] new_artifact_dirs=[]",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "After a controlled artifact-directory failure the runtime still starts, registers no browser instance and silently creates no fallback artifacts root.",
+        "pass": true,
+        "observed": "synthetic errno206: runtime_err=None new_browser_dirs=[] registered_playwright_instances=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Normal browser output path definitions and data-root containment remain intact (artifacts root under ${data_root}, workspace-relative subpath, screenshots/pdf/traces subdirectories).",
+        "pass": true,
+        "observed": "mismatched=[] ensure_under_data_root_present=True artifacts_root=${data_root}/browser-playwright/artifacts",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "On first explicit browser use the required screenshots/pdf/traces directories are created at the configured/workspace-relative location.",
+        "pass": false,
+        "observed": "env-missing: no artifact-dir creation entry point could be invoked from the installed openminion browser package, and playwright browser binaries are absent, so first explicit browser use cannot be executed",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c9",
+        "claim": "A controlled directory failure at that creation point stays visible before launch, with no registered instance and no silent fallback root.",
+        "pass": false,
+        "observed": "env-missing: no artifact-dir creation entry point available to inject a controlled directory failure, and no browser binaries to launch",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c10",
+        "claim": "Browser instance-registry cleanup (remove/list) remains intact in the published package.",
+        "pass": false,
+        "observed": "TypeError: %d format: a real number is required, not list",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Live browser instance cleanup after a real browser session remains intact.",
+        "pass": false,
+        "observed": "env-missing: playwright package/browser binaries are not installed in this offline environment, so live browser instance cleanup cannot be exercised",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c12",
+        "claim": "The unrelated separator-failure qualification carried by the source fix remains distinguishable in the published release.",
+        "pass": true,
+        "observed": "separator-related code still present in installed package: ['api/core/exposure.py:31', 'api/operations/a2a.py:342', 'api/server/app.py:202']",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 210.6,
+    "stdout_tail": "982rm\\\\.openminion\\\\agents.json\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Initializing and closing a runtime in a deep workspace without browser use succeeds and creates no browser-playwright artifact directories.\", \"pass\": true, \"observed\": \"deep_ws_len=237 actions=['from_config_path'] runtime_err=None agent_err=None artifact_dirs=[] all_browser_dirs=[]\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"On native Windows, bootstrapping from a >260-character workspace raises no path-length (WinError 206) failure and creates no artifact directories.\", \"pass\": true, \"observed\": \"native windows deep_cwd_len=254 native_mkdir=created_ok runtime_err=None artifact_dirs=[] actions=['from_config_path']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Running an agent that does not use the browser succeeds and creates no browser-playwright artifact directories anywhere.\", \"pass\": false, \"observed\": \"agent_err=None artifact_dirs_anywhere=[] browser_tool_mentions=6 reply=AgentRunResult(output='openminion: pong'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A controlled OSError (errno 206) while creating browser artifact directories degrades the browser tool family instead of failing runtime bootstrap.\", \"pass\": true, \"observed\": \"synthetic errno206 injection: runtime_err=None actions=['from_config_path'] new_artifact_dirs=[]\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"After a controlled artifact-directory failure the runtime still starts, registers no browser instance and silently creates no fallback artifacts root.\", \"pass\": true, \"observed\": \"synthetic errno206: runtime_err=None new_browser_dirs=[] registered_playwright_instances=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Normal browser output path definitions and data-root containment remain intact (artifacts root under ${data_root}, workspace-relative subpath, screenshots/pdf/traces subdirectories).\", \"pass\": true, \"observed\": \"mismatched=[] ensure_under_data_root_present=True artifacts_root=${data_root}/browser-playwright/artifacts\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"On first explicit browser use the required screenshots/pdf/traces directories are created at the configured/workspace-relative location.\", \"pass\": false, \"observed\": \"env-missing: no artifact-dir creation entry point could be invoked from the installed openminion browser package, and playwright browser binaries are absent, so first explicit browser use cannot be executed\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A controlled directory failure at that creation point stays visible before launch, with no registered instance and no silent fallback root.\", \"pass\": false, \"observed\": \"env-missing: no artifact-dir creation entry point available to inject a controlled directory failure, and no browser binaries to launch\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Browser instance-registry cleanup (remove/list) remains intact in the published package.\", \"pass\": false, \"observed\": \"TypeError: %d format: a real number is required, not list\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Live browser instance cleanup after a real browser session remains intact.\", \"pass\": false, \"observed\": \"env-missing: playwright package/browser binaries are not installed in this offline environment, so live browser instance cleanup cannot be exercised\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The unrelated separator-failure qualification carried by the source fix remains distinguishable in the published release.\", \"pass\": true, \"observed\": \"separator-related code still present in installed package: ['api/core/exposure.py:31', 'api/operations/a2a.py:342', 'api/server/app.py:202']\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "on.tools.search.providers.brave)\n2026-12-14 23:04:46,559 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-14 23:04:46,560 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-14 23:04:46,560 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-14 23:04:46,560 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-14 23:04:46,560 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-14 23:04:46,560 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-14 23:04:46,561 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-14 23:04:46,561 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-14 23:04:46,561 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-14 23:04:46,561 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 23:04:46,561 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 23:04:46,562 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 23:04:46,562 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 23:04:46,562 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 23:04:46,675 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 23:04:46,750 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 23:04:46,756 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 104, 'providers_loaded': 11}\n2026-12-14 23:04:46,833 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:04:46,833 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:04:46,952 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:04:46,954 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:04:47,067 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:04:47,067 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:04:47,170 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 23:04:47,193 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-6y7982rm path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 23:04:47,204 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 23:04:47,277 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-14T22:04:47.277420+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-14T22:04:47.277420+00:00\"}\n2026-12-14 23:04:47,279 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "6226ff8092cbf947e4b97acdff952960fff31408b51c7120e6896df604e5bcb5",
+  "decided_at": "2026-12-14T22:05:12+00:00"
+}

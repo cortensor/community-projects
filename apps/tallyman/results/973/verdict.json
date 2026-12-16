@@ -1,0 +1,227 @@
+{
+  "issue": 973,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.25 and passes on 0.1.26: The installed openminion release contains the shared-runtime tool-reuse fix in Agent._register_tools_for_run and its version is recorded.",
+    "c2 fails on 0.1.25 and passes on 0.1.26: Re-entering Agent._register_tools_for_run with the same @tool declaration reuses the existing ToolSpec instead of raising ToolRuntimeError and does not report it as newly added.",
+    "c3 fails on 0.1.25 and passes on 0.1.26: A parent Agent and its same-thread Handoff target sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+    "c4 fails on 0.1.25 and passes on 0.1.26: A parent Agent and its same-thread subagent sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+    "c6 fails on 0.1.25 and passes on 0.1.26: A reused pre-registered tool is prompt-visible (prompt_visible_runtime_name) during the run and its previous visibility is restored when the run scope exits.",
+    "c7 fails on 0.1.25 and passes on 0.1.26: An outer registration of the shared @tool survives both the ordinary return and the failure/unwind of a nested run, and is not unregistered by the nested run.",
+    "c8 fails on 0.1.25 and passes on 0.1.26: The shared @tool is registered exactly once on the shared runtime with a single handler binding, so it is neither duplicated nor executed twice.",
+    "c9 fails on 0.1.25 and passes on 0.1.26: The exposure/risk profile state of the shared @tool survives the nested run and identical pre-existing profiles are not re-added as new.",
+    "c10 fails on 0.1.25 and passes on 0.1.26: A @tool already registered on APIRuntime.tools is reused by a later Agent instead of being re-registered or unregistered.",
+    "c11 fails on 0.1.25 and passes on 0.1.26: A @tool pre-registered on a registry through the package's tool-family registrar/spec builder is reused by Agent._register_tools_for_run instead of raising ToolRuntimeError."
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion release contains the shared-runtime tool-reuse fix in Agent._register_tools_for_run and its version is recorded.",
+        "pass": false,
+        "observed": "v=0.1.25 markers=0/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Re-entering Agent._register_tools_for_run with the same @tool declaration reuses the existing ToolSpec instead of raising ToolRuntimeError and does not report it as newly added.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A parent Agent and its same-thread Handoff target sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A parent Agent and its same-thread subagent sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Two distinct @tool declarations colliding on the same runtime name still raise ToolRuntimeError and roll back the registrations newly added by the failing run.",
+        "pass": true,
+        "observed": "refused=True rollback=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A reused pre-registered tool is prompt-visible (prompt_visible_runtime_name) during the run and its previous visibility is restored when the run scope exits.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An outer registration of the shared @tool survives both the ordinary return and the failure/unwind of a nested run, and is not unregistered by the nested run.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The shared @tool is registered exactly once on the shared runtime with a single handler binding, so it is neither duplicated nor executed twice.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The exposure/risk profile state of the shared @tool survives the nested run and identical pre-existing profiles are not re-added as new.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A @tool already registered on APIRuntime.tools is reused by a later Agent instead of being re-registered or unregistered.",
+        "pass": false,
+        "observed": "ToolRuntimeError(already-registered)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A @tool pre-registered on a registry through the package's tool-family registrar/spec builder is reused by Agent._register_tools_for_run instead of raising ToolRuntimeError.",
+        "pass": false,
+        "observed": "reuse raised ToolRuntimeError",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 7.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The installed openminion release contains the shared-runtime tool-reuse fix in Agent._register_tools_for_run and its version is recorded.\", \"pass\": false, \"observed\": \"v=0.1.25 markers=0/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Re-entering Agent._register_tools_for_run with the same @tool declaration reuses the existing ToolSpec instead of raising ToolRuntimeError and does not report it as newly added.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A parent Agent and its same-thread Handoff target sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A parent Agent and its same-thread subagent sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Two distinct @tool declarations colliding on the same runtime name still raise ToolRuntimeError and roll back the registrations newly added by the failing run.\", \"pass\": true, \"observed\": \"refused=True rollback=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A reused pre-registered tool is prompt-visible (prompt_visible_runtime_name) during the run and its previous visibility is restored when the run scope exits.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An outer registration of the shared @tool survives both the ordinary return and the failure/unwind of a nested run, and is not unregistered by the nested run.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The shared @tool is registered exactly once on the shared runtime with a single handler binding, so it is neither duplicated nor executed twice.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The exposure/risk profile state of the shared @tool survives the nested run and identical pre-existing profiles are not re-added as new.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A @tool already registered on APIRuntime.tools is reused by a later Agent instead of being re-registered or unregistered.\", \"pass\": false, \"observed\": \"ToolRuntimeError(already-registered)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A @tool pre-registered on a registry through the package's tool-family registrar/spec builder is reused by Agent._register_tools_for_run instead of raising ToolRuntimeError.\", \"pass\": false, \"observed\": \"reuse raised ToolRuntimeError\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "2-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: Fetch TinyFish: registered via REGISTRAR (openminion.tools.fetch.providers.tinyfish)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: Reactions: registered via REGISTRAR (openminion.tools.reaction)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: GWS: registered via REGISTRAR (openminion.tools.gws)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: Brave Search: registered via REGISTRAR (openminion.tools.search.providers.brave)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-15 06:19:05,267 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-15 06:19:05,268 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-15 06:19:05,347 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-15 06:19:05,360 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-15 06:19:05,362 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-15 06:19:05,388 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 06:19:05,388 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 06:19:05,416 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 06:19:05,418 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 06:19:05,449 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 06:19:05,449 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 06:19:05,475 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-15 06:19:05,480 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-df3exffb path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-15 06:19:05,482 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion release contains the shared-runtime tool-reuse fix in Agent._register_tools_for_run and its version is recorded.",
+        "pass": true,
+        "observed": "v=0.1.26 markers=3/3",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Re-entering Agent._register_tools_for_run with the same @tool declaration reuses the existing ToolSpec instead of raising ToolRuntimeError and does not report it as newly added.",
+        "pass": true,
+        "observed": "reuse_ok new=0 kept=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A parent Agent and its same-thread Handoff target sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+        "pass": true,
+        "observed": "handoff copies=1 kept=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A parent Agent and its same-thread subagent sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.",
+        "pass": true,
+        "observed": "subagent copies=1 kept=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Two distinct @tool declarations colliding on the same runtime name still raise ToolRuntimeError and roll back the registrations newly added by the failing run.",
+        "pass": true,
+        "observed": "refused=True rollback=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A reused pre-registered tool is prompt-visible (prompt_visible_runtime_name) during the run and its previous visibility is restored when the run scope exits.",
+        "pass": true,
+        "observed": "vis_in=True restored=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An outer registration of the shared @tool survives both the ordinary return and the failure/unwind of a nested run, and is not unregistered by the nested run.",
+        "pass": true,
+        "observed": "ret=True unwind=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The shared @tool is registered exactly once on the shared runtime with a single handler binding, so it is neither duplicated nor executed twice.",
+        "pass": true,
+        "observed": "copies=1 same=True exec=1",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The exposure/risk profile state of the shared @tool survives the nested run and identical pre-existing profiles are not re-added as new.",
+        "pass": true,
+        "observed": "prof=1 new=0 alive=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A @tool already registered on APIRuntime.tools is reused by a later Agent instead of being re-registered or unregistered.",
+        "pass": true,
+        "observed": "pre=1 reuse_new=0 copies=1 kept=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A @tool pre-registered on a registry through the package's tool-family registrar/spec builder is reused by Agent._register_tools_for_run instead of raising ToolRuntimeError.",
+        "pass": true,
+        "observed": "path=build_registrar.re reuse_new=0",
+        "bug_specific": true,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 7.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The installed openminion release contains the shared-runtime tool-reuse fix in Agent._register_tools_for_run and its version is recorded.\", \"pass\": true, \"observed\": \"v=0.1.26 markers=3/3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Re-entering Agent._register_tools_for_run with the same @tool declaration reuses the existing ToolSpec instead of raising ToolRuntimeError and does not report it as newly added.\", \"pass\": true, \"observed\": \"reuse_ok new=0 kept=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A parent Agent and its same-thread Handoff target sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.\", \"pass\": true, \"observed\": \"handoff copies=1 kept=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A parent Agent and its same-thread subagent sharing the same @tool on one APIRuntime can both register it without ToolRuntimeError.\", \"pass\": true, \"observed\": \"subagent copies=1 kept=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Two distinct @tool declarations colliding on the same runtime name still raise ToolRuntimeError and roll back the registrations newly added by the failing run.\", \"pass\": true, \"observed\": \"refused=True rollback=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A reused pre-registered tool is prompt-visible (prompt_visible_runtime_name) during the run and its previous visibility is restored when the run scope exits.\", \"pass\": true, \"observed\": \"vis_in=True restored=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An outer registration of the shared @tool survives both the ordinary return and the failure/unwind of a nested run, and is not unregistered by the nested run.\", \"pass\": true, \"observed\": \"ret=True unwind=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The shared @tool is registered exactly once on the shared runtime with a single handler binding, so it is neither duplicated nor executed twice.\", \"pass\": true, \"observed\": \"copies=1 same=True exec=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The exposure/risk profile state of the shared @tool survives the nested run and identical pre-existing profiles are not re-added as new.\", \"pass\": true, \"observed\": \"prof=1 new=0 alive=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A @tool already registered on APIRuntime.tools is reused by a later Agent instead of being re-registered or unregistered.\", \"pass\": true, \"observed\": \"pre=1 reuse_new=0 copies=1 kept=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A @tool pre-registered on a registry through the package's tool-family registrar/spec builder is reused by Agent._register_tools_for_run instead of raising ToolRuntimeError.\", \"pass\": true, \"observed\": \"path=build_registrar.re reuse_new=0\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "2-15 06:19:05,259 INFO openminion.modules.tool.bootstrap: Fetch TinyFish: registered via REGISTRAR (openminion.tools.fetch.providers.tinyfish)\n2026-12-15 06:19:05,261 INFO openminion.modules.tool.bootstrap: Reactions: registered via REGISTRAR (openminion.tools.reaction)\n2026-12-15 06:19:05,261 INFO openminion.modules.tool.bootstrap: GWS: registered via REGISTRAR (openminion.tools.gws)\n2026-12-15 06:19:05,261 INFO openminion.modules.tool.bootstrap: Brave Search: registered via REGISTRAR (openminion.tools.search.providers.brave)\n2026-12-15 06:19:05,261 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-15 06:19:05,262 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-15 06:19:05,263 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-15 06:19:05,263 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-15 06:19:05,263 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-15 06:19:05,263 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-15 06:19:05,264 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-15 06:19:05,264 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-15 06:19:05,265 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-15 06:19:05,335 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-15 06:19:05,349 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-15 06:19:05,351 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-15 06:19:05,377 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 06:19:05,377 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 06:19:05,406 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 06:19:05,407 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-15 06:19:05,436 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-15 06:19:05,436 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-15 06:19:05,464 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-15 06:19:05,471 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-qrqj3s08 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-15 06:19:05,472 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "46d1c18a8106f93c4ecde63ff983fd68403b8c45814ac3a1b8e9d028feca4abe",
+  "decided_at": "2026-12-15T05:19:06+00:00"
+}

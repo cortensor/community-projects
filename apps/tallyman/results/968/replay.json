@@ -1,0 +1,157 @@
+{
+  "issue": 968,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.25 and passes on 0.1.26: The first published release containing the corrected --demo help from PR #983 is 0.1.26.",
+    "c2 fails on 0.1.25 and passes on 0.1.26: The installed `openminion --help` describes --demo as covering the bare interactive launch only and states that subcommands such as `run` ignore it.",
+    "c3 fails on 0.1.25 and passes on 0.1.26: The installed `openminion --help` no longer advertises --demo as using the built-in demo provider without external credentials.",
+    "c5 fails on 0.1.25 and passes on 0.1.26: The released getting-started guidance states that a credential-free config is obtained separately via `openminion config init --provider echo`."
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The first published release containing the corrected --demo help from PR #983 is 0.1.26.",
+        "pass": false,
+        "observed": "ver=0.1.25 corrected_help=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed `openminion --help` describes --demo as covering the bare interactive launch only and states that subcommands such as `run` ignore it.",
+        "pass": false,
+        "observed": "bare_phrase=False run_ignores=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The installed `openminion --help` no longer advertises --demo as using the built-in demo provider without external credentials.",
+        "pass": false,
+        "observed": "old_promise_present=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "`openminion --demo --no-interactive run` with no config reports the missing config instead of selecting a built-in echo provider.",
+        "pass": true,
+        "observed": "rc=2 missing_cfg=True echo_claimed=False cfg_written=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The released getting-started guidance states that a credential-free config is obtained separately via `openminion config init --provider echo`.",
+        "pass": false,
+        "observed": "echo_path_in_help=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The guidance is accurate: `openminion config init --provider echo` is an accepted option that creates an echo-provider configuration.",
+        "pass": true,
+        "observed": "init_rc=0 choices_echo=True echo_in_cfg=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Runtime behaviour is unchanged: with a configured provider, `openminion --demo run` still calls the configured provider rather than a built-in echo provider.",
+        "pass": true,
+        "observed": "rc=0 provider_requests=4",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 28.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The first published release containing the corrected --demo help from PR #983 is 0.1.26.\", \"pass\": false, \"observed\": \"ver=0.1.25 corrected_help=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed `openminion --help` describes --demo as covering the bare interactive launch only and states that subcommands such as `run` ignore it.\", \"pass\": false, \"observed\": \"bare_phrase=False run_ignores=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The installed `openminion --help` no longer advertises --demo as using the built-in demo provider without external credentials.\", \"pass\": false, \"observed\": \"old_promise_present=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"`openminion --demo --no-interactive run` with no config reports the missing config instead of selecting a built-in echo provider.\", \"pass\": true, \"observed\": \"rc=2 missing_cfg=True echo_claimed=False cfg_written=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The released getting-started guidance states that a credential-free config is obtained separately via `openminion config init --provider echo`.\", \"pass\": false, \"observed\": \"echo_path_in_help=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The guidance is accurate: `openminion config init --provider echo` is an accepted option that creates an echo-provider configuration.\", \"pass\": true, \"observed\": \"init_rc=0 choices_echo=True echo_in_cfg=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Runtime behaviour is unchanged: with a configured provider, `openminion --demo run` still calls the configured provider rather than a built-in echo provider.\", \"pass\": true, \"observed\": \"rc=0 provider_requests=4\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The first published release containing the corrected --demo help from PR #983 is 0.1.26.",
+        "pass": true,
+        "observed": "ver=0.1.26 corrected_help=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed `openminion --help` describes --demo as covering the bare interactive launch only and states that subcommands such as `run` ignore it.",
+        "pass": true,
+        "observed": "bare_phrase=True run_ignores=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The installed `openminion --help` no longer advertises --demo as using the built-in demo provider without external credentials.",
+        "pass": true,
+        "observed": "old_promise_present=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "`openminion --demo --no-interactive run` with no config reports the missing config instead of selecting a built-in echo provider.",
+        "pass": true,
+        "observed": "rc=2 missing_cfg=True echo_claimed=False cfg_written=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The released getting-started guidance states that a credential-free config is obtained separately via `openminion config init --provider echo`.",
+        "pass": true,
+        "observed": "echo_path_in_help=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The guidance is accurate: `openminion config init --provider echo` is an accepted option that creates an echo-provider configuration.",
+        "pass": true,
+        "observed": "init_rc=0 choices_echo=True echo_in_cfg=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Runtime behaviour is unchanged: with a configured provider, `openminion --demo run` still calls the configured provider rather than a built-in echo provider.",
+        "pass": true,
+        "observed": "rc=0 provider_requests=4",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 29.9,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The first published release containing the corrected --demo help from PR #983 is 0.1.26.\", \"pass\": true, \"observed\": \"ver=0.1.26 corrected_help=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed `openminion --help` describes --demo as covering the bare interactive launch only and states that subcommands such as `run` ignore it.\", \"pass\": true, \"observed\": \"bare_phrase=True run_ignores=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The installed `openminion --help` no longer advertises --demo as using the built-in demo provider without external credentials.\", \"pass\": true, \"observed\": \"old_promise_present=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"`openminion --demo --no-interactive run` with no config reports the missing config instead of selecting a built-in echo provider.\", \"pass\": true, \"observed\": \"rc=2 missing_cfg=True echo_claimed=False cfg_written=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The released getting-started guidance states that a credential-free config is obtained separately via `openminion config init --provider echo`.\", \"pass\": true, \"observed\": \"echo_path_in_help=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The guidance is accurate: `openminion config init --provider echo` is an accepted option that creates an echo-provider configuration.\", \"pass\": true, \"observed\": \"init_rc=0 choices_echo=True echo_in_cfg=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Runtime behaviour is unchanged: with a configured provider, `openminion --demo run` still calls the configured provider rather than a built-in echo provider.\", \"pass\": true, \"observed\": \"rc=0 provider_requests=4\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "08100b2955e637293db0a670def8d2ecced8b3a1d138901d47d5ad9b290e61f8",
+  "decided_at": "2026-12-15T08:47:56+00:00"
+}

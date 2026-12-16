@@ -1,0 +1,50 @@
+{
+  "number": 483,
+  "title": "segments_to_messages emits 'memory' and 'self_awareness' system segments after the user turn_input",
+  "url": "https://github.com/openminion/openminion/issues/483",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:runtime",
+    "area:brain",
+    "status:awaiting-release"
+  ],
+  "body": "## Summary\n\n`segments_to_messages` sorts segments by a hard-coded `bucket_order` list. `memory` and `self_awareness` are valid `SegmentBucket` values produced by `build_memory_block_segments_for_context` and `append_self_awareness`, but are absent from the list, so `_bucket_order_index` maps them to fallback index 99, sorting them after `turn_input`. Memory-block context (agent identity / active mission / session pins) and self-awareness therefore render after the user's message in the final prompt.\n\n## Cause\n\n`src/openminion/modules/context/segment/messages.py`:\n- `_bucket_order_index` (lines 72-73) returns 99 for unknown buckets.\n- `bucket_order` (lines 114-129) omits `memory` and `self_awareness`.\n\n## Reproduction\n\nBuild `ContextSegments` for `static_prefix`, `self_awareness`, `memory`, and `turn_input`, then call `segments_to_messages`. Output order: `static_prefix`, `turn_input` (user), `self_awareness`, `memory`.\n\n## Expected\n\nMemory-block and self-awareness system context emitted before the user `turn_input`.\n\n## Actual\n\nBoth are emitted after the user message.\n\n## Suggested fix\n\nAdd `memory` and `self_awareness` (and any other system buckets emitted by the assembly pipeline) to `bucket_order` before `turn_input`, or make unknown buckets fall through to their segment-list position rather than a trailing index.\n\n## Environment\n\nLinux, Python 3.11, openminion 0.1.14 source.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T01:35:47Z",
+      "body": "Reviewed against current dev `949e3192`. Independently reproduced using valid `ContextSegment` values: output is user `turn_input`, then system `memory`, then system `self_awareness`. Both are declared buckets but missing from the ordering list. Please make the current bucket order explicit and test real pack rendering, stable ordering within buckets, and the intended position of the final user input. No heuristic role or content rewriting.\n\nPlease submit a focused PR against `dev` and let us know your ETA. Include a regression that fails before the fix and relevant unchanged-behavior controls. Keep unrelated changes separate; merge and published-release verification remain separate gates.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-02T02:34:58Z",
+      "body": "#505 merged into dev as 6eaa88f2fa0e1835d9d1cf5f0bea1e3fd3d9637c after all 18 exact-head hosted checks and fresh current-dev integration. Independent context suite: 552 passed, 6 opt-in skips; repo-wide Ruff/format/make lint passed. Tested and landed integration tree 055549c807ae2f1ad870337c83a0b5df21c37af2 match; contributor-head and merge containment verified. Thank you for the focused correction.\n\nKeeping this issue OPEN, status:awaiting-release. On a clean consumer installation of the published package, record exact version and sanitized context evidence:\n- [ ] Recalled memory and self-awareness precede the final user turn.\n- [ ] Existing bucket order and stable order within each bucket are preserved.\n- [ ] Ordinary conversation, recent-window mode bias, tier behavior, protected history and total caps remain intact.\n- [ ] Verify actual CLI/SDK context behavior; source fixtures and opt-in skips are not installed-package or live-provider proof.\n\nNo release was published."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-03T08:36:25Z",
+      "body": "Installed-release verification on the published **`openminion==0.1.17`** (PyPI), clean venv outside any source checkout: Python 3.14.9, import path `.../site-packages/openminion/__init__.py`, `0.1.17` from `importlib.metadata`.\n\n**#505 fix present in this release.** `segments_to_messages` on the installed wheel with `ContextSegment` values (`turn_input`, `memory`, `self_awareness`):\n\n- Input order was user `turn_input`, then `memory`, then `self_awareness`; rendered order is system `self_awareness` → system `memory` → user `turn_input`, i.e. both system buckets now precede the final user turn.\n- Declared bucket order in this release: `static_prefix, mission_snapshot, budget_telemetry, summaries, conversation_summary, active_plan, task_digest, trailer_feedback, self_awareness, recent_window, memory, retrieval, evidence_refs, turn_input`.\n\nNot covered: full pack assembly through the context service (recent-window/tier/protected-history interactions) and CLI/SDK end-to-end context capture; this is the rendering-contract level.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-03T08:40:22Z",
+      "body": "Thanks @faust-dark. Recorded this as contributor-supplied verification of the published `openminion==0.1.17` installation on Python3.14.9; I have not independently rerun that environment. The reported installed rendering test covers memory and self-awareness preceding the final user turn.\n\nRemaining coverage is stable order with multiple segments within buckets, real context-service pack assembly with recent-window/tier/protected-history and cap controls, and ordinary CLI/SDK context capture. A three-bucket renderer call alone does not establish those integration paths.\n\nPlease attach the existing sanitized commands/output or script for the runs already completed, including version/import-path evidence, then add only the missing applicable controls. Keep this issue OPEN, `status:awaiting-release`; the current partial evidence does not complete its published-package checklist."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-06T18:41:35Z",
+      "body": "Closing the loop from the code side: memory and self_awareness segments precede turn input — PR #505, merged 2026-11-02.\n\nfix(context): order memory and self_awareness segments before turn_inp\n\nThe evidence for it lives in that PR: the red-first control, the exact suite counts and the merge commit on dev. This report stays open on your side for published-package acceptance, as with the others; I am not treating the merge alone as acceptance."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-11T11:13:37Z",
+      "body": "The published acceptance pass confirms the renderer ordering fix but finds an unresolved downstream contract, so #483 remains open. Official PyPI openminion 0.1.20, Python 3.11.15/macOS arm64 and Pydantic 2.14.3, imports guarded to the clean installed package.\n\nAll 556 published context controls passed (six existing optional skips); memory/self-awareness ordering and stable within-bucket order pass at the renderer. However, sending those real rendered messages through the actual brain LLM request adapter rejects both block kinds: `_messages_from_context` constructs TextContentPart with `block_kind=memory` or `self_awareness`, while the shared PromptBlockKind literal omits both. Retrieval and turn_input neighbors are accepted.\n\nA controlled actual Agent.run test with the existing optional memory-block input enabled (real SophiaGraphMemoryStore) and a supported self-awareness snapshot fails before any provider request with the same TextContentPart validation error. The default SDK turn without those supplied inputs completed. This establishes a supported-input consumer mismatch, not a claim that every ordinary turn currently encounters it. The renderer, request adapter and shared schema are byte-identical between the installed wheel and current dev 060ec95d.\n\nRemaining bounded work: reconcile the existing context-to-LLM block-kind contract and exercise the actual request adapter/Agent path while preserving ordering, roles, cache/provenance metadata and budget protections. Do not add a second schema owner or silently discard the blocks. #482 single-bias acceptance is separately completed; no universal-cap or live-provider claim is made. Existing report credit and assignments are preserved, with wireindevice accountable for this acceptance gap."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-20T11:01:35Z",
+      "body": "PR #816 by @LBCron is delivered to dev as df88b635a856b550b95fb2af781c06b1bad563e6. Full final review, exact-head hosted checks and independent current-integration qualification passed; tested and landed trees match. The actual context-to-LLM request now accepts memory/self_awareness blocks, preserves cache invalidation provenance and forwards the existing typed self-awareness hint. Exact-base substitution made five regression controls fail while three neighbors passed; restoring the change passed all eight.\n\nKeep #483 open pending a published package containing this commit: verify actual Agent/context-to-request handling of memory and self-awareness over more than one turn, role/order, refs/cache metadata, tight budgets and the no-optional-block neighbor. Record package provenance and results; distinguish controlled loopback from live provider evidence. Earlier renderer work and contributor credit remain preserved; this is dev delivery, not published acceptance."
+    }
+  ]
+}

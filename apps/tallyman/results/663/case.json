@@ -1,0 +1,16 @@
+{
+  "number": 663,
+  "title": "Reject malformed RPC nonce values during blockchain preparation and send checks",
+  "url": "https://github.com/openminion/openminion/issues/663",
+  "acceptance_note": "LBCron’s #799 is delivered to dev as b634792a6f13ad242bb529e4e54a696a0df43d61. Exact head e6cce239c0926165c6c9732e82210a9e7ee8ef67, reviewed/tested/landed tree f45d59aff8f9b98455b324fbd948f44cecc40a38 and both merge parents/containment were verified. Independent prepare/send controls: 68 passed; critical paths: 559 passed with 4 existing skips; repository Ruff check/format and make lint passed. All 18 exact-head hosted checks succeeded, with actual relevant logs verified. Replacing the runtime owner with the exact base detects the malformed observations; restoring the head passes. This is core trust-boundary work despite the PR checklist’s N/A wording: preparation and authorized pre-sign callers, malformed provider data, digest persistence, failure receipts, grant consumption and absence of broadcast were explicitly reviewed.\n\nKeep this issue OPEN awaiting published-package acceptance. On the release that includes this merge, record package version/platform and verify valid zero/positive nonce serialization and digest; reject boolean, float, null, negative and malformed observations in preparation and pre-sign checks with structured chain_read failure, no simulation/submission, and preserved one-time authorization/terminal receipt. A controlled JSON-RPC provider is sufficient for this acceptance; do not perform a live transaction just to qualify it. No installed-package or live-chain verification is claimed here. LBCron retains implementation credit and branch ownership; wireindevice retains maintainer accountability.",
+  "merged_prs": [
+    {
+      "number": 799,
+      "merge_sha": "b634792a6f13ad242bb529e4e54a696a0df43d61",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

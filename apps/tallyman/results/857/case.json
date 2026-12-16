@@ -1,0 +1,16 @@
+{
+  "number": 857,
+  "title": "session: SQLiteSessionStore(\":memory:\").close() leaks temporary storage directory on disk",
+  "url": "https://github.com/openminion/openminion/issues/857",
+  "acceptance_note": "Thanks @princejain756. #871 is merged into dev as `73bf8bdfd62cb6f3515e20f59ae63dbbdb0b36f9` from exact `de62edfa0fa56324f042f26a577944d5d7686582`. Reviewed/tested/landed tree `15b77e481e76cbddb729ea7ed187a6388caee30b` and both parents/containment are verified. All 18 exact-head hosted checks passed; independent source qualification at the identical head/base/tree passed 11 construction controls, critical 561 with 4 existing skips, repository Ruff check/format and make lint.\n\nKeep #857 open awaiting release. Published acceptance should identify the package version/artifact and exercise memory-store create/close/repeated-close, owned construction-failure cleanup, caller-supplied persistent paths, and deletion failure followed by a later explicit close. PostgreSQL-shaped injected-store controls are not live PostgreSQL qualification. Implementation credit remains with princejain756 and maintainer accountability with wireindevice; no branch deletion or installed-release claim.",
+  "merged_prs": [
+    {
+      "number": 871,
+      "merge_sha": "73bf8bdfd62cb6f3515e20f59ae63dbbdb0b36f9",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

@@ -1,0 +1,156 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-824-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-824-a2",
+        "run_id": "9d7c2977effe4a4bbe8da9e13bc1cce2",
+        "thread_id": "tallyman-issue-824-a2:5877c4a63258454482c36b8d0855e7e7",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 209010,
+          "output_tokens": 91027,
+          "cache_read_tokens": 150144,
+          "llm_calls": 10,
+          "tool_calls": 14,
+          "tool_errors": 0,
+          "duration_ms": 363607
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 90,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "10",
+        "tool_calls_count": "14",
+        "llm_call_counts_by_purpose": "{\"act\": 8, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "209010",
+        "total_output_tokens_used": "91027",
+        "total_tokens_used": "300037",
+        "elapsed_ms": "363607",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-824-a3",
+        "run_id": "e077bc457aea431987d020e9760a4ef2",
+        "thread_id": "tallyman-issue-824-a3:727ba610d9194b719549bbd1950fb699",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 25710,
+          "output_tokens": 4336,
+          "cache_read_tokens": 4864,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 16123
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 19,153 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "25710",
+        "total_output_tokens_used": "4336",
+        "total_tokens_used": "30046",
+        "elapsed_ms": "16123",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1293.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 19,153 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_5c94aabad4234e89a41cdbdd",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c0059c5319fb47698ba20796",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_276c98d6c9cf4785b5362842",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a33070f2155a432588624942",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_70c2c7be44ae4a5fa151155f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d668d4d71a6e4c3ca51eb57a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ef6125b1303340518584fc3f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_33b3dec8ee364cde8b56a20e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_60c8572b3e4b4ded8d01b4c3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_8d93cc1157c54aeeb7d1a581",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_562c9cdf1cb14516a729fe5e",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: installed_version=0.1.23 backend=sqlite store_ctor=<openminion.modules.memory.storage.sqlite.store.SQLiteMemoryStore object at 0x000001987E9 | PASS: installed_version=0.1.24 backend=sqlite store_ctor=<openminion.modules.memory.storage.sqlite.store.SQLiteMemoryStore object at 0x0000027F90C |\n| c2 | True | here | FAIL: purge.py uses sqlite expiry_clause=False postgres EXPIRY_CLAUSE=False canonical-predicates-defined=False leftover text compare=True | PASS: purge.py uses sqlite expiry_clause=True postgres EXPIRY_CLAUSE=True canonical-predicates-defined=True leftover text compare=False |\n| c3 | True | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c4 | True | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c5 | True | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c6 | True | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c7 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c8 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c9 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c10 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c11 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c12 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c13 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c14 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c15 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c16 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' | FAIL: EXC AttributeError: 'str' object has no attribute '_connect' |\n| c17 | False | here | FAIL: EXC RuntimeError: no artifact/reference table in the installed SQLite schema (tables=['migrations', 'memory_records', 'memory_candidates', ' | FAIL: EXC RuntimeError: no artifact/reference table in the installed SQLite schema (tables=['migrations', 'memory_records', 'memory_candidates', ' |\n| c18 | False | env-missing | FAIL: no PostgreSQL server in this probe environment: the postgres purge path (_postgres_purgeable_rows) could not be executed here; static import | FAIL: no PostgreSQL server in this probe environment: the postgres purge path (_postgres_purgeable_rows) could not be executed here; static import |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| d1 | False | here | PASS: (self, db_path: 'str | Path', busy_timeout: 'int' = 5000, *, artifactctl: 'Any' = <object object at 0x00000184E17898A0>) -> 'None' | PASS: (self, db_path: 'str | Path', busy_timeout: 'int' = 5000, *, artifactctl: 'Any' = <object object at 0x000001EF31CB98B0>) -> 'None' |\n| d2 | False | here | PASS: (store: openminion.modules.memory.storage.base.MemoryStore, batch_size: int = 500) -> openminion.modules.memory.runtime.purge.GCResult | PASS: (store: openminion.modules.memory.storage.base.MemoryStore, batch_size: int = 500) -> openminion.modules.memory.runtime.purge.GCResult |\n| d3 | False | here | PASS: MemoryRecord fields=['id', 'scope', 'type', 'content', 'created_at', 'updated_at', 'key', 'title', 'tags', 'entities', 'source', 'confidence | PASS: MemoryRecord fields=['id', 'scope', 'type', 'content', 'created_at', 'updated_at', 'key', 'title', 'tags', 'entities', 'source', 'confidence |\n| d4 | False | here | PASS: purge module functions=['_delete_postgres_records', '_delete_sqlite_records', '_postgres_purgeable_rows', '_purge_postgres_soft_deleted', '_ | PASS: purge module functions=['_delete_postgres_records', '_delete_sqlite_records', '_postgres_purgeable_rows', '_purge_postgres_soft_deleted', '_ |\n| d5 | False | here | PASS: noargs:TypeError:SQLiteMemoryStore.__init__() missing 1 requ | Path:OK:SQLiteMemoryStore | str:OK:SQLiteMemoryStore | dir-str:StorageError:U | PASS: noargs:TypeError:SQLiteMemoryStore.__init__() missing 1 requ | Path:OK:SQLiteMemoryStore | str:OK:SQLiteMemoryStore | dir-str:StorageError:U |\n| d6 | False | here | PASS: def purge_soft_deleted(\n    store: MemoryStore,\n    batch_size: int = 500,\n) -> GCResult:\n    store = backing_store(store)\n    now = utc_now | PASS: def purge_soft_deleted(\n    store: MemoryStore,\n    batch_size: int = 500,\n) -> GCResult:\n    store = backing_store(store)\n    moment = utc_ |\n| d7 | False | here | PASS: def _sqlite_purgeable_ids(conn: Any, *, now: str, batch_size: int) -> list[str]:\n    protected = \"\"\"\n      AND id NOT IN (\n          SELECT  | PASS: def _sqlite_purgeable_ids(\n    conn: Any, *, moment: datetime.datetime, batch_size: int\n) -> list[str]:\n    protected = \"\"\"\n      AND id NOT |\n| d8 | False | here | PASS: def _postgres_purgeable_rows(\n    conn: Any,\n    *,\n    now: str,\n    batch_size: int,\n) -> dict[str, Any]:\n    from sqlalchemy import text\n | PASS: def _postgres_purgeable_rows(\n    conn: Any,\n    *,\n    now: str,\n    batch_size: int,\n) -> dict[str, Any]:\n    from sqlalchemy import text\n |\n| d9 | False | here | PASS: store methods=['_add_artifact_refs', '_connect', '_create_candidate_from_row', '_remove_artifact_refs', '_resolve_artifactctl', 'apply_outco | PASS: store methods=['_add_artifact_refs', '_connect', '_create_candidate_from_row', '_remove_artifact_refs', '_resolve_artifactctl', 'apply_outco |\n| d10 | False | here | PASS: def purge_soft_deleted(\n    store: MemoryStore,\n    batch_size: int = 500,\n) -> GCResult:\n    store = backing_store(store)\n    now = utc_now | PASS: def purge_soft_deleted(\n    store: MemoryStore,\n    batch_size: int = 500,\n) -> GCResult:\n    store = backing_store(store)\n    moment = utc_ |\n| d11 | False | here | FAIL: no sqlite conn attr; conn-ish attrs=['_connect'] | FAIL: no sqlite conn attr; conn-ish attrs=['_connect'] |\n| d12 | False | here | FAIL: no conn | FAIL: no conn |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: installed_version=0.1.23 backend=sqlite memory_tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities',  | PASS: installed_version=0.1.24 backend=sqlite memory_tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'memory_entities',  |\n| c2 | True | here | FAIL: purge uses sqlite expiry_clause=False postgres EXPIRY_CLAUSE=False canonical_predicates_defined=False leftover_text_compare=True | PASS: purge uses sqlite expiry_clause=True postgres EXPIRY_CLAUSE=True canonical_predicates_defined=True leftover_text_compare=False |\n| c3 | True | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c4 | True | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c5 | True | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c6 | True | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c7 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c8 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c9 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c10 | True | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c11 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c12 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c13 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c14 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c15 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c16 | False | here | FAIL: EXC IndexError: tuple index out of range | FAIL: EXC IndexError: tuple index out of range |\n| c17 | False | here | FAIL: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_t | FAIL: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidates', 'memory_tier_t |\n| c18 | False | env-missing | FAIL: no PostgreSQL server available in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canoni | FAIL: no PostgreSQL server available in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canoni |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: installed_version=0.1.23 backend=sqlite store=SQLiteMemoryStore tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'm | PASS: installed_version=0.1.24 backend=sqlite store=SQLiteMemoryStore tables=['memory_records', 'memory_candidates', 'memory_tier_transitions', 'm |\n| c2 | True | here | FAIL: purge uses sqlite expiry_clause=False postgres EXPIRY_CLAUSE=False canonical_predicates_defined=False leftover_text_compare=True | PASS: purge uses sqlite expiry_clause=True postgres EXPIRY_CLAUSE=True canonical_predicates_defined=True leftover_text_compare=False |\n| c3 | True | here | FAIL: expires_at=2026-12-14T13:51:33.622342-12:00 now=2026-12-14T21:51:33.622342+00:00 survived_purge=False insert=raw-insert {\"deleted_records\":  | PASS: expires_at=2026-12-14T13:51:33.062124-12:00 now=2026-12-14T21:51:33.062124+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0 |\n| c4 | True | here | FAIL: expires_at=2026-12-15T07:51:33.622342+14:00 now=2026-12-14T21:51:33.622342+00:00 purged=False insert=raw-insert {\"deleted_records\": 0, \"dele | PASS: expires_at=2026-12-15T07:51:33.062124+14:00 now=2026-12-14T21:51:33.062124+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"delet |\n| c5 | True | here | FAIL: expires_at=2026-12-14T21:51:33Z now=2026-12-14T21:51:33.622342+00:00 expired-Z-same-second purged=False insert=raw-insert {\"deleted_records\" | PASS: expires_at=2026-12-14T21:51:33Z now=2026-12-14T21:51:33.062124+00:00 expired-Z-same-second purged=True insert=raw-insert {\"deleted_records\": |\n| c6 | True | here | FAIL: surviving=[] expected=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] {\"deleted_records\": 4, \"deleted_candidates\": 0, \"cleaned_ | PASS: surviving=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] expected=['invalid-clock', 'invalid-date', 'non-expiry', 'year-zero'] |\n| c7 | False | here | PASS: expires_at=NULL survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity | PASS: expires_at=NULL survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity |\n| c8 | False | here | PASS: expires_at=2026-12-14T23:51:33.622342+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_f | PASS: expires_at=2026-12-14T23:51:33.062124+00:00 survived_purge=True insert=raw-insert {\"deleted_records\": 0, \"deleted_candidates\": 0, \"cleaned_f |\n| c9 | False | here | PASS: expires_at=2026-12-14T19:51:33.622342+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\" | PASS: expires_at=2026-12-14T19:51:33.062124+00:00 purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\" |\n| c10 | True | here | FAIL: expires_at=2026-12-14T21:51:33.622342+00:00 equals GC reference instant purged=False insert=raw-insert {\"deleted_records\": 0, \"deleted_candi | PASS: expires_at=2026-12-14T21:51:33.062124+00:00 equals GC reference instant purged=True insert=raw-insert {\"deleted_records\": 1, \"deleted_candid |\n| c11 | False | here | PASS: expires_at=2026-12-14T21:51:34.622342+00:00 fractional-future survived_purge=True insert=raw-insert | PASS: expires_at=2026-12-14T21:51:34.062124+00:00 fractional-future survived_purge=True insert=raw-insert |\n| c12 | False | here | PASS: expires_at=2026-12-14T21:51:32.622342+00:00 fractional-past purged=True insert=raw-insert | PASS: expires_at=2026-12-14T21:51:32.062124+00:00 fractional-past purged=True insert=raw-insert |\n| c13 | False | here | PASS: expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candida | PASS: expired record referenced via supersedes_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_candida |\n| c14 | False | here | PASS: expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_cand | PASS: expired record referenced via superseded_by_id by a live record survived=True live_record_survived=True {\"deleted_records\": 0, \"deleted_cand |\n| c15 | False | here | PASS: is_deleted=1 row purged=True {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_recor | PASS: is_deleted=1 row purged=True {\"deleted_records\": 1, \"deleted_candidates\": 0, \"cleaned_fts_rows\": 0, \"cleaned_entity_rows\": 0, \"decayed_recor |\n| c16 | False | here | PASS: candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True | PASS: candidate table=memory_candidates rows 1->1 live_record_survived=True expired_record_purged=True |\n| c17 | False | here | FAIL: EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidate | FAIL: EXC RuntimeError: no artifact-reference table in the shipped SQLite memory schema (tables=['migrations', 'memory_records', 'memory_candidate |\n| c18 | False | env-missing | FAIL: no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predic | FAIL: no PostgreSQL server in this probe environment, so the _postgres_purgeable_rows path could not be executed here; the shared canonical predic |"
+    }
+  ]
+}

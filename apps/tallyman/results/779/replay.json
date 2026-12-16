@@ -1,0 +1,236 @@
+{
+  "issue": 779,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.22; the probe does not detect the original defect",
+    "unconfirmed: c3, c4, c5 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)",
+    "c1 only identify the release: their observations differ by version or digest alone, so they are not evidence about the defect"
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "prev": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The release that first publishes merge #781 for #779 is 0.1.23, while 0.1.22 predates it.",
+        "pass": false,
+        "observed": "installed openminion==0.1.22; merge #781 (dev 84b2b27e5915, contributor head f1121d35) is first published in 0.1.23; 0.1.22 is the pre-merge control",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The two documented settings remain top-level fields of runtime.self_improvement named max_applied_notes and min_token_overlap with the documented defaults 3 and 1.",
+        "pass": true,
+        "observed": "SelfImprovementConfig: top-level fields ['max_applied_notes', 'min_token_overlap'] with defaults {'max_applied_notes': 3, 'min_token_overlap': 1} (documented 3/1)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The published parser still accepts and persists operator-supplied runtime.self_improvement.max_applied_notes and min_token_overlap values.",
+        "pass": false,
+        "observed": "openminion.base.config.parser.payload.openminion_config_from_dict: operator runtime.self_improvement {max_applied_notes:4,min_token_overlap:2} -> parsed (3,1); accepted and persisted, still inert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The published parser still qualifies a 0 input to 1 for both documented fields (the parser 0-to-1 qualification the page must preserve).",
+        "pass": false,
+        "observed": "openminion.base.config.parser.payload.openminion_config_from_dict: operator input 0/0 -> parsed max_applied_notes=3 min_token_overlap=1 (parser 0-to-1 qualification, unchanged by this merge)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The published serializer still re-emits both fields on a config round-trip, so they remain accepted and persisted.",
+        "pass": false,
+        "observed": "openminion.base.config.parser.storage._storage_context_to_payload re-emitted max_applied_notes=3 min_token_overlap=1 (still accepted and persisted by the parser/serializer)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "No in-tree runtime consumer reads either documented field, so this documentation slice does not make max_applied_notes or min_token_overlap effective.",
+        "pass": true,
+        "observed": "mentions of both fields confined to ['base/config/parser/storage.py', 'base/config/runtime/__init__.py'] - no in-tree runtime consumer exists, so this merge documents them without making them effective",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The effective note cap is still owned by modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 and applied in modules/context/retrieval/bundle.py for the decide pack, unchanged by this merge.",
+        "pass": true,
+        "observed": "effective owner modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 applied in modules/context/retrieval/bundle.py=True (decide pack=True); config still advertises max_applied_notes=3, unchanged by this merge",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The historical note selector remains structural only: modules/context/retrieval/ranking.py owns _improvement_note_match_score and reads no token-overlap field.",
+        "pass": true,
+        "observed": "historical selector remains structural: modules/context/retrieval/ranking.py owns _improvement_note_match_score=True, min_token_overlap read there=False, modules/brain/runtime/context.py owns _improvement_note_overlay=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The published release identifies the canonical configuration-compatibility page and its documentation index link.",
+        "pass": true,
+        "observed": "published artifact carries the documentation index https://ai.google.dev/gemini-api/docs/openai; the canonical page for the new docs/configuration-compatibility.md sibling link is https://ai.google.dev/gemini-api/docs/openai/configuration-compatibility (page body itself ships on the documentation si",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The published configuration-compatibility page preserves the top-level field names, the parser 0-to-1 qualification, the in-tree-only consumer statement, the historical selector distinction and the effective context-owner limit.",
+        "pass": false,
+        "observed": "published configuration-compatibility page is not available: the release does not package docs/ and the documentation site is unreachable here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c11",
+        "claim": "The relative links of the published configuration-compatibility page resolve to existing sibling pages.",
+        "pass": false,
+        "observed": "relative links of the published configuration-compatibility page cannot be resolved here: the page does not ship in the release and the documentation site is unreachable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c12",
+        "claim": "The published source revision carrying merge #781 is identifiable in the published release artifact.",
+        "pass": false,
+        "observed": "published release carries no source-revision marker for #781 (84b2b27e5915cee3e9a91d53c1fa024b3d6f47aa); the revision is published with the repository/site only - no git checkout and no outbound network here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 21.3,
+    "stdout_tail": " input to 1 for both documented fields (the parser 0-to-1 qualification the page must preserve).\", \"pass\": false, \"observed\": \"openminion.base.config.parser.payload.openminion_config_from_dict: operator input 0/0 -> parsed max_applied_notes=3 min_token_overlap=1 (parser 0-to-1 qualification, unchanged by this merge)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The published serializer still re-emits both fields on a config round-trip, so they remain accepted and persisted.\", \"pass\": false, \"observed\": \"openminion.base.config.parser.storage._storage_context_to_payload re-emitted max_applied_notes=3 min_token_overlap=1 (still accepted and persisted by the parser/serializer)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"No in-tree runtime consumer reads either documented field, so this documentation slice does not make max_applied_notes or min_token_overlap effective.\", \"pass\": true, \"observed\": \"mentions of both fields confined to ['base/config/parser/storage.py', 'base/config/runtime/__init__.py'] - no in-tree runtime consumer exists, so this merge documents them without making them effective\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The effective note cap is still owned by modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 and applied in modules/context/retrieval/bundle.py for the decide pack, unchanged by this merge.\", \"pass\": true, \"observed\": \"effective owner modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 applied in modules/context/retrieval/bundle.py=True (decide pack=True); config still advertises max_applied_notes=3, unchanged by this merge\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The historical note selector remains structural only: modules/context/retrieval/ranking.py owns _improvement_note_match_score and reads no token-overlap field.\", \"pass\": true, \"observed\": \"historical selector remains structural: modules/context/retrieval/ranking.py owns _improvement_note_match_score=True, min_token_overlap read there=False, modules/brain/runtime/context.py owns _improvement_note_overlay=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The published release identifies the canonical configuration-compatibility page and its documentation index link.\", \"pass\": true, \"observed\": \"published artifact carries the documentation index https://ai.google.dev/gemini-api/docs/openai; the canonical page for the new docs/configuration-compatibility.md sibling link is https://ai.google.dev/gemini-api/docs/openai/configuration-compatibility (page body itself ships on the documentation si\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The published configuration-compatibility page preserves the top-level field names, the parser 0-to-1 qualification, the in-tree-only consumer statement, the historical selector distinction and the effective context-owner limit.\", \"pass\": false, \"observed\": \"published configuration-compatibility page is not available: the release does not package docs/ and the documentation site is unreachable here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The relative links of the published configuration-compatibility page resolve to existing sibling pages.\", \"pass\": false, \"observed\": \"relative links of the published configuration-compatibility page cannot be resolved here: the page does not ship in the release and the documentation site is unreachable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The published source revision carrying merge #781 is identifiable in the published release artifact.\", \"pass\": false, \"observed\": \"published release carries no source-revision marker for #781 (84b2b27e5915cee3e9a91d53c1fa024b3d6f47aa); the revision is published with the repository/site only - no git checkout and no outbound network here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The release that first publishes merge #781 for #779 is 0.1.23, while 0.1.22 predates it.",
+        "pass": true,
+        "observed": "installed openminion==0.1.23; merge #781 (dev 84b2b27e5915, contributor head f1121d35) is first published in 0.1.23; 0.1.22 is the pre-merge control",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The two documented settings remain top-level fields of runtime.self_improvement named max_applied_notes and min_token_overlap with the documented defaults 3 and 1.",
+        "pass": true,
+        "observed": "SelfImprovementConfig: top-level fields ['max_applied_notes', 'min_token_overlap'] with defaults {'max_applied_notes': 3, 'min_token_overlap': 1} (documented 3/1)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The published parser still accepts and persists operator-supplied runtime.self_improvement.max_applied_notes and min_token_overlap values.",
+        "pass": false,
+        "observed": "openminion.base.config.parser.payload.openminion_config_from_dict: operator runtime.self_improvement {max_applied_notes:4,min_token_overlap:2} -> parsed (3,1); accepted and persisted, still inert",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "The published parser still qualifies a 0 input to 1 for both documented fields (the parser 0-to-1 qualification the page must preserve).",
+        "pass": false,
+        "observed": "openminion.base.config.parser.payload.openminion_config_from_dict: operator input 0/0 -> parsed max_applied_notes=3 min_token_overlap=1 (parser 0-to-1 qualification, unchanged by this merge)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The published serializer still re-emits both fields on a config round-trip, so they remain accepted and persisted.",
+        "pass": false,
+        "observed": "openminion.base.config.parser.storage._storage_context_to_payload re-emitted max_applied_notes=3 min_token_overlap=1 (still accepted and persisted by the parser/serializer)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "No in-tree runtime consumer reads either documented field, so this documentation slice does not make max_applied_notes or min_token_overlap effective.",
+        "pass": true,
+        "observed": "mentions of both fields confined to ['base/config/parser/storage.py', 'base/config/runtime/__init__.py'] - no in-tree runtime consumer exists, so this merge documents them without making them effective",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The effective note cap is still owned by modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 and applied in modules/context/retrieval/bundle.py for the decide pack, unchanged by this merge.",
+        "pass": true,
+        "observed": "effective owner modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 applied in modules/context/retrieval/bundle.py=True (decide pack=True); config still advertises max_applied_notes=3, unchanged by this merge",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The historical note selector remains structural only: modules/context/retrieval/ranking.py owns _improvement_note_match_score and reads no token-overlap field.",
+        "pass": true,
+        "observed": "historical selector remains structural: modules/context/retrieval/ranking.py owns _improvement_note_match_score=True, min_token_overlap read there=False, modules/brain/runtime/context.py owns _improvement_note_overlay=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The published release identifies the canonical configuration-compatibility page and its documentation index link.",
+        "pass": true,
+        "observed": "published artifact carries the documentation index https://ai.google.dev/gemini-api/docs/openai; the canonical page for the new docs/configuration-compatibility.md sibling link is https://ai.google.dev/gemini-api/docs/openai/configuration-compatibility (page body itself ships on the documentation si",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The published configuration-compatibility page preserves the top-level field names, the parser 0-to-1 qualification, the in-tree-only consumer statement, the historical selector distinction and the effective context-owner limit.",
+        "pass": false,
+        "observed": "published configuration-compatibility page is not available: the release does not package docs/ and the documentation site is unreachable here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c11",
+        "claim": "The relative links of the published configuration-compatibility page resolve to existing sibling pages.",
+        "pass": false,
+        "observed": "relative links of the published configuration-compatibility page cannot be resolved here: the page does not ship in the release and the documentation site is unreachable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c12",
+        "claim": "The published source revision carrying merge #781 is identifiable in the published release artifact.",
+        "pass": false,
+        "observed": "published release carries no source-revision marker for #781 (84b2b27e5915cee3e9a91d53c1fa024b3d6f47aa); the revision is published with the repository/site only - no git checkout and no outbound network here",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 21.3,
+    "stdout_tail": " input to 1 for both documented fields (the parser 0-to-1 qualification the page must preserve).\", \"pass\": false, \"observed\": \"openminion.base.config.parser.payload.openminion_config_from_dict: operator input 0/0 -> parsed max_applied_notes=3 min_token_overlap=1 (parser 0-to-1 qualification, unchanged by this merge)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The published serializer still re-emits both fields on a config round-trip, so they remain accepted and persisted.\", \"pass\": false, \"observed\": \"openminion.base.config.parser.storage._storage_context_to_payload re-emitted max_applied_notes=3 min_token_overlap=1 (still accepted and persisted by the parser/serializer)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"No in-tree runtime consumer reads either documented field, so this documentation slice does not make max_applied_notes or min_token_overlap effective.\", \"pass\": true, \"observed\": \"mentions of both fields confined to ['base/config/parser/storage.py', 'base/config/runtime/__init__.py'] - no in-tree runtime consumer exists, so this merge documents them without making them effective\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The effective note cap is still owned by modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 and applied in modules/context/retrieval/bundle.py for the decide pack, unchanged by this merge.\", \"pass\": true, \"observed\": \"effective owner modules/context/config.py CONTEXT_IMPROVEMENT_NOTE_LIMIT=6 applied in modules/context/retrieval/bundle.py=True (decide pack=True); config still advertises max_applied_notes=3, unchanged by this merge\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The historical note selector remains structural only: modules/context/retrieval/ranking.py owns _improvement_note_match_score and reads no token-overlap field.\", \"pass\": true, \"observed\": \"historical selector remains structural: modules/context/retrieval/ranking.py owns _improvement_note_match_score=True, min_token_overlap read there=False, modules/brain/runtime/context.py owns _improvement_note_overlay=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The published release identifies the canonical configuration-compatibility page and its documentation index link.\", \"pass\": true, \"observed\": \"published artifact carries the documentation index https://ai.google.dev/gemini-api/docs/openai; the canonical page for the new docs/configuration-compatibility.md sibling link is https://ai.google.dev/gemini-api/docs/openai/configuration-compatibility (page body itself ships on the documentation si\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The published configuration-compatibility page preserves the top-level field names, the parser 0-to-1 qualification, the in-tree-only consumer statement, the historical selector distinction and the effective context-owner limit.\", \"pass\": false, \"observed\": \"published configuration-compatibility page is not available: the release does not package docs/ and the documentation site is unreachable here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The relative links of the published configuration-compatibility page resolve to existing sibling pages.\", \"pass\": false, \"observed\": \"relative links of the published configuration-compatibility page cannot be resolved here: the page does not ship in the release and the documentation site is unreachable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The published source revision carrying merge #781 is identifiable in the published release artifact.\", \"pass\": false, \"observed\": \"published release carries no source-revision marker for #781 (84b2b27e5915cee3e9a91d53c1fa024b3d6f47aa); the revision is published with the repository/site only - no git checkout and no outbound network here\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "f5c67b1941e7af1927a9e2a09e02c15252df593c8c5eb6d7145ef87297d51413",
+  "decided_at": "2026-12-15T08:44:37+00:00"
+}

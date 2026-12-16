@@ -1,0 +1,26 @@
+{
+  "number": 556,
+  "title": "openminion run --session returns the settled first turn instead of continuing the session",
+  "url": "https://github.com/openminion/openminion/issues/556",
+  "acceptance_note": "Published-package acceptance update: the remaining standalone-daemon portion is now independently verified on official OpenMinion 0.1.20 (wheel SHA256 afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19; all 2,769 installed files verified), Python 3.11.15/macOS 26.5.2 arm64.\n\nAn actual `openminion.daemon serve` process was launched through the installed startup owner. Four separate installed `python -I -m openminion run ... --runtime-source daemon` processes sent distinct inputs through a recording loopback HTTP provider. Each returned its own reply and persisted one delivery acknowledgement, with four distinct run IDs. Default continuation omitted prior thread history, --resume included the previous assistant response, and --reset-session omitted it again. Actual provider request history and SQLite events were checked. The exact owned child process was terminated and reaped in cleanup; the known #616 ordinary-stop refusal was not bypassed or relabelled as a successful daemon-stop test.\n\nThe earlier independent in-process, acknowledgement, pending-response replay and retry controls from issue-closure-20261111-1202 remain valid against the identical installed package bytes. This run adds the standalone daemon process evidence that the earlier in-process HTTP API harness did not establish.\n\nThe original live DeepSeek route remains unverified, so #556 stays OPEN. This is a controlled local-provider run, not a live-model result; no DeepSeek-named credential is present in this task environment, and no existing credential was inspected or changed. Preserve the original live-route requirement and contributor evidence; no product change or repeat of the already-qualified local controls is needed while the code remains identical.\n\nEvidence: issue-closure-20261111-1300/{standalone-session.xml,standalone-session-imports.json,556-standalone-daemon.json,installed-bytes-verification.json}; prior scope and provenance: issue-closure-20261111-1202/593-closure-request.json and pending-delivery evidence.\n",
+  "merged_prs": [
+    {
+      "number": 551,
+      "merge_sha": "70f18d8446df17ee704cb0a6a40a7d4172cc00ff",
+      "first_release": "0.1.17"
+    },
+    {
+      "number": 570,
+      "merge_sha": "5c3805c39b61937744d7f51bd1bd68b82cd185f6",
+      "first_release": "0.1.18"
+    },
+    {
+      "number": 942,
+      "merge_sha": "d7e39f1e4eec7ca7cdd7246b883b0a713de48899",
+      "first_release": "0.1.26"
+    }
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "not_shipped_reason": null
+}

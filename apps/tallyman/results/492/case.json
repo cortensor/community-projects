@@ -1,0 +1,16 @@
+{
+  "number": 492,
+  "title": "file.find and file.search glob patterns match across path separators (over-matching)",
+  "url": "https://github.com/openminion/openminion/issues/492",
+  "acceptance_note": "#515 is delivered to dev as `07af8b348f9572e9711a283e5915f69326eef4b4`, exact contributor head `e41efaab5bee739d46ccb251e3891af6363e0238` on `13ba201c`. Independent tested/landed tree `522ac39f1bed8111e42ba166048e89f86aaa1060`, both parents and containment verified. Thanks @faust-dark; contributor branch and credit are preserved.\n\nFresh current-integration validation: 66 focused file controls, critical561/4 existing skips, repository Ruff check/format and make lint4282 passed. All18 exact-head hosted checks passed; seven actual relevant logs and checkout/base/head/tree/event/attempt bindings inspected. Complete final four-file diff and rebase review preserve the accepted feature, neighboring contracts and existing release history.\n\nThis issue remains OPEN, awaiting a published package containing the fix. Acceptance checklist:\n- Record installed version/artifact and verify it contains the delivered change.\n- Through actual file.find and file.search, `src/*.py` must exclude deeper directories; `src/**/*.py` must include intended descendants, and basename-only patterns must retain recursion.\n- Exercise negated and positive range classes that include the separator (`[!x]`, `[.-0]`), literal caret/descending-range behavior and newline-bearing paths where supported.\n- Preserve hidden-file, pruning, result-limit, workspace/permission and failure behavior.\n- Distinguish controlled local/hosted results from native-platform and installed-package verification. Do not close based on this dev merge alone.\n\nWireindevice retains published-acceptance accountability.\n",
+  "merged_prs": [
+    {
+      "number": 515,
+      "merge_sha": "07af8b348f9572e9711a283e5915f69326eef4b4",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

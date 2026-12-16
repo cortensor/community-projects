@@ -1,0 +1,137 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-857-a1",
+        "run_id": "4bfac31af389452ea0df58bb19e02706",
+        "thread_id": "tallyman-issue-857-a1:88a2896874554b75b70f13ec8f55317b",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 170078,
+          "output_tokens": 54621,
+          "cache_read_tokens": 120320,
+          "llm_calls": 11,
+          "tool_calls": 15,
+          "tool_errors": 0,
+          "duration_ms": 205940
+        },
+        "reply": "openminion: Confirmation denied. The action was not run.",
+        "stream_events": 96,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "11",
+        "tool_calls_count": "15",
+        "llm_call_counts_by_purpose": "{\"act\": 9, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "170078",
+        "total_output_tokens_used": "54621",
+        "total_tokens_used": "224699",
+        "elapsed_ms": "205940",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-857-a2",
+        "run_id": "b1cf5ed1ebe146ce9c8eba01f9fc7740",
+        "thread_id": "tallyman-issue-857-a2:9117122c30e446369f0e5855354521b7",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 120510,
+          "output_tokens": 25202,
+          "cache_read_tokens": 69632,
+          "llm_calls": 7,
+          "tool_calls": 9,
+          "tool_errors": 0,
+          "duration_ms": 96467
+        },
+        "reply": "openminion: Confirmation denied. The action was not run.",
+        "stream_events": 62,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "7",
+        "tool_calls_count": "9",
+        "llm_call_counts_by_purpose": "{\"act\": 5, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "120510",
+        "total_output_tokens_used": "25202",
+        "total_tokens_used": "145712",
+        "elapsed_ms": "96467",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 307.7,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Confirmation denied. The action was not run.",
+  "approvals": [
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_94854dab16974a9a8b1f2bf9",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_1f98bda9437e47bfb80b36f5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_fbd2d984f6b04f2ca5be7c44",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_d47adf34bbc74c6c9e21f9d0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_77511d229062493bb5857736",
+      "allowed": false
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ebc6c913769f4225a93e8212",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_d8dc754f0ebb4f4b9fd0f350",
+      "allowed": false
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: installed openminion==0.1.24 store_module=? | FAIL: installed openminion==0.1.25 store_module=? |\n| c2 | True | here | FAIL: temp_root=openminion-session-store-k50s96k5 existed_before_close=True exists_after_close=True | PASS: temp_root=openminion-session-store-gaghqaxq existed_before_close=True exists_after_close=False |\n| c3 | True | here | FAIL: absent_after_first_close=False absent_after_second_close=False second_close_error=None | PASS: absent_after_first_close=True absent_after_second_close=True second_close_error=None |\n| c4 | True | here | FAIL: _temp_root=WindowsPath('C:/Users/egori/AppData/Local/Temp/openminion-session-store-417c5ag2') _owned_temp_root=None dir_exists=True | PASS: _temp_root=None _owned_temp_root=None dir_exists=False |\n| c5 | True | here | FAIL: injected_failure_at=_migrate init_raised=RuntimeError leftover_dirs=['openminion-session-store-q027p5eo'] | FAIL: injected_failure_at=_migrate init_raised=RuntimeError leftover_dirs=['openminion-session-store-417c5ag2'] |\n| c6 | False | here | PASS: db=session.db existed_after_create=True db_exists_after_close=True caller_dir_intact=True temp_dirs_created=[] | FAIL: db=session.db existed_after_create=True db_exists_after_close=True caller_dir_intact=True temp_dirs_created=['C:\\\\Users\\\\egori\\\\AppData\\\\Loc |\n| c7 | True | here | FAIL: first_close_error=None dir_survived_failed_delete=True second_close_error=None dir_after_later_close_exists=True | PASS: first_close_error=PermissionError: [Errno 13] Permission denied: 'C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\openminion-session-store-pa_5dxiy' |\n| c8 | False | env-missing | FAIL: no live PostgreSQL server on 127.0.0.1:5432 (TimeoutError: timed out) | FAIL: no live PostgreSQL server on 127.0.0.1:5432 (TimeoutError: timed out) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: openminion==0.1.24 store=store.py | PASS: openminion==0.1.25 store=store.py |\n| c2 | True | here | FAIL: prefix_ok=1 existed=1 after_close=1 | PASS: prefix_ok=1 existed=1 after_close=0 |\n| c3 | True | here | FAIL: absent1=0 absent2=0 err2=None ref_released=0 | PASS: absent1=1 absent2=1 err2=None ref_released=1 |\n| c4 | True | here | FAIL: raised=RuntimeError created=1 leaked=1 conn=open | PASS: raised=RuntimeError created=1 leaked=0 conn=closed |\n| c5 | False | here | PASS: db_exists=1 caller_dir=1 temp_dirs=0 | FAIL: db_exists=1 caller_dir=1 temp_dirs=2 |\n| c6 | True | here | FAIL: err1=None survived=1 err2=None gone=0 | PASS: err1=PermissionError survived=1 err2=None gone=1 |\n| c7 | False | env-missing | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: openminion==0.1.24 store=store.py | PASS: openminion==0.1.25 store=store.py |\n| c2 | True | here | FAIL: prefix_ok=1 existed=1 after_close=1 | PASS: prefix_ok=1 existed=1 after_close=0 |\n| c3 | True | here | FAIL: absent1=0 absent2=0 err2=None ref_released=0 | PASS: absent1=1 absent2=1 err2=None ref_released=1 |\n| c4 | True | here | FAIL: _migrate:raised=RuntimeError/leaked=1/conn=open | _finalize_module_metadata:raised=RuntimeError/leaked=1/conn=open | _initialize_store_compo | PASS: _migrate:raised=RuntimeError/leaked=0/conn=closed | _finalize_module_metadata:raised=RuntimeError/leaked=0/conn=closed | _initialize_store_c |\n| c5 | False | here | FAIL: exception: TypeError: unsupported operand type(s) for -: 'dict' and 'dict' | FAIL: exception: TypeError: unsupported operand type(s) for -: 'dict' and 'dict' |\n| c6 | True | here | FAIL: err1=None survived=1 err2=None gone=0 | PASS: err1=PermissionError survived=1 err2=None gone=1 |\n| c7 | False | env-missing | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: openminion==0.1.24 store=store.py | PASS: openminion==0.1.25 store=store.py |\n| c2 | True | here | FAIL: prefix_ok=1 existed=1 exists_after_close=1 | PASS: prefix_ok=1 existed=1 exists_after_close=0 |\n| c3 | True | here | FAIL: absent_after_first=0 absent_after_second=0 second_close_error=None ref_released=0 | PASS: absent_after_first=1 absent_after_second=1 second_close_error=None ref_released=1 |\n| c4 | True | here | FAIL: _migrate:raised=RuntimeError/leaked=1/conn=open | _finalize_module_metadata:raised=RuntimeError/leaked=1/conn=open | _initialize_store_compo | PASS: _migrate:raised=RuntimeError/leaked=0/conn=closed | _finalize_module_metadata:raised=RuntimeError/leaked=0/conn=closed | _initialize_store_c |\n| c5 | False | here | PASS: db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None | PASS: db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None |\n| c6 | True | here | FAIL: first_close_error=None dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=0 | PASS: first_close_error=PermissionError dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=1 |\n| c7 | False | env-missing | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: openminion==0.1.24 store=store.py | PASS: openminion==0.1.25 store=store.py |\n| c2 | True | here | FAIL: prefix_ok=1 existed=1 exists_after_close=1 | PASS: prefix_ok=1 existed=1 exists_after_close=0 |\n| c3 | True | here | FAIL: absent_after_first=0 absent_after_second=0 second_close_error=None ref_released=0 | PASS: absent_after_first=1 absent_after_second=1 second_close_error=None ref_released=1 |\n| c4 | True | here | FAIL: _migrate:raised=RuntimeError/leaked=1/conn=open | _finalize_module_metadata:raised=RuntimeError/leaked=1/conn=open | _initialize_store_compo | PASS: _migrate:raised=RuntimeError/leaked=0/conn=closed | _finalize_module_metadata:raised=RuntimeError/leaked=0/conn=closed | _initialize_store_c |\n| c5 | False | here | PASS: db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None | PASS: db_exists_after_close=1 caller_dir_intact=1 session_temp_dirs_created=0 store_temp_root=None owned_temp_root=None |\n| c6 | True | here | FAIL: first_close_error=None dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=0 | PASS: first_close_error=PermissionError dir_survived_failed_delete=1 later_close_error=None removed_after_later_close=1 |\n| c7 | False | env-missing | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) | FAIL: live PostgreSQL unavailable (TimeoutError on 127.0.0.1:5432) |"
+    }
+  ]
+}

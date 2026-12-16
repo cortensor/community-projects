@@ -1,0 +1,74 @@
+{
+  "issue": 868,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.25; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "a1",
+        "claim": "scope API surface",
+        "pass": true,
+        "observed": "sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) -> 'Iterator[dict[str, str]]' calls=get_task,get_latest_checkpoint,update_task_metadata keys= raises= mutate=False update=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "a2",
+        "claim": "TaskManager API surface",
+        "pass": true,
+        "observed": "path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLifecycleRepository', owns_lifecycle_repository: 'bool' = False) -> 'None' meths=create_task(*, session_id: 'str', mode_name: 'str', goal: 's",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 1.6,
+    "stdout_tail": "CHECK {\"id\": \"a1\", \"claim\": \"scope API surface\", \"pass\": true, \"observed\": \"sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) -> 'Iterator[dict[str, str]]' calls=get_task,get_latest_checkpoint,update_task_metadata keys= raises= mutate=False update=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"a2\", \"claim\": \"TaskManager API surface\", \"pass\": true, \"observed\": \"path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLifecycleRepository', owns_lifecycle_repository: 'bool' = False) -> 'None' meths=create_task(*, session_id: 'str', mode_name: 'str', goal: 's\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "a1",
+        "claim": "scope API surface",
+        "pass": true,
+        "observed": "sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) -> 'Iterator[dict[str, str]]' calls=get_latest_checkpoint,mutate_task_metadata keys= raises= mutate=True update=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "a2",
+        "claim": "TaskManager API surface",
+        "pass": true,
+        "observed": "path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLifecycleRepository', owns_lifecycle_repository: 'bool' = False) -> 'None' meths=create_task(*, session_id: 'str', mode_name: 'str', goal: 's",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 1.6,
+    "stdout_tail": "CHECK {\"id\": \"a1\", \"claim\": \"scope API surface\", \"pass\": true, \"observed\": \"sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) -> 'Iterator[dict[str, str]]' calls=get_latest_checkpoint,mutate_task_metadata keys= raises= mutate=True update=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"a2\", \"claim\": \"TaskManager API surface\", \"pass\": true, \"observed\": \"path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLifecycleRepository', owns_lifecycle_repository: 'bool' = False) -> 'None' meths=create_task(*, session_id: 'str', mode_name: 'str', goal: 's\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "d1d1380e00dee2dcbb04bd60317d18c622236c02f6a4c96235ef88ee7a88d919",
+  "decided_at": "2026-12-15T04:56:01+00:00"
+}

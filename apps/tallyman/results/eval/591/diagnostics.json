@@ -1,0 +1,130 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-591-a1",
+        "run_id": "0c96e0987725461aa60273d1bf683bf0",
+        "thread_id": "tallyman-issue-591-a1:9f0fd195d3b14afea30fceee5868d7a6",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 16055,
+          "output_tokens": 1034,
+          "cache_read_tokens": 2688,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 9432
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "16055",
+        "total_output_tokens_used": "1034",
+        "total_tokens_used": "17089",
+        "elapsed_ms": "9432",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-591-a2",
+        "run_id": "3ce6ed985d904ce9a1cb3371c85db950",
+        "thread_id": "tallyman-issue-591-a2:8c96c528849d4b1f95ac6fdf1da2c740",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 299564,
+          "output_tokens": 68081,
+          "cache_read_tokens": 203904,
+          "llm_calls": 14,
+          "tool_calls": 17,
+          "tool_errors": 0,
+          "duration_ms": 811344
+        },
+        "reply": "openminion: I built the release-acceptance probe for issue #591 from the merged fix's own contract (PR #613, `tests/cli/test_bare_group_contract.py`) rather than the issue title: bare `openminion status` / `openminion service` must demand a subcommand — the parser has to raise `SystemExit(2)` naming `status_command`/`service_command`, and the CLI must exit 2 with argparse usage, empty stdout, no \"run: openminion setup\" hint and no new filesystem state — verified in both a fresh and a configured temporary home, with regression controls that valid subcommands (`status readiness|runtime`, `servic",
+        "stream_events": 112,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "14",
+        "tool_calls_count": "17",
+        "llm_call_counts_by_purpose": "{\"act\": 11, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "299564",
+        "total_output_tokens_used": "68081",
+        "total_tokens_used": "367645",
+        "elapsed_ms": "811344",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 824.7,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "This probe verifies the openminion issue #591 fix on the published packages: it asserts that the `status` and `service` command groups require a subcommand (bare use exits 2 with an argparse usage naming <group>_command, empty stdout, no setup instruction and no new filesystem state, in both fresh and configured temporary homes), that valid subcommands still parse, that `service list` exits 0 and `service status` keeps its 0/1 healthy/unhealthy exit codes, and that the ordinary bare invocation still routes to its onboarding/config owner while bare groups never enter it. The one item that cannot run here (an automated PTY interactive onboarding session) is reported as scope env-missing rather than faked.",
+  "reply": "openminion: I built the release-acceptance probe for issue #591 from the merged fix's own contract (PR #613, `tests/cli/test_bare_group_contract.py`) rather than the issue title: bare `openminion status` / `openminion service` must demand a subcommand — the parser has to raise `SystemExit(2)` naming `status_command`/`service_command`, and the CLI must exit 2 with argparse usage, empty stdout, no \"run: openminion setup\" hint and no new filesystem state — verified in both a fresh and a configured temporary home, with regression controls that valid subcommands (`status readiness|runtime`, `service status|list`) still parse, explicit `service list` exits 0, `service status` keeps its 0/1 healthy/unhealthy exit contract, the ordinary bare invocation still routes to its existing onboarding/config owner and the bare groups never enter it; the one PTY-driven interactive onboarding item is reported honestly as scope `env-missing` with pass=false. On the negative control 0.1.18 the four defect checks fail exactly as the original report predicts (bare status/service reach the home-root config loader and print \"Default config file not found at <home>/.openminion/agents.json … run: openminion setup\" instead of a usage error, the parser accepts a bare group with no SystemExit, a configured home exits 1 while printing a listing, and the config-owner markers appear) while the four regression controls still pass; on 0.1.19 every runnable check passes — both bare groups exit 2 with usage naming `status_command`/`service_command`, empty stdout, no setup instruction and no new files in fresh and configured homes, the parser rejects bare groups with SystemExit(2), `service list` exits 0, `service status` exits 1 (unhealthy, within contract) and the bare invocation still routes to the setup/config owner — confirming the fix is shipped in the published 0.1.19 wheel; the probe was trial-run on both releases and submitted.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2ad10bbd0736400b93d54747",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c546fedf082d4505adad202e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a98609815c7444daa16b3138",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ee5987dc934e40ab982f48a2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_a06924a793c34811b40a24ac",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_02b41947c84442c1b097e8bf",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ecb5a1f1727a46a1992060e6",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_5a83083dd4be432e9b1c96df",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.18 | 0.1.19 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: rc=2 stdout=0B names_status_command=False stderr='openminion: error — Default config file not found at C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Tem | PASS: rc=2 stdout=0B names_status_command=True stderr='usage: openminion status [-h]\\n                         {runs,run-events,tokens,context-tra |\n| c2 | True | here | FAIL: rc=2 stdout=0B names_service_command=False stderr='openminion: error — Default config file not found at C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Te | PASS: rc=2 stdout=0B names_service_command=True stderr='usage: openminion service [-h] {list,status,start,stop,restart,logs} ...\\nopenminion servi |\n| c3 | True | here | FAIL: status: parsed without SystemExit (subcommand optional); service: parsed without SystemExit (subcommand optional) | PASS: status: SystemExit(2) names_cmd=True; service: SystemExit(2) names_cmd=True |\n| c4 | True | here | FAIL: status: rc=1 usage=False setup_hint=True stdout=7777B; service: rc=1 usage=False setup_hint=True stdout=7777B | PASS: status: rc=2 usage=True setup_hint=False stdout=0B; service: rc=2 usage=True setup_hint=False stdout=0B |\n| c5 | False | here | PASS: status readiness: command=status status_command=readiness; status runtime: command=status status_command=runtime; service status: command=se | PASS: status readiness: command=status status_command=readiness; status runtime: command=status status_command=runtime; service status: command=se |\n| c6 | False | here | PASS: rc=0 stdout='services: count=5\\n- daemon: status=available command=openminion daemon\\n- api: status=available command=openminion api run\\n-  | PASS: rc=0 stdout='services: count=5\\n- daemon: status=available command=openminion daemon\\n- api: status=available command=openminion api run\\n-  |\n| c7 | False | here | PASS: rc=1 stdout='services: count=5\\n- daemon: status=unreachable command=openminion daemon\\n- api: status=command-surface command=openminion api | PASS: rc=1 stdout='services: count=5\\n- daemon: status=unreachable command=openminion daemon\\n- api: status=command-surface command=openminion api |\n| c8 | False | here | PASS: rc=2 argparse_usage_error=False routed_to_config_owner=True stderr='openminion: error — Default config file not found at C:\\\\Users\\\\egori\\\\A | PASS: rc=2 argparse_usage_error=False routed_to_config_owner=True stderr='openminion: error — Default config file not found at C:\\\\Users\\\\egori\\\\A |\n| c9 | True | here | FAIL: config_owner_markers=['setup', 'default config file not found', 'config file not found'] new_files=[] rc=(2,2) | PASS: config_owner_markers=[] new_files=[] rc=(2,2) |\n| c10 | False | env-missing | FAIL: env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is | FAIL: env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.18 | 0.1.19 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: rc=2 stdout=0B usage status_command | PASS: rc=2 stdout=0B usage status_command |\n| c2 | True | here | FAIL: rc=2 stdout=0B usage service_command | PASS: rc=2 stdout=0B usage service_command |\n| c3 | True | here | FAIL: status=no-SystemExit service=no-SystemExit | PASS: status=SystemExit(2) service=SystemExit(2) |\n| c4 | True | here | FAIL: status=rc1 service=rc1 usage no-setup stdout=0B | PASS: status=rc2 service=rc2 usage no-setup stdout=0B |\n| c5 | False | here | PASS: 4 subcommands parse to cmd+sub | PASS: 4 subcommands parse to cmd+sub |\n| c6 | False | here | PASS: rc=0 service listing printed | PASS: rc=0 service listing printed |\n| c7 | False | here | PASS: rc=1 (0 healthy / 1 unhealthy contract) | PASS: rc=1 (0 healthy / 1 unhealthy contract) |\n| c8 | False | here | PASS: rc=2 routed to setup/config owner | PASS: rc=2 routed to setup/config owner |\n| c9 | True | here | FAIL: markers=3 new_files=0 | PASS: markers=0 new_files=0 |\n| c10 | False | env-missing | FAIL: env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is | FAIL: env-missing: needs a PTY-driven interactive onboarding session, which cannot be automated in this sandbox (the contributor's PTY evidence is |"
+    }
+  ]
+}

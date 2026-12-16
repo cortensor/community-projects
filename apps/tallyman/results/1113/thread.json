@@ -1,0 +1,17 @@
+{
+  "number": 1113,
+  "title": "docs: the security-reviewer-readonly skill tells the operator to run \"openminion artifactctl view\", which is not an openminion subcommand",
+  "url": "https://github.com/openminion/openminion/issues/1113",
+  "state": "OPEN",
+  "labels": [
+    "status:awaiting-release"
+  ],
+  "body": "- `examples/skills/security-reviewer-readonly/SKILL.md` step 2 asks the operator to load the report and evidence with `openminion artifactctl view <ref> --type json`.\n- `artifactctl` is a separate console script (`pyproject.toml` `[project.scripts]`: `artifactctl = \"openminion.modules.artifact.cli:main\"`); `openminion` has no `artifactctl` subcommand.\n- Reproduction on `dev` `8b627058`: `openminion artifactctl view abc --type json` exits 2 with `invalid choice: 'artifactctl'`. `artifactctl view abc --type json` parses (`cmd='view'`, `target='abc'`, `type='json'`).\n- The sibling `examples/security-reviewer-readonly/README.md` already uses plain `artifactctl view <report-ref> --type json`; the skill text was missed.\n- Proposed smallest scope: drop the `openminion ` prefix in that one line and add one control in `tests/tools/security/test_researcher_profile.py` that parses the skill's command with the real `artifactctl` parser. No runtime change. I can submit it.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-12T05:03:42Z",
+      "body": "Delivered by @LBCron in #1114, merged to dev as `ebbe05b0059bd7fe474bdf0ea41f9c167c51fde0`. The tested and landed tree `03ea16640111147ccfe030537b509ef197339e97` and both parents were verified. This corrects the published-source candidate guidance and preserves existing runtime behavior.\n\nKeep this issue open until the release containing that commit is published and its source documentation shows the corrected instruction; verify the documented command against that release as applicable. Current local/hosted source checks are not a published-package claim. Contributor credit/branch are retained; @wireindevice remains accountable for release acceptance."
+    }
+  ]
+}

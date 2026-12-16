@@ -1,0 +1,261 @@
+{
+  "issue": 941,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.25 and passes on 0.1.26: Agent.run() exposes a keyword-only 'resume' option defaulting to False",
+    "c2 fails on 0.1.25 and passes on 0.1.26: Agent.run_stream() exposes a keyword-only 'resume' option defaulting to False",
+    "c3 fails on 0.1.25 and passes on 0.1.26: Agent.run() and Agent.run_stream() accept resume=True as a call argument",
+    "c4 fails on 0.1.25 and passes on 0.1.26: resume=True reaches the gateway routing as inbound_metadata['resume'] in the run payload",
+    "c5 fails on 0.1.25 and passes on 0.1.26: An explicit thread_id is still forwarded in inbound_metadata when resume=True, so explicit thread_id precedence is not lost",
+    "c6 fails on 0.1.25 and passes on 0.1.26: Agent.run_stream() forwards its resume option into the payload path",
+    "c10 fails on 0.1.25 and passes on 0.1.26: The published Agent.run() documentation states the resume=True option and that an explicit thread_id wins",
+    "c7 fails on 0.1.25 and passes on 0.1.26: With resume=True a NEW Agent instance on an existing session_id joins a thread that already exists in that session instead of starting a new one",
+    "c8 fails on 0.1.25 and passes on 0.1.26: resume=True continues the session's latest resolved thread, as the published docstring promises",
+    "c9 fails on 0.1.25 and passes on 0.1.26: With an explicit thread_id plus resume=True the turn lands on the explicitly requested thread, not on the session's newest thread",
+    "c12 fails on 0.1.25 and passes on 0.1.26: After resuming, the model request for the new turn carries the earlier turn's user text, so the model can see the first turn",
+    "partial: c13 not verifiable here (Repo-level gates of the acceptance note (7 SDK resume controls, CLI documentation validation over 104 documents, repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 skipped, 18 exact-head hosted checks) are verified in the source checkout and hosted CI)"
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Agent.run() exposes a keyword-only 'resume' option defaulting to False",
+        "pass": false,
+        "observed": "Agent.run has no 'resume' parameter",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Agent.run_stream() exposes a keyword-only 'resume' option defaulting to False",
+        "pass": false,
+        "observed": "Agent.run_stream has no 'resume' parameter",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Agent.run() and Agent.run_stream() accept resume=True as a call argument",
+        "pass": false,
+        "observed": "call binding rejected resume=True: got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "resume=True reaches the gateway routing as inbound_metadata['resume'] in the run payload",
+        "pass": false,
+        "observed": "TypeError: Agent._build_payload() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An explicit thread_id is still forwarded in inbound_metadata when resume=True, so explicit thread_id precedence is not lost",
+        "pass": false,
+        "observed": "TypeError: Agent._build_payload() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Agent.run_stream() forwards its resume option into the payload path",
+        "pass": false,
+        "observed": "run_stream forwards resume into the payload path=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The published Agent.run() documentation states the resume=True option and that an explicit thread_id wins",
+        "pass": false,
+        "observed": "doc mentions resume=False thread_id=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "CLI parity holds in the published package: 'openminion run --help' documents the --resume flag",
+        "pass": true,
+        "observed": "rc=0 help documents --resume=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "With resume=True a NEW Agent instance on an existing session_id joins a thread that already exists in that session instead of starting a new one",
+        "pass": false,
+        "observed": "resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c8",
+        "claim": "resume=True continues the session's latest resolved thread, as the published docstring promises",
+        "pass": false,
+        "observed": "resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c9",
+        "claim": "With an explicit thread_id plus resume=True the turn lands on the explicitly requested thread, not on the session's newest thread",
+        "pass": false,
+        "observed": "explicit-thread turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c12",
+        "claim": "After resuming, the model request for the new turn carries the earlier turn's user text, so the model can see the first turn",
+        "pass": false,
+        "observed": "resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c13",
+        "claim": "Repo-level gates of the acceptance note (7 SDK resume controls, CLI documentation validation over 104 documents, repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 skipped, 18 exact-head hosted checks) are verified in the source checkout and hosted CI",
+        "pass": false,
+        "observed": "env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 101.4,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Agent.run() exposes a keyword-only 'resume' option defaulting to False\", \"pass\": false, \"observed\": \"Agent.run has no 'resume' parameter\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Agent.run_stream() exposes a keyword-only 'resume' option defaulting to False\", \"pass\": false, \"observed\": \"Agent.run_stream has no 'resume' parameter\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Agent.run() and Agent.run_stream() accept resume=True as a call argument\", \"pass\": false, \"observed\": \"call binding rejected resume=True: got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"resume=True reaches the gateway routing as inbound_metadata['resume'] in the run payload\", \"pass\": false, \"observed\": \"TypeError: Agent._build_payload() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An explicit thread_id is still forwarded in inbound_metadata when resume=True, so explicit thread_id precedence is not lost\", \"pass\": false, \"observed\": \"TypeError: Agent._build_payload() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Agent.run_stream() forwards its resume option into the payload path\", \"pass\": false, \"observed\": \"run_stream forwards resume into the payload path=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The published Agent.run() documentation states the resume=True option and that an explicit thread_id wins\", \"pass\": false, \"observed\": \"doc mentions resume=False thread_id=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"CLI parity holds in the published package: 'openminion run --help' documents the --resume flag\", \"pass\": true, \"observed\": \"rc=0 help documents --resume=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"With resume=True a NEW Agent instance on an existing session_id joins a thread that already exists in that session instead of starting a new one\", \"pass\": false, \"observed\": \"resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c8\", \"claim\": \"resume=True continues the session's latest resolved thread, as the published docstring promises\", \"pass\": false, \"observed\": \"resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c9\", \"claim\": \"With an explicit thread_id plus resume=True the turn lands on the explicitly requested thread, not on the session's newest thread\", \"pass\": false, \"observed\": \"explicit-thread turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c12\", \"claim\": \"After resuming, the model request for the new turn carries the earlier turn's user text, so the model can see the first turn\", \"pass\": false, \"observed\": \"resumed turn failed on this release: TypeError: Agent.run() got an unexpected keyword argument 'resume'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Repo-level gates of the acceptance note (7 SDK resume controls, CLI documentation validation over 104 documents, repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 skipped, 18 exact-head hosted checks) are verified in the source checkout and hosted CI\", \"pass\": false, \"observed\": \"env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Agent.run() exposes a keyword-only 'resume' option defaulting to False",
+        "pass": true,
+        "observed": "Agent.run resume default=False KEYWORD_ONLY",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "Agent.run_stream() exposes a keyword-only 'resume' option defaulting to False",
+        "pass": true,
+        "observed": "Agent.run_stream resume default=False KEYWORD_ONLY",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Agent.run() and Agent.run_stream() accept resume=True as a call argument",
+        "pass": true,
+        "observed": "run() and run_stream() accept resume=True as a call argument",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "resume=True reaches the gateway routing as inbound_metadata['resume'] in the run payload",
+        "pass": true,
+        "observed": "inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An explicit thread_id is still forwarded in inbound_metadata when resume=True, so explicit thread_id precedence is not lost",
+        "pass": true,
+        "observed": "inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Agent.run_stream() forwards its resume option into the payload path",
+        "pass": true,
+        "observed": "run_stream forwards resume into the payload path=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The published Agent.run() documentation states the resume=True option and that an explicit thread_id wins",
+        "pass": true,
+        "observed": "doc mentions resume=True thread_id=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "CLI parity holds in the published package: 'openminion run --help' documents the --resume flag",
+        "pass": true,
+        "observed": "rc=0 help documents --resume=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "With resume=True a NEW Agent instance on an existing session_id joins a thread that already exists in that session instead of starting a new one",
+        "pass": true,
+        "observed": "resumed turn landed on thread=..eee35db0 existing threads=..3d3f8282/..eee35db0 joined_existing=True",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c8",
+        "claim": "resume=True continues the session's latest resolved thread, as the published docstring promises",
+        "pass": true,
+        "observed": "resume picked the session's latest thread: latest=..eee35db0 resumed=..eee35db0 (oldest=..3d3f8282)",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c9",
+        "claim": "With an explicit thread_id plus resume=True the turn lands on the explicitly requested thread, not on the session's newest thread",
+        "pass": true,
+        "observed": "explicit thread_id=..3d3f8282 landed=..3d3f8282 session newest was ..eee35db0",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c12",
+        "claim": "After resuming, the model request for the new turn carries the earlier turn's user text, so the model can see the first turn",
+        "pass": true,
+        "observed": "resumed requests=4 earlier turn text present=True",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c13",
+        "claim": "Repo-level gates of the acceptance note (7 SDK resume controls, CLI documentation validation over 104 documents, repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 skipped, 18 exact-head hosted checks) are verified in the source checkout and hosted CI",
+        "pass": false,
+        "observed": "env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 101.4,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Agent.run() exposes a keyword-only 'resume' option defaulting to False\", \"pass\": true, \"observed\": \"Agent.run resume default=False KEYWORD_ONLY\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"Agent.run_stream() exposes a keyword-only 'resume' option defaulting to False\", \"pass\": true, \"observed\": \"Agent.run_stream resume default=False KEYWORD_ONLY\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Agent.run() and Agent.run_stream() accept resume=True as a call argument\", \"pass\": true, \"observed\": \"run() and run_stream() accept resume=True as a call argument\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"resume=True reaches the gateway routing as inbound_metadata['resume'] in the run payload\", \"pass\": true, \"observed\": \"inbound_metadata={'caller_handles_delivery': 'true', 'resume': 'true'}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An explicit thread_id is still forwarded in inbound_metadata when resume=True, so explicit thread_id precedence is not lost\", \"pass\": true, \"observed\": \"inbound_metadata={'caller_handles_delivery': 'true', 'thread_id': 'tid-abc', 'resume': 'true'}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Agent.run_stream() forwards its resume option into the payload path\", \"pass\": true, \"observed\": \"run_stream forwards resume into the payload path=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The published Agent.run() documentation states the resume=True option and that an explicit thread_id wins\", \"pass\": true, \"observed\": \"doc mentions resume=True thread_id=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"CLI parity holds in the published package: 'openminion run --help' documents the --resume flag\", \"pass\": true, \"observed\": \"rc=0 help documents --resume=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"With resume=True a NEW Agent instance on an existing session_id joins a thread that already exists in that session instead of starting a new one\", \"pass\": true, \"observed\": \"resumed turn landed on thread=..eee35db0 existing threads=..3d3f8282/..eee35db0 joined_existing=True\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c8\", \"claim\": \"resume=True continues the session's latest resolved thread, as the published docstring promises\", \"pass\": true, \"observed\": \"resume picked the session's latest thread: latest=..eee35db0 resumed=..eee35db0 (oldest=..3d3f8282)\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c9\", \"claim\": \"With an explicit thread_id plus resume=True the turn lands on the explicitly requested thread, not on the session's newest thread\", \"pass\": true, \"observed\": \"explicit thread_id=..3d3f8282 landed=..3d3f8282 session newest was ..eee35db0\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c12\", \"claim\": \"After resuming, the model request for the new turn carries the earlier turn's user text, so the model can see the first turn\", \"pass\": true, \"observed\": \"resumed requests=4 earlier turn text present=True\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Repo-level gates of the acceptance note (7 SDK resume controls, CLI documentation validation over 104 documents, repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 skipped, 18 exact-head hosted checks) are verified in the source checkout and hosted CI\", \"pass\": false, \"observed\": \"env-missing: needs the openminion git checkout and hosted CI; this venv holds only the published wheel\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "df32b4149f94d0364c995e15685e448ec93e2944406dbd779f22e3ff7aeeac08",
+  "decided_at": "2026-12-14T22:54:23+00:00"
+}

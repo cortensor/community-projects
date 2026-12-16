@@ -1,0 +1,19 @@
+{
+  "number": 891,
+  "title": "cli: add a compact session timeline and /timeline slash",
+  "url": "https://github.com/openminion/openminion/issues/891",
+  "state": "OPEN",
+  "labels": [
+    "enhancement",
+    "status:awaiting-release",
+    "area:cli"
+  ],
+  "body": "## Context\n\nOpenMinion already records a session event stream, and `openminion debug timeline --session <id>` renders a raw diagnostic dump with timestamp, layer, event type and payload details. There is no user-facing compact chronology and no in-session surface for it.\n\n## Request\n\nAdd a compact session timeline over the configured session event store:\n\n- `openminion sessions timeline <session-id>`, with `openminion session timeline <session-id>` as an alias.\n- `/timeline` for the current session and `/timeline <session-id>` for another session.\n\nThe view should show messages, tool calls, approvals, handoffs and other session events as one line each, with a session header and a clear empty/unknown-session outcome. The CLI should support `--limit` (default 500, maximum 5000) and `--json`; the JSON should not include raw event payloads.\n\nNo new store, table, migration, dependency or model-facing tool. The raw `debug timeline` diagnostic remains unchanged.\n\n## Acceptance\n\n- Known, empty and unknown sessions; limit clamping; JSON output without raw payloads.\n- `/timeline` current session and explicit session; usage message for extra arguments; no active session message.\n- Malformed or missing payload fields, unknown event types, long text, unicode, ANSI and control characters, ordering by event id, and storage errors.\n- Read-only behavior; no confirmation; non-closing references only.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-30T08:55:47Z",
+      "body": "The compact session timeline landed through #892 at dev a54d854c9921af4bd80b5a16ceec0997206b32d8. Thanks @faust-dark for the implementation and revisions; wireindevice remains accountable and both assignees are retained. Keeping this issue OPEN awaiting published acceptance.\n\nAfter publication, record the installed package/version and verify: `sessions timeline` plus the `session` alias and `/timeline`; explicit/active session isolation; empty/missing session and read failures; bounded text/JSON without raw tool payloads; reported result versus actual execution distinction and outbound observation time; durable failed/cancelled/unknown events retained, exact progress omissions, and no session writes. Retain existing debug timeline behavior. The source/store and hosted checks supporting this merge do not establish installed-release or live-provider behavior."
+    }
+  ]
+}

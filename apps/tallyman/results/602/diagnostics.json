@@ -1,0 +1,145 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-602-a1",
+        "run_id": "c812874bc1be4b43a27d2d24601dbda2",
+        "thread_id": "tallyman-issue-602-a1:bf113a74e1744349b2315108c336bcaa",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 21633,
+          "output_tokens": 871,
+          "cache_read_tokens": 3712,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 7858
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "21633",
+        "total_output_tokens_used": "871",
+        "total_tokens_used": "22504",
+        "elapsed_ms": "7858",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-602-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-602-a3",
+        "run_id": "abd316e94f7644cdb8c78eb51d29f13f",
+        "thread_id": "tallyman-issue-602-a3:8937881e6b3348d59f6803954ab47edc",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 283045,
+          "output_tokens": 51947,
+          "cache_read_tokens": 224512,
+          "llm_calls": 14,
+          "tool_calls": 24,
+          "tool_errors": 0,
+          "duration_ms": 310837
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 142,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "14",
+        "tool_calls_count": "24",
+        "llm_call_counts_by_purpose": "{\"act\": 12, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "283045",
+        "total_output_tokens_used": "51947",
+        "total_tokens_used": "334992",
+        "elapsed_ms": "310837",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1220.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4fd2aa290ed64e5d9ed011a2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c6ecc9f9e34c4d82ac12a3ac",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_05c9058cddee4c5a8fc99d8d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_24a2317099cb40a6a54d5ecb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_70e42087e3af47b8b73c7f9a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_5f58ccd76ab04a30b3eabbfa",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_50666944852c4f6b92ba5019",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_82db0e91a1024d95ad4a2e08",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2aaa6d30b6924f0499ea4068",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_1d152bb5a2e54d6b96696f8a",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| d_version | False | here | PASS: 0.1.22 | PASS: 0.1.23 |\n| d_src_0 | False | here | PASS: def _respond_execute(ctx: ExecutionContext) -> ExecutionResult: respond_kind = str(getattr(ctx.decision, \"respond_kind\", \"\") or \"\").strip()  | PASS: def _respond_execute(ctx: ExecutionContext) -> ExecutionResult: respond_kind = str(getattr(ctx.decision, \"respond_kind\", \"\") or \"\").strip()  |\n| d_src_11 | False | here | PASS: state=ctx.state, logger=ctx.logger, status=BRAIN_STATE_DONE, ) ) text = ctx.direct_response() status = BRAIN_STATE_DONE if respond_kind == B | PASS: state=ctx.state, logger=ctx.logger, status=BRAIN_STATE_DONE, ) ) text = ctx.direct_response() replaced = False status = BRAIN_STATE_DONE if  |\n| d_src_22 | False | here | PASS: result_summary = getattr(ctx.decision, \"delegation_result_summary\", None) if result_summary is not None: action_result = ActionResult( comma | PASS: action_result = None result_summary = getattr(ctx.decision, \"delegation_result_summary\", None) if result_summary is not None: action_result  |\n| d_src_33 | False | here | PASS: ) if reason_code == \"entry_text_response\": # The entry's text answer ends the turn: check it against the turn's # freshness obligations as a | PASS: }, ) if reason_code == \"entry_text_response\": # The entry's text answer ends the turn: check it against the turn's # freshness obligations a |\n| d_src_44 | False | here | PASS: None if evidence is None else evidence.model_copy(update={\"summary\": text}) ), fallback_message=text, ) if checked != text: text = checked i | PASS: action_result=( None if evidence is None else evidence.model_copy(update={\"summary\": text}) ), fallback_message=text, ) if checked != text:  |\n| d_src_55 | False | here | PASS: ctx.respond( message=text, status=status, action_result=action_result, ) ) | PASS: action_result = action_result.model_copy(update={\"summary\": text}) accepted = getattr(ctx.decision, \"_entry_response\", None) accepted_reason |\n| d_exec_ctx | False | here | PASS: (state: openminion.modules.brain.schemas.state.working.WorkingState, decision: openminion.modules.brain.schemas.decisions._DecisionBase, use | PASS: (state: openminion.modules.brain.schemas.state.working.WorkingState, decision: openminion.modules.brain.schemas.decisions._DecisionBase, use |\n| d_exec_res | False | here | PASS: (status: str, working_state: openminion.modules.brain.schemas.state.working.WorkingState, message: str | None = None, action_result: openmin | PASS: (status: str, working_state: openminion.modules.brain.schemas.state.working.WorkingState, message: str | None = None, action_result: openmin |\n| d_stepout | False | here | PASS: ['session_id', 'status', 'message', 'working_state', 'action_result', 'terminal_capture_intent_receipt', 'memory_capture_bundle_result', 'pa | PASS: ['session_id', 'status', 'message', 'working_state', 'action_result', 'terminal_capture_intent_receipt', 'memory_capture_bundle_result', 'pa |\n| d_consts | False | here | PASS: AUTONOMOUS_CONTINUATION_STOPPED_CAUSE_MAX_CHARS=500; BRAIN_ACTION_STATUS_BLOCKED=<ActionStatus.BLOCKED: 'blocked'>; BRAIN_ACTION_STATUS_FAIL | PASS: AUTONOMOUS_CONTINUATION_STOPPED_CAUSE_MAX_CHARS=500; BRAIN_ACTION_STATUS_BLOCKED=<ActionStatus.BLOCKED: 'blocked'>; BRAIN_ACTION_STATUS_FAIL |\n| d_meta | False | here | PASS: BudgetAdjust:ModelMetaclass; CheckpointAdapter:type; MetaConfig:ModelMetaclass; MetaDirective:ModelMetaclass; MetaEvaluatorProtocol:_Protoco | PASS: BudgetAdjust:ModelMetaclass; CheckpointAdapter:type; MetaConfig:ModelMetaclass; MetaDirective:ModelMetaclass; MetaEvaluatorProtocol:_Protoco |\n| d_sdk_dir | False | here | PASS: Any, OPENMINION_VERSION, PROVIDER_ERROR_PUBLIC_VERSION, TURN_TIMEOUT_ERROR_PUBLIC_VERSION, TYPE_CHECKING, base, import_module, modules, tool | PASS: Any, OPENMINION_VERSION, PROVIDER_ERROR_PUBLIC_VERSION, TURN_TIMEOUT_ERROR_PUBLIC_VERSION, TYPE_CHECKING, base, import_module, modules, tool |\n| d_agent_init | False | here | PASS: (self, *, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: ' | PASS: (self, *, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: ' |\n| d_agent_run | False | here | PASS: (self, message: 'InputT', *, session_id: 'str | None' = None, thread_id: 'str | None' = None, timeout_seconds: 'float | None' = None, approv | PASS: (self, message: 'InputT', *, session_id: 'str | None' = None, thread_id: 'str | None' = None, timeout_seconds: 'float | None' = None, approv |\n| d_agent_pub | False | here | PASS: close, run, run_stream | PASS: close, run, run_stream |\n| d_api_rt | False | here | PASS: (config_path: 'str | None', *, home_root: 'str | PathLike[str] | None' = None, data_root: 'str | PathLike[str] | None' = None, run_profile_o | PASS: (config_path: 'str | None', *, home_root: 'str | PathLike[str] | None' = None, data_root: 'str | PathLike[str] | None' = None, run_profile_o |\n| d_api_methods | False | here | PASS: activate_tool_profile, add_agent_model, agent_discovery_snapshot, apply_provider_setup, capability_report, capability_runtime_diagnostics, c | PASS: activate_tool_profile, add_agent_model, agent_discovery_snapshot, apply_provider_setup, capability_report, capability_runtime_diagnostics, c |\n\n0.1.22 exit=1 stderr tail:\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-xslhnfgv\\probe.py\", line 89, in <module>\n    sp = ScriptedProvider(reply=reply_fn)\n         ^^^^^^^^^^^^^^^^\nNameError: name 'ScriptedProvider' is not defined\n\n\n0.1.23 exit=1 stderr tail:\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-r3nsn30a\\probe.py\", line 89, in <module>\n    sp = ScriptedProvider(reply=reply_fn)\n         ^^^^^^^^^^^^^^^^\nNameError: name 'ScriptedProvider' is not defined\n"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: full:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | msg:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | nested:{\"id\": \"chatcmpl-1\", \"obje | FAIL: full:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | msg:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | nested:{\"id\": \"chatcmpl-1\", \"obje |\n| c2 | False | provider-scripted | FAIL: no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries | FAIL: no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries |\n| c3 | False | provider-scripted | FAIL: no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries | FAIL: no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries |\n| c4 | False | here | PASS: ER:status,working_state,message,action_result,judgment,kind SO:session_id,status,message,working_state,action_result,terminal_capture_intent | PASS: ER:status,working_state,message,action_result,judgment,kind,accepted_finish_reason SO:session_id,status,message,working_state,action_result, |"
+    }
+  ]
+}

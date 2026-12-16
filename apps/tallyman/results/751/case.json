@@ -1,0 +1,16 @@
+{
+  "number": 751,
+  "title": "cli: `openminion time <subcommand>` fails with tool_not_found on the default daemon route",
+  "url": "https://github.com/openminion/openminion/issues/751",
+  "acceptance_note": "Delivered the accepted time-family slice through #890 as dev `f3d9dbddced6b8b8bbc2f54f66ac71b704544758`, from @faust-dark's exact `3c3884982bada1b1150b8d4bc178c67bc88a1bc2` on `0d08e96d`. The independently tested and landed tree is `8e11df45d548e3eb842b4304a748f96c5cff2bbc`; both parents and containment were verified. Full final/delta/caller review, 45 focused controls, critical561/4 existing skips, repository Ruff check/format, make lint4282, CLI documentation104 and all18 exact-head hosted checks passed. Seven actual relevant hosted logs were inspected. Prior-owner substitution made three targeted controls fail while the neighboring control passed; all four pass restored.\n\nThe nine explicit time commands use their own live registered schemas under the existing time permission boundary. Canonical `time` resolves only to `time.now`; a missing requested command or missing time.now cannot run an alternate command. Inactive-profile denial and model-origin canonical exposure remain enforced. This is the previously accepted default-family access decision, not a general tool-family fallback.\n\nKeep #751 OPEN awaiting published acceptance. Identify an installed package containing the merge, then verify the nine supported CLI/API commands and their own arguments, exact-name missing/unregistered refusal, canonical time.now behavior, denied/inactive-profile zero execution, model-origin exposure, and an unrelated tool neighbor. Source/local scripted and hosted checks are not installed-package or live-provider proof. Preserve faust-dark's implementation credit, fork/branch and wireindevice accountability; no release or issue closure was performed.",
+  "merged_prs": [
+    {
+      "number": 890,
+      "merge_sha": "f3d9dbddced6b8b8bbc2f54f66ac71b704544758",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

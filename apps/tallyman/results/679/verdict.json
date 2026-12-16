@@ -1,0 +1,90 @@
+{
+  "issue": 679,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.23; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "s0",
+        "claim": "contract dump is only emitted for the fix release so it fits the output window",
+        "pass": true,
+        "observed": "openminion 0.1.23: dump suppressed (pre-fix release)",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 12.6,
+    "stdout_tail": "CHECK {\"id\": \"s0\", \"claim\": \"contract dump is only emitted for the fix release so it fits the output window\", \"pass\": true, \"observed\": \"openminion 0.1.23: dump suppressed (pre-fix release)\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "loop flow: awaited calls and runner/deps usage",
+        "pass": true,
+        "observed": "69:batch, security_events, denied = await runner.runtime_ops.execute_tool_calls( | 126:state.response = await runner.runtime_ops.call_provider( | 180:state.response = await runner.runtime_ops.call_provider( | 198:state.response = await runner.runtime_ops.call_provider( | 254:handled, termi",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "source of loop._execute_batch",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "handle_unforced_tool_calls parameter annotations",
+        "pass": true,
+        "observed": "params runner:? initial_response:ProviderResponse intent_category:str tool_call_strategy:str tool_budget_state:openminion.modules.policy.runtime.security.ToolBudgetState | None deps:ExecutorDeps",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "field names of the driver dataclasses",
+        "pass": true,
+        "observed": "ED:finalize_response,identity_metadata,tool_batch_metadata | LS:initial_response,response,intent_category,tool_call_strategy,tool_budget_state,seen_signatures,last_batch,cumulative_tool_results,failure_counts,denied_recovery_attempted,duplicate_replan_attempted,tool_arg_retry_attempted,sig",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "fix-test helper contract (if the wheel ships tests)",
+        "pass": true,
+        "observed": "tests not importable: No module named 'tests'",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 12.6,
+    "stdout_tail": "CHECK {\"id\": \"d1\", \"claim\": \"loop flow: awaited calls and runner/deps usage\", \"pass\": true, \"observed\": \"69:batch, security_events, denied = await runner.runtime_ops.execute_tool_calls( | 126:state.response = await runner.runtime_ops.call_provider( | 180:state.response = await runner.runtime_ops.call_provider( | 198:state.response = await runner.runtime_ops.call_provider( | 254:handled, termi\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"source of loop._execute_batch\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"handle_unforced_tool_calls parameter annotations\", \"pass\": true, \"observed\": \"params runner:? initial_response:ProviderResponse intent_category:str tool_call_strategy:str tool_budget_state:openminion.modules.policy.runtime.security.ToolBudgetState | None deps:ExecutorDeps\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"field names of the driver dataclasses\", \"pass\": true, \"observed\": \"ED:finalize_response,identity_metadata,tool_batch_metadata | LS:initial_response,response,intent_category,tool_call_strategy,tool_budget_state,seen_signatures,last_batch,cumulative_tool_results,failure_counts,denied_recovery_attempted,duplicate_replan_attempted,tool_arg_retry_attempted,sig\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"fix-test helper contract (if the wheel ships tests)\", \"pass\": true, \"observed\": \"tests not importable: No module named 'tests'\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "1e7e2f9f331ee3e9d585f6c6e9ccd4bdaadbe542d4980bf594f52de506dbaa90",
+  "decided_at": "2026-12-14T20:55:34+00:00"
+}

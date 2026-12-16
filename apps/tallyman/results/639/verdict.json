@@ -1,0 +1,138 @@
+{
+  "issue": 639,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.23; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "R",
+        "claim": "ToolExecutionResult fields incl. state default",
+        "pass": true,
+        "observed": "TER{state='ok',tool_name=REQ,ok=REQ,content=REQ,verified=False,error='',data=DF,call_id='',source='',started_at=None,ended_at=None,duration_ms=None,fallback_index=0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C",
+        "claim": "executor source lines assigning state / naming denied codes",
+        "pass": true,
+        "observed": "L273@_stamp_execution_facts:result.state = ok L285@_stamp_execution_facts:result.state = denied L287@_stamp_execution_facts:result.state = error L356@_stamp_and_emit_tool_result:state: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "S",
+        "claim": "record_external_tool_results parameters",
+        "pass": true,
+        "observed": "retr(context=REQ,calls=REQ,results=REQ)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "P",
+        "claim": "policy adapter and filter parameter names",
+        "pass": true,
+        "observed": "bpa(service_port,runtime,tool_budget_state,turn_boundary_adapter) fatc(service_port,runtime,tool_calls,policy_adapter)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "E",
+        "claim": "security engine, budget policy/state surface",
+        "pass": true,
+        "observed": "TBS{tool_calls_total,budget_cost_total,per_tool_calls} TBP{max_calls_per_run,max_calls_per_tool,max_budget_cost_per_run} SPEinit(self,policy_version,rules,identity_constraints,tool_budg",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "X",
+        "claim": "tool context, provider call, telemetry event, content policy surface",
+        "pass": true,
+        "observed": "TEC{channel,target,session_id,subject_id,metadata,tool_resources,memory_service,knowledge_graph_service,sandbox_runner,security_lab_runner,security_lab_metadata,authored_tools_api,a2a_d",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.8,
+    "stdout_tail": "CHECK {\"id\": \"R\", \"claim\": \"ToolExecutionResult fields incl. state default\", \"pass\": true, \"observed\": \"TER{state='ok',tool_name=REQ,ok=REQ,content=REQ,verified=False,error='',data=DF,call_id='',source='',started_at=None,ended_at=None,duration_ms=None,fallback_index=0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C\", \"claim\": \"executor source lines assigning state / naming denied codes\", \"pass\": true, \"observed\": \"L273@_stamp_execution_facts:result.state = ok L285@_stamp_execution_facts:result.state = denied L287@_stamp_execution_facts:result.state = error L356@_stamp_and_emit_tool_result:state: \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"S\", \"claim\": \"record_external_tool_results parameters\", \"pass\": true, \"observed\": \"retr(context=REQ,calls=REQ,results=REQ)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"P\", \"claim\": \"policy adapter and filter parameter names\", \"pass\": true, \"observed\": \"bpa(service_port,runtime,tool_budget_state,turn_boundary_adapter) fatc(service_port,runtime,tool_calls,policy_adapter)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"E\", \"claim\": \"security engine, budget policy/state surface\", \"pass\": true, \"observed\": \"TBS{tool_calls_total,budget_cost_total,per_tool_calls} TBP{max_calls_per_run,max_calls_per_tool,max_budget_cost_per_run} SPEinit(self,policy_version,rules,identity_constraints,tool_budg\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"X\", \"claim\": \"tool context, provider call, telemetry event, content policy surface\", \"pass\": true, \"observed\": \"TEC{channel,target,session_id,subject_id,metadata,tool_resources,memory_service,knowledge_graph_service,sandbox_runner,security_lab_runner,security_lab_metadata,authored_tools_api,a2a_d\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "R",
+        "claim": "ToolExecutionResult fields incl. state default",
+        "pass": true,
+        "observed": "TER{state='ok',tool_name=REQ,ok=REQ,content=REQ,verified=False,error='',data=DF,call_id='',source='',started_at=None,ended_at=None,duration_ms=None,fallback_index=0}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C",
+        "claim": "executor source lines assigning state / naming denied codes",
+        "pass": true,
+        "observed": "L273@_stamp_execution_facts:result.state = ok L292@_stamp_execution_facts:result.state = denied if denied else error L361@_stamp_and_emit_tool_result:state: stamped.state, L377@_stamp_a",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "S",
+        "claim": "record_external_tool_results parameters",
+        "pass": true,
+        "observed": "retr(context=REQ,calls=REQ,results=REQ)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "P",
+        "claim": "policy adapter and filter parameter names",
+        "pass": true,
+        "observed": "bpa(service_port,runtime,tool_budget_state,turn_boundary_adapter) fatc(service_port,runtime,tool_calls,policy_adapter)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "E",
+        "claim": "security engine, budget policy/state surface",
+        "pass": true,
+        "observed": "TBS{tool_calls_total,budget_cost_total,per_tool_calls} TBP{max_calls_per_run,max_calls_per_tool,max_budget_cost_per_run} SPEinit(self,policy_version,rules,identity_constraints,tool_budg",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "X",
+        "claim": "tool context, provider call, telemetry event, content policy surface",
+        "pass": true,
+        "observed": "TEC{channel,target,session_id,subject_id,metadata,tool_resources,memory_service,knowledge_graph_service,sandbox_runner,security_lab_runner,security_lab_metadata,authored_tools_api,a2a_d",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.8,
+    "stdout_tail": "CHECK {\"id\": \"R\", \"claim\": \"ToolExecutionResult fields incl. state default\", \"pass\": true, \"observed\": \"TER{state='ok',tool_name=REQ,ok=REQ,content=REQ,verified=False,error='',data=DF,call_id='',source='',started_at=None,ended_at=None,duration_ms=None,fallback_index=0}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C\", \"claim\": \"executor source lines assigning state / naming denied codes\", \"pass\": true, \"observed\": \"L273@_stamp_execution_facts:result.state = ok L292@_stamp_execution_facts:result.state = denied if denied else error L361@_stamp_and_emit_tool_result:state: stamped.state, L377@_stamp_a\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"S\", \"claim\": \"record_external_tool_results parameters\", \"pass\": true, \"observed\": \"retr(context=REQ,calls=REQ,results=REQ)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"P\", \"claim\": \"policy adapter and filter parameter names\", \"pass\": true, \"observed\": \"bpa(service_port,runtime,tool_budget_state,turn_boundary_adapter) fatc(service_port,runtime,tool_calls,policy_adapter)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"E\", \"claim\": \"security engine, budget policy/state surface\", \"pass\": true, \"observed\": \"TBS{tool_calls_total,budget_cost_total,per_tool_calls} TBP{max_calls_per_run,max_calls_per_tool,max_budget_cost_per_run} SPEinit(self,policy_version,rules,identity_constraints,tool_budg\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"X\", \"claim\": \"tool context, provider call, telemetry event, content policy surface\", \"pass\": true, \"observed\": \"TEC{channel,target,session_id,subject_id,metadata,tool_resources,memory_service,knowledge_graph_service,sandbox_runner,security_lab_runner,security_lab_metadata,authored_tools_api,a2a_d\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "ebfd34aa51387107c098a3e39acc7955280dd70875678db21aa9ddc63fa3deb7",
+  "decided_at": "2026-12-15T02:33:52+00:00"
+}

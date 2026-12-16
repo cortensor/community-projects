@@ -1,0 +1,127 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-556-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-556-a2",
+        "run_id": "bdd50d4ff7614785b161c41959df7724",
+        "thread_id": "tallyman-issue-556-a2:ea43e88663dd4ac78d04ffedef5534d9",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 94365,
+          "output_tokens": 40752,
+          "cache_read_tokens": 64640,
+          "llm_calls": 7,
+          "tool_calls": 10,
+          "tool_errors": 0,
+          "duration_ms": 760421
+        },
+        "reply": "openminion: Policy confirmation required.\ntally_trial_run\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+        "stream_events": 61,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "7",
+        "tool_calls_count": "10",
+        "llm_call_counts_by_purpose": "{\"act\": 5, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "94365",
+        "total_output_tokens_used": "40752",
+        "total_tokens_used": "135117",
+        "elapsed_ms": "760421",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "policy_confirmation_prompt"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-556-a3",
+        "run_id": "e3b84d24948142dcb7894fad88112240",
+        "thread_id": "tallyman-issue-556-a3:c755ca08a88a4e0d8d7a7f6b47b2d0dd",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 22102,
+          "output_tokens": 1262,
+          "cache_read_tokens": 4992,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 10966
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 16,502 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "22102",
+        "total_output_tokens_used": "1262",
+        "total_tokens_used": "23364",
+        "elapsed_ms": "10966",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1679.7,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 16,502 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_96f169cd4e7549669273f2da",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9a4b907809f348d5bdf3b0e0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_1593f713dfa04df6bec6a0e8",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9a58a9a790824e5f88c34c53",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_98d32305bab0480a9b6d9faa",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_fae0d39eb2c74297bf6844f5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8eb5062e543b44e19ac3c93a",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | provider-scripted | PASS: run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0 | PASS: run1=OM002 run2=OM006 provider_requests_in_run2=4 rc2=0 |\n| c2 | False | provider-scripted | FAIL: db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows | FAIL: db=index.db(3 rows),store.sqlite(4 rows),identity.db(3 rows),memory.audit.db(8 rows),memory.db(44 rows),policy.db(4 rows),retrieve.db(6 rows |\n| c3 | False | provider-scripted | PASS: previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4 | PASS: previous_assistant_id=OM002 carried_in_run2_requests=none provider_requests_in_run2=4 |\n| c4 | False | provider-scripted | FAIL: previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010 | FAIL: previous_assistant_id=OM006 carried_in_run3_requests=none run3_reply=OM010 |\n| c5 | False | provider-scripted | PASS: prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014 | PASS: prior_assistant_ids=['OM002', 'OM006', 'OM010'] carried_in_run4_requests=none run4_reply=OM014 |\n| c6 | False | here | FAIL: cmd=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe -I -m openminion.daemon_main serve runtime_source=inproc alive=False pr | PASS: cmd=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe -I -m openminion.daemon_main serve runtime_source=daemon alive=True pro |\n| c7 | False | env-missing | FAIL: No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays | FAIL: No DeepSeek-named credential is available in this environment; only a local scripted loopback provider was used (maintainer note: #556 stays |\n| c8 | False | here | PASS: cleanup=no owned child to reap | PASS: cleanup=terminated and reaped rc=1 |"
+    }
+  ]
+}

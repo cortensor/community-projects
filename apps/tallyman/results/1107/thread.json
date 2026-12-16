@@ -1,0 +1,17 @@
+{
+  "number": 1107,
+  "title": "docs: make lint fails in a plain clone because the openminion-eval checkout it needs is not documented",
+  "url": "https://github.com/openminion/openminion/issues/1107",
+  "state": "OPEN",
+  "labels": [
+    "status:awaiting-release"
+  ],
+  "body": "- `CONTRIBUTING.md`, `CODE_QUALITY.md`, `docs/code-quality-enforcement.md` and `docs/testing-and-validation.md` tell contributors to run `make lint` (and `make ci-check` / `make check`, which include it). None of them says that `make lint` needs a separate `openminion-eval` checkout.\n- `make lint` runs `validate.openminion_eval_layout` (`Makefile` `VALIDATE_PATTERN_MODULES`). `scripts/validate/openminion_eval_layout.py` `_resolve_eval_root` looks for `src/openminion_eval` under `OPENMINION_EVAL_ROOT` (only when the value is non-empty after trimming), then `.deps/openminion-eval` in the checkout, then `../openminion-eval`. With none present it reports `openminion-eval package root missing at .../.deps/openminion-eval/src/openminion_eval` and the validator fails.\n- Reproduction on `dev` `8b627058`, plain clone, `OPENMINION_EVAL_ROOT` unset: `python scripts/validate/openminion_eval_layout.py` prints `[FAIL] Findings` with that message. The hosted `lint` job avoids it by cloning `openminion/openminion-eval` into `.deps/openminion-eval` before `make lint` (`.github/workflows/ci.yml`, step `Prepare lint workspace`).\n- Contributors already hit it: the Validation section of #1085 records the `openminion_eval_layout` failure and calls it unrelated.\n- Proposed smallest scope: one paragraph in `CONTRIBUTING.md`, next to the `test-configs/` prerequisite added for #1052, naming the validator, the lookup order and what the hosted job does; plus one test in `tests/scripts/test_validate_openminion_eval_layout.py` that pins the lookup order. No Makefile, script or workflow change. I can submit it.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-12T05:01:00Z",
+      "body": "Delivered by @LBCron in #1108, merged to dev as `4458090fbf4ecc10edb643453b9e31d6cf67ef25`. The tested and landed tree `323aed86b99997261ef8e90d830aa97fccd3587c` and both parents were verified. This corrects the published-source candidate guidance and preserves existing runtime behavior.\n\nKeep this issue open until the release containing that commit is published and its source documentation shows the corrected instruction; verify the documented command against that release as applicable. Current local/hosted source checks are not a published-package claim. Contributor credit/branch are retained; @wireindevice remains accountable for release acceptance."
+    }
+  ]
+}

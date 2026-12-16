@@ -1,0 +1,99 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-868-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-868-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-868-a3",
+        "run_id": "1eb8b4c5532244aa83863b5e007f6d7c",
+        "thread_id": "tallyman-issue-868-a3:629fd6143b3947448e05a0cd36322226",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 19079,
+          "output_tokens": 953,
+          "cache_read_tokens": 4352,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 7079
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 12,192 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "19079",
+        "total_output_tokens_used": "953",
+        "total_tokens_used": "20032",
+        "elapsed_ms": "7079",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1808.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 12,192 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_1dbe179ed5b94490bf6c1df8",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_86f0e927a72b4db48dc8cef8",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a41736754bc44d4197a1293e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6f974a5c72e74cc7b8778548",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_984079c2b80e449abfb6bd1a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_78d0665f6b14441ea11c410e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ea53695f358347fb88369dd7",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| d1 | False | here | PASS: ver=0.1.25 files=2819 WHEEL=True RECORD=True META=True direct_url=False installer=uv | PASS: ver=0.1.26 files=2819 WHEEL=True RECORD=True META=True direct_url=False installer=uv |\n| d2 | False | here | PASS: mod=openminion.modules.task.project.policy sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', work | PASS: mod=openminion.modules.task.project.policy sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', work |\n| d3 | False | here | PASS: @contextmanager | def security_repair_child_scope( |     manager: TaskManager, |     task_id: str, |     parent_agent_id: str, |     target_ | PASS: @contextmanager | def security_repair_child_scope( |     manager: TaskManager, |     task_id: str, |     parent_agent_id: str, |     target_ |\n| d4 | False | here | PASS: = manager.get_latest_checkpoint(task_id) |     checkpoint = ProjectCheckpoint.model_validate(latest[1]) |     binding_id = uuid4().hex |     | PASS: id) |     checkpoint = ProjectCheckpoint.model_validate(latest[1]) |     binding_id = uuid4().hex |     active = { |         \"binding_id\": b |\n| d5 | False | here | PASS:    \"target_agent_id\": target_agent_id, |         \"workspace\": str(workspace.resolve()), |         \"readonly\": readonly, |     } |     manage | PASS: , |         \"workspace\": str(workspace.resolve()), |         \"readonly\": readonly, |     } |     manager.mutate_task_metadata( |         tas |\n| d6 | False | here | PASS: : task_id, \"binding_id\": binding_id} |     finally: |         task = manager.get_task(task_id) |         metadata = dict(task.metadata) |    | PASS:  dict[str, Any]: |         if metadata.get(\"security_repair_child\") == active: |             metadata.pop(\"security_repair_child\") |         |\n| d7 | False | here | PASS: (task_id=task_id, metadata=metadata) |  | PASS: task_id, mutate=clear_binding) |  |\n| d8 | False | here | PASS: keys=binding_id,checkpoint_id,parent_agent_id,readonly,security_repair_child,target_agent_id,task_id,workspace raises= | PASS: keys=binding_id,checkpoint_id,parent_agent_id,readonly,security_repair_child,target_agent_id,task_id,workspace raises= |\n| d9 | False | here | PASS: Iterator,Mapping,Path,ProjectBudgetPolicy,ProjectCheckpoint,ProjectPermissionCheckResult,ProjectPermissionDecision,ProjectPermissionGrant,Pr | PASS: Any,Iterator,Mapping,Path,ProjectBudgetPolicy,ProjectCheckpoint,ProjectPermissionCheckResult,ProjectPermissionDecision,ProjectPermissionGran |\n| d10 | False | here | PASS: TM=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLif | PASS: TM=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskLif |\n| d11 | False | here | PASS: create_task(self, *, session_id: 'str', mode_name: 'str', goal: 'str', agent_id: 'str | None', metadata: 'Mapping[str, Any] | None' = None,  | PASS: create_task(self, *, session_id: 'str', mode_name: 'str', goal: 'str', agent_id: 'str | None', metadata: 'Mapping[str, Any] | None' = None,  |\n| d12 | False | here | PASS: AutonomyRunStore:autonomy_permission_metadata | TaskLifecycleRepositoryCheckpointMixin:_latest_checkpoint_id_locked,commit_project_cycle_che | PASS: AutonomyRunStore:autonomy_permission_metadata | TaskLifecycleRepositoryCheckpointMixin:_latest_checkpoint_id_locked,commit_project_cycle_che |\n| d13 | False | here | PASS: TaskLifecycleRecord(task_id,cron_job_id,agent_id,state,created_at,updated_at,cancelled_at,completed_at,failed_at,failure_reason,metadata) | PASS: TaskLifecycleRecord(task_id,cron_job_id,agent_id,state,created_at,updated_at,cancelled_at,completed_at,failed_at,failure_reason,metadata) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| a1 | False | here | PASS: sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) | PASS: sig=(manager: 'TaskManager', task_id: 'str', parent_agent_id: 'str', target_agent_id: 'str', workspace: 'Path', *, readonly: 'bool' = False) |\n| a2 | False | here | PASS: path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskL | PASS: path=openminion.modules.task.runtime.lifecycle_manager init=(self, *, cron_repository: 'TaskCronStoreProtocol', lifecycle_repository: 'TaskL |"
+    }
+  ]
+}

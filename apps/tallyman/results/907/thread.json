@@ -1,0 +1,19 @@
+{
+  "number": 907,
+  "title": "runtime: remove Pyodide from the sandbox registry and mark it untrusted",
+  "url": "https://github.com/openminion/openminion/issues/907",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:runtime",
+    "status:awaiting-release"
+  ],
+  "body": "## Problem\n\n`PyodideSandboxAdapter` is registered in the runtime sandbox factory (`services/runtime/sandboxes/factory.py`) and exported from the sandbox packages as a selectable sandbox. Its `exec` path runs:\n\n`deno run --allow-all -`\n\nwith user-provided Python source. Deno `--allow-all` grants filesystem, environment, network and process access to the wrapper, and the Pyodide runtime is loaded from a CDN. This is not an isolation boundary, so listing the adapter as a sandbox contradicts the sandbox contract.\n\n## Desired behavior\n\nRemove Pyodide from the sandbox registry and from the sandbox package exports. If the adapter remains for explicit use, mark it unambiguously as untrusted:\n\n- `trust = \"untrusted\"`\n- `isolation = \"none\"`\n- `remote = False`\n- a module/class docstring stating that it runs with `--allow-all`, is not a sandbox, and is only for trusted source.\n\n`build_sandbox_adapter(\"pyodide\")` must raise an unknown-sandbox error. The adapter file can remain available at its explicit module path for callers that intentionally accept the trust boundary.\n\n## Acceptance criteria\n\n- The sandbox factory lists only real isolation providers and rejects `pyodide` as unknown.\n- Neither sandbox package exports `PyodideSandboxAdapter` through its public sandbox API.\n- The adapter carries the untrusted/none/false markers and an explicit warning docstring.\n- Tests cover the factory rejection, the removed exports, and the untrusted markers.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-30T23:37:05Z",
+      "body": "#908 is delivered on dev as f1e0e1d593d0e75f9d866d3d289c71a7fd9f9471, from @faust-dark's exact 27004fc4 head. Tested/landed tree equality, both parents and containment are verified. Independent focused 12, critical 561 with 4 existing skips, repository Ruff check/format and make lint passed; all 18 exact-head hosted checks and seven relevant actual job logs were qualified.\n\nKeep this issue open awaiting release. Published-package acceptance should identify the installed version/artifact and verify factory rejection of pyodide, absent package exports, preserved explicit-module trust/isolation/remote markers, and unchanged neighboring provider selection. Do not run untrusted source or interpret the remaining direct adapter as isolated; no certification of other providers is implied. Contributor credit and fork/branch are retained; wireindevice remains accountable for release acceptance."
+    }
+  ]
+}

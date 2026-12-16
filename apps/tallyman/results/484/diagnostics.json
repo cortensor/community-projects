@@ -1,0 +1,112 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-484-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-484-a2",
+        "run_id": "93d3550f260e4dbfa52a11b44198b6a8",
+        "thread_id": "tallyman-issue-484-a2:98b45f68e23c457794a023f398830dd6",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 21272,
+          "output_tokens": 2877,
+          "cache_read_tokens": 3584,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 14458
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "21272",
+        "total_output_tokens_used": "2877",
+        "total_tokens_used": "24149",
+        "elapsed_ms": "14458",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-484-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 1816.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_66c4cb7f388247118f9b09c1",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_924b01b5a27e4e9a9e81f53d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6557f5efa73040659f84fe4a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d103eb3fb2c64b91a0987ea2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c4db2e69a45d48cea301b72c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_b1a5b6f245f24bf38192073a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c338de1ade8e44cabde993e4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_be751524718948a48a499521",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0ad237fc6bf64cfab43ad3da",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| d0 | False | here | PASS: ver=0.1.23 file=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\modules\\storage\\backends\\blob_store.py | PASS: ver=0.1.24 file=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\modules\\storage\\backends\\blob_store.py |\n| d1 | False | here | PASS: _is_sha256_hash :: def _is_sha256_hash(value: str) -> bool: /  return len(value) == 64 and all(ch in \"0123456789abcdef\" for ch in value) /  | PASS: _is_sha256_hash :: def _is_sha256_hash(value: str) -> bool: /  return len(value) == 64 and all(ch in \"0123456789abcdef\" for ch in value) /  |\n| d2 | False | here | PASS: _resolve_path ::  def _resolve_path(self, ref: BlobRef | str) -> Path: /   if isinstance(ref, BlobRef): /    return Path(ref.path) /   hash_ | PASS: _resolve_path ::  def _resolve_path(self, ref: BlobRef | str) -> Path: /   if isinstance(ref, BlobRef): /    return Path(ref.path) /   hash_ |\n| d3 | False | here | PASS: _owned_payload_paths ::  def _owned_payload_paths(self, hash_value: str) -> list[Path]: /   \"\"\"Owned payload siblings for one digest, scoped | PASS: _owned_payload_paths ::  def _owned_payload_paths(self, hash_value: str) -> list[Path]: /   \"\"\"Owned payload siblings for one digest, scoped |\n| d4 | False | here | PASS: delete ::  def delete(self, ref: BlobRef | str) -> None: /   hash_value = _ref_to_hash(ref) /   self._meta_path(hash_value).unlink(missing_o | PASS: delete ::  def delete(self, ref: BlobRef | str) -> None: /   hash_value = _ref_to_hash(ref) /   self._meta_path(hash_value).unlink(missing_o |\n| d5 | False | here | PASS: _meta_path ::  def _meta_path(self, hash_value: str) -> Path: /   prefix = hash_value[:2] /   return self.blob_root / prefix / f\"{hash_value | PASS: _meta_path ::  def _meta_path(self, hash_value: str) -> Path: /   prefix = hash_value[:2] /   return self.blob_root / prefix / f\"{hash_value |\n| d6 | False | here | PASS: _target_path ::  def _target_path(self, hash_value: str, *, ext: str) -> Path: /   prefix = hash_value[:2] /   suffix = f\".{ext}\" if ext els | PASS: _target_path ::  def _target_path(self, hash_value: str, *, ext: str) -> Path: /   prefix = hash_value[:2] /   suffix = f\".{ext}\" if ext els |\n| d7 | False | here | PASS: _owned_payload_groups ::  def _owned_payload_groups(self) -> dict[str, list[Path]]: /   \"\"\"Map each owned digest hash to its owned payload p | PASS: _owned_payload_groups ::  def _owned_payload_groups(self) -> dict[str, list[Path]]: /   \"\"\"Map each owned digest hash to its owned payload p |\n| d8 | False | here | PASS: put_bytes ::  def put_bytes( /   self, /   data: bytes, /   media_type: str = \"application/octet-stream\", /   ext: str = \"\", /   meta: dict[ | PASS: put_bytes ::  def put_bytes( /   self, /   data: bytes, /   media_type: str = \"application/octet-stream\", /   ext: str = \"\", /   meta: dict[ |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: version=0.1.23 blob_store=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\modules\\storage\\backends\\blob_store.py | PASS: version=0.1.24 blob_store=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\modules\\storage\\backends\\blob_store.py |\n| c1 | False | here | PASS: BlobStoreFS: contract_version, delete, describe_backend, exists, gc, healthcheck, open, path_for, put_bytes, put_file, put_known_hash_bytes, | PASS: BlobStoreFS: contract_version, delete, describe_backend, exists, gc, healthcheck, open, path_for, put_bytes, put_file, put_known_hash_bytes, |\n| c2 | False | here | PASS: FileSystemCASBlobStore(root_dir: 'str | Path') -> 'None': delete, exists, get_stream, list_sha256, path_for, put_bytes, put_file | PASS: FileSystemCASBlobStore(root_dir: 'str | Path') -> 'None': delete, exists, get_stream, list_sha256, path_for, put_bytes, put_file |\n| c3 | False | here | PASS:     def _resolve_path(self, ref: BlobRef | str) -> Path: /         if isinstance(ref, BlobRef): /             return Path(ref.path) /        | PASS:     def _resolve_path(self, ref: BlobRef | str) -> Path: /         if isinstance(ref, BlobRef): /             return Path(ref.path) /        |\n| c4 | False | here | PASS:     def _owned_payload_paths(self, hash_value: str) -> list[Path]: /         \"\"\"Owned payload siblings for one digest, scoped to its shard.  | PASS:     def _owned_payload_paths(self, hash_value: str) -> list[Path]: /         \"\"\"Owned payload siblings for one digest, scoped to its shard.  |\n| c5 | True | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |\n| c6 | True | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |\n| c7 | True | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |\n| c8 | False | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |\n| c9 | False | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |\n| c10 | False | here | PASS: sidecar=b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9.meta.json meta={'note': 'first'} created_at=2026-12-15T02:30:52.135 | PASS: sidecar=b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9.meta.json meta={'note': 'first'} created_at=2026-12-15T02:30:52.277 |\n| c11 | True | here | FAIL: sidecars=['b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9.meta.json'] txt_sidecar_with_first_meta=[] | FAIL: sidecars=['b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9.meta.json'] txt_sidecar_with_first_meta=[] |\n| c12 | True | here | FAIL: no CAS put method (tried put_bytes:TypeError,put_bytes:TypeError,put_bytes:ValueError) | FAIL: no CAS put method (tried put_bytes:TypeError,put_bytes:TypeError,put_bytes:ValueError) |\n| c13 | True | here | FAIL: no CAS put method (tried put_bytes:TypeError,put_bytes:TypeError,put_bytes:ValueError) | FAIL: no CAS put method (tried put_bytes:TypeError,put_bytes:TypeError,put_bytes:ValueError) |\n| c14 | False | here | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) | FAIL: EXC ValueError: not enough values to unpack (expected 3, got 2) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: v0.1.23 blob_store.py | PASS: v0.1.24 blob_store.py |\n| c1 | False | here | PASS: blob+cas api ok | PASS: blob+cas api ok |\n| c2 | True | here | FAIL: read=UNRELATED prefix | PASS: read=owned ok |\n| c3 | True | here | PASS: unrel kept own gone | PASS: unrel kept own gone |\n| c4 | True | here | FAIL: exists still True | PASS: exists=False read=None |\n| c5 | True | here | FAIL: cas put failed ValueError | FAIL: cas put failed ValueError |\n| c6 | True | here | FAIL: cas put failed ValueError | FAIL: cas put failed ValueError |\n| c7 | False | here | PASS: sibs=1 read=owned | PASS: sibs=1 read=owned |\n| c8 | True | here | PASS: first meta kept | PASS: first meta kept |\n| c9 | False | here | PASS: meta=first created_at kept | PASS: meta=first created_at kept |\n| c10 | False | here | PASS: caller path read+kept | PASS: caller path read+kept |"
+    }
+  ]
+}
