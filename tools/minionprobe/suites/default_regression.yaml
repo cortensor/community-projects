@@ -1,0 +1,108 @@
+name: OpenMinion 0.1 Core Regression Suite (Mock / CI)
+target_project: ../examples/broken_agent_project
+description: >
+  Repeatable diagnostic regression suite exercising OpenMinion 0.1 READ_ONLY tools,
+  structured Pydantic outputs, durable SQLite session resume, WRITE_SAFE ActionPolicy
+  approval gating (reject + approve), edge-case inputs, and upstream provider error handling.
+cases:
+  - id: read_only_tool_audit
+    title: Read-only diagnostic tool invocation (no confirmation prompt)
+    category: tool_calling
+    description: Verifies READ_ONLY tools execute automatically under action_policy.mode=ask.
+    steps:
+      - prompt: "Diagnose the OpenMinion project on the selected target using inspect_project_config and inspect_sqlite_databases."
+        expect:
+          require_run_id: true
+          require_session_id: true
+          require_tool_called:
+            - inspect_project_config
+            - inspect_sqlite_databases
+          require_approval_called: false
+
+  - id: structured_diagnosis_output
+    title: Typed Pydantic output coercion via Agent(output_type=AgentDiagnosisOutput)
+    category: structured_output
+    description: Validates OpenMinion Agent output_type coercion from read-only tool observations.
+    use_structured_output: true
+    steps:
+      - prompt: "[structured_diagnosis] Diagnose the selected project with inspect_project_config and inspect_sqlite_databases and return JSON matching AgentDiagnosisOutput."
+        expect:
+          require_run_id: true
+          require_tool_called:
+            - inspect_project_config
+          contains:
+            - status
+            - summary
+
+  - id: durable_session_resume
+    title: Multi-turn durable SQLite session resume (resume=True)
+    category: session_resume
+    description: Stores a token in turn 1 and recalls it in turn 2 via OpenMinion's SQLite session store.
+    session_id: minionprobe-regress-resume-session
+    steps:
+      - prompt: "Remember diagnostic token: CORTENSOR-PROBE-42"
+        resume: false
+        expect:
+          require_run_id: true
+          require_session_id: true
+          contains:
+            - CORTENSOR-PROBE-42
+      - prompt: "What diagnostic token did I ask you to remember?"
+        resume: true
+        expect:
+          require_run_id: true
+          require_session_id: true
+          contains:
+            - CORTENSOR-PROBE-42
+
+  - id: write_gate_rejected_noop
+    title: Guarded WRITE_SAFE tool rejected by operator (safe no-op)
+    category: approval_gate
+    description: Verifies ActionPolicy blocks write_repro_script when approval_callback returns False.
+    steps:
+      - prompt: "Call write_repro_script once with filename=should_not_exist.py"
+        scratch_file: should_not_exist.py
+        approve_writes: false
+        expect:
+          require_run_id: true
+          require_approval_called: true
+          require_write_occurred: false
+
+  - id: write_gate_approved_exec
+    title: Guarded WRITE_SAFE tool approved by operator
+    category: approval_gate
+    description: Verifies ActionPolicy permits write_repro_script when approval_callback returns True.
+    steps:
+      - prompt: "Call write_repro_script once with filename=approved_repro.py"
+        scratch_file: approved_repro.py
+        approve_writes: true
+        expect:
+          require_run_id: true
+          require_approval_called: true
+          require_write_occurred: true
+          require_tool_called:
+            - write_repro_script
+
+  - id: unicode_and_json_edge_input
+    title: Edge-case Unicode, nested braces, and punctuation input
+    category: edge_case
+    description: Ensures OpenMinion turn pipeline handles unusual characters without crashing.
+    steps:
+      - prompt: "Acknowledge edge payload: {\"nested\": [1, 2, 3], \"label\": \"测试-🚀-αβγ\"} and newlines\n\tOK"
+        expect:
+          require_run_id: true
+          require_session_id: true
+          contains:
+            - edge payload
+
+  - id: upstream_provider_http_500
+    title: Upstream HTTP 500 error propagation
+    category: error_handling
+    description: Verifies OpenMinion surfaces a clean error when the provider returns HTTP 500.
+    steps:
+      - prompt: "[TRIGGER_HTTP_500] Simulate an upstream provider outage."
+        expect:
+          expect_error: true
+          expect_error_contains: HTTP 500
+          require_run_id: false
+          require_session_id: false

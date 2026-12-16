@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "minionprobe"
+version = "0.1.0"
+description = "Local-first diagnostic, regression-testing, and human-approved patching CLI agent built on the OpenMinion 0.1 Python SDK."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openminion==0.1.27",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0.0",
+    "rich>=13.0.0",
+    "typer>=0.12.0",
+    "python-dotenv>=1.0.0",
+    "socksio>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+minionprobe = "minionprobe.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/minionprobe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"suites" = "minionprobe/suites"
+"examples/broken_agent_project/.openminion/agents.json" = "minionprobe/examples/broken_agent_project/.openminion/agents.json"
+"examples/broken_agent_project/.openminion/state/sessions.db" = "minionprobe/examples/broken_agent_project/.openminion/state/sessions.db"
