@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegation Ledger: receipts for agent work</title>
+<meta name="description" content="Delegate a task to an OpenMinion agent, approve the brief, and file a hash-chained receipt you can verify and replay.">
+<link rel="stylesheet" href="/styles.css">
+<!-- avoid-ai-design-ignore-file: K7 focus-visible ring is defined in styles.css, scanner reads per file -->
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>Delegation Ledger</h1>
+      <p class="standfirst">Hand a task to an agent. Get a brief back. Approve it or
+      reject it, and the decision is filed as a receipt in a hash-chained
+      ledger, with the model, the tools, and the session on record.</p>
+    </div>
+    <dl class="masthead-facts">
+      <div><dt>Runtime</dt><dd>OpenMinion 0.1.25</dd></div>
+      <div><dt>Ledger</dt><dd id="chain-fact">checking</dd></div>
+      <div><dt>Built for</dt><dd>Cortensor Hackathon #5</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main>
+  <div class="desk">
+    <section class="panel task-panel" aria-labelledby="task-heading">
+      <h2 id="task-heading">Task desk</h2>
+      <label for="task">The task you are delegating</label>
+      <textarea id="task" rows="6" maxlength="4000"
+        placeholder="Paste an issue, a report, or a question. Include error codes, dates, and links when you have them."></textarea>
+      <div class="row-between">
+        <button type="button" class="text-button" id="sample">Use the sample task</button>
+        <span class="hint" id="char-count">0 / 4000</span>
+      </div>
+
+      <label for="route">Model route</label>
+      <select id="route"></select>
+      <p class="hint" id="route-note"></p>
+
+      <fieldset>
+        <legend>Run options</legend>
+        <label class="check"><input type="checkbox" id="opt-typed">
+          Typed output <span class="hint">SDK-validated brief, labelled fallback if the model misses the schema</span></label>
+        <label class="check"><input type="checkbox" id="opt-subagent">
+          Review subagent <span class="hint">a bounded child agent names the biggest risk</span></label>
+        <label class="check"><input type="checkbox" id="opt-session">
+          Keep my session <span class="hint">reuse one session id so follow-up tasks share history</span></label>
+      </fieldset>
+
+      <button type="button" class="primary" id="run">Delegate this task</button>
+      <p class="hint" id="run-hint">A local 1.5B model takes two to three minutes. The log below is live.</p>
+      <div class="error-box" id="error-box" role="alert" hidden></div>
+
+      <h3>Run log</h3>
+      <ol class="run-log" id="run-log" aria-live="polite">
+        <li class="log-empty">No run yet. The agent's phases and tool calls will appear here with timings.</li>
+      </ol>
+    </section>
+
+    <section class="receipt-wrap" aria-labelledby="receipt-heading">
+      <h2 id="receipt-heading" class="visually-hidden">Receipt</h2>
+      <article class="receipt" id="receipt">
+        <div class="receipt-empty" id="receipt-empty">
+          <p class="receipt-title">Receipt</p>
+          <p>Nothing filed yet in this sitting. Run a task and the brief
+          lands here for your decision. Nothing enters the ledger until
+          you approve or reject it.</p>
+        </div>
+        <div id="receipt-body" hidden>
+          <div class="stamp" id="stamp">Pending</div>
+          <p class="receipt-title">Delegation receipt <span class="mono" id="r-id"></span></p>
+          <p class="receipt-task" id="r-task"></p>
+          <dl class="receipt-grid">
+            <div><dt>Verdict</dt><dd id="r-verdict"></dd></div>
+            <div><dt>Priority</dt><dd id="r-priority"></dd></div>
+            <div><dt>Route</dt><dd id="r-route"></dd></div>
+            <div><dt>Model</dt><dd class="mono" id="r-model"></dd></div>
+            <div><dt>Session</dt><dd class="mono" id="r-session"></dd></div>
+            <div><dt>Run</dt><dd class="mono" id="r-run"></dd></div>
+            <div><dt>Time</dt><dd id="r-time"></dd></div>
+            <div><dt>Model calls</dt><dd id="r-calls"></dd></div>
+          </dl>
+          <h3>Summary</h3>
+          <p id="r-summary"></p>
+          <h3>Next steps</h3>
+          <ul id="r-steps"></ul>
+          <h3>Risks</h3>
+          <ul id="r-risks"></ul>
+          <h3>Tools the agent called</h3>
+          <ul class="tool-list" id="r-tools"></ul>
+          <p class="hint" id="r-source"></p>
+          <div class="hash-block" id="r-hashes" hidden>
+            <p>Proof hash <span class="mono" id="r-proof"></span></p>
+            <p>Previous <span class="mono" id="r-prev"></span></p>
+          </div>
+          <div class="decision-row" id="decision-row">
+            <button type="button" class="primary" id="approve">Approve and file</button>
+            <button type="button" class="danger" id="reject">Reject and file</button>
+          </div>
+          <div class="decision-row" id="filed-row" hidden>
+            <a class="button-link" id="export-link" href="#" download>Export receipt (.md)</a>
+            <button type="button" id="replay">Replay this task</button>
+          </div>
+          <details>
+            <summary>Raw model text</summary>
+            <pre id="r-raw"></pre>
+          </details>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <section class="panel ledger-panel" aria-labelledby="ledger-heading">
+    <div class="row-between wrap">
+      <h2 id="ledger-heading">The ledger</h2>
+      <p class="chain-status" id="chain-status">Verifying chain</p>
+    </div>
+    <div class="ledger-controls">
+      <label class="grow">Search receipts
+        <input type="search" id="ledger-search" placeholder="webhook, WH-502, merchant">
+      </label>
+      <label>Decision
+        <select id="ledger-filter">
+          <option value="">All</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </label>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>Receipt</th><th>Task</th><th>Verdict</th><th>Decision</th>
+          <th>Model</th><th>Proof hash</th><th></th>
+        </tr></thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="ledger-empty" hidden>No receipts match. Clear the search, or delegate the sample task to file the first one.</p>
+  </section>
+
+  <section class="panel how-panel" aria-labelledby="how-heading">
+    <h2 id="how-heading">How a receipt is made</h2>
+    <ol class="how-list">
+      <li><strong>Tools first.</strong> The agent must search this ledger for
+      related receipts and extract signals (error codes, dates, money,
+      urgency) from your text before it writes anything. A URL in the task
+      is fetched and read.</li>
+      <li><strong>Permissions on record.</strong> Read-only tools are allowed
+      through the SDK approval callback. Anything else would be denied and
+      the denial written into the receipt.</li>
+      <li><strong>Your decision files it.</strong> Approve or reject, either
+      way the brief, tool log, model, session, and decision are hashed
+      together and chained to the previous receipt. Edit an old entry and
+      verification breaks.</li>
+      <li><strong>Replay checks it.</strong> Any receipt can be re-run on any
+      route. The replay files as a new receipt pointing at the original.</li>
+    </ol>
+    <p class="hint">Routes: local Ollama needs no key. Cortensor Portal and
+    Router routes are wired and wait for a CORTENSOR_API_KEY. Echo is a
+    wiring check, not a model, and is labelled as such.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Delegation Ledger, built on the OpenMinion 0.1 Python SDK for
+  Cortensor Hackathon #5. AI-assisted development, as the brief allows.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
