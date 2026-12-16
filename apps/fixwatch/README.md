@@ -2,7 +2,7 @@
 
 Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels people actually install. Each issue gets a small check script. Fixwatch runs it 3 times on every released `openminion` wheel, from the version the bug was reported against up to 0.1.27, plus the `dev` branch. It records which release first shows the fixed behaviour.
 
-**Result (Linux CI run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939), openminion 0.1.27 and `dev` 9240d6d):** of the 68 open `status:awaiting-release` issues on 2026-12-15, 53 can be checked from a wheel, and all 53 already show the accepted fix in a released wheel, 41 of them first in 0.1.24, 0.1.25 or 0.1.26. None still reproduces on 0.1.27. The other 15 can't be checked from a wheel, and each has a typed reason. Every FIXED verdict has a BUG cell on an older release as its control. One row per fixed issue: [ACCEPTANCE.md](ACCEPTANCE.md).
+**Result** (Linux CI run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939), openminion 0.1.27 and `dev` 9240d6d): 68 issues were open under `status:awaiting-release` on 2026-12-15. 53 of them can be checked from an installed wheel, and for all 53 the fix the label tracks already shows in a released wheel. 41 first show it in 0.1.24, 0.1.25 or 0.1.26, and none needed 0.1.27. So these issues are waiting on acceptance, not on a release. Each FIXED verdict rests on the same check giving BUG on an older release (the control) and FIXED on every later release and on `dev`, 3 runs per cell. A check tests the accepted fix, and for 8 issues that is narrower than the title: #478's title bug, for example, still reproduces and is not counted. The other 15 issues can't be checked from a wheel, and each has a typed reason. One row per fixed issue, with its PRs and control: [ACCEPTANCE.md](ACCEPTANCE.md).
 
 Built with the OpenMinion Python SDK (`openminion==0.1.27`) for Cortensor Hackathon #5.
 
@@ -16,6 +16,10 @@ The list doesn't tell you which fixes have already reached a wheel, which releas
 
 The title is not always what the label tracks. For 8 of the 68 issues, the fix the maintainer accepted is narrower than the issue title, or it lives only in `docs/` or `examples/`. Neither folder ships in the wheel or the sdist. See [STILL_REPRODUCES.md](STILL_REPRODUCES.md).
 
+## Why this matters for Cortensor
+
+The OpenMinion SDK is Cortensor's agent stack, and builders install it from PyPI. While a fixed issue keeps its `status:awaiting-release` label, a user reading the tracker can't tell whether the wheel they already have contains the fix. Fixwatch answers that per issue with the first release that shows the fix and an older release that still shows the bug. Maintainers can use the same evidence when they decide whether to close an issue.
+
 ## Results
 
 From Linux CI run 49626545939 on commit a0f2245: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 9240d6d.
@@ -26,6 +30,8 @@ From Linux CI run 49626545939 on commit a0f2245: 53 checks x 3 repeats on every 
 | STILL_REPRODUCES on 0.1.27 and `dev` | 0 |
 | FLAKY or INCONCLUSIVE | 0 |
 | Not checkable from a wheel, typed reason | 15 |
+
+53 of 53 is the expected shape, not a sign of easy checks: the label is applied when a fix merges to `dev`, so most labelled fixes have since shipped. What Fixwatch adds is which wheel each one arrived in, and a BUG control on the wheel before it.
 
 First fixed in: 0.1.12 (1), 0.1.17 (1), 0.1.18 (3), 0.1.21 (1), 0.1.22 (1), 0.1.23 (5), 0.1.24 (19), 0.1.25 (15), 0.1.26 (7). None needed 0.1.27.
 
@@ -109,8 +115,8 @@ A Python crash also exits 1, which is why the marker is required. An unmarked ex
 
 ## Checks
 
-- **Golden checks** (`checks/*.py`, 53). Written by hand from the issue, the fix PR and the maintainer's comments. Each one was run on the reported version (BUG, except #868, see above) and on 0.1.27. [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) gives each check's exit codes, a confidence level, and what it does not cover.
-- **Not in the matrix** (15 issues, `data/golden_skips.json`), each with a typed reason:
+- Golden checks, `checks/*.py` (53): written by hand from the issue, the fix PR and the maintainer's comments. Each one was run on the reported version (BUG, except #868, see above) and on 0.1.27. [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) gives each check's exit codes, a confidence level, and what it does not cover.
+- Not in the matrix, `data/golden_skips.json` (15 issues), each with a typed reason:
 
   | Reason | Issues | Meaning |
   |---|---|---|
@@ -121,8 +127,8 @@ A Python crash also exits 1, which is why the marker is required. An unmarked ex
   | `FLAKY_UPSTREAM` | 1 | a race that reproduces in about half of runs |
 
   For #526, #779, #1005 and #1133, the first-draft check tested the title bug. That check is kept in `checks/not_in_wheel/` for reference and stays out of the matrix, because the behaviour it looks for was ruled out of scope by the maintainer. The same folder holds #478's title-bug check: the label tracks #796, which `checks/478.py` tests.
-- **Agent checks** (`checks/agent/*.py`, created by `fixwatch extract`; see the extractor result below). Judged by the same runner and contract. `fixwatch agree` compares them with the golden checks (`AGREEMENT.md`).
-- **Regression guard** (`checks_closed/*.py`, 23). One check per closed `bug` issue, each written from its fix PR's tests. Each was run once per cell on the last release before the fix, the first release after it, 0.1.27 and dev. 21 closed fixes still hold on 0.1.27 and dev. #605 needs a rerun (its 0.1.27 cell failed with a full disk) and #606 has not been run. Not part of `fixwatch matrix`. Details: [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md).
+- Agent checks, `checks/agent/*.py`, created by `fixwatch extract` (see the extractor result below). Judged by the same runner and contract. `fixwatch agree` compares them with the golden checks (`AGREEMENT.md`).
+- Regression guard, `checks_closed/*.py` (23): one check per closed `bug` issue, each written from its fix PR's tests. Each was run once per cell on the last release before the fix, the first release after it, 0.1.27 and dev. 21 closed fixes still hold on 0.1.27 and dev. #605 needs a rerun (its 0.1.27 cell failed with a full disk) and #606 has not been run. Not part of `fixwatch matrix`. Details: [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md).
 
 Some golden checks call private functions (`_coerce_output`, `_register_tools_for_run`, `_direct_tool_request_name`, ...) or stub a missing dependency (#663 stubs web3). If a later release renames those, the check gives "could not run", not BUG.
 
@@ -247,11 +253,11 @@ uv run fixwatch agree
 
 ## How this differs from related projects
 
-- **openminion-veritas** ([LBCron/openminion-veritas](https://github.com/LBCron/openminion-veritas)) wrote and merged the fix PRs for #821, #823, #824, #825 and #826. Fixwatch independently confirms that those fixes shipped, and in which wheel. It doesn't verify patches of its own.
-- **minion-qa** ([driftwork-dev/minion-qa](https://github.com/driftwork-dev/minion-qa), [community-projects #200](https://github.com/cortensor/community-projects/pull/200)) audits a repo for release readiness. Fixwatch starts from OpenMinion's own bug backlog.
-- **pinbump** ([community-projects #150](https://github.com/cortensor/community-projects/pull/150)) reads the changelog to suggest a version bump. Fixwatch runs code on each wheel instead.
-- **repro-check** ([community-projects #130](https://github.com/cortensor/community-projects/pull/130)) checks a bug-report draft before it is filed. Fixwatch works after the fix is merged.
-- **minionprobe** ([community-projects #138](https://github.com/cortensor/community-projects/pull/138)) re-runs its author's own fixes on two releases, with the old release as a control. Fixwatch uses the same old-versus-new control, but runs it across every wheel in between, on other people's issues.
+- openminion-veritas ([LBCron/openminion-veritas](https://github.com/LBCron/openminion-veritas)) wrote and merged the fix PRs for #821, #823, #824, #825 and #826. Fixwatch independently confirms that those fixes shipped, and in which wheel. It doesn't verify patches of its own.
+- minion-qa ([driftwork-dev/minion-qa](https://github.com/driftwork-dev/minion-qa), [community-projects #200](https://github.com/cortensor/community-projects/pull/200)) audits a repo for release readiness. Fixwatch starts from OpenMinion's own bug backlog.
+- pinbump ([community-projects #150](https://github.com/cortensor/community-projects/pull/150)) reads the changelog to suggest a version bump. Fixwatch runs code on each wheel instead.
+- repro-check ([community-projects #130](https://github.com/cortensor/community-projects/pull/130)) checks a bug-report draft before it is filed. Fixwatch works after the fix is merged.
+- minionprobe ([community-projects #138](https://github.com/cortensor/community-projects/pull/138)) re-runs its author's own fixes on two releases, with the old release as a control. Fixwatch uses the same old-versus-new control, but runs it across every wheel in between, on other people's issues.
 
 ## Limitations
 
@@ -259,7 +265,7 @@ uv run fixwatch agree
 - A check encodes one reading of the accepted fix. Some cover only part of an issue (see `checks/GOLDEN_NOTES.md`). A FIXED verdict means the behaviour this check looks for is fixed, not that every symptom in the thread is gone. Acceptance can need more than one check. #790's acceptance list, for example, includes neighbour controls that the check does not run.
 - The reported version comes from the issue date.
 - Golden checks that use private APIs can stop running on a later release (they give "could not run", not a verdict).
-- The extractor runs on a local 8B model (Ollama `qwen3:8b`, 6 GB GPU). It is slow on long tool-using turns and often writes a check that doesn't prove the bug. The accept rule keeps those checks out, so many issues end without an agent check. The 50 matrix checks are hand-written.
+- The extractor runs on a local 8B model (Ollama `qwen3:8b`, 6 GB GPU). It is slow on long tool-using turns and often writes a check that doesn't prove the bug. The accept rule keeps those checks out, so many issues end without an agent check. All 53 matrix checks are hand-written.
 - The Cortensor Portal was not tested (no Portal key).
 - Issues that need a live provider, a secret or an outside service are listed with a typed reason, not checked.
 - Checks run untrusted code without a sandbox (see above).
@@ -267,7 +273,7 @@ uv run fixwatch agree
 
 ## Docs
 
-[ACCEPTANCE.md](ACCEPTANCE.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
+[ACCEPTANCE.md](ACCEPTANCE.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) (checks that first disagreed with the label) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
 
 ## Data
 
@@ -276,6 +282,7 @@ uv run fixwatch agree
 - `data/fixes.json`: merged fix PRs and the last maintainer comment per issue.
 - `data/golden_skips.json`: typed skips.
 - `data/refusals.json`, `data/extract_log.json`: extractor outcome and usage per issue (written by `extract`).
+- `data/traces/<issue>.jsonl`: the extractor's streamed SDK events per issue, trimmed to 200 characters per field (written by `extract`).
 - `releases.json`: PyPI upload time per version (sets the reported version).
 
 ## License

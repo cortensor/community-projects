@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -61,9 +62,9 @@ def cmd_fetch(a) -> None:
     issues = json.loads(gh("issue", "list", "-R", REPO, "-l", "status:awaiting-release", "-L", "500",
                            "--json", "number,title,body,labels,createdAt,updatedAt,author"))
     ISSUES.parent.mkdir(exist_ok=True)
-    ISSUES_FULL.write_text(json.dumps(issues, ensure_ascii=False), encoding="utf-8")
+    ISSUES_FULL.write_text(json.dumps(issues, ensure_ascii=False), encoding="utf-8", newline="\n")
     ISSUES.write_text(json.dumps([{k: v for k, v in i.items() if k != "body"} for i in issues], indent=1,
-                                 ensure_ascii=False), encoding="utf-8")
+                                 ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"{len(issues)} awaiting-release issues -> {ISSUES.relative_to(ROOT)} (bodies in {ISSUES_FULL.name})")
     fixes = load_json(FIXES, {})
     for i in sorted(issues, key=lambda i: i["number"]):
@@ -73,7 +74,7 @@ def cmd_fetch(a) -> None:
         except subprocess.CalledProcessError as e:  # rate limit or network: keep what we have, retry next fetch
             print(f"#{key}: fix lookup failed, kept cached entry: {(e.stderr or '').strip()[:120]}")
             continue
-        FIXES.write_text(json.dumps(fixes, indent=1, sort_keys=True, ensure_ascii=False), encoding="utf-8")
+        FIXES.write_text(json.dumps(fixes, indent=1, sort_keys=True, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"{sum(bool(f.get('prs')) for f in fixes.values())} issues with a merged fix PR -> {FIXES.relative_to(ROOT)}")
 
 
@@ -86,8 +87,8 @@ def issue_body(n: int, full: dict[int, dict]) -> str:
 MIN_CTX = 8192
 
 
-def ollama_ctx(model: str, base: str) -> int:
-    """num_ctx the Ollama model runs with; OpenMinion cannot set it (upstream #725)."""
+def ollama_ctx(model: str, base: str) -> int | None:
+    """num_ctx the Ollama model runs with (None if the Modelfile sets none); OpenMinion cannot set it (upstream #725)."""
     req = urllib.request.Request(f"{base.rstrip('/')}/api/show", data=json.dumps({"model": model}).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=10) as r:
@@ -95,20 +96,27 @@ def ollama_ctx(model: str, base: str) -> int:
     for line in params.splitlines():
         if line.split()[:1] == ["num_ctx"]:
             return int(line.split()[1])
-    return 4096  # Ollama's own default when the Modelfile sets none (VRAM-based, 4096 on a 6 GB GPU)
+    return None  # the server picks it (OLLAMA_CONTEXT_LENGTH or a VRAM-based default): we cannot see it
 
 
-def preflight() -> None:
-    """Refuse to run when Ollama would silently truncate the prompt."""
+def preflight(agent_id: str | None = None) -> None:
+    """Refuse to run when the agent that will run is on Ollama and Ollama would silently truncate the prompt."""
     home = Path(os.environ.get("OPENMINION_HOME") or Path.home())
-    cfg = load_json(home / ".openminion" / "agents.json", {}).get("providers", {}).get("ollama")
-    if not cfg:
-        return  # not an Ollama setup: nothing to check
-    model, base = cfg.get("model", ""), cfg.get("base_url") or "http://127.0.0.1:11434"
+    cfg = load_json(home / ".openminion" / "agents.json", {})
+    agent = cfg.get("agents", {}).get(agent_id or cfg.get("default_agent", ""), {})
+    if agent.get("provider") != "ollama":
+        return  # every agents.json lists an ollama provider block; only the agent's own provider matters
+    conn = next(iter((agent.get("model_connections") or {}).values()), {})
+    p = cfg.get("providers", {}).get("ollama", {})
+    model = (conn.get("models") or [p.get("model", "")])[0]
+    base = (conn.get("provider_config_overrides") or {}).get("base_url") or p.get("base_url") or "http://127.0.0.1:11434"
     try:
         ctx = ollama_ctx(model, base)
     except OSError as e:
         raise SystemExit(f"cannot read Ollama model {model!r} at {base}: {e}")
+    if ctx is None:
+        print(f"preflight: warning, {model} sets no num_ctx; make sure the server runs it with >= {MIN_CTX}")
+        return
     if ctx < MIN_CTX:
         raise SystemExit(f"Ollama model {model!r} has num_ctx {ctx} < {MIN_CTX}: prompts would be truncated. "
                          "Build a bigger-context model with ollama/Modelfile (`ollama create ... -f ollama/Modelfile`) "
@@ -118,7 +126,7 @@ def preflight() -> None:
 
 def cmd_extract(a) -> None:
     from .extract import extract  # imports openminion; keep other commands light
-    preflight()
+    preflight(a.agent)
     issues = load_issues()
     refusals = load_refusals()
     full = {i["number"]: i for i in load_json(ISSUES_FULL, [])}
@@ -135,8 +143,11 @@ def cmd_extract(a) -> None:
             continue
         issue = {**issues[n], "body": issue_body(n, full)}
         res = extract(issue, auto_approve=a.auto_approve, agent_id=a.agent, fix=fixes.get(str(n)))
+        if res.status == "ERROR" or (not res.attempts and re.match(r"agent never ran a check; reply: .(provider error|error:)", res.reason)):
+            print(f"#{n}: transient failure, kept the existing check and results: {res.reason[:100]}")
+            continue  # a provider outage is not a refusal: do not delete anything or record one
         if res.status == "READY" and res.code:
-            target.write_text(res.code, encoding="utf-8")
+            target.write_text(res.code, encoding="utf-8", newline="\n")
             refusals.pop(n, None)
         else:
             target.unlink(missing_ok=True)  # an older check for this issue must not keep standing in for it
@@ -144,8 +155,8 @@ def cmd_extract(a) -> None:
             refusals[n] = {"status": res.status, "reason": res.reason, "usage": res.usage}
         log[n] = {"status": res.status, "usage": res.usage,
                   "attempts": res.attempts}  # by (agent/fixwatch/control), version, rc, scrubbed output tails
-        REFUSALS.write_text(json.dumps({str(k): v for k, v in sorted(refusals.items())}, indent=2))
-        EXTRACT_LOG.write_text(json.dumps({str(k): v for k, v in sorted(log.items())}, indent=2))
+        REFUSALS.write_text(json.dumps({str(k): v for k, v in sorted(refusals.items())}, indent=2), newline="\n")
+        EXTRACT_LOG.write_text(json.dumps({str(k): v for k, v in sorted(log.items())}, indent=2), newline="\n")
         print(f"#{n}: {res.status} - {res.reason[:100]}")
 
 
@@ -177,23 +188,26 @@ def cmd_report(a) -> None:
     out = ROOT / ("REPORT.md" if a.source == "agent" else "REPORT_GOLDEN.md")
     if not any((ROOT / "results" / a.source).glob("*.json")):
         print(f"warning: no results in results/{a.source}/, run `fixwatch matrix --source {a.source}` first")
-    out.write_text(text, encoding="utf-8")
+    out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {out.name}")
     _, dropped = load_current(a.source)
     if dropped:
         print(f"warning: {dropped} stored results were left out because their check changed; re-run them with `fixwatch matrix`")
     if a.source == "golden":
-        (ROOT / "ACCEPTANCE.md").write_text(acceptance(load_issues(), load_json(FIXES, {})), encoding="utf-8")
+        (ROOT / "ACCEPTANCE.md").write_text(acceptance(load_issues(), load_json(FIXES, {})), encoding="utf-8", newline="\n")
         print("wrote ACCEPTANCE.md")
 
 
 def cmd_agree(a) -> None:
     from .agree import compare, render
-    res = {s: {int(p.stem): json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "results" / s).glob("*.json")}
+    from .report import load_current
+    from .verdict import vkey
+    newest = max(json.loads((ROOT / "releases.json").read_text()), key=vkey)
+    res = {s: {r["issue"]: r for r in load_current(s)[0] if {newest, "dev"} <= r["outcome"].keys()}  # current, complete rows
            for s in ("agent", "golden")}
     usage = [v.get("usage") or {} for v in load_json(EXTRACT_LOG, {}).values()]
     stats = compare(res["agent"], res["golden"], load_refusals(), load_refusals(GOLDEN_SKIPS), usage)
-    (ROOT / "AGREEMENT.md").write_text(render(stats), encoding="utf-8")
+    (ROOT / "AGREEMENT.md").write_text(render(stats), encoding="utf-8", newline="\n")
     print(f"wrote AGREEMENT.md: {stats['agree']}/{stats['compared']} verdicts agree")
 
 

@@ -2,7 +2,7 @@
 
 Each check was written by hand from the issue, the fix PR and the maintainer's scope comments, and run once per cell through `runner.run_once` on Windows 11, Python 3.12, while it was being written. The matrix itself uses 3 runs per cell. The reported version is the latest PyPI release before the issue's `createdAt`.
 
-Contract: exit 1 with a line starting `BUG:` means bug. Exit 0 with a line starting `FIXED:` means fixed. Anything else means could not run. Most checks set `sys.excepthook` to exit 3, so a crash or an import error on an old version reads as "could not run", not BUG. Fixwatch checks run without a model provider.
+Contract: exit 1 with a line starting `BUG:` means bug. Exit 0 with a line starting `FIXED:` means fixed. Anything else means could not run. 41 of the 53 checks set `sys.excepthook` to exit 3, so a crash or an import error on an old version reads as "could not run", not BUG. Fixwatch checks run without a model provider.
 
 The Status column says whether a check is final. 23 checks were rewritten after a review found that they tested a fix the maintainer didn't accept, or that a broad exception path could decide the verdict. Their rows describe the rewritten check. "Could not decide" exits 3 in all of them.
 

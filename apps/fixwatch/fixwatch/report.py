@@ -11,6 +11,7 @@ from .verdict import vkey
 
 ROOT = Path(__file__).resolve().parent.parent
 SYMBOL = {"FIXED": "ok", "BUG": "BUG", "FLAKY": "~", "ERROR": "err"}
+SHIPPED = ("FIXED", "REGRESSED_THEN_FIXED")  # fixed in a released wheel (not ..._REGRESSED_ON_DEV)
 
 
 def load_current(source: str) -> tuple[list[dict], int]:
@@ -29,8 +30,8 @@ def load_current(source: str) -> tuple[list[dict], int]:
 def acceptance(issues: dict[int, dict], fixes: dict[str, dict], source: str = "golden") -> str:
     """ACCEPTANCE.md: one row per FIXED issue, grouped by the first wheel that shows the fix."""
     newest = max(json.loads((ROOT / "releases.json").read_text()), key=vkey)
-    recs = [r for r in load_current(source)[0]  # complete rows only, as in build()
-            if r["verdict"]["verdict"] == "FIXED" and {newest, "dev"} <= r["outcome"].keys()]
+    recs = [r for r in load_current(source)[0]  # open issues and complete rows only, as in build()
+            if r["issue"] in issues and r["verdict"]["verdict"] in SHIPPED and {newest, "dev"} <= r["outcome"].keys()]
     by_wheel: dict[str, list[dict]] = {}
     for r in recs:
         by_wheel.setdefault(r["verdict"]["first_fixed_in"], []).append(r)
@@ -56,16 +57,20 @@ def acceptance(issues: dict[int, dict], fixes: dict[str, dict], source: str = "g
 
 def build(issues: dict[int, dict], refusals: dict[int, dict], source: str) -> str:
     recs, _ = load_current(source)
+    closed = [r["issue"] for r in recs if r["issue"] not in issues]  # closed or relabelled since the run
+    recs = [r for r in recs if r["issue"] in issues]
     newest = max(json.loads((ROOT / "releases.json").read_text()), key=vkey)
     for r in recs:
         missing = [x for x in (newest, "dev") if x not in r["outcome"]]
         if missing:  # a killed or --versions subset run: its verdict is not final
-            r["verdict"] = {**r["verdict"], "verdict": f"INCOMPLETE (missing: {', '.join(missing)})"}
+            r["verdict"] = {"verdict": f"INCOMPLETE (missing: {', '.join(missing)})"}  # no first_fixed_in either
     done = [r for r in recs if not r["verdict"]["verdict"].startswith("INCOMPLETE")]
     ran = {r["issue"] for r in recs}
     refusals = {n: f for n, f in refusals.items() if n not in ran}  # a stored result beats a later failed re-extract
     counts = Counter(r["verdict"]["verdict"] for r in done)
     counts.update(f["status"] for f in refusals.values())
+    if len(recs) > len(done):
+        counts["INCOMPLETE"] = len(recs) - len(done)  # so the table sums to "Checks that ran"
     versions = sorted({v for r in recs for v in r["outcome"]}, key=vkey)
 
     lines = ["# Fixwatch report", "",
@@ -73,9 +78,11 @@ def build(issues: dict[int, dict], refusals: dict[int, dict], source: str) -> st
              f"Checks that ran: **{len(recs)}**. Not in the matrix, with a typed reason: **{len(refusals)}**.", "",
              "| Verdict | Issues |", "|---|---|"]
     lines += [f"| {k} | {n} |" for k, n in counts.most_common()]
-    stale = [r for r in done if r["verdict"]["verdict"] in ("FIXED", "REGRESSED_THEN_FIXED")]  # not ..._REGRESSED_ON_DEV
+    stale = [r for r in done if r["verdict"]["verdict"] in SHIPPED]
     if stale:
         lines += ["", f"**Fixed in a released wheel but still labelled awaiting-release: {len(stale)}.**"]
+    if closed:
+        lines += ["", f"Left out, closed or relabelled since the run: {', '.join(f'#{n}' for n in closed)}."]
 
     reps = sorted({len(x) for r in recs for x in r["runs"].values() if x}) or [0]
     n = str(reps[0]) if len(reps) == 1 else f"{reps[0]}-{reps[-1]}"

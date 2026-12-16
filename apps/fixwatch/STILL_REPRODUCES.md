@@ -44,7 +44,7 @@ Common facts:
 - `checks/1133.py` reports FIXED only if `probe_provider_session` returns fail or warn. The maintainer explicitly rejected that change, so the check will report BUG forever.
 - The docs fix has shipped in the release source. `docs/getting-started.md` lines 315-321 at `v0.1.27` say "...a default `1` and an explicit `1` pass alike. The check does not establish that a session exists, belongs to you, or is reachable."
 
-**Check needs fixing: yes.** Point the check at the docs instead of runtime. Fetch `docs/getting-started.md` at the release tag (`gh api repos/OpenMinion/openminion/contents/docs/getting-started.md?ref=v<ver>`). Report FIXED when the file contains both the "defaults to `1`" explanation and "does not establish that a session exists". Or mark the issue as not checkable from the wheel. Do not keep checking runtime.
+**Recommendation at the time:** Point the check at the docs instead of runtime. Fetch `docs/getting-started.md` at the release tag (`gh api repos/OpenMinion/openminion/contents/docs/getting-started.md?ref=v<ver>`). Report FIXED when the file contains both the "defaults to `1`" explanation and "does not establish that a session exists". Or mark the issue as not checkable from the wheel. Do not keep checking runtime.
 
 **Done:** the runtime check moved to `checks/not_in_wheel/1133.py`, outside the matrix. #1133 is listed in `data/golden_skips.json` as `FIX_NOT_IN_WHEEL`.
 
@@ -62,7 +62,7 @@ Common facts:
 - The freshness-guard fix was never merged. On dev, `modules/brain/runtime/verification/policy.py:215-226` `_has_freshness_domain_evidence` still returns `True` for any domain without a canonical tool (L221-222). The title-bug check is therefore right to report BUG.
 - `status:awaiting-release` was applied for #796, which fixes a different defect found in the same thread. That fix is in the wheel: `postprocess_metadata.py:193-197` reads `blocked_kind`/`denial_source` in the dev venv, and the 0.1.27 venv has the same code.
 
-**Check needs fixing: yes.** The label tracks #796, so the matrix check must test #796 and not the unapproved title bug.
+**Recommendation at the time:** The label tracks #796, so the matrix check must test #796 and not the unapproved title bug.
 
 **Done:** the title-bug check moved to `checks/not_in_wheel/478.py` (it still reports BUG on 0.1.27 and dev). The new `checks/478.py` feeds `_security_events_from_tool_results` NOT_FOUND/TIMEOUT/RATE_LIMITED/UPSTREAM_ERROR results and checks that a legacy `policy_denied` code still records a policy event. Verified: 0.1.23 rc 1, 0.1.24 rc 0, 0.1.27 rc 0. Matrix verdict in CI run 49626545939: FIXED, first fixed in 0.1.24.
 
@@ -85,7 +85,7 @@ Common facts:
 - Every #526 fix lives in `examples/`, `CHANGELOG.md` and `tests/`. None of that is in the wheel or the sdist.
 - `checks/526.py` reports BUG when the policy returns `REQUIRE_CONFIRM` for `transfer_to_researcher`, and FIXED only if `Handoff` gains `min_scope`/`idempotent` or the policy allows the call. The maintainer ruled both out of scope. So the check cannot flip on any release, and the label is misleading for anyone checking the wheel.
 
-**Check needs fixing: yes.** Replace the policy-decision probe with the actual acceptance point: deny output has no pause or waiting-thread guidance, and the target does not run. That needs `examples/sdk/delegation.py` from the release tag, run against the installed wheel with a scripted provider and `--approval deny`. Report BUG if the output contains "paused: the policy asks the operator". Report FIXED if it does not and the researcher ran 0 times. If that harness is too heavy, mark #526 as not checkable from the wheel.
+**Recommendation at the time:** Replace the policy-decision probe with the actual acceptance point: deny output has no pause or waiting-thread guidance, and the target does not run. That needs `examples/sdk/delegation.py` from the release tag, run against the installed wheel with a scripted provider and `--approval deny`. Report BUG if the output contains "paused: the policy asks the operator". Report FIXED if it does not and the researcher ran 0 times. If that harness is too heavy, mark #526 as not checkable from the wheel.
 
 **Done:** marked not checkable from the wheel. The old check is in `checks/not_in_wheel/526.py`, and #526 is listed as `FIX_NOT_IN_WHEEL`.
 
@@ -114,7 +114,7 @@ Common facts:
 | 0.1.27 | True | 4 keys: `git/branch_force_delete`, `git/reset_hard`, `git/stash_clear`, `git/stash_drop` (FIXED) |
 | dev | True | same 4 keys (FIXED) |
 
-**Check needs fixing: yes.** Exact change to `checks/678.py`:
+**Recommendation at the time:** Exact change to `checks/678.py`:
 - Remove the `hardcoded` and `callers` conditions, which test outcomes the maintainer declined.
 - Keep the "package removed → FIXED" branch.
 - BUG (exit 1) if the package `__doc__` lacks "no in-tree production caller", or if `approval.default_criteria_registry()` raises (catch `FileNotFoundError`/`OSError`), or if it returns fewer than these 4 keys: `("git","reset_hard")`, `("git","branch_force_delete")`, `("git","stash_clear")`, `("git","stash_drop")`.
@@ -140,7 +140,7 @@ This flips at the first release containing `060ec95d`. The tracker says that is 
 - `checks/779.py` reports FIXED only if a field is removed or read outside `base/config`. The maintainer ruled both out, so the check will report BUG forever.
 - The docs fix is in the release source. `docs/configuration-compatibility.md` at `v0.1.27` has both field sections, `CONTEXT_IMPROVEMENT_NOTE_LIMIT = 6` (L19) and "no current in-tree runtime note-selection path reads it" (L35).
 
-**Check needs fixing: yes.** Point it at the docs instead of runtime. Fetch `docs/configuration-compatibility.md` at the release tag. Report FIXED when it contains `self_improvement.max_applied_notes`, `self_improvement.min_token_overlap`, `CONTEXT_IMPROVEMENT_NOTE_LIMIT` and "no current in-tree runtime note-selection path reads it". Or mark #779 as not checkable from the wheel.
+**Recommendation at the time:** Point it at the docs instead of runtime. Fetch `docs/configuration-compatibility.md` at the release tag. Report FIXED when it contains `self_improvement.max_applied_notes`, `self_improvement.min_token_overlap`, `CONTEXT_IMPROVEMENT_NOTE_LIMIT` and "no current in-tree runtime note-selection path reads it". Or mark #779 as not checkable from the wheel.
 
 **Done:** marked not checkable from the wheel. The old check is in `checks/not_in_wheel/779.py`, and #779 is listed as `FIX_NOT_IN_WHEEL`.
 
@@ -158,7 +158,7 @@ This flips at the first release containing `060ec95d`. The tracker says that is 
 - `checks/790.py` reports BUG unless the converter takes a limit argument or `modules/brain` reads `agent_loop_tool_result_max_chars`. Both are out of scope by maintainer decision, so the check cannot flip.
 - What #802 added is visible in the wheel: `action_result_to_tool_message` puts `payload["truncation"]` (`messages.py:273` on dev) with `truncated`, `field_count` and per-field `{path, kind, kept, total}`.
 
-**Check needs fixing: yes.** Exact condition:
+**Recommendation at the time:** Exact condition:
 - Build the same 359,999-char `stdout` `ActionResult` and a small one (`stdout="hi"`).
 - FIXED (exit 0) if the big message JSON has `truncation.truncated is True`, a `truncation.fields` entry with `path == "outputs.stdout"`, `kept == TOOL_MESSAGE_STRING_LIMIT` (1200) and `total == len(stdout)`, the kept `outputs.stdout` is at most 1200 + `len("...[truncated]")`, and the small message has no `truncation` key.
 - Otherwise BUG (exit 1). Drop the `takes_limit`/`reads_knob` conditions.
@@ -187,7 +187,7 @@ Verified with a corrected copy run through `runner.run_once`:
 **Category: (a). The help-text fix is in the wheel, but the check expects the runtime override the maintainer rejected.**
 - `checks/968.py` reports BUG when `--demo run` with an ollama config still calls ollama. That is now the documented behaviour ("Subcommands such as `run` ignore it and keep the configured provider"), so the check cannot flip.
 
-**Check needs fixing: yes.** Exact condition:
+**Recommendation at the time:** Exact condition:
 - Run `python -m openminion --help` and collapse whitespace. Help is fixed if it contains "Bare `openminion` launch only" and "Subcommands such as `run` ignore it", and not "without external credentials".
 - Run `python -m openminion --demo --no-interactive run "Reply with OK"` in the fresh home with no config. Run is correct if rc == 2 and stderr contains "config file not found".
 - FIXED (exit 0) if both hold, otherwise BUG (exit 1). No ollama config or closed port needed.
@@ -217,7 +217,7 @@ Verified with a corrected copy run through `runner.run_once`:
 - No `src/` file changed, so the wheel cannot differ. `checks/1005.py` reports FIXED only if an empty list publishes nothing or is rejected. The maintainer refused both, so the check will report BUG forever.
 - The docs are in the release source. `docs/runtime-surfaces.md` at `v0.1.27` L261-265: "An omitted or empty `include_tools` places no include restriction ..." (absent at `v0.1.26`).
 
-**Check needs fixing: yes.** Invert it to pin the accepted contract, or check the docs. Contract version: FIXED (exit 0) if omitted, `[]` and `["*"]` publish the same set, `["time.*"]` publishes only `time.*`, an exclude pattern removes a matched tool, and `enabled: false` with a non-empty include publishes nothing. That passes on every version that has this code, so it only shows "no regression". To track the label, check `docs/runtime-surfaces.md` at the release tag for "An omitted or empty `include_tools` places no include restriction" instead. That gives BUG on ≤0.1.26 and FIXED on 0.1.27.
+**Recommendation at the time:** Invert it to pin the accepted contract, or check the docs. Contract version: FIXED (exit 0) if omitted, `[]` and `["*"]` publish the same set, `["time.*"]` publishes only `time.*`, an exclude pattern removes a matched tool, and `enabled: false` with a non-empty include publishes nothing. That passes on every version that has this code, so it only shows "no regression". To track the label, check `docs/runtime-surfaces.md` at the release tag for "An omitted or empty `include_tools` places no include restriction" instead. That gives BUG on 0.1.26 and earlier and FIXED on 0.1.27.
 
 **Done:** marked not checkable from the wheel. The old check is in `checks/not_in_wheel/1005.py`, and #1005 is listed as `FIX_NOT_IN_WHEEL`.
 

@@ -40,9 +40,13 @@ def _python(venv: Path) -> Path:
 
 
 def tail(s: str, n: int = TAIL) -> str:
-    """Last n chars, minus the cut first line, so a cut inside "DEBUG: ..." cannot start a line with "BUG:"."""
-    cut = s[-n:]
-    return cut.partition("\n")[2] if len(s) > n and "\n" in cut else cut
+    """Last n chars. A line the cut lands in keeps its first 20 chars, so "BUG: <2000 chars>" keeps its marker
+    and a cut inside "DEBUG: ..." cannot start a line with "BUG:"."""
+    if len(s) <= n:
+        return s
+    start = len(s) - n
+    head = s[s.rfind("\n", 0, start) + 1:start]
+    return (head if len(head) <= 20 else head[:20] + "...") + s[start:]
 
 
 def _run_holding(cmd: list[str], lock: Path) -> None:
@@ -135,7 +139,9 @@ def _kill_tree(p: subprocess.Popen) -> None:
 def scrub(text: str, tmp: str) -> str:
     """Drop local paths (the run's temp dir, the temp root, the home dir) so stored output names no user."""
     for path, mark in ((tmp, "<tmp>"), (tempfile.gettempdir(), "<tmp>"), (str(Path.home()), "~")):
-        text = text.replace(path, mark)
+        if len(path) > 1:  # HOME=/ must not turn every "/" into "~"
+            for form in {path, path.replace("\\", "/"), path.replace("\\", "\\\\")}:  # as printed, and as repr() prints it
+                text = text.replace(form, mark)
     return text
 
 
@@ -145,8 +151,9 @@ def run_once(script: Path, version: str, timeout: int = 300) -> Run:
         # Fresh home per run so no state leaks between versions or repeats; -I drops PYTHON* vars, user site, script dir.
         # Output goes to files, not pipes: a leftover grandchild holding a pipe must not hide a finished check's output.
         t = time.monotonic()
-        with open(Path(tmp, ".out"), "w+", encoding="utf-8", errors="replace") as fo, \
-                open(Path(tmp, ".err"), "w+", encoding="utf-8", errors="replace") as fe:
+        # The capture files live in the temp root, not in the check's cwd where it could list or clean them.
+        with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as fo, \
+                tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as fe:
             p = subprocess.Popen([str(py), "-I", str(script.resolve())], cwd=tmp, env=check_env(tmp),
                                  stdout=fo, stderr=fe, start_new_session=os.name != "nt")
             try:
@@ -154,7 +161,11 @@ def run_once(script: Path, version: str, timeout: int = 300) -> Run:
             except subprocess.TimeoutExpired:
                 rc = None
             _kill_tree(p)  # always: on POSIX the session kill also reaps orphans
-            p.wait()
+            try:
+                p.wait(timeout=30)
+            except subprocess.TimeoutExpired:  # taskkill refused (access denied): do not hang the matrix
+                p.kill()
+                p.wait()
             fo.seek(0)
             fe.seek(0)
             out, err = scrub(fo.read(), tmp), scrub(fe.read(), tmp)

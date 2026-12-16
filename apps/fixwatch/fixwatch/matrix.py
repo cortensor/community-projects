@@ -36,7 +36,7 @@ def load(issue: int, source: str) -> dict:
 
 def save(issue: int, rec: dict, source: str) -> None:
     (RESULTS / source).mkdir(parents=True, exist_ok=True)
-    (RESULTS / source / f"{issue}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    (RESULTS / source / f"{issue}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8", newline="\n")
 
 
 def run_issue(issue: int, script: Path, versions: list[str], source: str, repeats: int = 3, log=print) -> dict:

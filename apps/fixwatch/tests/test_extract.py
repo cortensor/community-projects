@@ -184,10 +184,83 @@ def test_attempts_are_scrubbed_of_home_path():
 def test_ollama_preflight_refuses_small_context(monkeypatch, tmp_path):
     from fixwatch import cli
     (tmp_path / ".openminion").mkdir()
-    (tmp_path / ".openminion" / "agents.json").write_text(json.dumps({"providers": {"ollama": {"model": "m"}}}))
+    (tmp_path / ".openminion" / "agents.json").write_text(json.dumps({
+        "default_agent": "a", "providers": {"ollama": {"model": "m"}, "groq": {}},
+        "agents": {"a": {"provider": "ollama", "model_connections": {"c": {"models": ["big"]}}},
+                   "g": {"provider": "groq"}}}))
     monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
-    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: 4096)
+    seen = []
+    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: seen.append(m) or 4096)
     with pytest.raises(SystemExit, match="num_ctx 4096"):
         cli.preflight()
+    assert seen == ["big"]  # the agent's own model, not the provider default
     monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: 12288)
     cli.preflight()
+
+
+def test_preflight_only_checks_an_ollama_agent(monkeypatch, tmp_path):  # M1, L7
+    from fixwatch import cli
+    (tmp_path / ".openminion").mkdir()
+    (tmp_path / ".openminion" / "agents.json").write_text(json.dumps({
+        "default_agent": "a", "providers": {"ollama": {"model": "m"}},
+        "agents": {"a": {"provider": "ollama"}, "g": {"provider": "groq"}}}))
+    monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
+
+    def down(m, b):
+        raise OSError("refused")
+    monkeypatch.setattr(cli, "ollama_ctx", down)
+    cli.preflight("g")  # a groq agent never touches Ollama
+    with pytest.raises(SystemExit, match="cannot read Ollama"):
+        cli.preflight()
+    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: None)
+    cli.preflight()  # Modelfile sets no num_ctx: warn, do not refuse
+
+
+def _cli_home(tmp_path, monkeypatch):
+    from fixwatch import cli
+    for k in ("ISSUES", "ISSUES_FULL", "FIXES", "EXTRACT_LOG", "REFUSALS", "GOLDEN_SKIPS"):
+        monkeypatch.setattr(cli, k, tmp_path / "data" / f"{k}.json")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setitem(cli.SOURCES, "agent", tmp_path / "checks" / "agent")
+    (tmp_path / "data").mkdir()
+    cli.ISSUES.write_text(json.dumps([{"number": 7, "title": "t", "createdAt": "2026-01-01T00:00:00Z"}]))
+    return cli
+
+
+def test_provider_outage_keeps_the_check_and_its_results(tmp_path, monkeypatch):  # M2
+    cli = _cli_home(tmp_path, monkeypatch)
+    check, res = tmp_path / "checks" / "agent" / "7.py", tmp_path / "results" / "agent" / "7.json"
+    for f in (check, res):
+        f.parent.mkdir(parents=True)
+        f.write_text("x")
+    monkeypatch.setattr(cli, "preflight", lambda agent_id=None: None)
+    out = extract.CheckScript(issue=7, status="NO_RUNNABLE_REPRO", reason="agent never ran a check; reply: 'provider error: 503'")
+    monkeypatch.setattr(extract, "extract", lambda *a, **k: out)
+    args = type("A", (), {"issue": 7, "auto_approve": False, "agent": None})()
+    cli.cmd_extract(args)
+    assert check.exists() and res.exists() and not cli.REFUSALS.exists()
+    out = extract.CheckScript(issue=7, status="NO_RUNNABLE_REPRO", reason="agent never ran a check; reply: 'no repro'")
+    cli.cmd_extract(args)
+    assert not check.exists() and not res.exists() and "7" in json.loads(cli.REFUSALS.read_text())
+
+
+def test_agree_ignores_results_of_changed_checks_and_writes_lf(tmp_path, monkeypatch):  # M5
+    from fixwatch import report
+    from fixwatch.matrix import check_sha
+    from fixwatch.verdict import verdict
+    cli = _cli_home(tmp_path, monkeypatch)
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    (tmp_path / "releases.json").write_text(json.dumps({"0.1.26": "x", "0.1.27": "y"}))
+    row = {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"}
+    for src, folder in (("agent", "checks/agent"), ("golden", "checks")):
+        (tmp_path / folder).mkdir(parents=True, exist_ok=True)
+        (tmp_path / "results" / src).mkdir(parents=True)
+        for n in (1, 2):
+            s = tmp_path / folder / f"{n}.py"
+            s.write_text(f"print({n})\n")
+            (tmp_path / "results" / src / f"{n}.json").write_text(json.dumps(
+                {"issue": n, "outcome": row, "verdict": verdict(row), "check_sha": check_sha(s)}))
+    (tmp_path / "checks" / "agent" / "2.py").write_text("print('rewritten')\n")  # re-extracted, matrix not rerun
+    cli.cmd_agree(None)
+    md = (tmp_path / "AGREEMENT.md").read_bytes()
+    assert b"both an agent and a golden matrix result: **1**" in md and b"\r\n" not in md

@@ -42,6 +42,9 @@ def test_vkey_accepts_newer_minor_and_prerelease():
     assert vkey("0.2.0") > vkey("0.1.27") and vkey("0.1.28rc1") > vkey("0.1.27")
 
 
+OPEN = {1: {}, 2: {}, 3: {}}  # issues still open in data/issues.json
+
+
 def _results(tmp_path, monkeypatch, rows, source="agent"):
     """Write results/<source>/N.json plus matching checks; returns the checks folder."""
     from fixwatch.matrix import check_sha
@@ -63,7 +66,7 @@ def _results(tmp_path, monkeypatch, rows, source="agent"):
 def test_report_stale_count_and_no_double_count(tmp_path, monkeypatch):
     _results(tmp_path, monkeypatch, {1: {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"},
                                      2: {"0.1.27": "FIXED", "dev": "BUG"}, 3: {"0.1.27": "BUG", "dev": "BUG"}})
-    text = report.build({}, {3: {"status": "NO_RUNNABLE_REPRO", "reason": "x"}}, "agent")
+    text = report.build(OPEN, {3: {"status": "NO_RUNNABLE_REPRO", "reason": "x"}}, "agent")
     assert "still labelled awaiting-release: 1." in text
     assert "NO_RUNNABLE_REPRO" not in text  # issue 3 has a result, so its refusal is not counted again
     assert "Each cell is 3 runs" in text
@@ -74,7 +77,7 @@ def test_report_skips_results_of_deleted_or_changed_checks(tmp_path, monkeypatch
                                               2: {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"}})
     (checks / "1.py").unlink()  # extract refused and deleted the script
     (checks / "2.py").write_text("print('new')\n")  # re-extract wrote different code
-    text = report.build({}, {1: {"status": "CANNOT_REPRODUCE", "reason": "tautology"}}, "agent")
+    text = report.build(OPEN, {1: {"status": "CANNOT_REPRODUCE", "reason": "tautology"}}, "agent")
     assert "#1](" not in text and "#2](" not in text and "still labelled" not in text
     assert "| #1 | CANNOT_REPRODUCE |" in text  # the refusal now shows instead of the old verdict
 
@@ -85,8 +88,9 @@ def test_report_marks_incomplete_rows_and_install_errors(tmp_path, monkeypatch):
     rec = json.loads((tmp_path / "results/agent/1.json").read_text())
     rec["install_error"] = {"0.1.26": "boom"}
     (tmp_path / "results/agent/1.json").write_text(json.dumps(rec))
-    text = report.build({}, {}, "agent")
+    text = report.build(OPEN, {}, "agent")
     assert "INCOMPLETE (missing: dev)" in text and "INCOMPLETE (missing: 0.1.27)" in text
+    assert "| INCOMPLETE | 2 |" in text and "| INCOMPLETE (missing: dev) |  |" in text  # L1: counted, no fixed-in
     head = text.split("## Matrix")[0]
     assert "| FIXED |" not in head and "STILL_REPRODUCES" not in head and "still labelled" not in head
     assert "| inst |" in text and "inst = install failed" in text
@@ -134,19 +138,21 @@ def test_check_sha_ignores_crlf(tmp_path):
     assert check_sha(lf) == check_sha(crlf)
 
 
-def test_tail_drops_the_cut_first_line():
-    assert runner.tail("DEBUG: x\nok", 9) == "ok"  # the cut landed in "DEBUG:" -> "EBUG: x" must not survive
+def test_tail_keeps_the_start_of_the_cut_line():
+    assert runner.tail("DEBUG: x\nok", 9) == "DEBUG: x\nok"  # the cut landed in "DEBUG:" -> "EBUG: x" must not survive
+    assert not has_marker(runner.tail("DEBUG: " + "z" * 500 + "\nok", 100), "BUG")
     assert not has_marker(runner.tail("DEBUG: abc\nFIXED: y", 15), "BUG")
     assert runner.tail("short") == "short"
-    long_bug = "BUG: " + "x" * 2000  # M3: no newline in the cut part keeps the text
-    assert runner.tail(long_bug) == long_bug[-runner.TAIL:] and runner.tail("setup\nBUG: " + "y" * 400, 300) == "y" * 300
+    long_bug = "BUG: " + "x" * 2000  # M3
+    assert runner.tail(long_bug) == long_bug[:20] + "..." + long_bug[-runner.TAIL:]
+    assert runner.tail("setup\nBUG: " + "y" * 400, 300) == "BUG: " + "y" * 15 + "..." + "y" * 300
 
 
 def test_long_bug_line_still_counts_as_proof():  # M3
     from fixwatch.extract import decide
     out = "BUG: " + "z" * 600
     r = decide(1, "0.1.18", [{"version": "0.1.18", "rc": 1, "stdout": out, "code": "c"}], "")
-    assert r.status == "READY" and len(r.attempts[0]["stdout"]) == 300
+    assert r.status == "READY" and len(r.attempts[0]["stdout"]) == 323 and has_marker(r.attempts[0]["stdout"], "BUG")
 
 
 def test_scrub_removes_home_and_temp_paths(tmp_path):
@@ -177,3 +183,38 @@ def test_install_failure_raises_called_process_error(tmp_path):
         assert e.returncode == 3 and e.stderr == "nope"
     else:
         raise AssertionError("no error")
+
+
+def test_report_and_acceptance_leave_out_closed_issues(tmp_path, monkeypatch):  # M6
+    row = {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"}
+    _results(tmp_path, monkeypatch, {1: row, 2: row}, source="golden")
+    text = report.build({1: {"title": "t"}}, {}, "golden")
+    assert "#2](" not in text and "still labelled awaiting-release: 1." in text and "since the run: #2." in text
+    acc = report.acceptance({1: {"title": "t"}}, {})
+    assert acc.startswith("# Acceptance evidence\n\n1 open") and "#2](" not in acc
+
+
+def test_acceptance_counts_regressed_then_fixed_like_the_report(tmp_path, monkeypatch):  # L2
+    _results(tmp_path, monkeypatch, {1: {"0.1.25": "FIXED", "0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"}},
+             source="golden")
+    assert "## First shipped in 0.1.27 (1)" in report.acceptance({1: {}}, {})
+
+
+def test_tail_keeps_a_long_bug_line_that_ends_in_newline():  # M4
+    assert has_marker(runner.tail("BUG: " + "x" * 2000 + "\n"), "BUG")
+    assert classify(Run("x", 1, 0, runner.tail("setup\nBUG: " + "x" * 2000 + "\n"), "", "s")) == "BUG"
+
+
+def test_scrub_removes_repr_form_of_windows_paths():  # M3
+    from pathlib import Path
+    home = Path.home()
+    text = runner.scrub(repr(str(home / "x")) + " " + str(home / "y"), "zz")
+    assert str(home) not in text and str(home).replace("\\", "\\\\") not in text and "~" in text
+    assert runner.scrub("a/b", "/") == "a/b"  # a root path is not scrubbed into every "/"
+
+
+def test_check_cwd_holds_no_capture_files(tmp_path, monkeypatch):  # L3
+    monkeypatch.setattr(runner, "ensure_env", lambda v: Path(sys.executable))
+    s = tmp_path / "c.py"
+    s.write_text("import os\nprint('BUG:', os.listdir('.'))\nraise SystemExit(1)\n")
+    assert runner.run_once(s, "0.1.27", timeout=30).stdout_tail.strip() == "BUG: []"
