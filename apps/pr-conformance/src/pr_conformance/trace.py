@@ -1,9 +1,10 @@
-"""Write the OpenMinion turn stream to a file, one JSON object per line.
+"""Write a run's progress events to a file, one JSON object per line.
 
-The agent forwards every turn-stream chunk (``openminion.turn-stream.v1``) to a
-callback. This module turns that callback into a file a judge or a maintainer can
-open after the run: the same events, in order, with the schema version on every
-line.
+``Agent.run_stream(..., on_delta=...)`` forwards the runtime's progress events,
+which in 0.1.26 are ``openminion.phase-status.v1`` records rather than the
+``openminion.turn-stream.v1`` chunks (see BUILDING_BLOCKS_TESTED.md). This module
+turns that callback into a file a judge or a maintainer can open after the run:
+the same events, in order, with the schema version on every line.
 
 It deliberately imports nothing from OpenMinion, so the writer is testable with
 plain objects and no profile, key or network.
