@@ -21,9 +21,12 @@
 4. **We followed our own advice, and it went only so far.** A revised copy with the three checks in its
    Skill Card got all of them to the model, and checks passed went from 22% to 50%, 58% and 58% over three
    revisions. Two rules were now mostly followed (13 of 16); the third, "2-5 checkpoints", was not, even
-   with "never more" in the card: the model writes as many stages as the task seems to need. Every
-   revision still failed, and we kept it that way: no lower pass mark, no friendlier judge. A rehearsal
-   tool is only worth something if a FAIL stays a FAIL.
+   with "never more" in the card: the model writes as many stages as the task seems to need. Every revision
+   still failed, and we kept it that way: no lower pass mark, no friendlier judge. A rehearsal tool is only
+   worth something if a FAIL stays a FAIL. Then we wrote a skill for the budget from the start
+   (`release-notes-compact`: two steps and three one-line checks in the card, 104 tokens). All of it
+   reached the model, and it passed both live runs (8 of 8 picks and 11 of 12 checks each time). So the
+   advice works when the task fits in that space; the price is a skill that small.
 
 5. **The front matter you write is not all the front matter that is read.** `description` and
    `when_to_use` are natural places to say when a skill applies, but the picker is shown the name,
@@ -45,7 +48,7 @@
    wording. That is brittle by nature, so it lives in one small module (`observe.py`), the version is
    pinned in `pyproject.toml`, and every report records the OpenMinion version it ran against.
 
-9. **Check what the user saw, not only what the model said.** In 12 of 48 live turns the model wrote a
+9. **Check what the user saw, not only what the model said.** In 15 of 64 live turns the model wrote a
    full answer and OpenMinion showed a canned "please restate the task" line instead, while
    `run_state` said `completed`; in 3 more the user got the model's tool call as raw JSON. Comparing the
    model's `respond` call with `result.text` was the only way to notice. Typed output needs the same care: in 2 of 9 gradings OpenMinion swapped the judge's

@@ -20,6 +20,10 @@ this repo).
 4. **`rehearse admit` refuses it** (exit code 1): only a passing rehearsal can switch a skill on.
 5. A closing card with the findings filed upstream.
 
+The video was made before our first passing rehearsal (16 Dec, evening): a short `release-notes-compact`
+skill passed two live runs and `rehearse admit` switched it on. Those runs are not in the video; the first
+one's recording is in the repo and replays to PASS with no key (README, Quick start, step 2).
+
 ## How it was made
 
 Every terminal scene is a real command, recorded on 15 Dec 2026 with

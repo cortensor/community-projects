@@ -49,7 +49,11 @@ def test_admit_only_passing_reports(tmp_path, plan_checkpoints, monkeypatch) -> 
         shown = ws.show("plan-checkpoints")
         assert shown.get("status") == "verified"
 
-        again = runner.invoke(app, ["admit", _report(tmp_path, skill_md), "--yes"])  # replaces the active version
+        # A plan names its skill relative to itself (`../skills/...`), and OpenMinion's ingest refuses paths
+        # containing "..", so admit has to resolve the path first. This one also replaces the active version.
+        dotted = plan_checkpoints.parent / ".." / plan_checkpoints.parent.name / plan_checkpoints.name / "SKILL.md"
+        assert ".." in str(dotted) and dotted.is_file()
+        again = runner.invoke(app, ["admit", _report(tmp_path, dotted), "--yes"])
         assert again.exit_code == 0, again.output
     finally:
         rec.stop()

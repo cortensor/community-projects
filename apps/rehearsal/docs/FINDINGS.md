@@ -3,7 +3,14 @@
 What Rehearsal found while testing OpenMinion's skills building block. "New" means we found no
 matching report among OpenMinion's 355 issues on 13 Dec 2026. Each finding has reproduction steps.
 Filed upstream on 15 Dec 2026: F1 as openminion#1184, F2 as #1185, F3 as #1186 and F4 as #1187; the live
-numbers for F6 were added to #719 (links at the end). F7 is not filed yet.
+numbers for F6 were added to #719 (links at the end). F7 followed on 16 Dec as #1219.
+
+**OpenMinion 0.1.27** came out on 15 Dec 2026, after our runs. Apart from the version number, its only
+code changes are five files under `modules/brain/` about recovering when a plan is missing
+([comparison](https://github.com/openminion/openminion/compare/v0.1.26...v0.1.27)). The code behind
+F1–F5 (context budgets, the skill snippet, skill ingestion and selection, the skill CLI, the SDK result)
+is the same, and so is the task-entry code the OpenMinion team traced for F6. We have not re-run the live
+rehearsals on 0.1.27.
 
 Two sources:
 
@@ -20,7 +27,11 @@ Two sources:
   the same result.
 - **Following our own advice:** three more live runs, 15 Dec 2026, of a revised copy of the skill with
   the same requests (`examples/rehearsals/plan-checkpoints-revised.yaml`): 24 more turns. The last run's
-  recording is in the repo too. Results in [the last section](#following-our-own-advice-a-revised-copy-of-the-skill).
+  recording is in the repo too. Results in [Following our own advice](#following-our-own-advice-a-revised-copy-of-the-skill).
+- **A skill written to fit:** two live runs, 16 Dec 2026, of a short skill of our own
+  (`examples/rehearsals/release-notes-compact.yaml`): 16 more turns. Both pass. Run 1's recording is in the
+  repo. Results in
+  [the last section](#a-skill-written-to-fit-passes-16-dec).
 
 ## Live rehearsals at a glance
 
@@ -205,7 +216,8 @@ nothing is raised, so an app cannot tell its user got a canned line instead of a
 should-skip requests alike; the discarded answers were complete, 237 to 4,137 characters. All 6
 replaced replies carried `task_update: {"operation": "start", "expected_revision": 0, "user_quote": …}`
 with no `objective`; all 16 answers that got through included one. The three later runs of the revised
-skill (below) lost 6 more of 24 answers (2 per run) with the same trigger: 12 of 48 live turns in all.
+skill (below) lost 6 more of 24 answers (2 per run) with the same trigger: 12 of 48 live turns in all. The
+compact skill's two runs (16 Dec, last section) lost 3 more of 16, the same way: 15 of 64.
 
 **Likely cause** (first reported on #719). In the `respond` schema OpenMinion sends to the model, `task_update.required` is
 `["operation", "expected_revision", "user_quote"]`. `objective` is optional in the schema; only the
@@ -259,10 +271,13 @@ them from the judge model's reply in the recording.
 shows "canned reply" for `onboarding-redo` and `release-notes`; the recording holds the model's original
 `respond` calls.
 
-## F7 — The user sometimes sees the model's raw tool call instead of its answer (new; not filed yet)
+## F7 — The user sometimes sees the model's raw tool call instead of its answer (new; filed as openminion#1219)
 
 We searched OpenMinion's issues on 15 Dec 2026 ("raw JSON", "tool call as text", "respond not called" and
-similar) and found no report of this.
+similar) and found no report of this. Searching again before filing on 16 Dec, we found a related report,
+[openminion#1141](https://github.com/openminion/openminion/issues/1141) (13 Dec): Gemma 4's own
+`call:respond{…}` syntax leaking in subagent runs. Ours is a different shape from a different model in a
+plain `Agent` turn, so we filed it separately as [#1219](https://github.com/openminion/openminion/issues/1219) and linked the two.
 
 **What happens.** On the answer turn OpenMinion offers the model its `respond` tool with
 `tool_choice: "auto"`. `gpt-oss-120b` often answers in text instead of a native tool call, and OpenMinion
@@ -291,7 +306,11 @@ a warning explains it. The judge grades the text the user saw.
 
 **Reproduce.** `rehearse replay examples/rehearsals/plan-checkpoints-revised.yaml examples/recordings/plan-checkpoints-revised.jsonl`
 shows "raw JSON" for `onboarding-redo`; the model's reply is in lane `case:onboarding-redo`, seq 14, of
-the recording.
+the recording (line 15). Without a model: OpenMinion's own text parser reads the wrapped form
+`{"tool_calls": [...]}` as a `respond` call but returns no call for the bare arguments, and its leak
+detector does not flag them; the ten-line script is in #1219. In `modules/llm/providers/tool_calling/contracts.py`,
+`_infer_single_tool_call_from_schema_payload` infers only `file.write` and `exec.run` from bare arguments.
+These functions are the same on OpenMinion's `main` and `dev` branches as of 16 Dec.
 
 ## Already known (seen again, not counted as ours)
 
@@ -303,13 +322,14 @@ the recording.
 - openminion#1087 (cause) and #1170 (symptom): "closure judgment unavailable" when the closure judge's
   `final_answer` is JSON; seen in the judge (see F6).
 
-## Filed upstream (15 Dec 2026, as Nailer)
+## Filed upstream (15–16 Dec 2026, as Nailer)
 
 All four issues were triaged by an OpenMinion team member on 15 Dec and labelled
 `status:maintainer-investigation`; their replies are summarised under F1–F4. None is approved for a fix
 yet (they asked for bounded proposals, and brain/core changes are on hold), so we have opened no fix PRs.
 The same team member also checked our evidence on #719 and #1170 against their code and confirmed both
 mechanisms (see F6); for #1170, another contributor has since opened fix PR #1194, which is under review.
+F7 was filed on 16 Dec as [#1219](https://github.com/openminion/openminion/issues/1219).
 
 On 16 Dec we corrected our own figures in public: [on #1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) (the block is ~120 tokens, not
 ~150, with the corrected sizes and counts) and [on #1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (the exact list of 23 skills, with
@@ -320,10 +340,11 @@ figures for the 22 examples alone).
 - F3: [openminion#1186](https://github.com/openminion/openminion/issues/1186): the picker is not shown front-matter `when_to_use`, and `description` only as a fallback
 - F4: [openminion#1187](https://github.com/openminion/openminion/issues/1187): `AgentRunResult` does not say which skill was selected (enhancement)
 - F6: [live numbers added to #719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067); the mechanism was [confirmed by the team](https://github.com/openminion/openminion/issues/719#issuecomment-7737360072) on 15 Dec
-
 - F6, typed judge: [evidence on #1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594): the recorded request/response, schema and manifest, plus an
   offline check showing #1087's decoder breaks the closure judge's `final_answer`; [confirmed by the team](https://github.com/openminion/openminion/issues/1170#issuecomment-7737358950)
   on 15 Dec, and the subject of another contributor's fix PR [#1194](https://github.com/openminion/openminion/pull/1194)
+- F7: [openminion#1219](https://github.com/openminion/openminion/issues/1219): a text reply holding only the `respond` arguments reaches the user as raw
+  JSON (16 Dec, with a model-free repro; related to #1141)
 
 ## Following our own advice: a revised copy of the skill
 
@@ -368,3 +389,48 @@ format line, which pushed Step 1 past the cut.
   pass mark or change the judge to get a PASS.
 - Limits: four graded plans per run, one model, and the judge is the same model. One run's percentage can
   move by a check or two, so read the trend, not the exact numbers.
+
+## A skill written to fit passes (16 Dec)
+
+F1 says the model sees about 120 tokens of a selected skill, and only its Skill Card and steps, never the
+`# Checks` section. So we wrote a short skill to that budget, `examples/skills/release-notes-compact/` (our
+own, MIT): two steps and three one-line checks, with the checks repeated in the Skill Card. The whole
+block is 104 tokens. `rehearse check` shows all 5 parts reaching the model word for word, and the skill
+passes OpenMinion's portable-format check.
+
+Its plan (`examples/rehearsals/release-notes-compact.yaml`) has 8 requests: 4 that should use the skill
+(one of them with no release-notes words) and 4 that should not, two of them traps (a planning request,
+and standup notes that mention "release notes"). The neighbours are `plan-checkpoints-revised` and
+`meeting-notes`. The pass marks are the same as above: 80% right picks, 75% of the skill's checks.
+
+| | run 1 (recording in the repo) | run 2 |
+|---|---|---|
+| picked at the right times | 8 of 8 | 8 of 8 |
+| what reached the model when the skill was picked | the whole skill: 5 of 5 parts, word for word | same |
+| answers OpenMinion replaced with a canned reply | 2 of 8 (two the skill should skip) | 1 of 8 (the v2.4 notes) |
+| skill checks passed (answers the model wrote) | 11 of 12 | 11 of 12 |
+| the check that failed | the v2.4 notes kept "(Project Falcon)" | the request with no release-notes words got a plain list, without New / Improved / Fixed |
+| gradings read from the judge model's own reply (#1170) | 1 of 4 | 1 of 4 |
+| prompt tokens per request (provider-reported) | ~9,725 | ~8,734 |
+| calls the provider throttled (429, retried) | 1 of 30 | 0 of 23 |
+| verdict | **PASS** | **PASS** |
+
+Both failed checks are real. In run 1 the v2.4 notes kept "(Project Falcon)", a code name the skill says to
+drop; in run 2 the request with no release-notes words got a plain bullet list, without the three headings.
+F6 still happened: in run 2 OpenMinion replaced the v2.4 notes with its canned reply, so that user would not
+have seen them, although the model's own answer passed all three checks.
+
+With run 1's report as evidence, `rehearse admit` switched the skill on in a throwaway OpenMinion
+home, and `openminion skill show release-notes-compact` gives status `verified`. Doing that for real found
+a bug in Rehearsal's own `admit`: OpenMinion refuses skill paths containing `..`, which every plan-relative
+path has. It is fixed in v0.1.2 (see RELEASE.md).
+
+**What this shows.**
+
+- When a skill fits what OpenMinion delivers, the skill's side works: the picker chose right in all 16
+  cases, both traps included, and the answers passed 22 of 24 checks the model could see.
+- It does not fix OpenMinion's own problems: canned replies replaced 3 of the 16 answers (F6), and 2 of 8
+  gradings had to be read from the judge model's own reply (#1170).
+- It also shows the cost of F1. To fit, this skill had to shrink to two steps and three one-line checks,
+  and an author cannot see that limit without measuring it. The planning skill above still fails.
+- Limits: one skill, two runs, one model, a short and well-defined task, and the judge is the same model.

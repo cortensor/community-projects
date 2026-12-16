@@ -563,7 +563,7 @@ def rehearse(
         report = Report(
             rehearsal_version=__version__, openminion_version=openminion.__version__, mode=recorder.mode,
             provider=provider, model=model, started_at=started.isoformat(), run_dir=str(run_dir),
-            skill_path=str(skill.path), skill_sha256=hashlib.sha256(skill.path.read_bytes()).hexdigest(),
+            skill_path=str(skill.path.resolve()), skill_sha256=hashlib.sha256(skill.path.read_bytes()).hexdigest(),
             skill_title=skill.title, skill_id=skill_id,
             skill_steps=skill.steps, skill_checks=checks, skill_tokens=skill.approx_tokens,
             neighbor_ids=[n.skill_id for n in neighbor_loads], load=load,

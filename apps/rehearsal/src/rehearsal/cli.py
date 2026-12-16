@@ -310,7 +310,7 @@ def admit(
     if data.get("mode") == "replay" and not (data.get("replay_matches") and data.get("inputs_verified")):
         _fail("a replay only counts as evidence when it reproduced its recording and the recording was made with "
               "this exact skill and plan; rehearse it live (`rehearse run`) or replay a matching recording", 1)
-    skill_md = Path(data["skill_path"])
+    skill_md = Path(data["skill_path"]).resolve()  # OpenMinion's `skill ingest` refuses paths containing ".."
     if not skill_md.is_file():
         _fail(f"the rehearsed skill file is not at {skill_md} any more; rehearse it again from where it is now", 1)
     if data.get("skill_sha256") and _sha256(skill_md) != data["skill_sha256"]:

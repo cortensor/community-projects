@@ -1,17 +1,17 @@
 # Building blocks tested
 
 OpenMinion `0.1.26` on Python 3.12, macOS. "Worked" means used in Rehearsal and covered by its tests
-(`pytest`: 49 tests, 6 of them through the real OpenMinion runtime) and by six live rehearsals on
-Cerebras `gpt-oss-120b` (48 turns, 171 model calls; three of OpenMinion's `plan-checkpoints` skill and
-three of our revised copy). Findings marked **new** were not in
+(`pytest`: 51 tests, 7 of them through the real OpenMinion runtime) and by eight live rehearsals on
+Cerebras `gpt-oss-120b` (64 turns, 224 model calls; three of OpenMinion's `plan-checkpoints` skill,
+three of our revised copy and two of a short skill written to fit). Findings marked **new** were not in
 OpenMinion's issue tracker when we searched it (355 issues, 13 Dec 2026); details and reproduction
 steps are in [docs/FINDINGS.md](docs/FINDINGS.md).
 
 | building block | how Rehearsal uses it | result |
 |---|---|---|
-| `Agent` + `Agent.run()` | the agent under test, one turn per practice request | worked, including 48 live turns |
+| `Agent` + `Agent.run()` | the agent under test, one turn per practice request | worked, including 64 live turns |
 | `agent_id` profiles + `skill_catalog` | three profiles in one config; judge and writer see no skills | worked; an unknown id gives an empty catalog and skips selection (verified: 0 picker calls for the judge) |
-| typed `output_type` (Pydantic) | `JudgeReport` from the judge, `DraftCases` from the case writer | worked, but live it raised `AgentOutputValidationError` in 2 of 9 gradings although the model's JSON was valid: OpenMinion's argument decoder turned the closure judge's JSON `final_answer` into a dict, so the turn ended in "closure judgment unavailable" (known: #1087; our evidence is on #1170); Rehearsal reads the verdicts from the model's reply |
+| typed `output_type` (Pydantic) | `JudgeReport` from the judge, `DraftCases` from the case writer | worked, but live it raised `AgentOutputValidationError` in 2 of 9 gradings (and in 1 of 4 in each run of the compact skill) although the model's JSON was valid: OpenMinion's argument decoder turned the closure judge's JSON `final_answer` into a dict, so the turn ended in "closure judgment unavailable" (known: #1087; our evidence is on #1170); Rehearsal reads the verdicts from the model's reply |
 | `approval_callback` | allow file tools in a sandbox, deny the rest, log every request | worked |
 | `ProviderError`, `TurnTimeoutError`, `AgentOutputValidationError` | per-case failure handling, one judge retry | worked |
 | `AgentRunResult.metadata` / `.stats` | call counts by purpose, token usage | worked, but values are JSON strings (`llm_call_counts_by_purpose`) — minor |
@@ -23,11 +23,11 @@ steps are in [docs/FINDINGS.md](docs/FINDINGS.md).
 | `openminion setup --provider custom-openai-compatible` | writes the throwaway config, pointed at the recorder | worked; needs `OPENAI_COMPATIBLE_API_KEY` set even for a local endpoint |
 | skill `test` | structural + portable-format check | reports **passed** while `portable_conformance.ok` is false — **new**, filed as #1185; by design unless `--require-portable` is given, the maintainers replied, and they are treating the output as unclear |
 | skill `ingest` | stages SKILL.md | drops `when_to_use`, `scopes_required`, `outputs` from OpenMinion's own example as unknown keys — **new**, filed as #1186 |
-| skill `admit` | switches the skill on with verification evidence and compare-and-swap | worked, including replacing an active version |
+| skill `admit` | switches the skill on with verification evidence and compare-and-swap | worked, including replacing an active version; live, it switched on the passing `release-notes-compact` (status `verified`) once we fixed a path bug on our side (OpenMinion refuses skill paths containing `..`) |
 | skill `show` | reads the per-mode snippets OpenMinion stored | worked; shows the whole recipe *is* stored |
-| LLM skill selection | the thing being rehearsed | live: 46 of 48 decisions right, no false picks; the choice is not exposed in the result or the timeline — **new**, filed as #1187 (Rehearsal reads it from the model traffic) |
+| LLM skill selection | the thing being rehearsed | live: 62 of 64 decisions right, no false picks; the choice is not exposed in the result or the timeline — **new**, filed as #1187 (Rehearsal reads it from the model traffic) |
 | skill snippet delivery | the recipe the model actually gets | cut to about 120 tokens in a plain SDK turn (`skills_tokens=120`); the Checks section never arrives (rules the Skill Card repeats do) — **new**, filed as #1184 and confirmed by the maintainers, who also found the plan phase leaves checks out by design; the headline finding, the same in every live turn |
-| provider presets | Cerebras / Groq / Gemini / Cortensor Portal / custom | Cerebras' free trial ran six full rehearsals at 15 s pacing (throttled calls were retried); Groq's free tier (8K tokens/min) is below one answer turn (~8K prompt tokens measured) — practical note |
+| provider presets | Cerebras / Groq / Gemini / Cortensor Portal / custom | Cerebras' free trial ran eight full rehearsals at 15 s pacing (throttled calls were retried); Groq's free tier (8K tokens/min) is below one answer turn (~8K prompt tokens measured) — practical note |
 
 ## Cortensor-specific
 

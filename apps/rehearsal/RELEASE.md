@@ -1,5 +1,20 @@
 # Release notes — `rehearsal`
 
+## v0.1.2 (2026-12-16)
+The first live PASS, and the bug it found.
+- **Fixed: `rehearse admit` on real reports.** A plan names its skill relative to itself (`../skills/...`),
+  and the report kept that path. OpenMinion's `skill ingest` refuses any path containing `..` ("Path contains
+  traversal sequences"), so `admit` failed on every passing report from `rehearse run` with plans laid out
+  like the bundled ones. Reports now store the resolved path, and `admit` resolves older ones. The admit test
+  passed before only because it used a clean absolute path; it now uses one with `..`.
+- **New example that passes.** `examples/skills/release-notes-compact` is a short skill written to fit
+  OpenMinion 0.1.26's ~120-token skill block, with its three checks repeated in the Skill Card;
+  `rehearse check` shows all of it reaching the model. Two live rehearsals on Cerebras `gpt-oss-120b`
+  (16 Dec) passed: each picked the skill right in 8 of 8 cases, and the answers passed 11 of 12 checks each
+  time (both failures are real: one answer kept the code name "Project Falcon", another left out the
+  headings). `rehearse admit` then switched it on, status `verified`. The first run's recording is in
+  `examples/recordings/` and replays to PASS with no key.
+
 ## v0.1.1 (2026-12-15)
 A strict review before submission found 27 bugs; checking the fixes found two more, and CI one more. All 30
 are fixed, each with a test (49 tests now, 6 of them through the real OpenMinion runtime).

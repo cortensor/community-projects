@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = [  # (plan, recording, made with input fingerprints?)
     ("plan-checkpoints.yaml", "plan-checkpoints.jsonl", False),                   # Rehearsal 0.1.0
     ("plan-checkpoints-revised.yaml", "plan-checkpoints-revised.jsonl", True),   # Rehearsal 0.1.1
+    ("release-notes-compact.yaml", "release-notes-compact.jsonl", True),         # Rehearsal 0.1.1, a PASS
 ]
 CASES = [pytest.param(ROOT / "examples" / "rehearsals" / plan, ROOT / "examples" / "recordings" / rec, fp, id=rec)
          for plan, rec, fp in EXAMPLES]
