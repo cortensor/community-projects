@@ -47,6 +47,7 @@ class NightShiftConfig:
     portal_health_url: str
     public_status_url: str = ""
     portal_compare_interval: int = 4
+    telegram_admin_chat_id: str = ""
 
     @classmethod
     def from_env(cls, *, root: Path | None = None) -> "NightShiftConfig":
@@ -108,6 +109,7 @@ class NightShiftConfig:
             ).strip(),
             public_status_url=os.environ.get("PUBLIC_STATUS_URL", "").strip(),
             portal_compare_interval=compare_interval,
+            telegram_admin_chat_id=os.environ.get("TELEGRAM_ADMIN_CHAT_ID", "").strip(),
         )
 
     def with_provider(

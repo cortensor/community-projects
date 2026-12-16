@@ -48,9 +48,10 @@ sed \
 sudo install -m 0644 "${UNIT_TMP}" "/etc/systemd/system/${SERVICE_NAME}"
 rm -f "${UNIT_TMP}"
 
-# Hourly publisher for the public status page (needs the "github-status" ssh alias) and the daily
-# Cortensor Portal health probe (needs CORTENSOR_API_KEY in .env; without it the probe does nothing).
-for unit in night-shift-status.service night-shift-status.timer night-shift-portal-probe.service night-shift-portal-probe.timer; do
+# Hourly publisher for the public status page (needs the "github-status" ssh alias), the daily
+# Cortensor Portal health probe (needs CORTENSOR_API_KEY in .env; without it the probe does nothing),
+# and the daily morning chart card posted to the public Telegram channel after the morning report.
+for unit in night-shift-status.service night-shift-status.timer night-shift-portal-probe.service night-shift-portal-probe.timer night-shift-morning-card.service night-shift-morning-card.timer; do
   sed     -e "s|User=nightshift|User=${NIGHT_SHIFT_USER}|g"     -e "s|/home/nightshift/night-shift|${REPO_DIR}|g"     "${REPO_DIR}/deploy/${unit}" | sudo tee "/etc/systemd/system/${unit}" >/dev/null
 done
 
@@ -58,6 +59,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable "${SERVICE_NAME}"
 sudo systemctl enable --now night-shift-status.timer
 sudo systemctl enable --now night-shift-portal-probe.timer
+sudo systemctl enable --now night-shift-morning-card.timer
 
 if [ -f "${REPO_DIR}/.env" ]; then
   sudo systemctl restart "${SERVICE_NAME}"

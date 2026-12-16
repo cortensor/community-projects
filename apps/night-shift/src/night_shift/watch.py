@@ -12,9 +12,11 @@ from typing import Any
 import httpx
 
 from night_shift.config import NightShiftConfig
+from night_shift.observability import capture_handled
 from night_shift.storage import (
     add_node_watch,
     init_db,
+    list_incidents,
     list_node_watches,
     remove_node_watch,
     update_node_watch_state,
@@ -23,6 +25,30 @@ from night_shift.telegram import fetch_telegram_updates, send_telegram_message
 
 _EVM_ADDR_RE = re.compile(r"^0x[a-fA-F0-9]{40}$")
 _NODE_ID_RE = re.compile(r"^[a-fA-F0-9]{64}$")
+_ASK_RATE_TIMESTAMPS: dict[str, list[float]] = {}
+_ASK_RATE_WINDOW_SECONDS = 3600.0
+# All chats together. The bot is public, so a per-chat limit alone does not bound model spending
+# or the time the supervisor spends answering.
+ASK_LIMIT_ALL_CHATS_PER_HOUR = 20
+
+
+def _allow_ask_for_chat(
+    chat_id: str, *, now_ts: float, limit: int = 5, total_limit: int = ASK_LIMIT_ALL_CHATS_PER_HOUR
+) -> bool:
+    """Allow at most `limit` /ask calls per chat and `total_limit` over all chats in a rolling hour."""
+    cutoff = now_ts - _ASK_RATE_WINDOW_SECONDS
+    for cid in list(_ASK_RATE_TIMESTAMPS):
+        kept = [ts for ts in _ASK_RATE_TIMESTAMPS[cid] if ts >= cutoff]
+        if kept:
+            _ASK_RATE_TIMESTAMPS[cid] = kept
+        else:
+            del _ASK_RATE_TIMESTAMPS[cid]
+    if limit > 0 and len(_ASK_RATE_TIMESTAMPS.get(chat_id, [])) >= limit:
+        return False
+    if sum(len(v) for v in _ASK_RATE_TIMESTAMPS.values()) >= total_limit:
+        return False
+    _ASK_RATE_TIMESTAMPS.setdefault(chat_id, []).append(now_ts)
+    return True
 
 
 def alert_kind(alert: str) -> str:
@@ -224,12 +250,71 @@ def handle_telegram_command(
     db_path: Path | None = None,
     http_client: httpx.Client | None = None,
     now_unix: int | None = None,
+    use_model_for_ask: bool = False,
+    home_root: Path | None = None,
+    runtime: Any = None,
+    max_ask_per_hour: int = 5,
+    telegram_client: httpx.Client | None = None,
 ) -> str:
-    """Process /watch, /unwatch, /status commands cleanly with validation and privacy note."""
+    """Process /watch, /unwatch, /status, /ask, and admin /incidents|/approve|/reject commands."""
     target_db = db_path or config.db_path
     init_db(target_db)
     parts = text.strip().split()
     cmd = parts[0].lower().split("@")[0] if parts else ""
+
+    if cmd == "/ask":
+        question = text.strip()[len(parts[0]) :].strip()
+        if not question:
+            return "Usage: /ask <question about Cortensor metrics, baselines, Portal health, or incidents>."
+        now_ts = float(now_unix if now_unix is not None else time.time())
+        if not _allow_ask_for_chat(str(chat_id), now_ts=now_ts, limit=max_ask_per_hour):
+            return (
+                f"Rate limit reached ({max_ask_per_hour} /ask queries per hour for a chat, "
+                f"{ASK_LIMIT_ALL_CHATS_PER_HOUR} for all chats). Try again later or use /status."
+            )
+        from night_shift.agent import answer_operator_question
+
+        outcome = answer_operator_question(
+            question,
+            config=config,
+            db_path=target_db,
+            runtime=runtime,
+            home_root=home_root,
+            use_fallback_chain=bool(use_model_for_ask and runtime is None),
+            http_client=http_client,
+        )
+        return outcome.answer
+
+    if cmd in {"/incidents", "/approve", "/reject"}:
+        admin_id = config.telegram_admin_chat_id.strip()
+        if not admin_id or str(chat_id).strip() != admin_id:
+            return "This command is restricted to the configured operator admin chat."
+        if cmd == "/incidents":
+            incs = list_incidents(target_db)[:10]
+            if not incs:
+                return "No incidents recorded."
+            lines = ["Recent incidents:"]
+            for inc in incs:
+                lines.append(
+                    f"- {inc['id']} | {inc['status']} | {inc['severity']} | {inc['metric_name']}: {inc['summary']}"
+                )
+            return "\n".join(lines)
+        if len(parts) < 2:
+            return f"Usage: {cmd} <incident_id>"
+        inc_id = parts[1].strip()
+        from night_shift.incidents import request_incident_publication_approval
+
+        approve = cmd == "/approve"
+        res = request_incident_publication_approval(
+            config,
+            inc_id,
+            db_path=target_db,
+            runtime=runtime,
+            approval_callback=lambda *_: approve,
+            telegram_client=telegram_client or http_client,
+            home_root=home_root,
+        )
+        return f"Incident {inc_id}: status={res.get('status')} published={res.get('published', False)}."
 
     if cmd == "/watch":
         if len(parts) < 2 or not is_valid_node_identifier(parts[1]):
@@ -285,27 +370,29 @@ def handle_telegram_command(
         "/watch <0xAddress> — subscribe to node alerts\n"
         "/unwatch <0xAddress> — unsubscribe\n"
         "/status — check watched node health\n"
+        "/ask <question> — ask Night Shift about stored Cortensor metrics, Portal health, or incidents\n"
         "Privacy: only public node addresses and Telegram chat ID are stored."
     )
 
 
-def run_watch_tick(
+def poll_telegram_commands(
     config: NightShiftConfig,
     *,
     db_path: Path | None = None,
     http_client: httpx.Client | None = None,
     telegram_client: httpx.Client | None = None,
-    poll_commands: bool = False,
     last_update_offset: int = 0,
     now_unix: int | None = None,
+    use_model_for_ask: bool = False,
+    home_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Poll optional Telegram commands and evaluate all watched node alerts."""
+    """Poll incoming Telegram commands and reply promptly without running full node-directory alert scans."""
     target_db = db_path or config.db_path
     init_db(target_db)
     next_offset = last_update_offset
     commands_handled = 0
 
-    if poll_commands and config.telegram_bot_token:
+    if config.telegram_bot_token:
         updates = fetch_telegram_updates(
             bot_token=config.telegram_bot_token,
             offset=last_update_offset,
@@ -319,21 +406,71 @@ def run_watch_tick(
             chat = msg.get("chat") or {}
             cid = str(chat.get("id") or "").strip()
             if cid and text.startswith("/"):
-                reply = handle_telegram_command(
-                    text,
-                    chat_id=cid,
-                    config=config,
-                    db_path=target_db,
-                    http_client=http_client,
-                    now_unix=now_unix,
-                )
-                send_telegram_message(
-                    reply,
-                    bot_token=config.telegram_bot_token,
-                    chat_id=cid,
-                    client=telegram_client,
-                )
+                # A command that raises must not stop the loop: the offset would not advance and
+                # Telegram would return the same command on every poll.
+                try:
+                    reply = handle_telegram_command(
+                        text,
+                        chat_id=cid,
+                        config=config,
+                        db_path=target_db,
+                        http_client=http_client,
+                        now_unix=now_unix,
+                        use_model_for_ask=use_model_for_ask,
+                        home_root=home_root,
+                        telegram_client=telegram_client,
+                    )
+                except Exception as exc:
+                    capture_handled(exc, "watch.py:telegram_command", level="error")
+                    reply = "That command failed on my side and was logged. Try again later or use /status."
+                try:
+                    send_telegram_message(
+                        reply,
+                        bot_token=config.telegram_bot_token,
+                        chat_id=cid,
+                        client=telegram_client or http_client,
+                    )
+                except Exception as exc:
+                    capture_handled(exc, "watch.py:telegram_reply", level="error")
                 commands_handled += 1
+
+    return {
+        "commands_handled": commands_handled,
+        "next_update_offset": next_offset,
+    }
+
+
+def run_watch_tick(
+    config: NightShiftConfig,
+    *,
+    db_path: Path | None = None,
+    http_client: httpx.Client | None = None,
+    telegram_client: httpx.Client | None = None,
+    poll_commands: bool = False,
+    last_update_offset: int = 0,
+    now_unix: int | None = None,
+    use_model_for_ask: bool = False,
+    home_root: Path | None = None,
+) -> dict[str, Any]:
+    """Poll optional Telegram commands and evaluate all watched node alerts."""
+    target_db = db_path or config.db_path
+    init_db(target_db)
+    next_offset = last_update_offset
+    commands_handled = 0
+
+    if poll_commands and config.telegram_bot_token:
+        polled = poll_telegram_commands(
+            config,
+            db_path=target_db,
+            http_client=http_client,
+            telegram_client=telegram_client,
+            last_update_offset=last_update_offset,
+            now_unix=now_unix,
+            use_model_for_ask=use_model_for_ask,
+            home_root=home_root,
+        )
+        next_offset = int(polled["next_update_offset"])
+        commands_handled = int(polled["commands_handled"])
 
     watches = list_node_watches(target_db)
     alerts_sent = 0

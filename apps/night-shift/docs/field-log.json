@@ -2,6 +2,69 @@
   "note": "Real events from the VM run, newest first. Times are UTC. Each fix shipped with tests; details in docs/FIELD-REPORT.md.",
   "entries": [
     {
+      "seen_at": "2026-12-13T09:05Z",
+      "source": "morning report + OpenMinion telemetry",
+      "saw": "The verifier replied with raw model function-call syntax as plain text (<ctrl42>call print(default_api.get_audit_inputs(...))) with 0 tool requests, ending in 2.8 s as unparsed, and the draft included three optional metric lines where the layout allows two.",
+      "did": "Re-audit any unparsed verifier reply once in a fresh session, drop optional metric lines beyond the first two before grounding/audit, and align the prompt line count (7 to 9) with the layout.",
+      "result": "The 14 Dec 2026 morning report passed every check and shipped as model text with verifier approval (template_used_because: null).",
+      "fixed_at": "2026-12-13T09:56Z",
+      "commit": "9ee2da0"
+    },
+    {
+      "seen_at": "2026-12-12T09:05Z",
+      "source": "morning report + VM reruns",
+      "saw": "The 12 Dec draft leaked a second spelling of OpenMinion's respond call (respond { answer: \"...\" freshness: local_only }), the Chain line carried latest_block_height instead of total_blocks, verifier CORRECTED replies kept <REPORT_DATE>, and Portal requests hit a 120 s per-request timeout inside a 300 s turn budget.",
+      "did": "Unwrap both respond spellings, start reporter text at the report title, omit latest_block_* from reporter input, restore masked dates on verifier corrections, and set the Portal provider request timeout to the turn budget.",
+      "result": "Every rerun draft kept the right layout and block count; 2 of 3 passed verifier approval on the first try (6 new tests).",
+      "fixed_at": "2026-12-12T10:24Z",
+      "commit": "19d95dd"
+    },
+    {
+      "seen_at": "2026-12-11T09:00Z",
+      "source": "upstream release + isolated check",
+      "saw": "OpenMinion 0.1.26 shipped with our merged --demo help fix (#983); testing `night-shift timeline` on Linux also hit a list-argv subprocess call bug.",
+      "did": "Upgraded the VM environment to openminion==0.1.26 after an isolated doctor, report, memctl, Portal probe, and timeline verification, and fixed the timeline executable lookup.",
+      "result": "Clean restart on cycle 786 (previous_exit: clean), 0 crash restarts.",
+      "fixed_at": "2026-12-11T09:23Z",
+      "commit": "bda68a5"
+    },
+    {
+      "seen_at": "2026-12-11T04:42Z",
+      "source": "Sentry + run log",
+      "saw": "db-be-mainnet1.cortensor.network/all-node-version-summary answered HTTP 200 with truncated/invalid JSON, aborting supervisor cycle 767; HTTP errors on either directory endpoint would also have triggered false not_found alerts.",
+      "did": "Wrapped public directory reads in DirectoryUnavailable so a bad response skips node evaluation for that tick, logs a watch_tick warning, preserves last node state, and keeps the cycle running.",
+      "result": "No lost collection cycles or false /watch alerts on transient directory glitches.",
+      "fixed_at": "2026-12-11T08:17Z",
+      "commit": "aad4609"
+    },
+    {
+      "seen_at": "2026-12-09T09:05Z",
+      "source": "morning report + Portal probe",
+      "saw": "The model rewrote explorer.network_utilization_pct (4.2754e-08) into 0.00004275% (rejected by grounding), the repair turn leaked respond(answer=...) syntax, and Portal reasoning models spent their 300-token probe budget on thinking.",
+      "did": "Omit scientific-notation and timing metrics from reporter input, run repair turns in a fresh session, unwrap respond(answer=...), raise Portal probe max_tokens to 1,000, and raise side-by-side turn budget to 300 s.",
+      "result": "The 10 Dec morning report passed grounding and verifier approval on the first try (channel post 15), and Portal oss-20b completed a grounded side-by-side turn in 249.7 s.",
+      "fixed_at": "2026-12-09T09:19Z",
+      "commit": "baad412"
+    },
+    {
+      "seen_at": "2026-12-08T09:05Z",
+      "source": "morning report + packet log",
+      "saw": "OpenMinion's freshness classifier replaced the morning draft on 6 and 8 Dec (10/10 with the old opening), and two retried Telegram sends showed dropped IPv4 SYNs / TLS resets in netcap.",
+      "did": "Changed the prompt opening to name the stored dated snapshot (0/10 refusals in 10 re-runs), added one fresh-session retry on freshness refusal, inserted computed tail lines, added a third Telegram connect attempt, and settled lost answers via t.me/s/.",
+      "result": "Zero freshness refusals on 9–14 Dec and confirmed delivery without duplicate posts.",
+      "fixed_at": "2026-12-08T10:28Z",
+      "commit": "7f375a5"
+    },
+    {
+      "seen_at": "2026-12-07T09:05Z",
+      "source": "morning report + Portal probe",
+      "saw": "The report printed 'Portal: ok, 11 sessions' while the same morning's model probe showed 3 of 4 Portal models failing or timing out.",
+      "did": "Combined the Portal health check and that day's model probe count onto one stored-value line ('health check ok, 11 sessions; model probe today: N of 4 models answered').",
+      "result": "Every report since 7 Dec shows both the gateway health endpoint and real model probe availability side by side.",
+      "fixed_at": "2026-12-07T09:52Z",
+      "commit": "8b265ed"
+    },
+    {
       "seen_at": "2026-12-06T09:09Z",
       "source": "error reports + OpenMinion telemetry",
       "saw": "The verifier subagent answered 'I could not safely update the task conditions' on 5 and 6 Dec in both attempts, so it had not audited a report since 5 Dec. Telemetry showed brain.task_context.rejected; reproduced locally with the VM's real metrics, the entry step failed validation: a quoted task condition (the inline metrics JSON) was over OpenMinion's 1,024-character cap.",

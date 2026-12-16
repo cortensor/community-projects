@@ -6,7 +6,7 @@ import contextlib
 import json
 import sqlite3
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -654,4 +654,29 @@ def list_memory_consolidations(
         item["raw"] = json.loads(raw) if raw else {}
         out.append(item)
     return out
+
+
+def prune_old_snapshot_payloads(
+    db_path: Path,
+    *,
+    retain_days: int = 7,
+    now_utc: datetime | None = None,
+) -> int:
+    """Clear bulky raw_json bodies on snapshots older than retain_days while keeping all metrics and metadata."""
+    cutoff_iso = ((now_utc or datetime.now(timezone.utc)) - timedelta(days=max(1, retain_days))).isoformat()
+    with connect_db(db_path) as conn:
+        cur = conn.execute(
+            """
+            UPDATE snapshots
+            SET raw_json = NULL
+            WHERE raw_json IS NOT NULL
+              AND julianday(collected_at) < julianday(?)
+            """,
+            (cutoff_iso,),
+        )
+        cleared = int(cur.rowcount or 0)
+        conn.commit()
+        if cleared >= 100:
+            conn.execute("VACUUM")
+    return cleared
 

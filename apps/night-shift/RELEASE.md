@@ -1,5 +1,13 @@
 # Release Notes — Night Shift
 
+## After v0.1.0 (to 2026-12-16)
+
+- **`/ask`** in Telegram and `night-shift ask` on the command line: the agent picks the stored records that answer a question and the reply is those records, so no number of its own reaches the chat.
+- **Bot commands** are read every 10 seconds between collections instead of once per 15-minute round.
+- **Incident review from the command line**: `night-shift incidents`, `approve`, `reject`.
+- **Storage**: raw payloads older than 7 days are cleared; every metric row stays.
+- **Reports**: a verifier reply without a verdict is audited once more, and optional lines beyond two are dropped.
+
 ## v0.1.0 (2026-12-10)
 
 - **Collectors**: explorer stats and blocks, dashboard node counts, stats and versions, and Portal health into SQLite every 15 minutes, with one retry on a transient network error.

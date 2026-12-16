@@ -9,6 +9,7 @@ from pathlib import Path
 from openminion import APIRuntime
 
 from night_shift.agent import (
+    answer_operator_question,
     generate_morning_report,
     probe_cortensor_trust_layer,
     run_collection_cycle,
@@ -23,6 +24,7 @@ from night_shift.endurance import (
     run_fault_injection_suite,
     run_supervisor,
 )
+from night_shift.incidents import request_incident_publication_approval
 from night_shift.openminion_ops import (
     fetch_session_timeline,
     run_daily_memory_consolidation,
@@ -30,7 +32,7 @@ from night_shift.openminion_ops import (
 from night_shift.morning_card import send_morning_card
 from night_shift.portal_probe import run_portal_probe
 from night_shift.status_page import write_status_page
-from night_shift.storage import init_db
+from night_shift.storage import init_db, list_incidents
 from night_shift.watch import handle_telegram_command
 from night_shift.observability import init_sentry
 
@@ -97,6 +99,21 @@ def build_parser() -> argparse.ArgumentParser:
     mc.add_argument("--session-id", required=True)
     mc.add_argument("--agent-id", default="night-shift")
     mc.add_argument("--force", action="store_true")
+
+    ask_p = sub.add_parser("ask", help="Ask the Night Shift agent a question about stored Cortensor data")
+    ask_p.add_argument("question", nargs="+")
+    ask_p.add_argument("--no-model", action="store_true")
+    ask_p.add_argument("--fallback-chain", action="store_true")
+
+    inc_p = sub.add_parser("incidents", help="List drafted anomaly incidents and their approval status")
+    inc_p.add_argument("--status", default=None)
+
+    app_p = sub.add_parser("approve", help="Approve and publish a pending incident through the OpenMinion dangerous-tool gate")
+    app_p.add_argument("incident_id")
+    app_p.add_argument("--no-model", action="store_true")
+
+    rej_p = sub.add_parser("reject", help="Reject a pending incident so it is never published")
+    rej_p.add_argument("incident_id")
 
     return parser
 
@@ -236,6 +253,61 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(json.dumps(mc_res, indent=2))
         return 0 if mc_res.get("ok") else 1
+
+    if args.command == "ask":
+        runtime = None
+        use_chain = args.fallback_chain and not args.no_model
+        if not args.no_model and not use_chain:
+            cfg_path = cfg.write_openminion_config(home_root=root)
+            runtime = APIRuntime.from_config_path(str(cfg_path), home_root=root)
+        try:
+            outcome = answer_operator_question(
+                " ".join(args.question),
+                config=cfg,
+                db_path=cfg.db_path,
+                runtime=runtime,
+                home_root=root,
+                use_fallback_chain=use_chain,
+            )
+        finally:
+            if runtime is not None:
+                runtime.close()
+        payload = {
+            "question": outcome.question,
+            "answer": outcome.answer,
+            "used_model": outcome.used_model,
+            "grounding_ok": outcome.grounding.ok,
+            "session_id": outcome.session_id,
+            "telemetry": outcome.telemetry.__dict__ if outcome.telemetry else None,
+            "error": outcome.error,
+        }
+        print(json.dumps(payload, indent=2))
+        return 0 if outcome.grounding.ok else 1
+
+    if args.command == "incidents":
+        rows = list_incidents(cfg.db_path, status=args.status)
+        print(json.dumps(rows, indent=2))
+        return 0
+
+    if args.command in {"approve", "reject"}:
+        runtime = None
+        if args.command == "approve" and not args.no_model:
+            cfg_path = cfg.write_openminion_config(home_root=root)
+            runtime = APIRuntime.from_config_path(str(cfg_path), home_root=root)
+        try:
+            res = request_incident_publication_approval(
+                cfg,
+                args.incident_id,
+                db_path=cfg.db_path,
+                runtime=runtime,
+                approval_callback=lambda *_: (args.command == "approve"),
+                home_root=root,
+            )
+        finally:
+            if runtime is not None:
+                runtime.close()
+        print(json.dumps(res, indent=2))
+        return 0 if res.get("ok") or args.command == "reject" else 1
 
     return 1
 

@@ -41,11 +41,12 @@ from night_shift.storage import (
     expire_stale_incidents,
     get_last_report,
     init_db,
+    prune_old_snapshot_payloads,
     update_incident_status,
     utc_now_iso,
 )
 from night_shift.observability import report_event
-from night_shift.watch import run_watch_tick
+from night_shift.watch import poll_telegram_commands, run_watch_tick
 from night_shift.observability import capture_handled
 
 
@@ -157,6 +158,26 @@ def prune_runs_dir(
         pruned.append(name)
 
     return {"pruned": pruned, "remaining_bytes": total_bytes}
+
+
+def prune_openminion_snapshots(home_root: Path, *, keep: int = 3) -> int:
+    """Delete old copies OpenMinion leaves in `<database>.bak/`; return how many went.
+
+    OpenMinion 0.1.26 copies policy.db and authored_tools/store.sqlite every time a runtime opens, also when the
+    schema is already current (openminion#1125). File names are `<timestamp>-<user version>-<schema head>.sqlite`,
+    so the newest `keep` of every schema version stay and a copy taken before a real migration is never the last to go.
+    """
+    removed = 0
+    for backup_dir in (home_root / ".openminion").glob("*/*.bak"):
+        by_schema: dict[str, list[Path]] = {}
+        for path in backup_dir.glob("*Z-*.sqlite"):
+            by_schema.setdefault(path.name.split("Z-", 1)[1], []).append(path)
+        for paths in by_schema.values():
+            for path in sorted(paths, reverse=True)[keep:]:
+                for leftover in (path, path.with_name(path.name + "-wal"), path.with_name(path.name + "-shm")):
+                    leftover.unlink(missing_ok=True)
+                removed += 1
+    return removed
 
 
 def _percentile(sorted_vals: list[float], pct: float) -> float:
@@ -587,7 +608,7 @@ def run_fault_injection_suite(
         {"errors": [r.error for r in mal_res[:2]]},
     )
 
-    # 6. Expired approval -> blocked from publishing
+    # 6. Expired approval -> blocked from publishing (through OpenMinion durable approval store)
     t0 = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
     sig = AnomalySignal(
         metric_name="portal.healthy",
@@ -596,14 +617,28 @@ def run_fault_injection_suite(
         baseline_value=1.0,
         summary="Injected anomaly for expired approval drill.",
     )
-    draft = draft_incident_note(sig, db_path=db_path, ttl_minutes=5, now_utc=t0)
-    exp_res = request_incident_publication_approval(
-        config,
-        draft.incident_id,
-        db_path=db_path,
-        approval_callback=lambda *_: True,
-        now_utc=t0 + timedelta(minutes=10),
-    )
+    rt_exp = APIRuntime.from_config_path(str(drill_cfg_path), home_root=drill_home)
+    try:
+        draft = draft_incident_note(
+            sig,
+            db_path=db_path,
+            runtime=None,
+            config=drill_cfg,
+            home_root=drill_home,
+            ttl_minutes=5,
+            now_utc=t0,
+        )
+        exp_res = request_incident_publication_approval(
+            drill_cfg,
+            draft.incident_id,
+            db_path=db_path,
+            runtime=rt_exp,
+            approval_callback=lambda *_: True,
+            now_utc=t0 + timedelta(minutes=10),
+            home_root=drill_home,
+        )
+    finally:
+        rt_exp.close()
     record_fault(
         "expired_approval",
         exp_res.get("status") == "expired" and exp_res.get("published") is False,
@@ -629,6 +664,7 @@ class SupervisorConfig:
     failure_backoff_base_seconds: float = 5.0
     failure_backoff_cap_seconds: float = 300.0
     consolidate_memory_daily: bool = True
+    watch_poll_interval_seconds: float = 10.0
 
 
 def run_supervisor(
@@ -733,7 +769,29 @@ def run_supervisor(
                     detect_anomalies(target_db, collector_results=results), db_path=target_db
                 )
                 for sig in anomalies:
-                    draft = draft_incident_note(sig, db_path=target_db)
+                    inc_rt: APIRuntime | None = None
+                    if sup_cfg.use_model_for_reports:
+                        for prov, mod in config.build_provider_fallback_chain():
+                            sub_cfg = config.with_provider(prov, model=mod)
+                            try:
+                                cfg_path = sub_cfg.write_openminion_config(home_root=home_root)
+                                inc_rt = APIRuntime.from_config_path(str(cfg_path), home_root=home_root)
+                                break
+                            except Exception as exc:
+                                capture_handled(exc, "endurance.py:incident_runtime")
+                                inc_rt = None
+                    try:
+                        draft = draft_incident_note(
+                            sig,
+                            db_path=target_db,
+                            runtime=inc_rt,
+                            config=config,
+                            home_root=home_root,
+                            use_handoff=True,
+                        )
+                    finally:
+                        if inc_rt is not None:
+                            inc_rt.close()
                     logger.log(
                         "incident_draft",
                         {
@@ -741,6 +799,7 @@ def run_supervisor(
                             "metric_name": sig.metric_name,
                             "severity": sig.severity,
                             "status": draft.status,
+                            "used_agent": draft.written_by_agent,
                         },
                     )
 
@@ -751,6 +810,8 @@ def run_supervisor(
                         http_client=http_client,
                         poll_commands=True,
                         last_update_offset=telegram_offset,
+                        use_model_for_ask=sup_cfg.use_model_for_reports,
+                        home_root=home_root,
                     )
                     telegram_offset = int(watch_res.get("next_update_offset", telegram_offset))
                     if watch_res.get("directory_error"):
@@ -814,6 +875,8 @@ def run_supervisor(
                                 "verdict": outcome.verifier.verdict,
                                 "corrected": outcome.verifier.corrected,
                                 "reason": outcome.verifier.reason,
+                                "tokens": outcome.verifier.tokens,
+                                "llm_calls_count": outcome.verifier.llm_calls_count,
                             },
                         )
                     logger.log(
@@ -887,6 +950,8 @@ def run_supervisor(
                         max_mb=sup_cfg.max_runs_disk_mb,
                         protected_dir_names={logger.run_date},
                     )
+                    pruned_payloads = prune_old_snapshot_payloads(target_db, retain_days=7)
+                    pruned_snapshots = prune_openminion_snapshots(home_root)
                     logger.log(
                         "hourly_health",
                         {
@@ -894,6 +959,8 @@ def run_supervisor(
                             "doctor_ok": doc["ok"],
                             "doctor_counts": doc["counts"],
                             "pruned_runs": prune_res["pruned"],
+                            "pruned_snapshot_payloads": pruned_payloads,
+                            "pruned_openminion_snapshots": pruned_snapshots,
                         },
                     )
                     last_diag_mono = cycle_start
@@ -971,7 +1038,48 @@ def run_supervisor(
                 remaining = max(0.0, deadline_mono - time.monotonic())
                 sleep_sec = min(sleep_sec, remaining)
             if sleep_sec > 0:
-                sleep_fn(sleep_sec)
+                poll_step = sup_cfg.watch_poll_interval_seconds
+                if (
+                    sup_cfg.poll_watch_commands
+                    and config.telegram_bot_token
+                    and poll_step > 0
+                    and sleep_sec > poll_step
+                ):
+                    remaining_sleep = sleep_sec
+                    while remaining_sleep > 0:
+                        chunk = min(poll_step, remaining_sleep)
+                        sleep_fn(chunk)
+                        remaining_sleep -= chunk
+                        if deadline_mono is not None and time.monotonic() >= deadline_mono:
+                            break
+                        try:
+                            polled = poll_telegram_commands(
+                                config,
+                                db_path=target_db,
+                                http_client=http_client,
+                                last_update_offset=telegram_offset,
+                                use_model_for_ask=sup_cfg.use_model_for_reports,
+                                home_root=home_root,
+                            )
+                            new_off = int(polled.get("next_update_offset", telegram_offset))
+                            if new_off != telegram_offset or int(polled.get("commands_handled", 0)) > 0:
+                                telegram_offset = new_off
+                                save_supervisor_state(
+                                    config.runs_dir,
+                                    {
+                                        "updated_at": utc_now_iso(),
+                                        "total_cycles": total_cycles,
+                                        "last_report_date": last_report_date,
+                                        "provider_switches": provider_switches_total,
+                                        "portal_requests_served": portal_requests_total,
+                                        "report_turns_count": report_turns_count,
+                                        "telegram_offset": telegram_offset,
+                                    },
+                                )
+                        except Exception as exc:
+                            capture_handled(exc, "endurance.py:fast_poll_commands")
+                else:
+                    sleep_fn(sleep_sec)
 
         logger.log("supervisor_stop", {"cycles": cycles, "total_cycles": resumed_cycles + cycles})
         return replay_run_logs(logger.run_dir, db_path=target_db)

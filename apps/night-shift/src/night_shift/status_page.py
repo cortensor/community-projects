@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import re
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -137,12 +137,15 @@ def collect_status_data(
     heartbeat = _read_json_if_exists(runs_dir / "heartbeat.json")
     sup_state = _read_json_if_exists(runs_dir / "supervisor_state.json")
 
+    now = now or datetime.now(timezone.utc)
+
     daily_timeline: list[dict[str, Any]] = []
-    portal_requests_served = int(sup_state.get("portal_requests_served", 0) or 0)
+    portal_requests_served_state = int(sup_state.get("portal_requests_served", 0) or 0)
     provider_latencies: list[float] = []
     restarts_total = 0
     starts_total = 0
     portal_from_events = 0
+    daily_portal_counts: list[int] = []
     first_start: datetime | None = None
     last_start: datetime | None = None
     start_times: list[str] = []
@@ -192,6 +195,7 @@ def collect_status_data(
             restarts_total += d_restarts
             starts_total += d_starts
             portal_from_events += d_portal
+            daily_portal_counts.append(d_portal)
             daily_timeline.append(
                 {
                     "date": day_dir.name,
@@ -221,8 +225,14 @@ def collect_status_data(
 
     probe_history = load_probe_history(runs_dir, days=7)
     probe_requests = int(probe_history.get("requests_sent") or 0)
-    portal_requests_served = max(portal_requests_served, portal_from_events) + probe_requests
-    now = now or datetime.now(timezone.utc)
+    # Sum portal_compare/turn events over the same last-7-days slice as daily_timeline[-7:] and probe_history(days=7).
+    portal_from_events_7d = sum(daily_portal_counts[-7:])
+    portal_requests_7d = (
+        (portal_from_events_7d + probe_requests)
+        if (portal_from_events > 0 or probe_requests > 0)
+        else portal_requests_served_state
+    )
+    portal_requests_total = max(portal_requests_served_state, portal_from_events) + probe_requests
     unattended = _unattended_summary(
         now=now,
         first_start=first_start,
@@ -325,7 +335,8 @@ def collect_status_data(
         "avg_collector_latency_ms": avg_collect_latency_ms,
         "avg_provider_turn_ms": avg_turn_ms,
         "provider_fallback_switches": int(sup_state.get("provider_switches", 0) or 0),
-        "portal_requests_served_this_week": portal_requests_served,
+        "portal_requests_served_this_week": portal_requests_7d,
+        "portal_requests_served_total": portal_requests_total,
         "restarts": restarts_total,
         "process_starts": starts_total,
         "heartbeat": heartbeat,

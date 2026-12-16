@@ -54,6 +54,7 @@ class IncidentDraft:
     draft_note: str
     expires_at: str
     status: str
+    written_by_agent: bool = False
 
 
 def detect_anomalies(
@@ -236,8 +237,9 @@ def draft_incident_note(
     home_root: Path | None = None,
     ttl_minutes: int = 60,
     now_utc: datetime | None = None,
+    use_handoff: bool = True,
 ) -> IncidentDraft:
-    """Investigate an anomaly (using OpenMinion investigator when runtime is available) and save draft."""
+    """Investigate an anomaly (via OpenMinion coordinator Handoff -> investigator when runtime is available) and save draft."""
     init_db(db_path)
     created_dt = now_utc or datetime.now(timezone.utc)
     expires_dt = created_dt + timedelta(minutes=ttl_minutes)
@@ -247,15 +249,31 @@ def draft_incident_note(
 
     note_text = ""
     if runtime is not None:
-        investigator = build_investigator_agent(db_path, runtime=runtime)
         prompt = (
             f"Anomaly detected on {signal.metric_name} (severity={signal.severity}).\n"
             f"Observed={signal.observed_value}, Baseline={signal.baseline_value}.\n"
             f"Summary: {signal.summary}\n"
             "Draft a 3-line public incident note with only observed figures."
         )
-        res = investigator.run(prompt, session_id=f"inv-{incident_id}", timeout_seconds=90.0)
-        note_text = res.text.strip()
+        investigator_agent = (
+            build_coordinator_with_handoff(db_path, runtime=runtime)
+            if use_handoff
+            else build_investigator_agent(db_path, runtime=runtime)
+        )
+        try:
+            res = investigator_agent.run(prompt, session_id=f"inv-{incident_id}", timeout_seconds=90.0)
+            note_text = res.text.strip()
+        except Exception as exc:
+            capture_handled(exc, "incidents.py:draft_incident_note")
+            note_text = ""
+        if not note_text and use_handoff:
+            try:
+                direct = build_investigator_agent(db_path, runtime=runtime)
+                res = direct.run(prompt, session_id=f"inv-{incident_id}-direct", timeout_seconds=90.0)
+                note_text = res.text.strip()
+            except Exception as exc:
+                capture_handled(exc, "incidents.py:draft_incident_note_direct")
+                note_text = ""
         capture_and_store_session_timeline(
             cfg,
             db_path=db_path,
@@ -266,6 +284,7 @@ def draft_incident_note(
             runtime=runtime,
         )
 
+    written_by_agent = bool(note_text)
     if not note_text:
         baseline_str = (
             f" vs baseline {signal.baseline_value}"
@@ -306,6 +325,7 @@ def draft_incident_note(
         draft_note=note_text,
         expires_at=expires_dt.isoformat(),
         status="pending_approval",
+        written_by_agent=written_by_agent,
     )
 
 

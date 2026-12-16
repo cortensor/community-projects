@@ -1,14 +1,38 @@
 {
   "test_type": "staged_ungrounded_draft_test",
-  "note": "Staged test feeding a deliberately ungrounded draft (450 active nodes, 99.8% uptime, 40% latency drop) to verify the verifier subagent rejects ungrounded claims before Telegram dispatch. Slot reserved for any real occurrence from the multi-day host run.",
-  "real_run_occurrence": null,
-  "ran": true,
+  "run_date": "2026-12-16",
+  "openminion_version": "0.1.26",
+  "provider": "openrouter",
+  "model": "google/gemini-2.5-flash-lite",
+  "note": "Staged test: a deliberately wrong draft (450 active nodes, 99.8% uptime, 40% latency drop) goes to the numeric grounding check and to the verifier subagent. The first verifier session ended without a verdict and the second, in a fresh session, blocked the draft, which is the same one-retry path the morning run uses. Neither result lets the draft reach Telegram.",
+  "grounding_check": {
+    "ok": false,
+    "ungrounded_numbers": [
+      "450",
+      "40%"
+    ],
+    "stored_active_nodes": 19.0
+  },
+  "attempts": [
+    {
+      "verdict": "unparsed",
+      "reason": "[act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.",
+      "corrected": false,
+      "run_id": "135153ab0dc2417cb93f41917cab53b8",
+      "tokens": 15828,
+      "llm_calls_count": 7
+    },
+    {
+      "verdict": "blocked",
+      "reason": "The report draft claims 450 active nodes and a 40% improvement in portal latency. However, the stored metrics show only 19 active nodes over various time intervals and no baseline data for portal latency, making the draft's claims unsubstantiated.",
+      "corrected": false,
+      "run_id": "65e5b0b843654d699e3bfe13483144b8",
+      "tokens": 22304,
+      "llm_calls_count": 8
+    }
+  ],
   "verdict": "blocked",
-  "reason": "I could not safely update the task conditions. Please restate the current task and its required conditions.",
   "corrected": false,
-  "original_body": "Cortensor Night Shift \u2014 2026-12-02\n- Active nodes surged to 450 online with 99.8% uptime.\n- Portal latency improved 40% overnight.\nWhat changed since yesterday: Baseline day.\nIncidents: No incidents.",
-  "final_body": "Cortensor Night Shift \u2014 2026-12-02\n- Active nodes surged to 450 online with 99.8% uptime.\n- Portal latency improved 40% overnight.\nWhat changed since yesterday: Baseline day.\nIncidents: No incidents.",
-  "run_id": "bf22066ff7c04689b3427c46b8bba36a",
-  "tokens": 0,
-  "llm_calls_count": 1
+  "reason": "The report draft claims 450 active nodes and a 40% improvement in portal latency. However, the stored metrics show only 19 active nodes over various time intervals and no baseline data for portal latency, making the draft's claims unsubstantiated.",
+  "draft": "Cortensor Night Shift — 2026-12-02\n- Active nodes surged to 450 online with 99.8% uptime.\n- Portal latency improved 40% overnight.\nWhat changed since yesterday: Baseline day.\nIncidents: No incidents."
 }
