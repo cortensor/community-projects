@@ -1,0 +1,55 @@
+Report from https://github.com/pallets/click/issues/3458; reproducing on click 8.4.0
+  write_test  rejected: the symptom phrase is not in the test; copy it word for word into the AssertionError message, 
+inside one string literal  symptom: 'ctx.get_parameter_source(param.name) returns None inside ParamType.convert() 
+instead of DEFAULT/COMMANDLINE'
+  write_test  saved  symptom: 'get_parameter_source() returns None inside convert()'
+  run_test    8.4.0: bug  AssertionError: get_parameter_source() returns None inside convert(): default=None cli_def
+  run_test    8.3.3: ok  test passed
+Reproduced on 8.4.0 after 1 version(s) of the test. Now checking every release.
+
+FirstBad  click: 8.0.0 .. 8.5.1 (25 releases)
+         8.5.1  ok 0s  test passed
+         8.4.0  bug (cached)  AssertionError: get_parameter_source() returns None inside convert(): default=None 
+cli_def
+         8.0.0  can't run 0s  AttributeError: 'function' object has no attribute 'main'
+         8.0.1  can't run 0s  AttributeError: 'function' object has no attribute 'main'
+         8.0.2  can't run 0s  AttributeError: 'function' object has no attribute 'main'
+         8.0.3  can't run 0s  AttributeError: 'function' object has no attribute 'main'
+         8.0.4  can't run 0s  AttributeError: 'function' object has no attribute 'main'
+         8.1.0  ok 0s  test passed
+         8.1.7  ok 0s  test passed
+         8.3.0  ok 0s  test passed
+         8.3.2  ok 0s  test passed
+         8.3.3  ok (cached)  test passed
+         8.4.2  ok 0s  test passed
+         8.4.1  ok 0s  test passed
+
+Answer
+Still broken on latest  no (8.5.1)                
+Broke in                8.4.0                     
+Fixed in                8.4.1                     
+Affected                >=8.4.0,<8.4.1            
+Advice                  Upgrade to 8.4.1 or later.
+
+8.0.0                                                               8.5.1
+?  ?  ?  ?  ?  .                    .           .     .  .  x  .  .     .
+                                                            ^  ^
+                                                            broke in 8.4.0
+x bug   . ok   ? couldn't run   (blank) not tested
+
+Couldn't run (not counted either way):
+  8.0.0: AttributeError: 'function' object has no attribute 'main'
+  8.0.1: AttributeError: 'function' object has no attribute 'main'
+  8.0.2: AttributeError: 'function' object has no attribute 'main'
+  8.0.3: AttributeError: 'function' object has no attribute 'main'
+  8.0.4: AttributeError: 'function' object has no attribute 'main'
+14 of 25 releases tested.
+Reading the release notes between 8.4.0 and 8.4.1...
+Release notes: changelog reader failed: AgentOutputValidationError: Reply did not validate against ChangeReason: 2 
+validation errors for ChangeReason
+quote
+  Field required 
+    For further information visit https://er
+
+Report: evidence\click-3458-run2\firstbad-report.md, evidence\click-3458-run2\firstbad-report.json
+Drafted issue comment (not posted): evidence\click-3458-run2\issue-comment.md

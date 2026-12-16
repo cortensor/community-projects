@@ -1,0 +1,118 @@
+[
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure is returned as a normal completed answer (run_state=completed, no exception) instead of a detectable error",
+   "chars": 725
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "storage.schema_drift_detected: storage schema drift detected (database=%USERPROFILE%\\firstbad-run\\om\\.openminion\\state\\openminion.db, expected_head=11, observed_head=16, findings=5)",
+   "code_sha": "0916e8d853c39cfe"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure is returned as a normal completed answer (run_state=completed, no exception) instead of a detectable error",
+   "chars": 660
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "sqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "output_tail": "        ^^^\n    ...<13 lines>...\n        ),\n        ^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\runtime\\session_store\\backend.py\", line 73, in execute_count\n    return self._record_store.execute_count(sql, params)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\record_store.py\", line 478, in execute_count\n    cursor = self._conn.execute(sql, tuple(params or ()))\nsqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "code_sha": "a31ea0e8536c49a5"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure is returned as a normal completed answer (run_state=completed, no exception) instead of a detectable error",
+   "chars": 778
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "openminion.base.config.manager.ConfigManagerError: config file not found: %USERPROFILE%\\AppData\\Local\\Temp\\firstbad-e2_zy6df\\tmpesj6a0xc\\.openminion\\agents.json",
+   "output_tail": "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\api\\core\\bootstrap.py\", line 186, in from_config_path\n    manager = ConfigManager.load(\n        config_path,\n        home_root=resolved_home_root,\n        data_root=resolved_data_root,\n    )\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\base\\config\\manager.py\", line 63, in load\n    raise ConfigManagerError(f\"config file not found: {resolved_config_path}\")\nopenminion.base.config.manager.ConfigManagerError: config file not found: %USERPROFILE%\\AppData\\Local\\Temp\\firstbad-e2_zy6df\\tmpesj6a0xc\\.openminion\\agents.json",
+   "code_sha": "8b4f383221a169b6"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "probe",
+   "chars": 444
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "failed, but not with the reported symptom (AssertionError: [(['setup', '--help'], 0, 'usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider PROVIDER] [--list-providers] [--json]\\n                        [--model MODEL] [--add-model] [--connection CONNECTION] [--base-u)",
+   "output_tail": "                 environment variables.\\n  --demo                Use the built-in demo provider without external credentials\\n  --no-context          Do not auto-load OPENMINION.md/AGENTS.md/CLAUDE.md project context\\n  --no-update-check     Disable the cached startup update-available notification\\n  --animation-provider ANIMATION_PROVIDER\\n                        Activity animation provider id (default: openminion)\\n  --animation ANIMATION\\n                        Activity animation preset, or provider:preset shorthand\\n  --verbosity {quiet,normal,verbose}\\n                        Tool-block rendering verbosity. quiet hides tool blocks (end-of-turn summary still shown);\\n                        normal truncates to 6 lines with /expand affordance (default); verbose shows full output up to\\n                        a 200-line cap. Same effect as OPENMINION_VERBOSITY=<level>.\\n  --progress {full,minimal,off}\\n                        In-flight chrome level. full shows phase spinner + elapsed counter (default on TTY); minimal\\n                        drops verb rotation but keeps elapsed; off suppresses all chrome. Auto-detects to off when\\n                        stdin or stdout is piped. Same effect as OPENMINION_PROGRESS=<level>.\\n  --no-progress         Shortcut for --progress off.\\n  --no-activity-indicator\\n                        Shortcut for --progress off.\\n  --plain-spinner       Shortcut for --progress minimal. Drops verb rotation but keeps the elapsed counter.\\n', '')]",
+   "code_sha": "af68a9d45b3a01ff"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "probe",
+   "chars": 705
+  },
+  "result": {
+   "ok": false,
+   "error": "no writes left"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "failed, but not with the reported symptom (AssertionError: [(['setup', '--help'], 0, 'usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider PROVIDER] [--list-providers] [--json]\\n                        [--model MODEL] [--add-model] [--connection CONNECTION] [--base-u)",
+   "output_tail": "                 environment variables.\\n  --demo                Use the built-in demo provider without external credentials\\n  --no-context          Do not auto-load OPENMINION.md/AGENTS.md/CLAUDE.md project context\\n  --no-update-check     Disable the cached startup update-available notification\\n  --animation-provider ANIMATION_PROVIDER\\n                        Activity animation provider id (default: openminion)\\n  --animation ANIMATION\\n                        Activity animation preset, or provider:preset shorthand\\n  --verbosity {quiet,normal,verbose}\\n                        Tool-block rendering verbosity. quiet hides tool blocks (end-of-turn summary still shown);\\n                        normal truncates to 6 lines with /expand affordance (default); verbose shows full output up to\\n                        a 200-line cap. Same effect as OPENMINION_VERBOSITY=<level>.\\n  --progress {full,minimal,off}\\n                        In-flight chrome level. full shows phase spinner + elapsed counter (default on TTY); minimal\\n                        drops verb rotation but keeps elapsed; off suppresses all chrome. Auto-detects to off when\\n                        stdin or stdout is piped. Same effect as OPENMINION_PROGRESS=<level>.\\n  --no-progress         Shortcut for --progress off.\\n  --no-activity-indicator\\n                        Shortcut for --progress off.\\n  --plain-spinner       Shortcut for --progress minimal. Drops verb rotation but keeps the elapsed counter.\\n', '')]",
+   "code_sha": "af68a9d45b3a01ff"
+  }
+ }
+]

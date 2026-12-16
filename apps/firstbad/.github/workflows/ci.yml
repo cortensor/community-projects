@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: lint and tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python scripts/check.py
+
+  demo:
+    name: keyless demo (openminion#251)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - run: python -m pip install -e .
+      - run: firstbad demo --plain --out demo-report
+      - name: The answer must not change
+        run: |
+          python - <<'PY'
+          import json
+          r = json.load(open("demo-report/firstbad-report.json"))
+          assert r["still_broken"] is False, r["still_broken"]
+          assert r["present_since_oldest"] == "0.1.1", r["present_since_oldest"]
+          assert r["fixed"]["after"] == "0.1.5", r["fixed"]
+          assert r["affected"] == ">=0.1.1,<0.1.5", r["affected"]
+          print("demo answer as expected:", r["affected"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-report
+          path: demo-report/

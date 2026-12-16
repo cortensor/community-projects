@@ -1,0 +1,32 @@
+Report from https://github.com/OpenMinion/openminion/issues/251; reproducing on openminion 0.1.4
+  inspect     0.1.4 search: _provider_failure_payload
+  inspect     0.1.4 object: openminion.Agent
+  inspect     0.1.4 search: provider_config_overrides
+  inspect     0.1.4 search: model_connections
+  inspect     0.1.4 help: openminion setup
+  inspect     0.1.4 search: system.providers
+  inspect     0.1.4 file: openminion/base/config/runtime/profile.py:120
+  inspect     0.1.4 search: def load_config
+  inspect     0.1.4 file: openminion/base/config/runtime/profile.py:270
+  inspect     0.1.4 file: openminion/base/config/io.py:40
+  inspect     0.1.4 search: base_url  no inspections left
+  write_test  rejected: the symptom phrase is not in the test; copy it word for word into the AssertionError message, 
+inside one string literal  symptom: 'Provider connection failure returned as completed answer with no exception'
+  write_test  saved  symptom: 'Provider connection failure returned as completed answer with no exception'
+  run_test    0.1.4: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  inspect     0.1.4 search: inbound authenticity denied  no inspections left
+  run_test    0.1.27: ok  test passed
+  run_test    0.1.5: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  run_test    0.1.15: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  run_test    0.1.22: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  run_test    0.1.25: ok  test passed
+  run_test    0.1.23: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  run_test    0.1.24: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  inspect     0.1.27 object: openminion.Agent  no inspections left
+  inspect     0.1.27 search: ProviderError  no inspections left
+  run_test    no runs left
+  run_test    no runs left
+Couldn't reproduce the report: the ledger has no run of the final test that showed the bug on 0.1.4.
+Agent said: openminion: Stopped: turn time limit reached (300s/300s). Continue in a new turn to resume, or narrow the 
+scope.
+The last test and the ledger are in evidence\report-251-v4-run1
