@@ -1,0 +1,34 @@
+CareRelay | Linux | OpenMinion 0.1.26 | Qwen2.5-1.5B-Instruct, llama.cpp b13146
+
+$ python care_relay.py --state .care-relay-demo propose
+Request: Mom has a follow-up on Wednesday. I cannot drive her that morning. Please arrange a ride and someone to accompany her. She also needs essentials picked up in the afternoon.
+OpenMinion → qwen2.5-1.5b-instruct
+SDK tool lookup_availability(wednesday, transport, escort, shopping)
+SDK session 16b451d059ad4d2a8b9d3298845f9cc9 | state completed
+Proposed assignments for Wednesday
+  Clinic transport (round trip) → Alex
+  Clinic accompaniment → Morgan
+  Afternoon essentials shopping → Jamie
+Type APPROVE to assign these tasks: APPROVE
+Family task board
+  #1 Wednesday | Clinic transport (round trip) | Alex | pending | Reminder: awaiting acceptance
+  #2 Wednesday | Clinic accompaniment | Morgan | pending | Reminder: awaiting acceptance
+  #3 Wednesday | Afternoon essentials shopping | Jamie | pending | Reminder: awaiting acceptance
+
+$ python care_relay.py --state .care-relay-demo accept 1
+Family task board
+  #1 Wednesday | Clinic transport (round trip) | Alex | accepted
+  #2 Wednesday | Clinic accompaniment | Morgan | pending | Reminder: awaiting acceptance
+  #3 Wednesday | Afternoon essentials shopping | Jamie | pending | Reminder: awaiting acceptance
+
+$ python care_relay.py --state .care-relay-demo complete 1
+Family task board
+  #1 Wednesday | Clinic transport (round trip) | Alex | done
+  #2 Wednesday | Clinic accompaniment | Morgan | pending | Reminder: awaiting acceptance
+  #3 Wednesday | Afternoon essentials shopping | Jamie | pending | Reminder: awaiting acceptance
+
+$ python care_relay.py --state .care-relay-demo board
+Family task board
+  #1 Wednesday | Clinic transport (round trip) | Alex | done
+  #2 Wednesday | Clinic accompaniment | Morgan | pending | Reminder: awaiting acceptance
+  #3 Wednesday | Afternoon essentials shopping | Jamie | pending | Reminder: awaiting acceptance
