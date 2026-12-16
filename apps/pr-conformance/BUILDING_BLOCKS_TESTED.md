@@ -20,6 +20,22 @@ a saved snapshot of one of them (`fixtures/pr-171.json`).
 | Provider switching | `openminion setup --list-providers` | Lists every preset with API format, credential variable and recommended model. `custom-openai-compatible` accepted an arbitrary OpenAI-compatible base URL and worked on the first request. |
 | Diagnostics | `openminion doctor`, `config show` | `config show` prints the whole resolved policy; useful, and it does not contain the credential. |
 
+## Second environment: no key, a local model
+
+Environment: `openminion==0.1.26` on CPython 3.12.16, provider `ollama`, model
+`qwen2.5:1.5b`, CPU only, 15 December 2026. Same project, no credential.
+
+| Block | What was observed |
+| --- | --- |
+| `on_delta` progress events | `Agent.run_stream(..., on_delta=cb)` forwards `PhaseStatus` objects (schema `openminion.phase-status.v1`: `status_key`, `label`, `source_phase`, `step_index`, `llm_call_count`), not the `openminion.turn-stream.v1` `TurnChunk`s. The turn stream itself is reachable only through `RuntimeTurnHandle.stream()`; the `Agent` facade does not expose it, so a caller who wants turn-level detail has to drop to the runtime handle. |
+| Turn ceiling | A turn that runs past 90 seconds raises `TurnTimeoutError: Turn execution timed out after 90.00 seconds.` from `services/runtime/ingress/execution.py`. That default is not visible on `Agent`; `run_stream(timeout_seconds=...)` is the only way to raise it, and `run()` has no equivalent argument. |
+| Config path | `openminion setup` wrote `./.openminion/agents.json` in the working directory rather than under `$HOME`, even with `HOME` set, and printed the absolute path as the only signal. Tracked upstream as #976. |
+| Preset reachability | An internal `echo` provider and a demo mode exist in the package, but `setup --provider echo` answers `Unsupported provider preset 'echo'`, so a keyless run needs a real local provider such as Ollama. |
+
+The trace writer in `src/pr_conformance/trace.py` came out of this environment:
+it records exactly the events this SDK version forwards, which is why its
+docstring names `phase-status` rather than pretending to hold turn chunks.
+
 ## The two recorded runs
 
 Deterministic pass, no model, from the saved snapshot:
