@@ -11,6 +11,8 @@
   against a ledger, searches the releases and finds the release-note line behind the change.
 - Markdown and JSON reports, the release strip, a verdict cache, and per-release environments (uv or venv).
 - CI: lint and tests on Linux and Windows, and the keyless demo on Linux.
+- Published on PyPI as [`firstbad`](https://pypi.org/project/firstbad/) 0.1.0, by the `release` workflow through
+  trusted publishing.
 
 ## Known limits
 
@@ -25,4 +27,3 @@
 
 - `firstbad sweep OWNER/REPO`: run `report` over a repository's open bug issues.
 - Let the agent see the release where the bug is fixed while it writes the test, so it can make the test pass there.
-- Publish to PyPI. The package builds and passes `twine check`, and the name is free; see [RELEASE.md](RELEASE.md).

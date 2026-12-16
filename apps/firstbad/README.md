@@ -43,11 +43,13 @@ The bundled demo shows the difference. On OpenMinion issue #251, a plain yes/no 
 
 ## Try it with no key
 
-You need Python 3.11 or newer. FirstBad is not on PyPI yet, so install it from this repository:
+You need Python 3.11 or newer. Install FirstBad from [PyPI](https://pypi.org/project/firstbad/):
 
 ```bash
-pip install git+https://github.com/Investorquab/firstbad
+pip install firstbad
 ```
+
+For the latest code instead, use `pip install git+https://github.com/Investorquab/firstbad`.
 
 ```bash
 firstbad demo

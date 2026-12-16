@@ -11,7 +11,7 @@ Demo video (3 min): https://youtu.be/lvugLagvp0E
 
 | Step | Do this | You should see |
 | --- | --- | --- |
-| 1 | `pip install git+https://github.com/Investorquab/firstbad` (Python 3.11+) | `firstbad --help` lists `check`, `demo`, `report` |
+| 1 | `pip install firstbad` (Python 3.11+; [PyPI](https://pypi.org/project/firstbad/)) | `firstbad --help` lists `check`, `demo`, `report` |
 | 2 | `firstbad demo` (2 to 11 minutes, mostly installs; faster with `uv`) | broke in 0.1.1 or earlier, fixed in 0.1.5, 7 of 28 releases tested; then the plain yes/no bisect wrongly blaming 0.1.0 |
 | 3 | `firstbad check click --test examples/click_3458.py --symptom "is None inside convert" --from 8.0.0` from a clone | broke in 8.4.0, fixed in 8.4.1, 13 of 25 releases tested |
 | 4 | `pip install -e ".[dev]"` then `python scripts/check.py` | ruff clean, 47 tests passed, offline |
