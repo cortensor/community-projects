@@ -245,9 +245,10 @@ model). The same day another contributor opened fix PR
 and they want the smallest correction in the existing code) and said provider/brain/core scope stays on
 hold. We have not opened a fix PR of our own.
 
-**Suggested fix.** Make `objective` required for `start`/`replace` in the schema (or split the
-operations); keep the answer and drop or repair an invalid `task_update` rather than discarding the
-reply; at minimum, report the replacement in run metadata.
+**Suggested fix.** Make `objective` required for `start`/`replace` only, in the schema (or split the
+operations); it is optional for update and cancel, and the review above ruled out making it always
+required or filling it in silently. Keep the answer and drop an invalid `task_update` rather than
+discarding the reply; at minimum, report the replacement in run metadata.
 
 **How Rehearsal handles it.** It compares the `answer` in the model's last `respond` call with
 `result.text`, marks the case "canned reply" with the reason, grades what the model wrote, and lists
