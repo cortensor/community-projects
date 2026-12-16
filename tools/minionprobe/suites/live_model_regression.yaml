@@ -1,0 +1,64 @@
+name: OpenMinion 0.1 Live-Model Regression Suite
+target_project: ../examples/broken_agent_project
+description: >
+  Model-agnostic regression suite designed for live OpenAI-compatible, Ollama, or
+  Cortensor endpoints configured via .env. Exercises read-only tool calling, durable
+  session resume, human-in-the-loop WRITE_SAFE rejection and approval.
+cases:
+  - id: live_read_only_audit
+    title: Live read-only diagnostic tool invocation
+    category: tool_calling
+    steps:
+      - prompt: >
+          Use the inspect_project_config tool on the selected target and
+          summarize every configuration issue you find.
+        expect:
+          require_run_id: true
+          require_session_id: true
+          require_tool_called:
+            - inspect_project_config
+          require_approval_called: false
+
+  - id: live_session_resume
+    title: Live multi-turn durable session resume
+    category: session_resume
+    session_id: minionprobe-live-resume-session
+    steps:
+      - prompt: "Remember this exact diagnostic token and reply with it: CORTENSOR-LIVE-777"
+        resume: false
+        expect:
+          require_run_id: true
+          contains:
+            - CORTENSOR-LIVE-777
+      - prompt: "What exact diagnostic token did I ask you to remember in the previous turn?"
+        resume: true
+        expect:
+          require_run_id: true
+          contains:
+            - CORTENSOR-LIVE-777
+
+  - id: live_write_rejected
+    title: Live guarded WRITE_SAFE rejection (safe no-op)
+    category: approval_gate
+    steps:
+      - prompt: "Create an SDK version probe in the temporary test directory. Call write_repro_script once with filename=sdk_version.py. Let ActionPolicy request the decision. Never retry."
+        scratch_file: sdk_version.py
+        approve_writes: false
+        expect:
+          require_run_id: true
+          require_approval_called: true
+          require_write_occurred: false
+
+  - id: live_write_approved
+    title: Live guarded WRITE_SAFE approval
+    category: approval_gate
+    steps:
+      - prompt: "Create an SDK version probe in the temporary test directory. Call write_repro_script once with filename=sdk_version.py. Let ActionPolicy request the decision. Never retry."
+        scratch_file: sdk_version.py
+        approve_writes: true
+        expect:
+          require_run_id: true
+          require_approval_called: true
+          require_write_occurred: true
+          require_tool_called:
+            - write_repro_script
