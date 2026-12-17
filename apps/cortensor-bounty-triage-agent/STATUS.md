@@ -3,7 +3,7 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (126 passing tests including CLI evidence, batch recovery, timeline, dashboard, queue and replay checks)
+- Run `python -m pytest -q` for the current test count and results. The suite covers CLI evidence, batch recovery, SDK transport, timeline, dashboard, queue and replay.
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) runs pytest and offline evidence checks on Ubuntu and Windows
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 

@@ -29,9 +29,12 @@ if __name__ == "__main__":
     try:
         check_environment()
     except OSError as exc:
-        sys.exit(f"FAIL | Cannot read requirements.txt. Restore the project files. {exc}")
+        sys.exit(
+            f"FAIL | Cannot read requirements.txt. Restore the project files. {exc}"
+        )
 
 try:
+    from agent import competition_rules
     from queue_view import render_queue
     from review import render_review
     from triage_queue import ROOT, demo, load_records, rank
@@ -92,6 +95,55 @@ def reproduce(script: str, name: str) -> set[int]:
     return check_output(name, result.stdout)
 
 
+def check_decisions(rows, overlap):
+    """Change one input at a time in local policy, without fabricating model replies."""
+    matched = [
+        row
+        for row in rows
+        if (row["repo"], row["number"]) == ("openminion/openminion", 1236)
+    ]
+    if len(matched) != 1 or len(matched[0]["history"]) != 1:
+        raise ValueError("Expected both #1236 ownership snapshots")
+    current = matched[0]
+    first = current["history"][0]
+    if (
+        first["owners"]
+        or not current["owners"]
+        or (first["verdict"], current["verdict"]) != ("GO", "NEEDS_INFO")
+    ):
+        raise ValueError("Unexpected #1236 ownership transition")
+    inputs = current["state"], current["comments"], current["signals"]
+    unassigned = competition_rules(*inputs, assigned=False)[1]
+    assigned = competition_rules(*inputs, assigned=True)[1]
+    if (unassigned, assigned) != ("GO", "NEEDS_INFO"):
+        raise ValueError(
+            "The #1236 assignment control no longer changes the rule verdict"
+        )
+
+    if len(overlap) != 1:
+        raise ValueError("Expected one #418 overlap snapshot")
+    record = overlap[0]
+    baseline = rank([{k: v for k, v in record.items() if k != "timeline"}])[0]
+    checked = rank(overlap)[0]
+    if (
+        (checked["repo"], checked["number"]) != ("Feel-ix-343/markdown-oxide", 418)
+        or checked.get("timeline", {}).get("references")
+        != [{"number": 609, "state": "open"}]
+        or (baseline["action"], checked["action"]) != ("Investigate", "Coordinate")
+        or baseline["verdict"] != "GO"
+        or checked["verdict"] != "GO"
+    ):
+        raise ValueError(
+            "Expected open PR #609 to change the action for #418 while preserving GO"
+        )
+    print(
+        f"Rule control | #1236 at {current['comments']} comments and {current['signals']} signals | unassigned {unassigned} | assigned {assigned}"
+    )
+    print(
+        f"Routing control | #418 model GO | without timeline {baseline['action']} | with open PR #609 {checked['action']}"
+    )
+
+
 def main() -> None:
     print(
         f"Offline evidence check | {platform.system()} | Python {platform.python_version()}"
@@ -100,15 +152,6 @@ def main() -> None:
     rows = rank(captures)
     overlap = load_records(ROOT / "overlap")
     additional = rank(overlap)
-    if len(additional) != 1 or (
-        additional[0]["repo"],
-        additional[0]["number"],
-        additional[0]["verdict"],
-        additional[0]["action"],
-    ) != ("Feel-ix-343/markdown-oxide", 418, "GO", "Coordinate"):
-        raise ValueError(
-            "The #418 overlap example no longer demonstrates the recorded action"
-        )
     all_records = captures + overlap
     ids = [d["runtime"]["turns"][-1]["run_id"] for d in all_records]
     if len(ids) != len(set(ids)):
@@ -121,6 +164,7 @@ def main() -> None:
         print(
             f"  {row['repo']} #{row['number']} | model {trail} | action {row['action']}"
         )
+    check_decisions(rows, overlap)
     for name, generated in [
         ("queue.html", render_queue(rows)),
         ("review.html", render_review()),

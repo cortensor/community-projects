@@ -59,3 +59,13 @@ def test_missing_sdk_has_a_recovery_command(monkeypatch):
     monkeypatch.setattr(verify, "version", missing)
     with pytest.raises(SystemExit, match=r"Missing openminion.*pip install"):
         verify.check_environment()
+
+
+@pytest.mark.parametrize("number,state", [(610, "open"), (609, "merged")])
+def test_overlap_requires_the_recorded_pr_even_if_action_is_unchanged(number, state):
+    rows = verify.rank(verify.demo())
+    overlap = verify.load_records(verify.ROOT / "overlap")
+    overlap[0]["timeline"]["references"] = [{"number": number, "state": state}]
+    assert verify.rank(overlap)[0]["action"] == "Coordinate"
+    with pytest.raises(ValueError, match="open PR #609"):
+        verify.check_decisions(rows, overlap)

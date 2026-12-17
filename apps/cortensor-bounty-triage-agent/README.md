@@ -19,6 +19,8 @@ python -m pip install -r requirements.txt
 python verify.py
 ```
 
+Two offline controls separate the model's decision from the application's rules. For **#1236**, hold the newer snapshot at two comments and zero signals. The rule gives GO without an assignee and NEEDS_INFO with one. For **#418**, keep the recorded GO and compare the action before and after adding the timeline. Open PR #609 changes Investigate to Coordinate. Neither comparison calls a model or adds a recorded run.
+
 Prefer the dashboard? Run `python web.py`, open [the local page](http://127.0.0.1:8765) and select **Verify recorded runs and SDK findings** under **Offline checks**. The summary shows the replay count and any platform skip. Expand **Inspect command output** to see each decision.
 
 Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates nine saved decisions across eight issues, compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
