@@ -19,6 +19,7 @@ Every statement Tallyman makes in its README, board and reports, with how strong
 | Model-backed checks exercise the SDK end to end | RECORDED | checks with scope `provider-scripted` talk to a local scripted endpoint | `tallyman replay <n>` |
 | Backtest against the maintainer's decisions (small, mostly timed out; reported as a limitation) | RECORDED | `results/eval/eval.json` and `results/eval/<n>/` | `TALLYMAN_RESULTS=results/eval tallyman sweep <ids>` (needs a model key) |
 | No `REJECTED` verdict survived review | REVIEWED | `results/<n>/review.json` for every `REJECTED` issue, bound to the probe's sha256 | read the review and the probe; `tallyman replay <n>` |
+| Cortensor Portal: single requests and native tool calls work for gemma4 and oss-20b; no full agent turn finished | RECORDED | `results/portal/pilot.json`, `results/portal/summary.json`, gateway request ids in WHAT_WE_LEARNED §10 | `tallyman init --preset cortensor-portal --model gemma4`, `tallyman verify 857` (needs a Portal key) |
 | Total model spend | MEASURED | `results/spend.json`: provider balance before and after all runs | — |
 | Token counts | RECORDED | `diagnostics.json` per issue (completed attempts only; attempts cut off by a deadline are not counted) | — |
 | OpenMinion findings (three new reports: #1224, #1225, #1226) | REPRODUCIBLE | `repro/storage_path_absolute.py`, `repro/power_user_scope.py`, `repro/mcp_stdio_windows.py` (Windows) | run the scripts with `openminion==0.1.26` or `0.1.27` |

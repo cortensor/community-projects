@@ -168,6 +168,7 @@ Details, including what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCK
   container or a network firewall.
 - Items that need PostgreSQL, Kubernetes, macOS or an old SQLite are reported as `env-missing`, never as passing.
 - The Linux leg runs under WSL on a Windows host.
+- Authoring through Cortensor Portal did not finish a turn on December 17 (router timeouts and gateway 502s, `results/portal/`); the recorded runs use a Venice endpoint.
 
 ## Layout
 

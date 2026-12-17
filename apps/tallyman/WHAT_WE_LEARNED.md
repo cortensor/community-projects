@@ -37,6 +37,13 @@ with "repeated identical tool calls detected". Our probe runner executes code, s
 declaration; we had to declare it `WRITE_SAFE` + non-idempotent to make it runnable at all.
 Reproduction (no model): [`repro/power_user_scope.py`](repro/power_user_scope.py).
 
+The maintainer's answer on #1225: confirmation and scope authorization are separate on purpose, approving must
+not grant `POWER_USER`, and relabelling an execution tool `WRITE_SAFE` is not a valid workaround. The open question
+is ordering and diagnostics: why the confirmation is offered at all for an actor that cannot hold the scope, and
+how the refusal is reported. We agree, and say plainly that Tallyman still declares its trial runner `WRITE_SAFE`:
+the runner's containment comes from Tallyman's own sandbox (temporary home, scrubbed environment, no credentials,
+killed process tree), not from OpenMinion's policy record.
+
 ## 3. `setup` pins an absolute session database path — reported as #1226
 
 `openminion config init` / `setup` write `storage.path` as an absolute path under the current data root, and
@@ -63,6 +70,21 @@ for a confirmation (reasonable; Tallyman now declares its tools read-only), and 
 whole turn ("Confirmation denied. The action was not run.") rather than returning a tool error the model could
 react to. An application that wants to refuse one call — Tallyman's per-issue trial budget, for example — has to
 refuse inside the tool, not through the approval path. We learned that by losing a batch of attempts to it.
+
+After the report (#1224) the maintainer asked for a bounded proposal covering stop/restart, EOF, partial frames,
+timeouts, child exit, stderr, pending request ids and cleanup without unbounded buffering. The branch now bounds the
+reader's queue to 16 chunks with a stop event, keeps EOF final, and has seven tests that exercise the thread path on
+any OS ([branch](https://github.com/RaYYeR220/openminion/tree/fix/mcp-stdio-windows-reader)). OpenMinion's own
+`tests/mcp` suite on Windows: 44 failed and 3 errors on `dev` before the change, 394 passed and 1 failed after it.
+The remaining test also fails on Linux here (an optional graph package is not installed), but on Windows it stops
+one step earlier, at the next Windows wall.
+
+That wall: a stdio server is started with the sandbox's environment, which by
+default inherits nothing, so on Windows the child has no `SystemRoot`. A Python server that imports asyncio, as the
+official MCP Python SDK does, then dies at `import _overlapped` with `WinError 10106` ("The requested service
+provider could not be loaded or initialized"). A child with only `PATH` fails; adding `SYSTEMROOT` fixes it.
+Workaround: `inherit_env_allowlist: ["SYSTEMROOT"]` in the server's `stdio_sandbox`. Python's `subprocess`
+documentation already says an explicit `env` on Windows must carry a valid `SystemRoot`.
 
 ## 5. Follow-up turns and small models
 
@@ -154,3 +176,39 @@ new wheel. No model call was needed for any of it, and three things came out of 
   passed 7 of 7. What reaches the request depends on what the session's compacted memory context keeps within its
   budget. The resume behaviour itself (which thread a resumed turn joins) passed every time. Recorded in
   `results/941/regress-0.1.27-review.json`, not reported as a regression.
+
+## 10. Cortensor Portal
+
+On December 17 we pointed Tallyman at Cortensor Portal (`tallyman init --preset cortensor-portal --model gemma4
+--extra-model oss-20b`, base URL `https://api.cortensor.app/v1`) and ran the same issue that every other model
+proved, #857. Raw results are in `results/portal/` (`pilot.json`, `summary.json`, one directory per model).
+
+**Single requests** (`results/portal/pilot.json`; four models are listed):
+
+| Model | Plain prompt, 16 max tokens | With one tool advertised |
+|---|---|---|
+| `gemma4` | no answer within 180 s | 14.5 s, a native `tool_calls` entry with correct arguments |
+| `oss-20b` | 12.5 s, empty content (the reasoning used the token budget) | 19.1 s, a native `tool_calls` entry with correct arguments |
+| `oss-120b` | 2.3 s, HTTP 502 `router_error` ("Router pool returned an error.") | not tried |
+| `qwen` | no answer within 180 s | not tried |
+
+Native tool calling works on the hosted route for the two models that answered, which matters: Tallyman's agent
+does all its work through tools.
+
+**A full agent turn did not finish.** Both models ran three authoring attempts on #857, and every attempt ended in
+a provider error before the agent submitted anything (`PROBE_ERROR`; no trial run was reached):
+
+- `Router pool timed out`, once per model (gemma4 after about 7 minutes: `gw-1e290769-c16b-45e5-8b60-017a4d4ee28a`;
+  oss-20b: `gw-c04c5776-97d0-444a-9db0-073eafba1879`).
+- HTTP 502 `Model returned a function that was not advertised in this request.`, four times (gemma4:
+  `gw-2a8f4009-1d18-47e6-ad47-8b590658070f`, `gw-54cde20f-8980-4cd4-9350-d7d185e89026`; oss-20b:
+  `gw-1153adf7-e718-4a11-9cbd-af91c1fa686b`, `gw-ff48b552-eacc-4900-8de0-7021d997db05`).
+
+The second one is the actionable finding. When the model answers with a call to a function the request did not
+list, the gateway turns the whole response into a 502. An OpenAI-compatible client can handle an unknown tool name:
+OpenMinion answers with a tool error and the model corrects itself. A 502 instead ends the turn, and since it
+reads as a server failure, a client retries the identical request. From the client side we cannot tell whether the
+model invented a name or matched a tool the runtime mentions only in text; the request ids above should let the
+Portal team see which. Suggestions: pass the call through (or return it as a structured `invalid_tool_call` in a
+200), and report router timeouts with the elapsed time and the pool, so a client can tell a slow model from a stuck
+queue.

@@ -1,0 +1,97 @@
+{
+  "endpoint": "https://api.cortensor.app/v1",
+  "date": "2026-12-17",
+  "models_listed": [
+    "gemma4",
+    "oss-120b",
+    "oss-20b",
+    "qwen"
+  ],
+  "pilot": [
+    {
+      "model": "gemma4",
+      "kind": "plain",
+      "seconds": 180.6,
+      "status": null,
+      "reply": "TimeoutError('The read operation timed out')"
+    },
+    {
+      "model": "oss-20b",
+      "kind": "plain",
+      "seconds": 12.5,
+      "status": 200,
+      "reply": ""
+    },
+    {
+      "model": "oss-120b",
+      "kind": "plain",
+      "seconds": 2.3,
+      "status": 502,
+      "reply": "{\"error\":{\"message\":\"Router pool returned an error.\",\"type\":\"server_error\",\"param\":null,\"code\":\"router_error\"}}"
+    },
+    {
+      "model": "qwen",
+      "kind": "plain",
+      "seconds": 180.4,
+      "status": null,
+      "reply": "TimeoutError('The read operation timed out')"
+    },
+    {
+      "model": "gemma4",
+      "kind": "tools",
+      "seconds": 14.5,
+      "status": 200,
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"package\":\"openminion\"}",
+            "name": "get_release"
+          },
+          "id": "call_34cfnujv",
+          "index": 0,
+          "type": "function"
+        }
+      ],
+      "content": ""
+    },
+    {
+      "model": "oss-20b",
+      "kind": "tools",
+      "seconds": 19.1,
+      "status": 200,
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"package\":\"openminion\"}",
+            "name": "get_release"
+          },
+          "id": "call_qlgkzbn4",
+          "index": 0,
+          "type": "function"
+        }
+      ],
+      "content": ""
+    }
+  ],
+  "verify_857": {
+    "gemma4": {
+      "issue": 857,
+      "verdict": "PROBE_ERROR",
+      "attempts": [
+        "ProviderError: TIMEOUT The configured model provider timed out before it could return a decision (openai timeout: Router pool timed out.). Please retry. Provider request ID: gw-1e290769-c16b-45e5-8b60-017a4d4ee28a.",
+        "ProviderError: PROVIDER_ERROR The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-2a8f4009-1d18-47e6-ad47-8b590658070f.",
+        "ProviderError: PROVIDER_ERROR The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-54cde20f-8980-4cd4-9350-d7d185e89026."
+      ]
+    },
+    "oss-20b": {
+      "issue": 857,
+      "verdict": "PROBE_ERROR",
+      "attempts": [
+        "ProviderError: PROVIDER_ERROR The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-1153adf7-e718-4a11-9cbd-af91c1fa686b.",
+        "ProviderError: TIMEOUT The configured model provider timed out before it could return a decision (openai timeout: Router pool timed out.). Please retry. Provider request ID: gw-c04c5776-97d0-444a-9db0-073eafba1879.",
+        "ProviderError: PROVIDER_ERROR The configured model provider failed before it could return a decision (openai request failed with HTTP 502: Model returned a function that was not advertised in this request.). Please retry or switch models. Provider request ID: gw-ff48b552-eacc-4900-8de0-7021d997db05."
+      ]
+    }
+  },
+  "note": "Authoring through the cortensor-portal preset (OpenAI-compatible, tool_call native). Each attempt is one OpenMinion turn with Tallyman's seven tools."
+}
