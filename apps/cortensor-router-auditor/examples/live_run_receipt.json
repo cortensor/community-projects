@@ -1,0 +1,95 @@
+{
+  "captured_at_utc": "2026-12-16T15:15:40.526594+00:00",
+  "provider_description": "openai-compatible (https://api.deepseek.com/v1, model=deepseek-chat)",
+  "target_url": "https://api.deepseek.com/v1",
+  "probe": {
+    "target_url": "https://api.deepseek.com/v1",
+    "reachable": true,
+    "http_status": 200,
+    "latency_ms": 173.41,
+    "api_mode": "openai_compat",
+    "models_detected": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ],
+    "error": null
+  },
+  "schema_metrics": {
+    "tool_count": 2,
+    "total_schema_bytes": 346,
+    "estimated_tokens": 86,
+    "duplicate_schema_blocks": 1,
+    "within_4k_budget": true,
+    "within_8k_budget": true,
+    "warnings": [
+      "Detected 1 duplicate nested $defs schema block(s) across tool declarations."
+    ]
+  },
+  "verdict": {
+    "target_url": "https://api.deepseek.com/v1",
+    "provider_mode": "openai",
+    "health_status": "healthy",
+    "readiness_score": 82,
+    "findings": [
+      "Endpoint reachable with HTTP 200 in 173.41 ms and no transport error.",
+      "OpenAI-compatible mode confirmed; models deepseek-flash and deepseek-v4-pro detected.",
+      "Tool schema budget is small (346 bytes, ~86 tokens) and inside both 4K and 8K limits.",
+      "One duplicate nested $defs schema block detected across tool declarations."
+    ],
+    "recommended_fixes": [
+      "Deduplicate the repeated $defs block by referencing a single shared definition across tool declarations."
+    ],
+    "summary": "DeepSeek v1 endpoint is healthy and ready for OpenAI-compatible use; only a minor schema duplication warning lowers readiness slightly."
+  },
+  "review": {
+    "approved": true,
+    "evidence_grounded": true,
+    "notes": "The probe shows the endpoint reachable (HTTP 200, 173.41 ms, no error) in OpenAI-compatible mode with two models detected. Schema usage is small (346 bytes, ~86 tokens) and within both budgets. The verdict of healthy with an 82 readiness score is supported; the only deduction is the single duplicate $defs schema block, which the recommended fix addresses. No unsupported claims found."
+  },
+  "ledger_digest": "5f071c004c1c22a381f3d2c0c89d2fcbc863bcd5bb7d2af6799f9456f8183cdd",
+  "telemetry": {
+    "provider_mode": "openai",
+    "turns": [
+      {
+        "role": "gatherer",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 21170,
+          "output_tokens": 1897,
+          "cache_read_tokens": 7552,
+          "llm_calls": 7,
+          "tool_calls": 3,
+          "tool_errors": 0,
+          "duration_ms": 12465
+        },
+        "text_preview": "auditor: # DeepSeek Endpoint Audit — `https://api.deepseek.com/v1`\n\n**1. Endpoint probe**\n- Reachable: **yes**, HTTP **200**, latency **173.41 ms**\n- API mode: **openai_compat**\n- Models detected: **2** — `deepseek-flash`, `deepseek-v4-pro`\n- Error: **none**\n\n**2. Schema budget**\n- Tool count: **2**"
+      },
+      {
+        "role": "verdict_synth",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 14938,
+          "output_tokens": 493,
+          "cache_read_tokens": 2176,
+          "llm_calls": 3,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 3570
+        }
+      },
+      {
+        "role": "subagent_reviewer",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 6392,
+          "output_tokens": 448,
+          "cache_read_tokens": 1664,
+          "llm_calls": 3,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 3767
+        }
+      }
+    ]
+  }
+}
