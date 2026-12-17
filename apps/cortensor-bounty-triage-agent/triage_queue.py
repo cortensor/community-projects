@@ -104,30 +104,37 @@ def inspect_record(data):
 
 def rank(records):
     groups = {}
+    audits = {}
     for data in records:
         when, row = inspect_record(data)
-        versions = groups.setdefault((row["repo"].lower(), row["number"]), {})
+        key = (row["repo"].lower(), row["number"])
+        versions = groups.setdefault(key, {})
+        checks = audits.setdefault(key, {})
         # A resumed run may refresh only its timeline. Keep one model decision.
         snapshot = {k: v for k, v in data.items() if k != "timeline"}
         previous = versions.get(when)
-        if previous:
-            prior_snapshot, prior_row = previous
-            if snapshot != prior_snapshot:
-                raise ValueError("Ambiguous captures at the same time")
-
-            def checked_at(record):
-                audit = record.get("timeline")
-                return datetime.fromisoformat(audit["checked_at"]) if audit else when
-
-            if checked_at(prior_row) > checked_at(row):
-                continue
-            if checked_at(prior_row) == checked_at(row) and prior_row != row:
+        if previous and previous[0] != snapshot:
+            raise ValueError("Ambiguous captures at the same time")
+        checked = None
+        if "timeline" in row:
+            audit = row["timeline"]
+            checked = datetime.fromisoformat(audit["checked_at"])
+            if checks.setdefault(checked, audit) != audit:
                 raise ValueError("Ambiguous timelines at the same time")
-        versions[when] = snapshot, row
+        if previous and previous[2] and (not checked or previous[2] >= checked):
+            continue
+        versions[when] = snapshot, row, checked
     rows = []
-    for versions in groups.values():
-        history = [versions[k][1] for k in sorted(versions)]
-        rows.append({**history[-1], "history": history[:-1]})
+    for key, versions in groups.items():
+        latest = max(versions)
+        snapshot, current, checked = versions[latest]
+        # A resumed older inference can carry the newest issue-level PR check.
+        newest = max(audits[key], default=None)
+        if newest and newest >= latest and newest != checked:
+            _, base = inspect_record(snapshot)
+            current = apply_timeline(base, audits[key][newest])
+        history = [versions[k][1] for k in sorted(versions) if k != latest]
+        rows.append({**current, "history": history})
     return sorted(
         rows,
         key=lambda x: (

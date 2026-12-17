@@ -136,3 +136,44 @@ def test_batch_quota_boundary(tmp_path, monkeypatch, host, status, headers, stop
             assert headers["Retry-After"] + " seconds" in errors[0]["reason"]
         if "X-RateLimit-Reset" in headers:
             assert "2027-01-15T08:00:00+00:00" in errors[0]["reason"]
+
+
+@pytest.mark.parametrize(
+    "previous,current,expected",
+    [("closed", "open", "Coordinate"), ("open", "closed", "Investigate")],
+)
+def test_resumed_timeline_can_postdate_another_inference(previous, current, expected):
+    resumed = example()
+    newer = deepcopy(resumed)
+    newer["runtime"]["fetched_at"] = "2026-12-17T17:11:00Z"
+    newer["runtime"]["turns"][-1]["run_id"] = "second-run"
+    newer["timeline"]["checked_at"] = "2026-12-17T17:12:00Z"
+    newer["timeline"]["references"][0]["state"] = previous
+    resumed["timeline"]["references"][0]["state"] = current
+    for pair in ([resumed, newer], [newer, resumed]):
+        row = q.rank(pair)[0]
+        assert row["action"] == expected
+        assert row["timeline"] == resumed["timeline"]
+        assert row["run_id"] == "second-run" and len(row["history"]) == 1
+        assert newer["timeline"]["references"][0]["state"] == previous
+
+
+def test_stale_timeline_does_not_override_a_later_issue_observation():
+    earlier = example()
+    later = deepcopy(earlier)
+    later.pop("timeline")
+    later["runtime"]["fetched_at"] = "2026-12-17T17:13:00Z"
+    later["runtime"]["turns"][-1]["run_id"] = "second-run"
+    row = q.rank([earlier, later])[0]
+    assert "timeline" not in row and row["action"] == "Investigate"
+
+
+def test_conflicting_checks_are_rejected_even_after_a_later_refresh():
+    first = example()
+    other = deepcopy(first)
+    other["timeline"]["references"] = []
+    latest = deepcopy(first)
+    latest["timeline"]["checked_at"] = "2026-12-17T17:15:00Z"
+    for records in ([latest, first, other], [first, other, latest]):
+        with pytest.raises(ValueError, match="Ambiguous timelines"):
+            q.rank(records)

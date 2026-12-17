@@ -63,7 +63,7 @@ A timeline request can fail after a model has already returned a valid answer. W
 python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --check-prs --resume captures/today --save captures/recovered
 ```
 
-The CLI validates each saved answer, fetches current GitHub evidence and reuses the answer only if all recorded issue fields still match. It always refreshes the PR timeline. New or changed issues require model access and may incur costs. Invalid saved evidence stays in manual review. The original directory is preserved. Using the same model record with a newer timeline counts as one inference.
+The CLI validates each saved answer, fetches current GitHub evidence and reuses the answer only if all recorded issue fields still match. It always refreshes the PR timeline. New or changed issues require model access and may incur costs. Invalid saved evidence stays in manual review. The original directory is preserved. Using the same model record with a newer timeline counts as one inference. When combining batches, the queue uses the newest model capture and the latest PR check for that issue taken at or after the capture. This also works when resuming an older run produces the freshest PR evidence. Conflicting checks at the same instant stop the merge.
 
 ### Replay an ownership change in the dashboard
 
