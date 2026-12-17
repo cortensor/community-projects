@@ -84,6 +84,11 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
     monkeypatch.setattr(agent.APIRuntime, "from_config", lambda **kw: runtime)
     details = asyncio.run(agent.run_triage_with_details("a/b", 1))
     assert len(calls) == attempts and closed == [True]
+    if attempts == 2:
+        assert calls[1]["message"] != calls[0]["message"]
+        record = json.loads(calls[1]["message"].split("Record: ", 1)[1])
+        assert record["comments"] == 101 and record["issue_number"] == 1
+        assert record["assigned_count"] == 0 and record["attempt_claim_count"] == 1
     assert len({call["session_id"] for call in calls}) == attempts
     assert details["runtime"]["attempts"] == attempts
     assert details["runtime"]["session_id"] == calls[-1]["session_id"]

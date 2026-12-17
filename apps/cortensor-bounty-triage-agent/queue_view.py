@@ -1,0 +1,60 @@
+"""Render the validated queue as a portable HTML file without scripts."""
+
+from html import escape
+from triage_queue import ACTIONS, ROOT, demo, rank
+
+
+def render_queue(rows):
+    cards = []
+    for i, row in enumerate(rows, 1):
+        action = row["action"]
+        label = escape(action)
+        url = escape(row["url"])
+        if not url.startswith("https://github.com/"):
+            raise ValueError("Expected a GitHub issue link")
+        history = row["history"] + [row]
+        trail = " → ".join(r["verdict"] for r in history)
+        proof = []
+        for r in reversed(history):
+            owners = ", ".join("@" + x for x in r["owners"]) or "Unassigned"
+            proof.append(f"""<section>
+            <b>{escape(r["verdict"])}</b> · {escape(r["state"])} · {escape(owners)} · {r["comments"]} comments · {r["signals"]} signals
+            <p>{escape(r["summary"])}</p>
+            <code>{escape(r["captured"])} · Run {escape(r["run_id"])}</code></section>""")
+        cards.append(f"""<article class="stage{list(ACTIONS).index(action)}">
+        <div><span>{i:02d}</span><strong>{label}</strong></div>
+        <div><a href="{url}">{escape(row["repo"])} #{row["number"]} ↗</a>
+        <h2>{escape(row["title"])}</h2><p>{escape(row["reason"])}</p>
+        <details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
+        </article>""")
+    total = sum(len(row["history"]) + 1 for row in rows)
+    return (
+        """<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contributor queue · Cortensor</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:44px 22px 70px;max-width:970px;background:#f4f6f3;color:#162c2c;font:16px/1.5 system-ui,sans-serif}
+header{padding:30px 34px;background:#103836;color:#edf7ef;border-radius:18px;margin-bottom:20px}
+small{color:#a1e1c1;font-weight:bold;letter-spacing:2px}h1{font-size:clamp(30px,5vw,46px);margin:10px 0;letter-spacing:-1.4px}
+header p{max-width:680px;color:#d0e8df}article{display:grid;grid-template-columns:165px 1fr;gap:16px;background:white;border:1px solid #dce4dd;border-radius:15px;margin:12px 0;padding:24px;overflow-wrap:anywhere}
+span{font:14px monospace;color:#5d706c;margin-right:10px}strong{font-size:13px;border-radius:6px;padding:6px 9px;background:#d5f4de;color:#145834}
+.stage1 strong{color:#7c4b06;background:#fff0c7}.stage2 strong{color:#244794;background:#e6efff}.stage3 strong{color:#445360;background:#ecf0f3}
+h2{font-size:18px;line-height:1.35;margin:7px 0}p{margin:8px 0 13px}a,summary{color:#12675e;font-size:14px;font-weight:600}summary{cursor:pointer}
+section{border-left:3px solid #90bcac;padding:5px 14px;margin-top:15px;font-size:14px}code,footer{font-size:12px;color:#49665d}footer{padding:12px}
+@media(max-width:660px){article{grid-template-columns:1fr;padding:18px}body{padding:16px}header{padding:22px}}
+</style><header><small>CORTENSOR &nbsp; / &nbsp; OPENMINION 0.1.27</small>
+<h1>Contributor queue</h1>
+<p>Start with the first investigation. Expand each item to compare model reasoning, ownership and prior decisions. Confirm scope with maintainers before coding.</p>
+"""
+        + f"<b>{len(rows)} issues · {total} verified snapshots · Offline replay</b></header>"
+        + "".join(cards)
+        + """
+<footer>Actions use repository labels and a local priority rule. Model verdicts cover competition only. Times use UTC. Links open GitHub. Replay checks consistency, not endpoint authenticity.</footer></html>
+"""
+    )
+
+
+if __name__ == "__main__":
+    (ROOT / "queue.html").write_text(
+        render_queue(rank(demo())), encoding="utf8", newline="\n"
+    )

@@ -14,6 +14,8 @@ from urllib.parse import urlparse
 
 from agent import run_triage_with_details
 from review import render_review
+from queue_view import render_queue
+from triage_queue import demo, rank
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -333,8 +335,9 @@ HTML_PAGE = """<!DOCTYPE html>
     </header>
 
     <div class="recordings">
-      <span>Explore three recorded OpenMinion decisions without an API key.</span>
+      <span>Explore recorded decisions without an API key.</span>
       <a href="/review" target="_blank" rel="noopener">Compare recorded runs ↗</a>
+      <a href="/queue" target="_blank" rel="noopener">Contributor queue ↗</a>
     </div>
     <div class="top-grid">
       <div class="card">
@@ -675,9 +678,12 @@ class TriageHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path in ("/", "/review"):
+        if path in ("/", "/review", "/queue"):
             try:
-                raw = (HTML_PAGE if path == "/" else render_review()).encode("utf-8")
+                if path == "/queue":
+                    raw = render_queue(rank(demo())).encode("utf-8")
+                else:
+                    raw = (HTML_PAGE if path == "/" else render_review()).encode("utf-8")
             except (ValueError, TypeError, KeyError, OSError):
                 self.send_error(422, "Recorded evidence failed validation. Run python replay.py to inspect.")
                 return

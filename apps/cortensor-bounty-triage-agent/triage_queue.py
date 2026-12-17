@@ -1,0 +1,231 @@
+"""Rank verified issue snapshots. Run without arguments for the offline demo."""
+
+import argparse
+import asyncio
+import json
+import re
+import sys
+from contextlib import redirect_stdout
+from datetime import datetime, timezone
+from pathlib import Path
+
+from agent import run_triage_with_details
+from replay import replay
+
+ROOT = Path(__file__).resolve().parent / "examples"
+ACTIONS = {
+    "Investigate": "Reproduce first. Ask for scope before coding.",
+    "Coordinate": "Ask the owner about scope before starting work.",
+    "Verify release": "Check the released package instead of duplicating the fix.",
+    "Skip": "Read the existing discussion or resolution.",
+}
+FIELDS = (
+    "repo",
+    "issue_number",
+    "title",
+    "state",
+    "comments",
+    "attempt_claim_count",
+    "assignees",
+    "updated_at",
+    "labels",
+)
+
+
+def compact(data):
+    """Omit excerpts, session IDs and unrelated tool fields from local exports."""
+    return {
+        **data,
+        "issue": {k: data["issue"][k] for k in FIELDS if k in data["issue"]},
+        "runtime": {k: v for k, v in data["runtime"].items() if k != "session_id"},
+    }
+
+
+def inspect_record(data):
+    report = replay(data)
+    item = data["issue"]
+    if (
+        not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", report.repo)
+        or report.issue_number < 1
+    ):
+        raise ValueError("Invalid GitHub identity")
+    if item["state"] not in ("open", "closed") or not isinstance(
+        item["assignees"], list
+    ):
+        raise ValueError("Invalid snapshot")
+    if (
+        any(
+            type(item[k]) is not int or item[k] < 0
+            for k in ("comments", "attempt_claim_count")
+        )
+        or item["attempt_claim_count"] > item["comments"]
+    ):
+        raise ValueError("Invalid counts")
+    stamp = datetime.fromisoformat(data["runtime"]["fetched_at"])
+    if stamp.tzinfo is None:
+        raise ValueError("Missing capture timezone")
+    labels = item.get("labels", [])
+    if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
+        raise ValueError("Invalid labels")
+    action = {"GO": "Investigate", "SKIP": "Skip", "NEEDS_INFO": "Coordinate"}[
+        report.verdict
+    ]
+    reason = ACTIONS[action]
+    if item["state"] == "open" and report.repo.lower() == "openminion/openminion":
+        if "status:awaiting-release" in labels:
+            action = "Verify release"
+            reason = "status:awaiting-release. " + ACTIONS[action]
+        elif "status:maintainer-investigation" in labels:
+            action = "Coordinate"
+            reason = "status:maintainer-investigation. " + ACTIONS[action]
+    return stamp.astimezone(timezone.utc), {
+        "repo": report.repo,
+        "number": report.issue_number,
+        "title": item["title"],
+        "url": f"https://github.com/{report.repo}/issues/{report.issue_number}",
+        "action": action,
+        "reason": reason,
+        "verdict": report.verdict,
+        "summary": report.summary,
+        "state": item["state"],
+        "owners": item["assignees"],
+        "signals": item["attempt_claim_count"],
+        "comments": item["comments"],
+        "captured": data["runtime"]["fetched_at"],
+        "run_id": data["runtime"]["turns"][-1]["run_id"],
+    }
+
+
+def rank(records):
+    groups = {}
+    for data in records:
+        when, row = inspect_record(data)
+        versions = groups.setdefault((row["repo"].lower(), row["number"]), {})
+        if when in versions and versions[when] != row:
+            raise ValueError("Ambiguous captures at the same time")
+        versions[when] = row
+    rows = []
+    for versions in groups.values():
+        history = [versions[k] for k in sorted(versions)]
+        rows.append({**history[-1], "history": history[:-1]})
+    return sorted(
+        rows,
+        key=lambda x: (
+            list(ACTIONS).index(x["action"]),
+            x["signals"],
+            x["comments"],
+            x["repo"].lower(),
+            x["number"],
+        ),
+    )
+
+
+def load_records(folder):
+    if (folder / "manual-review.txt").exists():
+        raise ValueError(
+            f"Partial batch in {folder}. Resolve the manual review list before combining history."
+        )
+    paths = sorted(folder.glob("*.json"))
+    if not paths:
+        raise ValueError(f"No JSON captures in {folder}")
+    return [json.loads(p.read_text(encoding="utf-8-sig")) for p in paths]
+
+
+def demo():
+    return [
+        json.loads((ROOT / f"issue-{n}.json").read_text(encoding="utf8"))
+        for n in (1218, 1236, 327)
+    ] + load_records(ROOT / "queue")
+
+
+async def collect(repo, numbers, folder):
+    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or any(
+        n < 1 for n in numbers
+    ):
+        raise ValueError("Expected owner/repository and positive issue numbers")
+    folder.mkdir(parents=True, exist_ok=False)
+    records, errors = [], []
+    for n in dict.fromkeys(numbers):
+        try:
+            data = compact(await run_triage_with_details(repo, n))
+            inspect_record(data)
+        except Exception as exc:
+            errors.append(
+                {
+                    "number": n,
+                    "error": type(exc).__name__,
+                    "action": "Manual review required",
+                }
+            )
+            continue
+        (folder / f"issue-{n}.json").write_text(
+            json.dumps(data, indent=2) + "\n", encoding="utf8"
+        )
+        records.append(data)
+    if errors:
+        (folder / "manual-review.txt").write_text(
+            json.dumps(errors, indent=2) + "\n", encoding="utf8"
+        )
+    return records, errors
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--repo")
+    p.add_argument("--issues", nargs="+", type=int)
+    p.add_argument("--save", type=Path, help="New directory for verified snapshots")
+    p.add_argument(
+        "--history", type=Path, nargs="+", help="Previous capture directories"
+    )
+    p.add_argument("--json", action="store_true")
+    p.add_argument(
+        "--html", type=Path, help="Write a new offline report for a complete batch"
+    )
+    args = p.parse_args()
+    live = bool(args.repo or args.issues or args.save)
+    if live and not (args.repo and args.issues and args.save):
+        p.error("Supply --repo, --issues and --save together")
+    records, errors = [], []
+    for folder in args.history or []:
+        records.extend(load_records(folder))
+    if live:
+        with redirect_stdout(sys.stderr):
+            current, errors = asyncio.run(collect(args.repo, args.issues, args.save))
+        # Do not silently promote stale evidence after a failed refresh.
+        failed = {e["number"] for e in errors}
+        records = [
+            d
+            for d in records
+            if not (
+                d["issue"]["repo"].lower() == args.repo.lower()
+                and d["issue"]["issue_number"] in failed
+            )
+        ]
+        records.extend(current)
+    elif not args.history:
+        records = demo()
+    rows = rank(records)
+    if args.html and not errors:
+        from queue_view import render_queue
+
+        page = render_queue(rows)
+        with args.html.open("x", encoding="utf8", newline="\n") as stream:
+            stream.write(page)
+    if args.json:
+        print(json.dumps({"queue": rows, "manual_review": errors}, indent=2))
+    else:
+        for row in rows:
+            trail = " -> ".join(v["verdict"] for v in row["history"] + [row])
+            print(f"{row['action']} | {row['url']} | {trail} | {row['captured']}")
+            print("  " + row["reason"] + " " + row["summary"])
+        for error in errors:
+            print(
+                f"Manual review | #{error['number']} | {error['error']}",
+                file=sys.stderr,
+            )
+    if errors:
+        raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    main()

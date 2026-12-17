@@ -3,11 +3,26 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (53/53 unit & workflow contract tests passing)
+- **Test Suite**: `python -m pytest -v` (73 passing tests including queue and replay checks)
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) running pytest, three SDK diagnostics and offline replay
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 
 The [updated demo](https://youtu.be/QD_oBjQeXTE) shows 53 passing tests, the live input workflow, three recorded decisions and offline review. The array comparison uses fixed responses. [OpenMinion #1218](https://github.com/openminion/openminion/issues/1218) tracks the SDK behavior separately.
+
+## December 18 contributor queue (UTC+8)
+
+The [queue](examples/queue.html) combines the original snapshots with new live captures. The model classified public GitHub snapshots through OpenMinion 0.1.27 and the local gateway configured for `cn:hy4flash-free`. Each CLI execution used a fresh working directory. The queue compares these files offline. It preserves the model verdict separately from label-based routing. No inference is required to inspect the evidence.
+
+| Issue | SDK turns | Seconds | Replay outcome | Final SDK run |
+|---|---:|---:|---|---|
+| #1236 | 2 | 113.42 | Excluded (fallback) | `868f52c4d6cb40599b81d0bb9756cefa` |
+| [#1269](examples/queue/issue-1269.json) | 2 | 77.04 | GO | `6ca3d738171f478992521471e01ed785` |
+| [#875](examples/queue/issue-875.json) | 1 | 57.06 | NEEDS_INFO | `aaac91efc0ca41618375c3d1d24c55e4` |
+| [#1236](examples/queue/issue-1236.json) | 1 | 65.66 | NEEDS_INFO | `6a5f5dc735da4a9ea5d5d3036f6545f6` |
+| [#1268](examples/queue/issue-1268.json) | 1 | 43.4 | GO | `d487931f84d74658b3539feaa2a668b3` |
+| [#1270](examples/queue/issue-1270.json) | 2 | 96.28 | GO | `2b2e71412aaa4adba247ccf08b5adbd0` |
+
+The first #1236 execution returned a request to restate task conditions after two attempts. The rule fallback is excluded from model results. A separate execution completed on its first turn. This refresh changed the recommendation after a maintainer was assigned. The retry prompt now restates the evidence in compact JSON. The #1270 response recommends confirming ownership but supplies no code-level reproduction. These examples do not measure accuracy or establish whether the retry change improves success rates.
 
 ## Reliability notes
 

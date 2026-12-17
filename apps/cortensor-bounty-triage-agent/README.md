@@ -10,6 +10,26 @@ It inspects public GitHub issues/bounties, evaluates competition level (e.g. com
 
 In this community checkout, run all commands from `apps/cortensor-bounty-triage-agent/`.
 
+## Which issue should I investigate first?
+
+Open [the contributor queue](examples/queue.html) locally or use **Contributor queue** in the dashboard. Each card links to GitHub. Expand the evidence for timestamps, model explanations, owners and SDK run IDs. The first three examples in the video remain available below.
+
+- **Ownership changed.** Compare [the first #1236 snapshot](examples/issue-1236.json) with [the refresh](examples/queue/issue-1236.json). A maintainer was assigned after the original GO. The new model decision is NEEDS_INFO.
+- **Open but already fixed on dev.** [#875](examples/queue/issue-875.json) has an awaiting-release label. The queue suggests checking the published package, preserving the original model verdict.
+- **Reproduce first.** [#1268](examples/queue/issue-1268.json) and [#1269](examples/queue/issue-1269.json) had no competing signals. Run `python repro_pr_review.py` to inspect both CI cases.
+
+After [setup](#setup--run), try the first two commands offline. The last one uses GitHub and a configured model. Pick a fresh output directory and file for each run.
+
+```bash
+python triage_queue.py
+python triage_queue.py --history examples/queue --json
+python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --html today.html
+```
+
+The host processes distinct issue numbers sequentially. Each model report must pass replay. The newest timestamp wins per repository and issue. Actions follow a local order of investigation, coordination, release verification and skip. Ties use fewer signals, fewer comments, repository and issue number. Two OpenMinion labels adjust the action for open issues. These priorities estimate competition and workflow state. They cannot establish eligibility, payout or permission.
+
+A partial run exits with code 2 and saves verified records plus a manual review list. A failed refresh removes that issue's previous recommendation from the current output. Partial directories are rejected as history. Rerun into a new directory after resolving failures. Review any local captures before sharing them.
+
 ## Check three OpenMinion decisions offline
 
 Open [examples/review.html](examples/review.html) on GitHub, select **Download raw file**, then open the saved HTML file in a browser. In a checkout, double-click the file. Expand any card to inspect the assistant reply, run IDs and independent rule comparison. The file works offline. Links to GitHub open live pages.

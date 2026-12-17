@@ -1,0 +1,217 @@
+import asyncio
+import json
+import sys
+import pytest
+import triage_queue as q
+
+
+def snapshot(n=1236):
+    return json.loads((q.ROOT / f"issue-{n}.json").read_text(encoding="utf8"))
+
+
+def test_order_independent():
+    rows = q.rank([snapshot(327), snapshot(1218), snapshot(), snapshot()])
+    assert [r["action"] for r in rows] == ["Investigate", "Coordinate", "Skip"]
+    assert not rows[0]["history"]
+
+
+def test_repository_release_label_redirects():
+    data = snapshot()
+    data["issue"]["labels"] = ["status:awaiting-release"]
+    row = q.rank([data])[0]
+    assert row["action"] == "Verify release" and row["verdict"] == "GO"
+
+
+def test_investigation_label():
+    data = snapshot()
+    data["issue"]["labels"] = ["status:maintainer-investigation"]
+    assert q.rank([data])[0]["action"] == "Coordinate"
+
+
+def test_overlapping_timestamps():
+    a, b = snapshot(), snapshot()
+    b["issue"]["title"] = "Different"
+    with pytest.raises(ValueError, match="Ambiguous"):
+        q.rank([a, b])
+
+
+def test_compare_by_instant():
+    a, b = snapshot(), snapshot()
+    a["runtime"]["fetched_at"] = "2026-12-17T09:00:00+08:00"
+    b["runtime"]["fetched_at"] = "2026-12-17T02:00:00+00:00"
+    b["issue"]["labels"] = ["status:maintainer-investigation"]
+    row = q.rank([b, a])[0]
+    assert (
+        row["action"] == "Coordinate" and row["history"][0]["action"] == "Investigate"
+    )
+
+
+@pytest.mark.parametrize(
+    "change", ["reply", "fallback", "identity", "timezone", "count"]
+)
+def test_bad_evidence(change):
+    d = snapshot()
+    if change == "reply":
+        d["raw_llm_reply"] = "{}"
+    if change == "fallback":
+        d["verdict_source"] = "RULE_FALLBACK"
+    if change == "identity":
+        d["issue"]["issue_number"] = 2
+    if change == "timezone":
+        d["runtime"]["fetched_at"] = "2026-12-17"
+    if change == "count":
+        d["issue"]["comments"] = -1
+        d["verification"]["rule_comments"] = -1
+    with pytest.raises(ValueError):
+        q.rank([d])
+
+
+def test_partial_refresh(tmp_path, monkeypatch, capsys):
+    seen = []
+
+    async def run(repo, n):
+        seen.append(n)
+        if n == 1236:
+            raise TimeoutError("not for export")
+        d = snapshot(n)
+        d["issue"]["body_preview"] = "omit me"
+        d["runtime"]["session_id"] = "omit me"
+        return d
+
+    monkeypatch.setattr(q, "run_triage_with_details", run)
+    old = tmp_path / "old"
+    old.mkdir()
+    (old / "prev.json").write_text(json.dumps(snapshot()))
+    folder = tmp_path / "new"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "triage_queue.py",
+            "--repo",
+            "openminion/openminion",
+            "--issues",
+            "1236",
+            "1236",
+            "1218",
+            "--save",
+            str(folder),
+            "--history",
+            str(old),
+            "--json",
+        ],
+    )
+    with pytest.raises(SystemExit) as e:
+        q.main()
+    assert e.value.code == 2
+    output = json.loads(capsys.readouterr().out)
+    assert seen == [1236, 1218] and [r["number"] for r in output["queue"]] == [1218]
+    assert output["manual_review"][0]["number"] == 1236
+    assert "not for export" not in (folder / "manual-review.txt").read_text()
+    assert "omit me" not in (folder / "issue-1218.json").read_text()
+    assert not (folder / "issue-1236.json").exists()
+
+
+def test_no_overwrite(tmp_path):
+    with pytest.raises(FileExistsError):
+        asyncio.run(q.collect("a/b", [1], tmp_path))
+
+
+def test_no_empty_history(tmp_path):
+    with pytest.raises(ValueError):
+        q.load_records(tmp_path)
+
+
+def test_failed_batch_history_blocks_stale_data(tmp_path):
+    (tmp_path / "manual-review.txt").write_text("[]")
+    with pytest.raises(ValueError, match="Partial batch"):
+        q.load_records(tmp_path)
+
+
+def test_queue_page_escapes_titles():
+    from queue_view import render_queue
+
+    data = snapshot()
+    data["issue"]["title"] = "<script>alert(1)</script>"
+    html = render_queue(q.rank([data]))
+    assert "<script>" not in html and "&lt;script&gt;" in html
+
+
+def test_history_change():
+    rows = q.rank(q.demo())
+    row = next(r for r in rows if r["number"] == 1236)
+    assert row["history"][0]["verdict"] == "GO"
+    assert row["verdict"] == "NEEDS_INFO" and row["owners"]
+    assert row["action"] == "Coordinate"
+
+
+def test_page_matches_evidence():
+    from queue_view import render_queue
+
+    rows = q.rank(q.demo())
+    page = render_queue(rows)
+    assert (q.ROOT / "queue.html").read_text(encoding="utf8") == page
+    assert page.count("<article ") == len(rows)
+    assert all(
+        item["run_id"] in page for row in rows for item in row["history"] + [row]
+    )
+
+
+def test_saved_page_with_history(tmp_path, monkeypatch, capsys):
+    dest = tmp_path / "report.html"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "triage_queue.py",
+            "--history",
+            str(q.ROOT / "queue"),
+            "--html",
+            str(dest),
+            "--json",
+        ],
+    )
+    q.main()
+    records = json.loads(capsys.readouterr().out)
+    assert records["queue"][0]["run_id"] in dest.read_text(encoding="utf8")
+    with pytest.raises(FileExistsError):
+        q.main()
+
+
+def test_live_batch_replays_without_model(tmp_path, monkeypatch, capsys):
+    async def run(repo, number):
+        return snapshot(number)
+
+    monkeypatch.setattr(q, "run_triage_with_details", run)
+    folder = tmp_path / "batch"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "triage_queue.py",
+            "--repo",
+            "openminion/openminion",
+            "--issues",
+            "327",
+            "1236",
+            "--save",
+            str(folder),
+            "--json",
+        ],
+    )
+    q.main()
+    first = json.loads(capsys.readouterr().out)
+    assert [row["number"] for row in first["queue"]] == [1236, 327]
+    monkeypatch.setattr(q, "run_triage_with_details", None)
+    monkeypatch.setattr(
+        sys, "argv", ["triage_queue.py", "--history", str(folder), "--json"]
+    )
+    q.main()
+    assert json.loads(capsys.readouterr().out) == first
+
+
+def test_release_case_preserves_model():
+    rows = q.rank(q.demo())
+    row = next(r for r in rows if r["number"] == 875)
+    assert row["verdict"] == "NEEDS_INFO"
+    assert row["action"] == "Verify release"
