@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelGate — Governed Multi-Agent Release Gatekeeper (OpenMinion 0.1)</title>
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0f1621;
+      --surface-2: #151f2e;
+      --border: #233044;
+      --text: #e6edf5;
+      --muted: #8b9bb4;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(15, 22, 33, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #041019;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); background: #1a273b; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      color: #041019;
+      border: none;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-allow { background: var(--emerald); color: #04140e; border: none; }
+    .btn-deny { background: var(--crimson); color: #fff; border: none; }
+
+    /* Scenario Bar */
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: #0b1018;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .scenario-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .scenario-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .scenario-chip:hover, .scenario-chip.active {
+      border-color: var(--cyan);
+      background: #142234;
+    }
+    .chip-tag {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .tag-block { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .tag-gate { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .tag-safe { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+
+    /* Workspace Grid */
+    main {
+      display: grid;
+      grid-template-columns: minmax(380px, 44%) 1fr;
+      gap: 18px;
+      padding: 18px 24px 32px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(21, 31, 46, 0.6);
+    }
+    .card-head h2 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+    }
+    .card-body { padding: 16px; }
+
+    /* Editor */
+    textarea#payloadInput {
+      width: 100%;
+      min-height: 360px;
+      background: #06090f;
+      color: #d7e3f4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+    textarea#payloadInput:focus { border-color: var(--cyan); }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Right column stack */
+    .right-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Verdict Banner */
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .gauge-box {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0b111b;
+      border: 5px solid var(--border);
+      transition: border-color 0.25s ease;
+    }
+    .gauge-box.BLOCK { border-color: var(--crimson); box-shadow: 0 0 24px rgba(239, 68, 68, 0.2); }
+    .gauge-box.REQUIRE_HUMAN_APPROVAL { border-color: var(--amber); box-shadow: 0 0 24px rgba(245, 158, 11, 0.2); }
+    .gauge-box.APPROVE { border-color: var(--emerald); box-shadow: 0 0 24px rgba(16, 185, 129, 0.2); }
+    .gauge-num { font-size: 32px; font-weight: 800; font-family: var(--font-mono); line-height: 1; }
+    .gauge-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+    .decision-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .decision-badge.BLOCK { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .decision-badge.REQUIRE_HUMAN_APPROVAL { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .decision-badge.APPROVE { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .decision-badge.IDLE { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .primitives-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .prim-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: #67e8f9;
+    }
+
+    /* Trace Timeline */
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .trace-item {
+      display: grid;
+      grid-template-columns: 32px 92px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #0a1019;
+      border: 1px solid #1b2638;
+    }
+    .scope-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .scope-READ_ONLY { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .scope-WRITE_SAFE { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .scope-SYSTEM { background: rgba(34, 211, 238, 0.14); color: #67e8f9; }
+
+    /* Findings */
+    .findings-list { display: flex; flex-direction: column; gap: 10px; }
+    .finding-card {
+      padding: 12px;
+      border-radius: 8px;
+      background: #0a1019;
+      border-left: 3px solid var(--amber);
+      border-top: 1px solid #1b2638;
+      border-right: 1px solid #1b2638;
+      border-bottom: 1px solid #1b2638;
+    }
+    .finding-card.CRITICAL { border-left-color: var(--crimson); }
+    .finding-card.HIGH { border-left-color: var(--amber); }
+    .finding-card.MEDIUM { border-left-color: var(--cyan); }
+    .finding-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .finding-title { font-size: 13px; font-weight: 700; }
+    .finding-meta { font-size: 11px; font-family: var(--font-mono); color: var(--muted); }
+    .finding-ev {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #06090f;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #fca5a5;
+      overflow-x: auto;
+    }
+    .finding-fix { margin-top: 6px; font-size: 12.5px; color: #cbd5e1; }
+
+    pre.patch-box {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: #a7f3d0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Follow-up */
+    .followup-row { display: flex; gap: 8px; margin-top: 10px; }
+    .followup-row input {
+      flex: 1;
+      background: #06090f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Modal for Live Human Approval */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 14, 0.78);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: min(520px, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--amber);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .modal h3 { font-size: 16px; color: #fcd34d; margin-bottom: 8px; }
+    .modal p { font-size: 13.5px; color: #cbd5e1; margin-bottom: 12px; }
+    .modal-code {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-bottom: 16px;
+      color: #67e8f9;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Under the Hood Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -460px;
+      width: min(440px, 94vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      padding: 20px;
+      overflow-y: auto;
+      transition: right 0.22s ease;
+    }
+    .drawer.open { right: 0; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .metric-tile {
+      background: #0a1019;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .metric-tile .k { font-size: 11px; color: var(--muted); }
+    .metric-tile .v { font-size: 18px; font-weight: 800; font-family: var(--font-mono); color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-mark">SG</div>
+      <div>
+        <h1>SentinelGate</h1>
+        <p>Governed Multi-Agent Release &amp; Security Gatekeeper · OpenMinion 0.1</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="pill"><span class="dot"></span><span id="sdkPill">OpenMinion 0.1.x</span></span>
+      <span class="pill" id="providerPill">provider: detecting…</span>
+      <button class="btn" onclick="toggleDrawer()">Under the Hood</button>
+    </div>
+  </header>
+
+  <section class="scenario-bar" id="scenarioBar">
+    <span class="scenario-label">1-Click Judge Mode:</span>
+  </section>
+
+  <main>
+    <!-- Left: Release Diff / IaC / SQL Input -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Release Payload (Diff / Code / IaC / SQL)</h2>
+        <span style="font-size:12px;color:var(--muted)" id="activeScenarioHint">Select a scenario or paste code</span>
+      </div>
+      <div class="card-body">
+        <textarea id="payloadInput" spellcheck="false" placeholder="Paste a PR diff, Dockerfile, Kubernetes YAML, or SQL migration..."></textarea>
+        <div class="controls-row">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label for="approvalMode" style="font-size:12px;color:var(--muted);">WRITE_SAFE Gate:</label>
+            <select id="approvalMode">
+              <option value="interactive" selected>Interactive Human Approval (Live Modal)</option>
+              <option value="allow_once">Auto allow_once (Stage Patch)</option>
+              <option value="deny">Auto deny (Block Write Tool)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="runBtn" onclick="startAudit()">Run OpenMinion Audit</button>
+        </div>
+      </div>
+
+      <div class="card-head" style="border-top:1px solid var(--border);">
+        <h2>Durable Session Follow-Up</h2>
+        <span style="font-size:11px;font-family:var(--font-mono);color:var(--muted);" id="sessionLabel">no active session</span>
+      </div>
+      <div class="card-body">
+        <p style="font-size:12.5px;color:var(--muted);">Ask a follow-up question on the persisted OpenMinion <code>session_id</code> after an audit completes.</p>
+        <div class="followup-row">
+          <input id="followupInput" type="text" placeholder="e.g., What is the single highest-priority fix before deploy?" />
+          <button class="btn" id="followupBtn" onclick="sendFollowUp()" disabled>Ask Session</button>
+        </div>
+        <div id="followupOut" style="margin-top:10px;font-size:12.5px;color:#cbd5e1;white-space:pre-wrap;"></div>
+      </div>
+    </section>
+
+    <!-- Right: Live Verdict + Trace + Findings + Patch -->
+    <div class="right-stack">
+      <section class="card">
+        <div class="card-head">
+          <h2>Release Gate Verdict (Pydantic Structured Output)</h2>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="latencyPill" style="font-size:12px;font-family:var(--font-mono);color:var(--muted);">—</span>
+            <button class="btn" id="exportBtn" onclick="exportJson()" disabled style="padding:4px 10px;font-size:12px;">Export JSON</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="verdict-grid">
+            <div class="gauge-box" id="gaugeBox">
+              <div class="gauge-num" id="riskNum">--</div>
+              <div class="gauge-sub">Risk / 100</div>
+            </div>
+            <div>
+              <span class="decision-badge IDLE" id="decisionBadge">READY TO AUDIT</span>
+              <p id="verdictSummary" style="font-size:13.5px;color:#cbd5e1;">
+                Click any <strong>1-Click Judge Mode</strong> scenario above or paste your own diff to run SentinelGate's multi-agent OpenMinion pipeline.
+              </p>
+              <div id="subagentBox" style="display:none;margin-top:10px;padding:10px;border-radius:8px;background:#0a1019;border:1px solid #1e2d42;font-size:12.5px;color:#a5f3fc;"></div>
+              <div class="primitives-row" id="primitivesRow"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Live OpenMinion Runtime Trace (SSE)</h2>
+          <span id="traceCount" style="font-size:12px;font-family:var(--font-mono);color:var(--muted);">0 events</span>
+        </div>
+        <div class="card-body">
+          <div class="trace-list" id="traceList">
+            <div style="color:var(--muted);font-size:12.5px;">Awaiting audit execution…</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Deterministic Grounding Findings &amp; WRITE_SAFE Patch</h2>
+          <span id="findingsCount" style="font-size:12px;font-family:var(--font-mono);color:var(--muted);">0 findings</span>
+        </div>
+        <div class="card-body">
+          <div class="findings-list" id="findingsList">
+            <div style="color:var(--muted);font-size:12.5px;">No findings yet.</div>
+          </div>
+          <div id="patchSection" style="display:none;margin-top:14px;">
+            <div style="font-size:12px;font-weight:700;color:#6ee7b7;margin-bottom:6px;">Staged WRITE_SAFE Remediation Artifact (Approved by Operator):</div>
+            <pre class="patch-box" id="patchBox"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Live Operator Approval Modal -->
+  <div class="modal-backdrop" id="approvalModal">
+    <div class="modal">
+      <h3>Human Approval Required (OpenMinion WRITE_SAFE Gate)</h3>
+      <p id="approvalReason">The agent is requesting permission to execute a WRITE_SAFE remediation handoff.</p>
+      <div class="modal-code" id="approvalDetails"></div>
+      <div class="modal-actions">
+        <button class="btn btn-deny" onclick="resolveApproval('deny')">Deny (Block Write)</button>
+        <button class="btn btn-allow" onclick="resolveApproval('allow_once')">Allow Once (Stage Patch)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Under the Hood Drawer -->
+  <aside class="drawer" id="hoodDrawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="font-size:15px;">Under the Hood · OpenMinion 0.1</h2>
+      <button class="btn" onclick="toggleDrawer()" style="padding:4px 10px;">Close</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+      Provider-neutral multi-agent architecture exercising <code>APIRuntime</code>, <code>Agent</code>, <code>@tool(READ_ONLY / WRITE_SAFE)</code>, <code>subagent()</code>, <code>Handoff</code>, <code>approval_callback</code>, Pydantic <code>output_type</code>, and durable <code>session_id</code>.
+    </p>
+    <div style="background:#06090f;border:1px solid var(--border);border-radius:8px;padding:12px;font-family:var(--font-mono);font-size:11.5px;color:#93c5fd;margin-bottom:14px;">
+      Payload &rarr; Coordinator Agent (@tool READ_ONLY)<br/>
+      &nbsp;&nbsp;&rarr; subagent(security_researcher)<br/>
+      &nbsp;&nbsp;&rarr; Verdict Agent (output_type=ReleaseVerdict)<br/>
+      &nbsp;&nbsp;&rarr; Handoff(remediation_engineer) [WRITE_SAFE]<br/>
+      &nbsp;&nbsp;&rarr; Live Operator approval_callback (allow_once / deny)
+    </div>
+    <h3 style="font-size:13px;margin-bottom:6px;">Verified Benchmark Diagnostics</h3>
+    <div id="benchArea" style="font-size:12.5px;color:var(--muted);">Loading benchmark_results.json…</div>
+  </aside>
+
+  <script>
+    let scenarios = [];
+    let selectedScenarioId = null;
+    let currentRunId = null;
+    let pendingApprovalId = null;
+    let lastResult = null;
+
+    async function init() {
+      const [hRes, sRes, bRes] = await Promise.all([
+        fetch("/api/health").then(r => r.json()),
+        fetch("/api/scenarios").then(r => r.json()),
+        fetch("/api/benchmarks/latest").then(r => r.json()),
+      ]);
+      document.getElementById("sdkPill").textContent = `OpenMinion ${hRes.openminion_version}`;
+      document.getElementById("providerPill").textContent = `${hRes.provider} · ${hRes.model}`;
+
+      scenarios = sRes.scenarios || [];
+      const bar = document.getElementById("scenarioBar");
+      scenarios.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "scenario-chip" + (idx === 0 ? " active" : "");
+        const tagClass = sc.expected_decision === "BLOCK" ? "tag-block" :
+                         sc.expected_decision === "REQUIRE_HUMAN_APPROVAL" ? "tag-gate" : "tag-safe";
+        btn.innerHTML = `<span>${sc.label}</span><span class="chip-tag ${tagClass}">${sc.badge}</span>`;
+        btn.onclick = () => selectScenario(sc, btn);
+        bar.appendChild(btn);
+      });
+      if (scenarios.length) {
+        selectScenario(scenarios[0], bar.querySelector(".scenario-chip"));
+      }
+      renderBenchmark(bRes);
+      applyDemoDeepLink();
+    }
+
+    function applyDemoDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      const demo = params.get("demo");
+      if (!demo) return;
+
+      const chips = Array.from(document.querySelectorAll(".scenario-chip"));
+      if (demo === "block") {
+        if (scenarios[0]) selectScenario(scenarios[0], chips[0]);
+        renderDemoTrace([
+          { seq: 1, scope: "SYSTEM", actor: "openminion.APIRuntime", message: "Initialized OpenMinion 0.1.27 (provider=openrouter, model=nvidia/nemotron-3.5-lightning:free)", latency_ms: 12.4 },
+          { seq: 2, scope: "READ_ONLY", actor: "tool:scan_release_secrets", message: "Found 1 CRITICAL secret leak (STRIPE_LIVE_KEY in checkout.py:5)", latency_ms: 3.1 },
+          { seq: 3, scope: "READ_ONLY", actor: "tool:scan_code_and_infra", message: "Found 5 code/IaC violations (SQLi, shell=True, privileged:true, :latest)", latency_ms: 4.8 },
+          { seq: 4, scope: "READ_ONLY", actor: "subagent:security_researcher", message: "Completed bounded threat-model brief via subagent()", latency_ms: 1840.2 },
+          { seq: 5, scope: "READ_ONLY", actor: "agent:verdict_synthesizer", message: "ReleaseVerdict=BLOCK (risk=100/100, strict_pydantic=True)", latency_ms: 2110.5 },
+          { seq: 6, scope: "WRITE_SAFE", actor: "policy:approval_gate", message: "Operator resolved appr-91f2a0 -> deny (zero disk writes)", latency_ms: 1.0 },
+          { seq: 7, scope: "SYSTEM", actor: "openminion.session", message: "Durable SQLite session sentinelgate-sg-482a10 persisted", latency_ms: 2.3 }
+        ]);
+        renderResult({
+          run_id: "sg-482a10",
+          session_id: "sentinelgate-sg-482a10",
+          total_latency_ms: 3974.3,
+          openminion_primitives_used: ["APIRuntime", "Agent", "@tool(READ_ONLY)", "subagent()", "output_type(Pydantic)", "Handoff", "@tool(WRITE_SAFE)", "approval_callback", "session_id"],
+          subagent_brief: "Critical blast radius: live Stripe key exposure enables immediate payment-account compromise, compounded by f-string SQL injection and a privileged Kubernetes container allowing host escape.",
+          verdict: {
+            decision: "BLOCK",
+            risk_score: 100,
+            summary: "Release BLOCKED: 6 deterministic hazards detected including a hardcoded Stripe live key, SQL injection, shell=True execution, and privileged :latest container."
+          },
+          findings: [
+            { id: "SEC-001", severity: "CRITICAL", file_path: "services/billing/checkout.py", line: 5, title: "Secret leak pattern (HARDCODED_TOKEN)", evidence: 'PAYMENT_SECRET_KEY = "demo_secret_token_do_not_commit_98765"', remediation: "Revoke credential immediately and inject via secret manager." },
+            { id: "INJ-001", severity: "CRITICAL", file_path: "services/billing/checkout.py", line: 8, title: "Injection / unsafe execution (SQL_INTERPOLATION)", evidence: 'return conn.execute(f"SELECT * FROM invoices WHERE id = \'{invoice_id}\'").fetchall()', remediation: "Use parameterized SQL queries instead of f-string interpolation." },
+            { id: "IAC-002", severity: "CRITICAL", file_path: "deploy/k8s/billing-deployment.yaml", line: 11, title: "Infrastructure / policy violation (K8S_PRIVILEGED)", evidence: "privileged: true", remediation: "Remove privileged: true and enforce non-root securityContext." }
+          ],
+          remediation_patch: null
+        });
+      } else if (demo === "approval_modal" || demo === "approved_patch") {
+        if (scenarios[1]) selectScenario(scenarios[1], chips[1]);
+        renderDemoTrace([
+          { seq: 1, scope: "SYSTEM", actor: "openminion.APIRuntime", message: "Initialized OpenMinion 0.1.27 (provider=openrouter, session=sentinelgate-sg-2ab489b7)", latency_ms: 11.2 },
+          { seq: 2, scope: "READ_ONLY", actor: "tool:scan_db_migrations", message: "Found 2 migration hazards (DROP TABLE + ALTER COLUMN)", latency_ms: 2.4 },
+          { seq: 3, scope: "READ_ONLY", actor: "subagent:security_researcher", message: "Completed bounded blast-radius analysis via subagent()", latency_ms: 1620.0 },
+          { seq: 4, scope: "READ_ONLY", actor: "agent:verdict_synthesizer", message: "ReleaseVerdict=REQUIRE_HUMAN_APPROVAL (risk=45/100)", latency_ms: 1940.8 },
+          { seq: 5, scope: "WRITE_SAFE", actor: "handoff:remediation_engineer", message: "Requesting governed Handoff to stage WRITE_SAFE patch artifact", latency_ms: 5.1 },
+          { seq: 6, scope: "WRITE_SAFE", actor: "policy:approval_gate", message: demo === "approval_modal" ? "PAUSED: Awaiting human operator allow_once / deny decision" : "Operator resolved appr-2ec1ba -> allow_once (patch staged)", latency_ms: 1.2 }
+        ]);
+        renderResult({
+          run_id: "sg-2ab489b7",
+          session_id: "sentinelgate-sg-2ab489b7",
+          total_latency_ms: 3580.7,
+          openminion_primitives_used: ["APIRuntime", "Agent", "@tool(READ_ONLY)", "subagent()", "output_type(Pydantic)", "Handoff", "@tool(WRITE_SAFE)", "approval_callback", "session_id"],
+          subagent_brief: "Irreversible DDL detected: DROP TABLE legacy_ledger_entries and ALTER TABLE DROP COLUMN will permanently destroy rows and lock accounts during deployment unless gated by verified backups.",
+          verdict: {
+            decision: "REQUIRE_HUMAN_APPROVAL",
+            risk_score: 45,
+            summary: "Human sign-off required before running destructive SQL migration in migrations/2026_12_18_cleanup_legacy_ledger.sql."
+          },
+          findings: [
+            { id: "MIG-001", severity: "MEDIUM", file_path: "migrations/2026_12_18_cleanup_legacy_ledger.sql", line: 2, title: "Database migration hazard (LOCKING_ALTER)", evidence: "ALTER TABLE accounts DROP COLUMN legacy_balance_cents;", remediation: "Use expand/contract rollout to avoid table locks." },
+            { id: "MIG-002", severity: "CRITICAL", file_path: "migrations/2026_12_18_cleanup_legacy_ledger.sql", line: 3, title: "Database migration hazard (DROP_TABLE)", evidence: "DROP TABLE legacy_ledger_entries;", remediation: "Verify point-in-time backup snapshot and obtain human DBA sign-off." }
+          ],
+          remediation_patch: demo === "approved_patch"
+            ? "# SentinelGate Remediation Patch Plan (WRITE_SAFE Approved Artifact)\n# Findings addressed: 2\n\n## [MEDIUM] MIG-001 — Database migration hazard (LOCKING_ALTER)\n- File: migrations/2026_12_18_cleanup_legacy_ledger.sql (line 2)\n- Fix: Use expand/contract rollout to avoid production table locks.\n\n## [CRITICAL] MIG-002 — Database migration hazard (DROP_TABLE)\n- File: migrations/2026_12_18_cleanup_legacy_ledger.sql (line 3)\n- Fix: Verify backup snapshot and require explicit human approval before DROP TABLE."
+            : null
+        });
+        if (demo === "approval_modal") {
+          document.getElementById("approvalReason").textContent = "Agent requests governed handoff `transfer_to_remediation_engineer` to generate and stage a WRITE_SAFE remediation patch for 2 finding(s).";
+          document.getElementById("approvalDetails").textContent = 'approval_id: appr-2ec1ba\ntool:        transfer_to_remediation_engineer\nscope:       WRITE_SAFE\nargs:        {"run_id": "sg-2ab489b7", "findings": 2}';
+          document.getElementById("approvalModal").classList.add("open");
+        }
+      } else if (demo === "clean") {
+        if (scenarios[2]) selectScenario(scenarios[2], chips[2]);
+        renderDemoTrace([
+          { seq: 1, scope: "SYSTEM", actor: "openminion.APIRuntime", message: "Initialized OpenMinion 0.1.27 (provider=openrouter, session=sentinelgate-sg-99c102)", latency_ms: 10.4 },
+          { seq: 2, scope: "READ_ONLY", actor: "tool:scan_release_secrets", message: "Found 0 secret leak(s)", latency_ms: 1.9 },
+          { seq: 3, scope: "READ_ONLY", actor: "tool:scan_code_and_infra", message: "Found 0 code/IaC violation(s)", latency_ms: 2.1 },
+          { seq: 4, scope: "READ_ONLY", actor: "tool:scan_db_migrations", message: "Found 0 migration hazard(s)", latency_ms: 1.4 },
+          { seq: 5, scope: "READ_ONLY", actor: "agent:verdict_synthesizer", message: "ReleaseVerdict=APPROVE (risk=0/100)", latency_ms: 1520.3 }
+        ]);
+        renderResult({
+          run_id: "sg-99c102",
+          session_id: "sentinelgate-sg-99c102",
+          total_latency_ms: 1536.1,
+          openminion_primitives_used: ["APIRuntime", "Agent", "@tool(READ_ONLY)", "subagent()", "output_type(Pydantic)", "session_id"],
+          subagent_brief: "Release v2.15 uses environment-injected secrets, parameterized SQLite queries, a pinned python:3.12.7-slim base image, and a non-root appuser. Cleared for deployment.",
+          verdict: {
+            decision: "APPROVE",
+            risk_score: 0,
+            summary: "All deterministic secret, injection, IaC, and migration checks passed with 0 findings. Cleared for automated deployment."
+          },
+          findings: [],
+          remediation_patch: null
+        });
+      } else if (demo === "hood") {
+        if (scenarios[0]) selectScenario(scenarios[0], chips[0]);
+        document.getElementById("hoodDrawer").classList.add("open");
+      }
+    }
+
+    function renderDemoTrace(events) {
+      const list = document.getElementById("traceList");
+      list.innerHTML = "";
+      document.getElementById("traceCount").textContent = `${events.length} events`;
+      events.forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "trace-item";
+        const sc = ev.scope || "SYSTEM";
+        const lat = ev.latency_ms != null ? `${ev.latency_ms}ms` : "";
+        row.innerHTML = `
+          <span style="color:var(--muted);">#${String(ev.seq).padStart(2, "0")}</span>
+          <span class="scope-pill scope-${sc}">${sc}</span>
+          <span><strong style="color:#93c5fd;">${ev.actor}</strong> · ${ev.message}</span>
+          <span style="color:var(--muted);">${lat}</span>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function selectScenario(sc, btnEl) {
+      selectedScenarioId = sc.id;
+      document.querySelectorAll(".scenario-chip").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("payloadInput").value = sc.payload;
+      document.getElementById("activeScenarioHint").textContent = sc.description;
+    }
+
+    function renderBenchmark(bRes) {
+      const area = document.getElementById("benchArea");
+      if (!bRes.available || !bRes.data) {
+        area.textContent = "Run `python eval_benchmark.py` to populate live diagnostics.";
+        return;
+      }
+      const s = bRes.data.summary;
+      area.innerHTML = `
+        <div class="metric-grid">
+          <div class="metric-tile"><div class="k">Gate Accuracy</div><div class="v">${s.decision_accuracy_pct}%</div></div>
+          <div class="metric-tile"><div class="k">Deny Enforced</div><div class="v">${s.approval_deny_enforced ? "PASS" : "FAIL"}</div></div>
+          <div class="metric-tile"><div class="k">p50 Latency</div><div class="v">${s.latency_p50_ms}ms</div></div>
+          <div class="metric-tile"><div class="k">Session Persist</div><div class="v">${s.session_continuity_ok ? "PASS" : "FAIL"}</div></div>
+        </div>
+        <div style="font-size:11.5px;font-family:var(--font-mono);color:var(--muted);">
+          Provider: ${bRes.data.provider} (${bRes.data.model})<br/>
+          Strict Pydantic Pass: ${s.strict_pydantic_rate_pct}%<br/>
+          Run UTC: ${bRes.data.timestamp_utc}
+        </div>
+      `;
+    }
+
+    function toggleDrawer() {
+      document.getElementById("hoodDrawer").classList.toggle("open");
+    }
+
+    async function startAudit() {
+      const payload = document.getElementById("payloadInput").value.trim();
+      if (!payload) return;
+      const approvalMode = document.getElementById("approvalMode").value;
+      const runBtn = document.getElementById("runBtn");
+      runBtn.disabled = true;
+      runBtn.textContent = "Auditing…";
+
+      document.getElementById("traceList").innerHTML = "";
+      document.getElementById("traceCount").textContent = "0 events";
+      document.getElementById("findingsList").innerHTML = '<div style="color:var(--muted);font-size:12.5px;">Running deterministic scanners…</div>';
+      document.getElementById("patchSection").style.display = "none";
+      document.getElementById("subagentBox").style.display = "none";
+      document.getElementById("followupOut").textContent = "";
+
+      const res = await fetch("/api/audits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          payload,
+          scenario_id: selectedScenarioId,
+          approval_mode: approvalMode,
+          enable_handoff: true,
+        }),
+      }).then(r => r.json());
+
+      currentRunId = res.run_id;
+      const evSource = new EventSource(`/api/audits/${currentRunId}/stream`);
+      let count = 0;
+
+      evSource.addEventListener("trace", (e) => {
+        const ev = JSON.parse(e.data);
+        count++;
+        document.getElementById("traceCount").textContent = `${count} events`;
+        const row = document.createElement("div");
+        row.className = "trace-item";
+        const sc = ev.scope || "SYSTEM";
+        const lat = ev.latency_ms != null ? `${ev.latency_ms}ms` : "";
+        row.innerHTML = `
+          <span style="color:var(--muted);">#${String(ev.seq).padStart(2, "0")}</span>
+          <span class="scope-pill scope-${sc}">${sc}</span>
+          <span><strong style="color:#93c5fd;">${ev.actor}</strong> · ${ev.message}</span>
+          <span style="color:var(--muted);">${lat}</span>
+        `;
+        const list = document.getElementById("traceList");
+        list.appendChild(row);
+        list.scrollTop = list.scrollHeight;
+      });
+
+      evSource.addEventListener("approval_required", (e) => {
+        const prompt = JSON.parse(e.data);
+        pendingApprovalId = prompt.approval_id;
+        document.getElementById("approvalReason").textContent = prompt.reason;
+        document.getElementById("approvalDetails").textContent =
+          `approval_id: ${prompt.approval_id}\ntool:        ${prompt.tool_name}\nscope:       ${prompt.scope}\nargs:        ${JSON.stringify(prompt.args)}`;
+        document.getElementById("approvalModal").classList.add("open");
+      });
+
+      evSource.addEventListener("result", (e) => {
+        const data = JSON.parse(e.data);
+        lastResult = data;
+        renderResult(data);
+      });
+
+      evSource.addEventListener("done", () => {
+        evSource.close();
+        runBtn.disabled = false;
+        runBtn.textContent = "Run OpenMinion Audit";
+      });
+
+      evSource.onerror = () => {
+        evSource.close();
+        runBtn.disabled = false;
+        runBtn.textContent = "Run OpenMinion Audit";
+      };
+    }
+
+    async function resolveApproval(decision) {
+      if (!currentRunId || !pendingApprovalId) return;
+      document.getElementById("approvalModal").classList.remove("open");
+      await fetch(`/api/audits/${currentRunId}/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approval_id: pendingApprovalId, decision }),
+      });
+      pendingApprovalId = null;
+    }
+
+    function renderResult(res) {
+      const v = res.verdict;
+      const gauge = document.getElementById("gaugeBox");
+      gauge.className = `gauge-box ${v.decision}`;
+      document.getElementById("riskNum").textContent = v.risk_score;
+
+      const badge = document.getElementById("decisionBadge");
+      badge.className = `decision-badge ${v.decision}`;
+      badge.textContent = v.decision.replaceAll("_", " ");
+
+      document.getElementById("verdictSummary").textContent = v.summary;
+      document.getElementById("latencyPill").textContent = `${res.total_latency_ms} ms`;
+      document.getElementById("exportBtn").disabled = false;
+      document.getElementById("sessionLabel").textContent = res.session_id;
+      document.getElementById("followupBtn").disabled = false;
+
+      if (res.subagent_brief) {
+        const sb = document.getElementById("subagentBox");
+        sb.style.display = "block";
+        sb.innerHTML = `<strong>subagent(security_researcher):</strong> ${res.subagent_brief}`;
+      }
+
+      const prow = document.getElementById("primitivesRow");
+      prow.innerHTML = (res.openminion_primitives_used || [])
+        .map(p => `<span class="prim-badge">${p}</span>`).join("");
+
+      const flist = document.getElementById("findingsList");
+      document.getElementById("findingsCount").textContent = `${res.findings.length} finding(s)`;
+      if (!res.findings.length) {
+        flist.innerHTML = `<div style="color:#6ee7b7;font-size:13px;">Zero security, IaC, or migration hazards detected. Ready to deploy.</div>`;
+      } else {
+        flist.innerHTML = res.findings.map(f => `
+          <div class="finding-card ${f.severity}">
+            <div class="finding-top">
+              <span class="finding-title">[${f.severity}] ${f.title}</span>
+              <span class="finding-meta">${f.id} · ${f.file_path}:${f.line || 1}</span>
+            </div>
+            <div class="finding-ev">${escapeHtml(f.evidence)}</div>
+            <div class="finding-fix">Fix: ${escapeHtml(f.remediation)}</div>
+          </div>
+        `).join("");
+      }
+
+      if (res.remediation_patch) {
+        document.getElementById("patchSection").style.display = "block";
+        document.getElementById("patchBox").textContent = res.remediation_patch;
+      } else {
+        document.getElementById("patchSection").style.display = "none";
+      }
+    }
+
+    async function sendFollowUp() {
+      if (!lastResult) return;
+      const q = document.getElementById("followupInput").value.trim();
+      if (!q) return;
+      const out = document.getElementById("followupOut");
+      out.textContent = "Querying persisted OpenMinion session…";
+      const data = await fetch(`/api/sessions/${encodeURIComponent(lastResult.session_id)}/followup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: q }),
+      }).then(r => r.json());
+      out.textContent = `[session=${data.session_id} · ${data.latency_ms}ms]\n${data.answer}`;
+    }
+
+    function exportJson() {
+      if (!lastResult) return;
+      const blob = new Blob([JSON.stringify(lastResult, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${lastResult.run_id}_sentinelgate_audit.json`;
+      a.click();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
