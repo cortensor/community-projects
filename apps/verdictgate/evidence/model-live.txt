@@ -1,0 +1,17 @@
+2026-12-17T12:13:38Z
+$ .venv/bin/python -m src.precheck_agent Monad --mode agent --live --ollama-url http://127.0.0.1:11475 --out evidence/runs/model-live.json
+VerdictGate  |  model-backed  |  live
+Target Monad  |  budget 25000 atomic USDC  |  OpenMinion 0.1.25
+Provider ollama  |  model qwen2.5:3b
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [workflow_incomplete]
+  probe_verdict_challenge      observed  HTTP 402  [terms_match]
+  record_precheck_review       accepted  decision=CLEAR  [terms_match]
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+402 quote 20000 atomic  |  eip155:8453  |  exact
+Model judgment CLEAR  |  OpenMinion LLMCTL  |  4 turns, 77 generated tokens
+Payment sent: false  |  risk score: null
+Verified by read-back and replay  |  evidence/runs/model-live.json  |  10.07s
+sha256 9bf0c3083168e746228d29b362305f877fbd5f2e0722f998db00a9f873ef828d
+Exit 0
+2026-12-17T12:13:48Z

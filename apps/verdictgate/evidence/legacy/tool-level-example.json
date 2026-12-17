@@ -1,0 +1,24 @@
+{
+  "note": "Tool-level working example: the adjudicate_item workflow tool invoked directly (no LLM in the loop), against the production verdict API. The model-backed agent runs retrieve this same record via tool calls; see FEEDBACK.md finding 7 for the final-step formatting issue on the local 3B model.",
+  "generated_at": "2026-12-04T13:20:52.222078+00:00",
+  "adjudication": {
+    "item": "Monad",
+    "service_ok": true,
+    "payment": {
+      "required": true,
+      "amount_atomic": "20000",
+      "amount_usd": 0.02,
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "network": "eip155:8453",
+      "pay_to": "0x38D48853AA5dac50AC0Bbf73d63649f2fC4D73df"
+    },
+    "verdict_status": "payment_required",
+    "risk_score": null,
+    "evidence": [
+      "health ok (service=x402-verdict-api, dev_mode=False, 1068 ms)",
+      "catalog lists POST /v1/verdict at $0.02",
+      "402 challenge: amount=20000 atomic, asset=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, network=eip155:8453, payTo=0x38D48853AA5dac50AC0Bbf73d63649f2fC4D73df"
+    ],
+    "notes": "Dry-run adjudication: the API is live and quoted its exact x402 terms; no payment was made, so no risk score was served. Paying the quoted amount on the stated network is the only remaining step to a full verdict."
+  }
+}

@@ -1,0 +1,10 @@
+2026-12-17T12:36:40Z
+$ .venv-facade-check/bin/python -m src.precheck_agent Monad --mode agent --fixture price-mismatch --ollama-url http://127.0.0.1:11475 --out evidence/runs/model-agent-fixture-price-mismatch.json
+VerdictGate  |  model-backed  |  fixture/price-mismatch
+Target Monad  |  budget 25000 atomic USDC  |  OpenMinion 0.1.25
+Provider ollama  |  model qwen2.5:3b  |  OpenMinion Agent
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [workflow_incomplete]
+  probe_verdict_challenge      observed  HTTP 402  [terms_mismatch]
+  record_precheck_review       accepted  decision=HOLD  [terms_mismatch]
+The command session ended with exit 143 (SIGTERM). No SDK result or archive was returned.

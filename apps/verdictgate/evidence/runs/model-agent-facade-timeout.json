@@ -1,0 +1,122 @@
+{
+  "sha256": "21bc0968f8d8fb96ad9bf512d4085872e0e28ec0f99cfbbfb5bad8e6b6316726",
+  "payload": {
+    "schema_version": 1,
+    "run_id": "20261217T120454Z-1028807b47ca",
+    "started_at": "2026-12-17T12:04:54.454361Z",
+    "finished_at": "2026-12-17T12:08:52.498771Z",
+    "duration_ms": 238044,
+    "sdk_version": "0.1.25",
+    "inputs": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "source": "fixture",
+      "fixture": "match"
+    },
+    "execution": {
+      "mode": "agent",
+      "state": "failed",
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "ollama_version": "0.40.23",
+      "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "sdk_run_id": null,
+      "sdk_run_state": null,
+      "model_decision": null,
+      "model_reply": null,
+      "error": "KeyboardInterrupt: "
+    },
+    "tool_calls": [
+      {
+        "name": "check_verdict_api_health",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      },
+      {
+        "name": "fetch_verdict_catalog",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      },
+      {
+        "name": "probe_verdict_challenge",
+        "disposition": "observed",
+        "status": 402,
+        "outcome": "clear",
+        "reason": "terms_match",
+        "decision": null
+      },
+      {
+        "name": "record_precheck_review",
+        "disposition": "accepted",
+        "status": null,
+        "outcome": "clear",
+        "reason": "terms_match",
+        "decision": "CLEAR"
+      }
+    ],
+    "observations": [
+      {
+        "step": "health",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJvayI6dHJ1ZX0=",
+        "payment_required": []
+      },
+      {
+        "step": "catalog",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJyb3V0ZXMiOiBbeyJtZXRob2QiOiAiUE9TVCIsICJwYXRoIjogIi92MS92ZXJkaWN0IiwgInByaWNlX3VzZCI6ICIwLjAyIiwgImFjY2VwdHMiOiBbeyJhbW91bnQiOiAiMjAwMDAiLCAibmV0d29yayI6ICJlaXAxNTU6ODQ1MyIsICJhc3NldCI6ICIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCAicGF5VG8iOiAiMHgzOGQ0ODg1M2FhNWRhYzUwYWMwYmJmNzNkNjM2NDlmMmZjNGQ3M2RmIiwgInNjaGVtZSI6ICJleGFjdCIsICJtYXhUaW1lb3V0U2Vjb25kcyI6IDYwfV19XX0=",
+        "payment_required": []
+      },
+      {
+        "step": "challenge",
+        "status": 402,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJlcnJvciI6IlBheW1lbnQgcmVxdWlyZWQifQ==",
+        "payment_required": [
+          "eyJ4NDAyVmVyc2lvbiI6IDIsICJyZXNvdXJjZSI6IHsidXJsIjogImh0dHBzOi8vdmVyZGljdGdhdGUuZXhhbXBsZS92MS92ZXJkaWN0In0sICJhY2NlcHRzIjogW3siYW1vdW50IjogIjIwMDAwIiwgIm5ldHdvcmsiOiAiZWlwMTU1Ojg0NTMiLCAiYXNzZXQiOiAiMHg4MzM1ODlmY2Q2ZWRiNmUwOGY0YzdjMzJkNGY3MWI1NGJkYTAyOTEzIiwgInBheVRvIjogIjB4MzhkNDg4NTNhYTVkYWM1MGFjMGJiZjczZDYzNjQ5ZjJmYzRkNzNkZiIsICJzY2hlbWUiOiAiZXhhY3QiLCAibWF4VGltZW91dFNlY29uZHMiOiA2MH1dfQ=="
+        ]
+      }
+    ],
+    "record": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "outcome": "clear",
+      "reason": "terms_match",
+      "detail": "Catalog and HTTP 402 terms match within the atomic USDC budget.",
+      "service_alive": true,
+      "catalog": {
+        "amount_atomic": 20000,
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "pay_to": "0x38d48853aa5dac50ac0bbf73d63649f2fc4d73df",
+        "scheme": "exact",
+        "timeout_seconds": 60,
+        "extra": {}
+      },
+      "challenge": {
+        "amount_atomic": 20000,
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "pay_to": "0x38d48853aa5dac50ac0bbf73d63649f2fc4d73df",
+        "scheme": "exact",
+        "timeout_seconds": 60,
+        "extra": {}
+      },
+      "challenge_resource": "https://verdictgate.example/v1/verdict",
+      "differences": [],
+      "payment_made": false,
+      "risk_score": null
+    }
+  }
+}

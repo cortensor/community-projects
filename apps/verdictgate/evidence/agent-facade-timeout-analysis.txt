@@ -1,0 +1,317 @@
+OpenMinion 0.1.25 facade timeout diagnosis
+
+The original run used a 90 s Ollama request budget and configured 270 s for the Agent. Its GNU timeout wrapper sent SIGINT at 240 s. The archive recorded KeyboardInterrupt after 238.04 s inside the CLI.
+The first POST took 90 s and returned HTTP 500. SDK entry routing subsequently completed, a freshness-classifier call followed, and all four application tools ran. The first post-review act call returned text and the SDK entered act step 6. Step 6 has no completed provider event before cancellation. The reviewed wheel requires a typed finalization_status in general act with substantive tool results. The old trace establishes the extra calls and external interruption, but does not retain the first closeout reply or prove which finalization signal was missing.
+
+Ollama HTTP lines from the original run interval in evidence/ollama-runtime.txt
+[GIN] 2026/12/17 - 12:04:54 | 200 | 42.029µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/17 - 12:04:54 | 200 |   1.29ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/17 - 12:06:25 | 500 |    1m30s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:06:27 | 200 |    2.13s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:06:41 | 200 |   13.37s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:07:51 | 200 |     1m0s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:07:59 | 200 |    8.49s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:08:09 | 200 |    9.18s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:08:18 | 200 |     9.5s |       127.0.0.1 | POST     "/api/chat"
+
+$ .venv/bin/python .local/facade-round2/observe_sdk.py .local/openminion-runs/20261217T120454Z-1028807b47ca/data
+2026-12-17T12:04:55.152+00:00 llm.call.started {"llm_call_id": "0f75573e-8fc2-49cf-b412-72f36cdbcc20", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:06:27.737+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "0f75573e-8fc2-49cf-b412-72f36cdbcc20", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 4, "usage": {"input_tokens": 3737, "output_tokens": 19, "total_source": "derived", "total_tokens": 3756}}
+2026-12-17T12:06:41.144+00:00 llm.call.completed {"llm_call_id": "0e2275ea-bf97-402d-8dad-faca875a9008", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "freshness_classify", "usage": {"completion_tokens": 80, "prompt_tokens": 383, "total_source": "derived", "total_tokens": 463}}
+2026-12-17T12:06:41.152+00:00 brain.freshness.entry_fallback {"reason": "missing_or_invalid_contract"}
+2026-12-17T12:06:41.163+00:00 brain.entry {"reason_code": "entry_tool_call", "resolved_act_profile": "general", "route": "act"}
+2026-12-17T12:06:41.165+00:00 brain.execution_status {"detail_text": "[act] started", "source_phase": "ACT_ADAPTIVE.PREPARE", "terminal": false}
+2026-12-17T12:06:41.215+00:00 brain.execution_status {"detail_text": "[act] llm step 1", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:06:41.218+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:06:41.220+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:06:41.224+00:00 tool.call.requested {"call_id": "call_z6ixjx9w", "canonical_name": "check_verdict_api_health", "sanitized_normalized_arguments": {}}
+2026-12-17T12:06:41.248+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_z6ixjx9w", "tool_name": "check_verdict_api_health"}
+2026-12-17T12:06:41.259+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:06:41.265+00:00 brain.execution_status {"detail_text": "[act] llm step 2", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:06:41.267+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:51.224+00:00 llm.call.completed {"llm_call_id": "584862a8-d2e1-4f2f-9b2d-b00a8cff414e", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3098, "total_source": "derived", "total_tokens": 3116}}
+2026-12-17T12:07:51.232+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:51.246+00:00 tool.call.requested {"call_id": "call_cgu4iy0t", "canonical_name": "fetch_verdict_catalog", "sanitized_normalized_arguments": {}}
+2026-12-17T12:07:51.273+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_cgu4iy0t", "tool_name": "fetch_verdict_catalog"}
+2026-12-17T12:07:51.284+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:51.290+00:00 brain.execution_status {"detail_text": "[act] llm step 3", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:51.293+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:59.793+00:00 llm.call.completed {"llm_call_id": "3c87e96e-df2d-4ec4-ba08-ea076e217e65", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3263, "total_source": "derived", "total_tokens": 3281}}
+2026-12-17T12:07:59.800+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:59.807+00:00 tool.call.requested {"call_id": "call_k2yjs9h7", "canonical_name": "probe_verdict_challenge", "sanitized_normalized_arguments": {}}
+2026-12-17T12:07:59.828+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_k2yjs9h7", "tool_name": "probe_verdict_challenge"}
+2026-12-17T12:07:59.837+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:59.840+00:00 brain.execution_status {"detail_text": "[act] llm step 4", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:07:59.841+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:09.036+00:00 llm.call.completed {"llm_call_id": "788ebed3-a537-459f-924a-ca9c9c5f2648", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 22, "prompt_tokens": 3437, "total_source": "derived", "total_tokens": 3459}}
+2026-12-17T12:08:09.040+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:09.047+00:00 tool.call.requested {"call_id": "call_0gx5s81p", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "CLEAR"}}
+2026-12-17T12:08:09.062+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_0gx5s81p", "tool_name": "record_precheck_review"}
+2026-12-17T12:08:09.067+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:09.072+00:00 brain.execution_status {"detail_text": "[act] llm step 5", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:09.073+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:18.589+00:00 llm.call.completed {"llm_call_id": "178cc8e4-c5b2-43ae-ab54-87f67ddbe6ea", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 49, "prompt_tokens": 3516, "total_source": "derived", "total_tokens": 3565}}
+2026-12-17T12:08:18.591+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:18.594+00:00 brain.execution_status {"detail_text": "[act] llm step 6", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:18.595+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:08:52.442+00:00 agent.invocation.failed {"error_code": "CancelledError", "resolved_state": "failed", "run_id": "09a7afdbee14489b8a4785b32ec2316e"}
+2026-12-17T12:08:52.450+00:00 chat.phase_timing {"provider_call_purposes": ["entry", "freshness_classify", "act", "act", "act", "act"], "provider_calls_total": 6, "total_turn_ms": 237429}
+
+Round 2 diagnostic fixture, before changing entry-tool eligibility
+
+Ollama 0.40.23 on loopback, Qwen 2.5 3B, fixture match, provider 90 s, Agent 260 s, outer watchdog 285 s. All four tools were offered at entry. The model was asked to append a finalization marker after an accepted review.
+
+This run supplied zero live Verdict requests. The guard refused an early challenge and review. The SDK reached its own deadline before the precheck completed.
+
+
+$ PYTHONPATH=. timeout --kill-after=10s 285s .venv/bin/python .local/facade-round2/experiment.py explicit
+2026-12-17T12:25:07.266950+00:00 explicit match facade-70dadf50be4c4f4f9bfb3c2ac58bab61
+('0.40.23', '357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b')
+105.000 TOOL {"name":"probe_verdict_challenge","disposition":"out_of_order","status":null,"outcome":"incomplete","reason":"workflow_incomplete","decision":null}
+173.594 TOOL {"name":"check_verdict_api_health","disposition":"observed","status":200,"outcome":"incomplete","reason":"workflow_incomplete","decision":null}
+180.734 TOOL {"name":"fetch_verdict_catalog","disposition":"observed","status":200,"outcome":"incomplete","reason":"workflow_incomplete","decision":null}
+188.408 TOOL {"name":"record_precheck_review","disposition":"rejected","status":null,"outcome":"incomplete","reason":"workflow_incomplete","decision":"CLEAR"}
+2026-12-17 12:29:28,060 WARNING openminion.gateway.verdictgate: gateway turn failed channel=console target=api-user session_id=facade-70dadf50be4c4f4f9bfb3c2ac58bab61 run_id=61075d0c285e49e28478b97040d82e68 request_id=6f85644313c74f20bc663566d05ff8e9 error=
+openminion.services.runtime.ingress.types.TurnTimeoutError: Turn execution timed out after 260.00 seconds.
+Exit 1
+
+$ .venv/bin/python .local/facade-round2/observe_sdk.py .local/facade-round2/explicit/data
+2026-12-17T12:25:08.165+00:00 llm.call.started {"llm_call_id": "245bf8eb-f677-4c35-ae1f-c7e70a1df841", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:26:38.052+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "245bf8eb-f677-4c35-ae1f-c7e70a1df841", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 4, "usage": {"input_tokens": 3676, "output_tokens": 18, "total_source": "derived", "total_tokens": 3694}}
+2026-12-17T12:26:52.160+00:00 llm.call.completed {"llm_call_id": "c86db8b4-d452-4ad2-983b-df94b1124ee9", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "freshness_classify", "usage": {"completion_tokens": 90, "prompt_tokens": 366, "total_source": "derived", "total_tokens": 456}}
+2026-12-17T12:26:52.164+00:00 brain.freshness.entry_fallback {"reason": "missing_or_invalid_contract"}
+2026-12-17T12:26:52.180+00:00 brain.entry {"reason_code": "entry_tool_call", "resolved_act_profile": "general", "route": "act"}
+2026-12-17T12:26:52.184+00:00 brain.execution_status {"detail_text": "[act] started", "source_phase": "ACT_ADAPTIVE.PREPARE", "terminal": false}
+2026-12-17T12:26:52.232+00:00 brain.execution_status {"detail_text": "[act] llm step 1", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:26:52.235+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:26:52.237+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:26:52.241+00:00 tool.call.requested {"call_id": "call_z7mpengk", "canonical_name": "probe_verdict_challenge", "sanitized_normalized_arguments": {}}
+2026-12-17T12:26:52.265+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_z7mpengk", "tool_name": "probe_verdict_challenge"}
+2026-12-17T12:26:52.276+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:26:52.282+00:00 brain.execution_status {"detail_text": "[act] llm step 2", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:26:52.286+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:00.802+00:00 llm.call.completed {"llm_call_id": "7e5a3027-3c39-42ed-ae61-649bfb4e4806", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 19, "prompt_tokens": 2956, "total_source": "derived", "total_tokens": 2975}}
+2026-12-17T12:28:00.816+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:00.826+00:00 tool.call.requested {"call_id": "call_yy4z4rfq", "canonical_name": "check_verdict_api_health", "sanitized_normalized_arguments": {}}
+2026-12-17T12:28:00.860+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_yy4z4rfq", "tool_name": "check_verdict_api_health"}
+2026-12-17T12:28:00.871+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:00.878+00:00 brain.execution_status {"detail_text": "[act] llm step 3", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:00.880+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:07.960+00:00 llm.call.completed {"llm_call_id": "f6e3bd7d-56c4-4ba7-93a7-15172e632d5f", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3079, "total_source": "derived", "total_tokens": 3097}}
+2026-12-17T12:28:07.969+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:07.979+00:00 tool.call.requested {"call_id": "call_2m7dxj4i", "canonical_name": "fetch_verdict_catalog", "sanitized_normalized_arguments": {}}
+2026-12-17T12:28:08.000+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_2m7dxj4i", "tool_name": "fetch_verdict_catalog"}
+2026-12-17T12:28:08.009+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:08.015+00:00 brain.execution_status {"detail_text": "[act] llm step 4", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:08.018+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:15.634+00:00 llm.call.completed {"llm_call_id": "c20e6dd4-0c3e-43ff-95dd-6e1512274b05", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 22, "prompt_tokens": 3200, "total_source": "derived", "total_tokens": 3222}}
+2026-12-17T12:28:15.639+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:15.648+00:00 tool.call.requested {"call_id": "call_yqg49k87", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "CLEAR"}}
+2026-12-17T12:28:15.673+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_yqg49k87", "tool_name": "record_precheck_review"}
+2026-12-17T12:28:15.689+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:15.695+00:00 brain.execution_status {"detail_text": "[act] llm step 5", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:15.697+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:23.217+00:00 llm.call.completed {"llm_call_id": "e2896bbf-be6f-4572-8b60-05cf93898cac", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 32, "prompt_tokens": 3281, "total_source": "derived", "total_tokens": 3313}}
+2026-12-17T12:28:23.220+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:23.225+00:00 brain.execution_status {"detail_text": "[act] llm step 6", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:28:23.228+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:29:10.692+00:00 llm.call.completed {"llm_call_id": "d2e22f35-76d9-4515-b8f3-c262f624cbf1", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 207, "prompt_tokens": 3349, "total_source": "derived", "total_tokens": 3556}}
+2026-12-17T12:29:10.702+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:29:28.051+00:00 agent.invocation.failed {"error_code": "CancelledError", "resolved_state": "failed", "run_id": "61075d0c285e49e28478b97040d82e68"}
+2026-12-17T12:29:28.065+00:00 chat.phase_timing {"provider_call_purposes": ["entry", "freshness_classify", "act", "act", "act", "act", "act"], "provider_calls_total": 7, "total_turn_ms": 260052}
+
+Round 2 CLI match fixture SDK closure events
+
+In this run the native call sequence and review succeeded. The SDK parsed the act finalization as final_answer. The subsequent closure judge returned satisfied=true together with next_action=continue, which the SDK recorded as finalization_status_conflict and followed with a new entry call.
+
+Selected fields from brain.closure_gate.completed, queried during the run:
+{"llm_call_id":"3b490df7-67da-4364-98bc-231c2706d0f4","satisfied":true,"next_action":"continue","reason":"finalization_status_conflict","final_answer_present":true,"finalization_status":"final_answer"}
+
+SDK event timeline captured during the public CLI fixture:
+2026-12-17T12:31:22.473+00:00 llm.call.started {"llm_call_id": "a2a23879-1de5-497e-8e0f-64f0fa0f7340", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:32:22.376+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "a2a23879-1de5-497e-8e0f-64f0fa0f7340", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 1, "usage": {"input_tokens": 2407, "output_tokens": 19, "total_source": "derived", "total_tokens": 2426}}
+2026-12-17T12:32:30.698+00:00 llm.call.completed {"llm_call_id": "c2c25776-ba24-487e-b17d-aeb925e86b50", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "freshness_classify", "usage": {"completion_tokens": 94, "prompt_tokens": 380, "total_source": "derived", "total_tokens": 474}}
+2026-12-17T12:32:30.699+00:00 brain.freshness.entry_fallback {"reason": "missing_or_invalid_contract"}
+2026-12-17T12:32:30.715+00:00 brain.entry {"reason_code": "entry_tool_call", "resolved_act_profile": "general", "route": "act"}
+2026-12-17T12:32:30.716+00:00 brain.execution_status {"detail_text": "[act] started", "source_phase": "ACT_ADAPTIVE.PREPARE", "terminal": false}
+2026-12-17T12:32:30.773+00:00 brain.execution_status {"detail_text": "[act] llm step 1", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:32:30.775+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:32:30.777+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:32:30.781+00:00 tool.call.requested {"call_id": "call_dvo2yvo7", "canonical_name": "check_verdict_api_health", "sanitized_normalized_arguments": {}}
+2026-12-17T12:32:30.793+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_dvo2yvo7", "tool_name": "check_verdict_api_health"}
+2026-12-17T12:32:30.797+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:32:30.800+00:00 brain.execution_status {"detail_text": "[act] llm step 2", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:32:30.801+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:21.788+00:00 llm.call.completed {"llm_call_id": "731af711-0d7b-4d84-9380-3444a6d2f027", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3028, "total_source": "derived", "total_tokens": 3046}}
+2026-12-17T12:33:21.796+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:21.815+00:00 tool.call.requested {"call_id": "call_xw7cfsw6", "canonical_name": "fetch_verdict_catalog", "sanitized_normalized_arguments": {}}
+2026-12-17T12:33:21.868+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_xw7cfsw6", "tool_name": "fetch_verdict_catalog"}
+2026-12-17T12:33:21.912+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:21.929+00:00 brain.execution_status {"detail_text": "[act] llm step 3", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:21.940+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:31.200+00:00 llm.call.completed {"llm_call_id": "4eefba2d-bfb6-4775-a669-e2c2b527003a", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3149, "total_source": "derived", "total_tokens": 3167}}
+2026-12-17T12:33:31.202+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:31.212+00:00 tool.call.requested {"call_id": "call_fupu68r9", "canonical_name": "probe_verdict_challenge", "sanitized_normalized_arguments": {}}
+2026-12-17T12:33:31.224+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_fupu68r9", "tool_name": "probe_verdict_challenge"}
+2026-12-17T12:33:31.228+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:31.231+00:00 brain.execution_status {"detail_text": "[act] llm step 4", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:31.233+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:39.079+00:00 llm.call.completed {"llm_call_id": "ead40745-fa6f-49eb-860e-9beb42a3c61e", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 22, "prompt_tokens": 3257, "total_source": "derived", "total_tokens": 3279}}
+2026-12-17T12:33:39.081+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:39.082+00:00 tool.call.requested {"call_id": "call_nuc8jw7t", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "CLEAR"}}
+2026-12-17T12:33:39.105+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_nuc8jw7t", "tool_name": "record_precheck_review"}
+2026-12-17T12:33:39.115+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:39.119+00:00 brain.execution_status {"detail_text": "[act] llm step 5", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:39.120+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:33:55.877+00:00 llm.call.completed {"llm_call_id": "6a8db954-678b-409d-812f-fff27cfa4122", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 119, "prompt_tokens": 3336, "total_source": "derived", "total_tokens": 3455}}
+2026-12-17T12:33:55.884+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:34:51.560+00:00 llm.call.completed {"llm_call_id": "7e0da171-4a28-4d9e-9e68-f0c10f3f76cd", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "judge", "usage": {"completion_tokens": 43, "prompt_tokens": 2393, "total_source": "derived", "total_tokens": 2436}}
+2026-12-17T12:34:51.592+00:00 llm.call.started {"llm_call_id": "cb9919c2-7c1a-4ec7-8589-958db6e14760", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:36:03.690+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "cb9919c2-7c1a-4ec7-8589-958db6e14760", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 4, "usage": {"input_tokens": 2998, "output_tokens": 56, "total_source": "derived", "total_tokens": 3054}}
+2026-12-17T12:36:03.704+00:00 brain.freshness.entry_fallback {"reason": "retained_turn_contract"}
+2026-12-17T12:36:03.718+00:00 brain.entry {"reason_code": "entry_text_response", "resolved_act_profile": null, "route": "respond"}
+
+Loopback Ollama HTTP activity for the completed public Agent matching case:
+[GIN] 2026/12/17 - 12:31:21 | 200 | 71.807µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/17 - 12:31:21 | 200 |   2.33ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/17 - 12:32:22 | 200 |   59.84s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:32:30 | 200 |    8.31s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:33:21 | 200 |   50.96s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:33:31 | 200 |    9.23s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:33:39 | 200 |    7.83s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:33:55 | 200 |   16.75s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:34:51 | 200 |   55.46s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:36:03 | 200 |    1m10s |       127.0.0.1 | POST     "/api/chat"
+
+Round 2 public Agent mismatch fixture with the default deadline
+All three observation tools ran and the native review recorded HOLD. The command session returned 143 (SIGTERM) while the SDK closure judge was running, before the SDK returned a result or the CLI wrote an archive. The source of the signal was not captured.
+
+$ .venv/bin/python .local/facade-round2/observe_sdk.py .local/facade-round2/interrupted-mismatch-runtime/data
+2026-12-17T12:36:43.721+00:00 llm.call.started {"llm_call_id": "0603f185-4fc9-4393-a134-ea812b8276b5", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:37:23.384+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "0603f185-4fc9-4393-a134-ea812b8276b5", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 1, "usage": {"input_tokens": 2418, "output_tokens": 19, "total_source": "derived", "total_tokens": 2437}}
+2026-12-17T12:37:31.817+00:00 llm.call.completed {"llm_call_id": "80c825db-7621-4d68-9105-57dcce8c4127", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "freshness_classify", "usage": {"completion_tokens": 109, "prompt_tokens": 380, "total_source": "derived", "total_tokens": 489}}
+2026-12-17T12:37:31.820+00:00 brain.freshness.entry_fallback {"reason": "missing_or_invalid_contract"}
+2026-12-17T12:37:31.836+00:00 brain.entry {"reason_code": "entry_tool_call", "resolved_act_profile": "general", "route": "act"}
+2026-12-17T12:37:31.838+00:00 brain.execution_status {"detail_text": "[act] started", "source_phase": "ACT_ADAPTIVE.PREPARE", "terminal": false}
+2026-12-17T12:37:31.873+00:00 brain.execution_status {"detail_text": "[act] llm step 1", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:37:31.874+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:37:31.875+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:37:31.877+00:00 tool.call.requested {"call_id": "call_safhxtjp", "canonical_name": "check_verdict_api_health", "sanitized_normalized_arguments": {}}
+2026-12-17T12:37:31.892+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_safhxtjp", "tool_name": "check_verdict_api_health"}
+2026-12-17T12:37:31.897+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:37:31.900+00:00 brain.execution_status {"detail_text": "[act] llm step 2", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:37:31.901+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:15.557+00:00 llm.call.completed {"llm_call_id": "258d6ea9-09f8-4693-8d2b-16fe80f8a868", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3058, "total_source": "derived", "total_tokens": 3076}}
+2026-12-17T12:38:15.560+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:15.564+00:00 tool.call.requested {"call_id": "call_fda08i46", "canonical_name": "fetch_verdict_catalog", "sanitized_normalized_arguments": {}}
+2026-12-17T12:38:15.588+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_fda08i46", "tool_name": "fetch_verdict_catalog"}
+2026-12-17T12:38:15.593+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:15.596+00:00 brain.execution_status {"detail_text": "[act] llm step 3", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:15.597+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:23.003+00:00 llm.call.completed {"llm_call_id": "65ab2aef-ba3b-48c7-84cb-ec268cf08957", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3179, "total_source": "derived", "total_tokens": 3197}}
+2026-12-17T12:38:23.011+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:23.016+00:00 tool.call.requested {"call_id": "call_4b4e05lt", "canonical_name": "probe_verdict_challenge", "sanitized_normalized_arguments": {}}
+2026-12-17T12:38:23.035+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_4b4e05lt", "tool_name": "probe_verdict_challenge"}
+2026-12-17T12:38:23.039+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:23.043+00:00 brain.execution_status {"detail_text": "[act] llm step 4", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:23.044+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:59.572+00:00 llm.call.completed {"llm_call_id": "308ec28f-899d-47b1-9424-71d94f89733f", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 302, "prompt_tokens": 3297, "total_source": "derived", "total_tokens": 3599}}
+2026-12-17T12:38:59.574+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:59.580+00:00 tool.call.requested {"call_id": "call_o9bpgzkc", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "HOLD"}}
+2026-12-17T12:38:59.593+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_o9bpgzkc", "tool_name": "record_precheck_review"}
+2026-12-17T12:38:59.598+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:59.601+00:00 brain.execution_status {"detail_text": "[act] llm step 5", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:38:59.602+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:39:39.940+00:00 llm.call.completed {"llm_call_id": "7b9e09e2-3a07-44f4-b30c-252b2279f624", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 274, "prompt_tokens": 3635, "total_source": "derived", "total_tokens": 3909}}
+2026-12-17T12:39:39.945+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:39:39.950+00:00 brain.execution_status {"detail_text": "[act] llm step 6", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:39:39.951+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:41:27.366+00:00 llm.call.completed {"llm_call_id": "5e504802-1745-4fff-83af-2a9473ca6321", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 614, "prompt_tokens": 3703, "total_source": "derived", "total_tokens": 4317}}
+2026-12-17T12:41:27.369+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:41:27.385+00:00 brain.closure_gate.started {"completion_reason": "act_adaptive_final_text", "llm_call_id": "e768e167-c456-4020-8551-fb57897dafcf", "model": "qwen2.5:3b"}
+
+Loopback Ollama HTTP activity for the interrupted mismatch attempt:
+[GIN] 2026/12/17 - 12:36:42 | 200 | 46.058µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/17 - 12:36:42 | 200 |   2.02ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/17 - 12:37:23 | 200 |    39.6s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:37:31 | 200 |    8.41s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:38:15 | 200 |   43.64s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:38:23 | 200 |    7.39s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:38:59 | 200 |   36.51s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:39:39 | 200 |   40.32s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:41:27 | 200 |    1m40s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:42:17 | 500 |   49.69s |       127.0.0.1 | POST     "/api/chat"
+
+Round 2 public Agent mismatch retry with a 480 s SDK deadline
+The review accepted HOLD. It rejected a subsequent CLEAR. The SDK then returned a completed run, and the CLI wrote and verified the HOLD archive at 356.84 s. The command returned 1, the completed HOLD status.
+
+Selected local SDK events captured during this CLI run:
+2026-12-17T12:43:34.797+00:00 llm.call.started {"llm_call_id": "0014c7ef-b0b5-40af-b78c-d3b18578cbe8", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+2026-12-17T12:44:16.586+00:00 llm.call.completed {"configured_output_limit": 2000, "finish_reason": "stop", "llm_call_id": "0014c7ef-b0b5-40af-b78c-d3b18578cbe8", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry", "retry_count": 0, "tool_schema_count": 1, "usage": {"input_tokens": 2408, "output_tokens": 19, "total_source": "derived", "total_tokens": 2427}}
+2026-12-17T12:44:29.194+00:00 llm.call.completed {"llm_call_id": "7cd58e1d-e1c2-4c2b-9552-6bb47c1366fe", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "freshness_classify", "usage": {"completion_tokens": 109, "prompt_tokens": 380, "total_source": "derived", "total_tokens": 489}}
+2026-12-17T12:44:29.204+00:00 brain.freshness.entry_fallback {"reason": "missing_or_invalid_contract"}
+2026-12-17T12:44:29.238+00:00 brain.entry {"reason_code": "entry_tool_call", "resolved_act_profile": "general", "route": "act"}
+2026-12-17T12:44:29.243+00:00 brain.execution_status {"detail_text": "[act] started", "source_phase": "ACT_ADAPTIVE.PREPARE", "terminal": false}
+2026-12-17T12:44:29.285+00:00 brain.execution_status {"detail_text": "[act] llm step 1", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:44:29.286+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:44:29.289+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:44:29.303+00:00 tool.call.requested {"call_id": "call_uynehndf", "canonical_name": "check_verdict_api_health", "sanitized_normalized_arguments": {}}
+2026-12-17T12:44:29.356+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_uynehndf", "tool_name": "check_verdict_api_health"}
+2026-12-17T12:44:29.388+00:00 brain.execution_status {"detail_text": "[act] tool check_verdict_api_health", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:44:29.404+00:00 brain.execution_status {"detail_text": "[act] llm step 2", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:44:29.412+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:20.792+00:00 llm.call.completed {"llm_call_id": "c69c6c3a-2aac-413b-a64c-31e3977a0aa4", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3047, "total_source": "derived", "total_tokens": 3065}}
+2026-12-17T12:45:20.800+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:20.827+00:00 tool.call.requested {"call_id": "call_td9vfbae", "canonical_name": "fetch_verdict_catalog", "sanitized_normalized_arguments": {}}
+2026-12-17T12:45:20.889+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_td9vfbae", "tool_name": "fetch_verdict_catalog"}
+2026-12-17T12:45:20.924+00:00 brain.execution_status {"detail_text": "[act] tool fetch_verdict_catalog", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:20.934+00:00 brain.execution_status {"detail_text": "[act] llm step 3", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:20.939+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:28.956+00:00 llm.call.completed {"llm_call_id": "c3f48dbf-26d1-498d-aff3-36c594b59f1b", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 18, "prompt_tokens": 3168, "total_source": "derived", "total_tokens": 3186}}
+2026-12-17T12:45:28.958+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:28.967+00:00 tool.call.requested {"call_id": "call_c8es4s75", "canonical_name": "probe_verdict_challenge", "sanitized_normalized_arguments": {}}
+2026-12-17T12:45:28.988+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_c8es4s75", "tool_name": "probe_verdict_challenge"}
+2026-12-17T12:45:28.992+00:00 brain.execution_status {"detail_text": "[act] tool probe_verdict_challenge", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:28.995+00:00 brain.execution_status {"detail_text": "[act] llm step 4", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:28.997+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:41.996+00:00 llm.call.completed {"llm_call_id": "b465499b-3396-4b69-a6ea-e8b4b8ce4de2", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 71, "prompt_tokens": 3286, "total_source": "derived", "total_tokens": 3357}}
+2026-12-17T12:45:42.000+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:42.002+00:00 tool.call.requested {"call_id": "call_engzabe9", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "HOLD"}}
+2026-12-17T12:45:42.015+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_engzabe9", "tool_name": "record_precheck_review"}
+2026-12-17T12:45:42.019+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:42.022+00:00 brain.execution_status {"detail_text": "[act] llm step 5", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:45:42.024+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:01.609+00:00 llm.call.completed {"llm_call_id": "b5745da4-3949-4928-8dfd-51d16d4dd624", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 134, "prompt_tokens": 3393, "total_source": "derived", "total_tokens": 3527}}
+2026-12-17T12:46:01.614+00:00 brain.execution_status {"detail_text": "[act] composing answer", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:01.621+00:00 brain.execution_status {"detail_text": "[act] llm step 6", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:01.628+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:40.860+00:00 llm.call.completed {"llm_call_id": "05a6c723-f234-4782-87f7-4993cb2701ec", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 114, "prompt_tokens": 3461, "total_source": "derived", "total_tokens": 3575}}
+2026-12-17T12:46:40.864+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:40.866+00:00 tool.call.requested {"call_id": "call_u91306o9", "canonical_name": "record_precheck_review", "sanitized_normalized_arguments": {"decision": "CLEAR"}}
+2026-12-17T12:46:40.891+00:00 tool.execution.completed {"status": "succeeded", "tool_call_id": "call_u91306o9", "tool_name": "record_precheck_review"}
+2026-12-17T12:46:40.899+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:40.903+00:00 brain.execution_status {"detail_text": "[act] llm step 7", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:40.904+00:00 brain.execution_status {"detail_text": "[act] thinking", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:59.224+00:00 llm.call.completed {"llm_call_id": "fa324954-9b82-40c9-8d5f-7fbc8ccb61fc", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 112, "prompt_tokens": 3612, "total_source": "derived", "total_tokens": 3724}}
+2026-12-17T12:46:59.229+00:00 brain.execution_status {"detail_text": "[act] tool record_precheck_review", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:46:59.237+00:00 brain.execution_status {"detail_text": "[act] duplicate batch answer-only closure", "source_phase": "ACT", "terminal": false}
+2026-12-17T12:47:22.783+00:00 llm.call.completed {"llm_call_id": "50e74e46-6414-4316-a464-1860cabe4243", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "act", "usage": {"completion_tokens": 112, "prompt_tokens": 671, "total_source": "derived", "total_tokens": 783}}
+2026-12-17T12:47:22.796+00:00 brain.closure_gate.started {"completion_reason": "act_adaptive_final_text", "llm_call_id": "728ffcd9-d949-4afe-91b4-872cb4dd97c6", "model": "qwen2.5:3b"}
+2026-12-17T12:48:18.558+00:00 llm.call.completed {"llm_call_id": "ea182057-37ab-4fd7-be03-d21952b4d60a", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "judge", "usage": {"completion_tokens": 36, "prompt_tokens": 2423, "total_source": "derived", "total_tokens": 2459}}
+2026-12-17T12:48:18.566+00:00 brain.closure_gate.completed {"final_answer_present": false, "finalization_status": null, "llm_call_id": "728ffcd9-d949-4afe-91b4-872cb4dd97c6", "next_action": "continue", "reason": "check_verdict_api_health succeeded, proceeding to the next tool.", "satisfied": true}
+2026-12-17T12:48:18.588+00:00 llm.call.started {"llm_call_id": "a94680a2-d0a5-449c-8e14-90d7e2d44320", "model": "qwen2.5:3b", "provider": "ollama", "purpose": "entry"}
+
+Loopback Ollama HTTP activity for the completed mismatch case:
+[GIN] 2026/12/17 - 12:43:33 | 200 |  52.59µs |       127.0.0.1 | GET      "/api/version"
+[GIN] 2026/12/17 - 12:43:33 | 200 |    2.3ms |       127.0.0.1 | GET      "/api/tags"
+[GIN] 2026/12/17 - 12:44:16 | 200 |   41.72s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:44:29 | 200 |   12.59s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:45:20 | 200 |   51.35s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:45:28 | 200 |       8s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:45:41 | 200 |   12.99s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:46:01 | 200 |   19.57s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:46:40 | 200 |   39.22s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:46:59 | 200 |   18.18s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:47:22 | 200 |   23.53s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:48:18 | 200 |   55.72s |       127.0.0.1 | POST     "/api/chat"
+[GIN] 2026/12/17 - 12:49:30 | 200 |    1m10s |       127.0.0.1 | POST     "/api/chat"
