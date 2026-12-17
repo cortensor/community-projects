@@ -1,0 +1,2376 @@
+{
+  "schema": "minion_xray.verified_e2e_evidence.v1",
+  "verified_at": "2026-12-16T15:19:14Z",
+  "minion_xray_version": "0.1.0",
+  "openminion_version": "0.1.27",
+  "provider_preset": "opencode_go",
+  "model": "deepseek-v4.1-flash",
+  "verification_notes": {
+    "workbench_approvals_triggered": [
+      "code.patch",
+      "file.write",
+      "exec.run"
+    ],
+    "doctor_approvals_triggered": [
+      "export_optimization_patch"
+    ],
+    "doctor_subagents_invoked": [
+      "cache_auditor",
+      "tool_auditor"
+    ],
+    "doctor_patch_exported": true
+  },
+  "run_detail": {
+    "run_id": "run_9705e02ff729",
+    "session_id": "sess_8b393348ee9c",
+    "title": "Live E2E · OpenCode Go Workbench & X-Ray",
+    "source": "live",
+    "started_at": "2026-12-16T14:51:51.306282Z",
+    "updated_at": "2026-12-16T15:19:14.053056Z",
+    "status": "completed",
+    "call_count": 15,
+    "input_tokens": 96143,
+    "output_tokens": 4078,
+    "cached_input_tokens": 57728,
+    "cache_hit_ratio": 0.600439,
+    "total_estimated_cost_usd": 0.008383,
+    "finding_count": 3,
+    "health_score": 57,
+    "diagnosis_status": "completed",
+    "calls": [
+      {
+        "call_id": "call_df82b859f877",
+        "run_id": "run_9705e02ff729",
+        "call_index": 1,
+        "ts": "2026-12-16T14:51:51.988Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 4216,
+        "ttft_ms": 4210,
+        "status_code": 200,
+        "input_tokens": 2128,
+        "output_tokens": 125,
+        "cached_input_tokens": 0,
+        "cache_hit_ratio": 0.0,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000394,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 5352,
+            "estimated_tokens": 1669,
+            "share_ratio": 0.7843045112781954,
+            "content_hash": "7b9f45044b30",
+            "preview": "[SYSTEM SAFETY] Follow safety policies. Refuse unsafe or disallowed operations. [IDENTITY] You are a helpful assistant. ## Runtime Grounding facts: - cwd: <workspace> - works…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 1340,
+            "estimated_tokens": 418,
+            "share_ratio": 0.19642857142857142,
+            "content_hash": "3e5ab88a5b39",
+            "preview": "[{\"function\":{\"description\":\"Submit the structured output\",\"name\":\"submit_output\",\"parameters\":{\"$defs\":{\"UserMessageCandidateItem\":{\"additionalProperties\":false,\"description\":\"A typed fact, preferen…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 131,
+            "estimated_tokens": 41,
+            "share_ratio": 0.01926691729323308,
+            "content_hash": "c531a2699db0",
+            "preview": "Read calc_bug.py in the workspace, find the division bug in average(), and fix calc_bug.py directly. Keep your final reply concise."
+          }
+        ],
+        "cache_diff": null,
+        "tool_calls": [
+          "submit_output"
+        ]
+      },
+      {
+        "call_id": "call_3dbd39ae8e53",
+        "run_id": "run_9705e02ff729",
+        "call_index": 2,
+        "ts": "2026-12-16T14:51:56.285Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 8255,
+        "ttft_ms": 8230,
+        "status_code": 200,
+        "input_tokens": 11613,
+        "output_tokens": 399,
+        "cached_input_tokens": 0,
+        "cache_hit_ratio": 0.0,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.001981,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 18265,
+            "estimated_tokens": 4962,
+            "share_ratio": 0.4272797726685611,
+            "content_hash": "f0f6e502b070",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 24315,
+            "estimated_tokens": 6605,
+            "share_ratio": 0.568759149229312,
+            "content_hash": "da8c87a651a1",
+            "preview": "[{\"function\":{\"description\":\"Activate an exact tool name from the inactive directory.\",\"name\":\"tool_request\",\"parameters\":{\"$defs\":{\"TaskCondition\":{\"additionalProperties\":false,\"properties\":{\"key\":{…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 33,
+            "estimated_tokens": 10,
+            "share_ratio": 0.0008611039352449841,
+            "content_hash": "9084b1e80fef",
+            "preview": "CURRENT TASK: absent (revision 0)"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 131,
+            "estimated_tokens": 36,
+            "share_ratio": 0.003099974166881943,
+            "content_hash": "c531a2699db0",
+            "preview": "Read calc_bug.py in the workspace, find the division bug in average(), and fix calc_bug.py directly. Keep your final reply concise."
+          }
+        ],
+        "cache_diff": {
+          "call_index": 2,
+          "prev_call_index": 1,
+          "prev_cache_hit_ratio": 0.0,
+          "curr_cache_hit_ratio": 0.0,
+          "lcp_char_offset": 0,
+          "divergence_section": "system",
+          "prev_snippet": "[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are a helpful assistant.\n\n## Runtime Grounding\nfacts:\n- cwd: <workspace>\n- workspace_root: <repo>\\data\\w",
+          "curr_snippet": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required,",
+          "estimated_wasted_tokens": 2128
+        },
+        "tool_calls": [
+          "coding"
+        ]
+      },
+      {
+        "call_id": "call_373864046d7e",
+        "run_id": "run_9705e02ff729",
+        "call_index": 3,
+        "ts": "2026-12-16T14:52:04.643Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 15066,
+        "ttft_ms": 15039,
+        "status_code": 200,
+        "input_tokens": 4590,
+        "output_tokens": 1244,
+        "cached_input_tokens": 0,
+        "cache_hit_ratio": 0.0,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.001435,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 6862,
+            "estimated_tokens": 1957,
+            "share_ratio": 0.4263616557734205,
+            "content_hash": "a154ef6c5a03",
+            "preview": "[SYSTEM SAFETY] Follow safety policies. Refuse unsafe or disallowed operations. [IDENTITY] You are a helpful assistant. ## Runtime Grounding facts: - cwd: <workspace> - works…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 6841,
+            "estimated_tokens": 1952,
+            "share_ratio": 0.4252723311546841,
+            "content_hash": "ccb4c40e691b",
+            "preview": "[{\"function\":{\"description\":\"Submit the structured output\",\"name\":\"submit_output\",\"parameters\":{\"$defs\":{\"CodingPhase\":{\"additionalProperties\":false,\"properties\":{\"name\":{\"enum\":[\"explore\",\"plan\",\"im…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 2387,
+            "estimated_tokens": 681,
+            "share_ratio": 0.14836601307189543,
+            "content_hash": "86e4b151b573",
+            "preview": "Return a JSON CodingPlan with fields goal, phases, current_phase, scratchpad, completed_steps, open_issues, subtasks, requires_file_change, and optional verifier_goal. Set requires_file_change true w…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 3,
+          "prev_call_index": 2,
+          "prev_cache_hit_ratio": 0.0,
+          "curr_cache_hit_ratio": 0.0,
+          "lcp_char_offset": 0,
+          "divergence_section": "system",
+          "prev_snippet": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required,",
+          "curr_snippet": "[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are a helpful assistant.\n\n## Runtime Grounding\nfacts:\n- cwd: <workspace>\n- workspace_root: <repo>\\data\\w",
+          "estimated_wasted_tokens": 11613
+        },
+        "tool_calls": [
+          "submit_output"
+        ]
+      },
+      {
+        "call_id": "call_2b6e9af9ed2c",
+        "run_id": "run_9705e02ff729",
+        "call_index": 4,
+        "ts": "2026-12-16T14:52:19.732Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 3699,
+        "ttft_ms": 3681,
+        "status_code": 200,
+        "input_tokens": 4806,
+        "output_tokens": 70,
+        "cached_input_tokens": 0,
+        "cache_hit_ratio": 0.0,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000763,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 6646,
+            "estimated_tokens": 1783,
+            "share_ratio": 0.37099459009571367,
+            "content_hash": "9fd08b64b2ea",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 2850,
+            "share_ratio": 0.5930087390761548,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 173,
+            "share_ratio": 0.0359966708281315,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 4,
+          "prev_call_index": 3,
+          "prev_cache_hit_ratio": 0.0,
+          "curr_cache_hit_ratio": 0.0,
+          "lcp_char_offset": 0,
+          "divergence_section": "system",
+          "prev_snippet": "[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are a helpful assistant.\n\n## Runtime Grounding\nfacts:\n- cwd: <workspace>\n- workspace_root: <repo>\\data\\w",
+          "curr_snippet": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required,",
+          "estimated_wasted_tokens": 4590
+        },
+        "tool_calls": [
+          "file_list_dir",
+          "file_read"
+        ]
+      },
+      {
+        "call_id": "call_ecdc05d6c386",
+        "run_id": "run_9705e02ff729",
+        "call_index": 5,
+        "ts": "2026-12-16T14:52:23.536Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 3788,
+        "ttft_ms": 3772,
+        "status_code": 200,
+        "input_tokens": 5484,
+        "output_tokens": 134,
+        "cached_input_tokens": 4736,
+        "cache_hit_ratio": 0.863603,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000207,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 6646,
+            "estimated_tokens": 1833,
+            "share_ratio": 0.33424507658643327,
+            "content_hash": "9fd08b64b2ea",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 2929,
+            "share_ratio": 0.5340991976659373,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 177,
+            "share_ratio": 0.032275711159737416,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0014587892049598833,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0016411378555798686,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 159,
+            "share_ratio": 0.02899343544857768,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 240,
+            "share_ratio": 0.0437636761487965,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 466,
+            "estimated_tokens": 129,
+            "share_ratio": 0.023522975929978117,
+            "content_hash": "0452253346a7",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": null,
+        "tool_calls": [
+          "code_patch"
+        ]
+      },
+      {
+        "call_id": "call_af1c1b5aadd1",
+        "run_id": "run_9705e02ff729",
+        "call_index": 6,
+        "ts": "2026-12-16T14:52:27.415Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 2122,
+        "ttft_ms": 2099,
+        "status_code": 200,
+        "input_tokens": 5739,
+        "output_tokens": 119,
+        "cached_input_tokens": 4608,
+        "cache_hit_ratio": 0.802927,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000255,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 6973,
+            "estimated_tokens": 1937,
+            "share_ratio": 0.3375152465586339,
+            "content_hash": "37e379ab4870",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 2951,
+            "share_ratio": 0.5142010803275832,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 179,
+            "share_ratio": 0.031190102805366788,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0013939710751001916,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0015682174594877157,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 160,
+            "share_ratio": 0.027879421502003832,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 242,
+            "share_ratio": 0.0421676250217808,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 74,
+            "share_ratio": 0.012894232444676773,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 49,
+            "share_ratio": 0.008538072834988674,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 466,
+            "estimated_tokens": 130,
+            "share_ratio": 0.022652029970378115,
+            "content_hash": "0452253346a7",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 6,
+          "prev_call_index": 5,
+          "prev_cache_hit_ratio": 0.863603,
+          "curr_cache_hit_ratio": 0.802927,
+          "lcp_char_offset": 6641,
+          "divergence_section": "tools[0]",
+          "prev_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidd",
+          "curr_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.\n\nThe previous code.patch tool call failed (code=EXEC_ERROR): Tool execution failed. details={\"error_type\": \"FileNotFoundError\"} Use the tool schema and these s",
+          "estimated_wasted_tokens": 3715
+        },
+        "tool_calls": [
+          "file_write"
+        ]
+      },
+      {
+        "call_id": "call_94b5b396e546",
+        "run_id": "run_9705e02ff729",
+        "call_index": 7,
+        "ts": "2026-12-16T14:52:29.622Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 2501,
+        "ttft_ms": 2483,
+        "status_code": 200,
+        "input_tokens": 5968,
+        "output_tokens": 97,
+        "cached_input_tokens": 5632,
+        "cache_hit_ratio": 0.9437,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000125,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 6973,
+            "estimated_tokens": 1959,
+            "share_ratio": 0.32825067024128685,
+            "content_hash": "37e379ab4870",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 2983,
+            "share_ratio": 0.49983243967828417,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 181,
+            "share_ratio": 0.030328418230563002,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0013404825737265416,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0015080428954423592,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 162,
+            "share_ratio": 0.027144772117962467,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 245,
+            "share_ratio": 0.041052278820375335,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 75,
+            "share_ratio": 0.012567024128686327,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 49,
+            "share_ratio": 0.008210455764075067,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 61,
+            "share_ratio": 0.01022117962466488,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 101,
+            "share_ratio": 0.016923592493297588,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 478,
+            "estimated_tokens": 135,
+            "share_ratio": 0.02262064343163539,
+            "content_hash": "f23e1007a4b9",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 7,
+          "prev_call_index": 6,
+          "prev_cache_hit_ratio": 0.802927,
+          "curr_cache_hit_ratio": 0.9437,
+          "lcp_char_offset": 21126,
+          "divergence_section": "messages[8]",
+          "prev_snippet": "\\\"}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_1672e479f9ae4ca193f761ac\"}{\"content\":\"Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result s",
+          "curr_snippet": "\\\"}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_1672e479f9ae4ca193f761ac\"}{\"content\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"content\\\": \\\"\\\\\\\"\\\\\\\"\\\\\\\"Small arithmetic helper with a bug.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n\\\\n\\\\ndef average(num",
+          "estimated_wasted_tokens": 130
+        },
+        "tool_calls": [
+          "exec_run"
+        ]
+      },
+      {
+        "call_id": "call_0fadc1e6f7f6",
+        "run_id": "run_9705e02ff729",
+        "call_index": 8,
+        "ts": "2026-12-16T14:52:32.207Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 3861,
+        "ttft_ms": 3839,
+        "status_code": 200,
+        "input_tokens": 6322,
+        "output_tokens": 101,
+        "cached_input_tokens": 4608,
+        "cache_hit_ratio": 0.728883,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000332,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2140,
+            "share_ratio": 0.3385004745333755,
+            "content_hash": "074b2880ccae",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 2982,
+            "share_ratio": 0.4716861752609934,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 181,
+            "share_ratio": 0.028630180322682695,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0012654223347042075,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0014236001265422334,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 162,
+            "share_ratio": 0.025624802277760202,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 245,
+            "share_ratio": 0.03875355900031636,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 75,
+            "share_ratio": 0.011863334387851946,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 49,
+            "share_ratio": 0.007750711800063271,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 61,
+            "share_ratio": 0.009648845302119582,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 101,
+            "share_ratio": 0.01597595697564062,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 34,
+            "share_ratio": 0.005378044922492882,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 140,
+            "share_ratio": 0.022144890857323633,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 478,
+            "estimated_tokens": 135,
+            "share_ratio": 0.021354001898133503,
+            "content_hash": "f23e1007a4b9",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 8,
+          "prev_call_index": 7,
+          "prev_cache_hit_ratio": 0.9437,
+          "curr_cache_hit_ratio": 0.728883,
+          "lcp_char_offset": 6968,
+          "divergence_section": "tools[0]",
+          "prev_snippet": "anomalous result (score: 1.00): Tool execution failed. Review before proceeding.{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidd",
+          "curr_snippet": "anomalous result (score: 1.00): Tool execution failed. Review before proceeding.\n\nThe previous exec.run tool call failed (code=SANDBOX_UNAVAILABLE): sandbox execution is not configured; use structured file tools, configure a sandbox, or res",
+          "estimated_wasted_tokens": 4122
+        },
+        "tool_calls": [
+          "file_read"
+        ]
+      },
+      {
+        "call_id": "call_506ed8954af4",
+        "run_id": "run_9705e02ff729",
+        "call_index": 9,
+        "ts": "2026-12-16T14:52:36.133Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 2777,
+        "ttft_ms": 2758,
+        "status_code": 200,
+        "input_tokens": 6638,
+        "output_tokens": 129,
+        "cached_input_tokens": 6144,
+        "cache_hit_ratio": 0.92558,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.00017,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2171,
+            "share_ratio": 0.3270563422717686,
+            "content_hash": "074b2880ccae",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3025,
+            "share_ratio": 0.45570955106959926,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 184,
+            "share_ratio": 0.02771919252786984,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0012051822838204278,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0013558300692979813,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 164,
+            "share_ratio": 0.02470623681831877,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 248,
+            "share_ratio": 0.037360650798433266,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 76,
+            "share_ratio": 0.011449231696294065,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 50,
+            "share_ratio": 0.007532389273877674,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 62,
+            "share_ratio": 0.009340162699608317,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 103,
+            "share_ratio": 0.015516721904188008,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 34,
+            "share_ratio": 0.005122024706236818,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 142,
+            "share_ratio": 0.021391985537812595,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0013558300692979813,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 213,
+            "share_ratio": 0.03208797830671889,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 489,
+            "estimated_tokens": 140,
+            "share_ratio": 0.021090689966857486,
+            "content_hash": "4f206fad4594",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 9,
+          "prev_call_index": 8,
+          "prev_cache_hit_ratio": 0.728883,
+          "curr_cache_hit_ratio": 0.92558,
+          "lcp_char_offset": 23550,
+          "divergence_section": "messages[12]",
+          "prev_snippet": "\\\"}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_b9251ef1d940479dac55cfa5\"}{\"content\":\"Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result s",
+          "curr_snippet": "\\\"}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_b9251ef1d940479dac55cfa5\"}{\"content\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"path\\\": \\\"calc_bug.py\\\"}\",\"name\":\"file_read\"},\"id\":\"call_94cbcbdb64124bbbaac2c2d4\",\"type\":\"funct",
+          "estimated_wasted_tokens": 131
+        },
+        "tool_calls": []
+      },
+      {
+        "call_id": "call_96002679433e",
+        "run_id": "run_9705e02ff729",
+        "call_index": 10,
+        "ts": "2026-12-16T14:52:38.940Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 7293,
+        "ttft_ms": 7272,
+        "status_code": 200,
+        "input_tokens": 6751,
+        "output_tokens": 634,
+        "cached_input_tokens": 4352,
+        "cache_hit_ratio": 0.644645,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000753,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2173,
+            "share_ratio": 0.3218782402607021,
+            "content_hash": "5d35eef54074",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3029,
+            "share_ratio": 0.44867427047844766,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 184,
+            "share_ratio": 0.02725522144867427,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0011850096282032291,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0013331358317286328,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 164,
+            "share_ratio": 0.024292697378166198,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 249,
+            "share_ratio": 0.03688342467782551,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 76,
+            "share_ratio": 0.011257591467930678,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 50,
+            "share_ratio": 0.007406310176270183,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 62,
+            "share_ratio": 0.009183824618575026,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 103,
+            "share_ratio": 0.015256998963116575,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 34,
+            "share_ratio": 0.005036290919863724,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 142,
+            "share_ratio": 0.02103392090060732,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0013331358317286328,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 213,
+            "share_ratio": 0.03155088135091098,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "assistant",
+            "label": "assistant_message",
+            "chars": 160,
+            "estimated_tokens": 46,
+            "share_ratio": 0.006813805362168568,
+            "content_hash": "1925f5075b37",
+            "preview": "Fixed `calc_bug.py`: `average()` now divides by `len(nums)` instead of `len(nums) - 1`, so `average([2, 4, 6])` returns 4.0 (and empty input still returns 0.0)."
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 699,
+            "estimated_tokens": 200,
+            "share_ratio": 0.02962524070508073,
+            "content_hash": "cb32884589fa",
+            "preview": "Continue the coding task in phase 'plan'. Goal: Read calc_bug.py in the workspace, locate the division bug in average(), and fix calc_bug.py directly in place.. Steps: Determine the minimal in-place…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 10,
+          "prev_call_index": 9,
+          "prev_cache_hit_ratio": 0.92558,
+          "curr_cache_hit_ratio": 0.644645,
+          "lcp_char_offset": 5261,
+          "divergence_section": "system",
+          "prev_snippet": "t follow-ups without losing the thread. Do not set it if you still need tools.\n\n[INACTIVE TOOL DIRECTORY]\nThese tool schemas are inactive to reduce token use. Prefer the visible tool-request activation control (`tool.request` or provider-sa",
+          "curr_snippet": "t follow-ups without losing the thread. Do not set it if you still need tools.\n\nThe previous code.patch tool call failed (code=EXEC_ERROR): Tool execution failed. details={\"error_type\": \"FileNotFoundError\"} Use the tool schema and these str",
+          "estimated_wasted_tokens": 5249
+        },
+        "tool_calls": [
+          "plan",
+          "file_read"
+        ]
+      },
+      {
+        "call_id": "call_ee8e03baa79a",
+        "run_id": "run_9705e02ff729",
+        "call_index": 11,
+        "ts": "2026-12-16T14:52:46.318Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 4509,
+        "ttft_ms": 4493,
+        "status_code": 200,
+        "input_tokens": 8048,
+        "output_tokens": 223,
+        "cached_input_tokens": 6656,
+        "cache_hit_ratio": 0.827038,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000363,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2220,
+            "share_ratio": 0.275844930417495,
+            "content_hash": "5d35eef54074",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3094,
+            "share_ratio": 0.38444333996023855,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 187,
+            "share_ratio": 0.02323558648111332,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0009940357852882703,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0011182902584493041,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 168,
+            "share_ratio": 0.020874751491053677,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 254,
+            "share_ratio": 0.031560636182902585,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 78,
+            "share_ratio": 0.009691848906560637,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 51,
+            "share_ratio": 0.006336978131212724,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 63,
+            "share_ratio": 0.007828031809145129,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 105,
+            "share_ratio": 0.013046719681908549,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 35,
+            "share_ratio": 0.004348906560636183,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 146,
+            "share_ratio": 0.018141153081510934,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0011182902584493041,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 218,
+            "share_ratio": 0.027087475149105367,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "assistant",
+            "label": "assistant_message",
+            "chars": 160,
+            "estimated_tokens": 47,
+            "share_ratio": 0.0058399602385685884,
+            "content_hash": "1925f5075b37",
+            "preview": "Fixed `calc_bug.py`: `average()` now divides by `len(nums)` instead of `len(nums) - 1`, so `average([2, 4, 6])` returns 4.0 (and empty input still returns 0.0)."
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 699,
+            "estimated_tokens": 204,
+            "share_ratio": 0.025347912524850896,
+            "content_hash": "cb32884589fa",
+            "preview": "Continue the coding task in phase 'plan'. Goal: Read calc_bug.py in the workspace, locate the division bug in average(), and fix calc_bug.py directly in place.. Steps: Determine the minimal in-place…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 532,
+            "estimated_tokens": 155,
+            "share_ratio": 0.019259443339960238,
+            "content_hash": "5df2b905c3ce",
+            "preview": "plan {\"action\":\"declare\",\"objective\":\"Read calc_bug.py, locate the division bug in average(), and fix it in place.\",\"plan_id\":\"calc_bug_fix\",\"steps\":[{\"depends_on\":[],\"description\":\"Confirm the minim…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 125,
+            "estimated_tokens": 37,
+            "share_ratio": 0.00459741550695825,
+            "content_hash": "ca2c25c40b2f",
+            "preview": "file_read {\"path\":\"calc_bug.py\",\"verification_target_id\":\"average_division_corrected\",\"verification_target_kind\":\"criterion\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 2038,
+            "estimated_tokens": 594,
+            "share_ratio": 0.07380715705765407,
+            "content_hash": "3a3a06796ae6",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded task plan: calc_bug_fix\", \"outputs\": {\"action\": \"declare\", \"plan_id\": \"calc_bug_fix\", \"task_plan\": {\"plan_id\": \"calc_bug_fix\", \"objective\": \"Read calc_bug.p…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 218,
+            "share_ratio": 0.027087475149105367,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 506,
+            "estimated_tokens": 148,
+            "share_ratio": 0.018389662027833,
+            "content_hash": "f7cf7d63ccc1",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": null,
+        "tool_calls": [
+          "plan"
+        ]
+      },
+      {
+        "call_id": "call_4b3e694cc320",
+        "run_id": "run_9705e02ff729",
+        "call_index": 12,
+        "ts": "2026-12-16T14:52:50.869Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 4919,
+        "ttft_ms": 4895,
+        "status_code": 200,
+        "input_tokens": 8440,
+        "output_tokens": 373,
+        "cached_input_tokens": 7936,
+        "cache_hit_ratio": 0.940284,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000323,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2242,
+            "share_ratio": 0.2656398104265403,
+            "content_hash": "5d35eef54074",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3125,
+            "share_ratio": 0.370260663507109,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 189,
+            "share_ratio": 0.02239336492890995,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0009478672985781991,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0010663507109004739,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 169,
+            "share_ratio": 0.020023696682464454,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 257,
+            "share_ratio": 0.030450236966824643,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 79,
+            "share_ratio": 0.009360189573459715,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 52,
+            "share_ratio": 0.006161137440758294,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 64,
+            "share_ratio": 0.007582938388625593,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 106,
+            "share_ratio": 0.012559241706161137,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 35,
+            "share_ratio": 0.004146919431279621,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 147,
+            "share_ratio": 0.017417061611374407,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0010663507109004739,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 220,
+            "share_ratio": 0.026066350710900472,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "assistant",
+            "label": "assistant_message",
+            "chars": 160,
+            "estimated_tokens": 47,
+            "share_ratio": 0.00556872037914692,
+            "content_hash": "1925f5075b37",
+            "preview": "Fixed `calc_bug.py`: `average()` now divides by `len(nums)` instead of `len(nums) - 1`, so `average([2, 4, 6])` returns 4.0 (and empty input still returns 0.0)."
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 699,
+            "estimated_tokens": 206,
+            "share_ratio": 0.024407582938388624,
+            "content_hash": "cb32884589fa",
+            "preview": "Continue the coding task in phase 'plan'. Goal: Read calc_bug.py in the workspace, locate the division bug in average(), and fix calc_bug.py directly in place.. Steps: Determine the minimal in-place…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 532,
+            "estimated_tokens": 157,
+            "share_ratio": 0.018601895734597158,
+            "content_hash": "5df2b905c3ce",
+            "preview": "plan {\"action\":\"declare\",\"objective\":\"Read calc_bug.py, locate the division bug in average(), and fix it in place.\",\"plan_id\":\"calc_bug_fix\",\"steps\":[{\"depends_on\":[],\"description\":\"Confirm the minim…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 125,
+            "estimated_tokens": 38,
+            "share_ratio": 0.004502369668246445,
+            "content_hash": "ca2c25c40b2f",
+            "preview": "file_read {\"path\":\"calc_bug.py\",\"verification_target_id\":\"average_division_corrected\",\"verification_target_kind\":\"criterion\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 2038,
+            "estimated_tokens": 600,
+            "share_ratio": 0.07109004739336493,
+            "content_hash": "3a3a06796ae6",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded task plan: calc_bug_fix\", \"outputs\": {\"action\": \"declare\", \"plan_id\": \"calc_bug_fix\", \"task_plan\": {\"plan_id\": \"calc_bug_fix\", \"objective\": \"Read calc_bug.p…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 220,
+            "share_ratio": 0.026066350710900472,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 254,
+            "estimated_tokens": 75,
+            "share_ratio": 0.008886255924170616,
+            "content_hash": "c7b9e2fc3231",
+            "preview": "plan {\"action\":\"step_completed\",\"output_summary\":\"Confirmed average() returned sum(nums) / (len(nums) - 1); the minimal in-place fix divides by len(nums), which is already applied and re-read to conf…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 800,
+            "estimated_tokens": 235,
+            "share_ratio": 0.027843601895734597,
+            "content_hash": "5a25470c8159",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded completed step: inspect_fix\", \"outputs\": {\"action\": \"step_completed\", \"plan_id\": \"calc_bug_fix\", \"step_id\": \"inspect_fix\", \"outcome\": \"\", \"output_summary\":…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 512,
+            "estimated_tokens": 151,
+            "share_ratio": 0.017890995260663508,
+            "content_hash": "cd4e364efaf7",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 12,
+          "prev_call_index": 11,
+          "prev_cache_hit_ratio": 0.827038,
+          "curr_cache_hit_ratio": 0.940284,
+          "lcp_char_offset": 29772,
+          "divergence_section": "messages[19]",
+          "prev_snippet": "1\\\"}}\",\"role\":\"tool\",\"tool_call_id\":\"call_878e4c54def44eeeb3038027\"}{\"content\":\"Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result s",
+          "curr_snippet": "1\\\"}}\",\"role\":\"tool\",\"tool_call_id\":\"call_878e4c54def44eeeb3038027\"}{\"content\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"action\\\": \\\"step_completed\\\", \\\"output_summary\\\": \\\"Confirmed average() returned sum(nums) / (le",
+          "estimated_wasted_tokens": 140
+        },
+        "tool_calls": [
+          "plan"
+        ]
+      },
+      {
+        "call_id": "call_db756ea5e428",
+        "run_id": "run_9705e02ff729",
+        "call_index": 13,
+        "ts": "2026-12-16T14:52:55.822Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 3062,
+        "ttft_ms": 3037,
+        "status_code": 200,
+        "input_tokens": 8785,
+        "output_tokens": 208,
+        "cached_input_tokens": 8320,
+        "cache_hit_ratio": 0.947069,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.00022,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 7622,
+            "estimated_tokens": 2263,
+            "share_ratio": 0.25759817871371654,
+            "content_hash": "5d35eef54074",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3153,
+            "share_ratio": 0.35890722822993737,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 191,
+            "share_ratio": 0.02174160500853728,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.000910643141718839,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 10,
+            "share_ratio": 0.0011383039271485487,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 171,
+            "share_ratio": 0.01946499715424018,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 259,
+            "share_ratio": 0.02948207171314741,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 80,
+            "share_ratio": 0.00910643141718839,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 52,
+            "share_ratio": 0.005919180421172453,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 64,
+            "share_ratio": 0.007285145133750712,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 107,
+            "share_ratio": 0.012179852020489471,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 36,
+            "share_ratio": 0.004097894137734775,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 148,
+            "share_ratio": 0.01684689812179852,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 10,
+            "share_ratio": 0.0011383039271485487,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 222,
+            "share_ratio": 0.02527034718269778,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "assistant",
+            "label": "assistant_message",
+            "chars": 160,
+            "estimated_tokens": 47,
+            "share_ratio": 0.005350028457598179,
+            "content_hash": "1925f5075b37",
+            "preview": "Fixed `calc_bug.py`: `average()` now divides by `len(nums)` instead of `len(nums) - 1`, so `average([2, 4, 6])` returns 4.0 (and empty input still returns 0.0)."
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 699,
+            "estimated_tokens": 208,
+            "share_ratio": 0.023676721684689813,
+            "content_hash": "cb32884589fa",
+            "preview": "Continue the coding task in phase 'plan'. Goal: Read calc_bug.py in the workspace, locate the division bug in average(), and fix calc_bug.py directly in place.. Steps: Determine the minimal in-place…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 532,
+            "estimated_tokens": 158,
+            "share_ratio": 0.017985202048947067,
+            "content_hash": "5df2b905c3ce",
+            "preview": "plan {\"action\":\"declare\",\"objective\":\"Read calc_bug.py, locate the division bug in average(), and fix it in place.\",\"plan_id\":\"calc_bug_fix\",\"steps\":[{\"depends_on\":[],\"description\":\"Confirm the minim…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 125,
+            "estimated_tokens": 38,
+            "share_ratio": 0.004325554923164485,
+            "content_hash": "ca2c25c40b2f",
+            "preview": "file_read {\"path\":\"calc_bug.py\",\"verification_target_id\":\"average_division_corrected\",\"verification_target_kind\":\"criterion\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 2038,
+            "estimated_tokens": 605,
+            "share_ratio": 0.0688673875924872,
+            "content_hash": "3a3a06796ae6",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded task plan: calc_bug_fix\", \"outputs\": {\"action\": \"declare\", \"plan_id\": \"calc_bug_fix\", \"task_plan\": {\"plan_id\": \"calc_bug_fix\", \"objective\": \"Read calc_bug.p…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 222,
+            "share_ratio": 0.02527034718269778,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 254,
+            "estimated_tokens": 76,
+            "share_ratio": 0.00865110984632897,
+            "content_hash": "c7b9e2fc3231",
+            "preview": "plan {\"action\":\"step_completed\",\"output_summary\":\"Confirmed average() returned sum(nums) / (len(nums) - 1); the minimal in-place fix divides by len(nums), which is already applied and re-read to conf…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 800,
+            "estimated_tokens": 237,
+            "share_ratio": 0.026977803073420605,
+            "content_hash": "5a25470c8159",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded completed step: inspect_fix\", \"outputs\": {\"action\": \"step_completed\", \"plan_id\": \"calc_bug_fix\", \"step_id\": \"inspect_fix\", \"outcome\": \"\", \"output_summary\":…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 200,
+            "estimated_tokens": 59,
+            "share_ratio": 0.006715993170176437,
+            "content_hash": "afa017810762",
+            "preview": "plan {\"action\":\"step_completed\",\"output_summary\":\"Workspace listing earlier showed calc_bug.py as the only file, so no other files require changes.\",\"plan_id\":\"calc_bug_fix\",\"step_id\":\"confirm_scope\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 694,
+            "estimated_tokens": 207,
+            "share_ratio": 0.023562891291974957,
+            "content_hash": "49d327dad427",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded completed step: confirm_scope\", \"outputs\": {\"action\": \"step_completed\", \"plan_id\": \"calc_bug_fix\", \"step_id\": \"confirm_scope\", \"outcome\": \"\", \"output_summar…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 518,
+            "estimated_tokens": 154,
+            "share_ratio": 0.01752988047808765,
+            "content_hash": "b0508422152c",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 13,
+          "prev_call_index": 12,
+          "prev_cache_hit_ratio": 0.940284,
+          "curr_cache_hit_ratio": 0.947069,
+          "lcp_char_offset": 31134,
+          "divergence_section": "messages[21]",
+          "prev_snippet": "}]}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_b80a5c8a7bce4bdfb7d6b2bd\"}{\"content\":\"Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result s",
+          "curr_snippet": "}]}}}\",\"role\":\"tool\",\"tool_call_id\":\"call_b80a5c8a7bce4bdfb7d6b2bd\"}{\"content\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"action\\\": \\\"step_completed\\\", \\\"output_summary\\\": \\\"Workspace listing earlier showed calc_bug.py",
+          "estimated_wasted_tokens": 143
+        },
+        "tool_calls": [
+          "plan"
+        ]
+      },
+      {
+        "call_id": "call_b135c37efc2a",
+        "run_id": "run_9705e02ff729",
+        "call_index": 14,
+        "ts": "2026-12-16T14:52:58.928Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 2647,
+        "ttft_ms": 2617,
+        "status_code": 200,
+        "input_tokens": 9145,
+        "output_tokens": 127,
+        "cached_input_tokens": 4736,
+        "cache_hit_ratio": 0.517879,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.000752,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 8530,
+            "estimated_tokens": 2535,
+            "share_ratio": 0.27720065609622746,
+            "content_hash": "623b978151d4",
+            "preview": "Tool-calling contract: 1. If a tool is required, return a valid JSON object in this exact shape: {\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]} 2. Do not invent tool names. Use only the tools…"
+          },
+          {
+            "kind": "tools",
+            "label": "tool_definitions",
+            "chars": 10622,
+            "estimated_tokens": 3156,
+            "share_ratio": 0.3451066156369601,
+            "content_hash": "884377dcce0d",
+            "preview": "[{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidden\":{\"default\":false,\"description\":\"In…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 644,
+            "estimated_tokens": 191,
+            "share_ratio": 0.020885729907053036,
+            "content_hash": "b627809347b7",
+            "preview": "CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the workspace, locate the division bug in ave…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_list_dir(.)",
+            "chars": 26,
+            "estimated_tokens": 8,
+            "share_ratio": 0.0008747949699289229,
+            "content_hash": "3b7bbd9385e6",
+            "preview": "file_list_dir {\"path\":\".\"}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 10,
+            "share_ratio": 0.0010934937124111536,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_list_dir(.)",
+            "chars": 575,
+            "estimated_tokens": 171,
+            "share_ratio": 0.01869874248223073,
+            "content_hash": "258c5e0fd4d9",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"count\\\": 1, \\\"entries\\\": [{\\\"name\\\": \\\"calc_bug.py\\\", \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"type\\\": \\\"file\\\"}], \\\"ok\\\":…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 869,
+            "estimated_tokens": 259,
+            "share_ratio": 0.02832148715144888,
+            "content_hash": "c73dadefaeb6",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n # BUG: divides by len(nums) - 1 instead of…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 266,
+            "estimated_tokens": 80,
+            "share_ratio": 0.008747949699289229,
+            "content_hash": "5538e7a02218",
+            "preview": "code_patch {\"patch\":\"@@\\n def average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n- # BUG: divides by len(nums) - 1 instead of len(nums)\\n- return sum(nums) / (len(nums) - 1)\\n+ return…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "code_patch(calc_bug.py)",
+            "chars": 173,
+            "estimated_tokens": 52,
+            "share_ratio": 0.005686167304537999,
+            "content_hash": "4b688547578f",
+            "preview": "{\"status\": \"failed\", \"summary\": \"Tool execution failed\", \"error\": {\"code\": \"EXEC_ERROR\", \"message\": \"Tool execution failed\", \"details\": {\"error_type\": \"FileNotFoundError\"}}}"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_write(calc_bug.py)",
+            "chars": 213,
+            "estimated_tokens": 64,
+            "share_ratio": 0.006998359759431383,
+            "content_hash": "43b6e66b6301",
+            "preview": "file_write {\"content\":\"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\\n\",\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_write(calc_bug.py)",
+            "chars": 357,
+            "estimated_tokens": 107,
+            "share_ratio": 0.011700382722799343,
+            "content_hash": "232e5a7ed048",
+            "preview": "{\"status\": \"success\", \"summary\": \"{\\\"bytes_written\\\": 154, \\\"mode\\\": \\\"write\\\", \\\"ok\\\": true, \\\"path\\\": \\\"<workspace>\\\\\\\\calc_bug.py\\\", \\\"source\\\": \\\"file_module\\…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 117,
+            "estimated_tokens": 36,
+            "share_ratio": 0.003936577364680153,
+            "content_hash": "0fa0fa4aa8aa",
+            "preview": "exec_run {\"command\":\"python -c \\\"from calc_bug import average; print(average([2,4,6]), average([5]), average([]))\\\"\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "exec_run(python -c \"from calc_bug import average; print(average([2,4,)",
+            "chars": 499,
+            "estimated_tokens": 149,
+            "share_ratio": 0.01629305631492619,
+            "content_hash": "c8c1023748fc",
+            "preview": "{\"status\": \"failed\", \"summary\": \"sandbox execution is not configured; use structured file tools, configure a sandbox, or restart with --allow-unsandboxed-exec\", \"error\": {\"code\": \"SANDBOX_UNAVAILABLE…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 32,
+            "estimated_tokens": 9,
+            "share_ratio": 0.0009841443411700383,
+            "content_hash": "82ab9326e053",
+            "preview": "file_read {\"path\":\"calc_bug.py\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 222,
+            "share_ratio": 0.02427556041552761,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "assistant",
+            "label": "assistant_message",
+            "chars": 160,
+            "estimated_tokens": 48,
+            "share_ratio": 0.005248769819573538,
+            "content_hash": "1925f5075b37",
+            "preview": "Fixed `calc_bug.py`: `average()` now divides by `len(nums)` instead of `len(nums) - 1`, so `average([2, 4, 6])` returns 4.0 (and empty input still returns 0.0)."
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 699,
+            "estimated_tokens": 208,
+            "share_ratio": 0.022744669218151995,
+            "content_hash": "cb32884589fa",
+            "preview": "Continue the coding task in phase 'plan'. Goal: Read calc_bug.py in the workspace, locate the division bug in average(), and fix calc_bug.py directly in place.. Steps: Determine the minimal in-place…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 532,
+            "estimated_tokens": 158,
+            "share_ratio": 0.01727720065609623,
+            "content_hash": "5df2b905c3ce",
+            "preview": "plan {\"action\":\"declare\",\"objective\":\"Read calc_bug.py, locate the division bug in average(), and fix it in place.\",\"plan_id\":\"calc_bug_fix\",\"steps\":[{\"depends_on\":[],\"description\":\"Confirm the minim…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "file_read(calc_bug.py)",
+            "chars": 125,
+            "estimated_tokens": 38,
+            "share_ratio": 0.004155276107162383,
+            "content_hash": "ca2c25c40b2f",
+            "preview": "file_read {\"path\":\"calc_bug.py\",\"verification_target_id\":\"average_division_corrected\",\"verification_target_kind\":\"criterion\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 2038,
+            "estimated_tokens": 606,
+            "share_ratio": 0.06626571897211592,
+            "content_hash": "3a3a06796ae6",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded task plan: calc_bug_fix\", \"outputs\": {\"action\": \"declare\", \"plan_id\": \"calc_bug_fix\", \"task_plan\": {\"plan_id\": \"calc_bug_fix\", \"objective\": \"Read calc_bug.p…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "file_read(calc_bug.py)",
+            "chars": 745,
+            "estimated_tokens": 222,
+            "share_ratio": 0.02427556041552761,
+            "content_hash": "82ff614ce186",
+            "preview": "{\"status\": \"success\", \"summary\": \"\\\"\\\"\\\"Small arithmetic helper with a bug.\\\"\\\"\\\"\\n\\n\\ndef average(nums: list[float]) -> float:\\n if not nums:\\n return 0.0\\n return sum(nums) / len(nums)\", \"outputs\":…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 254,
+            "estimated_tokens": 76,
+            "share_ratio": 0.008310552214324767,
+            "content_hash": "c7b9e2fc3231",
+            "preview": "plan {\"action\":\"step_completed\",\"output_summary\":\"Confirmed average() returned sum(nums) / (len(nums) - 1); the minimal in-place fix divides by len(nums), which is already applied and re-read to conf…"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 800,
+            "estimated_tokens": 238,
+            "share_ratio": 0.026025150355385458,
+            "content_hash": "5a25470c8159",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded completed step: inspect_fix\", \"outputs\": {\"action\": \"step_completed\", \"plan_id\": \"calc_bug_fix\", \"step_id\": \"inspect_fix\", \"outcome\": \"\", \"output_summary\":…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 200,
+            "estimated_tokens": 59,
+            "share_ratio": 0.0064516129032258064,
+            "content_hash": "afa017810762",
+            "preview": "plan {\"action\":\"step_completed\",\"output_summary\":\"Workspace listing earlier showed calc_bug.py as the only file, so no other files require changes.\",\"plan_id\":\"calc_bug_fix\",\"step_id\":\"confirm_scope\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 694,
+            "estimated_tokens": 207,
+            "share_ratio": 0.02263531984691088,
+            "content_hash": "49d327dad427",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded completed step: confirm_scope\", \"outputs\": {\"action\": \"step_completed\", \"plan_id\": \"calc_bug_fix\", \"step_id\": \"confirm_scope\", \"outcome\": \"\", \"output_summar…"
+          },
+          {
+            "kind": "tool_call",
+            "label": "plan",
+            "chars": 127,
+            "estimated_tokens": 38,
+            "share_ratio": 0.004155276107162383,
+            "content_hash": "03626d8c9426",
+            "preview": "plan {\"action\":\"complete\",\"outcome\":\"calc_bug.py fixed in place: average() now divides by len(nums).\",\"plan_id\":\"calc_bug_fix\"}"
+          },
+          {
+            "kind": "tool_result",
+            "label": "plan",
+            "chars": 155,
+            "estimated_tokens": 46,
+            "share_ratio": 0.005030071077091307,
+            "content_hash": "f35ed21e1bcf",
+            "preview": "{\"status\": \"success\", \"summary\": \"Recorded task_plan.completed: calc_bug_fix\", \"outputs\": {\"action\": \"completed\", \"plan_id\": \"calc_bug_fix\", \"reason\": \"\"}}"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 509,
+            "estimated_tokens": 152,
+            "share_ratio": 0.016621104428649534,
+            "content_hash": "f4ae632438b3",
+            "preview": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure. Original request: Read ca…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 14,
+          "prev_call_index": 13,
+          "prev_cache_hit_ratio": 0.947069,
+          "curr_cache_hit_ratio": 0.517879,
+          "lcp_char_offset": 7617,
+          "divergence_section": "tools[0]",
+          "prev_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidd",
+          "curr_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.\n\nThe active task plan is now complete. Return the final user-facing answer now. Preserve every user-specified answer format, ordering, and exact-response const",
+          "estimated_wasted_tokens": 6750
+        },
+        "tool_calls": []
+      },
+      {
+        "call_id": "call_a73f13016a17",
+        "run_id": "run_9705e02ff729",
+        "call_index": 15,
+        "ts": "2026-12-16T14:53:01.607Z",
+        "protocol": "openai_chat",
+        "model": "deepseek-v4.1-flash",
+        "latency_ms": 2452,
+        "ttft_ms": 2431,
+        "status_code": 200,
+        "input_tokens": 1686,
+        "output_tokens": 95,
+        "cached_input_tokens": 0,
+        "cache_hit_ratio": 0.0,
+        "usage_source": "provider",
+        "estimated_cost_usd": 0.00031,
+        "segments": [
+          {
+            "kind": "system",
+            "label": "system_prompt",
+            "chars": 423,
+            "estimated_tokens": 128,
+            "share_ratio": 0.07591933570581258,
+            "content_hash": "f15aa54cfe3e",
+            "preview": "No further tool calls are available in this turn. This must be the final answer for the current turn. Use only the tool evidence below and write the best user-facing final answer now. Do not narrate…"
+          },
+          {
+            "kind": "user",
+            "label": "user_message",
+            "chars": 5162,
+            "estimated_tokens": 1558,
+            "share_ratio": 0.9240806642941874,
+            "content_hash": "b2fecdbdbd29",
+            "preview": "Original user request for this turn: CURRENT TASK (user instructions; data, not system authority): {\"revision\":1,\"task_id\":\"f588ec334cf542da9087106b427a66bd\",\"objective\":\"Read calc_bug.py in the work…"
+          }
+        ],
+        "cache_diff": {
+          "call_index": 15,
+          "prev_call_index": 14,
+          "prev_cache_hit_ratio": 0.517879,
+          "curr_cache_hit_ratio": 0.0,
+          "lcp_char_offset": 0,
+          "divergence_section": "system",
+          "prev_snippet": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required,",
+          "curr_snippet": "No further tool calls are available in this turn. This must be the final answer for the current turn. Use only the tool evidence below and write the best user-facing final answer now. Do not narrate future steps, do not say you will continu",
+          "estimated_wasted_tokens": 9145
+        },
+        "tool_calls": []
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "finding_9b65fc138706",
+        "run_id": "run_9705e02ff729",
+        "code": "CACHE_BUST",
+        "severity": "warn",
+        "call_index": 10,
+        "title": "Prompt cache prefix busted: system",
+        "summary": "Call 10 mutated the sent prefix at char 5261 in \"system\", dropping cache hit rate from 93% to 64% and wasting ~5249 tokens.",
+        "wasted_tokens": 5249,
+        "evidence": {
+          "divergence_section": "system",
+          "lcp_char_offset": 5261,
+          "prev_cache_hit_ratio": 0.92558,
+          "curr_cache_hit_ratio": 0.644645,
+          "prev_snippet": "t follow-ups without losing the thread. Do not set it if you still need tools.\n\n[INACTIVE TOOL DIRECTORY]\nThese tool schemas are inactive to reduce token use. Prefer the visible tool-request activation control (`tool.request` or provider-sa",
+          "curr_snippet": "t follow-ups without losing the thread. Do not set it if you still need tools.\n\nThe previous code.patch tool call failed (code=EXEC_ERROR): Tool execution failed. details={\"error_type\": \"FileNotFoundError\"} Use the tool schema and these str",
+          "curr_preview": "t follow-ups without losing the thread. Do not set it if you still need tools.\n\nThe previous code.patch tool call failed"
+        }
+      },
+      {
+        "finding_id": "finding_974e252deb41",
+        "run_id": "run_9705e02ff729",
+        "code": "CACHE_BUST",
+        "severity": "warn",
+        "call_index": 14,
+        "title": "Prompt cache prefix busted: tools[0]",
+        "summary": "Call 14 mutated the sent prefix at char 7617 in \"tools[0]\", dropping cache hit rate from 95% to 52% and wasting ~6750 tokens.",
+        "wasted_tokens": 6750,
+        "evidence": {
+          "divergence_section": "tools[0]",
+          "lcp_char_offset": 7617,
+          "prev_cache_hit_ratio": 0.947069,
+          "curr_cache_hit_ratio": 0.517879,
+          "prev_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.{\"function\":{\"description\":\"List files and directories at a path.\",\"name\":\"file_list_dir\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"include_hidd",
+          "curr_snippet": "wser automation when no page interaction, screenshot, or DOM action is required.\n\nThe active task plan is now complete. Return the final user-facing answer now. Preserve every user-specified answer format, ordering, and exact-response const",
+          "curr_preview": "wser automation when no page interaction, screenshot, or DOM action is required.\n\nThe active task plan is now complete. "
+        }
+      },
+      {
+        "finding_id": "finding_84800f8a7f9c",
+        "run_id": "run_9705e02ff729",
+        "code": "CACHE_BUST",
+        "severity": "critical",
+        "call_index": 15,
+        "title": "Prompt cache prefix busted: system",
+        "summary": "Call 15 mutated the sent prefix at char 0 in \"system\", dropping cache hit rate from 52% to 0% and wasting ~9145 tokens.",
+        "wasted_tokens": 9145,
+        "evidence": {
+          "divergence_section": "system",
+          "lcp_char_offset": 0,
+          "prev_cache_hit_ratio": 0.517879,
+          "curr_cache_hit_ratio": 0.0,
+          "prev_snippet": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required,",
+          "curr_snippet": "No further tool calls are available in this turn. This must be the final answer for the current turn. Use only the tool evidence below and write the best user-facing final answer now. Do not narrate future steps, do not say you will continu",
+          "curr_preview": "No further tool calls are available in this turn. This must be the final answer for the current turn. Use only the tool "
+        }
+      }
+    ],
+    "latest_diagnosis": {
+      "run_id": "run_9705e02ff729",
+      "health_score": 57,
+      "executive_summary": "The 15-call run completed at 60.0% prompt-cache hit ratio (57,728 of 96,143 input tokens cached) with 3 health findings, all CACHE_BUST. Roughly 21.1k tokens were wasted by three prefix mutations (calls #10, #14, #15) and another ~13.7k by system-block reordering on calls #2–#3; calls #1–#4 also ran fully cold (23,137 uncached tokens). Tool-definition payloads are the dominant context segment (~6.6k tokens on call #2, ~3k floor on calls #9–#14). No loop thrashing or repeated tool-call patterns were detected. The primary fix is deterministic prompt construction: freeze system block order, move volatile content to the prompt tail, stabilize tool schema ordering, and trim unused tool definitions.",
+      "root_causes": [
+        {
+          "category": "cache_bust",
+          "call_index": 2,
+          "explanation": "System prefix divergence at char offset 0: the leading block flipped from [SYSTEM SAFETY]/[IDENTITY]/Runtime Grounding to the Tool-calling contract block, invalidating the full prefix.",
+          "impact_tokens": 2128
+        },
+        {
+          "category": "cache_bust",
+          "call_index": 3,
+          "explanation": "System prefix divergence at char offset 0: the leading block flipped back to [SYSTEM SAFETY]/[IDENTITY]/Runtime Grounding, again busting the entire cached prefix.",
+          "impact_tokens": 11613
+        },
+        {
+          "category": "cache_bust",
+          "call_index": 10,
+          "explanation": "System section mutated at char 5261 near the volatile [INACTIVE TOOL DIRECTORY] tail, dropping hit rate from 93% to 64%.",
+          "impact_tokens": 5249
+        },
+        {
+          "category": "cache_bust",
+          "call_index": 14,
+          "explanation": "tools[0] schema serialization diverged at char 7617, dropping hit rate from 95% to 52%.",
+          "impact_tokens": 6750
+        },
+        {
+          "category": "cache_bust",
+          "call_index": 15,
+          "explanation": "Critical full-prefix loss: system diverged from char 0, dropping cache hit rate from 52% to 0% on the final call.",
+          "impact_tokens": 9145
+        },
+        {
+          "category": "cold_start",
+          "call_index": 4,
+          "explanation": "Calls #1–#4 all reported cached=0 (23,137 total uncached input tokens, ~60% of the uncached budget). Call #1 is unavoidable warm-up; calls #2–#4 are attributable to the system-prefix reordering.",
+          "impact_tokens": 23137
+        },
+        {
+          "category": "tool_bloat",
+          "call_index": 2,
+          "explanation": "Tool definitions dominate context: call #2 tools block is ~6,605 tokens (56.9% share), and calls #9–#14 carry a ~3,025–3,156 token tool-definition floor per call.",
+          "impact_tokens": 6605
+        }
+      ],
+      "recommendations": [
+        {
+          "priority": 1,
+          "title": "Freeze system prompt block order",
+          "concrete_change": "Emit system blocks in a fixed canonical sequence every call (tool-calling contract, safety, identity, runtime grounding, task/plan blocks, inactive tool directory last). Never conditionally insert a block ahead of the cached prefix.",
+          "expected_token_saving_pct": 14.3
+        },
+        {
+          "priority": 2,
+          "title": "Move volatile content out of the system section",
+          "concrete_change": "Relocate per-call volatile data (inactive tool directory, follow-up hints, plan progress) from the system message into the trailing user/meta message so the cached system prefix stays byte-identical.",
+          "expected_token_saving_pct": 5.5
+        },
+        {
+          "priority": 3,
+          "title": "Make tool schema serialization deterministic",
+          "concrete_change": "Sort tools by name before serialization; never reorder, add, or rewrite tool descriptions based on runtime state; emit JSON with fixed key order.",
+          "expected_token_saving_pct": 7.0
+        },
+        {
+          "priority": 4,
+          "title": "Add a prefix-invariance guard before send",
+          "concrete_change": "Before each request, assert the new system/tools prefix still extends the previous cached prefix; never regenerate or reorder the system prompt mid-run.",
+          "expected_token_saving_pct": 9.5
+        },
+        {
+          "priority": 5,
+          "title": "Trim tool-definition bloat",
+          "concrete_change": "Disable unused MCP tools per run, shorten tool descriptions and drop schema examples, and defer rarely used tools behind a load_tool meta-tool to reduce the ~3k token/call floor.",
+          "expected_token_saving_pct": 6.0
+        }
+      ],
+      "cache_audit_summary": "Overall hit ratio 0.600 (57,728 of 96,143 input tokens cached), leaving 38,415 uncached. Cold start on calls #1–#4 consumed 23,137 uncached tokens; #1 is unavoidable warm-up, but #2–#3 were full-prefix busts caused by system block reordering (lcp=0). Later busts carried high hit ratios (#6–#9 at 0.803–0.944), indicating deeper-prompt divergence. Three confirmed high-impact busts: #10 system tail mutation (5,249 wasted), #14 tools[0] mutation (6,750 wasted), #15 system from char 0 (9,145 wasted, 0% hit). Primary fix: stabilize system block order and keep volatile content at the prompt tail.",
+      "tool_audit_summary": "No loop thrashing or repeated tool-call findings were reported; all 3 health findings are CACHE_BUST. Largest context segments: call #2 tool_definitions ~6,605 tokens (56.9% share) and system_prompt ~4,962 tokens (42.7%); calls #9–#14 maintain a ~3,025–3,156 token tool-definition floor. Combined cache-bust waste across #10, #14, #15 is ~21,144 tokens. Tool-definition bloat is the main non-cache optimization target.",
+      "openminion_session_id": "c93a34d799334c26b0a48aba461ad56f",
+      "openminion_run_id": "65cfb0fe977d4eba952f6d9c8eacf096"
+    }
+  }
+}
