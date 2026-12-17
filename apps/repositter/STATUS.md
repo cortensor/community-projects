@@ -25,3 +25,7 @@ playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is s
 stored in repo, proof, or bundle. Offline verifier: 11 checks.
 
 Upstream issue already filed: https://github.com/openminion/openminion/issues/1230 (Groq tool names leaking into submit_output-only internal calls).
+
+## Benchmark (Dec 17)
+
+50 items (25 issues + 25 PRs) across two repositories, endpoint mode: RepoSitter 63.9% overall vs 50.0% baseline (+13.9 pp), 100% bug recall (7/7), 1.648s mean latency, $0.2913 per 1,000 items. Multi-repo scan: 25 + 25 items in 2.8s. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: docs/benchmark-proof.json in the main repo. Demo: https://youtu.be/XEXhUsdk2YQ

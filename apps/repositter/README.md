@@ -28,7 +28,7 @@ first. Full steps are in the repository README.
 
 ## Current proof state (2026-12-16)
 
-SDK `openminion==0.1.27`, 65 tests passing, 22 numbered findings
+SDK `openminion==0.1.27`, 68 tests passing, 22 numbered findings
 (F1 to F22). Live scan fetched 25 open items, classify returned a
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
@@ -40,3 +40,7 @@ empty (F21). Usable Gemma classification is proven in the Portal
 playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback.
 
 Upstream issue already filed: https://github.com/openminion/openminion/issues/1230 (Groq tool names leaking into submit_output-only internal calls).
+
+## Benchmark (Dec 17)
+
+50 items (25 issues + 25 PRs) across two repositories, endpoint mode: RepoSitter 63.9% overall vs 50.0% baseline (+13.9 pp), 100% bug recall (7/7), 1.648s mean latency, $0.2913 per 1,000 items. Multi-repo scan: 25 + 25 items in 2.8s. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: docs/benchmark-proof.json in the main repo. Demo: https://youtu.be/XEXhUsdk2YQ
