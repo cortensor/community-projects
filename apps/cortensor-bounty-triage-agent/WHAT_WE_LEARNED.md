@@ -40,7 +40,9 @@ On Windows, installed 0.1.27 (Python 3.12) and the [dev source tree](https://git
 
 <a id="four-github-review-checks"></a>
 
-## Seven GitHub review checks
+<a id="seven-github-review-checks"></a>
+
+## Ten GitHub review and CI checks
 
 Run `python repro_pr_review.py` after setup, or read the [recorded output](examples/pr-review-checks.txt). These checks exercise the SDK's GitHub integration and recurring review routine. Our live triage agent reads issues directly, so the following are separate SDK observations. The inputs are synthetic. No GitHub account, network call or model is required.
 
@@ -53,6 +55,9 @@ Run `python repro_pr_review.py` after setup, or read the [recorded output](examp
 | [#1265](https://github.com/openminion/openminion/issues/1265) | A successful 20-row listing marks PR #1 closed when a 21st open PR arrives. Reading all 21 with the same cursor clears the false closure. | Verify missing PRs before announcing closures. |
 | [#1266](https://github.com/openminion/openminion/issues/1266) | Two identical findings render twice. Separate rows for one PR retain only the last row’s hashes. | Group by PR and deduplicate before rendering and saving. |
 | [#1267](https://github.com/openminion/openminion/issues/1267) | With only PR #7 in the facts, a skipped entry for #99 appears in the artifact and triggers the condition. A reviewed entry for #99 is dropped. | Check skipped entries against the same PR facts. |
+| [#1268](https://github.com/openminion/openminion/issues/1268) | Moving the only failure from job 300 to 301 changes failure to success on an incomplete list. | Preserve observed failures and avoid a definitive pass when the unfiltered list is incomplete. |
+| [#1269](https://github.com/openminion/openminion/issues/1269) | With a passing Actions run and zero legacy statuses, the default result stays pending. Naming the same check yields success. | Distinguish absent statuses from active ones. The fixture follows the [CI run](https://github.com/QZIRAN/cortensor-bounty-triage-agent/actions/runs/50096802151) on our own submission. |
+| [#1270](https://github.com/openminion/openminion/issues/1270) | A clean approval without a summary leaves the same commit actionable on the next poll. Adding a summary prevents this. | Record validated approvals independently of notification text. |
 
 The output matched on installed 0.1.27 and the [dev tree](https://github.com/openminion/openminion/tree/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d). These reports await maintainer review.
 

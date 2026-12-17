@@ -1,4 +1,4 @@
-"""Reproduce seven GitHub review observations locally. No network or credentials."""
+"""Reproduce ten GitHub review and CI observations locally. No network or credentials."""
 
 import json
 from unittest.mock import Mock
@@ -6,7 +6,11 @@ from unittest.mock import Mock
 from openminion.modules.tool.registry import ToolRegistry
 from openminion.services.runtime.routine_context import ToolRegistryPreTurnContext
 from openminion.tools.github.rest import GithubRestProvider
-from openminion.tools.github.schemas import GithubFetchCommentsArgs, GithubListPrsArgs
+from openminion.tools.github.schemas import (
+    GithubFetchChecksArgs,
+    GithubFetchCommentsArgs,
+    GithubListPrsArgs,
+)
 from openminion.tools.task.pr_review.schemas import build_pr_facts_payload
 from openminion.tools.task.routine.dispatcher import (
     GitHubPrReviewHandler,
@@ -235,6 +239,101 @@ def unknown_pr():
         )
 
 
+class Local(GithubRestProvider):
+    def _request_json(self, *, ctx, path, query=None):
+        if path.endswith("/status"):
+            return self.combined
+        assert path.endswith("/check-runs")
+        size, page = int(query["per_page"]), int(query["page"])
+        return {
+            "total_count": len(self.runs),
+            "check_runs": self.runs[(page - 1) * size : page * size],
+        }
+
+
+def fetch(runs, combined, expected):
+    p = Local()
+    p.runs, p.combined = runs, combined
+    args = GithubFetchChecksArgs(
+        owner="demo", repo="test", head_sha="a" * 40, expected_checks=expected
+    )
+    return p.fetch_checks(args=args.model_dump(), ctx=None)["data"]
+
+
+def truncated_checks():
+    print(
+        "#1268 total jobs, failure position (0 for none), jobs read, truncated, overall"
+    )
+
+    combined = {
+        "state": "success",
+        "statuses": [{"context": "build", "state": "success"}],
+    }
+    for count, fail in [(300, 0), (301, 300), (301, 301)]:
+        runs = [
+            {
+                "name": f"job-{i}",
+                "status": "completed",
+                "conclusion": "failure" if i == fail else "success",
+            }
+            for i in range(1, count + 1)
+        ]
+        d = fetch(runs, combined, [])
+        print(
+            count,
+            fail,
+            len(d["check_runs"]),
+            d["check_runs_truncated"],
+            d["overall_result"],
+        )
+
+
+def actions_only():
+    print("#1269 legacy status count, expected names, overall, missing")
+
+    runs = [{"name": "test", "status": "completed", "conclusion": "success"}]
+    for statuses in ([], [{"context": "build", "state": "pending"}]):
+        for expected in ([], ["test"], ["test", "docs"]):
+            d = fetch(
+                runs,
+                {
+                    "state": "pending",
+                    "total_count": len(statuses),
+                    "statuses": statuses,
+                },
+                expected,
+            )
+            print(
+                len(statuses),
+                expected,
+                d["overall_result"],
+                d["missing_expected_checks"],
+            )
+
+
+def clean_approval():
+    print("#1270 summary, ok, dropped, recorded, actionable next poll")
+    for summary in (None, "Clean"):
+        row = {"number": 7, "head_sha_reviewed": SHA, "review_state": "approved_lgtm"}
+        if summary:
+            row["summary"] = summary
+        out = post({"reviewed_prs": [row]})
+        cursor = out.updated_routine.cursor
+        nxt = build_pr_facts_payload(
+            routine_id="r",
+            repo="demo/test",
+            cursor=cursor,
+            open_prs_raw=[{"number": 7, "head_sha": SHA}],
+        )
+        print(
+            summary,
+            out.ok,
+            out.metadata["dropped_count"],
+            "7" in cursor.last_review_per_pr,
+            [pr.number for pr in nxt.open_prs],
+        )
+
+
 if __name__ == "__main__":
     state_filter()
     failed_read()
@@ -243,3 +342,6 @@ if __name__ == "__main__":
     partial_listing()
     duplicate_findings()
     unknown_pr()
+    truncated_checks()
+    actions_only()
+    clean_approval()
