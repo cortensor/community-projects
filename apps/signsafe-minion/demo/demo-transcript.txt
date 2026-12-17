@@ -1,0 +1,38 @@
+SignSafe Minion demo transcript 2026-12-17
+$ python signsafe.py examples/risky-approve.json --offline
+# SignSafe brief
+Site: claim-free-airdrop.example  Chain: Base mainnet  Action: approve
+Risk score: 100/100
+Verdict: STOP - do not sign
+
+Findings:
+- [HIGH] approve grants spending rights, it is not a login
+- [HIGH] unlimited allowance: spender can drain the token later
+- [MEDIUM] spender contract is not on your known list
+- [MEDIUM] domain uses lure words: claim, airdrop, free
+- [MEDIUM] mainnet value at risk on base mainnet
+- [HIGH] you expected 'login' but wallet asks 'approve'
+
+Safe next steps: verify domain from official link, prefer exact-amount approval,
+use a burner wallet for new sites, never enter seed phrase anywhere.
+
+$ python signsafe.py examples/safe-login.json --offline
+# SignSafe brief
+Site: app.example.org  Chain: Base Sepolia testnet  Action: sign_message
+Risk score: 0/100
+Verdict: LOW RISK - still read wallet screen
+
+Findings:
+- none
+
+Safe next steps: verify domain from official link, prefer exact-amount approval,
+use a burner wallet for new sites, never enter seed phrase anywhere.
+
+$ pytest tests/ -q
+....                                                                     [100%]
+4 passed in 0.02s
+
+Model run 2026-12-17: openminion 0.1.27 + local Ollama qwen2.5:0.5b (alias qwen-small), NO_PROXY=127.0.0.1 required.
+- Agent run completed and invoked check_request tool on safe-login example.
+- Risky example: model answer was blocked once by a finance live-data guardrail, once asked for amount, and with forced_tools timed out at 90s; ProviderError/TurnTimeout fallback returned the deterministic 100/100 STOP brief above.
+- Honest limit: 0.5b local model is weak at tool use; use Cortensor Portal oss-20b or a larger model for the live demo. Deterministic score does not depend on the model.
