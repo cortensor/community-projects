@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/Fvsfp9UEep0
+- Demo video: https://youtu.be/XEXhUsdk2YQ
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 
@@ -38,3 +38,5 @@ low token budgets returned empty reasoning, then max_tokens 512
 returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
 empty (F21). Usable Gemma classification is proven in the Portal
 playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback.
+
+Upstream issue already filed: https://github.com/openminion/openminion/issues/1230 (Groq tool names leaking into submit_output-only internal calls).
