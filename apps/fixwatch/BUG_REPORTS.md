@@ -1,6 +1,6 @@
 # SDK bug reports
 
-**Status: drafted, not yet filed upstream.** The one thing posted upstream so far is a separate note with the per-wheel acceptance evidence, [openminion/openminion#1217](https://github.com/openminion/openminion/issues/1217) (16 Dec); none of the seven reports below are in it. Reports 1 to 3 were written from what Fixwatch's extractor hit on 2026-12-15; 4 to 7 come from the building-block probes and the summarize agent on 2026-12-16. Where a related upstream issue exists it is linked, and the draft would go there as a comment rather than a new issue. The evidence files named here (the Ollama server log and the SDK's own `memory.db`) are local to the machine that ran the extractor and are not committed.
+**Status (2026-12-17):** report 7 is filed as [openminion/openminion#1258](https://github.com/openminion/openminion/issues/1258) and report 4 as [#1259](https://github.com/openminion/openminion/issues/1259). For report 1 the Ollama server-log evidence was added to [#725](https://github.com/openminion/openminion/issues/725#issuecomment-7808603070), and for report 3 the memory evidence to [#1080](https://github.com/openminion/openminion/issues/1080#issuecomment-7808604264). Report 5 is covered by #790/#802 and report 6 by #1021, so they are not filed again; report 2 is not filed yet. The per-wheel acceptance evidence is a separate thread, [#1217](https://github.com/openminion/openminion/issues/1217). Reports 1 to 3 were written from what Fixwatch's extractor hit on 2026-12-15; 4 to 7 come from the building-block probes and the summarize agent on 2026-12-16. The evidence files named here (the Ollama server log and the SDK's own `memory.db`) are local to the machine that ran the extractor and are not committed.
 
 Setup for reports 1 to 3: `openminion==0.1.27` from PyPI, Python 3.12 via uv, Windows 11, Ollama 0.40.22 with `qwen3:8b` on an RTX 4050 (6 GB). Agent config written by `openminion setup --provider ollama --model qwen3:8b --no-chat`, with the two timeouts raised as in the README.
 
@@ -119,6 +119,8 @@ Scope post-completion critiques to the session by default for SDK `Agent` runs, 
 
 ## 4. A provider that raises the public `ProviderError` loses its error code, and the call is retried 9 times
 
+Filed upstream as [openminion/openminion#1259](https://github.com/openminion/openminion/issues/1259).
+
 Found by the building-block probes, not the extractor. No related upstream issue found.
 
 Probe: `probes/models__custom_provider_error_code_kept.py`.
@@ -188,6 +190,8 @@ Found by `fixwatch summarize` on 2026-12-16.
 **Actual:** `result.text` is `[act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.` The draft had been written and was correct. A caller that trusts the reply would think the run failed and might retry, repeating the side effect. Fixwatch is not affected because its status comes from the recorded tool call and the fact checker, not from the reply.
 
 ## 7. `capability_report()` marks the provider that serves turns as disabled and blocked
+
+Filed upstream as [openminion/openminion#1258](https://github.com/openminion/openminion/issues/1258).
 
 Found by the building-block probes on 2026-12-16.
 
