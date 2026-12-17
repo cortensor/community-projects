@@ -28,4 +28,4 @@ Upstream issue already filed: https://github.com/openminion/openminion/issues/12
 
 ## Benchmark (Dec 17)
 
-50 items (25 issues + 25 PRs) across two repositories, endpoint mode: RepoSitter 63.9% overall vs 50.0% baseline (+13.9 pp), 100% bug recall (7/7), 1.648s mean latency, $0.2913 per 1,000 items. Multi-repo scan: 25 + 25 items in 2.8s. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: docs/benchmark-proof.json in the main repo. Demo: https://youtu.be/XEXhUsdk2YQ
+36 labelled closed issues from four public repositories: RepoSitter 63.9% accuracy (23/36) vs 50.0% keyword baseline, 100% bug recall, 1.648s mean latency, $0.2913 per 1,000 issues. Multi-repo scan: 25 + 25 items, plus a live classify endpoint. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: runs/benchmark/proof.json in the main repo. Demo: https://youtu.be/XEXhUsdk2YQ
