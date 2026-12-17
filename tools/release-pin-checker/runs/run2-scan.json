@@ -1,0 +1,160 @@
+{
+  "release": {
+    "repo": "CosmWasm/wasmvm",
+    "tag": "v2.2.11",
+    "immutable": false,
+    "author": "github-actions[bot]"
+  },
+  "assets": [
+    {
+      "name": "checksums.txt",
+      "size": 529,
+      "sha256": "536fe64e7acf392a4f72eddca06406a21afc5682ca8cf1d4ccd924519e951a38",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/checksums.txt",
+      "used": false,
+      "pinned_in": [],
+      "pin_matches_release": false
+    },
+    {
+      "name": "libwasmvm.aarch64.so",
+      "size": 20699504,
+      "sha256": "9955a7df1911fd0146b1aba3488ef5018a644eab7d5345a35b16198143e730eb",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvm.aarch64.so",
+      "used": false,
+      "pinned_in": [],
+      "pin_matches_release": false
+    },
+    {
+      "name": "libwasmvm.dylib",
+      "size": 37948688,
+      "sha256": "f7bcb867f245d61c5c68f0e0b760e548e2e9952b8c3c0360947b1b978c0af354",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvm.dylib",
+      "used": false,
+      "pinned_in": [],
+      "pin_matches_release": false
+    },
+    {
+      "name": "libwasmvm.x86_64.so",
+      "size": 22871088,
+      "sha256": "7f44bbf01efa3faef2de12fa7b6bdf304aadbcbae2fb0d99cdaa5531e99dd8e7",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvm.x86_64.so",
+      "used": false,
+      "pinned_in": [],
+      "pin_matches_release": false
+    },
+    {
+      "name": "libwasmvmstatic_darwin.a",
+      "size": 204361952,
+      "sha256": "c1d76c90ebd51427eb505a6d084bbfeec7f2d0613525dfd24670000096c8ba74",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvmstatic_darwin.a",
+      "used": true,
+      "pinned_in": [
+        "scripts/fetch-libwasmvm.sh"
+      ],
+      "pin_matches_release": true
+    },
+    {
+      "name": "libwasmvm_muslc.aarch64.a",
+      "size": 141477826,
+      "sha256": "02b482476754fc1c7ad04f98710de840b2b2d48eb08d427243b1580780fa4200",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvm_muslc.aarch64.a",
+      "used": true,
+      "pinned_in": [
+        "scripts/fetch-libwasmvm.sh"
+      ],
+      "pin_matches_release": true
+    },
+    {
+      "name": "libwasmvm_muslc.x86_64.a",
+      "size": 140524070,
+      "sha256": "fddb681e52fcc409b2bd51af1f4e9692506d0617ce6095f37a8fc66f1b5cf3b6",
+      "uploader": "github-actions[bot]",
+      "url": "https://github.com/CosmWasm/wasmvm/releases/download/v2.2.11/libwasmvm_muslc.x86_64.a",
+      "used": true,
+      "pinned_in": [
+        "scripts/fetch-libwasmvm.sh"
+      ],
+      "pin_matches_release": true
+    }
+  ],
+  "files_scanned": 200,
+  "url_variables": [
+    "LIBWASMVM_AARCH64_URL",
+    "LIBWASMVM_DARWIN_URL",
+    "LIBWASMVM_X64_URL",
+    "WASMVM_STATIC_DARWIN_URL",
+    "WASMVM_STATIC_LINUX_ARM64_URL",
+    "WASMVM_STATIC_LINUX_X64_URL"
+  ],
+  "download_sites": [
+    {
+      "path": "decentralized-api/Makefile",
+      "line": 153,
+      "text": "curl -fsSL -o \"$$archive\" '$(WASMVM_STATIC_LINUX_X64_URL)'; \\",
+      "checked": true,
+      "evidence": "if [ \"$$actual\" != \"$$expected\" ]; then \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 55,
+      "text": "@curl -fsSL -o /tmp/wasmvm-static/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL)",
+      "checked": true,
+      "evidence": "@echo \"$(WASMVM_STATIC_DARWIN_SHA256)  /tmp/wasmvm-static/libwasmvm.a\" | shasum -a 256 -c"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 94,
+      "text": "curl -fsSL -o \"$$archive\" '$(WASMVM_STATIC_LINUX_X64_URL)'; \\",
+      "checked": true,
+      "evidence": "if [ \"$$actual\" != \"$$expected\" ]; then \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 264,
+      "text": "curl -fsSL -o /lib/wasmvm-static/libwasmvm_muslc.x86_64.a $(WASMVM_STATIC_LINUX_X64_URL) && \\",
+      "checked": true,
+      "evidence": "echo \"$(WASMVM_STATIC_LINUX_X64_SHA256)  /lib/wasmvm-static/libwasmvm_muslc.x86_64.a\" | sha256sum -c && \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 282,
+      "text": "curl -fsSL -o /lib/wasmvm-static/libwasmvm_muslc.aarch64.a $(WASMVM_STATIC_LINUX_ARM64_URL) && \\",
+      "checked": true,
+      "evidence": "echo \"$(WASMVM_STATIC_LINUX_ARM64_SHA256)  /lib/wasmvm-static/libwasmvm_muslc.aarch64.a\" | sha256sum -c && \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 302,
+      "text": "curl -fsSL -o /tmp/wasmvm-static-$(OS)-$(ARCH)/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL) && \\",
+      "checked": true,
+      "evidence": "echo \"$(WASMVM_STATIC_DARWIN_SHA256)  /tmp/wasmvm-static-$(OS)-$(ARCH)/libwasmvm.a\" | shasum -a 256 -c || exit 1; \\"
+    },
+    {
+      "path": "scripts/fetch-libwasmvm.sh",
+      "line": 27,
+      "text": "wget -O /lib/libwasmvm_muslc.aarch64.a \"$LIBWASMVM_AARCH64_URL\"",
+      "checked": true,
+      "evidence": "echo \"$LIBWASMVM_AARCH64_SHA256 /lib/libwasmvm_muslc.aarch64.a\" | sha256sum -c"
+    },
+    {
+      "path": "scripts/fetch-libwasmvm.sh",
+      "line": 31,
+      "text": "wget -O /lib/libwasmvm_muslc.x86_64.a \"$LIBWASMVM_X64_URL\"",
+      "checked": true,
+      "evidence": "echo \"$LIBWASMVM_X64_SHA256 /lib/libwasmvm_muslc.x86_64.a\" | sha256sum -c"
+    }
+  ],
+  "unchecked_sites": [],
+  "query": {
+    "producer": "CosmWasm/wasmvm",
+    "tag": "v2.2.11",
+    "consumer": "emilhuseyn/gonka",
+    "ref": "f1c5b1207134a3c55f1fc5aa0a79667b6adc944c"
+  }
+}
