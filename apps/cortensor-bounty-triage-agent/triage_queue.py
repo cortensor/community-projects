@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
-from agent import run_triage_with_details
+from agent import fetch_github_issue, run_triage_with_details
 from replay import replay
 from pr_references import fetch_timeline, apply_timeline
 
@@ -105,12 +105,26 @@ def rank(records):
     for data in records:
         when, row = inspect_record(data)
         versions = groups.setdefault((row["repo"].lower(), row["number"]), {})
-        if when in versions and versions[when] != row:
-            raise ValueError("Ambiguous captures at the same time")
-        versions[when] = row
+        # A resumed run may refresh only its timeline. Keep one model decision.
+        snapshot = {k: v for k, v in data.items() if k != "timeline"}
+        previous = versions.get(when)
+        if previous:
+            prior_snapshot, prior_row = previous
+            if snapshot != prior_snapshot:
+                raise ValueError("Ambiguous captures at the same time")
+
+            def checked_at(record):
+                audit = record.get("timeline")
+                return datetime.fromisoformat(audit["checked_at"]) if audit else when
+
+            if checked_at(prior_row) > checked_at(row):
+                continue
+            if checked_at(prior_row) == checked_at(row) and prior_row != row:
+                raise ValueError("Ambiguous timelines at the same time")
+        versions[when] = snapshot, row
     rows = []
     for versions in groups.values():
-        history = [versions[k] for k in sorted(versions)]
+        history = [versions[k][1] for k in sorted(versions)]
         rows.append({**history[-1], "history": history[:-1]})
     return sorted(
         rows,
@@ -125,6 +139,8 @@ def rank(records):
 
 
 def load_records(folder):
+    if (folder / ".in-progress").exists() or any(folder.glob("*.pending")):
+        raise ValueError(f"Unfinished batch in {folder}. Resume into a fresh folder.")
     if (folder / "manual-review.txt").exists():
         raise ValueError(
             f"Partial batch in {folder}. Resolve the manual review list before combining history."
@@ -160,23 +176,60 @@ def demo():
     return records
 
 
-async def collect(repo, numbers, folder, check_prs=False):
+def reusable_record(source, repo, n):
+    """Verify the recorded model result and re-read all decision inputs."""
+    for suffix in ("pending", "json"):
+        path = source / f"issue-{n}.{suffix}"
+        if not path.is_file():
+            continue
+        saved = json.loads(path.read_text(encoding="utf-8-sig"))
+        inspect_record(saved)
+        issue = saved["issue"]
+        if (issue["repo"].casefold(), issue["issue_number"]) != (repo.casefold(), n):
+            raise ValueError("Resume source belongs to another issue")
+        fresh = fetch_github_issue(repo, n)
+        if any(
+            k not in issue or k not in fresh or fresh[k] != issue[k] for k in FIELDS
+        ):
+            return None
+        # Keep the original inference timestamp. A prior timeline is never current.
+        saved.pop("timeline", None)
+        return compact(saved)
+    return None
+
+
+async def collect(repo, numbers, folder, check_prs=False, resume=None):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or any(
         n < 1 for n in numbers
     ):
         raise ValueError("Expected owner/repository and positive issue numbers")
+    if resume is not None and (not check_prs or not resume.is_dir()):
+        raise ValueError("Resume requires --check-prs and an existing capture folder")
     folder.mkdir(parents=True, exist_ok=False)
+    marker = folder / ".in-progress"
+    marker.touch()
     records, errors = [], []
     for n in dict.fromkeys(numbers):
         stage = "GitHub or model request failed"
         try:
-            data = compact(await run_triage_with_details(repo, n))
+            data = None
+            if resume is not None:
+                stage = "Could not verify the previous record against GitHub"
+                data = await asyncio.to_thread(reusable_record, resume, repo, n)
+            if data is None:
+                stage = "GitHub or model request failed"
+                data = compact(await run_triage_with_details(repo, n))
             stage = {
                 "fallback": "No valid model verdict after retry",
                 "conflict": "Model disagrees with the local rules",
             }.get(data["verification"]["status"], "Snapshot failed replay")
             inspect_record(data)
             if check_prs:
+                stage = "Could not save the verified checkpoint"
+                pending = folder / f"issue-{n}.pending"
+                temporary = pending.with_suffix(".tmp")
+                temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
+                temporary.replace(pending)
                 stage = "GitHub timeline unavailable or incomplete"
                 data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
                 inspect_record(data)
@@ -193,17 +246,25 @@ async def collect(repo, numbers, folder, check_prs=False):
         (folder / f"issue-{n}.json").write_text(
             json.dumps(data, indent=2) + "\n", encoding="utf8"
         )
+        if check_prs:
+            pending.unlink()
         records.append(data)
     if errors:
         (folder / "manual-review.txt").write_text(
             json.dumps(errors, indent=2) + "\n", encoding="utf8"
         )
+    marker.unlink()
     return records, errors
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo")
+    p.add_argument(
+        "--resume",
+        type=Path,
+        help="Reuse verified reports from a prior batch after rechecking GitHub. Requires --check-prs and a new --save folder.",
+    )
     p.add_argument(
         "--check-prs",
         action="store_true",
@@ -220,6 +281,8 @@ def main():
     )
     args = p.parse_args()
     live = bool(args.repo or args.issues or args.save)
+    if args.resume is not None and (not args.check_prs or not args.resume.is_dir()):
+        p.error("--resume requires --check-prs and an existing folder")
     if args.check_prs and not live:
         p.error("--check-prs requires a live batch")
     if live and not (args.repo and args.issues and args.save):
@@ -230,7 +293,7 @@ def main():
     if live:
         with redirect_stdout(sys.stderr):
             current, errors = asyncio.run(
-                collect(args.repo, args.issues, args.save, args.check_prs)
+                collect(args.repo, args.issues, args.save, args.check_prs, args.resume)
             )
         # Do not silently promote stale evidence after a failed refresh.
         failed = {e["number"] for e in errors}

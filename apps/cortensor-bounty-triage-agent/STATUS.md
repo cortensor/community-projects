@@ -3,7 +3,7 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (100 passing tests including timeline, dashboard, queue and replay checks)
+- **Test Suite**: `python -m pytest -v` (110 passing tests including batch recovery, timeline, dashboard, queue and replay checks)
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) running pytest, three SDK diagnostics and offline replay
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 
@@ -27,6 +27,10 @@ The first #1236 execution returned a request to restate task conditions after tw
 ## Separate overlap check on December 18 (UTC+8)
 
 The initial markdown-oxide #418 batch returned a manual-review result with a ValueError and no ranked output. That run is excluded. The batch now records the failure stage for future diagnoses. A separate CLI execution produced a verified GO in two SDK turns (74.73 seconds). A later GitHub timeline read found an open PR referencing the issue. The application changed the action to Coordinate without modifying the model result. The [combined record](examples/overlap/issue-418.json) contains both timestamps. The model saw the issue title and counts. It did not discover or assess the PR itself.
+
+## Batch recovery check
+
+On December 18 (UTC+8), we disabled model execution in the test harness and refreshed the saved #418 snapshot against public GitHub data. The unchanged issue retained its original run ID. The refreshed timeline still showed PR #609 open and the queue returned Coordinate. Offline tests simulate a timeout after inference and verify that changes to ownership, labels, title, state, comment count or update time invalidate reuse.
 
 ## Reliability notes
 

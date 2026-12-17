@@ -38,7 +38,17 @@ The offline demo includes [seven public timeline observations](examples/pr-refer
 
 The host processes distinct issue numbers sequentially. Each model report must pass replay. The newest timestamp wins per repository and issue. Actions follow a local order of investigation, coordination, release verification and skip. Ties use fewer signals, fewer comments, repository and issue number. Two OpenMinion labels adjust the action for open issues. These priorities estimate competition and workflow state. They cannot establish eligibility, payout or permission.
 
-A partial run exits with code 2 and saves verified records plus a manual review list. A failed refresh removes that issue's previous recommendation from the current output. Partial directories are rejected as history. Rerun into a new directory after resolving failures. Review any local captures before sharing them.
+A partial run exits with code 2 and saves verified records plus a manual review list. A failed refresh removes that issue's previous recommendation from the current output. Partial directories are rejected as history. Review any local captures before sharing them.
+
+### Resume a batch after a GitHub timeout
+
+A timeline request can fail after a model has already returned a valid answer. With `--check-prs`, the CLI keeps that answer in a local `.pending` file outside the ranked results. After GitHub is available, repeat the issue list with the old directory as `--resume` and a fresh destination.
+
+```bash
+python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --check-prs --resume captures/today --save captures/recovered
+```
+
+The CLI validates each saved answer, fetches current GitHub evidence and reuses the answer only if all recorded issue fields still match. It always refreshes the PR timeline. New or changed issues require model access and may incur costs. Invalid saved evidence stays in manual review. The original directory is preserved. Using the same model record with a newer timeline counts as one inference.
 
 ### Replay an ownership change in the dashboard
 
