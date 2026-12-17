@@ -85,7 +85,7 @@ def render(s: dict) -> str:
     lines += [f"| {a} | " + " | ".join(str(s["confusion"].get((a, g), "")) for g in golden_states) + " |"
               for a in agent_states]
     u = s["usage"]
-    lines += ["", "## Extractor usage (local model)", "",
+    lines += ["", "## Extractor usage (all logged extractions, any model)", "",
               f"{s['extractions']} extractions: {u.get('llm_calls', 0)} LLM calls, {u.get('input_tokens', 0)} input + "
               f"{u.get('output_tokens', 0)} output tokens, {u.get('tool_calls', 0)} tool calls "
               f"({u.get('tool_errors', 0)} errors), {u.get('read_fix_calls', 0)} read_fix calls, "

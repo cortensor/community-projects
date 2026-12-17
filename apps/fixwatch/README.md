@@ -150,7 +150,7 @@ Released wheels are installed from a verified file. The runner downloads the rel
   | `FLAKY_UPSTREAM` | 1 | a race that reproduces in about half of runs |
 
   For #526, #779, #1005 and #1133, the first-draft check tested the title bug. That check is kept in `checks/not_in_wheel/` for reference and stays out of the matrix, because the behaviour it looks for was ruled out of scope by the maintainer. The same folder holds #478's title-bug check: the label tracks #796, which `checks/478.py` tests.
-- Agent checks: `fixwatch extract` saves a proved check as `checks/agent/<issue>.py`, judged by the same runner and contract, and `fixwatch agree` writes the comparison with the golden checks to `AGREEMENT.md`. No agent check has been proved yet (see the extractor result below), so neither exists in the repo.
+- Agent checks: `fixwatch extract` saves a proved check as `checks/agent/<issue>.py`, judged by the same runner and contract, and `fixwatch agree` writes the comparison with the golden checks to `AGREEMENT.md`. Four agent checks exist (#752, #766, #857, #950, written on `gpt-4.1-mini`); three of them match the golden verdict on every version (see the extractor result below).
 - Regression guard, `checks_closed/*.py` (23): one check per closed `bug` issue, each written from its fix PR's tests. Each was run once per cell on the last release before the fix, the first release after it, 0.1.27 and dev. 21 closed fixes still hold on 0.1.27 and dev. #605 needs a rerun (its 0.1.27 cell failed with a full disk) and #606 has not been run. Not part of `fixwatch matrix`. Details: [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md).
 
 Some golden checks call private functions (`_coerce_output`, `_register_tools_for_run`, `_direct_tool_request_name`, ...) or stub a missing dependency (#663 stubs web3). If a later release renames those, the check gives "could not run", not BUG.
@@ -224,14 +224,26 @@ Some golden checks call private functions (`_coerce_output`, `_register_tools_fo
 - What the model says about its own script is never used.
 - Sometimes the model pastes the script into its reply instead of calling `try_check`. In that case Fixwatch runs that script through the same approval gate and records it with `by: fixwatch`. This works around the model not calling the tool. It is not SDK behaviour.
 - Approvals are stored in `.fixwatch/approved.json`, keyed by the sha256 of the version plus the script, so you aren't asked again about the same script on the same version. An entry written under `--auto-approve` never stands in for a human approval.
-- Token, call and duration counts come from each `agent.run_stream` result's `stats`. They are saved per issue in `data/extract_log.json`, and `fixwatch agree` sums them in `AGREEMENT.md` once there are agent checks to compare.
+- Token, call and duration counts come from each `agent.run_stream` result's `stats`. They are saved per issue in `data/extract_log.json`, and `fixwatch agree` sums them in `AGREEMENT.md`.
 - A `ProviderError` ends the issue with whatever the log holds.
 
 ### Extractor result so far
 
-On a 16 GB laptop with a 6 GB GPU and local `qwen3:8b` (12k context), the extractor has proved 0 issues. `data/extract_log.json` logs #384, #474 and #478 as CANNOT_REPRODUCE and #446 as NO_RUNNABLE_REPRO. Runs on #612 and #483 were stopped before a verdict when Ollama's memory use pushed the pagefile until the disk was nearly full; their traces are in `data/traces/`.
+On OpenAI `gpt-4.1-mini` (2026-12-17), the extractor proved 3 of the 5 issues it was run on. A proved issue is one where plain code confirms the agent's check: `fixwatch matrix --source agent` (3 runs per cell, on Windows) gives BUG on the reported wheel and FIXED from the fix onward, and `fixwatch agree` matches the golden verdict and `first_fixed_in` on every version.
 
-Every script failed while setting itself up. The #384 repro needs a scripted model server that the issue body doesn't include. On #612 and #483 the model invented names (a standard-library type that doesn't exist, openminion classes that don't exist) and kept them after it was shown the real error. The accept rule held: no script was accepted, because none showed the bug on the reported version. The three CANNOT_REPRODUCE issues took 16 to 39 model calls, 80,763 to 114,324 input tokens and 12.8 to 17.6 minutes each. #446 stopped after 3 calls, 7,238 input tokens and 2.3 minutes without running a check. So all 53 matrix checks are hand-written, no agent check exists, and `fixwatch agree` has nothing to compare yet.
+| issue | agent result | matrix (agent check) | agrees with golden | LLM calls | input / output tokens | cost | wall time |
+|---|---|---|---|---|---|---|---|
+| #752 | READY, exit 1 on 0.1.21 | BUG to 0.1.22, FIXED from 0.1.23 | yes | 6 | 27,030 / 1,426 | $0.011 | 47 s |
+| #857 | READY, exit 1 on 0.1.24 | BUG on 0.1.24, FIXED from 0.1.25 | yes | 6 | 21,146 / 1,411 | $0.010 | 46 s |
+| #950 | READY after 2 feedback turns | BUG to 0.1.25, FIXED from 0.1.26 | yes | 14 | 56,246 / 4,008 | $0.027 | 109 s |
+| #766 | READY, exit 1 on 0.1.22 | BUG on 0.1.22, ERROR from 0.1.23 | no (INCONCLUSIVE) | 7 | 31,818 / 1,911 | $0.014 | 82 s |
+| #474 | NO_RUNNABLE_REPRO | not run | - | 2 | 4,615 / 724 | $0.003 | 50 s |
+
+On #766 the check prints FIXED on every later wheel, then exits 1 because Windows can't delete its temporary directory while the SQLite file it opened is still in use. The accept rule only needs exit 1 on the reported version, so the check was accepted; the matrix then shows it can't give FIXED, and `agree` lists it as a disagreement. On #474 the SDK answered both a fresh session and a fresh `OPENMINION_HOME` with its canned "could not safely update the task conditions" reply before any tool call. The same reply ended a #950 run whose session had been cut off partway; #950 was then re-run in a fresh home. All OpenAI calls in this run, including those failed attempts and one smoke call, came to 41 LLM calls, 162,807 input tokens (29,184 cached) and 12,001 output tokens, about $0.08. Agent results are in `results/agent/`, the comparison in `AGREEMENT.md`.
+
+Earlier, on a 16 GB laptop with a 6 GB GPU and local `qwen3:8b` (12k context), the extractor proved 0 issues. That log is kept in `data/extract_log.ollama.json` and `data/refusals.ollama.json`: #384, #474 and #478 CANNOT_REPRODUCE and #446 NO_RUNNABLE_REPRO. Runs on #612 and #483 were stopped before a verdict when Ollama's memory use pushed the pagefile until the disk was nearly full; their traces are in `data/traces/`.
+
+Every script failed while setting itself up. The #384 repro needs a scripted model server that the issue body doesn't include. On #612 and #483 the model invented names (a standard-library type that doesn't exist, openminion classes that don't exist) and kept them after it was shown the real error. The accept rule held: no script was accepted, because none showed the bug on the reported version. The three CANNOT_REPRODUCE issues took 16 to 39 model calls, 80,763 to 114,324 input tokens and 12.8 to 17.6 minutes each. #446 stopped after 3 calls, 7,238 input tokens and 2.3 minutes without running a check.
 
 ### Extractor setup (local Ollama)
 
@@ -292,7 +304,7 @@ uv run fixwatch agree
 - A check encodes one reading of the accepted fix. Some cover only part of an issue (see `checks/GOLDEN_NOTES.md`). A FIXED verdict means the behaviour this check looks for is fixed, not that every symptom in the thread is gone. Acceptance can need more than one check. #790's acceptance list, for example, includes neighbour controls that the check does not run. [CHECKLIST_MAP.md](CHECKLIST_MAP.md) lists what each check leaves out.
 - The reported version comes from the issue date.
 - Golden checks that use private APIs can stop running on a later release (they give "could not run", not a verdict).
-- The extractor runs on a local 8B model (Ollama `qwen3:8b`, 6 GB GPU). It is slow on long tool-using turns and often writes a check that doesn't prove the bug. The accept rule keeps those checks out, so many issues end without an agent check. All 53 matrix checks are hand-written.
+- The extractor was run on 5 of the 68 issues with `gpt-4.1-mini` (3 proved) and on 6 with local `qwen3:8b` (0 proved). The accept rule only checks the reported version, so a check can be accepted and still fail on fixed wheels (#766); the matrix and `agree` catch that. All 53 golden matrix checks are hand-written.
 - The Cortensor Portal was not tested (no Portal key).
 - Issues that need a live provider, a secret or an outside service are listed with a typed reason, not checked.
 - Checks run untrusted code without a sandbox (see above).
