@@ -1,6 +1,6 @@
 # Building Blocks Tested
 
-Updated 2026-12-16. SDK `openminion==0.1.27`, 70 tests passing,
+Updated 2026-12-16. SDK `openminion==0.1.27`, 80 tests passing,
 22 numbered findings (F1 to F22). Full evidence is in `FINDINGS.md`
 in https://github.com/Godson-droid/repositter
 

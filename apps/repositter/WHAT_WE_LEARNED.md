@@ -2,8 +2,8 @@
 
 Updated 2026-12-16. Twenty two numbered findings, F1 to F22, are in
 `FINDINGS.md` in https://github.com/Godson-droid/repositter
-SDK `openminion==0.1.27`, 70 tests passing.
-Demo: https://youtu.be/KIV6jKdHowA
+SDK `openminion==0.1.27`, 80 tests passing.
+Demo: https://youtu.be/6Ao9e7vKWUw
 
 Highlights:
 

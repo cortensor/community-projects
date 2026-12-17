@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/KIV6jKdHowA
+- Demo video: https://youtu.be/6Ao9e7vKWUw
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 
@@ -28,7 +28,7 @@ first. Full steps are in the repository README.
 
 ## Current proof state (2026-12-16)
 
-SDK `openminion==0.1.27`, 70 tests passing, 22 numbered findings
+SDK `openminion==0.1.27`, 80 tests passing, 22 numbered findings
 (F1 to F22). Live scan fetched 25 open items, classify returned a
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
@@ -38,3 +38,5 @@ low token budgets returned empty reasoning, then max_tokens 512
 returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
 empty (F21). Usable Gemma classification is proven in the Portal
 playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback.
+
+Quorum and chat update 2026-12-17: multi router voting Portal Gemma, Gemini and Groq with dissent and latency preserved, recorded four items three unanimous one Gemini 503 absorbed, maintainer chat grounded answers, POST /quorum and POST /chat, 80 tests. See docs/QUORUM_CHAT.md in the main repo.
