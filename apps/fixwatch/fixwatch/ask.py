@@ -21,9 +21,10 @@ Copy every number from the tool result. Never invent a fact."""
 def answer_line(reply: str, issue: int) -> str:
     """The reply's line about the issue, put in the digest's '- #N:' form so validate can check it."""
     for line in reply.splitlines():
-        s = line.strip().lstrip("-* ").strip()
-        if s.startswith(f"#{issue}:") or s.startswith(f"#{issue} "):
-            return "- " + s
+        for tag in (f"#{issue}:", f"#{issue} "):  # models sometimes prefix the line, e.g. "openminion: - #384: ..."
+            i = line.find(tag)
+            if i >= 0:
+                return "- " + line[i:].strip()
     return ""
 
 
@@ -52,6 +53,6 @@ def ask(issue: int, agent_id: str | None = None, say=print) -> dict:
     status = "ACCEPTED" if not reasons else "REJECTED"
     say(f"check against results/golden/{issue}.json: {status}" + (f" ({'; '.join(reasons)})" if reasons else ""))
     secs = round(time.time() - t0, 1)
-    say(f"{getattr(stats, 'llm_calls', '?')} LLM calls, {secs} s")
+    say(f"{(stats or {}).get('llm_calls', '?')} LLM calls, {secs} s")
     return {"issue": issue, "status": status, "reasons": reasons, "reply": scrub(reply), "tool_calls": calls,
             "seconds": secs}
