@@ -1,0 +1,34 @@
+Report from https://github.com/OpenMinion/openminion/issues/251; reproducing on openminion 0.1.4
+  write_test  rejected: the symptom phrase is not in the test; copy it word for word into the AssertionError message, 
+inside one string literal  symptom: 'provider failure returned as completed answer'
+  write_test  saved  symptom: 'provider failure returned as completed answer'
+  run_test    0.1.4: bug  AssertionError: provider failure returned as completed answer | dir=__init__.py,__main__.p
+  write_test  saved  symptom: 'provider failure returned as completed answer'
+  write_test  saved  symptom: 'provider failure returned as completed answer'
+  run_test    0.1.4: bug  AssertionError: provider failure returned as completed answer | exports=Agent,Any,OPENMINI
+  write_test  saved  symptom: 'provider failure returned as completed answer'
+  run_test    0.1.4: bug  AssertionError: provider failure returned as completed answer | usage: openminion setup [-
+  write_test  rejected: no writes left  symptom: 'provider failure returned as completed answer'
+  run_test    0.1.4: bug  AssertionError: provider failure returned as completed answer | usage: openminion setup [-
+Reproduced on 0.1.4 after 4 version(s) of the test. Now checking every release.
+
+FirstBad  openminion: 0.1.0 .. 0.1.27 (28 releases)
+        0.1.27  bug 2s  AssertionError: provider failure returned as completed answer | usage: openminion setup [-
+         0.1.0  bug 2s  AssertionError: provider failure returned as completed answer | usage: openminion setup [-
+
+Answer
+Still broken on latest  yes (0.1.27)                                       
+Broke in                0.1.0 or earlier (no older release showed a result)
+Affected                >=0.1.0                                            
+Advice                  No good release found in the tested range.         
+
+0.1.0                                                                       0.1.27
+x                                                                                x
+^
+since 0.1.0
+x bug   . ok   ? couldn't run   (blank) not tested
+
+2 of 28 releases tested.
+
+Report: evidence\report-251-fix2-run1\firstbad-report.md, evidence\report-251-fix2-run1\firstbad-report.json
+Drafted issue comment (not posted): evidence\report-251-fix2-run1\issue-comment.md

@@ -1,0 +1,243 @@
+[
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "_provider_failure_payload"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/modules/brain/loop/failures.py:15: def _provider_failure_payload(\nopenminion/modules/brain/loop/orchestration.py:73: from .failures import _internal_failure_answer, _provider_failure_payload\nopenminion/modules/brain/loop/orchestration.py:736: provider_payload = _provider_failure_payload(exc, confidence=0.5)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "object",
+   "query": "openminion.Agent"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion.Agent(*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | None' = None, tools: 'list[ToolInput] | None' = None, forced_tools: 'list[str] | None' = None, handoffs: \"list['Handoff'] | None\" = None, name: 'str | None' = None, session_id: 'str | None' = None, subagent_context: \"'SubagentRunContext | None'\" = None, delegated_memory_request: \"'DelegatedMemoryReadRequest | None'\" = None) -> 'None'\nTyped declarative agent facade backed by :class:`APIRuntime`.\n  close(self) -> 'None'\n  run(self, message: 'InputT', *, session_id: 'str | None' = None, timeout_seconds: 'float | None' = None, approval_callback: '_ApprovalCallback | None' = None, cancel_event: 'Event | None' = None) -> 'AgentRunResult[OutputT]'\n  run_stream(self, message: 'InputT', *, session_id: 'str | None' = None, on_delta: 'Callable[[object], None] | None' = None, timeout_seconds: 'float | None' = None, approval_callback: '_ApprovalCallback | None' = None, cancel_event: 'Event | None' = None) -> 'AgentRunResult[OutputT]'"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "provider_config_overrides"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/api/core/profiles.py:308: profile.provider_config_overrides.get(\nopenminion/api/core/profiles.py:318: route = dict(connection.get(\"provider_config_overrides\", {}))\nopenminion/api/core/profiles.py:386: profile.provider_config_overrides = {\nopenminion/api/core/profiles.py:387: **dict(connection.get(\"provider_config_overrides\", {})),\nopenminion/api/core/profiles.py:421: provider_patch=dict(connection.get(\"provider_config_overrides\", {})),\nopenminion/base/config/core.py:132: provider_config_overrides: dict[str, Any] = field(default_factory=dict)\nopenminion/base/config/core.py:229: (\"provider_config_overrides\", dict(self.provider_config_overrides)),\nopenminion/base/config/parser/profiles.py:86: provider_config_overrides=_parse_dict(get(\"provider_config_overrides\")),\nopenminion/base/config/runtime/profile.py:150: provider_config_overrides = _select_profile_provider_config_overrides(\nopenminion/base/config/runtime/profile.py:158: or str(provider_config_overrides.get(\"model\", \"\") or \"\").strip()\nopenminion/base/config/runtime/profile.py:160: if not provider_config_overrides and not effective_model_override:\nopenminion/base/config/runtime/profile.py:173: provider_patch = dict(provider_config_overrides)\nopenminion/base/config/runtime/profile.py:290: def _select_profile_provider_config_overrides(\nopenminion/base/config/runtime/profile.py:297: return dict(connection.get(\"provider_config_overrides\", {}))\nopenminion/base/config/runtime/profile.py:301: return dict(selected.provider_config_overrides)\nopenminion/base/config/runtime/profile.py:317: f\"Unsupported provider_config_overrides for provider {provider_name!r}: \"\nopenminion/cli/interactive/runtime/controls.py:957: profile_provider_overrides = getattr(profile, \"provider_config_overrides\", None)\nopenminion/modules/llm/model_connections.py:36: overrides = profile.provider_config_overrides\nopenminion/modules/llm/model_connections.py:67: route = dict(profile.provider_config_overrides)\nopenminion/modules/llm/model_connections.py:91: \"provider_config_overrides\": route,\nopenminion/modules/llm/model_connections.py:116: \"provider_config_overrides\": route,\nopenminion/services/bootstrap/provider_setup.py:442: profile.provider_config_overrides\nopenminion/services/bootstrap/provider_setup.py:445: profile.provider_config_overrides = {\nopenminion/services/bootstrap/provider_setup.py:450: profile.provider_config_overrides = unmanaged_overrides\nopenminion/services/bootstrap/provider_setup.py:519: existing = dict(connection.\n(cut)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "system.providers"
+  },
+  "result": {
+   "ok": true,
+   "output": "no match"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "model_connections"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/api/core/profiles.py:25: from openminion.modules.llm.model_connections import (\nopenminion/api/core/profiles.py:301: connections = profile.model_connections\nopenminion/api/core/profiles.py:378: if connection_id not in profile.model_connections:\nopenminion/api/core/profiles.py:381: profile.model_connections[legacy[0]] = legacy[1]\nopenminion/api/core/profiles.py:382: connection = profile.model_connections[connection_id]\nopenminion/api/core/profiles.py:383: for candidate in profile.model_connections.values():\nopenminion/api/core/profiles.py:408: if not profile.model_connections:\nopenminion/api/core/profiles.py:411: profile.model_connections[legacy[0]] = legacy[1]\nopenminion/api/core/profiles.py:412: connection = profile.model_connections.get(connection_id)\nopenminion/base/config/core.py:133: model_connections: dict[str, dict[str, Any]] = field(default_factory=dict)\nopenminion/base/config/core.py:230: (\"model_connections\", dict(self.model_connections)),\nopenminion/base/config/parser/profiles.py:87: model_connections=_parse_dict(get(\"model_connections\")),\nopenminion/base/config/runtime/profile.py:280: connection = profile.model_connections.get(overrides.provider)\nopenminion/modules/llm/model_connections.py:106: existing = profile.model_connections.get(connection_id, {})\nopenminion/modules/llm/model_connections.py:112: profile.model_connections[connection_id] = {\nopenminion/services/bootstrap/provider_setup.py:29: from openminion.modules.llm.model_connections import (\nopenminion/services/bootstrap/provider_setup.py:406: if preserve_default and not profile.model_connections:\nopenminion/services/bootstrap/provider_setup.py:410: profile.model_connections[legacy_id] = legacy_route\nopenminion/services/bootstrap/provider_setup.py:427: changed.append(f\"agents.{agent_id}.model_connections\")\nopenminion/services/bootstrap/provider_setup.py:547: existing = profile.model_connections.get(connection_id)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "file",
+   "query": "openminion/base/config/runtime/profile.py:130"
+  },
+  "result": {
+   "ok": true,
+   "output": "130:         default_agent=(\n131:             selected_agent_id\n132:             if selected_agent_id and selected_agent_id in new_agents\n133:             else config.default_agent\n134:         ),\n135:         agents=new_agents,\n136:         runtime=replace(\n137:             config.runtime,\n138:             tool_schema_shortlisting_enabled=merged_tss_value,\n139:             has_tool_schema_shortlisting_enabled=merged_tss_has,\n140:             allow_background_write_authorization=merged_bwa_value,\n141:             has_allow_background_write_authorization=merged_bwa_has,\n142:             trailer_guidance_variant=(\n143:                 dict(merged_variant or {}) if merged_variant_has else None\n144:             ),\n145:             has_trailer_guidance_variant=merged_variant_has,\n146:             tools=effective_profile.tools,\n147:         ),\n148:         enabled_plugins=list(plugin_resolution.effective_enabled),\n149:     )\n150:     provider_config_overrides = _select_profile_provider_config_overrides(\n151:         selected_profile,\n152:         effective_profile,\n153:         effective_overrides,\n154:         connection,\n155:     )\n156:     effective_model_override = (\n157:         effective_overrides.model\n158:         or str(provider_config_overrides.get(\"model\", \"\") or \"\").strip()\n159:     )\n160:     if not provider_config_overrides and not effective_model_override:\n161:         return effective_config\n162: \n163:     provider_field = _provider_config_field_name(effective_profile.provider)\n164:     if not provider_field:\n165:         raise ConfigError(\n166:             \"Runtime model overrides are not supported for the echo provider.\"\n167:         )\n168:     provider_config = getattr(config.providers, provider_field, None)\n169:     if provider_config is None:\n170:         raise ConfigError(\n171:             f\"Runtime model override is not supported for provider {effective_profile.provider!r}.\"\n172:         )\n173:     provider_patch = dict(provider_config_overrides)\n174:     if effective_model_override:\n175:         provider_patch[\"model\"] = effective_model_override\n176:     updated_provider = _apply_provider_config_patch(\n177:         provider_name=effective_profile.provider,\n178:         provider_config=provider_config,\n179:         patch=provider_patch,\n180:     )\n181:     updated_providers = replace(config.providers, **{provider_field: updated_provider})\n182:     return replace(effective_config, providers=updated_providers)\n183: \n184: \n185: def build_capa\n(cut)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "base_url"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/api/core/profiles.py:324: base_url = str(\nopenminion/api/core/profiles.py:325: route.get(\"base_url\", getattr(provider_config, \"base_url\", \"\")) or \"\"\nopenminion/api/core/profiles.py:331: base_url=base_url,\nopenminion/base/config/parser/providers.py:29: \"base_url\": (_KIND_STR, \"https://api.openai.com/v1\"),\nopenminion/base/config/parser/providers.py:43: \"base_url\": (_KIND_STR, \"https://api.anthropic.com/v1\"),\nopenminion/base/config/parser/providers.py:58: \"base_url\": (_KIND_STR, \"https://openrouter.ai/api/v1\"),\nopenminion/base/config/parser/providers.py:74: \"base_url\": (_KIND_STR, \"https://api.cerebras.ai/v1\"),\nopenminion/base/config/parser/providers.py:87: \"base_url\": (_KIND_STR, \"https://api.groq.com/openai/v1\"),\nopenminion/base/config/parser/providers.py:98: \"base_url\": (_KIND_STR, \"http://127.0.0.1:11434\"),\nopenminion/base/config/parser/providers.py:112: \"base_url\": (\nopenminion/base/config/providers.py:9: base_url: str = \"https://api.openai.com/v1\"\nopenminion/base/config/providers.py:22: base_url: str = \"https://api.anthropic.com/v1\"\nopenminion/base/config/providers.py:36: base_url: str = \"https://openrouter.ai/api/v1\"\nopenminion/base/config/providers.py:51: base_url: str = \"https://api.cerebras.ai/v1\"\nopenminion/base/config/providers.py:63: base_url: str = \"https://api.groq.com/openai/v1\"\nopenminion/base/config/providers.py:73: base_url: str = \"http://127.0.0.1:11434\"\nopenminion/base/config/providers.py:86: base_url: str = \"http://127.0.0.1:8080/api/v2/completions\"\nopenminion/cli/commands/agent/control.py:306: \"base_url\": \"\",\nopenminion/cli/commands/agent/control.py:307: \"base_url_sanitized\": \"\",\nopenminion/cli/commands/agent/control.py:332: base_url = getattr(provider_config, \"base_url\", \"\")\nopenminion/cli/commands/agent/control.py:333: if base_url:\nopenminion/cli/commands/agent/control.py:334: diagnostics[\"base_url\"] = str(base_url).strip()\nopenminion/cli/commands/agent/control.py:335: parsed = urlparse(str(base_url).strip())\nopenminion/cli/commands/agent/control.py:337: diagnostics[\"base_url_sanitized\"] = (\nopenminion/cli/commands/agent/control.py:341: diagnostics[\"base_url_sanitized\"] = str(base_url).strip()\n(more matches not shown)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "def load_config"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/base/config/io.py:50: def load_config(\nopenminion/cli/commands/config.py:215: def load_config_import(\nopenminion/modules/a2a/config.py:113: def load_config(path: str | Path | dict[str, Any] | RuntimeConfig) -> RuntimeConfig:\nopenminion/modules/artifact/config.py:91: def load_config(\nopenminion/modules/brain/config.py:691: def load_config(path: Path) -> RuntimeConfig:\nopenminion/modules/context/config.py:32: def load_config(*_args: object, **_kwargs: object) -> ContextConfig:\nopenminion/modules/controlplane/channels/slack/config.py:99: def load_config(\nopenminion/modules/controlplane/channels/telegram/config.py:164: def load_config(\nopenminion/modules/controlplane/config.py:80: def load_config(\nopenminion/modules/identity/config.py:151: def load_config(\nopenminion/modules/llm/config.py:286: def load_config(\nopenminion/modules/memory/config/parser.py:36: def load_config(\nopenminion/modules/policy/config.py:11: def load_config(*_args: object, **_kwargs: object) -> PolicyModuleConfig:\nopenminion/modules/registry/config.py:86: def load_config(\nopenminion/modules/retrieve/config.py:131: def load_config(\nopenminion/modules/secret/config.py:11: def load_config(*_args: object, **_kwargs: object) -> SecretConfig:\nopenminion/modules/session/config.py:11: def load_config(*_args: object, **_kwargs: object) -> SessionConfig:\nopenminion/modules/skill/config.py:77: def load_config(\nopenminion/modules/storage/config.py:14: def load_config(*_args: object, **_kwargs: object) -> StorageConfig:\nopenminion/modules/telemetry/config.py:27: def load_config(\nopenminion/modules/tool/config.py:17: def load_config(*_args: object, **_kwargs: object) -> ToolConfig:\nopenminion/services/cron/config.py:9: def load_config(*_args: object, **_kwargs: object) -> CronConfig:\nopenminion/tools/browser/config.py:15: def load_config(*, env: ToolEnv | Mapping[str, Any] | None = None) -> BrowserToolConfig:\nopenminion/tools/exec/config.py:11: def load_config(*_args: object, **_kwargs: object) -> ExecToolConfig:\nopenminion/tools/fetch/config.py:9: def load_config(*_args: object, **_kwargs: object) -> FetchToolConfig:\n(more matches not shown)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "file",
+   "query": "openminion/base/config/parser/providers.py:1"
+  },
+  "result": {
+   "ok": true,
+   "output": "1: from typing import Any\n2: \n3: from openminion.base.config.parse import _as_bool, _as_float, _as_int, _as_int_list\n4: from openminion.base.config.providers import (\n5:     AnthropicProviderConfig,\n6:     CerebrasProviderConfig,\n7:     CortensorProviderConfig,\n8:     GroqProviderConfig,\n9:     OllamaProviderConfig,\n10:     OpenAIProviderConfig,\n11:     OpenRouterProviderConfig,\n12:     ProvidersConfig,\n13: )\n14: \n15: _KIND_STR = \"str\"\n16: _KIND_INT = \"int\"\n17: _KIND_FLOAT = \"float\"\n18: _KIND_BOOL = \"bool\"\n19: _KIND_DICT_STR = \"dict_str\"\n20: _KIND_INT_LIST = \"int_list\"\n21: \n22: _PROVIDER_SPECS: dict[str, tuple[type[Any], dict[str, tuple[str, Any]]]] = {\n23:     \"openai\": (\n24:         OpenAIProviderConfig,\n25:         {\n26:             \"model\": (_KIND_STR, \"gpt-4.1-mini\"),\n27:             \"api_key\": (_KIND_STR, \"\"),\n28:             \"api_key_env\": (_KIND_STR, \"OPENAI_API_KEY\"),\n29:             \"base_url\": (_KIND_STR, \"https://api.openai.com/v1\"),\n30:             \"provider_identity\": (_KIND_DICT_STR, {}),\n31:             \"timeout_seconds\": (_KIND_INT, 60),\n32:             \"http_connection_reuse_enabled\": (_KIND_BOOL, True),\n33:             \"temperature\": (_KIND_FLOAT, 0.2),\n34:             \"tool_call_strategy\": (_KIND_STR, \"hybrid\"),\n35:         },\n36:     ),\n37:     \"anthropic\": (\n38:         AnthropicProviderConfig,\n39:         {\n40:             \"model\": (_KIND_STR, \"claude-sonnet-5\"),\n41:             \"api_key\": (_KIND_STR, \"\"),\n42:             \"api_key_env\": (_KIND_STR, \"ANTHROPIC_API_KEY\"),\n43:             \"base_url\": (_KIND_STR, \"https://api.anthropic.com/v1\"),\n44:             \"timeout_seconds\": (_KIND_INT, 60),\n45:             \"http_connection_reuse_enabled\": (_KIND_BOOL, True),\n46:             \"temperature\": (_KIND_FLOAT, 0.2),\n47:             \"max_tokens\": (_KIND_INT, 1024),\n48:             \"api_version\": (_KIND_STR, \"2023-06-01\"),\n49:             \"tool_call_strategy\": (_KIND_STR, \"native\"),\n50:         },\n51:     ),\n52:     \"openrouter\": (\n53:         OpenRouterProviderConfig,\n54:         {\n55:             \"model\": (_KIND_STR, \"openai/gpt-4.1-mini\"),\n56:             \"api_key\": (_KIND_STR, \"\"),\n57:             \"api_key_env\": (_KIND_STR, \"OPENROUTER_API_KEY\"),\n58:             \"base_url\": (_KIND_STR, \"https://openrouter.ai/api/v1\"),\n59:             \"timeout_seconds\": (_KIND_INT, 60),\n60:             \"http_connection_reuse_enabled\": (_KIND_BOOL, True),"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "file",
+   "query": "openminion/base/config/io.py:40"
+  },
+  "result": {
+   "ok": true,
+   "output": "40:     if env_root:\n41:         candidate = Path(env_root).expanduser()\n42:         if not candidate.is_absolute() and home_root:\n43:             candidate = home_root / candidate\n44:         return Path(candidate).resolve()\n45:     if home_root:\n46:         return (home_root / config_dir).resolve()\n47:     return (Path.home() / config_dir).resolve()\n48: \n49: \n50: def load_config(\n51:     config_path: str | None = None, home_root: Path | None = None\n52: ) -> OpenMinionConfig:\n53:     \"\"\"Load config, resolving explicit relative paths from cwd.\"\"\"\n54:     path = resolve_config_path(config_path, home_root=home_root)\n55:     if not path.exists():\n56:         return OpenMinionConfig()\n57: \n58:     try:\n59:         payload = json.loads(path.read_text(encoding=\"utf-8\"))\n60:     except json.JSONDecodeError as exc:\n61:         raise ConfigError(f\"Invalid JSON config at {path}: {exc}\") from exc\n62:     except OSError as exc:\n63:         raise ConfigError(f\"Unable to read config at {path}: {exc}\") from exc\n64: \n65:     if not isinstance(payload, dict):\n66:         raise ConfigError(f\"Config at {path} must be a JSON object\")\n67: \n68:     return OpenMinionConfig.from_dict(payload)\n69: \n70: \n71: def save_config(\n72:     config: OpenMinionConfig,\n73:     config_path: str | None = None,\n74:     *,\n75:     home_root: Path | None = None,\n76: ) -> Path:\n77:     path = resolve_config_path(config_path, home_root=home_root)\n78:     path.parent.mkdir(parents=True, exist_ok=True)\n79:     content = (\n80:         json.dumps(config.to_dict(persistence=True), indent=2, sort_keys=True) + \"\\n\"\n81:     )\n82:     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)\n83:     with os.fdopen(descriptor, \"w\", encoding=\"utf-8\") as stream:\n84:         if hasattr(os, \"fchmod\"):\n85:             os.fchmod(stream.fileno(), 0o600)\n86:         stream.write(content)\n87:     return path\n88: \n89: \n90: __all__ = [\"load_config\", \"resolve_config_path\", \"save_config\"]"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "config_path"
+  },
+  "result": {
+   "ok": false,
+   "error": "no inspections left"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection refused returned as run_state=completed with the error message as answer text, no exception",
+   "chars": 1928
+  },
+  "result": {
+   "ok": false,
+   "error": "the symptom phrase is not in the test; copy it word for word into the AssertionError message, inside one string literal"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure returned as run_state=completed with error text as the answer, no exception",
+   "chars": 1855
+  },
+  "result": {
+   "ok": false,
+   "error": "an 'except Exception' (or bare except) here hides unrelated errors; catch only the specific error, or check it and 'raise' anything else"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure returned as run_state=completed with error text as the answer, no exception",
+   "chars": 1795
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "output_tail": "        session_id=session_id,\n        ^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        session_turn_fence_token=session_turn_fence_token,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\services\\gateway\\security.py\", line 132, in enforce_inbound_authenticity\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "code_sha": "1dedbc71fe258da5"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "file",
+   "query": "openminion/services/gateway/security.py:90"
+  },
+  "result": {
+   "ok": false,
+   "error": "no inspections left"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "",
+   "code_sha": "1dedbc71fe258da5"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.5"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "output_tail": "        session_id=session_id,\n        ^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        session_turn_fence_token=session_turn_fence_token,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.5-9263ee1b00\\Lib\\site-packages\\openminion\\services\\gateway\\security.py\", line 132, in enforce_inbound_authenticity\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "code_sha": "1dedbc71fe258da5"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.15"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "output_tail": "        session_id=session_id,\n        ^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        session_turn_fence_token=session_turn_fence_token,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.15-770536bfb6\\Lib\\site-packages\\openminion\\services\\gateway\\security.py\", line 132, in enforce_inbound_authenticity\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "code_sha": "1dedbc71fe258da5"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.21"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "output_tail": "        session_id=session_id,\n        ^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n        session_turn_fence_token=session_turn_fence_token,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.21-2901f0441b\\Lib\\site-packages\\openminion\\services\\gateway\\security.py\", line 132, in enforce_inbound_authenticity\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+   "code_sha": "1dedbc71fe258da5"
+  }
+ }
+]

@@ -1,0 +1,42 @@
+Report from https://github.com/OpenMinion/openminion/issues/251; reproducing on openminion 0.1.4
+  inspect     0.1.4 search: _provider_failure_payload
+  inspect     0.1.4 object: openminion.Agent
+  inspect     0.1.4 help: openminion setup
+  inspect     0.1.4 search: OPENMINION_HOME
+  inspect     0.1.4 search: api_key_env
+  write_test  saved  symptom: 'provider failure reported as completed answer'
+  run_test    0.1.4: bug  AssertionError: provider failure reported as completed answer
+  run_test    0.1.27: ok  test passed
+Reproduced on 0.1.4 after 1 version(s) of the test. Now checking every release.
+
+FirstBad  openminion: 0.1.0 .. 0.1.27 (28 releases)
+        0.1.27  ok (cached)  test passed
+         0.1.4  bug (cached)  AssertionError: provider failure reported as completed answer
+         0.1.0  ok 32s  test passed
+         0.1.2  bug 78s  AssertionError: provider failure reported as completed answer
+         0.1.1  ok 30s  test passed
+        0.1.15  ok 62s  test passed
+         0.1.9  ok 56s  test passed
+         0.1.6  ok 41s  test passed
+         0.1.5  ok 42s  test passed
+
+Answer
+Still broken on latest  no (0.1.27)               
+Broke in                0.1.2                     
+Fixed in                0.1.5                     
+Affected                >=0.1.2,<0.1.5            
+Advice                  Upgrade to 0.1.5 or later.
+
+0.1.0                                                                       0.1.27
+.  .  x     x  .  .        .                 .                                   .
+      ^        ^
+      broke in 0.1.2
+x bug   . ok   ? couldn't run   (blank) not tested
+
+9 of 28 releases tested.
+Reading the release notes between 0.1.4 and 0.1.5...
+Release notes: The input doesn't say which behaviour or bug the test covered, so no release-note line can be tied to 
+it; tell me the failing behaviour and I can pick the matching line.
+
+Report: evidence\report-251-final-run1\firstbad-report.md, evidence\report-251-final-run1\firstbad-report.json
+Drafted issue comment (not posted): evidence\report-251-final-run1\issue-comment.md

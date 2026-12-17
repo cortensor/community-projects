@@ -1,0 +1,196 @@
+Report from https://github.com/OpenMinion/openminion/issues/251; reproducing on openminion 0.1.4
+  write_test  saved  symptom: 'probe'
+  run_test    0.1.4: cant_run  RuntimeError: PROBE usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider
+P
+  write_test  saved  symptom: 'probe'
+  run_test    0.1.4: cant_run  RuntimeError: PROBE RC=0 OUT=Configuration saved at 
+%USERPROFILE%\AppData\Local\Temp\tmp32o
+  write_test  rejected: the symptom phrase is not in the test; copy it word for word into the AssertionError message, 
+inside one string literal  symptom: 'Provider connection failure returned as successful answer (run_state=completed 
+with error message text, no exception)'
+  write_test  saved  symptom: 'Provider connection failure returned as a successful answer (run_state=completed with 
+error message text, no exception)'
+  run_test    0.1.4: bug  AssertionError: Provider connection failure returned as a successful answer (run_state=com
+  run_test    0.1.27: cant_run  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The 
+configured m
+  write_test  rejected: no writes left  symptom: 'Provider connection failure returned as a successful answer 
+(run_state=completed with error message text, no exception)'
+  run_test    0.1.27: cant_run  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The 
+configured m
+  run_test    0.1.4: bug  AssertionError: Provider connection failure returned as a successful answer (run_state=com
+Reproduced on 0.1.4 after 4 version(s) of the test. Now checking every release.
+
+FirstBad  openminion: 0.0.1 .. 0.1.27 (57 releases)
+        0.1.27  can't run (cached)  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The 
+configured m
+        0.1.26  can't run 89s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.25  can't run 92s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.24  can't run 91s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.23  can't run 88s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.22  can't run 85s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.21  can't run 84s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.20  can't run 90s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.19  can't run 88s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.18  can't run 90s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.17  can't run 93s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.16  can't run 93s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.15  can't run 81s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.14  can't run 62s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.13  can't run 55s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.12  can't run 76s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.11  can't run 83s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+        0.1.10  can't run 85s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.9  can't run 87s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.8  can't run 89s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.7  can't run 62s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.6  can't run 70s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.5  can't run 64s  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured
+m
+         0.1.4  bug (cached)  AssertionError: Provider connection failure returned as a successful answer 
+(run_state=com
+         0.0.1  can't run 33s  failed, but not with the reported symptom (AssertionError: setup did not write config: 
+usa
+         0.0.2  can't run 26s  failed, but not with the reported symptom (AssertionError: setup did not write config: 
+usa
+         0.0.3  can't run 13s  failed, but not with the reported symptom (AssertionError: setup did not write config: 
+usa
+         0.0.4  can't run 18s  failed, but not with the reported symptom (AssertionError: setup did not write config: 
+usa
+         0.0.5  can't run 20s  failed, but not with the reported symptom (AssertionError: setup did not write config: 
+usa
+         0.0.6  can't run 51s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+         0.0.7  can't run 45s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+         0.0.8  can't run 53s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+         0.0.9  can't run 53s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.10  can't run 52s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.11  can't run 57s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.12  can't run 56s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.13  can't run 55s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.14  can't run 58s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.15  can't run 50s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+        0.0.16  can't run 53s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+
+Answer
+Answer  No tested release showed the bug (latest tested: 0.1.27).
+
+0.0.1                                                                                                      0.1.27
+? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ?                                   x ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ? ?
+x bug   . ok   ? couldn't run   (blank) not tested
+
+Couldn't run (not counted either way):
+  0.0.1: failed, but not with the reported symptom (AssertionError: setup did not write config: usage: openminion [-h] 
+[--home-root HOME_ROOT] [--data-root DATA_ROOT])
+  0.0.2: failed, but not with the reported symptom (AssertionError: setup did not write config: usage: openminion [-h] 
+[--home-root HOME_ROOT] [--data-root DATA_ROOT])
+  0.0.3: failed, but not with the reported symptom (AssertionError: setup did not write config: usage: openminion [-h] 
+[--home-root HOME_ROOT] [--data-root DATA_ROOT])
+  0.0.4: failed, but not with the reported symptom (AssertionError: setup did not write config: usage: openminion [-h] 
+[--home-root HOME_ROOT] [--data-root DATA_ROOT])
+  0.0.5: failed, but not with the reported symptom (AssertionError: setup did not write config: usage: openminion [-h] 
+[--home-root HOME_ROOT] [--data-root DATA_ROOT])
+  0.0.6: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.7: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.8: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.9: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.10: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.11: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.12: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.13: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.14: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.15: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.0.16: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+  0.1.5: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed
+before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the 
+target machine
+  0.1.6: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed
+before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the 
+target machine
+  0.1.7: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed
+before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the 
+target machine
+  0.1.8: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed
+before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the 
+target machine
+  0.1.9: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed
+before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the 
+target machine
+  0.1.10: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.11: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.12: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.13: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.14: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.15: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.16: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.17: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.18: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.19: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.20: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.21: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.22: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.23: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.24: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.25: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.26: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+  0.1.27: openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider 
+failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because 
+the target machine
+Note: Stopped after 40 checks (the limit).
+40 of 57 releases tested.
+
+Report: evidence\report-251-fixed-run1\firstbad-report.md, evidence\report-251-fixed-run1\firstbad-report.json
+Drafted issue comment (not posted): evidence\report-251-fixed-run1\issue-comment.md

@@ -1,0 +1,33 @@
+Report from https://github.com/OpenMinion/openminion/issues/251; reproducing on openminion 0.1.4
+  inspect     0.1.4 search: _provider_failure_payload
+  inspect     0.1.4 object: openminion.Agent
+  inspect     0.1.4 search: provider_config_overrides
+  inspect     0.1.4 search: model_connections
+  inspect     0.1.4 file: openminion/api/core/profiles.py:290
+  inspect     0.1.4 search: system.providers|\"providers\"|base_url
+  inspect     0.1.4 file: openminion/modules/brain/loop/failures.py:1
+  inspect     0.1.4 search: openai_compatible
+  inspect     0.1.4 search: def load_config
+  inspect     0.1.4 file: openminion/base/config/io.py:50
+  inspect     0.1.4 help: openminion setup  no inspections left
+  write_test  saved  symptom: 'provider connection failure returned as successful answer'
+  run_test    0.1.4: ok  test passed
+  write_test  saved  symptom: 'provider connection failure returned as successful answer'
+  run_test    0.1.4: cant_run  openminion.base.config.base.UnknownProfileError: multi-agent config requires explicit 
+'def
+  write_test  saved  symptom: 'provider connection failure returned as successful answer'
+  run_test    0.1.4: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  write_test  saved  symptom: 'provider connection failure returned as successful answer'
+  run_test    0.1.4: cant_run  RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)
+  inspect     0.1.4 search: invalid_channel  no inspections left
+  run_test    0.1.27: cant_run  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The 
+configured m
+  write_test  rejected: no writes left  symptom: 'provider connection failure returned as successful answer'
+  run_test    0.1.27: cant_run  openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The 
+configured m
+Couldn't reproduce the report: the ledger has no run of the final test that showed the bug on 0.1.4.
+Agent said: openminion: I couldn't finish this task, and the saved test is flawed.
+
+**What's saved:** The test points `Agent.run()` at a dead local endpoint (`127.0.0.1:9`). It then asserts that the 
+connection failure doesn't come back as `run_state=completed`. The symptom phrase is "provider connection failure
+The last test and the ledger are in evidence\report-251-final-run2

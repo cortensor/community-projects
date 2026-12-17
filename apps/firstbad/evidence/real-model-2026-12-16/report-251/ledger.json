@@ -1,0 +1,120 @@
+[
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Unreachable model provider (connection refused) returns run_state=completed with the provider-failure message as the answer text instead of a failure state or exception",
+   "chars": 550
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "sqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "output_tail": "        ^^^\n    ...<13 lines>...\n        ),\n        ^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\runtime\\session_store\\backend.py\", line 73, in execute_count\n    return self._record_store.execute_count(sql, params)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\record_store.py\", line 478, in execute_count\n    cursor = self._conn.execute(sql, tuple(params or ()))\nsqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "code_sha": "a5e5322396781b57"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "openminion.modules.llm.providers.contracts.ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: Your API key is invalid, blocked or out of funds. Please go visit the portal to s",
+   "output_tail": "        \"_decide\",\n    ...<5 lines>...\n        capability_category=request.capability_category,\n    )\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\execution\\delegation.py\", line 4, in _runner_delegate\n    return override(*args, **kwargs)\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\runner\\coordinator.py\", line 818, in _delegate\n    return RUNNER_DELEGATES[name](self, *args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\loop\\orchestration.py\", line 713, in decide\n    raise provider_error from exc\nopenminion.modules.llm.providers.contracts.ProviderError: AUTH_ERROR: The configured model provider rejected authentication for this turn (openai auth failed: Your API key is invalid, blocked or out of funds. Please go visit the portal to sort that out: https://portal.nousresearch.com). Check the provider credentials or model access and try again.",
+   "code_sha": "a5e5322396781b57"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Unreachable model provider (connection refused) returns run_state=completed with the provider-failure message as the answer text instead of a failure state or exception",
+   "chars": 1202
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'",
+   "output_tail": "    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\report-251\\agent\\firstbad_test.py\", line 13, in _refuse\n    raise ConnectionRefusedError(111, \"Connection refused\")\nConnectionRefusedError: [Errno 111] Connection refused\n<sys>:0: RuntimeWarning: coroutine 'await_with_cancel' was never awaited\n<sys>:0: RuntimeWarning: coroutine 'run_gateway_once_impl' was never awaited\nException ignored in: <function BaseEventLoop.__del__ at 0x00000144A94E3600>\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\asyncio\\base_events.py\", line 761, in __del__\n  File \"C:\\Python313\\Lib\\asyncio\\proactor_events.py\", line 694, in close\n  File \"C:\\Python313\\Lib\\asyncio\\proactor_events.py\", line 776, in _close_self_pipe\nAttributeError: 'ProactorEventLoop' object has no attribute '_ssock'",
+   "code_sha": "a008a67646b51690"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "AttributeError: 'ProactorEventLoop' object has no attribute '_ssock'",
+   "output_tail": "  File \"C:\\Python313\\Lib\\socket.py\", line 623, in _fallback_socketpair\n    csock.connect((addr, port))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\report-251\\agent\\firstbad_test.py\", line 13, in _refuse\n    raise ConnectionRefusedError(111, \"Connection refused\")\nConnectionRefusedError: [Errno 111] Connection refused\nException ignored in: <function BaseEventLoop.__del__ at 0x000001F9C37558A0>\nTraceback (most recent call last):\n  File \"C:\\Python313\\Lib\\asyncio\\base_events.py\", line 761, in __del__\n  File \"C:\\Python313\\Lib\\asyncio\\proactor_events.py\", line 694, in close\n  File \"C:\\Python313\\Lib\\asyncio\\proactor_events.py\", line 776, in _close_self_pipe\nAttributeError: 'ProactorEventLoop' object has no attribute '_ssock'",
+   "code_sha": "a008a67646b51690"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Unreachable model provider (connection refused) returns run_state=completed with the provider-failure message as the answer text instead of a failure state or exception",
+   "chars": 1432
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "sqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "output_tail": "        ^^^\n    ...<13 lines>...\n        ),\n        ^^\n    )\n    ^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\runtime\\session_store\\backend.py\", line 73, in execute_count\n    return self._record_store.execute_count(sql, params)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.4-ac4413fe10\\Lib\\site-packages\\openminion\\modules\\storage\\record_store.py\", line 478, in execute_count\n    cursor = self._conn.execute(sql, tuple(params or ()))\nsqlite3.IntegrityError: UNIQUE constraint failed: messages.session_id, messages.append_seq",
+   "code_sha": "77733caea0a1df09"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "",
+   "code_sha": "77733caea0a1df09"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.13"
+  },
+  "result": {
+   "ok": false,
+   "error": "no runs left"
+  }
+ }
+]

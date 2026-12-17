@@ -1,0 +1,63 @@
+[
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "8.4.0",
+   "what": "search",
+   "query": "set_parameter_source"
+  },
+  "result": {
+   "ok": true,
+   "output": "click/core.py:898: def set_parameter_source(self, name: str, source: ParameterSource) -> None:\nclick/core.py:2657: ctx.set_parameter_source(self.name, source)\nclick/core.py:2664: ctx.set_parameter_source(self.name, source)"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "get_parameter_source() returns None inside ParamType.convert",
+   "chars": 1088
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "8.4.0"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "bug",
+   "reason": "AssertionError: get_parameter_source() returns None inside ParamType.convert (default case): got None",
+   "output_tail": "Traceback (most recent call last):\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\click-3458-run1\\agent\\firstbad_test.py\", line 24, in <module>\n    assert seen.get(\"default\") == click.core.ParameterSource.DEFAULT, (\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: get_parameter_source() returns None inside ParamType.convert (default case): got None",
+   "code_sha": "98572954c7d322e8"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "8.3.3"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "",
+   "code_sha": "98572954c7d322e8"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "8.5.1"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "",
+   "code_sha": "98572954c7d322e8"
+  }
+ }
+]

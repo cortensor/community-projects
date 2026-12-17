@@ -1,0 +1,50 @@
+FirstBad demo: openminion#251
+A provider failure was returned as a normal answer. Which releases have the bug, and does a plain yes/no bisect get it 
+right?
+
+FirstBad  openminion: 0.1.0 .. 0.1.27 (28 releases)
+        0.1.27  ok 102s  test passed
+         0.1.0  can't run 35s  TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+         0.1.1  bug 64s  AssertionError: provider failure returned as a normal answer (run_state='completed', text=
+        0.1.14  ok 62s  test passed
+         0.1.7  ok 61s  test passed
+         0.1.4  bug 62s  AssertionError: provider failure returned as a normal answer (run_state='completed', text=
+         0.1.5  ok 59s  test passed
+
+FirstBad
+Still broken on latest  no (0.1.27)                                        
+Broke in                0.1.1 or earlier (no older release showed a result)
+Fixed in                0.1.5                                              
+Affected                >=0.1.1,<0.1.5                                     
+Advice                  Upgrade to 0.1.5 or later.                         
+
+0.1.0                                                                       0.1.27
+?  x        x  .     .                    .                                      .
+   ^           ^
+   since 0.1.1 fixed in 0.1.5
+x bug   . ok   ? couldn't run   (blank) not tested
+
+Couldn't run (not counted either way):
+  0.1.0: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+Note: Older releases couldn't run the test: 0.1.0.
+7 of 28 releases tested.
+
+Plain yes/no bisect, same test, same runs
+Still broken on latest  no (0.1.27)                                        
+Broke in                0.1.0 or earlier (no older release showed a result)
+Fixed in                0.1.5                                              
+Affected                >=0.1.0,<0.1.5                                     
+Advice                  Upgrade to 0.1.5 or later.                         
+
+0.1.0                                                                       0.1.27
+x        x  x  .  .                    .                                         .
+^              ^
+since 0.1.0    fixed in 0.1.5
+x bug   . ok   ? couldn't run   (blank) not tested
+
+7 of 28 releases tested.
+Where they disagree
+  - the yes/no bisect says the bug starts at 0.1.0; FirstBad says 0.1.1
+  The yes/no bisect counted these as the bug, though the test never reached the bug there:
+    0.1.0: TypeError: Agent.__init__() got an unexpected keyword argument 'config_path'
+Report: evidence\demo\firstbad-report.md, evidence\demo\firstbad-report.json

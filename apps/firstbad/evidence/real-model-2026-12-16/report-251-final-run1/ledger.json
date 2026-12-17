@@ -1,0 +1,98 @@
+[
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "_provider_failure_payload"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/modules/brain/loop/failures.py:15: def _provider_failure_payload(\nopenminion/modules/brain/loop/orchestration.py:73: from .failures import _internal_failure_answer, _provider_failure_payload\nopenminion/modules/brain/loop/orchestration.py:736: provider_payload = _provider_failure_payload(exc, confidence=0.5)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "object",
+   "query": "openminion.Agent"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion.Agent(*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | None' = None, tools: 'list[ToolInput] | None' = None, forced_tools: 'list[str] | None' = None, handoffs: \"list['Handoff'] | None\" = None, name: 'str | None' = None, session_id: 'str | None' = None, subagent_context: \"'SubagentRunContext | None'\" = None, delegated_memory_request: \"'DelegatedMemoryReadRequest | None'\" = None) -> 'None'\nTyped declarative agent facade backed by :class:`APIRuntime`.\n  close(self) -> 'None'\n  run(self, message: 'InputT', *, session_id: 'str | None' = None, timeout_seconds: 'float | None' = None, approval_callback: '_ApprovalCallback | None' = None, cancel_event: 'Event | None' = None) -> 'AgentRunResult[OutputT]'\n  run_stream(self, message: 'InputT', *, session_id: 'str | None' = None, on_delta: 'Callable[[object], None] | None' = None, timeout_seconds: 'float | None' = None, approval_callback: '_ApprovalCallback | None' = None, cancel_event: 'Event | None' = None) -> 'AgentRunResult[OutputT]'"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "help",
+   "query": "openminion setup"
+  },
+  "result": {
+   "ok": true,
+   "output": "usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider PROVIDER]\n                        [--list-providers] [--json] [--model MODEL]\n                        [--add-model] [--connection CONNECTION]\n                        [--base-url BASE_URL]\n                        [--api-format {openai-compatible,anthropic-compatible}]\n                        [--check-provider]\n\noptions:\n  -h, --help            show this help message and exit\n  --no-chat, --no-focus\n                        Configure and validate only; do not launch the\n                        interactive CLI afterward\n  --agent AGENT         Agent id to configure for the first interactive\n                        session\n  --provider PROVIDER   Non-interactive provider preset id, for example openai\n                        or minimax\n  --list-providers      List setup provider presets and API formats without\n                        making network requests\n  --json                Print machine-readable output\n  --model MODEL         Non-interactive model id or interactive default model\n                        override\n  --add-model           Add the selected model to an agent without changing\n                        its default\n  --connection CONNECTION\n                        Connection id used by /model (defaults to the provider\n                        preset id)\n  --base-url BASE_URL   Base URL for custom provider presets that require one\n  --api-format {openai-compatible,anthropic-compatible}\n                        Validate the API format of a matching custom provider\n                        preset\n  --check-provider      Authorize one bounded provider validation request\n                        after setup"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "OPENMINION_HOME"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/api/core/infrastructure.py:19: OPENMINION_HOME_ENV,\nopenminion/api/core/infrastructure.py:54: OPENMINION_HOME_ENV,\nopenminion/base/config/bootstrap.py:8: OPENMINION_HOME_ENV,\nopenminion/base/config/bootstrap.py:18: os.environ.setdefault(OPENMINION_HOME_ENV, str(home_root))\nopenminion/base/config/bootstrap.py:52: os.environ[OPENMINION_HOME_ENV] = str(home_root)\nopenminion/base/config/env/registry.py:20: name=\"OPENMINION_HOME\",\nopenminion/base/config/env/registry.py:31: description=\"Overrides canonical data root (otherwise resolved under OPENMINION_HOME).\",\nopenminion/base/config/env/registry.py:54: replacement=\"OPENMINION_HOME\",\nopenminion/base/config/env/registry.py:56: \"Use OPENMINION_HOME with OPENMINION_DATA_ROOT for path control.\"\nopenminion/base/config/env/snapshot.py:16: OPENMINION_HOME_ENV,\nopenminion/base/config/env/snapshot.py:128: def openminion_home(self) -> str:\nopenminion/base/config/env/snapshot.py:129: return self.get(OPENMINION_HOME_ENV, \"\")\nopenminion/base/config/io.py:28: env_home = env_config.openminion_home.strip()\nopenminion/base/config/manager.py:34: values[env_keys.OPENMINION_HOME_ENV] = str(self.home_root)\nopenminion/base/config/paths.py:16: OPENMINION_HOME_ENV,\nopenminion/base/config/paths.py:68: env_home = env.openminion_home.strip()\nopenminion/base/config/paths.py:70: env_home = str((env or os.environ).get(OPENMINION_HOME_ENV, \"\")).strip()\nopenminion/base/config/paths.py:103: env_home = str(env_source.get(OPENMINION_HOME_ENV, \"\")).strip()\nopenminion/base/config/paths.py:227: env_root = os.getenv(OPENMINION_HOME_ENV, \"\").strip()\nopenminion/base/constants.py:3: OPENMINION_HOME_ENV = \"OPENMINION_HOME\"\nopenminion/base/constants.py:66: \"OPENMINION_HOME_ENV\",\nopenminion/base/generated_paths.py:10: OPENMINION_HOME_ENV,\nopenminion/base/generated_paths.py:27: env_home = os.getenv(OPENMINION_HOME_ENV, \"\").strip()\nopenminion/cli/commands/config.py:339: \"`config` uses <data-root>/state/openminion.db (default: <OPENMINION_HOME>/.openminion), \"\nopenminion/cli/commands/daemon.py:400: env[\"OPENMINION_HOME\"] = endpoint.home_root\n(more matches not shown)"
+  }
+ },
+ {
+  "tool": "inspect_package",
+  "args": {
+   "version": "0.1.4",
+   "what": "search",
+   "query": "api_key_env"
+  },
+  "result": {
+   "ok": true,
+   "output": "openminion/base/config/env/schema.py:113: configured_env=(provider_config.api_key_env if provider_config else \"\"),\nopenminion/base/config/parser/providers.py:28: \"api_key_env\": (_KIND_STR, \"OPENAI_API_KEY\"),\nopenminion/base/config/parser/providers.py:42: \"api_key_env\": (_KIND_STR, \"ANTHROPIC_API_KEY\"),\nopenminion/base/config/parser/providers.py:57: \"api_key_env\": (_KIND_STR, \"OPENROUTER_API_KEY\"),\nopenminion/base/config/parser/providers.py:73: \"api_key_env\": (_KIND_STR, \"CEREBRAS_API_KEY\"),\nopenminion/base/config/parser/providers.py:86: \"api_key_env\": (_KIND_STR, \"GROQ_API_KEY\"),\nopenminion/base/config/parser/providers.py:104: \"api_key_env\": (_KIND_STR, \"OLLAMA_API_KEY\"),\nopenminion/base/config/parser/providers.py:130: \"api_key_env\": (_KIND_STR, \"CORTENSOR_API_KEY\"),\nopenminion/base/config/providers.py:8: api_key_env: str = \"OPENAI_API_KEY\"\nopenminion/base/config/providers.py:21: api_key_env: str = \"ANTHROPIC_API_KEY\"\nopenminion/base/config/providers.py:35: api_key_env: str = \"OPENROUTER_API_KEY\"\nopenminion/base/config/providers.py:50: api_key_env: str = \"CEREBRAS_API_KEY\"\nopenminion/base/config/providers.py:62: api_key_env: str = \"GROQ_API_KEY\"\nopenminion/base/config/providers.py:79: api_key_env: str = \"OLLAMA_API_KEY\"\nopenminion/base/config/providers.py:101: api_key_env: str = \"CORTENSOR_API_KEY\"\nopenminion/modules/llm/config.py:146: api_key_env: Optional[str] = None\nopenminion/modules/llm/config.py:239: api_key_env = str(payload.get(\"api_key_env\") or \"\").strip()\nopenminion/modules/llm/config.py:240: if api_key_env and not str(payload.get(\"api_key\") or \"\").strip():\nopenminion/modules/llm/config.py:241: env_value = str(env_config.get(api_key_env, \"\") or \"\").strip()\nopenminion/modules/llm/config.py:339: api_key_env = data.get(\"api_key_env\")\nopenminion/modules/llm/config.py:341: isinstance(api_key_env, str)\nopenminion/modules/llm/config.py:342: and api_key_env\nopenminion/modules/llm/config.py:345: env_value = _read_env_value(api_key_env, env=env)\nopenminion/modules/llm/model_connections.py:69: for key in (\"api_key_env\", \"base_url\", \"timeout_seconds\"):\nopenminion/modules/llm/providers/factory.py:273: env_name=config.providers.openai.api_key_env,\n(more matches not shown)"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "provider failure reported as completed answer",
+   "chars": 1714
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "bug",
+   "reason": "AssertionError: provider failure reported as completed answer",
+   "output_tail": "Connection not tested; no provider request was made.\nInteractive launch skipped because it was disabled for this setup.\n \nfiles []\ncfg None\ncompleted 'openminion: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.'\n\nTraceback (most recent call last):\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\report-251-final-run1\\agent\\firstbad_test.py\", line 53, in <module>\n    assert r.run_state != \"completed\", \"provider failure reported as completed answer\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: provider failure reported as completed answer",
+   "code_sha": "934049e6fdccdda0"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "ok",
+   "reason": "test passed",
+   "output_tail": "setup rc 0 Configuration saved at %USERPROFILE%\\AppData\\Local\\Temp\\tmp4sj97rk9\\.openminion\\agents.json (provider: OpenAI)\nConnection not tested; no provider request was made.\nInteractive launch skipped because it was disabled for this setup.\n \nfiles []\ncfg None\nraised <class 'openminion.modules.llm.providers.contracts.ProviderError'> PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.",
+   "code_sha": "934049e6fdccdda0"
+  }
+ }
+]

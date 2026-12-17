@@ -1,0 +1,132 @@
+[
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "probe",
+   "chars": 280
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: PROBE usage: openminion setup [-h] [--no-chat] [--agent AGENT] [--provider PROVIDER]",
+   "output_tail": "                        override\n  --add-model           Add the selected model to an agent without changing\n                        its default\n  --connection CONNECTION\n                        Connection id used by /model (defaults to the provider\n                        preset id)\n  --base-url BASE_URL   Base URL for custom provider presets that require one\n  --api-format {openai-compatible,anthropic-compatible}\n                        Validate the API format of a matching custom provider\n                        preset\n  --check-provider      Authorize one bounded provider validation request\n                        after setup",
+   "code_sha": "6dd9d82b6f891261"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "probe",
+   "chars": 709
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "RuntimeError: PROBE RC=0 OUT=Configuration saved at %USERPROFILE%\\AppData\\Local\\Temp\\tmp32oebnrm\\.openminion\\agents.json (provider: OpenAI)",
+   "output_tail": "      \"model\": \"gpt-oss-20b\",\n      \"node_type\": 0,\n      \"precommit_timeout_seconds\": 300,\n      \"presence_penalty\": 0.0,\n      \"privacy_level\": \"high\",\n      \"prompt_type\": 1,\n      \"result_wait_attempts\": 3,\n      \"result_wait_interval_seconds\": 2.0,\n      \"session_id\": 1,\n      \"session_ids\": [],\n      \"session_parallel_requests\": 1,\n      \"session_pool\"",
+   "code_sha": "ced59141c8246d92"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure returned as successful answer (run_state=completed with error message text, no exception)",
+   "chars": 2190
+  },
+  "result": {
+   "ok": false,
+   "error": "the symptom phrase is not in the test; copy it word for word into the AssertionError message, inside one string literal"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "chars": 2010
+  },
+  "result": {
+   "ok": true
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "bug",
+   "reason": "AssertionError: Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "output_tail": "run_state= completed text= 'openminion: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.'\n\nTraceback (most recent call last):\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\report-251-fixed-run1\\agent\\firstbad_test.py\", line 57, in <module>\n    assert state != \"completed\", \"Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)\"\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "code_sha": "6d572274fc1f7a68"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine",
+   "output_tail": "        \"_decide\",\n    ...<5 lines>...\n        capability_category=request.capability_category,\n    )\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\execution\\delegation.py\", line 4, in _runner_delegate\n    return override(*args, **kwargs)\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\runner\\coordinator.py\", line 818, in _delegate\n    return RUNNER_DELEGATES[name](self, *args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\loop\\orchestration.py\", line 713, in decide\n    raise provider_error from exc\nopenminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.",
+   "code_sha": "6d572274fc1f7a68"
+  }
+ },
+ {
+  "tool": "write_test",
+  "args": {
+   "symptom": "Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "chars": 2199
+  },
+  "result": {
+   "ok": false,
+   "error": "no writes left"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.27"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "cant_run",
+   "reason": "openminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine",
+   "output_tail": "        \"_decide\",\n    ...<5 lines>...\n        capability_category=request.capability_category,\n    )\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\execution\\delegation.py\", line 4, in _runner_delegate\n    return override(*args, **kwargs)\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\runner\\coordinator.py\", line 818, in _delegate\n    return RUNNER_DELEGATES[name](self, *args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"%USERPROFILE%\\firstbad-run\\fbcache\\envs\\openminion-0.1.27-1857c57d1d\\Lib\\site-packages\\openminion\\modules\\brain\\loop\\orchestration.py\", line 713, in decide\n    raise provider_error from exc\nopenminion.modules.llm.providers.contracts.ProviderError: PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.",
+   "code_sha": "6d572274fc1f7a68"
+  }
+ },
+ {
+  "tool": "run_test",
+  "args": {
+   "version": "0.1.4"
+  },
+  "result": {
+   "ok": true,
+   "verdict": "bug",
+   "reason": "AssertionError: Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "output_tail": "run_state= completed text= 'openminion: The configured model provider failed before it could return a decision (openai request failed: [WinError 10061] No connection could be made because the target machine actively refused it). Please retry or switch models.'\n\nTraceback (most recent call last):\n  File \"%USERPROFILE%\\firstbad-run\\evidence\\report-251-fixed-run1\\agent\\firstbad_test.py\", line 57, in <module>\n    assert state != \"completed\", \"Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)\"\n           ^^^^^^^^^^^^^^^^^^^^\nAssertionError: Provider connection failure returned as a successful answer (run_state=completed with error message text, no exception)",
+   "code_sha": "6d572274fc1f7a68"
+  }
+ }
+]
