@@ -14,7 +14,7 @@
 2. Read-only tools: `repo_health`, `issue_detail`, `competition`.
 3. Ranking: `output_type=Shortlist`, with a compact retry when a provider rejects
    the request size.
-4习题. Report: markdown + JSON, including the rejected-by-gates appendix.
+4. Report: markdown + JSON, including the rejected-by-gates appendix.
 
 ## Known issues
 
