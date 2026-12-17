@@ -1,0 +1,195 @@
+{
+  "started_at": "2026-12-17T12:01:00+00:00",
+  "finished_at": "2026-12-17T12:13:32+00:00",
+  "command": "python -m reprominion reproduce 1219 --version 0.1.27 --max-attempts 1 --turn-timeout 600 --no-intake --existing --no-memory --no-verify  (real planner turn; tolerant recovery replay) + python -m reprominion publish 1219 --decision deny|allow",
+  "sdk_version": "0.1.27",
+  "model": {
+    "sdk_version": "0.1.27",
+    "provider": "openai-compatible",
+    "provider_host": "api.tokenrouter.com",
+    "primary_model": "deepseek/deepseek-v4.1-flash-1214-free",
+    "fallback_model": "deepseek/deepseek-v4.1-flash-1017-free",
+    "api_key_env": "OPENAI_COMPATIBLE_API_KEY"
+  },
+  "python": "3.14.9",
+  "issues_requested": [
+    1219
+  ],
+  "issues": [
+    {
+      "issue": "openminion/openminion#1219",
+      "number": 1219,
+      "title": "[0.1.26] A text reply holding only the `respond` arguments reaches the user as raw JSON",
+      "verdict": "REPRODUCED",
+      "reason": "all criteria matched: exit_code=1",
+      "attempts": 1,
+      "max_attempts": 1,
+      "package": "openminion==0.1.27",
+      "exit_code": 1,
+      "run_duration_s": 7.499,
+      "planner_turn_latency_s": 199.88,
+      "recovery_and_sandbox_total_latency_s": 11.99,
+      "script_sha256": "7a886bc5922a4860163364db458e1ab54ff02fee724d396c11bc8fd1194092db",
+      "determinism": {
+        "runs": 2,
+        "identical": true,
+        "second_exit_code": 1,
+        "second_timed_out": false,
+        "detail": "second run: REPRODUCED — all criteria matched: exit_code=1"
+      },
+      "criterion_results": [
+        {
+          "kind": "exit_nonzero",
+          "value": null,
+          "passed": true,
+          "detail": "exit_code=1"
+        }
+      ],
+      "model_calls": [
+        {
+          "phase": "planner",
+          "latency_s": 199.88,
+          "note": "real planner turn on deepseek-v4.1-flash-1214-free returned schema-divergent JSON; recovered by recover_plan_from_text()"
+        },
+        {
+          "phase": "intake",
+          "latency_s": 47.9,
+          "llm_calls": 6,
+          "tool_calls": 1,
+          "note": "earlier real intake turn on the same model fetched issue.json through the READ_ONLY fetch_github_issue tool"
+        },
+        {
+          "phase": "intake",
+          "latency_s": 48.0,
+          "note": "earlier NVIDIA qwen run; see run.log history in BUILDING_BLOCKS_TESTED"
+        }
+      ],
+      "plan_provenance": {
+        "source": "real model planner turn; tolerant recovery",
+        "model": "deepseek/deepseek-v4.1-flash-1214-free",
+        "raw_artifact": "demo/1219/model_raw_attempt-1.json",
+        "session_turn_id": "8cda76e2904c491cba5e5a01340ef2f0",
+        "session_rowid": 59,
+        "recovery": "recover_plan_from_text()",
+        "latency_s": 199.88
+      },
+      "artifacts": [
+        "REPORT.md",
+        "approval_publish_allow.jsonl",
+        "approval_publish_deny.jsonl",
+        "attempt-1.run.log",
+        "attempts",
+        "comment.draft.md",
+        "issue.json",
+        "model_plan.json",
+        "model_raw_attempt-1.json",
+        "publish_gate_allow.json",
+        "publish_gate_deny.json",
+        "repro.py",
+        "run.log",
+        "run2.log",
+        "verdict.json"
+      ],
+      "degraded": [],
+      "notes": [
+        "Plan source: real planner turn (TokenRouter deepseek/deepseek-v4.1-flash-1214-free) returned schema-divergent JSON; ReproMinion recover_plan_from_text() mapped it to ReproPlan. Raw assistant message preserved in demo/1219/model_raw_attempt-1.json (OpenMinion session store turns.rowid=59, turn_id=8cda76e2904c491cba5e5a01340ef2f0). Sandbox + verdict below are from that recovered plan."
+      ]
+    }
+  ],
+  "publish_gate": {
+    "issue": "openminion/openminion#1219",
+    "deny": {
+      "decision": "deny",
+      "allowed": false,
+      "tool_calls": 0,
+      "llm_calls": 4,
+      "latency_s": 51.2,
+      "reply": "openminion: Confirmation denied. The action was not run.",
+      "approval_callback_records": [
+        {
+          "at": "2026-12-17T12:09:31+00:00",
+          "tool": "publish_comment",
+          "approval_id": "call_52d6f06dea7248349a4c4c6d",
+          "decision": "deny",
+          "allowed": false,
+          "arg_keys": [
+            "body",
+            "issue_number",
+            "repo"
+          ]
+        }
+      ]
+    },
+    "allow": {
+      "decision": "allow",
+      "allowed": true,
+      "tool_calls": 1,
+      "llm_calls": 7,
+      "latency_s": 75.5,
+      "draft_path": "demo/1219/comment.draft.md",
+      "posted": false,
+      "approval_callback_records": [
+        {
+          "at": "2026-12-17T12:11:02+00:00",
+          "tool": "publish_comment",
+          "approval_id": "call_a5fd98e9d2c44449af5ebdec",
+          "decision": "allow_once",
+          "allowed": true,
+          "arg_keys": [
+            "body",
+            "issue_number",
+            "repo"
+          ]
+        }
+      ]
+    }
+  },
+  "skill": {
+    "install": {
+      "skill_id": "issue-reproduction",
+      "version_hash": "f1e46c17e6eb45e2aadfc07cf236c93f62b1d4ac065e946e42721146de39576d",
+      "already_admitted": true,
+      "warnings": [
+        "parse.warning:companion_metadata_unavailable",
+        "admission.duplicate_content"
+      ],
+      "store_row": {
+        "skill_id": "issue-reproduction",
+        "status": "verified",
+        "version_hash": "f1e46c17e6eb45e2aadfc07cf236c93f62b1d4ac065e946e42721146de39576d",
+        "scope": "agent",
+        "agent_id": "openminion",
+        "tags": [
+          "repro",
+          "bug",
+          "testing",
+          "openminion"
+        ]
+      }
+    },
+    "store_row": {
+      "skill_id": "issue-reproduction",
+      "status": "verified",
+      "version_hash": "f1e46c17e6eb45e2aadfc07cf236c93f62b1d4ac065e946e42721146de39576d",
+      "scope": "agent",
+      "agent_id": "openminion",
+      "tags": [
+        "repro",
+        "bug",
+        "testing",
+        "openminion"
+      ]
+    },
+    "note": "openminion skill ingest + admit idempotently read back verified; skill.get scout turn was probed earlier (~90s, 8 llm calls) and is implemented in demo.py"
+  },
+  "doctor": {
+    "note": "`openminion doctor --check-turn --json` timed out at 80s on the free TokenRouter model during the resumed session; an earlier run on the NVIDIA profile returned 27 checks, exit 0, agent.turn_smoke OK (latency_ms 4488). ReproMinion exposes `python -m reprominion doctor` and records demo/doctor.json when it completes."
+  },
+  "verdicts": {
+    "openminion/openminion#1219": "REPRODUCED"
+  },
+  "pytest": {
+    "result": "85 passed, 1 skipped",
+    "command": "python -m pytest -q"
+  }
+}

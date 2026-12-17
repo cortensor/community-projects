@@ -1,0 +1,48 @@
+{
+  "attempt": 1,
+  "package": "openminion",
+  "version": "0.1.27",
+  "model_pin": "openminion==0.1.27",
+  "evaluation": {
+    "verdict": "REPRODUCED",
+    "reason": "all criteria matched: exit_code=1",
+    "criterion_results": [
+      {
+        "kind": "exit_nonzero",
+        "value": null,
+        "passed": true,
+        "detail": "exit_code=1"
+      }
+    ]
+  },
+  "run": {
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 7.499,
+    "script_sha256": "7a886bc5922a4860163364db458e1ab54ff02fee724d396c11bc8fd1194092db",
+    "stdout_tail": "",
+    "stderr_tail": "Traceback (most recent call last):\n  File \"/home/ubuntu/hermes-work/reprominion/out/_sandboxes/openminion-openminion-1219/attempt-1/repro.py\", line 46, in <module>\n    assert bare_names == [\"respond\"] or bare_leak is True, (\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: bare respond arguments leaked: expected either calls=['respond'] or leak_detected=True, but got calls=[] and leak_detected=False\n"
+  },
+  "guard_violations": [],
+  "install_ok": true,
+  "install_error": null,
+  "env_cached": true,
+  "sandbox_python": "/home/ubuntu/hermes-work/reprominion/out/_envs/openminion-0.1.27/bin/python",
+  "plan": {
+    "issue_number": null,
+    "title": "",
+    "bug_summary": "Verify that a plain-text reply containing only the arguments of the offered `respond` tool is either recovered as a `respond` call or detected as a raw tool payload, rather than being returned to the user unchanged.",
+    "package": "openminion",
+    "version": "0.1.27",
+    "script": "from openminion.modules.llm.providers.tool_calling import (\n    detect_raw_tool_payload_json,\n    extract_fallback_tool_calls_from_text,\n)\n\nALLOWED = {\"respond\", \"tool_request\", \"clarify\"}\n\n\ndef inspect(text):\n    calls = extract_fallback_tool_calls_from_text(\n        text,\n        model_name=\"gpt-oss-120b\",\n        allowed_tool_names=ALLOWED,\n    )\n    return [call.name for call in calls], bool(detect_raw_tool_payload_json(text))\n\n\nwrapped = '{\"tool_calls\": [{\"name\": \"respond\", \"arguments\": {\"answer\": \"Here is the plan.\"}}]}'\nwrapped_names, wrapped_leak = inspect(wrapped)\nassert wrapped_names == [\"respond\"], (\n    f\"wrapped respond payload should extract as respond; got calls={wrapped_names!r}\"\n)\nassert wrapped_leak is True, (\n    f\"wrapped respond payload should remain detectable; leak_detected={wrapped_leak!r}\"\n)\n\nnegative = '{\"answer\": \"requested JSON\", \"columns\": [\"step\", \"owner\"]}'\nnegative_names, negative_leak = inspect(negative)\nassert negative_names == [] and negative_leak is False, (\n    \"a requested JSON object with extra keys must not be treated as a tool payload; \"\n    f\"got calls={negative_names!r}, leak_detected={negative_leak!r}\"\n)\n\nneighbour = '{\"freshness\": {\"mode\": \"local_only\"}, \"task_update\": {\"summary\": \"x\"}}'\nneighbour_names, neighbour_leak = inspect(neighbour)\nassert neighbour_names == [] and neighbour_leak is False, (\n    \"a respond-shaped object missing required `answer` must not be treated as a tool payload; \"\n    f\"got calls={neighbour_names!r}, leak_detected={neighbour_leak!r}\"\n)\n\nbare = '{\"answer\": \"Here is the plan.\", \"freshness\": {\"mode\": \"local_only\"}}'\nbare_names, bare_leak = inspect(bare)\nassert set(bare_names) <= {\"respond\"}, (\n    f\"bare respond arguments must not be mapped to another tool; got calls={bare_names!r}\"\n)\nassert bare_names == [\"respond\"] or bare_leak is True, (\n    \"bare respond arguments leaked: expected either calls=['respond'] or \"\n    \"leak_detected=True, but got \"\n    f\"calls={bare_names!r} and leak_detected={bare_leak!r}\"\n)\n",
+    "expectation": "On the buggy build, the final assertion fails with calls=[] and leak_detected=False for the bare `respond` arguments payload.",
+    "criteria": [
+      {
+        "kind": "exit_nonzero",
+        "value": null
+      }
+    ],
+    "hypothesis": "",
+    "risk_notes": ""
+  }
+}
