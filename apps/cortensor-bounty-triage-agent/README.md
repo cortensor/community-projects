@@ -28,6 +28,10 @@ python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --his
 
 ### Check for work already in progress
 
+**A quiet issue with an open PR.** [markdown-oxide #418](https://github.com/Feel-ix-343/markdown-oxide/issues/418) had no comments and no assignee. The model returned GO. The public timeline showed [PR #609](https://github.com/Feel-ix-343/markdown-oxide/pull/609) referring to the issue, so the final action changed to **Coordinate**. The PR author was unsure whether the implementation matched the request. A contributor should check scope before duplicating the work.
+
+Select **#418 · markdown-oxide** in the dashboard and click **Replay snapshot**, or run `python triage_queue.py --history examples/overlap` offline. The [recorded evidence](examples/overlap/issue-418.json) separates the model reply from the later timeline lookup. For fresh runs, the dashboard checks the public timeline by default. Clear the checkbox to skip that extra request.
+
 The optional `--check-prs` flag reads GitHub timeline pages for each verified issue in a live batch. A same-repository mention by an open or merged PR changes **Investigate** to **Coordinate**. The model verdict is preserved. Read the linked PR before deciding whether the work overlaps. External PR mentions are counted separately because a project submission can link an issue without proposing a fix.
 
 The offline demo includes [seven public timeline observations](examples/pr-references.json) captured after the model runs. For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
@@ -38,7 +42,7 @@ A partial run exits with code 2 and saves verified records plus a manual review 
 
 ### Replay an ownership change in the dashboard
 
-After setup, start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). Select **Replay snapshot** to inspect the first #1236 record, then select the assigned #1236 record and replay it. Compare the action, model summary, owner and turn IDs. Select #875 to see why release verification takes priority. All eight records use local files. The replay fills in the live form so you can refresh the same issue with **Run Live OpenMinion Triage Agent** when you have a configured model.
+After setup, start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). Select **Replay snapshot** to inspect the first #1236 record, then select the assigned #1236 record and replay it. Compare the action, model summary, owner and turn IDs. Select #875 to see why release verification takes priority. All eight OpenMinion records and the separate #418 case use local files. The replay fills in the live form so you can refresh the same issue with **Run Live OpenMinion Triage Agent** when you have a configured model.
 
 ## Check three OpenMinion decisions offline
 

@@ -168,10 +168,16 @@ async def collect(repo, numbers, folder, check_prs=False):
     folder.mkdir(parents=True, exist_ok=False)
     records, errors = [], []
     for n in dict.fromkeys(numbers):
+        stage = "GitHub or model request failed"
         try:
             data = compact(await run_triage_with_details(repo, n))
+            stage = {
+                "fallback": "No valid model verdict after retry",
+                "conflict": "Model disagrees with the local rules",
+            }.get(data["verification"]["status"], "Snapshot failed replay")
             inspect_record(data)
             if check_prs:
+                stage = "GitHub timeline unavailable or incomplete"
                 data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
                 inspect_record(data)
         except Exception as exc:
@@ -179,6 +185,7 @@ async def collect(repo, numbers, folder, check_prs=False):
                 {
                     "number": n,
                     "error": type(exc).__name__,
+                    "reason": stage,
                     "action": "Manual review required",
                 }
             )
@@ -263,7 +270,7 @@ def main():
                     )
         for error in errors:
             print(
-                f"Manual review | #{error['number']} | {error['error']}",
+                f"Manual review | #{error['number']} | {error['reason']} ({error['error']})",
                 file=sys.stderr,
             )
     if errors:

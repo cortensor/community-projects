@@ -15,7 +15,8 @@ from urllib.parse import urlparse
 from agent import run_triage_with_details
 from review import render_review
 from queue_view import render_queue
-from triage_queue import demo, inspect_record, rank
+from pr_references import fetch_timeline
+from triage_queue import ROOT, demo, inspect_record, load_records, rank
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -358,6 +359,10 @@ HTML_PAGE = """<!DOCTYPE html>
           <button id="presetGo" class="preset-btn" onclick="setPreset('Feel-ix-343/markdown-oxide', 541)">#541 Example B</button>
         </div>
 
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input id="checkPrs" type="checkbox" style="width:auto;margin:0" checked />
+          Check the public timeline for related pull requests
+        </label>
         <button id="runBtn" class="primary-btn" onclick="runTriage()">Run Live OpenMinion Triage Agent</button>
         <button id="testBtn" class="secondary-btn" onclick="runTests()">Run Local Pytest Suite</button>
         <button id="reproBtn" class="secondary-btn" onclick="runRepro()">Run Live SDK Bug Repro (repro_sdk_finding.py)</button>
@@ -483,7 +488,8 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         for (const [index, capture] of captures.entries()) {
           const owners = capture.issue.assignees.length;
           const stamp = new Date(capture.runtime.fetched_at).toISOString().slice(5,16).replace('T', ' ');
-          choice.add(new Option(`#${capture.issue.issue_number} · ${stamp} UTC · ${owners ? 'assigned' : 'unassigned'}`, index));
+          const origin = capture.issue.repo.split('/')[1];
+          choice.add(new Option(`#${capture.issue.issue_number} · ${origin} · ${stamp} UTC · ${owners ? 'assigned' : 'unassigned'}`, index));
         }
         play.onclick = () => {
           const data = captures[choice.selectedIndex];
@@ -521,6 +527,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       const issue = parseInt(document.getElementById('issue').value, 10);
       btn.disabled = true;
       choice.disabled = play.disabled = true;
+      document.getElementById('checkPrs').disabled = true;
       document.getElementById('traceHeading').textContent = '2. Live OpenMinion Runtime Trace';
       btn.textContent = 'Running Live OpenMinion Agent...';
       document.getElementById('resultPanel').classList.add('hidden');
@@ -547,7 +554,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         const startRes = await fetch('/api/triage/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ repo, issue })
+          body: JSON.stringify({ repo, issue, check_prs: document.getElementById('checkPrs').checked })
         });
         const startData = await startRes.json();
         if (!startRes.ok || !startData.job_id) throw new Error(startData.error || 'Could not start triage');
@@ -569,7 +576,8 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
           if (job.status === 'done') {
             clearInterval(timerInterval);
             liveBar.className = job.result.verification.status === 'verified' ? 'live-bar done' : 'live-bar error';
-            liveText.textContent = `COMPLETED: ${job.result.verification.status.toUpperCase()} (${job.result.report.verdict}) in ${job.result.runtime.elapsed_seconds}s`;
+            const next = job.result.routing?.action || 'Manual review';
+            liveText.textContent = `${next} · ${job.result.verification.status.toUpperCase()} · ${job.result.runtime.elapsed_seconds}s`;
             liveTimer.textContent = job.result.runtime.elapsed_seconds + 's';
             setStep('step1', 'done');
             setStep('step2', 'done');
@@ -591,6 +599,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         liveText.textContent = 'ERROR: ' + error.message;
       } finally {
         btn.disabled = false;
+        document.getElementById('checkPrs').disabled = false;
         if (play.onclick) choice.disabled = play.disabled = false;
         btn.textContent = 'Run Live OpenMinion Triage Agent';
       }
@@ -615,8 +624,9 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         `${report.repo} #${report.issue_number} • Assigned: ${issueData.assignees.map(name => "@" + name).join(", ") || "none"} • Model: ${data.runtime.model} • SDK: ${data.runtime.sdk}`;
 
       const pill = document.getElementById('verdictPill');
-      pill.textContent = (ok ? 'VERDICT: ' : 'REVIEW: ') + report.verdict;
-      pill.className = 'verdict-pill verdict-' + (ok ? report.verdict : 'NEEDS_INFO');
+      const overlap = ok && report.verdict === 'GO' && data.routing?.action === 'Coordinate';
+      pill.textContent = overlap ? 'COORDINATE · MODEL GO' : (ok ? 'VERDICT: ' : 'REVIEW: ') + report.verdict;
+      pill.className = 'verdict-pill verdict-' + (ok && !overlap ? report.verdict : 'NEEDS_INFO');
 
       document.getElementById('metaState').textContent = (issueData.state || 'unknown').toUpperCase();
       document.getElementById('metaComments').textContent = String(issueData.comments ?? 0);
@@ -720,7 +730,7 @@ def with_routing(data: dict) -> dict:
 
 def recorded_runs() -> list[dict]:
     # Keep the ownership change together. The rest follow issue number.
-    captures = demo()
+    captures = demo() + load_records(ROOT / "overlap")
     rank(captures)  # Validate the entire collection, including conflicting timestamps.
     rows = [with_routing(data) for data in captures]
     if not rows:
@@ -732,13 +742,25 @@ def recorded_runs() -> list[dict]:
     ))
 
 
-def _run_job(job_id: str, repo: str, issue: int) -> None:
+def live_result(repo: str, issue: int, check_prs: bool, on_log=None) -> dict:
+    data = asyncio.run(run_triage_with_details(repo, issue, on_log=on_log))
+    if check_prs and data["verification"]["status"] == "verified":
+        if on_log:
+            on_log("Checking public GitHub timeline for related PRs...")
+        try:
+            data = {**data, "timeline": fetch_timeline(repo, issue)}
+        except Exception as exc:
+            raise ValueError("PR timeline incomplete. Check the issue manually before proceeding.") from exc
+    return with_routing(data)
+
+
+def _run_job(job_id: str, repo: str, issue: int, check_prs: bool = False) -> None:
     def on_log(msg: str) -> None:
         with JOBS_LOCK:
             JOBS[job_id]["logs"].append(msg)
 
     try:
-        result = with_routing(asyncio.run(run_triage_with_details(repo, issue, on_log=on_log)))
+        result = live_result(repo, issue, check_prs, on_log)
         with JOBS_LOCK:
             JOBS[job_id]["status"] = "done"
             JOBS[job_id]["result"] = result
@@ -822,17 +844,20 @@ class TriageHandler(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length).decode("utf-8"))
         repo = str(body.get("repo", "")).strip()
         issue = int(body.get("issue", 1))
+        check_prs = body.get("check_prs", False)
+        if not isinstance(check_prs, bool):
+            self._send_json({"error": "Use true or false for check_prs."}, status=400)
+            return
 
         if path == "/api/triage/start":
             job_id = uuid.uuid4().hex[:12]
             with JOBS_LOCK:
                 JOBS[job_id] = {"status": "running", "logs": [], "result": None, "error": None}
-            threading.Thread(target=_run_job, args=(job_id, repo, issue), daemon=True).start()
+            threading.Thread(target=_run_job, args=(job_id, repo, issue, check_prs), daemon=True).start()
             self._send_json({"job_id": job_id}, status=202)
         elif path == "/api/triage":
             try:
-                details = asyncio.run(run_triage_with_details(repo, issue))
-                self._send_json(with_routing(details), status=200)
+                self._send_json(live_result(repo, issue, check_prs), status=200)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
         else:

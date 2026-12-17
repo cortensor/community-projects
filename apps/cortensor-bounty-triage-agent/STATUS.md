@@ -3,7 +3,7 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (93 passing tests including timeline, dashboard, queue and replay checks)
+- **Test Suite**: `python -m pytest -v` (100 passing tests including timeline, dashboard, queue and replay checks)
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) running pytest, three SDK diagnostics and offline replay
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 
@@ -24,6 +24,10 @@ The [queue](examples/queue.html) combines the original snapshots with new live c
 
 The first #1236 execution returned a request to restate task conditions after two attempts. The rule fallback is excluded from model results. A separate execution completed on its first turn. This refresh changed the recommendation after a maintainer was assigned. The retry prompt now restates the evidence in compact JSON. The #1270 response recommends confirming ownership but supplies no code-level reproduction. These examples do not measure accuracy or establish whether the retry change improves success rates.
 
+## Separate overlap check on December 18 (UTC+8)
+
+The initial markdown-oxide #418 batch returned a manual-review result with a ValueError and no ranked output. That run is excluded. The batch now records the failure stage for future diagnoses. A separate CLI execution produced a verified GO in two SDK turns (74.73 seconds). A later GitHub timeline read found an open PR referencing the issue. The application changed the action to Coordinate without modifying the model result. The [combined record](examples/overlap/issue-418.json) contains both timestamps. The model saw the issue title and counts. It did not discover or assess the PR itself.
+
 ## Reliability notes
 
 An additional run against both issues returned a task clarification beginning with `default: I could not safely update the task conditions`. After the retry, both results were marked RULE_FALLBACK. They are excluded from the model success examples. HTTP 200 alone does not establish a valid verdict.
@@ -42,4 +46,4 @@ We used Python 3.12.10, OpenMinion 0.1.27, Pydantic 2.12.5 and a local OpenAI-co
 
 These counts come from the three captured executions. One SDK turn can involve multiple HTTP requests. The first turn for #1218 completed but did not yield an accepted report. Both run IDs are retained. Only the final reply is stored. These checks illustrate three decisions and do not establish a general provider success rate.
 
-The earlier comment-only rule returned GO on #1218 despite an existing assignee. The revised rule treats any assignment or visible competition signal as at least MEDIUM. A closed state still overrides the competition level. PR URLs in comments are leads for review. The workflow does not query GitHub's full cross-reference timeline.
+The earlier comment-only rule returned GO on #1218 despite an existing assignee. The revised rule treats any assignment or visible competition signal as at least MEDIUM. A closed state still overrides the competition level. PR URLs in comments are leads for review. These earlier runs used comments and assignees only. The later timeline option checks up to five pages.

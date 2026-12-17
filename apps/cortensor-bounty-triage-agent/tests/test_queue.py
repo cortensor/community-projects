@@ -215,3 +215,28 @@ def test_release_case_preserves_model():
     row = next(r for r in rows if r["number"] == 875)
     assert row["verdict"] == "NEEDS_INFO"
     assert row["action"] == "Verify release"
+
+
+@pytest.mark.parametrize(
+    "status,reason",
+    [
+        ("fallback", "No valid model verdict after retry"),
+        ("conflict", "Model disagrees with the local rules"),
+    ],
+)
+def test_batch_explains_rejections_without_recording_replies(
+    status, reason, tmp_path, monkeypatch
+):
+    async def run(*args):
+        data = snapshot()
+        data["verification"]["status"] = status
+        data["raw_llm_reply"] = "private raw output"
+        return data
+
+    monkeypatch.setattr(q, "run_triage_with_details", run)
+    folder = tmp_path / "review"
+    records, errors = asyncio.run(
+        q.collect("openminion/openminion", [1236], folder, True)
+    )
+    assert not records and errors[0]["reason"] == reason
+    assert "private raw output" not in (folder / "manual-review.txt").read_text()

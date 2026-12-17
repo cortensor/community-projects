@@ -160,6 +160,7 @@ def test_unavailable_timeline_demands_manual_review(tmp_path, monkeypatch):
         q.collect("openminion/openminion", [1269], folder, True)
     )
     assert records == [] and errors[0]["error"] == "TimeoutError"
+    assert errors[0]["reason"] == "GitHub timeline unavailable or incomplete"
     assert not (folder / "issue-1269.json").exists()
 
 
