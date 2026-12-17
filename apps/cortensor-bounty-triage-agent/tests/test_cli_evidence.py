@@ -48,7 +48,9 @@ def test_cli_and_replay_agree(monkeypatch, tmp_path, capsys, metadata, reply, ex
         sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8", "--details"]
     )
     issue = dict(title="Example", state="open", comments=0)
-    response = SimpleNamespace(raise_for_status=lambda: None, json=lambda: issue)
+    response = SimpleNamespace(
+        status_code=200, raise_for_status=lambda: None, json=lambda: issue
+    )
     monkeypatch.setattr(agent.httpx.Client, "get", lambda *args, **kwargs: response)
 
     def turn(*, payload):
@@ -129,3 +131,21 @@ def test_provider_failure_is_not_a_verdict(monkeypatch, capsys):
     monkeypatch.setattr(web, "JOBS", {"fixture": {"logs": []}})
     web._run_job("fixture", "demo/repo", 8)
     assert web.JOBS["fixture"]["error"] == error["reason"]
+
+
+def test_unavailable_issue_returns_guidance_without_a_verdict(monkeypatch, capsys):
+    import httpx
+
+    def missing(self, url, **kwargs):
+        return httpx.Response(404, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.Client, "get", missing)
+    monkeypatch.setattr(
+        sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8"]
+    )
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2
+    body = json.loads(capsys.readouterr().out)
+    assert set(body) == {"error", "reason"}
+    assert "public visibility" in body["reason"]

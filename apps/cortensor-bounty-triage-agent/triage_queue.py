@@ -11,7 +11,12 @@ from pathlib import Path
 
 import httpx
 
-from agent import fetch_github_issue, provider_pause, run_triage_with_details
+from agent import (
+    IssueInputError,
+    fetch_github_issue,
+    provider_pause,
+    run_triage_with_details,
+)
 from replay import replay
 from pr_references import fetch_timeline, apply_timeline
 
@@ -281,6 +286,8 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
             failure = provider_pause(exc)
             if failure:
                 model_block = failure
+            if isinstance(exc, IssueInputError):
+                stage = str(exc)
             stage = github_block or failure or stage
             errors.append(
                 {

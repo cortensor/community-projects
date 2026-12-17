@@ -61,21 +61,36 @@ def comment_signal(body: str) -> str | None:
     return None
 
 
+class IssueInputError(ValueError):
+    """An issue selection the user can correct before calling the model."""
+
+
+def validate_target(repo: str, issue_number: int) -> None:
+    if (
+        not isinstance(repo, str)
+        or not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo)
+        or type(issue_number) is not int
+        or issue_number < 1
+    ):
+        raise IssueInputError("Use owner/repository and a positive integer issue number.")
+
+
 @tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_github_issue(repo: str, issue_number: int) -> dict:
     """Fetch public metadata and competing /attempt or /claim comments for a GitHub issue."""
-    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or issue_number < 1:
-        raise ValueError("Use owner/repository and a positive issue number.")
+    validate_target(repo, issue_number)
     url = f"https://api.github.com/repos/{repo}/issues/{issue_number}"
     comments_url = f"https://api.github.com/repos/{repo}/issues/{issue_number}/comments?per_page=100"
     headers = {"User-Agent": "cortensor-bounty-triage-agent"}
     with httpx.Client(timeout=12.0) as client:
         resp = client.get(url, headers=headers)
+        if resp.status_code in (404, 410):
+            raise IssueInputError("Issue unavailable. Check the repository, issue number and public visibility.")
         resp.raise_for_status()
         data = resp.json()
 
         if "pull_request" in data:
-            raise ValueError("This number identifies a pull request. Choose an issue to triage.")
+            raise IssueInputError("This number identifies a pull request. Choose an issue to triage.")
         assignees = [user["login"] for user in data.get("assignees", [])]
         competing_samples: list[dict] = []
         attempt_claim_count = 0
@@ -442,6 +457,9 @@ def main() -> None:
     try:
         with redirect_stdout(sys.stderr):
             details = asyncio.run(run_triage_with_details(args.repo, args.issue))
+    except IssueInputError as exc:
+        print(json.dumps({"error": "IssueInputError", "reason": str(exc)}))
+        raise SystemExit(2) from None
     except ProviderError as exc:
         reason = provider_pause(exc) or "Model request failed. Check the provider configuration."
         print(json.dumps({"error": "ProviderError", "reason": reason}))

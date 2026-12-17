@@ -118,7 +118,10 @@ def test_failed_timeline_never_recommends_investigation(monkeypatch):
 
 
 def test_reject_non_boolean_choice_before_live_request(local):
-    response = local.post("/api/triage/start", json={"check_prs": "false"})
+    response = local.post(
+        "/api/triage/start",
+        json={"repo": "demo/repo", "issue": 42, "check_prs": "false"},
+    )
     assert response.status_code == 400
 
 
@@ -201,3 +204,22 @@ def test_diagnostic_timeout_is_visible_and_retryable(local, monkeypatch):
     monkeypatch.setattr(web.subprocess, "run", fake_run)
     result = local.get("/api/repro")
     assert result.status_code == 504 and "Timed out" in result.json()["error"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"repo": "demo/repo"},
+        {"repo": "demo/repo", "issue": 1.5},
+        {"repo": "demo/repo", "issue": True},
+        {"repo": "demo/repo", "issue": 0},
+        {"repo": "missing-owner", "issue": 11},
+    ],
+)
+def test_no_default_or_rounded_issue(local, monkeypatch, payload):
+    monkeypatch.setattr(web, "JOBS", {})
+    for path in ("/api/triage", "/api/triage/start"):
+        response = local.post(path, json=payload)
+        assert response.status_code == 400
+        assert "positive integer" in response.json()["error"]
+    assert web.JOBS == {}

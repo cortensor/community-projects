@@ -13,7 +13,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from agent import SDK_VERSION, provider_pause, run_triage_with_details
+from agent import SDK_VERSION, IssueInputError, provider_pause, run_triage_with_details, validate_target
 from review import render_review
 from queue_view import render_queue
 from pr_references import fetch_timeline
@@ -361,7 +361,7 @@ HTML_PAGE = """<!DOCTYPE html>
         <input id="repo" type="text" required onchange="readIssueUrl(this)" value="Feel-ix-343/markdown-oxide" />
 
         <label for="issue">Issue Number</label>
-        <input id="issue" type="number" min="1" required value="274" />
+        <input id="issue" type="number" min="1" max="9007199254740991" required value="274" />
 
         <div class="presets">
           <button id="presetContested" class="preset-btn" onclick="setPreset('Feel-ix-343/markdown-oxide', 274)">#274 Example A</button>
@@ -542,7 +542,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       if (!input.reportValidity() || !document.getElementById('issue').reportValidity()) return;
       const btn = document.getElementById('runBtn');
       const repo = document.getElementById('repo').value.trim();
-      const issue = parseInt(document.getElementById('issue').value, 10);
+      const issue = document.getElementById('issue').valueAsNumber;
       btn.disabled = true;
       choice.disabled = play.disabled = true;
       document.getElementById('checkPrs').disabled = true;
@@ -874,9 +874,20 @@ class TriageHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         path = urlparse(self.path).path
         length = int(self.headers.get("Content-Length", "0"))
-        body = json.loads(self.rfile.read(length).decode("utf-8"))
-        repo = str(body.get("repo", "")).strip()
-        issue = int(body.get("issue", 1))
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ValueError()
+            repo = body.get("repo")
+            if isinstance(repo, str):
+                repo = repo.strip()
+            issue = body.get("issue")
+            if isinstance(issue, str) and issue.isascii() and issue.isdecimal():
+                issue = int(issue)
+            validate_target(repo, issue)
+        except ValueError:
+            self._send_json({"error": "Provide a JSON object with repo (owner/repository) and issue (positive integer)."}, status=400)
+            return
         check_prs = body.get("check_prs", False)
         if not isinstance(check_prs, bool):
             self._send_json({"error": "Use true or false for check_prs."}, status=400)
@@ -891,8 +902,10 @@ class TriageHandler(BaseHTTPRequestHandler):
         elif path == "/api/triage":
             try:
                 self._send_json(live_result(repo, issue, check_prs), status=200)
+            except IssueInputError as exc:
+                self._send_json({"error": str(exc)}, status=400)
             except Exception as exc:
-                self._send_json({"error": str(exc)}, status=500)
+                self._send_json({"error": provider_pause(exc) or str(exc)}, status=500)
         else:
             self._send_json({"error": "Not found"}, status=404)
 
