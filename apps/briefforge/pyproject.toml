@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "briefforge"
+version = "0.1.0"
+description = "BriefForge: a research-brief agent built with the OpenMinion 0.1 Python SDK (Cortensor Hackathon #5)."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "BriefForge Contributors" }]
+keywords = ["agent", "research", "openminion", "cortensor"]
+dependencies = [
+    "openminion>=0.1",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["briefforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
