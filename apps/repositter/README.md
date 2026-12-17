@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/WZZWMHsCNjQ
+- Demo video: https://youtu.be/s-pxa3iJuQ8
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 

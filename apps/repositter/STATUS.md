@@ -5,7 +5,7 @@ Updated 2026-12-17. Prepared locally; not published by this edit.
 - SDK: `openminion==0.1.27`
 - Tests: 102 passing
 - Findings: 22 numbered findings, F1 to F22
-- Demo: https://youtu.be/WZZWMHsCNjQ
+- Demo: https://youtu.be/s-pxa3iJuQ8
 - Dashboard: https://godson-droid.github.io/repositter/
 - BUIDL: https://dorahacks.io/build/51339
 - Community PR: https://github.com/cortensor/community-projects/pull/224
@@ -24,7 +24,7 @@ empty (F21). Usable Gemma classification is proven in the Portal
 playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback. No key
 stored in repo, proof, or bundle. Offline verifier: 23 checks.
 
-Update 2026-12-17: 90 tests, benchmark upgraded: 90 labelled closed issues frozen before the run, v2 calibrated ensemble 70.0 percent (63/90) against 52.2 percent keyword baseline; v3 preregistered negative result 68.9 percent, feature recall 45 percent, weak spot secondary category; frozen 36 subset 66.7 percent, docs recall 41.7 to 66.7 percent, upstream issue 1230 filed, demo https://youtu.be/WZZWMHsCNjQ
+Update 2026-12-17: 90 tests, benchmark upgraded: 90 labelled closed issues frozen before the run, v2 calibrated ensemble 70.0 percent (63/90) against 52.2 percent keyword baseline; v3 preregistered negative result 68.9 percent, feature recall 45 percent, weak spot secondary category; frozen 36 subset 66.7 percent, docs recall 41.7 to 66.7 percent, upstream issue 1230 filed, demo https://youtu.be/s-pxa3iJuQ8
 
 Quorum and chat update 2026-12-17: multi router voting Portal Gemma, Gemini and Groq with dissent and latency preserved, recorded four items three unanimous one Gemini 503 absorbed, maintainer chat grounded answers, POST /quorum and POST /chat, 90 tests. See docs/QUORUM_CHAT.md in the main repo.
 
