@@ -1,6 +1,6 @@
 # Building Blocks Tested
 
-Updated 2026-12-16. SDK `openminion==0.1.27`, 90 tests passing,
+Updated 2026-12-17. SDK `openminion==0.1.27`, 93 tests passing,
 22 numbered findings (F1 to F22). Full evidence is in `FINDINGS.md`
 in https://github.com/Godson-droid/repositter
 
@@ -33,3 +33,5 @@ in https://github.com/Godson-droid/repositter
     in the Portal playground; the pipeline classifies via Portal Gemma
     when CORTENSOR_API_KEY is set (max_tokens floored at 512, retry
     1024, subagent fallback, F22). No key stored in repo, proof, or bundle.
+
+V4 taxonomy update 2026-12-17: 93 tests passing, offline evidence verifier 20/20 checks. Frozen 90-issue benchmark v4 taxonomy 81.1 percent (73/90), feature recall 95 percent (19/20); v2 70.0 percent and the v3 preregistered negative 68.9 percent are kept. Untouched 33-item holdout 48.5 percent (16/33) is reported as the generalization gap. See docs/BENCHMARK.md and docs/PREREGISTRATION.md in the main repo.
