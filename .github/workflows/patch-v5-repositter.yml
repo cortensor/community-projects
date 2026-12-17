@@ -1,0 +1,59 @@
+name: patch-v5-repositter
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths: [".github/workflows/patch-v5-repositter.yml"]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-Godson-droid-repositter
+      - name: Patch v5 facts
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          base = pathlib.Path("apps/repositter")
+          v5 = (
+            "\nV5 docs/question update 2026-12-17: 96 tests passing, offline evidence verifier "
+            "21/21 checks. Frozen 90-issue benchmark rerun with the pre-registered v5 taxonomy "
+            "(docs/question cues, checkpointed, 90/90, 0 errors, all Portal Gemma): 80.0% "
+            "accuracy (72/90), one issue below v4 81.1% (73/90), so v4 stays the headline and "
+            "v5 is reported as a mixed negative. Docs recall 61.5% (8/13) and question recall "
+            "9.5% (2/21), both below the 50% targets; docs precision 72.7%, question precision "
+            "100%. Mean classify latency 5.957 seconds (median 5.677, p95 8.524). Full evidence "
+            "in docs/BENCHMARK.md and runs/benchmark/proof-v5.json in "
+            "https://github.com/Godson-droid/repositter (commit f515655).\n"
+          )
+          def patch(name, pairs, append=True):
+              p = base / name
+              t = p.read_text()
+              for old, new in pairs:
+                  assert old in t, (name, old)
+                  t = t.replace(old, new, 1)
+              if append and "V5 docs/question update" not in t:
+                  t = t.rstrip("\n") + "\n" + v5
+              p.write_text(t)
+          patch("README.md", [("93 tests passing", "96 tests passing"), ("Offline evidence verifier passes 20 checks", "Offline evidence verifier passes 21 checks")])
+          patch("STATUS.md", [("- Tests: 93 passing", "- Tests: 96 passing"), ("Offline verifier: 20 checks", "Offline verifier: 21 checks")])
+          patch("RELEASE.md", [("- Tests: 93 passing", "- Tests: 96 passing"), ("offline evidence verifier with 20", "offline evidence verifier with 21")])
+          patch("BUILDING_BLOCKS_TESTED.md", [("93 tests passing", "96 tests passing")])
+          patch("WHAT_WE_LEARNED.md", [("93 tests passing", "96 tests passing")], append=False)
+          p = base / "WHAT_WE_LEARNED.md"
+          t = p.read_text()
+          lesson = "- V5 docs/question cues: docs recall rose to 61.5% (8/13) but question recall collapsed to 9.5% (2/21) and overall accuracy slipped to 80.0% (72/90) from v4 81.1%; pre-registered negative, v4 stays headline. Mean classify latency 5.957 seconds.\n"
+          if "V5 docs/question cues" not in t:
+              p.write_text(t.rstrip("\n") + "\n" + lesson)
+          print("patched")
+          PY
+      - name: Commit and clean up
+        run: |
+          rm .github/workflows/patch-v5-repositter.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A apps/repositter .github/workflows/patch-v5-repositter.yml
+          git commit -m "docs(apps): v5 docs/question update for repositter (96 tests, verifier 21, docs 61.5%, question 9.5%)"
+          git push origin HEAD:dev-Godson-droid-repositter
