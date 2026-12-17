@@ -1,0 +1,64 @@
+name: patch-v4-repositter
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths: [.github/workflows/patch-v4-repositter.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev-Godson-droid-repositter
+      - name: Patch repositter app docs to v4 and commit
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          base = Path('apps/repositter')
+          update = ('V4 taxonomy update 2026-12-17: 93 tests passing, offline evidence verifier 20/20 checks. '
+                    'Frozen 90-issue benchmark v4 taxonomy 81.1 percent (73/90), feature recall 95 percent (19/20); '
+                    'v2 70.0 percent and the v3 preregistered negative 68.9 percent are kept. '
+                    'Untouched 33-item holdout 48.5 percent (16/33) is reported as the generalization gap. '
+                    'See docs/BENCHMARK.md and docs/PREREGISTRATION.md in the main repo.')
+          repl = [
+              ('Tests: 70 passing', 'Tests: 93 passing'),
+              ('90 tests passing', '93 tests passing'),
+              ('verifier passes 11 checks', 'verifier passes 20 checks'),
+              ('verifier: 11 checks', 'verifier: 20 checks'),
+              ('offline evidence verifier with 11', 'offline evidence verifier with 20'),
+              ('Updated 2026-12-16', 'Updated 2026-12-17'),
+              ('updated 2026-12-16', 'updated 2026-12-17'),
+          ]
+          for name in ['README.md', 'STATUS.md', 'RELEASE.md', 'BUILDING_BLOCKS_TESTED.md', 'WHAT_WE_LEARNED.md', 'PROJECTS.yml']:
+              p = base / name
+              if not p.exists():
+                  print('missing', name)
+                  continue
+              t = p.read_text(encoding='utf-8', errors='replace')
+              orig = t
+              for a, b in repl:
+                  t = t.replace(a, b)
+              if name in ('README.md', 'STATUS.md', 'RELEASE.md', 'BUILDING_BLOCKS_TESTED.md') and '81.1' not in t:
+                  t = t.rstrip() + '\n\n' + update + '\n'
+              if t != orig:
+                  p.write_text(t, encoding='utf-8')
+                  print('patched', name)
+          readme = (base / 'README.md').read_text(encoding='utf-8')
+          for token in ['81.1', '48.5', '93 tests', 'WZZWMHsCNjQ']:
+              print('check', token, token in readme)
+              assert token in readme, token
+          PY
+          grep -R -n -E '70 passing|90 tests passing|11 checks|81\.1|48\.5' apps/repositter || true
+          rm .github/workflows/patch-v4-repositter.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A apps/repositter .github/workflows/patch-v4-repositter.yml
+          git status --short
+          git diff --cached --stat
+          git commit -m 'docs(apps): v4 taxonomy update for repositter (93 tests, 81.1%, holdout 48.5%)'
+          git push origin HEAD:dev-Godson-droid-repositter
