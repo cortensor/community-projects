@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMinion issue review · Cortensor Bounty &amp; PR Triage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#ecf3fe;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1300px;padding:36px 4%;margin:auto}
+.row,header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header,footer{color:#bbcadf;font-size:14px}
+header{padding-bottom:20px;border-bottom:1px solid #344256}
+strong,a,summary{color:#92d8ff}
+a,summary{font-weight:650;text-underline-offset:4px}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.1;letter-spacing:-.035em;margin:34px 0 14px}
+p{margin:0;color:#ccdaed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0;align-items:start}
+article{--tone:#ffcc70;padding:22px;border:1px solid #314057;border-top:3px solid var(--tone);border-radius:14px;background:#121e30;overflow-wrap:anywhere}
+.GO{--tone:#6ee7bd}.SKIP{--tone:#ff9da8}
+b{color:var(--tone);font:700 15px ui-monospace,monospace}
+h2{font-size:23px;letter-spacing:-.02em;margin:18px 0 6px}
+.title{font-size:14px;min-height:6.2em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 8px;border-block:1px solid #344256;padding:16px 0;font-size:14px}
+dt{color:#abbdd4}dd{margin:0;text-align:right;font-weight:600}
+h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:18px 0 6px;color:#aebed6}
+section{border-left:2px solid var(--tone);padding-left:12px;margin:23px 0}
+section h3{color:var(--tone)}
+details{border-top:1px solid #344256;padding-top:14px;font-size:14px}
+summary{cursor:pointer}pre,code{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}
+pre{background:#091220;padding:12px;border-radius:8px}ol{padding-left:20px}
+@media(max-width:970px){.grid{grid-template-columns:1fr}.title{min-height:0}}
+</style></head><body><main>
+<header><strong>Cortensor Bounty &amp; PR Triage</strong><span>Recorded runs · 17 Dec 2026 · OpenMinion 0.1.27</span></header>
+<h1>Which issue is worth investigating?</h1>
+<p>One quiet issue already has an owner. Compare it with an unassigned report and a closed bug.</p>
+<p>These snapshots passed local validation when this page was built. Opening it makes no model calls.</p>
+<div class="grid">
+<article class="NEEDS_INFO" id="issue-1218">
+  <div class="row"><a href="https://github.com/openminion/openminion/issues/1218" target="_blank"
+    rel="noopener noreferrer">#1218 ↗</a><b>NEEDS_INFO</b></div>
+  <h2>Assigned issue</h2><p class="title">[0.1.27] Agent(output_type=BaseModel) silently accepts the first record of a top-level JSON array</p>
+  <dl>
+    <dt>State</dt><dd>open</dd>
+    <dt>Assignment</dt><dd>@wireindevice</dd>
+    <dt>Comments / signals</dt><dd>1 / 0</dd>
+    <dt>Competition</dt><dd>MEDIUM</dd>
+    <dt>Attempts / elapsed</dt><dd>2 / 121.78 s</dd>
+  </dl>
+  <h3>Model summary</h3><p>Open with 1 assignee and 1 comment, competition MEDIUM (assigned), not low; zero signals alone don&#x27;t qualify. Reproduction: confirm Agent(output_type=BaseModel) given a top-level JSON array silently returns only its first record.</p>
+  <section><h3>Suggested next step</h3>Coordinate with the assignee before starting a fix.</section>
+  <details><summary>Inspect recorded evidence</summary>
+    <h3>Captured</h3>2026-12-17T06:27:05.017491+00:00
+    <h3>Configured model</h3>cn:hy4flash-free
+    <h3>SDK turns in order</h3><ol><li>completed · <code>57ca328f4dd948cd904496d6b5535c00</code></li><li>completed · <code>c655badd63e34171a8cc1ee952eb7e30</code></li></ol>
+    <h3>Final assistant reply</h3><pre>default: {
+  &quot;repo&quot;: &quot;openminion/openminion&quot;,
+  &quot;issue_number&quot;: 1218,
+  &quot;verdict&quot;: &quot;NEEDS_INFO&quot;,
+  &quot;competition_level&quot;: &quot;MEDIUM&quot;,
+  &quot;summary&quot;: &quot;Open with 1 assignee and 1 comment, competition MEDIUM (assigned), not low; zero signals alone don&#x27;t qualify. Reproduction: confirm Agent(output_type=BaseModel) given a top-level JSON array silently returns only its first record.&quot;
+}</pre>
+    <h3>Rule comparison</h3><pre>{
+  &quot;rule_state&quot;: &quot;open&quot;,
+  &quot;rule_comments&quot;: 1,
+  &quot;rule_competition_signals&quot;: 0,
+  &quot;expected_competition&quot;: &quot;MEDIUM&quot;,
+  &quot;expected_verdict&quot;: &quot;NEEDS_INFO&quot;,
+  &quot;status&quot;: &quot;verified&quot;,
+  &quot;rule_consistent&quot;: true
+}</pre>
+  </details>
+</article>
+<article class="GO" id="issue-1236">
+  <div class="row"><a href="https://github.com/openminion/openminion/issues/1236" target="_blank"
+    rel="noopener noreferrer">#1236 ↗</a><b>GO</b></div>
+  <h2>Unassigned issue</h2><p class="title">[0.1.27] OpenMinionConfig.to_dict and save_config drop the entire vector section on round-trip</p>
+  <dl>
+    <dt>State</dt><dd>open</dd>
+    <dt>Assignment</dt><dd>Unassigned</dd>
+    <dt>Comments / signals</dt><dd>0 / 0</dd>
+    <dt>Competition</dt><dd>LOW</dd>
+    <dt>Attempts / elapsed</dt><dd>1 / 41.94 s</dd>
+  </dl>
+  <h3>Model summary</h3><p>Open issue with zero assignees, comments, and competition signals; investigate only. Reproduce by serializing a config containing vector settings via to_dict/save_config, reloading, and checking whether the vector section survives.</p>
+  <section><h3>Suggested next step</h3>Reproduce the reported behavior and confirm scope before coding.</section>
+  <details><summary>Inspect recorded evidence</summary>
+    <h3>Captured</h3>2026-12-17T06:27:13.227936+00:00
+    <h3>Configured model</h3>cn:hy4flash-free
+    <h3>SDK turns in order</h3><ol><li>completed · <code>a5d8216e142e4f368aa42d74cb2a6cae</code></li></ol>
+    <h3>Final assistant reply</h3><pre>default: {&quot;repo&quot;:&quot;openminion/openminion&quot;,&quot;issue_number&quot;:1236,&quot;verdict&quot;:&quot;GO&quot;,&quot;competition_level&quot;:&quot;LOW&quot;,&quot;summary&quot;:&quot;Open issue with zero assignees, comments, and competition signals; investigate only. Reproduce by serializing a config containing vector settings via to_dict/save_config, reloading, and checking whether the vector section survives.&quot;}</pre>
+    <h3>Rule comparison</h3><pre>{
+  &quot;rule_state&quot;: &quot;open&quot;,
+  &quot;rule_comments&quot;: 0,
+  &quot;rule_competition_signals&quot;: 0,
+  &quot;expected_competition&quot;: &quot;LOW&quot;,
+  &quot;expected_verdict&quot;: &quot;GO&quot;,
+  &quot;status&quot;: &quot;verified&quot;,
+  &quot;rule_consistent&quot;: true
+}</pre>
+  </details>
+</article>
+<article class="SKIP" id="issue-327">
+  <div class="row"><a href="https://github.com/openminion/openminion/issues/327" target="_blank"
+    rel="noopener noreferrer">#327 ↗</a><b>SKIP</b></div>
+  <h2>Closed issue</h2><p class="title">[0.1.8, Windows] Every `openminion cron create --cron ...` fails with `unknown timezone: UTC` (missing `tzdata` dependency)</p>
+  <dl>
+    <dt>State</dt><dd>closed</dd>
+    <dt>Assignment</dt><dd>Unassigned</dd>
+    <dt>Comments / signals</dt><dd>8 / 1</dd>
+    <dt>Competition</dt><dd>MEDIUM</dd>
+    <dt>Attempts / elapsed</dt><dd>1 / 47.45 s</dd>
+  </dl>
+  <h3>Model summary</h3><p>Closed state triggers SKIP; competition is MEDIUM (8 comments, 1 signal, 0 assignees). Reproduction check: on Windows 0.1.8, run `openminion cron create --cron ...` and verify `unknown timezone: UTC` after closure.</p>
+  <section><h3>Suggested next step</h3>Read the resolution before opening related work.</section>
+  <details><summary>Inspect recorded evidence</summary>
+    <h3>Captured</h3>2026-12-17T06:27:24.513939+00:00
+    <h3>Configured model</h3>cn:hy4flash-free
+    <h3>SDK turns in order</h3><ol><li>completed · <code>359e0cecc43643ac93075fd8add09740</code></li></ol>
+    <h3>Final assistant reply</h3><pre>default: {
+  &quot;repo&quot;: &quot;openminion/openminion&quot;,
+  &quot;issue_number&quot;: 327,
+  &quot;verdict&quot;: &quot;SKIP&quot;,
+  &quot;competition_level&quot;: &quot;MEDIUM&quot;,
+  &quot;summary&quot;: &quot;Closed state triggers SKIP; competition is MEDIUM (8 comments, 1 signal, 0 assignees). Reproduction check: on Windows 0.1.8, run `openminion cron create --cron ...` and verify `unknown timezone: UTC` after closure.&quot;
+}</pre>
+    <h3>Rule comparison</h3><pre>{
+  &quot;rule_state&quot;: &quot;closed&quot;,
+  &quot;rule_comments&quot;: 8,
+  &quot;rule_competition_signals&quot;: 1,
+  &quot;expected_competition&quot;: &quot;MEDIUM&quot;,
+  &quot;expected_verdict&quot;: &quot;SKIP&quot;,
+  &quot;status&quot;: &quot;verified&quot;,
+  &quot;rule_consistent&quot;: true
+}</pre>
+  </details>
+</article></div>
+<footer><span>GO means investigate. Confirm ownership, scope and bounty terms before contributing.</span>
+<a href="https://github.com/QZIRAN/cortensor-bounty-triage-agent#setup--run">Reproduce with Python ↗</a></footer>
+</main></body></html>

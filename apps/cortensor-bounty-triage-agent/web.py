@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from agent import run_triage_with_details
+from review import render_review
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -301,6 +302,19 @@ HTML_PAGE = """<!DOCTYPE html>
     .finding-list { font-size: 15px; line-height: 1.65; color: #e2e8f0; }
     .finding-list code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; font-size: 14px; }
     .hidden { display: none; }
+    .recordings {display:flex; align-items:center; justify-content:space-between; gap:12px;
+      flex-wrap:wrap; background:#132338; border:1px solid #33567c; padding:14px 20px;
+      border-radius:12px; margin-bottom:18px; color:#cbd5e1;}
+    .recordings a {color:#8bd9ff; font-weight:700; text-underline-offset:4px;}
+    .card {min-width:0; overflow-wrap:anywhere;}
+    @media (max-width: 1020px) {
+      .top-grid, .bottom-grid {grid-template-columns: minmax(0,1fr);}
+      header, .verdict-header {flex-wrap:wrap;}
+      .meta-grid {grid-template-columns: repeat(2,minmax(0,1fr));}
+      .badges {flex-wrap:wrap; justify-content:flex-start;}
+      .presets {flex-wrap:wrap;}
+      .container {padding:12px;}
+    }
   </style>
 </head>
 <body>
@@ -318,14 +332,18 @@ HTML_PAGE = """<!DOCTYPE html>
       </div>
     </header>
 
+    <div class="recordings">
+      <span>Explore three recorded OpenMinion decisions without an API key.</span>
+      <a href="/review" target="_blank" rel="noopener">Compare recorded runs ↗</a>
+    </div>
     <div class="top-grid">
       <div class="card">
         <h2>1. Target GitHub Bounty</h2>
-        <label for="repo">Repository (owner/name)</label>
-        <input id="repo" type="text" value="Feel-ix-343/markdown-oxide" />
+        <label for="repo">Repository or GitHub issue URL</label>
+        <input id="repo" type="text" required onchange="readIssueUrl(this)" value="Feel-ix-343/markdown-oxide" />
 
         <label for="issue">Issue Number</label>
-        <input id="issue" type="number" value="274" />
+        <input id="issue" type="number" min="1" required value="274" />
 
         <div class="presets">
           <button id="presetContested" class="preset-btn" onclick="setPreset('Feel-ix-343/markdown-oxide', 274)">#274 Example A</button>
@@ -427,7 +445,16 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
     let timerInterval = null;
     let startTime = 0;
 
+    function readIssueUrl(input) {
+      input.setCustomValidity('');
+      if (!input.value.includes('://')) return;
+      const match = input.value.trim().match(/^https:\\/\\/github[.]com\\/([a-z0-9-]+\\/[a-z0-9_.-]+)\\/issues\\/([1-9][0-9]*)\\/?(?:[?#].*)?$/i);
+      if (match) setPreset(match[1], match[2]);
+      else input.setCustomValidity('Paste a GitHub issue URL or enter owner/repository.');
+    }
+
     function setPreset(repo, issue) {
+      document.getElementById('repo').setCustomValidity('');
       document.getElementById('repo').value = repo;
       document.getElementById('issue').value = issue;
     }
@@ -437,6 +464,9 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
     }
 
     async function runTriage() {
+      const input = document.getElementById('repo');
+      readIssueUrl(input);
+      if (!input.reportValidity() || !document.getElementById('issue').reportValidity()) return;
       const btn = document.getElementById('runBtn');
       const repo = document.getElementById('repo').value.trim();
       const issue = parseInt(document.getElementById('issue').value, 10);
@@ -546,6 +576,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       const actionText = !ok ? 'Review the evidence and rerun before acting.'
         : ver.rule_state === 'closed' ? 'This issue is closed. Find an open issue.'
         : report.verdict === 'SKIP' ? 'High competition. Consider another open issue.'
+        : issueData.assignees.length ? 'Already assigned. Coordinate with the assignee before coding.'
         : report.verdict === 'NEEDS_INFO' ? 'Check the discussion and ask the maintainer about ownership.'
         : 'Low visible competition. Verify assignment, linked PRs and bounty terms before starting.';
       document.getElementById('actionBox').textContent = actionText;
@@ -644,8 +675,12 @@ class TriageHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
-        if path == "/":
-            raw = HTML_PAGE.encode("utf-8")
+        if path in ("/", "/review"):
+            try:
+                raw = (HTML_PAGE if path == "/" else render_review()).encode("utf-8")
+            except (ValueError, TypeError, KeyError, OSError):
+                self.send_error(422, "Recorded evidence failed validation. Run python replay.py to inspect.")
+                return
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))

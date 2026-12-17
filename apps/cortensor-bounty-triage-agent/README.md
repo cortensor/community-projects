@@ -12,6 +12,8 @@ In this community checkout, run all commands from `apps/cortensor-bounty-triage-
 
 ## Check three OpenMinion decisions offline
 
+Open [examples/review.html](examples/review.html) on GitHub, select **Download raw file**, then open the saved HTML file in a browser. In a checkout, double-click the file. Expand any card to inspect the assistant reply, run IDs and independent rule comparison. The file works offline. Links to GitHub open live pages.
+
 After [setup](#setup--run), run `python replay.py`. No API key is needed. Each JSON file contains the GitHub fields used for the decision, full assistant reply, parsed report, rule comparison and SDK run ID.
 
 | Live issue | Recorded evidence | Model verdict | What to do |
@@ -78,6 +80,7 @@ Tested with Python 3.12 and OpenMinion 0.1.27. Run from the project directory in
 ```bash
 pip install -r requirements.txt
 python replay.py
+python review.py  # rebuild examples/review.html from validated records
 python -m pytest -v
 python repro_sdk_finding.py
 python repro_output_shape.py
@@ -99,7 +102,7 @@ python web.py
 # Open http://127.0.0.1:8765
 ```
 
-On Windows PowerShell set the same environment variables with $env:OPENMINION_MODEL, $env:OPENMINION_BASE_URL and $env:OPENMINION_API_KEY. Start the dashboard from that shell. Model calls may incur charges. The dashboard listens on localhost. A GitHub error or incomplete comment page stops the run.
+On Windows PowerShell set the same environment variables with $env:OPENMINION_MODEL, $env:OPENMINION_BASE_URL and $env:OPENMINION_API_KEY. Start the dashboard from that shell. Model calls may incur charges. The dashboard listens on localhost. Paste a GitHub issue URL in the repository field to fill both inputs. Compare recorded runs opens a separate page that rechecks the local evidence without making model calls. A GitHub error or incomplete comment page stops the run.
 
 ## How to inspect a verdict
 
