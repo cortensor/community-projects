@@ -2,7 +2,8 @@
 
 Bug signal: build_sandbox_adapter("pyodide") returns an adapter, or a sandbox package still exports
 PyodideSandboxAdapter. Fixed: the factory rejects "pyodide" as unknown, neither package exports it,
-and the adapter (if kept) carries trust="untrusted", isolation="none", remote=False.
+and the explicit-module adapter keeps trust="untrusted", isolation="none", remote=False
+(acceptance: "preserved explicit-module ... markers"; an ImportError of that module exits 3).
 Source: written from issue text (acceptance criteria).
 """
 import os
@@ -34,8 +35,9 @@ try:
     markers = (getattr(P, "trust", None), getattr(P, "isolation", None), getattr(P, "remote", None))
     if markers != ("untrusted", "none", False):
         problems.append(f"markers trust/isolation/remote={markers}")
-except ImportError:
-    markers = "module removed"
+except ImportError as exc:  # acceptance keeps the explicit module and its markers, so no verdict
+    print(f"explicit pyodide module not importable: {exc}")
+    sys.exit(3)
 
 if problems:
     print(f"BUG: {'; '.join(problems)}")

@@ -5,7 +5,8 @@ Agent.run with turn metadata finish_reason="stop" (indistinguishable from a fini
 Accepted fix: PR #694 (merged to dev 2026-11-16, 81567d8): the accepted answer's provider finish
 reason reaches turn metadata (reporter re-verified on published 0.1.23).
 Fixed: for both reasons run_state == "completed" and metadata finish_reason equals the provider reason,
-and an unpatched control turn still reports "stop" (otherwise exit 3: no verdict).
+and an unpatched control turn still reports "stop" (otherwise exit 3: no verdict). The patched
+provider must be called in both turns, else exit 3.
 Not checked: the replacement family (freshness rewrite, meta overrides keep "stop").
 Source: written from issue text. No provider/network: the built-in echo provider is patched
 in-process to report the truncated finish reason (the reporter used a local OpenAI-compatible stub).
@@ -37,9 +38,11 @@ from openminion.modules.llm.providers.echo import adapter as echo
 
 _orig = echo.EchoProvider.complete
 provider_reason = {"value": "length"}
+hit = set()  # reasons the patched provider actually answered with
 
 
 def scripted_complete(self, request, config):
+    hit.add(provider_reason["value"])
     resp = _orig(self, request, config)
     return resp.model_copy(update={"finish_reason": provider_reason["value"],
                                    "output_text": "partial answer that got cut off"})
@@ -61,6 +64,9 @@ for reason in ("length", "content_filter"):
     md = dict(res.metadata or {})
     seen[reason] = (res.run_state, md.get("finish_reason"), md.get("tool_loop_termination_reason"))
 
+if hit != {"length", "content_filter"}:
+    print(f"patched echo provider was not called for both turns; cannot decide {seen}")
+    sys.exit(3)
 if all(st == "completed" and fr == reason for reason, (st, fr, _) in seen.items()):
     print(f"FIXED: (run_state, finish_reason, termination) = {seen}; control stop")
     sys.exit(0)

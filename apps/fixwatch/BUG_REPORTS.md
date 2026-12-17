@@ -125,7 +125,7 @@ Found by the building-block probes, not the extractor. No related upstream issue
 
 Probe: `probes/models__custom_provider_error_code_kept.py`.
 
-Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
+Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50109072892](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50109072892), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
 
 **Version:** openminion 0.1.27 (also 0.1.20 and 0.1.24), Python 3.12, Windows 11. Offline: the echo provider is patched in-process.
 
@@ -197,7 +197,7 @@ Found by the building-block probes on 2026-12-16.
 
 Probe: `probes/diagnostics__capability_report_selected_provider.py`
 
-Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
+Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50109072892](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50109072892), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
 
 No related upstream issue found.
 

@@ -4,7 +4,8 @@ Bug signal: parent and child Agents share one APIRuntime and the same @tool `loo
 the parent's run-scoped registration is active, child._register_tools_for_run (the frame a handoff
 enters) raises ToolRuntimeError "Tool already registered: lookup_price".
 Fixed: the child reuses the existing spec (does not report it as newly added), the tool stays
-registered after the child's cleanup, and a *distinct* tool with the same name still raises.
+registered after the child's cleanup, and a *distinct* tool with the same name is still refused with
+"Tool already registered" (any other ToolRuntimeError exits 3).
 Source: written from issue text (drives the named private frame directly; no model call).
 """
 import subprocess
@@ -62,7 +63,10 @@ try:
                 s_names, s_profiles = stranger._register_tools_for_run(registry, s_scope)
                 Agent._unregister_tools(registry, s_names, s_profiles)
             distinct_raises = False
-        except ToolRuntimeError:
+        except ToolRuntimeError as exc:
+            if "already registered" not in str(exc).lower():  # #973 acceptance: the distinct-name collision refusal
+                print(f"unexpected ToolRuntimeError for the distinct same-name tool: {exc}")
+                sys.exit(3)
             distinct_raises = True
         Agent._unregister_tools(registry, p_names, p_profiles)
 finally:

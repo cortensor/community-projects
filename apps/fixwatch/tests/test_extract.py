@@ -223,6 +223,31 @@ def test_preflight_only_checks_an_ollama_agent(monkeypatch, tmp_path):  # M1, L7
     cli.preflight()  # Modelfile sets no num_ctx: warn, do not refuse
 
 
+def test_cortensor_portal_preset_resolves():
+    from openminion.modules.llm.setup_catalog import get_setup_preset
+    p = get_setup_preset("cortensor-portal")
+    assert (p.runtime_adapter, p.default_base_url, p.recommended_models[0], p.credential_env, p.timeout_seconds) == \
+        ("openai", "https://api.cortensor.app/v1", "oss-20b", "CORTENSOR_API_KEY", 480)
+
+
+def test_preflight_names_a_missing_hosted_key(monkeypatch, tmp_path):
+    from fixwatch import cli
+    (tmp_path / ".openminion").mkdir()
+    over = {"api_key": "", "api_key_env": "CORTENSOR_API_KEY", "base_url": "https://api.cortensor.app/v1"}
+    (tmp_path / ".openminion" / "agents.json").write_text(json.dumps({  # shape `openminion setup --provider cortensor-portal` writes
+        "default_agent": "a", "providers": {"openai": {"api_key_env": "OPENAI_API_KEY"}},
+        "agents": {"a": {"provider": "openai", "model_connections": {"cortensor-portal": {
+            "display_name": "Cortensor Portal", "models": ["oss-20b"], "provider": "openai",
+            "provider_config_overrides": over}}}}}))
+    monkeypatch.setenv("OPENMINION_HOME", str(tmp_path))
+    monkeypatch.delenv("CORTENSOR_API_KEY", raising=False)
+    monkeypatch.setattr(cli, "ollama_ctx", lambda m, b: pytest.fail("hosted agent must not touch Ollama"))
+    with pytest.raises(SystemExit, match="CORTENSOR_API_KEY is not set.*Cortensor Portal.*api.cortensor.app"):
+        cli.preflight()
+    monkeypatch.setenv("CORTENSOR_API_KEY", "x")
+    cli.preflight()
+
+
 def _cli_home(tmp_path, monkeypatch):
     from fixwatch import cli
     for k in ("ISSUES", "ISSUES_FULL", "FIXES", "EXTRACT_LOG", "REFUSALS", "GOLDEN_SKIPS"):

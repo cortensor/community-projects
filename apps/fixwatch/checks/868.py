@@ -10,7 +10,7 @@ Bug signal, two halves, both tested:
   the finally block's get_task returns, before its update_task_metadata. The fixed cleanup is one
   mutate_task_metadata call with no such window, so there the peer commits just before that call.
   The old cleanup write erases `peer_exit`.
-Fixed: both peer fields survive and the binding is cleared on exit.
+Fixed: both peer fields survive and the binding is cleared on exit. Both proxy hooks must be hit, else exit 3.
 Not checked: real concurrent threads or processes (the interleaving is forced through a proxy).
 Source: written from the issue text and the #964 diff. The checkpoint is stubbed because it is
 irrelevant to the metadata race.
@@ -37,7 +37,7 @@ db = Path("tasks.db").resolve()
 manager = TaskManager.for_lifecycle_db(db_path=db)
 peer = TaskManager.for_lifecycle_db(db_path=db)
 task = manager.create_task(session_id="s1", mode_name="project", goal="repair", agent_id="parent")
-state = {"exiting": False, "exit_write": False}
+state = {"exiting": False, "exit_write": False, "entry_write": False}
 
 
 def peer_exit_write(task_id):
@@ -51,6 +51,7 @@ class Proxy:
         return getattr(manager, name)
 
     def get_latest_checkpoint(self, task_id):
+        state["entry_write"] = True
         peer.mutate_task_metadata(task_id=task_id, mutate=lambda m: {**m, "peer_field": "kept"})
         return ("cp-1", {"checkpoint_id": "cp-1"})
 
@@ -73,6 +74,9 @@ after = dict(manager.get_task(task.task_id).metadata)
 
 if "security_repair_child" not in inside:
     print(f"unexpected: binding not written on entry: {sorted(inside)}")
+    sys.exit(3)
+if not state["entry_write"]:
+    print(f"unexpected: entry never called get_latest_checkpoint; keys={sorted(inside)}")
     sys.exit(3)
 if not state["exit_write"]:
     print(f"unexpected: cleanup made no get_task or mutate_task_metadata call; keys={sorted(after)}")

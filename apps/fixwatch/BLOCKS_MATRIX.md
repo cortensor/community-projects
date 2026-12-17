@@ -84,13 +84,13 @@
 | `permissions__denial_stops_tool` | PASS: a denied approval stops the tool; approval_calls=1 handler_runs=[] run_state=completed text='openminion: Confirmation denied. The action was not run.' |
 | `permissions__max_calls_per_tool` | PASS: max_calls_per_tool caps tool runs; model_calls=3 handler_runs=2 cap=2 run_state=completed stats={'input_tokens': 0, 'output_tokens': 0, 'cache_read_tokens': 0, 'llm_calls': 8, 'tool_calls': 3, ' |
 | `permissions__no_callback_blocks_dangerous` | PASS: dangerous tool needs confirmation when no callback is given; handler_runs=[] run_state=completed text='openminion: Policy confirmation required.\nwipe\nRisk: destructive\nSide effects: l' |
-| `sessions__history_survives_new_runtime` | PASS: thread history survives a new runtime; thread1=fwprobe:f5cbc2126dba4707a9227bfc5f878442 thread2=fwprobe:f5cbc2126dba4707a9227bfc5f878442 history_seen=True |
-| `sessions__new_turn_starts_fresh_thread` | PASS: a new turn starts a fresh thread; thread1=fwprobe:b8b0595f7aa64b9084aa5b7672321821 thread2=fwprobe:464253f79d3b4823b73768384bb5166e old_turn_seen=False |
-| `sessions__resume_continues_latest_thread` | PASS: resume=True continues the latest thread; thread1=fwprobe:ace88c4db96a43a991bbbd78145416b6 thread2=fwprobe:ace88c4db96a43a991bbbd78145416b6 history_seen=True |
-| `sessions__thread_continues_with_history` | PASS: same thread_id continues with history; thread1=fwprobe:1bb133fcaeb140da84111e65f46516f1 thread2=fwprobe:1bb133fcaeb140da84111e65f46516f1 history_seen=True |
-| `skills__admitted_skill_in_catalogue` | PASS: admitted skill is in the catalogue and showable; admit_state='admitted' catalogue=[('verified', '53a6b86e')] pending=0 show_rc=0 show_id='zebra_notes' |
+| `sessions__history_survives_new_runtime` | PASS: thread history survives a new runtime; thread1=fwprobe:aef8e40cfae1482d918c28f15ea490ac thread2=fwprobe:aef8e40cfae1482d918c28f15ea490ac history_seen=True |
+| `sessions__new_turn_starts_fresh_thread` | PASS: a new turn starts a fresh thread; thread1=fwprobe:cdeeb107bbcb42bcbd340b63874b4922 thread2=fwprobe:b2bd36ff39164c9a877787dbc91ada60 old_turn_seen=False |
+| `sessions__resume_continues_latest_thread` | PASS: resume=True continues the latest thread; thread1=fwprobe:e96de3420c904f3f98c894ec037efdbe thread2=fwprobe:e96de3420c904f3f98c894ec037efdbe history_seen=True |
+| `sessions__thread_continues_with_history` | PASS: same thread_id continues with history; thread1=fwprobe:10626650136e46eab940f0411241c426 thread2=fwprobe:10626650136e46eab940f0411241c426 history_seen=True |
+| `skills__admitted_skill_in_catalogue` | PASS: admitted skill is in the catalogue and showable; admit_state='admitted' catalogue=[('verified', '6ebb5782')] pending=0 show_rc=0 show_id='zebra_notes' |
 | `skills__declared_id_honoured` | PASS: declared front-matter id is the skill id; ingest_id='fw.zebra-id-7' show_rc=0 show_id='fw.zebra-id-7' show_name='zebra-notes' |
-| `skills__ingest_listed_as_pending` | PASS: ingested SKILL.md is listed as a pending version; skill_id='zebra_notes' version=d71f84e7f423 pending=1 admitted=0 desc='Summarise zebra field notes into three bullet points.' |
+| `skills__ingest_listed_as_pending` | PASS: ingested SKILL.md is listed as a pending version; skill_id='zebra_notes' version=5719bc0bc9fb pending=1 admitted=0 desc='Summarise zebra field notes into three bullet points.' |
 | `tasks__owned_by_creating_agent` | PASS: tasks are private to the scheduling agent; beta_list_has_task=False beta_show=error/POLICY_DENIED beta_cancel=error/POLICY_DENIED owner_state_after='active' |
 | `tasks__pause_resume_cancel_status` | PASS: pause/resume/cancel are reflected by task.show; states=[('pause', 'paused', False), ('resume', 'active', True), ('cancel', 'cancelled', False)] |
 | `tasks__schedule_then_list_and_show` | PASS: scheduled task is listed and shown consistently; listed=True list_state='active' owner='openminion' show_name='fw-zebra' show_every_ms=3600000 |

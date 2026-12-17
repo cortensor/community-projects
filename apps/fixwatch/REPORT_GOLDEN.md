@@ -147,4 +147,4 @@ f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce  openminion-0.1
 
 Every cell's exit codes, durations, output tails and output hashes are in `results/golden/<issue>.json`, with the check script's hash. Stored cells are reused, so to re-run one, delete `results/golden/<issue>.json` and run `uv run fixwatch matrix --source golden --issue N --versions X`.
 
-Host: Linux-7.0.0-1021-aws-x86_64-with-glibc2.43, checks run on Python 3.12 (uv).
+Host: Linux-7.0.0-1024-azure-x86_64-with-glibc2.43, checks run on Python 3.12 (uv).

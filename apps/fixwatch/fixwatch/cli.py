@@ -126,9 +126,14 @@ def preflight(agent_id: str | None = None) -> None:
     home = Path(os.environ.get("OPENMINION_HOME") or Path.home())
     cfg = load_json(home / ".openminion" / "agents.json", {})
     agent = cfg.get("agents", {}).get(agent_id or cfg.get("default_agent", ""), {})
-    if agent.get("provider") != "ollama":
-        return  # every agents.json lists an ollama provider block; only the agent's own provider matters
     conn = next(iter((agent.get("model_connections") or {}).values()), {})
+    if agent.get("provider") != "ollama":  # hosted provider (groq, cortensor-portal, ...): fail before any run if its key is unset
+        p = cfg.get("providers", {}).get(agent.get("provider", ""), {}) | (conn.get("provider_config_overrides") or {})
+        env = p.get("api_key_env")
+        if env and not p.get("api_key") and not os.environ.get(env):
+            raise SystemExit(f"{env} is not set: the agent uses {conn.get('display_name') or agent.get('provider')} "
+                             f"at {p.get('base_url', '?')}. Export {env} (the key is never stored in agents.json).")
+        return  # every agents.json lists an ollama provider block; only the agent's own provider matters
     p = cfg.get("providers", {}).get("ollama", {})
     model = (conn.get("models") or [p.get("model", "")])[0]
     base = (conn.get("provider_config_overrides") or {}).get("base_url") or p.get("base_url") or "http://127.0.0.1:11434"

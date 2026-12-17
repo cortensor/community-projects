@@ -2,14 +2,14 @@
 
 ## What works and what is broken, by release
 
-36 probes in `probes/` cover the 10 building blocks the hackathon names. Each probe tests one behaviour and runs on every released wheel from 0.1.10 to 0.1.27 plus `dev`, 2 runs per cell, in a fresh venv with a fresh `OPENMINION_HOME` and a scripted offline provider (no network, no real model). The numbers below are from Linux CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), with `dev` at fb0095b. The full probe x version table is [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md), and every cell's exit codes and output tails are in `results/blocks/<probe>.json`.
+37 probes in `probes/` cover the 10 building blocks the hackathon names. Each probe tests one behaviour and runs on every released wheel from 0.1.10 to 0.1.27 plus `dev`, 2 runs per cell, in a fresh venv with a fresh `OPENMINION_HOME` and a scripted offline provider (no network, no real model). The numbers below are from Linux CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), with `dev` at fb0095b, except `models__oversized_request_not_retried`, which was added later and ran locally on Windows 11 with `dev` at 9240d6d. The full probe x version table is [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md), and every cell's exit codes and output tails are in `results/blocks/<probe>.json`.
 
-On 0.1.27, 33 of the 36 probes pass. The other 3 fail on every release from 0.1.10 to 0.1.27 and on `dev`, so they were never fixed. No probe regressed: nothing that passed on one release failed on a later one.
+On 0.1.27, 33 of the 37 probes pass. The other 4 fail on every release they can run on, up to 0.1.27 and `dev`, so they were never fixed: 3 from 0.1.10, and `models__oversized_request_not_retried` from 0.1.18 (before 0.1.18 the provider ignores `base_url` from `agents.json`, so the probe cannot reach its local server). No probe regressed: nothing that passed on one release failed on a later one.
 
 | Block | Probes | PASS on 0.1.27 | All probes pass since | Broken on 0.1.27 |
 |---|---|---|---|---|
 | agent | 4 | 4/4 | 0.1.10 | none |
-| models | 4 | 3/4 | not yet | `models__custom_provider_error_code_kept` ([BUG_REPORTS.md](BUG_REPORTS.md) report 4) |
+| models | 5 | 3/5 | not yet | `models__custom_provider_error_code_kept` ([openminion#1259](https://github.com/openminion/openminion/issues/1259)), `models__oversized_request_not_retried` ([openminion#1074](https://github.com/openminion/openminion/issues/1074)) |
 | tools | 4 | 4/4 | 0.1.18 | none |
 | permissions | 3 | 3/3 | 0.1.10 | none |
 | sessions | 4 | 4/4 | 0.1.26 | none |
@@ -27,11 +27,13 @@ On 0.1.27, 33 of the 36 probes pass. The other 3 fail on every release from 0.1.
 - models: provider config from `agents.json` and the provider `timeout_seconds` are honoured from 0.1.18 (earlier releases could not run these probes).
 - delegation: subagent tools are scoped to the child and cleaned up from 0.1.20 (the probe could not run before that), and a typed handoff output reaches the parent as JSON from 0.1.21 (`delegation__handoff_typed_output_returned`, FAIL on 0.1.10 to 0.1.20).
 
-## The three broken behaviours
+## The four broken behaviours
 
 `delegation__subagent_keeps_parent_profile`: a subagent created with `subagent()` drops the parent's `agent_id` and runs on the default profile. On 0.1.27 the parent ran as `beta` and the child as `openminion`, with `child.agent_id=None`. This is upstream [#949](https://github.com/openminion/openminion/issues/949). Workaround: set `child.agent_id = parent.agent_id` before running the child.
 
 `models__custom_provider_error_code_kept`: a provider that raises the public `openminion.ProviderError` loses its code and details. An `AUTH_ERROR` with a `request_id` reaches the caller as `PROVIDER_ERROR` with `{'reason_code': 'provider_error'}`, and the provider is called 9 times because that code is retryable. Built-in providers raise the internal `LLMCtlError`, which keeps the code (`models__provider_error_code_kept` passes), so this hits provider plugins and in-process providers. No upstream issue found; drafted as [BUG_REPORTS.md](BUG_REPORTS.md) report 4. Workaround: none in the public API. Raising `LLMCtlError` the way the built-in providers do keeps the code, but that type is internal.
+
+`models__oversized_request_not_retried`: an HTTP 413 "request too large" from an OpenAI-compatible provider is retried as a transient error. A local server answers every request with 413 and Groq's body for a request over the tokens-per-minute limit ("Limit 8000, Requested 9168"). On 0.1.18 to 0.1.27 and `dev` the same request is sent 9 times (3 brain attempts x 3 transport attempts, 0.3 to 0.6 s apart) before the caller gets `ProviderError(code="PROVIDER_ERROR")` with `status_code=413` in its details. The transport maps every status other than 401/403, 429 and 408/504 to `PROVIDER_ERROR`, which is in `RETRYABLE_CODES`. A request larger than the limit cannot succeed on retry. A bare `Agent.run("hello")` already sends about 45 KB: 8 built-in tool schemas (about 26,000 characters) and a 17,290-character system message, which is over an 8k-TPM tier on its own. With a live Groq key on 0.1.27 and a 120 s turn timeout, the retries outlasted the turn and the caller got only `TurnTimeoutError`. Upstream: [openminion#1074](https://github.com/openminion/openminion/issues/1074), which the maintainer reproduced. Workaround: catch `ProviderError` and check `details["status_code"] == 413`, or use a provider tier whose limit fits the prompt.
 
 `diagnostics__capability_report_selected_provider`: `capability_report()` lists the provider that is serving turns as `enabled: false` with `blocked_reason: "blocked by the effective provider allowlist"`, although no allowlist is configured. On 0.1.27 the turn was served by `echo` while `effective_enabled` was `[]`. No upstream issue found; drafted as [BUG_REPORTS.md](BUG_REPORTS.md) report 7. Workaround: treat `effective_enabled == []` as "all allowed", or read the provider from a real run's `metadata["provider"]`.
 

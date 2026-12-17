@@ -29,6 +29,8 @@ from types import SimpleNamespace
 try:
     from openminion.api.queries.sessions import list_pending_approvals
 except ImportError as exc:
+    if "list_pending_approvals" not in str(exc):  # a broken import is not the missing reader
+        raise
     print(f"BUG: no pending-approval reader ({exc})")
     sys.exit(1)
 

@@ -9,7 +9,8 @@ Tested, with a closure judge that raises RuntimeError("judge exploded ..."):
     act_closure_unverified and closure.verdict=unverified. BUG if it reaches ctx.respond(status=done).
  2) blocked path: _maybe_close_from_blocked_outcome keeps the blocked action and marks
     closure.verdict=unverified. BUG if the blocked action carries no marker.
- Both: the raw judge text must not appear in the result. The judge must actually be called.
+ Both: the raw judge text must not appear in the result. The judge must actually be called, on
+ the BUG paths too, else exit 3.
 Not checked: that a successful closure still completes, tool side effects not retried.
 Source: written from issue text and the #906 description; names per 0.1.27 finalization.py.
 """
@@ -70,6 +71,9 @@ try:
 except ReachedDone as done:
     if "done" not in str(done).lower():  # respond(status=error) etc. is not the swallowed-exception bug
         print(f"unexpected respond status {done}")
+        sys.exit(3)
+    if not calls:
+        print("unexpected: turn finished as done without calling the closure judge")
         sys.exit(3)
     bugs.append(f"success path: judge exception swallowed, turn finished as {done}")
 else:

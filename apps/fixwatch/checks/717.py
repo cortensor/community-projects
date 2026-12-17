@@ -91,6 +91,9 @@ if len(ARRIVALS) < 2:
 gap = ARRIVALS[1] - ARRIVALS[0]
 desc = f"gap after 429 = {gap:.2f}s (Retry-After {RETRY_AFTER}s), requests={len(ARRIVALS)}, {outcome}"
 if gap >= RETRY_AFTER - 0.2:
+    if not outcome.startswith("turn ok"):
+        print(f"retry waited but the turn did not reply: {desc}")
+        sys.exit(2)
     print(f"FIXED: {desc}")
     sys.exit(0)
 print(f"BUG: {desc}")
