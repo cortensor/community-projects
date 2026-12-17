@@ -1,0 +1,48 @@
+{
+  "updated": "2026-12-14",
+  "note": "Cortensor-side traps that have no public issue tracker of their own. Each note names its source.",
+  "notes": [
+    {
+      "id": "portal-completion",
+      "title": "Portal completes about half its requests right now",
+      "detail": "Portal's public status API showed 226 of 502 requests completed over 24 hours on 2026-12-14 (45%), with p95 latency near 437 s. OpenMinion does not retry Portal calls and its retry setting is ignored for Portal, so a failed call ends the turn. Run `starter doctor` for today's numbers and develop on the local profile.",
+      "keywords": ["portal", "timeout", "timed", "timedout", "504", "502", "failed", "slow", "pending", "api.cortensor.app", "router_error", "retry", "retries"],
+      "source": "https://api.cortensor.app/public/stats/summary?range=24h and https://github.com/openminion/openminion/issues/888"
+    },
+    {
+      "id": "portal-tool-calling",
+      "title": "Sources disagree on whether Portal exposes tool calling",
+      "detail": "Cortensor's V2 Portal page says tool and function calling is not exposed, while OpenMinion's getting-started guide says the Portal route supports native OpenAI tool calls. Test with a receipt before relying on tools over Portal.",
+      "keywords": ["tool", "tools", "tool_calls", "function", "calling", "portal", "native"],
+      "source": "https://docs-v2.cortensor.network/products/portal-and-api-gateway/ and https://github.com/openminion/openminion/blob/main/docs/getting-started.md"
+    },
+    {
+      "id": "session-id-default",
+      "title": "The Cortensor provider falls back to session 1",
+      "detail": "OpenMinion's Cortensor provider defaults session_id to 1, so `openminion doctor` reports session ids as configured on a machine with no Cortensor setup, and the session probe ignores CORTENSOR_SESSION_ID. Set the session id you created on your router explicitly.",
+      "keywords": ["session", "session_id", "cortensor_session_id", "doctor", "sessions", "configured"],
+      "source": "https://github.com/openminion/openminion/issues/1133 and https://github.com/openminion/openminion/issues/1028"
+    },
+    {
+      "id": "router-trial-route",
+      "title": "The public router's keyless trial route is v1 only",
+      "detail": "router1-m1.cortensor.app offers trial completions at /api/v1/trial/completions (1 request per 900 s). OpenMinion's Cortensor provider rewrites /api/v1/ base URLs to /api/v2/, and /api/v2/trial/completions returns 404, so OpenMinion cannot use the trial route directly. `starter trial` calls it without OpenMinion.",
+      "keywords": ["trial", "404", "router", "router1", "completions", "v1", "v2", "keyless", "not", "found"],
+      "source": "https://router1-m1.cortensor.app/api/v1/about (measured 2026-12-14)"
+    },
+    {
+      "id": "gemma4-markup",
+      "title": "Gemma 4 can return raw tool-call markup as the answer",
+      "detail": "In OpenMinion subagent runs, Gemma 4 returned raw `call:respond{...}` markup as the final answer in 3 of 3 runs (0 of 6 plain Agent runs). Prefer plain Agent runs on Gemma 4 and check replies for markup.",
+      "keywords": ["gemma4", "gemma", "call:respond", "markup", "subagent", "respond"],
+      "source": "https://github.com/openminion/openminion/issues/1141"
+    },
+    {
+      "id": "correlation-mismatch",
+      "title": "Parallel requests on one Cortensor session can fail",
+      "detail": "Simultaneous requests on one Cortensor session can fail as router_v4_correlation_mismatch, returned as a 502 router_error. Send one request at a time per session.",
+      "keywords": ["correlation", "mismatch", "router_v4_correlation_mismatch", "502", "router_error", "parallel", "concurrent"],
+      "source": "https://github.com/openminion/openminion/blob/main/docs/getting-started.md"
+    }
+  ]
+}
