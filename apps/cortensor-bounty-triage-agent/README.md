@@ -53,7 +53,9 @@ The host processes distinct issue numbers sequentially. Each model report must p
 
 A partial run exits with code 2 and saves verified records plus a manual review list. A failed refresh removes that issue's previous recommendation from the current output. Partial directories are rejected as history. Review any local captures before sharing them.
 
-### Resume a batch after a GitHub timeout
+### Resume a batch after a timeout or rate limit
+
+When GitHub returns HTTP 429 or a 403 with quota exhaustion or a retry header, the CLI stops making requests. It lists every untouched issue as `Deferred` in `manual-review.txt` and gives the wait time or UTC reset time when available. An ordinary 403 affects only that issue. The queue excludes stale results for deferred issues.
 
 A timeline request can fail after a model has already returned a valid answer. With `--check-prs`, the CLI keeps that answer in a local `.pending` file outside the ranked results. After GitHub is available, repeat the issue list with the old directory as `--resume` and a fresh destination.
 

@@ -9,6 +9,8 @@ from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
+import httpx
+
 from agent import fetch_github_issue, run_triage_with_details
 from replay import replay
 from pr_references import fetch_timeline, apply_timeline
@@ -198,6 +200,27 @@ def reusable_record(source, repo, n):
     return None
 
 
+def quota_notice(exc):
+    """Only pause on an explicit GitHub quota signal, never a generic 403."""
+    if (
+        not isinstance(exc, httpx.HTTPStatusError)
+        or exc.request.url.host != "api.github.com"
+    ):
+        return None
+    status, headers = exc.response.status_code, exc.response.headers
+    delay = headers.get("retry-after", "")
+    exhausted = headers.get("x-ratelimit-remaining") == "0"
+    if status != 429 and not (status == 403 and (delay or exhausted)):
+        return None
+    if re.fullmatch(r"[0-9]{1,9}", delay):
+        return f"GitHub rate limit. Wait at least {delay} seconds before resuming."
+    reset = headers.get("x-ratelimit-reset", "")
+    if exhausted and re.fullmatch(r"[1-9][0-9]{9}", reset):
+        stamp = datetime.fromtimestamp(int(reset), timezone.utc)
+        return f"GitHub rate limit. Resume after {stamp.isoformat()}."
+    return "GitHub rate limit. Resume when quota is available."
+
+
 async def collect(repo, numbers, folder, check_prs=False, resume=None):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or any(
         n < 1 for n in numbers
@@ -209,7 +232,18 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
     marker = folder / ".in-progress"
     marker.touch()
     records, errors = [], []
+    pause = None
     for n in dict.fromkeys(numbers):
+        if pause:
+            errors.append(
+                {
+                    "number": n,
+                    "error": "Deferred",
+                    "reason": "Not attempted. " + pause,
+                    "action": "Manual review required",
+                }
+            )
+            continue
         stage = "GitHub or model request failed"
         try:
             data = None
@@ -234,6 +268,9 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
                 data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
                 inspect_record(data)
         except Exception as exc:
+            pause = quota_notice(exc)
+            if pause:
+                stage = pause
             errors.append(
                 {
                     "number": n,
