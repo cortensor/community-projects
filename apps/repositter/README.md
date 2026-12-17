@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/uADL-H1vrHY
+- Demo video: https://youtu.be/WZZWMHsCNjQ
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 
@@ -26,17 +26,17 @@ Python 3.11 or newer. Create a venv, install `requirements.txt`
 key, admit the rubric skill, then run `run.py` against a repo you own
 first. Full steps are in the repository README.
 
-## Current proof state (2026-12-16)
+## Current proof state (2026-12-17)
 
-SDK `openminion==0.1.27`, 87 tests passing, 22 numbered findings
+SDK `openminion==0.1.27`, 90 tests passing, 22 numbered findings
 (F1 to F22). Live scan fetched 25 open items, classify returned a
 typed TriageReport for PR #1202, record landed after a caught silent
 refusal retry, propose held with zero writes, and approved resume
 executed exactly one mock write with zero real GitHub writes.
-Benchmark upgraded 2026-12-17: 90 labelled closed issues frozen before the run, calibrated ensemble 68.9 percent against 52.2 percent keyword baseline; frozen 36 subset 66.7 percent, docs recall 41.7 to 66.7 percent. Offline evidence verifier passes 11 checks (JUDGE.md). Portal/Gemma:
+Benchmark upgraded 2026-12-17: 90 labelled closed issues frozen before the run, v2 calibrated ensemble 70.0 percent (63/90) against 52.2 percent keyword baseline; v3 preregistered negative result 68.9 percent, feature recall 45 percent, weak spot secondary category; frozen 36 subset 66.7 percent, docs recall 41.7 to 66.7 percent. Offline evidence verifier passes 11 checks (JUDGE.md). Portal/Gemma:
 low token budgets returned empty reasoning, then max_tokens 512
 returned usable bug JSON and 1024 usable docs JSON, while 128 stayed
 empty (F21). Usable Gemma classification is proven in the Portal
 playground; the pipeline classifies via Portal Gemma when CORTENSOR_API_KEY is set (max_tokens floored at 512) with subagent fallback.
 
-Quorum and chat update 2026-12-17: multi router voting Portal Gemma, Gemini and Groq with dissent and latency preserved, recorded four items three unanimous one Gemini 503 absorbed, maintainer chat grounded answers, POST /quorum and POST /chat, 87 tests. See docs/QUORUM_CHAT.md in the main repo.
+Quorum and chat update 2026-12-17: multi router voting Portal Gemma, Gemini and Groq with dissent and latency preserved, recorded four items three unanimous one Gemini 503 absorbed, maintainer chat grounded answers, POST /quorum and POST /chat, 90 tests. See docs/QUORUM_CHAT.md in the main repo.
