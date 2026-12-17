@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (pinned openminion)
+        run: uv sync --extra dev
+      - name: Offline tests
+        run: uv run pytest
+      - name: First run, no model and no network
+        run: |
+          uv run starter init --offline
+          uv run starter doctor --offline
+          uv run starter explain --profile offline --offline-issues "ValueError: Session 'cli-run' belongs to target 'api-user', not 'cli-user'"
+          uv run starter receipts

@@ -1,0 +1,73 @@
+$ uv run starter doctor
+Cortensor Starter 0.1.0 doctor
+
+ok    Python: Python 3.12.7
+ok    OpenMinion: openminion 0.1.26 (pinned)
+ok    Project config: .starter/home/.openminion/agents.json; agents: local, offline, portal,
+      router; process_mode: single-process
+ok    OpenMinion daemon: nothing on 127.0.0.1:18789
+ok    Proxy settings: no NO_PROXY entries known to crash OpenMinion
+ok    Ollama: 2 model(s) pulled: llama3.1:8b, llama3.1:8b-ctx8k
+ok    Local model: `llama3.1:8b-ctx8k` (capabilities: completion, tools)
+      fix: Optional: `ollama pull gemma4:e2b` to test Gemma 4 locally, the model family
+      Cortensor is testing.
+ok    Ollama context window: `llama3.1:8b-ctx8k` runs with a 8,192-token window
+ok    Portal key: accepted; models: gemma4, oss-120b, oss-20b, qwen
+warn  Portal health: 242 of 532 requests completed in 24h (45%), p50 19 s, p95 437 s,
+      status: Partial service disruption. One tool turn makes about 9 model calls (your
+      average over 16 tool turn(s)); if failures were independent, 0.1% of turns would
+      finish without a failed call
+      fix: Develop on `local`, keep Portal for recorded runs, and read each receipt's
+      outcome. OpenMinion does not retry Portal calls.
+      see: https://github.com/openminion/openminion/issues/888
+info  Router profile: not configured; public router mainnet1 offers keyless trial
+      completions (1 trial request(s) per 15 min, session 133)
+      fix: `starter trial` sends one keyless request there. OpenMinion's provider cannot
+      reach that route itself: it rewrites /api/v1/ to /api/v2/.
+ok    GitHub API: 10 of 10 searches left this minute (no token)
+
+0 to fix, 1 warning(s). Ready profiles: offline, local, portal.
+$ uv run starter explain "ValueError: Session 'cli-run' belongs to target 'api-user', not 'cli-user'"
+Error: ValueError: Session 'cli-run' belongs to target 'api-user', not 'cli-user'
+
+Closest known issues (live GitHub search, no model yet):
+  #603 (open) cli/daemon: in-process runs fail with a session-ownership ValueError after any
+  daemon-routed turn [bug, status:maintainer-investigation]
+  https://github.com/openminion/openminion/issues/603
+  #629 (closed) cli: cancellation and unexpected failures recover badly (Ctrl-C hangs,
+  corrupted store tracebacks, stale PID after daemon death) [bug]
+  https://github.com/openminion/openminion/issues/629
+
+The `local` agent now reads the best match and explains it (a laptop model takes 1 to 3
+minutes):
+  [  1.6 s] Analyzing request...
+  [ 21.5 s] Working...
+  [ 21.5 s] Executing step...
+  [ 21.5 s] calls read_issue(number='603')
+  [ 21.6 s] read_issue returned
+  [ 21.6 s] Executing step...
+  [ 61.1 s] Evaluating results...
+  [ 73.9 s] Executing step...
+  [ 73.9 s] Completed.
+
+Known issue: #603 (the agent's confidence: high)
+  https://github.com/openminion/openminion/issues/603
+Evidence: the issue quotes your error word for word.
+What is going wrong: In-process runs fail with a session-ownership ValueError after any
+daemon-routed turn due to a mismatch between the target and session ownership.
+Workaround the agent suggested: Use `--reset-session` or create a new session id with
+`--session <new-id>` before running the in-process command.
+Careful: #603 reports `--reset-session` failing:
+  | `run --session cli-run --reset-session` | rc=1, same `ValueError` (reset does not bypass
+  the ownership check) |
+and shows this working instead:
+  | `run --session <new-id>` | rc=0, creates `<new-id>` as `cli-user` |
+Next step: Check the issue #603 for further information and consider contributing to the
+fix.
+
+Receipts, one per agent turn (`starter receipts` shows them all):
+  2026-12-15T18:45:16+00:00  explain/check  local/llama3.1:8b-ctx8k  ok  72.3 s
+    7 model call(s) (act 3, entry 1, freshness_classify 1, judge 1, reflect 1), 1 tool
+  call(s), 20,189 tokens in, 626 out
+    run 5cc3575ad22c4a568e13f73c52122a9f  request 82dba81cd4814fdca16480ea1ecfee5c
+$
