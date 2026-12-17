@@ -1,0 +1,41 @@
+name: Temporary benchmark correction
+
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths:
+      - .github/workflows/temp-benchmark-fix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-Godson-droid-repositter
+      - name: Correct benchmark facts and clean up
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path.cwd()
+          old = '50 items (25 issues + 25 PRs) across two repositories, endpoint mode: RepoSitter 63.9% overall vs 50.0% baseline (+13.9 pp), 100% bug recall (7/7), 1.648s mean latency, $0.2913 per 1,000 items. Multi-repo scan: 25 + 25 items in 2.8s. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: docs/benchmark-proof.json in the main repo.'
+          new = '36 labelled closed issues from four public repositories: RepoSitter 63.9% accuracy (23/36) vs 50.0% keyword baseline, 100% bug recall, 1.648s mean latency, $0.2913 per 1,000 issues. Multi-repo scan: 25 + 25 items, plus a live classify endpoint. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: runs/benchmark/proof.json in the main repo.'
+          for p in sorted((root / 'apps/repositter').glob('*.md')):
+              t = p.read_text(encoding='utf-8', errors='ignore')
+              if old in t:
+                  p.write_text(t.replace(old, new), encoding='utf-8')
+                  print('corrected', p.name)
+          wf = root / '.github/workflows/temp-benchmark-fix.yml'
+          wf.unlink(missing_ok=True)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 1; fi
+          git commit -m 'Correct RepoSitter benchmark facts'
+          git push origin HEAD:dev-Godson-droid-repositter
