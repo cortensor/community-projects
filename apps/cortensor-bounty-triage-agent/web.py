@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from html import escape
 from pathlib import Path
 import subprocess
 import sys
@@ -12,7 +13,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from agent import run_triage_with_details
+from agent import SDK_VERSION, run_triage_with_details
 from review import render_review
 from queue_view import render_queue
 from pr_references import fetch_timeline
@@ -26,7 +27,7 @@ HTML_PAGE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cortensor Bounty &amp; PR Triage Agent — OpenMinion 0.1.27</title>
+  <title>Cortensor Bounty &amp; PR Triage Agent — OpenMinion</title>
   <style>
     :root {
       --bg: #080d1a;
@@ -332,10 +333,10 @@ HTML_PAGE = """<!DOCTYPE html>
     <header>
       <div class="brand">
         <h1>Cortensor Bounty &amp; PR Triage Agent</h1>
-        <p>Live GitHub bounty competition analyzer powered by OpenMinion 0.1.27 Python SDK</p>
+        <p>Live GitHub bounty competition analyzer powered by OpenMinion Python SDK</p>
       </div>
       <div class="badges">
-        <span class="badge">openminion==0.1.27</span>
+        <span class="badge">openminion==__INSTALLED_SDK__</span>
         <span class="badge">READ_ONLY Tool Scope</span>
         <span class="badge">Pydantic TriageReport</span>
         <span class="badge">Cortensor Hackathon #5</span>
@@ -436,7 +437,7 @@ HTML_PAGE = """<!DOCTYPE html>
 
     <div class="bottom-grid">
       <div class="card">
-        <h2>3. Live OpenMinion 0.1.27 SDK Findings &amp; Reproduction</h2>
+        <h2>3. Live OpenMinion SDK Findings &amp; Reproduction</h2>
         <div class="finding-list" style="margin-bottom: 12px;">
           <strong>Finding #1 (Silent Model Drop):</strong> Setting <code>model</code> under <code>agents.default</code> in <code>OpenMinionConfig.from_dict()</code> is silently ignored and falls back to <code>providers.openai.model = "gpt-4.1-mini"</code>. Workaround: set <code>providers.openai.model</code>.<br/>
           <strong>Finding #2 (Onboarding &amp; Ergonomics):</strong> <code>APIRuntime.from_config()</code> requires keyword-only <code>config=</code>, <code>home_root=</code>, <code>data_root=</code>, does not implement <code>async with</code>, and uses <code>run_turn(payload=...)</code>.
@@ -542,13 +543,13 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       btn.textContent = 'Running Live OpenMinion Agent...';
       document.getElementById('resultPanel').classList.add('hidden');
       const consoleBox = document.getElementById('consoleBox');
-      consoleBox.textContent = 'Starting live OpenMinion 0.1.27 triage run...\\n';
+      consoleBox.textContent = 'Starting live OpenMinion triage run...\\n';
 
       const liveBar = document.getElementById('liveBar');
       const liveText = document.getElementById('liveStatusText');
       const liveTimer = document.getElementById('liveTimer');
       liveBar.className = 'live-bar running';
-      liveText.textContent = `LIVE: Inspecting ${repo} #${issue} via OpenMinion 0.1.27...`;
+      liveText.textContent = `LIVE: Inspecting ${repo} #${issue} via OpenMinion...`;
       startTime = performance.now();
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
@@ -729,7 +730,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
   </script>
 </body>
 </html>
-"""
+""".replace("__INSTALLED_SDK__", escape(SDK_VERSION))
 
 
 def with_routing(data: dict) -> dict:

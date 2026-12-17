@@ -59,6 +59,7 @@ def test_ignore_earlier_assistant_and_user_json():
 ])
 def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(agent, "SDK_VERSION", "0.1.27+fixture")
     github_stub(monkeypatch)
     calls = []
     closed = []
@@ -91,6 +92,7 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
         assert record["comments"] == 101 and record["issue_number"] == 1
         assert record["assigned_count"] == 0 and record["attempt_claim_count"] == 1
     assert len({call["session_id"] for call in calls}) == attempts
+    assert details["runtime"]["sdk"] == "openminion==0.1.27+fixture"
     assert details["runtime"]["attempts"] == attempts
     assert details["runtime"]["session_id"] == calls[-1]["session_id"]
     assert details["verification"]["status"] == status

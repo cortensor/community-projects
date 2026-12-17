@@ -44,3 +44,18 @@ def test_duplicate_final_run_is_not_counted_twice(monkeypatch):
     monkeypatch.setattr(verify, "demo", lambda: rows)
     with pytest.raises(ValueError, match="Repeated final run ID"):
         verify.main()
+
+
+def test_wrong_sdk_has_a_recovery_command(monkeypatch):
+    monkeypatch.setattr(verify, "version", lambda package: "0.1.27+fixture")
+    with pytest.raises(SystemExit, match=r"openminion 0.1.27\+fixture.*pip install"):
+        verify.check_environment()
+
+
+def test_missing_sdk_has_a_recovery_command(monkeypatch):
+    def missing(package):
+        raise verify.PackageNotFoundError(package)
+
+    monkeypatch.setattr(verify, "version", missing)
+    with pytest.raises(SystemExit, match=r"Missing openminion.*pip install"):
+        verify.check_environment()

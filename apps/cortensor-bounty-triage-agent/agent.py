@@ -7,6 +7,7 @@ import json
 import re
 import os
 from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 from uuid import uuid4
 from typing import Callable, Literal
@@ -14,6 +15,9 @@ from typing import Callable, Literal
 import httpx
 from openminion import APIRuntime, Agent, OpenMinionConfig, tool
 from pydantic import BaseModel, Field
+
+
+SDK_VERSION = version("openminion")
 
 
 class TriageReport(BaseModel):
@@ -263,7 +267,7 @@ async def run_triage_with_details(
         f"unique_commenters={issue_data['unique_commenters']}"
     )
 
-    emit("[2/4] Booting OpenMinion 0.1.27 APIRuntime (SQLite memory + tool registry)...")
+    emit(f"[2/4] Booting OpenMinion {SDK_VERSION} APIRuntime (SQLite memory + tool registry)...")
     config = build_config()
     base_dir = Path(".openminion")
     runtime = APIRuntime.from_config(
@@ -383,7 +387,7 @@ async def run_triage_with_details(
             "runtime": {
                 "turns": trace,
                 "fetched_at": fetched_at,
-                "sdk": "openminion==0.1.27",
+                "sdk": f"openminion=={SDK_VERSION}",
                 "model": config.providers.openai.model,
                 "tool_scope": "READ_ONLY",
                 "elapsed_seconds": elapsed,

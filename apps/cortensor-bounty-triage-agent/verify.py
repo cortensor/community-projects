@@ -7,10 +7,38 @@ import platform
 import re
 import subprocess
 import sys
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
-from queue_view import render_queue
-from review import render_review
-from triage_queue import ROOT, demo, load_records, rank
+INSTALL = "Run python -m pip install -r requirements.txt in the project environment."
+
+
+def check_environment():
+    pins = Path(__file__).with_name("requirements.txt").read_text(encoding="utf8")
+    for package, expected in re.findall(r"^([\w.-]+)==(\S+)", pins, re.MULTILINE):
+        try:
+            actual = version(package)
+        except PackageNotFoundError:
+            sys.exit(f"FAIL | Missing {package}. {INSTALL}")
+        if actual != expected:
+            sys.exit(f"FAIL | Found {package} {actual}, expected {expected}. {INSTALL}")
+
+
+# Diagnose missing packages before importing the SDK-dependent workflow.
+if __name__ == "__main__":
+    try:
+        check_environment()
+    except OSError as exc:
+        sys.exit(f"FAIL | Cannot read requirements.txt. Restore the project files. {exc}")
+
+try:
+    from queue_view import render_queue
+    from review import render_review
+    from triage_queue import ROOT, demo, load_records, rank
+except ImportError as exc:
+    if __name__ != "__main__":
+        raise
+    sys.exit(f"FAIL | {exc}. {INSTALL}")
 
 SKIP = "#1240 SKIP requires Windows with China Standard Time"
 ZONE_HEADER = "09:30 China Standard Time, UTC instants"
