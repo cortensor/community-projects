@@ -1,0 +1,26 @@
+name: swap-video
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths: [.github/workflows/swap-video.yml]
+permissions:
+  contents: write
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-Godson-droid-repositter
+      - run: |
+          set -eux
+          grep -rl XEXhUsdk2YQ apps/repositter || true
+          grep -rl XEXhUsdk2YQ apps/repositter | xargs -r sed -i 's/XEXhUsdk2YQ/A8kSJLWZbfE/g'
+          rm .github/workflows/swap-video.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "docs(repositter): point demo video to benchmark cut"
+          git push origin HEAD:dev-Godson-droid-repositter
