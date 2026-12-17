@@ -173,9 +173,9 @@ On Windows PowerShell set the same environment variables with $env:OPENMINION_MO
 
 ## How to inspect a verdict
 
-The application fetches public metadata and paginated comments directly. It supplies the issue title, state, assignee count and discussion counts to OpenMinion with the Agent instructions. The model returns a JSON report. The host checks the schema, repository and issue number, retries an invalid reply once, then compares the verdict with independent rules.
+The application fetches public metadata and paginated comments directly. It supplies the issue title, state, assignee count and discussion counts to OpenMinion with the Agent instructions. The model returns a JSON report. The host checks the schema, repository, issue number and SDK completion evidence. It rejects repeated fields in raw JSON, retries an invalid response once and compares the verdict with independent rules. If neither attempt is usable, the CLI prints a labeled fallback and exits with code 2. SDK console messages go to stderr so stdout remains machine-readable.
 
-- **verified** means the model report matches the rules. It does not certify GitHub facts or bounty eligibility.
+- **verified** requires a completed SDK turn with a nonblank run ID, a matching issue and a report consistent with the local rules. It does not certify GitHub facts or bounty eligibility.
 - **conflict** retains the model report and displays the expected rule result for review.
 - **fallback** labels a rule estimate after two unsuccessful parses or mismatched issue identities.
 

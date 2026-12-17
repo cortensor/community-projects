@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from agent import _extract_json_verdict, competition_rules
+from agent import _extract_json_verdict, competition_rules, completed_turn
 
 
 def replay(data):
@@ -12,7 +12,7 @@ def replay(data):
     if not turns or runtime["attempts"] != len(turns):
         raise ValueError("Inconsistent turn count")
     final = turns[-1]
-    if final["run_state"] != "completed" or not final["run_id"]:
+    if not completed_turn(final):
         raise ValueError("Missing completed SDK run")
     if data["verdict_source"] != "LLM (Parsed JSON)":
         raise ValueError("Rule fallback cannot serve as model evidence")

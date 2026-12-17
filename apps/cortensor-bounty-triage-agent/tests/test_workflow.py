@@ -75,7 +75,8 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
         if mode == "fenced":
             body = "default: " + chr(96)*3 + "json\n" + body + "\n" + chr(96)*3
         result = RuntimeTurnResult(id="test", channel="console", target="user", body=body,
-                                 metadata={}, agent_id="default").as_payload()
+                                 metadata={"run_id": f"turn-{len(calls)}", "run_state": "completed"},
+                                 agent_id="default").as_payload()
         if mode == "failed":
             result["run_state"] = "failed"
         return result

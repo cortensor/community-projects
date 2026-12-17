@@ -161,6 +161,22 @@ def create_triage_agent() -> Agent:
     )
 
 
+def completed_turn(turn: dict) -> bool:
+    """Require the same evidence for live decisions and offline replay."""
+    run_id = turn.get("run_id")
+    return turn.get("run_state") == "completed" and isinstance(run_id, str) and bool(run_id.strip())
+
+
+def _unique_fields(pairs: list[tuple[str, object]]) -> dict:
+    # Default JSON decoding silently resolves contradictory keys by order.
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("Repeated field in the model response")
+        fields[key] = value
+    return fields
+
+
 def _extract_json_verdict(obj: object) -> tuple[TriageReport | None, str]:
     """Parse the final assistant response, excluding prompts and old turns."""
     if isinstance(obj, dict):
@@ -187,7 +203,8 @@ def _extract_json_verdict(obj: object) -> tuple[TriageReport | None, str]:
         content = raw.removeprefix("default:").strip()
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.I)
         try:
-            return TriageReport.model_validate_json(candidate), raw
+            decoded = json.loads(candidate, object_pairs_hook=_unique_fields)
+            return TriageReport.model_validate(decoded), raw
         except ValueError:
             pass
     return None, ""
@@ -312,13 +329,13 @@ async def run_triage_with_details(
             facts = turn_result if isinstance(turn_result, dict) else {}
             run_state = facts.get("run_state")
             trace.append({"run_id": facts.get("run_id"), "run_state": run_state})
-            if run_state not in (None, "completed"):
+            if not completed_turn(trace[-1]):
                 parsed = None
             if parsed and (parsed.repo.casefold(), parsed.issue_number) == (repo.casefold(), issue_number):
                 break
             parsed = None
             if attempt == 0:
-                emit("[3/4] Retrying OpenMinion turn for strict JSON output...")
+                emit("[3/4] Retrying for a completed SDK turn with one valid issue report...")
         raw_llm_reply = matched_raw or _extract_raw_reply_text(turn_result)
         comments = int(issue_data.get("comments", 0))
         signals = int(issue_data.get("attempt_claim_count", 0))
@@ -372,7 +389,7 @@ async def run_triage_with_details(
                 "elapsed_seconds": elapsed,
                 "attempts": attempt + 1,
                 "session_id": session_id,
-                "status": "completed",
+                "status": "completed" if completed_turn(trace[-1]) else "unconfirmed",
             },
         }
     finally:

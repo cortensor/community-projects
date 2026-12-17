@@ -3,7 +3,7 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (118 passing tests including dashboard diagnostic failures, offline verification, batch recovery, timeline, dashboard, queue and replay checks)
+- **Test Suite**: `python -m pytest -v` (126 passing tests including CLI evidence, batch recovery, timeline, dashboard, queue and replay checks)
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) runs pytest and offline evidence checks on Ubuntu and Windows
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 
@@ -31,6 +31,12 @@ The initial markdown-oxide #418 batch returned a manual-review result with a Val
 ## Batch recovery check
 
 On December 18 (UTC+8), we disabled model execution in the test harness and refreshed the saved #418 snapshot against public GitHub data. The unchanged issue retained its original run ID. The refreshed timeline still showed PR #609 open and the queue returned Coordinate. Offline tests simulate a timeout after inference and verify that changes to ownership, labels, title, state, comment count or update time invalidate reuse.
+
+## CLI and replay agreement
+
+An offline control using OpenMinion 0.1.27's RuntimeTurnResult.as_payload exposed a gap in our application. With a valid report but no run ID or final state, the CLI previously returned verified while offline replay rejected the record. Both paths now require a completed turn with a nonblank SDK run ID. The message ID alone is insufficient. A raw JSON response with two conflicting verdict fields also fails validation, even when its last value agrees with the local rules. A transport that has already converted JSON to a dictionary cannot preserve duplicate keys.
+
+Run `python -m pytest tests/test_cli_evidence.py -q` for the fixed-response controls, including a clarification, missing metadata and console output. These cases exercise the host contract and do not represent additional live model runs or an upstream bug claim.
 
 ## Reliability notes
 

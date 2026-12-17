@@ -1,0 +1,86 @@
+"""Compare CLI output with replay using real SDK payloads and fixed replies."""
+
+import json
+import sys
+from types import SimpleNamespace
+
+import pytest
+from openminion.services.runtime.ingress.types import RuntimeTurnResult
+
+import agent
+from replay import replay
+
+COMPLETE = {"run_state": "completed", "run_id": "sdk-run"}
+REPORT = json.dumps(
+    dict(
+        repo="demo/repo",
+        issue_number=8,
+        verdict="GO",
+        competition_level="LOW",
+        summary="Reproduce first.",
+    )
+)
+
+
+@pytest.mark.parametrize(
+    "metadata,reply,expected",
+    [
+        (COMPLETE, REPORT, 0),
+        ({}, REPORT, 2),
+        ({"run_state": "completed"}, REPORT, 2),
+        ({"run_id": "sdk-run"}, REPORT, 2),
+        ({"run_state": "completed", "run_id": "   "}, REPORT, 2),
+        (COMPLETE, '{"verdict":"SKIP",' + REPORT[1:], 2),
+        (COMPLETE, "Please restate the task conditions.", 2),
+    ],
+)
+def test_cli_and_replay_agree(monkeypatch, tmp_path, capsys, metadata, reply, expected):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8", "--details"]
+    )
+    issue = dict(title="Example", state="open", comments=0)
+    response = SimpleNamespace(raise_for_status=lambda: None, json=lambda: issue)
+    monkeypatch.setattr(agent.httpx.Client, "get", lambda *args, **kwargs: response)
+
+    def turn(*, payload):
+        print("console noise during turn")
+        return RuntimeTurnResult(
+            id="message-only",
+            channel="console",
+            target="user",
+            body=reply,
+            metadata=metadata,
+            agent_id="default",
+        ).as_payload()
+
+    runtime = SimpleNamespace(run_turn=turn, close=lambda: None)
+    monkeypatch.setattr(agent.APIRuntime, "from_config", lambda **kwargs: runtime)
+    if expected:
+        with pytest.raises(SystemExit) as error:
+            agent.main()
+        assert error.value.code == expected
+    else:
+        agent.main()
+    output = capsys.readouterr()
+    assert "console noise" in output.err
+    result = json.loads(output.out)
+    if expected:
+        assert result["verification"]["status"] == "fallback"
+        assert result["runtime"]["attempts"] == 2
+        with pytest.raises(ValueError):
+            replay(result)
+    else:
+        assert result["verification"]["status"] == "verified"
+        assert replay(result).verdict == "GO"
+
+
+def test_replay_rejects_ambiguous_raw_response_even_if_last_value_matches():
+    from triage_queue import ROOT
+
+    record = json.loads((ROOT / "issue-1236.json").read_text(encoding="utf8"))
+    record["raw_llm_reply"] = record["raw_llm_reply"].replace(
+        "{", '{"issue_number":42,', 1
+    )
+    with pytest.raises(ValueError, match="assistant reply"):
+        replay(record)
