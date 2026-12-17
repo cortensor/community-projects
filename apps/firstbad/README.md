@@ -175,7 +175,7 @@ In the last round on #251, both runs ended without an answer rather than giving 
 | `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS` | `write_test_with_agent` | a token budget large enough for a test-writing loop |
 | OpenMinion itself, release by release | [`demos/openminion_251.py`](src/firstbad/demos/openminion_251.py) | the demo bisects 28 OpenMinion releases |
 
-The field report covers what we learned about each block, including the limits we hit. One finding, `run_state` reading "completed" for unfinished turns, is filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207), with a fix PR open as [openminion#1212](https://github.com/openminion/openminion/pull/1212).
+The field report covers what we learned about each block, including the limits we hit. One finding, `run_state` reading "completed" for unfinished turns, is filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207); the maintainer says that mapping is deliberate. Our PR [openminion#1212](https://github.com/openminion/openminion/pull/1212), under review, proposes an `AgentRunResult.brain_status` convenience field.
 
 ## Limits
 

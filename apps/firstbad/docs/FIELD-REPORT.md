@@ -54,8 +54,9 @@ it. Every run mentioned here is listed in [EVIDENCE.md](EVIDENCE.md).
 
 ### Feedback for OpenMinion, most useful first
 
-1. Report unfinished turns as unfinished: `run_state` is `completed` when `brain_status` is `error` or
-   `waiting_user` (see Bugs Found). At least expose that status on `AgentRunResult`.
+1. Make unfinished turns easier to spot: `run_state` is `completed` when `brain_status` is `error` or
+   `waiting_user` (see Bugs Found). The maintainer says this is deliberate, since run completion is not evidence the
+   work was done; document that next to `run_state`, and consider a `brain_status` field (our PR #1212).
 2. Document the brain budget variables, such as `OPENMINION_BRAIN_MAX_TOTAL_LLM_TOKENS`, next to `Agent`, and say how
    they relate to `timeout_seconds`. We found them by reading the source.
 3. Retry a `subagent(output_type=...)` reply once when it fails validation, as a structured-output helper usually
@@ -80,8 +81,11 @@ it. Every run mentioned here is listed in [EVIDENCE.md](EVIDENCE.md).
 
   In both, `AgentRunResult.run_state` is `completed`. The cause is `_response_run_state` in
   `services/gateway/turn/flow_models.py`, which returns `failed` only when both brain status fields are `error`.
-  Filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207); fix PR
-  [openminion#1212](https://github.com/openminion/openminion/pull/1212) (open, not merged) adds `AgentRunResult.brain_status`.
+  Filed as [openminion#1207](https://github.com/openminion/openminion/issues/1207). The maintainer replied that this
+  mapping is deliberate: run completion is not evidence the requested work was accomplished, and the brain status is
+  already in `result.metadata`. So this is a documentation and usability finding more than a bug. Our PR
+  [openminion#1212](https://github.com/openminion/openminion/pull/1212) (under review, not merged) proposes
+  `AgentRunResult.brain_status` as a convenience projection of that metadata.
 - **Unexplained 300 s stop.** One real run stopped at "turn time limit reached (300s/300s)" with
   `timeout_seconds=600`. Not reproduced, so not filed.
 
