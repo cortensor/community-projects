@@ -1,6 +1,8 @@
 # What We Learned — Actionable OpenMinion 0.1.27 Feedback
 
-## Nine offline comparisons
+<a id="nine-offline-comparisons"></a>
+
+## Ten offline comparisons
 
 After installing the pinned SDK, run `python repro_sdk_matrix.py`. [Windows output](examples/sdk-checks.txt) includes both the inputs and observations. Start with #1236 to follow the [recorded GO decision](examples/issue-1236.json) through to a reproducible experiment. The agent name survives the same save/load operation that drops the vector options.
 
@@ -17,8 +19,9 @@ The live agent calls `APIRuntime.run_turn` and validates one report locally. #12
 | [#1238](https://github.com/openminion/openminion/issues/1238) · Boolean parsing | Native false works. Textual false enables flags and can trigger the unsupported watch path. | Parse explicitly or reject strings at the configuration boundary. |
 | [#1239](https://github.com/openminion/openminion/issues/1239) · Cron | Recomputing one second before a pending run skips an hour. A 180-second stagger produces 180-second gaps on a minute schedule. | Account for pending occurrences and test offsets longer than the interval. |
 | [#1240](https://github.com/openminion/openminion/issues/1240) · Windows time | A 09:30 job runs at 17:30 local time when the zone is omitted. Explicit Shanghai and UTC controls agree with their respective clocks. | Supply an IANA zone and warn when local detection falls back to UTC. |
+| [#1260](https://github.com/openminion/openminion/issues/1260) · Saved runtime settings | Turning off tool schema shortlisting in the saved runtime block leaves it enabled. The reverse edit works. The neighboring context budget changes in both directions of the flag edit. | Check the generated copy in `system.runtime`. For a file you generated from one setting, remove only the duplicate flag before editing the top-level value. Retain deliberate system overrides. |
 
-For #1235 through #1240, `DIFF` means the result differs from the proposed behavior, which maintainers may choose to define differently. A successful exit means controls passed and observations were collected. #1240 prints `SKIP` outside Windows China Standard Time. The script reads the configured zone without changing it.
+For #1235 through #1240 and #1260, `DIFF` means the result differs from the proposed behavior, which maintainers may choose to define differently. A successful exit means controls passed and observations were collected. #1240 prints `SKIP` outside Windows China Standard Time. The script reads the configured zone without changing it.
 
 ## From a GO decision to a reproducible report
 
@@ -33,7 +36,7 @@ On Windows, installed 0.1.27 (Python 3.12) and the [dev source tree](https://git
 
 ### Separate upstream contribution
 
-[LoganZ2 reported #875](https://github.com/openminion/openminion/issues/875). After a [maintainer handoff](https://github.com/openminion/openminion/issues/875#issuecomment-7801936359), QZIRAN contributed [PR #1241](https://github.com/openminion/openminion/pull/1241) to correct six error paths for invalid identity budget settings. [The maintainer confirmed the merge and 18 passing checks](https://github.com/openminion/openminion/issues/875#issuecomment-7806030919). Published-package verification is pending. This contribution is separate from the nine reports above.
+[LoganZ2 reported #875](https://github.com/openminion/openminion/issues/875). After a [maintainer handoff](https://github.com/openminion/openminion/issues/875#issuecomment-7801936359), QZIRAN contributed [PR #1241](https://github.com/openminion/openminion/pull/1241) to correct six error paths for invalid identity budget settings. [The maintainer confirmed the merge and 18 passing checks](https://github.com/openminion/openminion/issues/875#issuecomment-7806030919). Published-package verification is pending. This contribution is separate from the ten reports above.
 
 ## Single-report validation
 

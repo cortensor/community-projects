@@ -1,4 +1,5 @@
 """Offline SDK comparisons. No provider, network, or persistent config required."""
+import json
 import platform
 import sys
 from datetime import datetime, timedelta, timezone
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from openminion import Agent, Handoff, OpenMinionConfig
 from openminion.api.handoff import build_delegate_tool
+from openminion.base.config import build_runtime_config
 from openminion.base.config.io import load_config, save_config
 from openminion.modules.context.knowledge.config import resolve_knowledge_graphs_config
 from openminion.modules.context.knowledge.errors import UnsupportedCapabilityError
@@ -74,6 +76,34 @@ def source(**options):
 
 def provider(cfg):
     return resolve_knowledge_graphs_config(cfg).second_brain.providers["issues"]
+
+
+def runtime_edit():
+    key = "tool_schema_shortlisting_enabled"
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "agents.json"
+        for before, remove_duplicate in ((True, False), (True, True), (False, False)):
+            data = config()
+            data["runtime"] = {key: before, "session_context_token_budget": 3000}
+            cfg = OpenMinionConfig.from_dict(data)
+            save_config(cfg, config_path=str(path))
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            assert saved["runtime"][key] is before
+            saved["runtime"][key] = not before
+            saved["runtime"]["session_context_token_budget"] = 4000
+            mirror = saved.get("system", {}).get("runtime", {})
+            if remove_duplicate:
+                mirror.pop(key, None)
+            path.write_text(json.dumps(saved), encoding="utf-8")
+            loaded = load_config(config_path=str(path))
+            effective = build_runtime_config(loaded, agent_id="default")
+            assert loaded.runtime.session_context_token_budget == 4000
+            observed = effective.runtime.tool_schema_shortlisting_enabled
+            assert loaded.runtime.tool_schema_shortlisting_enabled is observed
+            if remove_duplicate or not before:
+                assert observed is not before
+            print("shortlisting initial", before, "system.runtime copy", mirror.get(key))
+            compare(1260, not before, observed)
 
 
 def isolation():
@@ -176,3 +206,4 @@ if __name__ == "__main__":
     booleans()
     stagger()
     local_time()
+    runtime_edit()
