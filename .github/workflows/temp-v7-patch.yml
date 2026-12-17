@@ -1,0 +1,47 @@
+name: temp-v7-patch
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths: ['.github/workflows/temp-v7-patch.yml']
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-Godson-droid-repositter
+      - name: Patch v7 facts
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          base = pathlib.Path('apps/repositter')
+          core = 'V7 question update 2026-12-17: 102 tests passing, offline evidence verifier 23/23 checks. Repo label semantics preregistered in docs/PREREGISTRATION.md section 9; fresh holdout 54 items, 0 errors: question recall 43.3% (13/30), secondary question recall 73.3% (22/30), docs guard exploratory accuracy 50.0% (27/54). Headline stays v4 taxonomy 81.1% (73/90); v5 mixed negative kept. Full evidence in docs/BENCHMARK.md in https://github.com/Godson-droid/repositter (commit 3ae710a).'
+          notes = {
+              'README.md': core,
+              'STATUS.md': core,
+              'RELEASE.md': core,
+              'BUILDING_BLOCKS_TESTED.md': core,
+              'WHAT_WE_LEARNED.md': core + ' Lesson: secondary-label question recall (73.3%) shows many question items are found under a secondary label, while primary-label recall (43.3%) and the exploratory docs guard (50.0%) stay reported separately, not as the headline.',
+          }
+          head_files = {'README.md', 'BUILDING_BLOCKS_TESTED.md', 'WHAT_WE_LEARNED.md'}
+          for name, note in notes.items():
+              p = base / name
+              t = p.read_text()
+              if name in head_files:
+                  t = t.replace('96 tests passing', '102 tests passing', 1)
+              t = t.replace('96 passing', '102 passing')
+              t = t.replace('21 checks', '23 checks')
+              if 'V7 question update' not in t:
+                  t = t.rstrip() + '\n\n' + note + '\n'
+              p.write_text(t)
+          PY
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm .github/workflows/temp-v7-patch.yml
+          git add apps/repositter/README.md apps/repositter/STATUS.md apps/repositter/RELEASE.md apps/repositter/BUILDING_BLOCKS_TESTED.md apps/repositter/WHAT_WE_LEARNED.md .github/workflows/temp-v7-patch.yml
+          git commit -m "docs(apps): v7 question update for repositter (102 tests, verifier 23, question 43.3%, secondary 73.3%, guard 50%)"
+          git push origin HEAD:dev-Godson-droid-repositter
