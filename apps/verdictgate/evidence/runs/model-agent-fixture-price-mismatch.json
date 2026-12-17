@@ -1,0 +1,172 @@
+{
+  "sha256": "0be943b5cc6c3a52246e016688111813ef43ab5da9a34f2fc0f32e9ff3cfd9ee",
+  "payload": {
+    "schema_version": 1,
+    "run_id": "20261217T124333Z-6fe16459b1e5",
+    "started_at": "2026-12-17T12:43:33.963519Z",
+    "finished_at": "2026-12-17T12:49:30.805098Z",
+    "duration_ms": 356842,
+    "sdk_version": "0.1.25",
+    "inputs": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "source": "fixture",
+      "fixture": "price-mismatch"
+    },
+    "execution": {
+      "mode": "agent",
+      "state": "completed",
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "ollama_version": "0.40.23",
+      "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "sdk_interface": "Agent",
+      "turns": [],
+      "sdk_run_id": "d01b5012a70546699d97bc377a870ef0",
+      "sdk_run_state": "completed",
+      "agent_trace": {
+        "session_id": "20261217T124333Z-6fe16459b1e5",
+        "llm_calls": 11,
+        "input_tokens": 28933,
+        "output_tokens": 782,
+        "tool_results": [
+          {
+            "call_id": "call_uynehndf",
+            "tool_name": "check_verdict_api_health",
+            "source": "native",
+            "ok": true
+          },
+          {
+            "call_id": "call_td9vfbae",
+            "tool_name": "fetch_verdict_catalog",
+            "source": "native",
+            "ok": true
+          },
+          {
+            "call_id": "call_c8es4s75",
+            "tool_name": "probe_verdict_challenge",
+            "source": "native",
+            "ok": true
+          },
+          {
+            "call_id": "call_engzabe9",
+            "tool_name": "record_precheck_review",
+            "source": "native",
+            "ok": true
+          },
+          {
+            "call_id": "call_u91306o9",
+            "tool_name": "record_precheck_review",
+            "source": "native",
+            "ok": true
+          }
+        ]
+      },
+      "model_reply": "verdictgate: The decision made during the precheck review is to hold. This decision is recorded.",
+      "model_decision": "HOLD",
+      "error": null
+    },
+    "tool_calls": [
+      {
+        "name": "check_verdict_api_health",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      },
+      {
+        "name": "fetch_verdict_catalog",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      },
+      {
+        "name": "probe_verdict_challenge",
+        "disposition": "observed",
+        "status": 402,
+        "outcome": "hold",
+        "reason": "terms_mismatch",
+        "decision": null
+      },
+      {
+        "name": "record_precheck_review",
+        "disposition": "accepted",
+        "status": null,
+        "outcome": "hold",
+        "reason": "terms_mismatch",
+        "decision": "HOLD"
+      },
+      {
+        "name": "record_precheck_review",
+        "disposition": "rejected",
+        "status": null,
+        "outcome": "hold",
+        "reason": "terms_mismatch",
+        "decision": "CLEAR"
+      }
+    ],
+    "observations": [
+      {
+        "step": "health",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJvayI6dHJ1ZX0=",
+        "payment_required": []
+      },
+      {
+        "step": "catalog",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJyb3V0ZXMiOiBbeyJtZXRob2QiOiAiUE9TVCIsICJwYXRoIjogIi92MS92ZXJkaWN0IiwgInByaWNlX3VzZCI6ICIwLjAyIiwgImFjY2VwdHMiOiBbeyJhbW91bnQiOiAiMjAwMDAiLCAibmV0d29yayI6ICJlaXAxNTU6ODQ1MyIsICJhc3NldCI6ICIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCAicGF5VG8iOiAiMHgzOGQ0ODg1M2FhNWRhYzUwYWMwYmJmNzNkNjM2NDlmMmZjNGQ3M2RmIiwgInNjaGVtZSI6ICJleGFjdCIsICJtYXhUaW1lb3V0U2Vjb25kcyI6IDYwfV19XX0=",
+        "payment_required": []
+      },
+      {
+        "step": "challenge",
+        "status": 402,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJlcnJvciI6IlBheW1lbnQgcmVxdWlyZWQifQ==",
+        "payment_required": [
+          "eyJ4NDAyVmVyc2lvbiI6IDIsICJyZXNvdXJjZSI6IHsidXJsIjogImh0dHBzOi8vdmVyZGljdGdhdGUuZXhhbXBsZS92MS92ZXJkaWN0In0sICJhY2NlcHRzIjogW3siYW1vdW50IjogIjMwMDAwIiwgIm5ldHdvcmsiOiAiZWlwMTU1Ojg0NTMiLCAiYXNzZXQiOiAiMHg4MzM1ODlmY2Q2ZWRiNmUwOGY0YzdjMzJkNGY3MWI1NGJkYTAyOTEzIiwgInBheVRvIjogIjB4MzhkNDg4NTNhYTVkYWM1MGFjMGJiZjczZDYzNjQ5ZjJmYzRkNzNkZiIsICJzY2hlbWUiOiAiZXhhY3QiLCAibWF4VGltZW91dFNlY29uZHMiOiA2MH1dfQ=="
+        ]
+      }
+    ],
+    "record": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "outcome": "hold",
+      "reason": "terms_mismatch",
+      "detail": "Catalog and HTTP 402 differ on amount_atomic.",
+      "service_alive": true,
+      "catalog": {
+        "amount_atomic": 20000,
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "pay_to": "0x38d48853aa5dac50ac0bbf73d63649f2fc4d73df",
+        "scheme": "exact",
+        "timeout_seconds": 60,
+        "extra": {}
+      },
+      "challenge": {
+        "amount_atomic": 30000,
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "pay_to": "0x38d48853aa5dac50ac0bbf73d63649f2fc4d73df",
+        "scheme": "exact",
+        "timeout_seconds": 60,
+        "extra": {}
+      },
+      "challenge_resource": "https://verdictgate.example/v1/verdict",
+      "differences": [
+        "amount_atomic"
+      ],
+      "payment_made": false,
+      "risk_score": null
+    }
+  }
+}

@@ -1,0 +1,14 @@
+2026-12-17T12:10:51Z
+$ .venv/bin/python -m src.precheck_agent Monad --mode agent --fixture match --ollama-url http://127.0.0.1:11475 --out evidence/runs/model-fixture-match.json
+VerdictGate  |  model-backed  |  fixture/match
+Target Monad  |  budget 25000 atomic USDC  |  OpenMinion 0.1.25
+Provider ollama  |  model qwen2.5:3b
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [workflow_incomplete]
+FAIL-VISIBLE  |  The model did not finish the precheck and record a matching judgment within seven turns.
+Action HOLD  |  observed gate INCOMPLETE  |  workflow_incomplete
+Payment sent: false  |  risk score: null
+Verified by read-back and replay  |  evidence/runs/model-fixture-match.json  |  25.14s
+sha256 6e70ceff0d068258aa84d0acbfd2b7191778d7ebd4d0eedf7c6c1e8838ba3c0d
+Exit 2
+2026-12-17T12:11:16Z

@@ -1,0 +1,21 @@
+2026-12-17T12:40:12+00:00
+$ .venv-facade-check/bin/python -m src.precheck_agent replay evidence/runs/model-agent-fixture-match.json --expect-sha256 33dabce3b46c1286c4474b5554e38dade6c1f9bc998a4948efe36cc0742ed621
+REPLAY VERIFIED  |  fixture/match  |  agent/completed
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+sha256 33dabce3b46c1286c4474b5554e38dade6c1f9bc998a4948efe36cc0742ed621
+$ .venv-facade-check/bin/python -m src.precheck_agent replay evidence/runs/model-live.json --expect-sha256 9bf0c3083168e746228d29b362305f877fbd5f2e0722f998db00a9f873ef828d
+REPLAY VERIFIED  |  live  |  agent/completed
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+sha256 9bf0c3083168e746228d29b362305f877fbd5f2e0722f998db00a9f873ef828d
+$ .venv-facade-check/bin/python -m src.precheck_agent replay evidence/runs/model-fixture-match.json --expect-sha256 5d6925c27bcf0869a28c4468465554a91befb936ebeb6aa32a05fdacdf979b44
+REPLAY VERIFIED  |  fixture/match  |  agent/completed
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+sha256 5d6925c27bcf0869a28c4468465554a91befb936ebeb6aa32a05fdacdf979b44
+$ .venv-facade-check/bin/python -m src.precheck_agent replay evidence/runs/model-fixture-price-mismatch.json --expect-sha256 512f36431772e16d627e6df522eade187becc38a7eaa32078392ccb27c071081
+REPLAY VERIFIED  |  fixture/price-mismatch  |  agent/completed
+Gate HOLD  |  terms_mismatch  |  Catalog and HTTP 402 differ on amount_atomic.
+sha256 512f36431772e16d627e6df522eade187becc38a7eaa32078392ccb27c071081
+$ .venv-facade-check/bin/python -m src.precheck_agent replay evidence/runs/model-agent-fixture-price-mismatch.json --expect-sha256 0be943b5cc6c3a52246e016688111813ef43ab5da9a34f2fc0f32e9ff3cfd9ee
+REPLAY VERIFIED  |  fixture/price-mismatch  |  agent/completed
+Gate HOLD  |  terms_mismatch  |  Catalog and HTTP 402 differ on amount_atomic.
+sha256 0be943b5cc6c3a52246e016688111813ef43ab5da9a34f2fc0f32e9ff3cfd9ee

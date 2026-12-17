@@ -1,0 +1,19 @@
+2026-12-17T12:16:54Z
+$ .venv-check/bin/python -m src.precheck_agent replay evidence/runs/model-live.json --expect-sha256 9bf0c3083168e746228d29b362305f877fbd5f2e0722f998db00a9f873ef828d
+REPLAY VERIFIED  |  live  |  agent/completed
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+sha256 9bf0c3083168e746228d29b362305f877fbd5f2e0722f998db00a9f873ef828d
+$ .venv-check/bin/python -m src.precheck_agent replay evidence/runs/model-fixture-match.json --expect-sha256 5d6925c27bcf0869a28c4468465554a91befb936ebeb6aa32a05fdacdf979b44
+REPLAY VERIFIED  |  fixture/match  |  agent/completed
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+sha256 5d6925c27bcf0869a28c4468465554a91befb936ebeb6aa32a05fdacdf979b44
+$ .venv-check/bin/python -m src.precheck_agent replay evidence/runs/model-fixture-price-mismatch.json --expect-sha256 512f36431772e16d627e6df522eade187becc38a7eaa32078392ccb27c071081
+REPLAY VERIFIED  |  fixture/price-mismatch  |  agent/completed
+Gate HOLD  |  terms_mismatch  |  Catalog and HTTP 402 differ on amount_atomic.
+sha256 512f36431772e16d627e6df522eade187becc38a7eaa32078392ccb27c071081
+$ (cd evidence/legacy && sha256sum -c SHA256SUMS)
+./run-20261204T130856Z-validation-failed.json: OK
+./run-20261204T131815Z-validation-failed.json: OK
+./tool-level-example.json: OK
+echo-attempt.txt: OK
+2026-12-17T12:16:55Z

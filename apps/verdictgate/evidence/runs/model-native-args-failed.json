@@ -1,0 +1,197 @@
+{
+  "sha256": "6e70ceff0d068258aa84d0acbfd2b7191778d7ebd4d0eedf7c6c1e8838ba3c0d",
+  "payload": {
+    "schema_version": 1,
+    "run_id": "20261217T121051Z-71b50fe2dc3e",
+    "started_at": "2026-12-17T12:10:51.548276Z",
+    "finished_at": "2026-12-17T12:11:16.687493Z",
+    "duration_ms": 25139,
+    "sdk_version": "0.1.25",
+    "inputs": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "source": "fixture",
+      "fixture": "match"
+    },
+    "execution": {
+      "mode": "agent",
+      "state": "failed",
+      "provider": "ollama",
+      "model": "qwen2.5:3b",
+      "ollama_version": "0.40.23",
+      "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "sdk_interface": "LLMCTL",
+      "turns": [
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-1",
+          "provider_created_at": "2026-12-17T12:10:53.7409147Z",
+          "latency_ms": 2001,
+          "input_tokens": 341,
+          "output_tokens": 19,
+          "calls": [
+            {
+              "id": "call_jwdh0x3d",
+              "name": "check_verdict_api_health",
+              "decision": null
+            }
+          ],
+          "text": null,
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-2",
+          "provider_created_at": "2026-12-17T12:10:56.395255164Z",
+          "latency_ms": 2647,
+          "input_tokens": 411,
+          "output_tokens": 18,
+          "calls": [
+            {
+              "id": "call_1qgb7ibi",
+              "name": "fetch_verdict_catalog",
+              "decision": null
+            }
+          ],
+          "text": null,
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-3",
+          "provider_created_at": "2026-12-17T12:10:59.971286667Z",
+          "latency_ms": 3571,
+          "input_tokens": 502,
+          "output_tokens": 27,
+          "calls": [
+            {
+              "id": "call_j49pcknf",
+              "name": "probe_verdict_challenge",
+              "decision": null
+            }
+          ],
+          "text": null,
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-4",
+          "provider_created_at": "2026-12-17T12:11:03.947387838Z",
+          "latency_ms": 3972,
+          "input_tokens": 558,
+          "output_tokens": 44,
+          "calls": [
+            {
+              "id": "call_5zuqqsoy",
+              "name": "probe_verdict_challenge",
+              "decision": null
+            }
+          ],
+          "text": "It seems there was an issue with the tool call. Let's retry the challenge step.",
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-5",
+          "provider_created_at": "2026-12-17T12:11:08.402278328Z",
+          "latency_ms": 4447,
+          "input_tokens": 614,
+          "output_tokens": 45,
+          "calls": [
+            {
+              "id": "call_ae8cqyy6",
+              "name": "probe_verdict_challenge",
+              "decision": null
+            }
+          ],
+          "text": "It seems there was an issue with the previous tool call. Let's retry the challenge step.",
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-6",
+          "provider_created_at": "2026-12-17T12:11:12.876539051Z",
+          "latency_ms": 4469,
+          "input_tokens": 670,
+          "output_tokens": 44,
+          "calls": [
+            {
+              "id": "call_sr3m2q8o",
+              "name": "probe_verdict_challenge",
+              "decision": null
+            }
+          ],
+          "text": "It seems there is an issue with the tool invocation. Let's retry the challenge step.",
+          "error": null
+        },
+        {
+          "request_id": "20261217T121051Z-71b50fe2dc3e-7",
+          "provider_created_at": "2026-12-17T12:11:16.684403843Z",
+          "latency_ms": 3802,
+          "input_tokens": 726,
+          "output_tokens": 34,
+          "calls": [],
+          "text": "It seems there is an issue with the challenge amount provided. Let's retry with the correct parameters. Could you please provide the correct challenge amount based on the catalog?",
+          "error": null
+        }
+      ],
+      "sdk_run_id": null,
+      "sdk_run_state": null,
+      "model_reply": null,
+      "model_decision": null,
+      "error": "The model did not finish the precheck and record a matching judgment within seven turns."
+    },
+    "tool_calls": [
+      {
+        "name": "check_verdict_api_health",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      },
+      {
+        "name": "fetch_verdict_catalog",
+        "disposition": "observed",
+        "status": 200,
+        "outcome": "incomplete",
+        "reason": "workflow_incomplete",
+        "decision": null
+      }
+    ],
+    "observations": [
+      {
+        "step": "health",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJvayI6dHJ1ZX0=",
+        "payment_required": []
+      },
+      {
+        "step": "catalog",
+        "status": 200,
+        "latency_ms": 0,
+        "error": null,
+        "body_b64": "eyJyb3V0ZXMiOiBbeyJtZXRob2QiOiAiUE9TVCIsICJwYXRoIjogIi92MS92ZXJkaWN0IiwgInByaWNlX3VzZCI6ICIwLjAyIiwgImFjY2VwdHMiOiBbeyJhbW91bnQiOiAiMjAwMDAiLCAibmV0d29yayI6ICJlaXAxNTU6ODQ1MyIsICJhc3NldCI6ICIweDgzMzU4OWZjZDZlZGI2ZTA4ZjRjN2MzMmQ0ZjcxYjU0YmRhMDI5MTMiLCAicGF5VG8iOiAiMHgzOGQ0ODg1M2FhNWRhYzUwYWMwYmJmNzNkNjM2NDlmMmZjNGQ3M2RmIiwgInNjaGVtZSI6ICJleGFjdCIsICJtYXhUaW1lb3V0U2Vjb25kcyI6IDYwfV19XX0=",
+        "payment_required": []
+      }
+    ],
+    "record": {
+      "target": "Monad",
+      "budget_atomic": 25000,
+      "outcome": "incomplete",
+      "reason": "workflow_incomplete",
+      "detail": "No terminal precheck result yet.",
+      "service_alive": true,
+      "catalog": {
+        "amount_atomic": 20000,
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "pay_to": "0x38d48853aa5dac50ac0bbf73d63649f2fc4d73df",
+        "scheme": "exact",
+        "timeout_seconds": 60,
+        "extra": {}
+      },
+      "challenge": null,
+      "challenge_resource": null,
+      "differences": [],
+      "payment_made": false,
+      "risk_score": null
+    }
+  }
+}

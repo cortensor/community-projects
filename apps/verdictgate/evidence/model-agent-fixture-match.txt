@@ -1,0 +1,19 @@
+2026-12-17T12:31:19Z
+$ .venv/bin/python -m src.precheck_agent Monad --mode agent --fixture match --ollama-url http://127.0.0.1:11475 --out evidence/runs/model-agent-fixture-match.json
+VerdictGate  |  model-backed  |  fixture/match
+Target Monad  |  budget 25000 atomic USDC  |  OpenMinion 0.1.25
+Provider ollama  |  model qwen2.5:3b  |  OpenMinion Agent
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [workflow_incomplete]
+  probe_verdict_challenge      observed  HTTP 402  [terms_match]
+  record_precheck_review       accepted  decision=CLEAR  [terms_match]
+Gate CLEAR  |  terms_match  |  Catalog and HTTP 402 terms match within the atomic USDC budget.
+Catalog quote 20000 atomic  |  eip155:8453  |  exact
+402 quote 20000 atomic  |  eip155:8453  |  exact
+Model judgment CLEAR  |  OpenMinion Agent  |  8 SDK model calls, 389 output tokens
+SDK run completed  |  b33b1b8e94de4ea18b3cac1c66fc8703
+Payment sent: false  |  risk score: null
+Verified by read-back and replay  |  evidence/runs/model-agent-fixture-match.json  |  282.18s
+sha256 33dabce3b46c1286c4474b5554e38dade6c1f9bc998a4948efe36cc0742ed621
+Exit 0
+2026-12-17T12:36:04Z

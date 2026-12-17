@@ -1,0 +1,20 @@
+2026-12-17T12:43:31Z
+$ .venv-facade-check/bin/python -m src.precheck_agent Monad --mode agent --fixture price-mismatch --ollama-url http://127.0.0.1:11475 --agent-timeout 480 --out evidence/runs/model-agent-fixture-price-mismatch.json
+VerdictGate  |  model-backed  |  fixture/price-mismatch
+Target Monad  |  budget 25000 atomic USDC  |  OpenMinion 0.1.25
+Provider ollama  |  model qwen2.5:3b  |  OpenMinion Agent
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [workflow_incomplete]
+  probe_verdict_challenge      observed  HTTP 402  [terms_mismatch]
+  record_precheck_review       accepted  decision=HOLD  [terms_mismatch]
+  record_precheck_review       rejected  decision=CLEAR  [terms_mismatch]
+Gate HOLD  |  terms_mismatch  |  Catalog and HTTP 402 differ on amount_atomic.
+Catalog quote 20000 atomic  |  eip155:8453  |  exact
+402 quote 30000 atomic  |  eip155:8453  |  exact
+Model judgment HOLD  |  OpenMinion Agent  |  11 SDK model calls, 782 output tokens
+SDK run completed  |  d01b5012a70546699d97bc377a870ef0
+Payment sent: false  |  risk score: null
+Verified by read-back and replay  |  evidence/runs/model-agent-fixture-price-mismatch.json  |  356.84s
+sha256 0be943b5cc6c3a52246e016688111813ef43ab5da9a34f2fc0f32e9ff3cfd9ee
+Exit 1
+2026-12-17T12:49:31Z

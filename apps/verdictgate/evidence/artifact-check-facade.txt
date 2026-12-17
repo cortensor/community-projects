@@ -1,0 +1,48 @@
+2026-12-17T12:54:24Z
+$ .venv-facade-check/bin/python -m pip --no-cache-dir check
+No broken requirements found.
+$ .venv-facade-check/bin/python -m unittest discover -s tests
+............................
+----------------------------------------------------------------------
+Ran 28 tests in 0.030s
+
+OK
+$ PYTHONPATH=. .venv-facade-check/bin/python .local/facade-round2/verify_delivery.py
+Application source uses no openminion.modules imports.
+Local links checked in 10 handoff documents.
+All 34 originally checked evidence files are byte-identical.
+agent-fixture-match: Agent/completed, CLEAR, 282.18s, digest and replay verified.
+agent-fixture-price-mismatch: Agent/completed, HOLD, 356.84s, digest and replay verified.
+live: LLMCTL/completed, CLEAR, 10.07s, digest and replay verified.
+fixture-match: LLMCTL/completed, CLEAR, 19.07s, digest and replay verified.
+fixture-price-mismatch: LLMCTL/completed, HOLD, 10.55s, digest and replay verified.
+All 10 current-format archives passed integrity replay, including recorded failures.
+Historical model output-validation archive count: 2.
+Credential-pattern checks passed for public text and decoded live observations.
+Wrote SHA256SUMS for 68 release files.
+$ sha256sum --quiet -c evidence/SHA256SUMS
+All listed release file hashes passed.
+2026-12-17T12:50:40Z
+$ .venv-facade-check/bin/python demo/render.py
+Renderer exited 0.
+$ ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate:format=duration,size -of default=noprint_wrappers=1 demo/verdictgate.mp4
+codec_name=h264
+width=1600
+height=900
+r_frame_rate=24/1
+duration=126.000000
+size=1455421
+$ ffmpeg -hide_banner -v error -threads 1 -i demo/verdictgate.mp4 -map 0:v:0 -f null -
+Full video decode passed.
+2026-12-17T12:47:03Z
+$ .venv-facade-check/bin/python -m src.precheck_agent Monad --fixture match --budget-atomic 19999 --out .local/facade-round2/verified-budget-hold.json
+VerdictGate  |  tool-only  |  fixture/match
+Target Monad  |  budget 19999 atomic USDC  |  OpenMinion 0.1.25
+  check_verdict_api_health     observed  HTTP 200  [workflow_incomplete]
+  fetch_verdict_catalog        observed  HTTP 200  [budget_exceeded]
+Gate HOLD  |  budget_exceeded  |  Catalog quote exceeds the atomic USDC budget. Probe skipped.
+Catalog quote 20000 atomic  |  eip155:8453  |  exact
+Payment sent: false  |  risk score: null
+Verified by read-back and replay  |  .local/facade-round2/verified-budget-hold.json  |  0.00s
+sha256 15f6d1728925d301f9c43a90de567f1faaf637535a699980c8090e10ac778a65
+Exit 1
