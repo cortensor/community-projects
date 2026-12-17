@@ -1,0 +1,61 @@
+﻿version: "2.0"
+levels:
+  low_max: 25
+  moderate_max: 50
+  high_max: 75
+
+rules:
+  low_liquidity_critical:
+    threshold_usd: 50000
+    points: 30
+    description: "Combined top-5 pool liquidity below $50,000"
+  low_liquidity_warn:
+    threshold_usd: 250000
+    points: 15
+    description: "Combined top-5 pool liquidity below $250,000"
+
+  holder_concentration_critical:
+    threshold_pct: 50.0
+    points: 25
+    description: "Top 10 untagged holders own more than 50% of supply"
+  holder_concentration_warn:
+    threshold_pct: 30.0
+    points: 10
+    description: "Top 10 untagged holders own more than 30% of supply"
+
+  young_top_pool:
+    threshold_hours: 72.0
+    points: 15
+    description: "Primary liquidity pool is less than 72 hours old"
+
+  abnormal_vol_liq_ratio:
+    threshold_ratio: 15.0
+    points: 10
+    description: "24h volume exceeds 15x top-5 pool liquidity (wash/spike risk)"
+
+  low_gt_score:
+    threshold_score: 50.0
+    points: 15
+    description: "GeckoTerminal score below 50"
+
+  unverified_market_cap:
+    points: 5
+    description: "CoinGecko verified market cap is null/unverified"
+
+  active_mint_authority:
+    points: 25
+    description: "Solana on-chain mintAuthority is still active (supply can be inflated)"
+
+  active_freeze_authority:
+    points: 20
+    description: "Solana on-chain freezeAuthority is still active (wallets can be frozen)"
+
+  jupiter_price_gap_critical:
+    threshold_pct: 3.0
+    points: 20
+    description: "Executable $1,000 Jupiter quote deviates >3.0% from CoinGecko spot price"
+
+  jupiter_price_gap_warn:
+    threshold_pct: 1.5
+    points: 10
+    description: "Executable $1,000 Jupiter quote deviates >1.5% from CoinGecko spot price"
