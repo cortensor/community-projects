@@ -1,5 +1,25 @@
 # What We Learned — Actionable OpenMinion 0.1.27 Feedback
 
+## Nine offline comparisons
+
+After installing the pinned SDK, run `python repro_sdk_matrix.py`. [Windows output](examples/sdk-checks.txt) includes both the inputs and observations. Start with #1236 to follow the [recorded GO decision](examples/issue-1236.json) through to a reproducible experiment. The agent name survives the same save/load operation that drops the vector options.
+
+The live agent calls `APIRuntime.run_turn` and validates one report locally. #1218 tests that contract against the higher-level SDK. The registry check also runs the project's decorated GitHub tool against a fixture. The remaining cases isolate SDK behavior with synthetic inputs. None of these comparisons invokes a model or counts toward the 53 application tests.
+
+| Report | Controlled observation on 0.1.27 | Practical recommendation |
+|---|---|---|
+| [#1218](https://github.com/openminion/openminion/issues/1218) · Single report | Swapping two reports in an array changes the accepted verdict. | Reject valid JSON of the wrong shape before attempting text recovery. |
+| [#1233](https://github.com/openminion/openminion/issues/1233) · Tool arguments | Page 3 maps to index 2 directly and index 1 through the registry. | Pass validated arguments to the handler once. |
+| [#1234](https://github.com/openminion/openminion/issues/1234) · Tool results | Scores survive while provider names and endpoints disappear. Renaming both keys preserves the records. | Clarify filtering rules and provide a documented way to return public identifiers. |
+| [#1235](https://github.com/openminion/openminion/issues/1235) · Handoff | Both completed and failed targets return positive success and verification flags. | Distinguish delivery from target success. Check the target state before accepting work. |
+| [#1236](https://github.com/openminion/openminion/issues/1236) · Persistence | Both dictionary modes and a temporary file reset enabled, search size and batch size. | Include vector settings in serialization and verify a round trip. |
+| [#1237](https://github.com/openminion/openminion/issues/1237) · Isolation | Editing an export changes two independent retrieval budgets from 5 to 17. Editing the input changes both to 21. | Copy nested provider settings on import and export. |
+| [#1238](https://github.com/openminion/openminion/issues/1238) · Boolean parsing | Native false works. Textual false enables flags and can trigger the unsupported watch path. | Parse explicitly or reject strings at the configuration boundary. |
+| [#1239](https://github.com/openminion/openminion/issues/1239) · Cron | Recomputing one second before a pending run skips an hour. A 180-second stagger produces 180-second gaps on a minute schedule. | Account for pending occurrences and test offsets longer than the interval. |
+| [#1240](https://github.com/openminion/openminion/issues/1240) · Windows time | A 09:30 job runs at 17:30 local time when the zone is omitted. Explicit Shanghai and UTC controls agree with their respective clocks. | Supply an IANA zone and warn when local detection falls back to UTC. |
+
+For #1235 through #1240, `DIFF` means the result differs from the proposed behavior, which maintainers may choose to define differently. A successful exit means controls passed and observations were collected. #1240 prints `SKIP` outside Windows China Standard Time. The script reads the configured zone without changing it.
+
 ## Single-report validation
 
 [Upstream report #1218](https://github.com/openminion/openminion/issues/1218) covers the single-report contract in OpenMinion 0.1.27. Run `python repro_output_shape.py` alongside `agent.py`. This experiment uses a fixed runtime reply and the real public `Agent.run` and `Agent.run_stream` methods with our Pydantic `TriageReport`. It isolates SDK parsing from provider variability. No model service or credentials are needed.
@@ -15,7 +35,7 @@
 
 The SDK selected a nested object in eight of the twelve controlled calls. This counts chosen fixtures, not the frequency of errors from live providers. Pydantic itself rejects every array for the single-report schema. The SDK recovery step looks for an object after validation fails, even when the entire reply is already a JSON array.
 
-The application uses `APIRuntime.run_turn` directly. Its earlier parser rejected JSON array strings but treated Python lists as message histories. Only an explicit `messages` history ending in an assistant message now takes that route. A report must also match the requested issue and repository. This is an application-side change. The upstream report is awaiting maintainer review.
+The application uses `APIRuntime.run_turn` directly. Its earlier parser rejected JSON array strings but treated Python lists as message histories. Only an explicit `messages` history ending in an assistant message now takes that route. A report must also match the requested issue and repository. This is an application-side change. [A maintainer confirmed the behavior](https://github.com/openminion/openminion/issues/1218#issuecomment-7793793172) and asked us to hold SDK implementation pending coordination with #1169.
 
 ## Earlier configuration findings
 

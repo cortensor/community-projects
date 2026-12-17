@@ -33,6 +33,10 @@ python replay.py current.json
 
 Replay checks internal consistency offline. It cannot authenticate an endpoint or reconstruct earlier GitHub activity. A fresh run may differ. Review local captures before sharing because they include public issue excerpts and a session ID. Published fixtures omit these fields.
 
+## Reproduce nine SDK reports offline
+
+After [setup](#setup--run), run `python repro_sdk_matrix.py`. For the GO decision on #1236, compare vector settings before and after saving a temporary config. See the [observations and recommendations](WHAT_WE_LEARNED.md#nine-offline-comparisons) or [captured Windows output](examples/sdk-checks.txt). The timezone case skips on other platforms.
+
 ## Can a batch be mistaken for one verdict?
 
 [OpenMinion issue #1218](https://github.com/openminion/openminion/issues/1218) · [Offline reproduction](repro_output_shape.py) · [Results and scope](WHAT_WE_LEARNED.md#single-report-validation)
