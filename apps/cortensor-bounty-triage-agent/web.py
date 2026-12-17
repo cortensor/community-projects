@@ -305,6 +305,12 @@ HTML_PAGE = """<!DOCTYPE html>
     .finding-list { font-size: 15px; line-height: 1.65; color: #e2e8f0; }
     .finding-list code { background: #1e293b; padding: 2px 6px; border-radius: 5px; color: #7dd3fc; font-size: 14px; }
     .hidden { display: none; }
+    .secondary-btn:disabled { opacity:.65; cursor:wait; }
+    .checks {margin-top:16px; padding-top:14px; border-top:1px solid var(--border)}
+    .checks summary {cursor:pointer; font-weight:700; color:#8bd9ff}
+    .checks pre {max-height:230px; overflow:auto; font-size:12px}
+    #checkSummary {margin-top:10px; font-size:14px; font-weight:700}
+    #checkDetails {margin-top:8px; font-size:13px}
     .recordings {display:flex; align-items:center; justify-content:space-between; gap:12px;
       flex-wrap:wrap; background:#132338; border:1px solid #33567c; padding:14px 20px;
       border-radius:12px; margin-bottom:18px; color:#cbd5e1;}
@@ -364,9 +370,6 @@ HTML_PAGE = """<!DOCTYPE html>
           Check the public timeline for related pull requests
         </label>
         <button id="runBtn" class="primary-btn" onclick="runTriage()">Run Live OpenMinion Triage Agent</button>
-        <button id="testBtn" class="secondary-btn" onclick="runTests()">Run Local Pytest Suite</button>
-        <button id="reproBtn" class="secondary-btn" onclick="runRepro()">Run Live SDK Bug Repro (repro_sdk_finding.py)</button>
-
         <div class="pipeline">
           <div id="step1" class="step"><span class="dot"></span><span>1. @tool fetch_github_issue + comments (READ_ONLY)</span></div>
           <div id="step2" class="step"><span class="dot"></span><span>2. Boot OpenMinion APIRuntime + SQLite memory</span></div>
@@ -374,9 +377,16 @@ HTML_PAGE = """<!DOCTYPE html>
           <div id="step4" class="step"><span class="dot"></span><span>4. Validate Pydantic TriageReport &amp; rule consistency</span></div>
         </div>
 
-        <div id="pytestPanel" class="hidden" style="margin-top: 16px;">
-          <h2>Pytest Verification</h2>
-          <pre id="pytestOutput" style="font-size: 13px;"></pre>
+        <div class="checks">
+          <strong>Offline checks</strong> · No API key needed
+          <button id="verifyBtn" class="secondary-btn" onclick="runCheck('verify')">Verify recorded runs and SDK findings</button>
+          <button id="testBtn" class="secondary-btn" onclick="runCheck('pytest')">Run Local Pytest Suite</button>
+          <button id="reproBtn" class="secondary-btn" onclick="runCheck('repro')">Reproduce SDK configuration issues</button>
+          <div id="checkSummary" role="status" aria-live="polite"></div>
+          <details id="checkDetails" class="hidden">
+            <summary>Inspect command output</summary>
+            <pre id="checkOutput"></pre>
+          </details>
         </div>
       </div>
 
@@ -387,7 +397,7 @@ HTML_PAGE = """<!DOCTYPE html>
         </div>
 
         <h2 id="traceHeading">2. Live OpenMinion Runtime Trace</h2>
-        <div id="consoleBox" class="console-box">Ready. Click "Run Local Pytest Suite" or "Run Live OpenMinion Triage Agent" to execute a real end-to-end run.</div>
+        <div id="consoleBox" class="console-box">Choose a recorded snapshot above or start a live run with a configured model.</div>
 
         <div id="resultPanel" class="hidden">
           <div id="verifyBanner" class="verify-banner"></div>
@@ -431,7 +441,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <strong>Finding #1 (Silent Model Drop):</strong> Setting <code>model</code> under <code>agents.default</code> in <code>OpenMinionConfig.from_dict()</code> is silently ignored and falls back to <code>providers.openai.model = "gpt-4.1-mini"</code>. Workaround: set <code>providers.openai.model</code>.<br/>
           <strong>Finding #2 (Onboarding &amp; Ergonomics):</strong> <code>APIRuntime.from_config()</code> requires keyword-only <code>config=</code>, <code>home_root=</code>, <code>data_root=</code>, does not implement <code>async with</code>, and uses <code>run_turn(payload=...)</code>.
         </div>
-        <pre id="reproOutput"># Click "Run Live SDK Bug Repro" to execute repro_sdk_finding.py live
+        <pre id="reproOutput"># Select "Reproduce SDK configuration issues" to run this check
 from openminion import OpenMinionConfig
 # Expected: my-custom-model | Observed: gpt-4.1-mini (silent fallback)</pre>
       </div>
@@ -687,32 +697,33 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       document.getElementById('resultPanel').classList.remove('hidden');
     }
 
-    async function runRepro() {
-      const btn = document.getElementById('reproBtn');
-      btn.disabled = true;
-      btn.textContent = 'Running repro_sdk_finding.py...';
+    async function runCheck(name) {
+      const buttons = document.querySelectorAll('.checks button');
+      const message = document.getElementById('checkSummary');
+      const details = document.getElementById('checkDetails');
+      const output = document.getElementById('checkOutput');
+      buttons.forEach(btn => btn.disabled = true);
+      details.classList.add('hidden');
+      details.open = false;
+      output.textContent = '';
+      message.style.color = '#8bd9ff';
+      message.textContent = 'Running ' + name + ' locally…';
       try {
-        const res = await fetch('/api/repro');
+        const res = await fetch('/api/' + name, {cache: 'no-store'});
         const data = await res.json();
-        document.getElementById('reproOutput').textContent = '$ python repro_sdk_finding.py\\n' + data.output;
+        if (!res.ok) throw new Error(data.error || 'Check unavailable');
+        const ok = data.returncode === 0;
+        message.style.color = ok ? '#4ade80' : '#fcd34d';
+        message.textContent = data.summary;
+        output.textContent = data.output;
+        details.classList.remove('hidden');
+        details.open = !ok;
+        if (name === 'repro') document.getElementById('reproOutput').textContent = data.output;
+      } catch (error) {
+        message.style.color = '#fcd34d';
+        message.textContent = 'Could not complete ' + name + '. ' + error.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Run Live SDK Bug Repro (repro_sdk_finding.py)';
-      }
-    }
-
-    async function runTests() {
-      const btn = document.getElementById('testBtn');
-      btn.disabled = true;
-      btn.textContent = 'Running pytest...';
-      try {
-        const res = await fetch('/api/pytest');
-        const data = await res.json();
-        document.getElementById('pytestOutput').textContent = data.output;
-        document.getElementById('pytestPanel').classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Run Local Pytest Suite';
+        buttons.forEach(btn => btn.disabled = false);
       }
     }
   </script>
@@ -770,6 +781,37 @@ def _run_job(job_id: str, repo: str, issue: int, check_prs: bool = False) -> Non
             JOBS[job_id]["error"] = str(exc)
 
 
+CHECKS = {
+    "/api/pytest": ["-m", "pytest", "-q", "--tb=short"],
+    "/api/repro": ["repro_sdk_finding.py"],
+    "/api/verify": ["verify.py"],
+}
+
+
+def local_check(path: str) -> dict:
+    root = Path(__file__).resolve().parent
+    proc = subprocess.run(
+        [sys.executable, "-X", "utf8", *CHECKS[path]],
+        cwd=root, capture_output=True, encoding="utf-8", errors="replace",
+        timeout=260 if path == "/api/verify" else 90,
+    )
+    output = proc.stdout + proc.stderr
+    for folder, token in [(root, "<project>"), (Path(sys.prefix), "<python>"), (Path.home(), "<home>")]:
+        for value in (str(folder), folder.as_posix()):
+            if folder != folder.parent:
+                output = output.replace(value, token)
+    lines = output.strip().splitlines()
+    if proc.returncode:
+        summary = f"Check failed (exit {proc.returncode}). Inspect the output below."
+    elif path == "/api/pytest":
+        summary = lines[-1] if lines else "Tests completed."
+    elif path == "/api/verify":
+        summary = " · ".join(line for line in lines if line.startswith(("Replay |", "SDK |", "#1240 SKIP")))
+    else:
+        summary = "Configuration comparison finished. Inspect the observed SDK behavior."
+    return {"returncode": proc.returncode, "output": output, "summary": summary}
+
+
 class TriageHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:
         return
@@ -803,30 +845,13 @@ class TriageHandler(BaseHTTPRequestHandler):
                 self._send_json(recorded_runs())
             except (ValueError, TypeError, KeyError, OSError):
                 self._send_json({"error": "Recorded evidence failed validation."}, status=422)
-        elif path == "/api/pytest":
-            proc = subprocess.run(
-                [sys.executable, "-X", "utf8", "-m", "pytest", "-v", "--tb=short"],
-                cwd=Path(__file__).resolve().parent,
-                capture_output=True,
-                encoding="utf-8",
-                text=True,
-                timeout=30,
-            )
-            cleaned = (proc.stdout + proc.stderr).replace(
-                str(Path(__file__).resolve().parent),
-                "<workspace>/cortensor-agent",
-            )
-            self._send_json({"returncode": proc.returncode, "output": cleaned})
-        elif path == "/api/repro":
-            proc = subprocess.run(
-                [sys.executable, "-X", "utf8", "repro_sdk_finding.py"],
-                cwd=Path(__file__).resolve().parent,
-                capture_output=True,
-                encoding="utf-8",
-                text=True,
-                timeout=15,
-            )
-            self._send_json({"returncode": proc.returncode, "output": proc.stdout + proc.stderr})
+        elif path in CHECKS:
+            try:
+                self._send_json(local_check(path))
+            except subprocess.TimeoutExpired:
+                self._send_json({"error": "Timed out. Retry from the project directory."}, status=504)
+            except OSError:
+                self._send_json({"error": "Could not start the local Python process."}, status=500)
         elif path.startswith("/api/triage/status/"):
             job_id = path.rsplit("/", 1)[-1]
             with JOBS_LOCK:

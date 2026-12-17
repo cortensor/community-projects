@@ -149,3 +149,55 @@ def test_fallback_skips_optional_timeline_and_stays_unranked(local, monkeypatch)
         json={"repo": "openminion/openminion", "issue": 1268, "check_prs": True},
     )
     assert response.json() == {"verification": {"status": "fallback"}}
+
+
+def test_diagnostic_summary_and_path_cleanup(local, monkeypatch):
+    def fake_run(cmd, **kwargs):
+        assert "-q" in cmd and "-v" not in cmd
+        return web.subprocess.CompletedProcess(
+            cmd, 0, f"{web.Path.home()}/local/notes\n3 passed in 1.01s\n", ""
+        )
+
+    monkeypatch.setattr(web.subprocess, "run", fake_run)
+    result = local.get("/api/pytest").json()
+    assert result["summary"] == "3 passed in 1.01s"
+    assert str(web.Path.home()) not in result["output"]
+
+
+def test_verify_summary_explains_platform_skip(local, monkeypatch):
+    def fake_run(cmd, **kwargs):
+        assert cmd[-1] == "verify.py"
+        return web.subprocess.CompletedProcess(
+            cmd,
+            0,
+            "Replay | 9 distinct final runs | 8 issues\n"
+            "#1240 SKIP requires Windows with China Standard Time\n"
+            "SDK | 19 of 20 reports reproduced the recorded behavior\n",
+            "",
+        )
+
+    monkeypatch.setattr(web.subprocess, "run", fake_run)
+    summary = local.get("/api/verify").json()["summary"]
+    assert "19 of 20" in summary and "#1240 SKIP" in summary
+
+
+def test_diagnostic_failures_do_not_display_pass(local, monkeypatch):
+    def fake_run(cmd, **kwargs):
+        return web.subprocess.CompletedProcess(
+            cmd, 1, "partial output", "verification failed"
+        )
+
+    monkeypatch.setattr(web.subprocess, "run", fake_run)
+    result = local.get("/api/verify").json()
+    assert result["returncode"] == 1
+    assert "Check failed" in result["summary"]
+    assert "verification failed" in result["output"]
+
+
+def test_diagnostic_timeout_is_visible_and_retryable(local, monkeypatch):
+    def fake_run(cmd, **kwargs):
+        raise web.subprocess.TimeoutExpired(cmd, kwargs["timeout"])
+
+    monkeypatch.setattr(web.subprocess, "run", fake_run)
+    result = local.get("/api/repro")
+    assert result.status_code == 504 and "Timed out" in result.json()["error"]
