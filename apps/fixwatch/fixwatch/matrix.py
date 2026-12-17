@@ -14,7 +14,7 @@ from .verdict import verdict, vkey
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 RELEASES = json.loads((ROOT / "releases.json").read_text())
-INSTALL_ERRORS = (subprocess.CalledProcessError, OSError)  # OSError: uv missing, venv path problems
+INSTALL_ERRORS = (subprocess.CalledProcessError, OSError, runner.HashMismatch)  # OSError: uv missing, venv path problems, download failed
 _dev_error: list[Exception] = []  # a failed dev install is not retried for every issue in this process
 
 

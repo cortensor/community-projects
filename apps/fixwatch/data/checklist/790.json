@@ -1,0 +1,45 @@
+{
+  "issue": 790,
+  "title": "tools: the prompt truncates every tool output string at a fixed 1200 chars, and agent_loop_tool_result_max_chars does not govern it",
+  "checklist_source": "https://github.com/openminion/openminion/issues/790#issuecomment-7057974755",
+  "check": "checks/790.py",
+  "check_tests": "Renders a constructed 359,999-char stdout ActionResult and a small one through the installed `action_result_to_tool_message` and passes when the big body carries truncation facts kept=1200/total=359999 and the small one has no `truncation` key.",
+  "items": [
+    {
+      "item": "Identify an installed version containing #802",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "A truncated real tool result reaches the provider request with accurate bounds",
+      "status": "partial",
+      "note": "Accurate per-field facts (outputs.stdout, kept 1200, total 359999) appear in the converter body from 0.1.24, but the result is constructed, not a real tool run, and no provider request is built."
+    },
+    {
+      "item": "Usable references where claimed",
+      "status": "gap",
+      "note": "Reference hints are not inspected."
+    },
+    {
+      "item": "Untruncated ordinary neighbour unchanged",
+      "status": "partial",
+      "note": "The small result has no `truncation` key; its body is not otherwise compared, and only at converter level."
+    },
+    {
+      "item": "Error and approval neighbours",
+      "status": "gap",
+      "note": "No error or approval result is rendered."
+    },
+    {
+      "item": "Image (screenshot vision attachment) neighbour",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "faust-dark's counts-marker proposal on the shared converter",
+      "status": "hold",
+      "note": "Held until #721 is delivered or an explicit handoff is agreed (comment 7027741231); #802 explicitly does not authorise it."
+    }
+  ],
+  "overall": "partial"
+}

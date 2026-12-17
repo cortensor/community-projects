@@ -1,0 +1,50 @@
+{
+  "issue": 825,
+  "title": "context: RepoMapCache.refresh drops all subdirectory symbols and returns empty symbols after save_to/load_from",
+  "checklist_source": "https://github.com/openminion/openminion/issues/825#issuecomment-7079653007",
+  "check": "checks/825.py",
+  "check_tests": "Builds a temp repo with top.py and pkg/sub.py, runs installed RepoMapCache.refresh, save_to/load_from and refresh again, and checks both return top_fn and SubClass by name.",
+  "items": [
+    {
+      "item": "Record package/version/source identity, distinguishing installed package from source checkout",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge aa7d5b6b."
+    },
+    {
+      "item": "Nested subdirectory symbols returned by refresh",
+      "status": "covered",
+      "note": "0.1.25+ output refresh=['SubClass','top_fn'] shows the pkg/sub.py symbol through the installed wheel."
+    },
+    {
+      "item": "Unchanged files keep symbols after save_to/load_from then refresh",
+      "status": "covered",
+      "note": "0.1.25+ output loaded_refresh=['SubClass','top_fn']; 0.1.23-0.1.24 returned []."
+    },
+    {
+      "item": "Root-relative paths for nested files (root-to-subroot)",
+      "status": "gap",
+      "note": "The check compares symbol names only and deliberately ignores paths."
+    },
+    {
+      "item": "Direct vs cached build_repo_map_section equality",
+      "status": "gap",
+      "note": "build_repo_map_section is never called; only a direct builder.parse sanity check is done."
+    },
+    {
+      "item": "Parser-version and legacy hash-only cache invalidation",
+      "status": "gap",
+      "note": "No parser_version change or legacy cache file is tested."
+    },
+    {
+      "item": "File changes and deletions handled",
+      "status": "gap",
+      "note": "Files are not modified or deleted between refreshes."
+    },
+    {
+      "item": "Supported parse-only builder path",
+      "status": "gap",
+      "note": "Only AstRepoMapBuilder is used; a generic parse-only RepoMapBuilder is not exercised."
+    }
+  ],
+  "overall": "partial"
+}

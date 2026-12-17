@@ -1,0 +1,45 @@
+{
+  "issue": 769,
+  "title": "[0.1.22] Runtime bootstrap fails on Windows (WinError 206) because browser-playwright artifact dirs are created under the CWD even when no browser tool is used",
+  "checklist_source": "https://github.com/openminion/openminion/issues/769#issuecomment-6944321014",
+  "check": "checks/769.py",
+  "check_tests": "On Linux CI, runs `config init --provider echo`, then one echo `Agent.run('hi')` (context-managed, so closed) from a shallow `<tmp>/project/deep` CWD, and passes when no `browser-playwright` directory exists anywhere under the temp home and the turn returned text.",
+  "items": [
+    {
+      "item": "Identify an official package version containing #772 and record the installed version/path",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Init and close an echo runtime and run an agent without browser use: startup succeeds without creating unused browser artifact directories",
+      "status": "covered",
+      "note": "0.1.22 shows project/deep/.openminion/browser-playwright created; 0.1.23-0.1.27 and dev create none and the turn completes. This is unused-directory creation on Linux only."
+    },
+    {
+      "item": "Do that on the affected native Windows setup (default MAX_PATH, ~190-char CWD) or a clearly described equivalent deep workspace",
+      "status": "gap",
+      "note": "Golden runs are ubuntu-latest and the CWD is only two levels under the temp dir, so neither native Windows nor path-length qualification (WinError 206) is exercised. This is the maintainer's #1217 point."
+    },
+    {
+      "item": "On first explicit browser use, required directories are created at configured/workspace-relative locations",
+      "status": "gap",
+      "note": "No browser tool is ever invoked."
+    },
+    {
+      "item": "Genuine or controlled directory failure stays visible before launch, with no registered instance or silent fallback root",
+      "status": "gap",
+      "note": "No directory failure is injected or provoked."
+    },
+    {
+      "item": "Browser output paths/containment and instance cleanup remain intact",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Distinguish native results from synthetic errno injection and retain the separator-failure qualification",
+      "status": "gap",
+      "note": "Neither native Windows nor errno injection is run, and the separator failure is not addressed."
+    }
+  ],
+  "overall": "partial"
+}

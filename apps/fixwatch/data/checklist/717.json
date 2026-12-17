@@ -1,0 +1,50 @@
+{
+  "issue": 717,
+  "title": "Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn",
+  "checklist_source": "https://github.com/openminion/openminion/issues/717#issuecomment-7006573155",
+  "check": "checks/717.py",
+  "check_tests": "A local 127.0.0.1 OpenAI-compatible server answers the first chat request with 429 + Retry-After: 2; one Agent.run through the installed openai provider; FIXED when the second request arrives at least ~1.8s after the first and the turn succeeds.",
+  "items": [
+    {
+      "item": "Identify an artifact/version containing the #795 merge",
+      "status": "partial",
+      "note": "Golden results flip to FIXED at 0.1.24 per wheel version. The check itself prints no artifact identity or import path; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI)."
+    },
+    {
+      "item": "Numeric Retry-After hint is waited when it fits the inherited deadline, via installed transport->retry->routing",
+      "status": "covered",
+      "note": "Real HTTP 429 with Retry-After: 2 through Agent.run; the gap is 2.00s on 0.1.24+ versus 0.30s on 0.1.20-0.1.23, and the turn returns 'ok'."
+    },
+    {
+      "item": "HTTP-date Retry-After hints",
+      "status": "gap",
+      "note": "Only a numeric seconds value is sent."
+    },
+    {
+      "item": "No-deadline and too-long hints refuse without sleeping or sending early, returning the rate-limit error",
+      "status": "gap",
+      "note": "Only a short hint that fits is tried; no hint longer than the deadline and no call outside a deadline scope."
+    },
+    {
+      "item": "Fallback routing order and fallback.on filter preserved",
+      "status": "gap",
+      "note": "A single openai route with no fallback is configured."
+    },
+    {
+      "item": "Cancellation during the wait",
+      "status": "gap",
+      "note": "The turn is never cancelled."
+    },
+    {
+      "item": "Error and usage facts unchanged",
+      "status": "gap",
+      "note": "No ProviderError facts or usage/telemetry are inspected; the output reports requests=4 for one limited answer without explaining the extra calls."
+    },
+    {
+      "item": "Cross-turn/controller cooldown",
+      "status": "hold",
+      "note": "Maintainer: cross-turn cooldown in #759/#760 'remains a separate held design'."
+    }
+  ],
+  "overall": "partial"
+}

@@ -1,0 +1,50 @@
+{
+  "issue": 826,
+  "title": "session: diff_session_branches hashes session_id/timestamps into refs and carry_forward_branch_fields drops summary refs",
+  "checklist_source": "https://github.com/openminion/openminion/issues/826#issuecomment-7061087787",
+  "check": "checks/826.py",
+  "check_tests": "In an in-memory installed SQLiteSessionStore, diffs two empty sessions and a source vs its carried-forward child and requires summary/working_state to be \"same\".",
+  "items": [
+    {
+      "item": "Identify installed version/source binding",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge ad8b999c."
+    },
+    {
+      "item": "Child-local summary freshness after carry-forward (based_on_seq=0)",
+      "status": "gap",
+      "note": "The child's based_on_seq or needs_summary_update is not inspected."
+    },
+    {
+      "item": "Structural reference equality in diff_session_branches",
+      "status": "partial",
+      "note": "0.1.24+ shows empty-vs-empty and source-vs-child report same; base_ref/delta_refs, added_or_removed and summary_long cases are not tested."
+    },
+    {
+      "item": "Field allowlist refused before child creation",
+      "status": "gap",
+      "note": "Docstring: the validation defects are not checked; no empty/str/dict fields input is sent."
+    },
+    {
+      "item": "Ref-only working state (state_inline=None) preserved",
+      "status": "gap",
+      "note": "The source only has state_inline; no state_ref-only state is carried."
+    },
+    {
+      "item": "Source/target isolation, including missing-session errors",
+      "status": "gap",
+      "note": "Missing source/target sessions and orphan child creation are not tested."
+    },
+    {
+      "item": "sessctl branch-diff / branch-carry-forward CLI behaviour",
+      "status": "gap",
+      "note": "Only the Python API is called."
+    },
+    {
+      "item": "Preserve failure, no-write, permission and cleanup assertions",
+      "status": "gap",
+      "note": "None of these neighbours is exercised."
+    }
+  ],
+  "overall": "partial"
+}

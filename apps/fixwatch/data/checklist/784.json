@@ -1,0 +1,45 @@
+{
+  "issue": 784,
+  "title": "freshness: a verb-plus-tool-noun message skips classification and proceeds with the neutral contract",
+  "checklist_source": "https://github.com/openminion/openminion/issues/784#issuecomment-6982923719",
+  "check": "checks/784.py",
+  "check_tests": "Calls the installed private matcher `_direct_tool_request_name` on four prose messages (two plain, two dotted) and on `tool time now`, passing when the prose all returns None and the explicit form returns `time`.",
+  "items": [
+    {
+      "item": "Record the published version and artifact/source identity containing #787",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Installed artifact uses the explicit-form-only bypass",
+      "status": "covered",
+      "note": "From 0.1.24 all four verb-prose messages, including dotted `use file.read documentation ...`, return None while `tool time now` returns `time` (0.1.22/0.1.23 return tool names)."
+    },
+    {
+      "item": "Exercise the actual entry fallback for dotted verb prose, reaching the classifier",
+      "status": "gap",
+      "note": "Only the matcher function is called; no entry fallback, classifier or provider seam runs."
+    },
+    {
+      "item": "Explicit tool syntax neighbour through the entry path",
+      "status": "partial",
+      "note": "Asserted at matcher level only (`tool time now` -> `time`)."
+    },
+    {
+      "item": "Valid typed entry contract and empty continuation neighbours",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Record whether evidence uses a controlled or live provider",
+      "status": "gap",
+      "note": "No provider at all; this is component evidence and nothing here is real-model evidence."
+    },
+    {
+      "item": "Existing entry behaviour and error/cancellation contracts unchanged",
+      "status": "gap",
+      "note": "Not exercised."
+    }
+  ],
+  "overall": "partial"
+}

@@ -1,0 +1,50 @@
+{
+  "issue": 821,
+  "title": "fetch URL policy crashes or misclassifies malformed IPv6 URLs, invalid/zero ports, and embedded whitespace or control characters",
+  "checklist_source": "https://github.com/openminion/openminion/issues/821#issuecomment-7061141627",
+  "check": "checks/821.py",
+  "check_tests": "Calls the installed core_http fetch provider on four malformed URLs (non-numeric port, embedded space, unclosed IPv6 bracket, port 99999) and passes when every one returns error code INVALID_URL without raising.",
+  "items": [
+    {
+      "item": "Bind the installed version to the delivered source (#822)",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Malformed IPv6 refused before DNS or connection",
+      "status": "partial",
+      "note": "`http://[::1/x` returns INVALID_URL from 0.1.24 (ValueError on 0.1.23); DNS/connection absence is not instrumented and the redirect Location form is not tested."
+    },
+    {
+      "item": "Invalid ports refused before DNS or connection",
+      "status": "partial",
+      "note": "`:abc` (private hosts allowed) and `:99999` (not allowed) return INVALID_URL; port 0 and the other allow_private_hosts combinations are not tested."
+    },
+    {
+      "item": "Embedded whitespace/control characters refused",
+      "status": "partial",
+      "note": "Only an embedded space is tested; no newline/control byte and no redirect Location."
+    },
+    {
+      "item": "Valid encoded-path and supported-port neighbours still accepted",
+      "status": "gap",
+      "note": "No valid URL is fetched."
+    },
+    {
+      "item": "Redirect handling",
+      "status": "gap",
+      "note": "No redirect is exercised."
+    },
+    {
+      "item": "SSRF/private-host policy unchanged",
+      "status": "gap",
+      "note": "No private-host block or allow case is asserted."
+    },
+    {
+      "item": "Failure, permission, replay and cleanup neighbours preserved",
+      "status": "gap",
+      "note": "Not exercised."
+    }
+  ],
+  "overall": "partial"
+}

@@ -1,0 +1,45 @@
+{
+  "issue": 947,
+  "title": "sessions continue: add --last for the most recent active session",
+  "checklist_source": "https://github.com/openminion/openminion/issues/947#issuecomment-7406035649",
+  "check": "checks/947.py",
+  "check_tests": "Checks `sessions continue --help` defines a --last option line and that `sessions continue src-1 --last --agent main --dry-run` is refused (non-zero, no traceback) with the 'use --last without a source session' message.",
+  "items": [
+    {
+      "item": "Identify the released version/artifact containing this delivery (#948, 968fe5b3)",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity, only the version label (FIXED from 0.1.26); from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds the version to commit 968fe5b3."
+    },
+    {
+      "item": "--last with inferred agent and with explicit --agent selects the latest active session",
+      "status": "gap",
+      "note": "Only the help line is checked; no session is ever selected."
+    },
+    {
+      "item": "Archived sessions are excluded from --last",
+      "status": "gap",
+      "note": "No sessions exist in the check's store."
+    },
+    {
+      "item": "Source plus --last refused without creating sessions/events",
+      "status": "partial",
+      "note": "Refusal rc=2 with the #948 message is shown; that no sessions/events were created is not asserted."
+    },
+    {
+      "item": "Missing source / missing agent refused without side effects",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Same-target refusal without side effects",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Explicit-source and --dry-run neighbors unchanged",
+      "status": "gap",
+      "note": "No valid explicit-source or dry-run continuation is run."
+    }
+  ],
+  "overall": "partial"
+}

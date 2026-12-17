@@ -1,0 +1,40 @@
+{
+  "issue": 950,
+  "title": "memory: re-superseding an already-superseded record raises raw sqlite3.IntegrityError instead of InvalidArgumentError",
+  "checklist_source": "https://github.com/openminion/openminion/issues/950#issuecomment-7398197098",
+  "check": "checks/950.py",
+  "check_tests": "Reporter's repro on the installed SQLiteMemoryStore: supersede old by new, then re-supersede old by newer with no expected_scope, and expect InvalidArgumentError instead of sqlite3.IntegrityError.",
+  "items": [
+    {
+      "item": "Identify the released version and installed artifact containing this commit (merge 8f721b64)",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity, only the version label (FIXED from 0.1.26); from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds the version to merge 8f721b64."
+    },
+    {
+      "item": "Guarded supersession refuses an already-superseded row with a typed error",
+      "status": "covered",
+      "note": "Output on 0.1.26+ is InvalidArgumentError 'supersession records are stale'; 0.1.24/0.1.25 raise sqlite3.IntegrityError."
+    },
+    {
+      "item": "Guarded supersession refuses deleted and invalidated rows",
+      "status": "gap",
+      "note": "Only the already-superseded case is exercised."
+    },
+    {
+      "item": "Refusal preserves rows and artifacts",
+      "status": "gap",
+      "note": "Durable state after the refusal is not read back."
+    },
+    {
+      "item": "Ordinary supersession succeeds",
+      "status": "partial",
+      "note": "The first supersede runs without error, but the resulting rows are not asserted."
+    },
+    {
+      "item": "Exact expected-scope replay keeps original error facts and writes no duplicate",
+      "status": "gap",
+      "note": "expected_scope is never passed."
+    }
+  ],
+  "overall": "partial"
+}

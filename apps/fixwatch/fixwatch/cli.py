@@ -264,6 +264,11 @@ def cmd_doctor(a) -> None:
     print("wrote data/diagnostics.json")
 
 
+def cmd_checklist(a) -> None:
+    from .checklist import write
+    print(f"wrote {write().name}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="fixwatch", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -290,6 +295,7 @@ def main() -> None:
     sm.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     sm.set_defaults(fn=cmd_summarize)
     sub.add_parser("doctor", help="openminion doctor in each cached venv -> data/diagnostics.json").set_defaults(fn=cmd_doctor)
+    sub.add_parser("checklist", help="checks mapped to each issue's remaining checklist -> CHECKLIST_MAP.md").set_defaults(fn=cmd_checklist)
     sub.add_parser("site", help="static dashboard of the golden results -> site/index.html").set_defaults(fn=cmd_site)
     a = p.parse_args()
     a.fn(a)

@@ -1,0 +1,45 @@
+{
+  "issue": 766,
+  "title": "storage: empty storage.path (\"\") in agents.json resolves to data_root directory and fails with sqlite3.OperationalError",
+  "checklist_source": "https://github.com/openminion/openminion/issues/766#issuecomment-6905605594",
+  "check": "checks/766.py",
+  "check_tests": "Calls the installed `resolve_database_path(\"\")` and `resolve_database_path(None)` with an env dict and passes when both resolve to the same path.",
+  "items": [
+    {
+      "item": "Record released version, install source, Python/OS and imported package location in a clean environment",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Load an agents.json with storage.path=\"\", bootstrap and close the actual APIRuntime, and verify the SQLite file is <data_root>/state/openminion.db",
+      "status": "partial",
+      "note": "Only the resolver is called: from 0.1.23 '' resolves to <tmp>/.openminion/state/openminion.db, but no agents.json is loaded, no APIRuntime is bootstrapped or closed, and no SQLite file is checked."
+    },
+    {
+      "item": "Omitted-path behaviour unchanged",
+      "status": "partial",
+      "note": "resolve_database_path(None) is computed as the comparison baseline (same state/openminion.db path), resolver-level only, no bootstrap."
+    },
+    {
+      "item": "Whitespace-only and spaced filenames remain valid filenames",
+      "status": "gap",
+      "note": "Not exercised; the check docstring says whitespace-only values are not checked."
+    },
+    {
+      "item": "Explicit relative/absolute/Path values unchanged",
+      "status": "gap",
+      "note": "No explicit path value is resolved."
+    },
+    {
+      "item": "Existing relative/default containment refusal and absolute-path policy intact",
+      "status": "gap",
+      "note": "No containment case is run."
+    },
+    {
+      "item": "Record commands/results and cleanup; distinguish installed-package evidence from source, PostgreSQL and live-provider checks",
+      "status": "partial",
+      "note": "Runs are installed-wheel only with no provider or PostgreSQL, but cleanup and commands are not recorded beyond rc and one output line."
+    }
+  ],
+  "overall": "partial"
+}

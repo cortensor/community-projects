@@ -1,0 +1,45 @@
+{
+  "issue": 803,
+  "title": "AgentOutputValidationError reports \"Invalid JSON\" when the recovered JSON object fails the schema",
+  "checklist_source": "https://github.com/openminion/openminion/issues/803#issuecomment-7031034907",
+  "check": "checks/803.py",
+  "check_tests": "Calls the installed private `Agent._coerce_output('agent: {\"sentiment\": \"neutral\"}')` and passes when validation_error.errors() is exactly [missing ('summary',)].",
+  "items": [
+    {
+      "item": "Record the installed version/artifact",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Wrapped schema-invalid JSON through actual Agent.run reports the missing field",
+      "status": "partial",
+      "note": "From 0.1.24 the error is [missing summary] (json_invalid on 0.1.23), but via `_coerce_output` directly, not Agent.run with a controlled runtime."
+    },
+    {
+      "item": "Raw schema-invalid JSON keeps its schema error",
+      "status": "gap",
+      "note": "Not run."
+    },
+    {
+      "item": "Non-JSON text keeps its original parse error",
+      "status": "gap",
+      "note": "Not run."
+    },
+    {
+      "item": "Chained cause is the reported ValidationError and raw_text is unchanged",
+      "status": "gap",
+      "note": "Neither __cause__ nor raw_text is inspected."
+    },
+    {
+      "item": "Healthy structured output (wrapped and raw) still parses",
+      "status": "gap",
+      "note": "No healthy case is run."
+    },
+    {
+      "item": "Closure disposition",
+      "status": "hold",
+      "note": "Maintainer recorded the acceptance 'for maintainer release closeout' and left the issue open (comment 7131361381)."
+    }
+  ],
+  "overall": "partial"
+}

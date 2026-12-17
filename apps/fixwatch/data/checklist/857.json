@@ -1,0 +1,40 @@
+{
+  "issue": 857,
+  "title": "session: SQLiteSessionStore(\":memory:\").close() leaks temporary storage directory on disk",
+  "checklist_source": "https://github.com/openminion/openminion/issues/857#issuecomment-7217190421",
+  "check": "checks/857.py",
+  "check_tests": "Points tempfile at a private dir, constructs installed SQLiteSessionStore(\":memory:\"), closes it once and checks the openminion-session-store-* dir it created is gone.",
+  "items": [
+    {
+      "item": "Identify the package version/artifact",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge 73bf8bdf."
+    },
+    {
+      "item": "Memory store create/close removes its owned temp root",
+      "status": "covered",
+      "note": "0.1.25+ output: temp dir removed on close; 0.1.24 left the dir."
+    },
+    {
+      "item": "Repeated close is safe/idempotent",
+      "status": "gap",
+      "note": "close() is called only once."
+    },
+    {
+      "item": "Owned construction-failure cleanup preserving the original exception",
+      "status": "gap",
+      "note": "Docstring: the init-failure half of #871 is not tested."
+    },
+    {
+      "item": "Caller-supplied persistent paths preserved",
+      "status": "gap",
+      "note": "Only \":memory:\" is constructed; no supplied path or hybrid store is checked."
+    },
+    {
+      "item": "Deletion failure followed by a later explicit close",
+      "status": "gap",
+      "note": "No deletion failure is injected."
+    }
+  ],
+  "overall": "partial"
+}

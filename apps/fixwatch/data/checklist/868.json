@@ -1,0 +1,45 @@
+{
+  "issue": 868,
+  "title": "Security repair child scope overwrites concurrently committed task metadata",
+  "checklist_source": "https://github.com/openminion/openminion/issues/868#issuecomment-7371423641",
+  "check": "checks/868.py",
+  "check_tests": "With two installed TaskManagers on one SQLite DB and a proxy forcing the interleaving (checkpoint stubbed), enters/exits security_repair_child_scope and checks a peer field written on entry and one written during cleanup survive and the binding is cleared.",
+  "items": [
+    {
+      "item": "Identify an official wheel/sdist containing #964 and verify artifact/version provenance",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge c80605e1. FIXED from 0.1.26, BUG on 0.1.25."
+    },
+    {
+      "item": "Two managers on one SQLite DB: peer field preserved on entry",
+      "status": "covered",
+      "note": "0.1.26+ output keys include peer_field after entry; 0.1.25 erased it."
+    },
+    {
+      "item": "Peer field preserved on cleanup",
+      "status": "covered",
+      "note": "0.1.26+ keeps peer_exit committed during cleanup; 0.1.25 erased it. Interleaving is forced through a proxy, not real concurrency."
+    },
+    {
+      "item": "Newer child binding preserved on cleanup",
+      "status": "gap",
+      "note": "The peer never writes a newer security_repair_child binding; only unrelated fields are written."
+    },
+    {
+      "item": "Normal and failing child cleanup",
+      "status": "partial",
+      "note": "Normal exit clears the binding; no exception is raised inside the scope, so failing-child cleanup is not shown."
+    },
+    {
+      "item": "Checkpoint/parent/target/workspace identity preserved",
+      "status": "gap",
+      "note": "The checkpoint is stubbed and the binding's identity fields are not inspected."
+    },
+    {
+      "item": "Read-only review restrictions enforced",
+      "status": "gap",
+      "note": "No child call or read-only/worktree restriction is exercised."
+    }
+  ],
+  "overall": "partial"
+}

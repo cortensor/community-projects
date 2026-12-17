@@ -1,0 +1,40 @@
+{
+  "issue": 874,
+  "title": "gateway: omitting default_channel in agents.json raises RuntimeError even when channel_authenticity mode=warn",
+  "checklist_source": "https://github.com/openminion/openminion/issues/874#issuecomment-7240770819",
+  "check": "checks/874.py",
+  "check_tests": "Generates an echo-provider config with the installed CLI, removes default_channel, runs Agent.run(\"hi\"), and checks from_dict parses omitted to \"console\" while explicit \"\" stays \"\".",
+  "items": [
+    {
+      "item": "Identify an installed version containing the #864 commit",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge 13ba201c."
+    },
+    {
+      "item": "Original programmatic APIRuntime/Agent omitted-channel case runs",
+      "status": "covered",
+      "note": "0.1.25+ Agent.run(\"hi\") completes in warn mode with omitted default_channel; 0.1.24 raised invalid_channel. Uses the echo provider, which suffices for this config path."
+    },
+    {
+      "item": "Explicit console/cli behaviour unchanged",
+      "status": "gap",
+      "note": "Neither an explicit \"console\" nor \"cli\" value is configured or run."
+    },
+    {
+      "item": "Explicit empty/invalid configuration refusal unchanged",
+      "status": "partial",
+      "note": "from_dict keeps explicit \"\" as \"\", but no run confirms it is still refused, and null/False/list/dict values are not tested."
+    },
+    {
+      "item": "Required/signature-invalid channel denial retained",
+      "status": "gap",
+      "note": "No enforce-mode or signature-invalid channel case is run."
+    },
+    {
+      "item": "Runtime cleanup neighbours retained",
+      "status": "gap",
+      "note": "Only the context manager exit occurs; cleanup is not asserted."
+    }
+  ],
+  "overall": "partial"
+}

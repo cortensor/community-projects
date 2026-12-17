@@ -8,6 +8,7 @@ Check contract (every script in checks/ follows it):
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import platform
@@ -17,12 +18,19 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 CACHE = Path(os.environ.get("FIXWATCH_CACHE", Path.home() / ".cache" / "fixwatch"))
 DEV_SPEC = "openminion @ git+https://github.com/OpenMinion/openminion@dev"
 TAIL = 1500
+WHEELS = Path(__file__).resolve().parent.parent / "data" / "wheels.json"  # PyPI sha256 per release, from `fixwatch wheels`
+SHA_MARKER = ".fixwatch-wheel-sha256"  # sha256 of the wheel file this venv was installed from
+
+
+class HashMismatch(Exception):
+    """The downloaded wheel is not the file PyPI's metadata names, or there is no PyPI hash to check it against."""
 
 
 @dataclass
@@ -33,6 +41,7 @@ class Run:
     stdout_tail: str
     stderr_tail: str
     output_sha256: str
+    installed_sha256: str | None = None  # None: dev (see dev_commit) or a result stored before installs were verified
 
 
 def _python(venv: Path) -> Path:
@@ -70,7 +79,8 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
     venv = CACHE / "venvs" / version
     py = _python(venv)
     done = venv / ".fixwatch-ready"
-    if done.exists() and not refresh:
+    ready = done.exists() and (version == "dev" or (venv / SHA_MARKER).exists())  # older venvs: verify once
+    if ready and not refresh:
         return py
     venv.parent.mkdir(parents=True, exist_ok=True)
     lock = venv.parent / f"{version}.lock"
@@ -87,18 +97,55 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
                 lock.unlink(missing_ok=True)  # stale lock from a killed process
             time.sleep(2)
     try:
-        if refresh or not done.exists():
+        ready = done.exists() and (version == "dev" or (venv / SHA_MARKER).exists())
+        if refresh or not ready:
             done.unlink(missing_ok=True)
             if not py.exists():
                 _run_holding(["uv", "venv", "-q", "-p", "3.12", str(venv)], lock)
-            spec = DEV_SPEC if version == "dev" else f"openminion=={version}"
-            again = ["--refresh-package", "openminion", "--reinstall-package", "openminion"] if refresh else []
-            _run_holding(["uv", "pip", "install", "-q", "--python", str(py), *again, spec], lock)
+            if version == "dev":
+                again = ["--refresh-package", "openminion", "--reinstall-package", "openminion"] if refresh else []
+                _run_holding(["uv", "pip", "install", "-q", "--python", str(py), *again, DEV_SPEC], lock)
+            else:
+                with tempfile.TemporaryDirectory(prefix="fixwatch-wheel-") as d:
+                    wheel, sha = fetch_wheel(version, Path(d))
+                    # the verified local file, not a name uv resolves again; reinstall replaces a pre-marker install
+                    _run_holding(["uv", "pip", "install", "-q", "--python", str(py),
+                                  "--reinstall-package", "openminion", str(wheel)], lock)
+                (venv / SHA_MARKER).write_text(sha + "\n", encoding="utf-8")
             done.touch()
     finally:
         os.close(fd)
         lock.unlink(missing_ok=True)
     return py
+
+
+def fetch_wheel(version: str, dest: Path) -> tuple[Path, str]:
+    """Download the release's py3-none-any wheel and check its sha256 against data/wheels.json."""
+    w = (json.loads(WHEELS.read_text(encoding="utf-8")) if WHEELS.exists() else {}).get(version)
+    if not w:
+        raise HashMismatch(f"no PyPI sha256 for openminion {version} in data/wheels.json: run `fixwatch wheels`")
+    # PyPI's documented short URL for a file: /packages/<python tag>/<first letter>/<project>/<filename>
+    url = f"https://files.pythonhosted.org/packages/py3/o/openminion/{w['filename']}"
+    for attempt in range(3):  # urlopen does not retry the way uv did
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                data = r.read()
+            break
+        except (OSError, http.client.HTTPException) as e:  # IncompleteRead is not an OSError
+            if attempt == 2:
+                raise OSError(f"download failed for {w['filename']}: {e!r}") from e
+            time.sleep(5)
+    sha = hashlib.sha256(data).hexdigest()
+    if sha != w["sha256"]:
+        raise HashMismatch(f"sha256 mismatch for {w['filename']}: downloaded {sha}, PyPI metadata {w['sha256']}")
+    (dest / w["filename"]).write_bytes(data)
+    return dest / w["filename"], sha
+
+
+def installed_sha256(py: Path) -> str | None:
+    """sha256 of the wheel file the venv was installed from, as checked by fetch_wheel. None for dev."""
+    m = py.parent.parent / SHA_MARKER
+    return m.read_text(encoding="utf-8").strip() if m.exists() else None
 
 
 def installed_version(py: Path) -> str:
@@ -171,7 +218,7 @@ def run_once(script: Path, version: str, timeout: int = 300) -> Run:
             out, err = scrub(fo.read(), tmp), scrub(fe.read(), tmp)
         rc, err = (124, "TIMEOUT") if rc is None else (rc, err)
     return Run(version, rc, round(time.monotonic() - t, 2), tail(out), tail(err),
-               hashlib.sha256((out + err).encode()).hexdigest()[:16])
+               hashlib.sha256((out + err).encode()).hexdigest()[:16], installed_sha256(py))
 
 
 def run_check(script: Path, version: str, repeats: int = 3, timeout: int = 300) -> list[Run]:

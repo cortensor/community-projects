@@ -1,0 +1,50 @@
+{
+  "issue": 752,
+  "title": "cli: bare `openminion replay` crashes with AttributeError instead of usage",
+  "checklist_source": "https://github.com/openminion/openminion/issues/752#issuecomment-6908350114",
+  "check": "checks/752.py",
+  "check_tests": "Runs bare `python -m openminion replay` from the installed wheel and passes when it exits 2 with `usage:` on stderr and no `Traceback`.",
+  "items": [
+    {
+      "item": "Identify a published version containing #753 and record the clean install's Python/OS, import path and installed version",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Python/OS and import path are not printed; binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Bare `openminion replay` exits 2 with usage naming `replay_command` on stderr",
+      "status": "covered",
+      "note": "0.1.23-0.1.27 and dev print rc=2 and 'the following arguments are required: replay_command'; 0.1.21/0.1.22 show the AttributeError."
+    },
+    {
+      "item": "Stdout stays empty and no traceback appears",
+      "status": "partial",
+      "note": "The check asserts no `Traceback` in stderr but never asserts stdout is empty."
+    },
+    {
+      "item": "No config/runtime/DB construction for the rejected invocation",
+      "status": "gap",
+      "note": "The check does not snapshot the filesystem or OPENMINION_HOME before/after the call."
+    },
+    {
+      "item": "`replay --help`, missing-required-argument behaviour and valid subcommands retained",
+      "status": "gap",
+      "note": "Only the bare group invocation is run; no help or subcommand path is exercised."
+    },
+    {
+      "item": "A sibling group's bare-group rejection contract retained",
+      "status": "gap",
+      "note": "No sibling group (e.g. `sessions`) is invoked."
+    },
+    {
+      "item": "Record exact commands, exit codes, outputs and no-side-effect evidence",
+      "status": "partial",
+      "note": "The result stores rc and the last stderr line per run; full outputs and side-effect evidence are not recorded."
+    },
+    {
+      "item": "Closure disposition",
+      "status": "hold",
+      "note": "Maintainer recorded the bounded acceptance 'for the maintainer's closure pass' and left the issue open (comment 7409151878)."
+    }
+  ],
+  "overall": "partial"
+}

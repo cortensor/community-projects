@@ -1,0 +1,50 @@
+{
+  "issue": 913,
+  "title": "runtime: persist audit events and record kill-switch interventions",
+  "checklist_source": "https://github.com/openminion/openminion/issues/913#issuecomment-7328282018",
+  "check": "checks/913.py",
+  "check_tests": "Calls runtime_manager.kill_switch() with no active turns on an echo-config APIRuntime, closes it, and checks a fresh APIRuntime reads an intervention_issued event with policy_ref kill_switch from the durable ControlPlaneAuditLog.",
+  "items": [
+    {
+      "item": "Use an installed published package containing this fix (#914 merge 01c20e5c)",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity, only the version label (FIXED from 0.1.25); from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds the version to merge 01c20e5c."
+    },
+    {
+      "item": "Manager kill with zero traces records the aggregate event, read back after restart",
+      "status": "partial",
+      "note": "Output shows the aggregate intervention_issued (policy_ref kill_switch) read back via ControlPlaneAuditLog by a new APIRuntime opened after the first was closed; the restart is in the same process."
+    },
+    {
+      "item": "Manager kill with active traces writes per-trace records, read after restart",
+      "status": "gap",
+      "note": "No active turns exist when the kill runs."
+    },
+    {
+      "item": "SafetyService.kill session event and no-session aggregate",
+      "status": "gap",
+      "note": "The brain safety-service kill path is not called."
+    },
+    {
+      "item": "Exact actor/target/policy fields on the records",
+      "status": "partial",
+      "note": "Only trace_id, kind and policy_ref are asserted; actor, target, session and timestamp are not."
+    },
+    {
+      "item": "Sink failure gives ordinary diagnostics without blocking the kill",
+      "status": "gap",
+      "note": "No audit sink failure is injected."
+    },
+    {
+      "item": "Cancellation propagation after terminal state, and cleanup",
+      "status": "gap",
+      "note": "No turns to cancel."
+    },
+    {
+      "item": "Alternate-agent sharing and close behavior",
+      "status": "gap",
+      "note": "Single default agent; close is used but not asserted."
+    }
+  ],
+  "overall": "partial"
+}

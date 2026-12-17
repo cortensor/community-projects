@@ -2,9 +2,15 @@
 
 Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels people actually install. Each issue gets a small check script. Fixwatch runs it 3 times on every released `openminion` wheel, from the version the bug was reported against up to 0.1.27, plus the `dev` branch. It records which release first shows the fixed behaviour.
 
-**Result** (Linux CI run [49826767530](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49826767530), openminion 0.1.27 and `dev` 7a9872b): 68 issues were open under `status:awaiting-release` on 2026-12-15. 53 of them can be checked from an installed wheel, and for all 53 the fix the label tracks already shows in a released wheel. 41 first show it in 0.1.24, 0.1.25 or 0.1.26, and none needed 0.1.27. So these issues are waiting on acceptance, not on a release. Each FIXED verdict rests on the same check giving BUG on an older release (the control) and FIXED on every later release and on `dev`, 3 runs per cell. No check still reports BUG on 0.1.27, but a check tests the accepted fix, and for 5 of the 53 (#478, #639, #678, #790, #968) that is narrower than the title. For #478 the label tracks a narrower fix (#796), and the title bug still reproduces. For #639 the label tracks #794, and the replay and failure-attribution scope in the title was ruled unapproved (see [STILL_REPRODUCES.md](STILL_REPRODUCES.md)). The other 15 issues can't be checked from a wheel, and each has a typed reason.
+**Result** (Linux CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), openminion 0.1.27 and `dev` fb0095b, every released wheel checked against its PyPI sha256 before install): 68 issues were open under `status:awaiting-release` on 2026-12-15. 53 of them can be checked from an installed wheel, and for all 53 the fix the label tracks already shows in a released wheel. 41 first show it in 0.1.24, 0.1.25 or 0.1.26, and none needed 0.1.27. So these issues are waiting on acceptance, not on a release. Each FIXED verdict rests on the same check giving BUG on an older release (the control) and FIXED on every later release and on `dev`, 3 runs per cell. No check still reports BUG on 0.1.27, but a check tests the accepted fix, and for 5 of the 53 (#478, #639, #678, #790, #968) that is narrower than the title. For #478 the label tracks a narrower fix (#796), and the title bug still reproduces. For #639 the label tracks #794, and the replay and failure-attribution scope in the title was ruled unapproved (see [STILL_REPRODUCES.md](STILL_REPRODUCES.md)). The other 15 issues can't be checked from a wheel, and each has a typed reason.
 
 For 36 of the 53, no published-package verification of the accepted fix is in the issue thread yet and the label is not held for another reason, so the per-wheel evidence here is new for them. 16 already have one, and 7 are held open for other reasons (a wider checklist, a separate race, or a closure pass). 6 issues are in both of those groups. An open label is often kept on purpose and does not by itself mean the label is stale. [ACCEPTANCE.md](ACCEPTANCE.md) has one row per fixed issue with its accepted fix, its control and what the thread already shows. All 53 stay in the evidence set.
+
+FIXED is not the same as "ready to close". A FIXED verdict says the accepted fix's code path behaves on that wheel. [CHECKLIST_MAP.md](CHECKLIST_MAP.md) maps every check to what its issue's thread still asks for: of 372 checklist items, the checks cover 33, cover 127 in part, miss 201, and 11 are held in the thread. No issue is fully covered by its check. The upstream maintainer asked for this mapping on [#1217](https://github.com/openminion/openminion/issues/1217) and keeps the issue-by-issue decision.
+
+## What works and what is broken in the SDK
+
+Separately from the issue checks, 36 probes in `probes/` test one behaviour each across the 10 building blocks (agent, models, tools, permissions, sessions, memory, skills, tasks, delegation, diagnostics) on every wheel from 0.1.10 to 0.1.27 plus `dev`, 2 runs per cell, with a scripted offline provider. In Linux CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), 33 of 36 pass on 0.1.27 and none regressed. Three fail on every release and on `dev`: a subagent loses its parent's agent profile ([#949](https://github.com/openminion/openminion/issues/949)), a provider that raises the public `ProviderError` loses its error code and is retried 9 times, and `capability_report()` marks the provider serving turns as disabled ([BUG_REPORTS.md](BUG_REPORTS.md) reports 4 and 7). Fixes show up along the way, for example scheduled tasks listed correctly from 0.1.15, positional-only tool arguments from 0.1.18 and typed handoff output from 0.1.21. Per-release table: [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md). Per-block summary, workarounds and how to reproduce: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md).
 
 Built with the OpenMinion Python SDK (`openminion==0.1.27`) for Cortensor Hackathon #5.
 
@@ -26,7 +32,7 @@ The OpenMinion SDK is Cortensor's agent stack, and builders install it from PyPI
 
 ## Results
 
-From Linux CI run 49826767530 on commit f026e8a: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 7a9872b (`dev_commit` in each `results/golden/<issue>.json`).
+From Linux CI run 50053945600 on commit d9ae7d9: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` fb0095b (`dev_commit` in each `results/golden/<issue>.json`). All 1,179 runs on released wheels record `installed_sha256`, and every one matches PyPI. The previous run, 49826767530 on f026e8a, gave the same verdict and first-fixed release for all 53.
 
 | Verdict | Issues |
 |---|---|
@@ -50,6 +56,8 @@ Some rows:
 Testing the accepted fix rather than the first draft moved four first-fixed releases later: #474 and #612 to 0.1.25, #483 and #484 to 0.1.24.
 
 [ACCEPTANCE.md](ACCEPTANCE.md) lists each FIXED issue with its accepted fix, the first wheel that shows it, the releases that still give BUG, and any published-package verification already posted in the thread, grouped by release. Each check tests the accepted fix's code path, not the maintainer's full acceptance checklist.
+
+[CHECKLIST_MAP.md](CHECKLIST_MAP.md) shows how far each check reaches into that checklist. Across the 53 issues there are 372 remaining items: 33 covered, 127 partial, 201 gap and 11 hold. 52 issues come out partial and one (#564) is a gap: its check scans migration SQL, and nothing on the maintainer's list is exercised. Most gaps are items a scripted check can't show: a real model run, another OS, a live service or daemon. Many partial items are partial because the check calls a private function directly or stubs the parts around it. The checks use scripted or stub providers, so none of this is real-model evidence. Two checks are honest about it in their own output: the accepted FIXED runs for #474 and #612 still end with `closure judgment unavailable; turn marked unverified and stopped` (see [BUG_REPORTS.md](BUG_REPORTS.md) report 6), so the handler ran once, but the turn is not a clean completed answer. The maintainer named three checks as narrower than closure: #474 for that reason, #478 because it tests #796's policy-event correction rather than the freshness behaviour in the title, and #769 because it checks that no unused browser directory is created on Linux, not native Windows path handling.
 
 Full matrix: [REPORT_GOLDEN.md](REPORT_GOLDEN.md). Every run's exit code, duration, output tail and output hash is in `results/golden/<issue>.json`, along with the check script's hash and the `dev` commit it ran against.
 
@@ -97,7 +105,8 @@ Venvs are cached in `~/.cache/fixwatch/venvs/<version>`. Set `FIXWATCH_CACHE` to
 
 ### Other commands
 
-- `uv run fixwatch wheels` records each release's `py3-none-any` wheel filename, SHA256 and upload time from the PyPI JSON API in `data/wheels.json`. `report` uses it for the Wheels tested table and the first-wheel hashes in `ACCEPTANCE.md`.
+- `uv run fixwatch wheels` records each release's `py3-none-any` wheel filename, SHA256 and upload time from the PyPI JSON API in `data/wheels.json`. `report` uses it for the Wheels tested table and the first-wheel hashes in `ACCEPTANCE.md`, and the runner checks every downloaded wheel against it (see Isolation).
+- `uv run fixwatch checklist` writes `CHECKLIST_MAP.md` from `data/checklist/<issue>.json`: each issue's remaining checklist from its thread, and whether the check covers each item, partly covers it, misses it, or the thread holds it.
 - `uv run fixwatch site` writes a static dashboard of the golden results to `site/index.html` (gitignored). The `pages` workflow builds it on every push to `main` that touches `results/`, `data/` or `fixwatch/site.py` and publishes it at https://dakshhhhh-ops.github.io/fixwatch/.
 - `uv run fixwatch doctor` runs `openminion doctor` once in each cached venv and writes a compact result (status, counts, checks that are not ok, home paths scrubbed) to `data/diagnostics.json`. All 22 venvs (0.1.4 to 0.1.27 and `dev`) report `ok` with 0 fails.
 - `uv run fixwatch summarize` is a second OpenMinion agent. It reads the stored results with READ_ONLY tools (`read_result`, `list_issues`, 12 issues per page) and writes `drafts/maintainer_digest.md` with `write_draft`, a `dangerous=True` tool behind the same approval gate (`--auto-approve` is logged as auto). Fixwatch then checks every issue, version and PR number in the draft against the results and rejects the draft on any mismatch. The run in `data/summarize_log.json` was ACCEPTED: 36 issues, 9 LLM calls, 39,961 input tokens, 21 minutes on local `qwen3:8b`. That run used `--auto-approve`, so its one approval is logged as `auto`. It needs the same Ollama setup as the extractor.
@@ -118,6 +127,8 @@ A Python crash also exits 1, which is why the marker is required. An unmarked ex
 **Cells.** A cell is one check on one version, run 3 times. All 3 FIXED gives `ok`, all 3 BUG gives `BUG`, a FIXED/BUG mix gives `~` (flaky), and any run that could not run gives `err`.
 
 **Isolation.** Each version gets its own cached uv venv. `dev` is installed from the branch HEAD, and its commit is recorded from the wheel's `direct_url.json`. Each run happens in a fresh temporary directory, which also serves as `HOME`, `TEMP` and `OPENMINION_HOME`. The environment is allowlisted: `PATH` and a few OS variables, with no tokens, no `OPENMINION_*` and no `PYTHON*`. Runs use `python -I`, so user site-packages and the script's directory are not on the import path. A run that hits the timeout has its whole process tree killed.
+
+Released wheels are installed from a verified file. The runner downloads the release's wheel, checks its sha256 against the PyPI hash in `data/wheels.json`, installs that exact file and records the hash with every run as `installed_sha256`. A mismatch, or a release with no PyPI hash, is an install error and never becomes evidence. A PyPI hash on its own only says what PyPI serves, not what a given run installed, which is why the hash is recorded per run. `dev` has no PyPI hash and records `dev_commit` instead. The committed results come from CI run 50053945600: all 1,179 released-wheel runs record `installed_sha256`, and all match PyPI.
 
 **Resume and re-runs.** Results are stored per issue, keyed by the check script's sha256 (with line endings normalised, so a Windows checkout matches). A stored cell is kept until the script changes. If the script changes, that issue's cells are discarded and run again. When `dev` moves to a new commit, only the `dev` cell is re-run. A new release only adds its own column.
 
@@ -278,18 +289,19 @@ uv run fixwatch agree
 ## Limitations
 
 - The committed results come from Linux CI. Fixwatch was built on Windows 11, and a check that touches paths, processes or text encodings can behave differently there. An earlier Windows run gave #805 no BUG cell because its check decoded child output with the Windows code page. Checks now decode subprocess output as UTF-8.
-- A check encodes one reading of the accepted fix. Some cover only part of an issue (see `checks/GOLDEN_NOTES.md`). A FIXED verdict means the behaviour this check looks for is fixed, not that every symptom in the thread is gone. Acceptance can need more than one check. #790's acceptance list, for example, includes neighbour controls that the check does not run.
+- A check encodes one reading of the accepted fix. Some cover only part of an issue (see `checks/GOLDEN_NOTES.md`). A FIXED verdict means the behaviour this check looks for is fixed, not that every symptom in the thread is gone. Acceptance can need more than one check. #790's acceptance list, for example, includes neighbour controls that the check does not run. [CHECKLIST_MAP.md](CHECKLIST_MAP.md) lists what each check leaves out.
 - The reported version comes from the issue date.
 - Golden checks that use private APIs can stop running on a later release (they give "could not run", not a verdict).
 - The extractor runs on a local 8B model (Ollama `qwen3:8b`, 6 GB GPU). It is slow on long tool-using turns and often writes a check that doesn't prove the bug. The accept rule keeps those checks out, so many issues end without an agent check. All 53 matrix checks are hand-written.
 - The Cortensor Portal was not tested (no Portal key).
 - Issues that need a live provider, a secret or an outside service are listed with a typed reason, not checked.
 - Checks run untrusted code without a sandbox (see above).
+- The building-block probes use a scripted offline provider, so a PASS says the SDK path works, not that a real model uses it well.
 - `checks_closed/` cells are single runs, not the matrix's 3.
 
 ## Docs
 
-[ACCEPTANCE.md](ACCEPTANCE.md) · [REPORT_GOLDEN.md](REPORT_GOLDEN.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) (checks that first disagreed with the label) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
+[ACCEPTANCE.md](ACCEPTANCE.md) · [CHECKLIST_MAP.md](CHECKLIST_MAP.md) · [REPORT_GOLDEN.md](REPORT_GOLDEN.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) (checks that first disagreed with the label) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
 
 ## Data
 

@@ -1,0 +1,50 @@
+{
+  "issue": 1029,
+  "title": "cli(timeline): build_timeline does not project durable approval.requested / approval.resolved events as approval entries",
+  "checklist_source": "https://github.com/openminion/openminion/issues/1029#issuecomment-7515141480",
+  "check": "checks/1029.py",
+  "check_tests": "Builds two hand-made EventRecords (approval.requested and an applied approval.resolved) and checks build_timeline projects both as kind='approval'.",
+  "items": [
+    {
+      "item": "Identify the installed version/artifact",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity, only the version label (FIXED from 0.1.26); from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but the 16 Dec golden results predate that."
+    },
+    {
+      "item": "Canonical events through the actual producer -> store -> timeline text and JSON paths",
+      "status": "partial",
+      "note": "build_timeline only, on in-memory EventRecords; append_approval_event, SQLite, render_timeline and timeline_payload are not used."
+    },
+    {
+      "item": "pending/applied/denied/expired/cancelled labels",
+      "status": "partial",
+      "note": "Only kind is asserted, for requested and applied; status labels and the other outcomes are not checked."
+    },
+    {
+      "item": "Canonical IDs and ordering",
+      "status": "gap",
+      "note": "Not asserted."
+    },
+    {
+      "item": "Legacy prompt and unrelated-event neighbors",
+      "status": "gap",
+      "note": "No neighbor events in the input."
+    },
+    {
+      "item": "No raw consent preview or arguments in output",
+      "status": "gap",
+      "note": "The input carries a consent_preview but its absence from output is not asserted."
+    },
+    {
+      "item": "Approval facts are not presented as proof of tool execution",
+      "status": "gap",
+      "note": "The check makes no execution claim but asserts nothing about it (e.g. no synthesized tool entries); only kind is checked."
+    },
+    {
+      "item": "Final disposition",
+      "status": "hold",
+      "note": "Maintainer recorded a contributor's digest-verified 0.1.26 probe as a closure-ready candidate and retains the final disposition (issuecomment-7617552344)."
+    }
+  ],
+  "overall": "partial"
+}

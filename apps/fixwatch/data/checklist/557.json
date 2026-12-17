@@ -1,0 +1,24 @@
+{
+  "issue": 557,
+  "title": "Shared Python 3.11 CI failure in execution allowlist tests",
+  "checklist_source": "https://github.com/openminion/openminion/issues/557#issuecomment-6569787754",
+  "check": "checks/557.py",
+  "check_tests": "Statically reads EXEC_SAFE_BIN_TRUSTED_DIRS_DEFAULT from the installed wheel and passes if /usr/lib/cargo/bin/coreutils is present alongside /bin, /usr/bin and /usr/local/bin; it runs no command.",
+  "items": [
+    {"item": "Record version, artifact identity and results on Ubuntu 26.04", "status": "partial",
+     "note": "The golden host is GitHub ubuntu-latest, Image ubuntu-26.04 (glibc 2.43) in run 49826767530, and runs are keyed by wheel version (first FIXED 0.1.17). The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Its only result is a static constant read, not the execution results asked for."},
+    {"item": "With host execution enabled, default whoami succeeds through the /usr/bin symlink", "status": "gap",
+     "note": "The check only reads the trusted-directory constant; it executes nothing, so whoami is never run through the /usr/bin symlink (its docstring's claim that the host cannot reproduce the layout is not verified)."},
+    {"item": "Unavailable-sandbox fallback succeeds under the same authorized host policy", "status": "gap",
+     "note": "No execution or sandbox path is exercised."},
+    {"item": "Safe-bin list echo,sleep: echo hi succeeds and whoami stays denied", "status": "gap",
+     "note": "No restricted safe-bin run."},
+    {"item": "Unlisted names, neighboring directories and escaping symlinks remain denied", "status": "gap",
+     "note": "No denial controls are run."},
+    {"item": "Explicit trusted-directory override replaces defaults and can exclude coreutils dir", "status": "gap",
+     "note": "No override is configured."},
+    {"item": "Host-disabled and approval-required behaviour still enforced", "status": "gap",
+     "note": "Not exercised."}
+  ],
+  "overall": "partial"
+}

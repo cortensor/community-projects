@@ -1,6 +1,6 @@
 # Checks that disagreed with the label: what the accepted fix was
 
-In Linux CI run 49826767530 no check still reports BUG on 0.1.27: all 53 are FIXED in a released wheel. That is a statement about what the checks test, which is the fix the label tracks. For #478 the title bug still reproduces, and for #639 the title asks for more than the accepted fix delivered. This file records those issues and the checks whose first draft tested the issue title instead of the fix the maintainer accepted, and what changed.
+In Linux CI run 50053945600 (and the earlier 49826767530) no check still reports BUG on 0.1.27: all 53 are FIXED in a released wheel. That is a statement about what the checks test, which is the fix the label tracks. For #478 the title bug still reproduces, and for #639 the title asks for more than the accepted fix delivered. This file records those issues and the checks whose first draft tested the issue title instead of the fix the maintainer accepted, and what changed.
 
 Checked 15 Dec 2026. Read-only: `gh` reads of issues, PRs, commits and file contents, plus the local fixwatch venvs.
 

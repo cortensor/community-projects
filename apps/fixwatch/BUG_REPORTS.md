@@ -69,7 +69,7 @@ The model gets the argument names and types, either as a native `tools` payload 
 
 **Actual**
 
-`OllamaProviderConfig.tool_call_strategy` defaults to `"fallback"`. The OpenAI, OpenRouter, Groq, Cerebras and Cortensor configs in the same file default to `"hybrid"`, and Anthropic to `"native"`. With `fallback` the adapter sends no `tools` payload. It adds a text instruction instead, which lists each tool only as `- <name>: <description>` and asks for `{"tool_calls":[{"name":"<tool_name>","arguments":{}}]}`. The parameter schema is never shown. In Fixwatch the 8B model then had to write a multi-line Python script as an escaped JSON string inside free text. We saw code arrive escaped twice and scripts pasted into the reply instead of a tool call, and Fixwatch added two workarounds for that (`normalise()` and `run_reply_code()` in `fixwatch/extract.py`).
+`OllamaProviderConfig.tool_call_strategy` defaults to `"fallback"`. The OpenAI, OpenRouter, Groq, Cerebras and Cortensor configs in the same file default to `"hybrid"` or `"native"`. With `fallback` the adapter sends no `tools` payload. It adds a text instruction instead, which lists each tool only as `- <name>: <description>` and asks for `{"tool_calls":[{"name":"<tool_name>","arguments":{}}]}`. The parameter schema is never shown. In Fixwatch the 8B model then had to write a multi-line Python script as an escaped JSON string inside free text. We saw code arrive escaped twice and scripts pasted into the reply instead of a tool call, and Fixwatch added two workarounds for that (`normalise()` and `run_reply_code()` in `fixwatch/extract.py`).
 
 **Version**
 
@@ -121,7 +121,9 @@ Scope post-completion critiques to the session by default for SDK `Agent` runs, 
 
 Found by the building-block probes, not the extractor. No related upstream issue found.
 
-Probe: `probes/models__custom_provider_error_code_kept.py` (FAIL on 0.1.20, 0.1.24, 0.1.27).
+Probe: `probes/models__custom_provider_error_code_kept.py`.
+
+Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
 
 **Version:** openminion 0.1.27 (also 0.1.20 and 0.1.24), Python 3.12, Windows 11. Offline: the echo provider is patched in-process.
 
@@ -190,6 +192,9 @@ Found by `fixwatch summarize` on 2026-12-16.
 Found by the building-block probes on 2026-12-16.
 
 Probe: `probes/diagnostics__capability_report_selected_provider.py`
+
+Probe result: FAIL on every release from 0.1.10 to 0.1.27 and dev (CI run [50053945600](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50053945600), 2 runs per cell, [BLOCKS_MATRIX.md](BLOCKS_MATRIX.md)).
+
 No related upstream issue found.
 
 **Steps**
@@ -207,9 +212,9 @@ provider resolution treats every provider as allowed (`_resolve_effective_provid
 Cause: `api/queries/runtime_reports.py::_build_provider_items` computes `enabled = name in effective_enabled`
 and does not treat an empty allowlist as "no restriction".
 
-**Version:** 0.1.20, 0.1.24, 0.1.27 (all the same).
+**Version:** every release from 0.1.10 to 0.1.27, and dev (all the same).
 
 **Workaround:** none in the report itself. Callers should treat `effective_enabled == []` as "all allowed",
 or read the provider from a real run's `metadata["provider"]`.
 
-The same probe set also confirms upstream #949 on 0.1.20, 0.1.24 and 0.1.27: `subagent()` drops the parent's `agent_id`, so the child runs on the default profile (probe `probes/delegation__subagent_keeps_parent_profile.py`). Workaround: set `child.agent_id = parent.agent_id` before running it.
+The same probe set also confirms upstream [#949](https://github.com/openminion/openminion/issues/949) on every release from 0.1.10 to 0.1.27 and dev: `subagent()` drops the parent's `agent_id`, so the child runs on the default profile (probe `probes/delegation__subagent_keeps_parent_profile.py`). Workaround: set `child.agent_id = parent.agent_id` before running it.

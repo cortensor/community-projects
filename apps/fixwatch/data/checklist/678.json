@@ -1,0 +1,35 @@
+{
+  "issue": 678,
+  "title": "destructive-action approval gate is unwired dead code and hardcodes a vendor model",
+  "checklist_source": "https://github.com/openminion/openminion/issues/678#issuecomment-6793711847",
+  "check": "checks/678.py",
+  "check_tests": "Imports the installed approval package, checks its docstring contains 'no in-tree production caller', and calls default_criteria_registry() expecting all four git criteria keys; FIXED from 0.1.21 on.",
+  "items": [
+    {
+      "item": "Official wheel and sdist identities and digests for the first release containing #723",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity or import path; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Only the wheel is installed; the sdist is never examined."
+    },
+    {
+      "item": "All four criteria resource bytes match the merge",
+      "status": "partial",
+      "note": "The four registry keys load, proving the files are present in the wheel, but their bytes or hashes are not compared."
+    },
+    {
+      "item": "Installed default registry loading",
+      "status": "covered",
+      "note": "default_criteria_registry() loads all four git keys from the installed wheel on 0.1.21 onward; 0.1.18-0.1.20 show the FileNotFoundError under site-packages."
+    },
+    {
+      "item": "Enabled/disabled gate helper controls with installed import paths",
+      "status": "gap",
+      "note": "gate_destructive_action and the 16 approval controls are not run by this check. The maintainer recorded faust-dark's 16 passed on 0.1.21 and requests no repeat (comment 6880693016)."
+    },
+    {
+      "item": "Removal or production wiring of the gate",
+      "status": "hold",
+      "note": "Later maintainer review: 'no removal, routing change or broader approval-policy scope is authorized' (comment 6880693016)."
+    }
+  ],
+  "overall": "partial"
+}

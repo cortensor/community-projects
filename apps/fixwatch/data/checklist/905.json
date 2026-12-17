@@ -1,0 +1,35 @@
+{
+  "issue": 905,
+  "title": "brain: fail closed when the closure judge raises",
+  "checklist_source": "https://github.com/openminion/openminion/issues/905#issuecomment-7304946806",
+  "check": "checks/905.py",
+  "check_tests": "Calls installed ActLoopFinalizationMixin._finalize_success (pre-judge helpers patched, stub ctx/outcome) and _maybe_close_from_blocked_outcome with a closure judge that raises, checking for act_closure_unverified / closure.verdict=unverified and no raw exception text.",
+  "items": [
+    {
+      "item": "Identify the package/version containing #906",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds that wheel to merge d1a02064."
+    },
+    {
+      "item": "Successful closure still completes",
+      "status": "gap",
+      "note": "Docstring: a successful closure completing is not checked; the judge always raises."
+    },
+    {
+      "item": "Evaluate/apply failure yields structured act_closure_unverified without raw exception text",
+      "status": "partial",
+      "note": "0.1.25+ returns status error, code act_closure_unverified, closure.verdict=unverified with the secret text absent, but via stub ctx and patched helpers, not a real adaptive execute path."
+    },
+    {
+      "item": "Already blocked outcome stays blocked with its original error",
+      "status": "partial",
+      "note": "0.1.25+ keeps the action blocked with closure.verdict=unverified; the check does not assert the original needs_user_input error is kept."
+    },
+    {
+      "item": "Earlier tool side effects not retried automatically",
+      "status": "gap",
+      "note": "Docstring lists this as not checked; no tool calls occur."
+    }
+  ],
+  "overall": "partial"
+}

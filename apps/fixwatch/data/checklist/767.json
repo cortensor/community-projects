@@ -1,0 +1,45 @@
+{
+  "issue": 767,
+  "title": "cli: add `config diff` so an import can be previewed before it overwrites the config",
+  "checklist_source": "https://github.com/openminion/openminion/issues/767#issuecomment-6922972080",
+  "check": "checks/767.py",
+  "check_tests": "After `config init --provider echo`, runs `config diff cand.json` with one changed `runtime.log_level` leaf and passes when it exits 1, names the leaf and new value, and agents.json is byte-identical.",
+  "items": [
+    {
+      "item": "Record the released version/artifact",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Text and JSON merge/replace previews through the actual CLI",
+      "status": "partial",
+      "note": "Only the default text merge preview is run (rc=1, log_level -> ERROR from 0.1.23); no --json and no --replace."
+    },
+    {
+      "item": "Unchanged candidate exits 0 and secret-only change exits 1",
+      "status": "gap",
+      "note": "Neither case is run."
+    },
+    {
+      "item": "URL credentials, custom environment credentials, dotted headers and nested channel credentials with nonsecret neighbours",
+      "status": "gap",
+      "note": "No credential fixture is used. faust-dark's 0.1.23 run found dotted headers not reachable as a supported key."
+    },
+    {
+      "item": "Missing candidate exits 2",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Active configuration byte-identical before/after success and error",
+      "status": "partial",
+      "note": "sha256 before/after is compared on the success path only; no error path is run."
+    },
+    {
+      "item": "`config export` redaction",
+      "status": "gap",
+      "note": "`config export` is not invoked."
+    }
+  ],
+  "overall": "partial"
+}

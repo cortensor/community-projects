@@ -1,0 +1,50 @@
+{
+  "issue": 813,
+  "title": "tool: add file.mkdir and file.copy to the file family",
+  "checklist_source": "https://github.com/openminion/openminion/issues/813#issuecomment-7061161903",
+  "check": "checks/813.py",
+  "check_tests": "Registers the installed file plugin into one ToolRegistry, then runs file.mkdir(newdir) and file.copy(src.txt -> newdir/dst.txt) via execute_tool_spec_call, passing when the directory exists and the bytes match.",
+  "items": [
+    {
+      "item": "Bind the installed version to the delivered source (#814)",
+      "status": "partial",
+      "note": "The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    },
+    {
+      "item": "Real file.mkdir/file.copy registration and handler execution",
+      "status": "covered",
+      "note": "From 0.1.24 both register and execute through execute_tool_spec_call; the directory is created and copied bytes match (absent on 0.1.23)."
+    },
+    {
+      "item": "Independent ToolSpec instances across registries",
+      "status": "gap",
+      "note": "Only one registry is built."
+    },
+    {
+      "item": "WRITE_SAFE / read-only refusal before writes",
+      "status": "gap",
+      "note": "No read-only mode case."
+    },
+    {
+      "item": "Workspace containment",
+      "status": "gap",
+      "note": "No out-of-workspace path is tried."
+    },
+    {
+      "item": "Exclusive no-overwrite behaviour and explicit overwrite",
+      "status": "gap",
+      "note": "The destination never pre-exists; overwrite is never passed."
+    },
+    {
+      "item": "Unsupported memory-backend refusal",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Failure, permission, replay and cleanup neighbours preserved",
+      "status": "gap",
+      "note": "Not exercised."
+    }
+  ],
+  "overall": "partial"
+}

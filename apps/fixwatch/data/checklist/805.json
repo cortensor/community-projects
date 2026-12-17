@@ -1,0 +1,45 @@
+{
+  "issue": 805,
+  "title": "memctl cannot run in the standard layout: it requires a memory.yaml file that nothing creates",
+  "checklist_source": "https://github.com/openminion/openminion/issues/805#issuecomment-7206789132",
+  "check": "checks/805.py",
+  "check_tests": "Runs the installed memctl `main()` as `memctl search test` in a fresh temp dir (runner sets HOME and OPENMINION_HOME there, no memory.yaml) and passes when it exits 0 without FileNotFoundError.",
+  "items": [
+    {
+      "item": "Fresh standalone invocation derives its documented default path",
+      "status": "gap",
+      "note": "The runner always sets OPENMINION_HOME, so the standalone case is never exercised."
+    },
+    {
+      "item": "Default-integrated invocation derives its documented default path",
+      "status": "partial",
+      "note": "From 0.1.25 `memctl search test` exits 0 with empty output (FileNotFoundError on 0.1.23/0.1.24), but the selected root/backend/db path is not recorded or asserted."
+    },
+    {
+      "item": "Data-root-only invocation (OPENMINION_DATA_ROOT without OPENMINION_HOME)",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Explicit argument / MEMCTL_CONFIG missing files fail without creating a database",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Dangling defaults and malformed files still fail without creating a database",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Present config and db override keep their precedence",
+      "status": "gap",
+      "note": "Not exercised."
+    },
+    {
+      "item": "Record package version, selected roots/backend and cleanup outcome",
+      "status": "partial",
+      "note": "The check prints only rc and stdout, so selected roots/backend and cleanup are not recorded. The golden record keys each run by installed wheel version (fresh venv per release, Linux CI run 49826767530); the check itself prints no artifact identity, and from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). Binding to the merge commit is taken from the thread, not shown."
+    }
+  ],
+  "overall": "partial"
+}

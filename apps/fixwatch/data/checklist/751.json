@@ -1,0 +1,45 @@
+{
+  "issue": 751,
+  "title": "cli: `openminion time <subcommand>` fails with tool_not_found on the default daemon route",
+  "checklist_source": "https://github.com/openminion/openminion/issues/751#issuecomment-7240170424",
+  "check": "checks/751.py",
+  "check_tests": "In-process APIRuntime from an echo-provider config: calls tool_schema_report('time.now') and tool_inventory_report(); FIXED when the schema report for time.now is not None. No daemon, no HTTP route, no dispatch.",
+  "items": [
+    {
+      "item": "Identify an installed package containing the #890 merge",
+      "status": "partial",
+      "note": "Golden results flip to FIXED at 0.1.25 per wheel version. The check itself prints no artifact identity or import path; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI)."
+    },
+    {
+      "item": "All nine supported time CLI/API commands run with their own arguments",
+      "status": "partial",
+      "note": "Only the time.now schema lookup is checked; the other eight names, their parameters, CLI/HTTP dispatch and execution are not exercised."
+    },
+    {
+      "item": "Exact-name missing/unregistered command refused, no fallback to time.now",
+      "status": "gap",
+      "note": "No unregistered or missing requested name is tried."
+    },
+    {
+      "item": "Canonical time resolves only to time.now",
+      "status": "partial",
+      "note": "tool_schema_report('time.now') returns a report named time.now, but canonical 'time' resolution and execution are not checked."
+    },
+    {
+      "item": "Denied or inactive-profile calls execute nothing",
+      "status": "gap",
+      "note": "No profile, permission or confirmation denial is configured."
+    },
+    {
+      "item": "Model-origin exposure unchanged",
+      "status": "gap",
+      "note": "No model-facing inventory or model-origin call is inspected beyond the presence of names in the inventory."
+    },
+    {
+      "item": "Unrelated tool family neighbour unchanged",
+      "status": "gap",
+      "note": "No other tool family (e.g. fetch.get) is checked."
+    }
+  ],
+  "overall": "partial"
+}

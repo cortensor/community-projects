@@ -1,0 +1,50 @@
+{
+  "issue": 941,
+  "title": "api: Agent.run() has no resume option, so a new Agent on an existing session_id always starts a new thread",
+  "checklist_source": "https://github.com/openminion/openminion/issues/941#issuecomment-7409152571",
+  "check": "checks/941.py",
+  "check_tests": "Three Agents on an echo config and session 'demo': resume=True lands on the first run's thread and the recorded echo provider request contains the first message; a plain run gets a new thread.",
+  "items": [
+    {
+      "item": "Record version/artifact/import path of a release containing #942 (merge d7e39f1e)",
+      "status": "partial",
+      "note": "The check itself prints no artifact identity, only the version label (FIXED from 0.1.26); from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI), but nothing binds the version to merge d7e39f1e; no import path is printed."
+    },
+    {
+      "item": "Resume a prior session through Agent.run",
+      "status": "covered",
+      "note": "Second Agent with resume=True gets the first run's thread_id on 0.1.26, 0.1.27 and dev; 0.1.24/0.1.25 lack the parameter."
+    },
+    {
+      "item": "Earlier history reaches the model",
+      "status": "partial",
+      "note": "The first message appears in the echo provider request (recorded in-process); this is a scripted provider, not real-model evidence."
+    },
+    {
+      "item": "Resume through run_stream",
+      "status": "gap",
+      "note": "run_stream is not called."
+    },
+    {
+      "item": "A plain run stays fresh",
+      "status": "covered",
+      "note": "Third Agent without resume gets a different thread_id (shown in output); reuse there would exit 3."
+    },
+    {
+      "item": "Explicit thread_id takes precedence over resume",
+      "status": "gap",
+      "note": "No explicit thread_id is passed."
+    },
+    {
+      "item": "Approval allow/deny and cross-thread isolation remain intact",
+      "status": "gap",
+      "note": "No approval callback or second thread isolation check."
+    },
+    {
+      "item": "Callback, provider failure and cleanup behavior preserved",
+      "status": "gap",
+      "note": "No failure injected; cleanup not asserted."
+    }
+  ],
+  "overall": "partial"
+}

@@ -1,0 +1,24 @@
+{
+  "issue": 602,
+  "title": "brain: truncated or safety-filtered provider responses are reported as a normal stop",
+  "checklist_source": "https://github.com/openminion/openminion/issues/602#issuecomment-6925870764",
+  "check": "checks/602.py",
+  "check_tests": "Runs an unpatched echo-provider Agent.run control (must report finish_reason stop), then two Agent.run turns with the echo provider patched to return finish_reason length and content_filter, passing if each turn completes with metadata finish_reason equal to the provider reason.",
+  "items": [
+    {"item": "Identify the released version/artifact", "status": "partial",
+     "note": "Golden runs are keyed by wheel version (first FIXED 0.1.23). The check itself prints no artifact identity; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI)."},
+    {"item": "Unchanged truncated (length) and filtered (content_filter) answers retain their provider reason in turn metadata", "status": "covered",
+     "note": "From 0.1.23 both turns report run_state completed with finish_reason length / content_filter (stop on 0.1.17-0.1.22), through the installed SDK with a patched echo provider; not real-model evidence, but the item does not require one."},
+    {"item": "Freshness substitutions keep their existing contract", "status": "gap",
+     "note": "The check's docstring says the replacement family is not checked; no freshness contract is triggered."},
+    {"item": "Meta substitutions keep their existing contract", "status": "gap",
+     "note": "Not exercised."},
+    {"item": "Byte-identical respond replacement keeps its existing contract", "status": "gap",
+     "note": "Not exercised."},
+    {"item": "Error/tool precedence preserved (tool_calls and error outrank the provider reason)", "status": "gap",
+     "note": "No tool call or tool error occurs in any turn."},
+    {"item": "Public StepOutput schema keeps its existing contract (no new serialized field)", "status": "gap",
+     "note": "StepOutput.model_fields is not inspected."}
+  ],
+  "overall": "partial"
+}

@@ -1,0 +1,24 @@
+{
+  "issue": 556,
+  "title": "openminion run --session returns the settled first turn instead of continuing the session",
+  "checklist_source": "https://github.com/openminion/openminion/issues/556#issuecomment-6596642907",
+  "check": "checks/556.py",
+  "check_tests": "With the offline echo provider, runs two separate `openminion run --session s1` CLI processes (in-process default) and passes if the second reply echoes the new message rather than the first turn's.",
+  "items": [
+    {"item": "Separate in-process `openminion run --session` processes: each new input executes and returns its own reply", "status": "covered",
+     "note": "From 0.1.18 the second CLI process replies 'and now 5+5' instead of the first turn (BUG on 0.1.16-0.1.17), through the installed wheel's CLI."},
+    {"item": "Same through a real daemon (--runtime-source daemon)", "status": "gap",
+     "note": "The check uses only the default in-process runtime; no daemon is started. The maintainer independently verified the daemon leg on 0.1.20 (comment 6796626966)."},
+    {"item": "One persisted delivery acknowledgement per completed run", "status": "gap",
+     "note": "No persisted response.delivered events are read."},
+    {"item": "Default calls fork without prior history; --resume keeps history; --reset-session starts clean", "status": "gap",
+     "note": "No --resume or --reset-session run, and provider request history is not inspected. Maintainer-verified on 0.1.20 (comment 6796626966)."},
+    {"item": "Genuine unacknowledged pending-response replay and retry idempotency preserved, no duplicate delivery", "status": "gap",
+     "note": "No replay or retry scenario is set up. The maintainer says earlier installed replay/retry controls remain valid (comment 6796626966)."},
+    {"item": "Record package version/import path and persisted delivery evidence", "status": "partial",
+     "note": "Golden runs are keyed by wheel version. The check itself prints no artifact identity or import path; from 17 Dec the runner records the installed wheel's sha256 per run (verified against PyPI). No persisted delivery evidence is recorded."},
+    {"item": "Recheck the original reported live provider/model (DeepSeek) route", "status": "gap",
+     "note": "Echo provider only, not real-model evidence; the maintainer keeps #556 open solely for this live route (comment 6796626966)."}
+  ],
+  "overall": "partial"
+}
