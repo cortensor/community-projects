@@ -1,26 +1,23 @@
 # Release
 
-RepoSitter, Cortensor Hackathon #5 entry, updated 2026-12-17.
+RepoSitter, Cortensor Hackathon #5 entry, updated Dec 17 2026.
 
-- Repository: https://github.com/Godson-droid/repositter
-- Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/s-pxa3iJuQ8
-- SDK: `openminion==0.1.27`
-- Tests: 102 passing
-- Findings: 22 numbered findings, F1 to F22
+1. Repository: https://github.com/Godson-droid/repositter
+2. Dashboard: https://godson-droid.github.io/repositter/
+3. Demo video: https://youtu.be/s-pxa3iJuQ8
+4. DoraHacks BUIDL: https://dorahacks.io/build/51339
+5. SDK: `openminion==0.1.27`
+6. Tests: 102 passing
+7. Findings: 22 numbered findings, F1 to F22
+8. Verifier: offline evidence verifier 23/23
+9. CI: run 109 green
 
-This release state includes scan, classify, record, and propose proof
-on SDK 0.1.27, including approved resume with exactly one mock write
-and zero real GitHub writes, offline evidence verifier with 21
-checks, plus Portal/Gemma evidence (F21): usable JSON at max_tokens
-512 and 1024, empty at 128, pipeline classifies via Portal Gemma when key set, subagent fallback.
+Repo, dashboard and Dora links are current. The dashboard is interactive.
 
-Update 2026-12-17: 90 tests, benchmark upgraded: 90 labelled issues, 68.9 percent against 52.2 percent keyword baseline; frozen 36 subset 66.7 percent, docs recall 66.7 percent, upstream issue 1230 filed.
+This release state includes scan, classify, record and propose proof on SDK 0.1.27, with all stages proven. Approved resume executed exactly one mock write with zero real GitHub writes. Portal Gemma is the primary classify route and its recorded quorum vote is preserved. Portal evidence includes usable JSON at `max_tokens` 512 and 1024, empty output at 128, pipeline classify via Portal Gemma when the key is set, and subagent fallback (F21 and F22).
 
-Quorum and chat update 2026-12-17: multi router voting Portal Gemma, Gemini and Groq with dissent and latency preserved, recorded four items three unanimous one Gemini 503 absorbed, maintainer chat grounded answers, POST /quorum and POST /chat, 90 tests. See docs/QUORUM_CHAT.md in the main repo.
+Quorum and chat: multi router quorum voting uses Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent and latency, shows ties instead of forcing a winner, and applies a deadline. Portal live votes were crash bug 0.98, docs docs 0.98 and webhook retries feature 0.98, all unanimous. Polling was majority question 0.90 with Gemini and Groq feature dissent preserved. Maintainer chat has multi turn memory and never writes. See `docs/QUORUM_CHAT.md` in the main repo.
 
-V4 taxonomy update 2026-12-17: 93 tests passing, offline evidence verifier 20/20 checks. Frozen 90-issue benchmark v4 taxonomy 81.1 percent (73/90), feature recall 95 percent (19/20); v2 70.0 percent and the v3 preregistered negative 68.9 percent are kept. Untouched 33-item holdout 48.5 percent (16/33) is reported as the generalization gap. See docs/BENCHMARK.md and docs/PREREGISTRATION.md in the main repo.
+Benchmark: frozen 90 labelled issues. V2 scored 70.0 percent (63/90) against a 52.2 percent baseline and the v3 preregistered negative at 68.9 percent is kept. An untouched holdout of 33 items scored 48.5 percent (16/33), reported as the generalization gap. V4 scored 81.1 percent overall (73/90) with feature recall 95 percent (19/20). V5 is a mixed negative with docs recall 61.5 percent (8/13) and question recall 9.5 percent (2/21). The earlier overall accuracy claim for v5 is not used because it is unverified. V6 was a blocked negative and later completed 33 of 56 items with 23 errors and question recall 8.3 percent. V7 used a fresh holdout of 54 items with question recall 43.3 percent (13/30), secondary question recall 73.3 percent (22/30), guard exploratory accuracy 50 percent (27/54), and docs recall 66.7 percent (8/12). Fresh confirmation is required for v7. See `docs/BENCHMARK.md` and `docs/PREREGISTRATION.md` in the main repo.
 
-V5 docs/question update 2026-12-17: 96 tests passing, offline evidence verifier 21/21 checks. Frozen 90-issue benchmark rerun with the pre-registered v5 taxonomy (docs/question cues, checkpointed, 90/90, 0 errors, all Portal Gemma): 80.0% accuracy (72/90), one issue below v4 81.1% (73/90), so v4 stays the headline and v5 is reported as a mixed negative. Docs recall 61.5% (8/13) and question recall 9.5% (2/21), both below the 50% targets; docs precision 72.7%, question precision 100%. Mean classify latency 5.957 seconds (median 5.677, p95 8.524). Full evidence in docs/BENCHMARK.md and runs/benchmark/proof-v5.json in https://github.com/Godson-droid/repositter (commit f515655).
-
-V7 question update 2026-12-17: 102 tests passing, offline evidence verifier 23/23 checks. Repo label semantics preregistered in docs/PREREGISTRATION.md section 9; fresh holdout 54 items, 0 errors: question recall 43.3% (13/30), secondary question recall 73.3% (22/30), docs guard exploratory accuracy 50.0% (27/54). Headline stays v4 taxonomy 81.1% (73/90); v5 mixed negative kept. Full evidence in docs/BENCHMARK.md in https://github.com/Godson-droid/repositter (commit 3ae710a).
+Upstream: issue 1230 narrowing is on hold for the maintainer. Issue 805 remains open and PR 815 is merged.
