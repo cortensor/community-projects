@@ -37,7 +37,7 @@ def test_get_updates_api_refusal_is_reported(reported) -> None:
     assert reported == [("problem", "telegram.py:getUpdates_api")]
 
 
-def test_get_updates_reset_is_retried_once_and_still_reported(reported) -> None:
+def test_get_updates_reset_is_retried_once_and_still_reported(reported, monkeypatch) -> None:
     calls = {"n": 0}
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -50,6 +50,21 @@ def test_get_updates_reset_is_retried_once_and_still_reported(reported) -> None:
         assert tg.fetch_telegram_updates(bot_token="t", client=c) == [{"update_id": 7}]
     assert calls["n"] == 2
     assert reported == [("warning", "telegram.py:getUpdates_first_try")]
+
+    # Without a client of its own the poll keeps one open: five reads, one client, one connection to reset.
+    built: list[httpx.Client] = []
+    real_client = httpx.Client
+
+    def build(**kwargs) -> httpx.Client:
+        assert kwargs["limits"].keepalive_expiry > 10.0  # longer than the 10 s between reads
+        built.append(real_client(transport=httpx.MockTransport(handler)))
+        return built[-1]
+
+    monkeypatch.setattr(tg, "_poll_client", None)
+    monkeypatch.setattr(tg.httpx, "Client", build)
+    for _ in range(5):
+        assert tg.fetch_telegram_updates(bot_token="t") == [{"update_id": 7}]
+    assert len(built) == 1 and not built[0].is_closed
 
 
 def test_get_updates_failing_twice_is_an_error(reported) -> None:

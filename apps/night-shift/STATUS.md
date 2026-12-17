@@ -1,6 +1,6 @@
 # Status: Cortensor Night Shift
 
-**Updated:** 2026-12-16
+**Updated:** 2026-12-17
 
 ## Current Status
 - Running: a PyClaw (`openminion==0.1.26`) monitor, reporter, verifier subagent and node-watch bot on a Debian 12 `e2-micro` VM (1 GB), unattended since 3 Dec 2026, one checked report every morning to https://t.me/cortensor_night_shift. Live figures: https://bck-stack.github.io/night-shift/status/

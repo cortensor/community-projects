@@ -280,6 +280,20 @@ def split_telegram_message(text: str, *, max_len: int = 4000) -> list[str]:
     return [c for c in chunks if c]
 
 
+# Commands are read every 10 s. A new client per read meant a new TCP and TLS handshake each time
+# (about 350 an hour on 16 Dec 2026), and about 1 handshake in 135 was reset by Telegram's side. One client
+# kept for the life of the process reuses its connection; httpx opens a new one when it has dropped.
+_POLL_KEEPALIVE_SECONDS = 60.0
+_poll_client: httpx.Client | None = None
+
+
+def _shared_poll_client() -> httpx.Client:
+    global _poll_client
+    if _poll_client is None or _poll_client.is_closed:
+        _poll_client = httpx.Client(timeout=10.0, limits=httpx.Limits(keepalive_expiry=_POLL_KEEPALIVE_SECONDS))
+    return _poll_client
+
+
 def fetch_telegram_updates(
     *,
     bot_token: str,
@@ -292,8 +306,7 @@ def fetch_telegram_updates(
     if not token:
         return []
     url = f"https://api.telegram.org/bot{token}/getUpdates"
-    own_client = client is None
-    active_client = client or httpx.Client(timeout=10.0)
+    active_client = client or _shared_poll_client()
     params = {"offset": offset, "limit": limit, "timeout": 0}
     try:
         try:
@@ -318,6 +331,3 @@ def fetch_telegram_updates(
     except (httpx.HTTPError, ValueError) as exc:
         capture_handled(exc, "telegram.py:getUpdates", level="error")
         return []
-    finally:
-        if own_client:
-            active_client.close()
