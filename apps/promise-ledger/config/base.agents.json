@@ -1,0 +1,41 @@
+{
+  "default_agent": "ledger",
+  "runtime": {
+    "memory_enabled": false,
+    "chat_turn_timeout_seconds": 180.0
+  },
+  "action_policy": {
+    "mode": "auto",
+    "default_action": "require_confirm",
+    "allow_read_only_without_prompt": false,
+    "rules": [
+      { "match": { "tool_name": "file.read" }, "mode": "block" },
+      { "match": { "tool_name": "file.write" }, "mode": "block" },
+      { "match": { "tool_name": "file.edit" }, "mode": "block" },
+      { "match": { "tool_name": "file.delete" }, "mode": "block" },
+      { "match": { "tool_name": "file.copy" }, "mode": "block" },
+      { "match": { "tool_name": "file.find" }, "mode": "block" },
+      { "match": { "tool_name": "file.list_dir" }, "mode": "block" },
+      { "match": { "tool_name": "exec.run" }, "mode": "block" },
+      { "match": { "tool_name": "exec.submit" }, "mode": "block" },
+      { "match": { "tool_name": "code.grep" }, "mode": "block" },
+      { "match": { "tool_name": "code.patch" }, "mode": "block" },
+      { "match": { "tool_name": "browser" }, "mode": "block" },
+      { "match": { "tool_name": "github.open_pr" }, "mode": "block" }
+    ]
+  },
+  "providers": {
+    "openai": {
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "model": "gpt-4.1-mini",
+      "timeout_seconds": 180
+    }
+  },
+  "agents": {
+    "ledger": {
+      "provider": "openai",
+      "model": "gpt-4.1-mini"
+    }
+  }
+}
