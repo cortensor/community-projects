@@ -10,6 +10,17 @@ It inspects public GitHub issues/bounties, evaluates competition level (e.g. com
 
 In this community checkout, run all commands from `apps/cortensor-bounty-triage-agent/`.
 
+## Quick evidence check
+
+From the project directory, use a Python 3.12 virtual environment. Installation needs package access. The check itself runs offline with no API key.
+
+```bash
+python -m pip install -r requirements.txt
+python verify.py
+```
+
+Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates nine saved decisions across eight issues, compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
+
 ## Which issue should I investigate first?
 
 Open [the contributor queue](examples/queue.html) locally or use **Contributor queue** in the dashboard. Each card links to GitHub. Expand the evidence for timestamps, model explanations, owners and SDK run IDs. The first three examples in the video remain available below.
