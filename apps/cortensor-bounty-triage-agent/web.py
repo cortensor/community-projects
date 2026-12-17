@@ -316,6 +316,7 @@ HTML_PAGE = """<!DOCTYPE html>
       flex-wrap:wrap; background:#132338; border:1px solid #33567c; padding:14px 20px;
       border-radius:12px; margin-bottom:18px; color:#cbd5e1;}
     #replayChoice {max-width:100%;min-width:0;flex:1 1 260px;text-align:left;}
+    #replayError {flex-basis:100%; color:#ffcd84; font-size:14px; overflow-wrap:anywhere;}
     .recordings a {color:#8bd9ff; font-weight:700; text-underline-offset:4px;}
     .card {min-width:0; overflow-wrap:anywhere;}
     @media (max-width: 1020px) {
@@ -349,6 +350,7 @@ HTML_PAGE = """<!DOCTYPE html>
         <option value="">Loading verified captures…</option>
       </select>
       <button type="button" id="playCapture" class="preset-btn" disabled>Replay snapshot</button>
+      <div id="replayError" role="alert" hidden></div>
       <a href="/review" target="_blank" rel="noopener">Compare recorded runs ↗</a>
       <a href="/queue" target="_blank" rel="noopener">Contributor queue ↗</a>
     </div>
@@ -500,7 +502,9 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
           const owners = capture.issue.assignees.length;
           const stamp = new Date(capture.runtime.fetched_at).toISOString().slice(5,16).replace('T', ' ');
           const origin = capture.issue.repo.split('/')[1];
-          choice.add(new Option(`#${capture.issue.issue_number} · ${origin} · ${stamp} UTC · ${owners ? 'assigned' : 'unassigned'}`, index));
+          // Put ownership first so adjacent snapshots differ even in a narrow native select.
+          const assignment = owners ? 'assigned' : 'unassigned';
+          choice.add(new Option(`#${capture.issue.issue_number} · ${assignment} · ${origin} · ${stamp} UTC`, index));
         }
         play.onclick = () => {
           const data = captures[choice.selectedIndex];
@@ -524,7 +528,10 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         };
         choice.disabled = play.disabled = runButton.disabled;
       } catch {
-        choice.replaceChildren(new Option('Replay unavailable · check evidence files'));
+        choice.replaceChildren(new Option('Replay unavailable'));
+        const warning = document.getElementById('replayError');
+        warning.textContent = 'Reload the page to retry. If replay still fails, run python verify.py in the project folder to check the evidence files.';
+        warning.hidden = false;
       }
     }
     loadCaptures();
