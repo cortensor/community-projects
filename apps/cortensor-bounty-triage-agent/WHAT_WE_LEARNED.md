@@ -20,6 +20,21 @@ The live agent calls `APIRuntime.run_turn` and validates one report locally. #12
 
 For #1235 through #1240, `DIFF` means the result differs from the proposed behavior, which maintainers may choose to define differently. A successful exit means controls passed and observations were collected. #1240 prints `SKIP` outside Windows China Standard Time. The script reads the configured zone without changing it.
 
+## From a GO decision to a reproducible report
+
+The [recorded GO decision](examples/issue-1236.json) recommended checking vector settings after save/load. Run `python repro_config_roundtrip.py` after setup to follow that lead, then inspect the [captured output](examples/config-roundtrip.txt). The script uses synthetic settings, a temporary JSON file and no model calls.
+
+| Test | What changed | What stayed stable |
+|---|---|---|
+| [#1236](https://github.com/openminion/openminion/issues/1236#issuecomment-7810594264) | Six one-field changes and one combined change each reverted to defaults through three routes. Even a disabled vector configuration lost a custom search size. | All six omitted/default controls kept their effective values. Both dictionary modes omitted the default section. |
+| [#1237](https://github.com/openminion/openminion/issues/1237#issuecomment-7810594665) | Editing the source or an export changed both separately parsed configs. The effect persisted after a fresh export and parse. Both a nested retrieval limit and a list of provider tags showed this behavior in both export modes. | The typed agent name stayed isolated across all eight cases. |
+
+On Windows, installed 0.1.27 (Python 3.12) and the [dev source tree](https://github.com/openminion/openminion/tree/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d) (Python 3.11) produced identical output. The 29 differences are cases across two reports. Use `--strict` to exit with status 1 if differences remain. Both proposals await implementation approval.
+
+### Separate upstream contribution
+
+[LoganZ2 reported #875](https://github.com/openminion/openminion/issues/875). After a [maintainer handoff](https://github.com/openminion/openminion/issues/875#issuecomment-7801936359), QZIRAN contributed [PR #1241](https://github.com/openminion/openminion/pull/1241) to correct six error paths for invalid identity budget settings. [The maintainer confirmed the merge and 18 passing checks](https://github.com/openminion/openminion/issues/875#issuecomment-7806030919). Published-package verification is pending. This contribution is separate from the nine reports above.
+
 ## Single-report validation
 
 [Upstream report #1218](https://github.com/openminion/openminion/issues/1218) covers the single-report contract in OpenMinion 0.1.27. Run `python repro_output_shape.py` alongside `agent.py`. This experiment uses a fixed runtime reply and the real public `Agent.run` and `Agent.run_stream` methods with our Pydantic `TriageReport`. It isolates SDK parsing from provider variability. No model service or credentials are needed.

@@ -37,6 +37,8 @@ Replay checks internal consistency offline. It cannot authenticate an endpoint o
 
 After [setup](#setup--run), run `python repro_sdk_matrix.py`. For the GO decision on #1236, compare vector settings before and after saving a temporary config. See the [observations and recommendations](WHAT_WE_LEARNED.md#nine-offline-comparisons) or [captured Windows output](examples/sdk-checks.txt). The timezone case skips on other platforms.
 
+Follow the [GO decision through 29 configuration checks](WHAT_WE_LEARNED.md#from-a-go-decision-to-a-reproducible-report). A [separate upstream contribution](WHAT_WE_LEARNED.md#separate-upstream-contribution) fixed six configuration error messages in [merged PR #1241](https://github.com/openminion/openminion/pull/1241).
+
 ## Can a batch be mistaken for one verdict?
 
 [OpenMinion issue #1218](https://github.com/openminion/openminion/issues/1218) · [Offline reproduction](repro_output_shape.py) · [Results and scope](WHAT_WE_LEARNED.md#single-report-validation)
