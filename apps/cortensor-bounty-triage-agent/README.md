@@ -30,6 +30,10 @@ The host processes distinct issue numbers sequentially. Each model report must p
 
 A partial run exits with code 2 and saves verified records plus a manual review list. A failed refresh removes that issue's previous recommendation from the current output. Partial directories are rejected as history. Rerun into a new directory after resolving failures. Review any local captures before sharing them.
 
+### Replay an ownership change in the dashboard
+
+After setup, start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). Select **Replay snapshot** to inspect the first #1236 record, then select the assigned #1236 record and replay it. Compare the action, model summary, owner and turn IDs. Select #875 to see why release verification takes priority. All eight records use local files. The replay fills in the live form so you can refresh the same issue with **Run Live OpenMinion Triage Agent** when you have a configured model.
+
 ## Check three OpenMinion decisions offline
 
 Open [examples/review.html](examples/review.html) on GitHub, select **Download raw file**, then open the saved HTML file in a browser. In a checkout, double-click the file. Expand any card to inspect the assistant reply, run IDs and independent rule comparison. The file works offline. Links to GitHub open live pages.

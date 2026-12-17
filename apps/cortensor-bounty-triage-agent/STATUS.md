@@ -3,7 +3,7 @@
 - **Version**: `0.1.0`
 - **Status**: Submission candidate for Cortensor Hackathon #5
 - **OpenMinion SDK Tested**: `openminion==0.1.27`
-- **Test Suite**: `python -m pytest -v` (73 passing tests including queue and replay checks)
+- **Test Suite**: `python -m pytest -v` (79 passing tests including the dashboard, queue and replay checks)
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) running pytest, three SDK diagnostics and offline replay
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 

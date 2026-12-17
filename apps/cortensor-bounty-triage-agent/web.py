@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 from agent import run_triage_with_details
 from review import render_review
 from queue_view import render_queue
-from triage_queue import demo, rank
+from triage_queue import demo, inspect_record, rank
 
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
@@ -307,6 +307,7 @@ HTML_PAGE = """<!DOCTYPE html>
     .recordings {display:flex; align-items:center; justify-content:space-between; gap:12px;
       flex-wrap:wrap; background:#132338; border:1px solid #33567c; padding:14px 20px;
       border-radius:12px; margin-bottom:18px; color:#cbd5e1;}
+    #replayChoice {max-width:100%;min-width:0;flex:1 1 260px;text-align:left;}
     .recordings a {color:#8bd9ff; font-weight:700; text-underline-offset:4px;}
     .card {min-width:0; overflow-wrap:anywhere;}
     @media (max-width: 1020px) {
@@ -335,7 +336,11 @@ HTML_PAGE = """<!DOCTYPE html>
     </header>
 
     <div class="recordings">
-      <span>Explore recorded decisions without an API key.</span>
+      <label for="replayChoice" style="margin:0;color:inherit">Offline replay</label>
+      <select id="replayChoice" class="preset-btn" disabled>
+        <option value="">Loading verified captures…</option>
+      </select>
+      <button type="button" id="playCapture" class="preset-btn" disabled>Replay snapshot</button>
       <a href="/review" target="_blank" rel="noopener">Compare recorded runs ↗</a>
       <a href="/queue" target="_blank" rel="noopener">Contributor queue ↗</a>
     </div>
@@ -376,7 +381,7 @@ HTML_PAGE = """<!DOCTYPE html>
           <strong id="liveTimer">0.0s</strong>
         </div>
 
-        <h2>2. Live OpenMinion Runtime Trace</h2>
+        <h2 id="traceHeading">2. Live OpenMinion Runtime Trace</h2>
         <div id="consoleBox" class="console-box">Ready. Click "Run Local Pytest Suite" or "Run Live OpenMinion Triage Agent" to execute a real end-to-end run.</div>
 
         <div id="resultPanel" class="hidden">
@@ -466,6 +471,47 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       document.getElementById(id).className = 'step' + (state ? ' ' + state : '');
     }
 
+    const choice = document.getElementById('replayChoice');
+    const play = document.getElementById('playCapture');
+    const runButton = document.getElementById('runBtn');
+    async function loadCaptures() {
+      try {
+        const res = await fetch('/api/recordings');
+        if (!res.ok) throw new Error();
+        const captures = await res.json();
+        choice.replaceChildren();
+        for (const [index, capture] of captures.entries()) {
+          const owners = capture.issue.assignees.length;
+          const stamp = new Date(capture.runtime.fetched_at).toISOString().slice(5,16).replace('T', ' ');
+          choice.add(new Option(`#${capture.issue.issue_number} · ${stamp} UTC · ${owners ? 'assigned' : 'unassigned'}`, index));
+        }
+        play.onclick = () => {
+          const data = captures[choice.selectedIndex];
+          const rt = data.runtime;
+          setPreset(data.issue.repo, data.issue.issue_number);
+          for (let i=1;i<=4;i++) setStep('step'+i, '');
+          document.getElementById('traceHeading').textContent = '2. Recorded OpenMinion run';
+          document.getElementById('liveBar').className = 'live-bar done';
+          document.getElementById('liveStatusText').textContent = 'OFFLINE REPLAY · ' + rt.fetched_at;
+          document.getElementById('liveTimer').textContent = '#' + data.issue.issue_number;
+          document.getElementById('consoleBox').textContent = [
+            'Rechecked locally. No model call or GitHub request.',
+            'Captured ' + rt.fetched_at,
+            ...rt.turns.map((t, i) => 'Turn ' + (i+1) + ' · ' + t.run_state + ' · ' + t.run_id),
+            'Recorded latency ' + rt.elapsed_seconds + 's',
+            'Use the live button for a fresh decision.'
+          ].join('\\n');
+          renderResult(data);
+          document.getElementById('verifyBanner').textContent = 'Offline replay · Model and rules agreed at capture time';
+          if (window.innerWidth <= 1020) document.getElementById('liveBar').scrollIntoView();
+        };
+        choice.disabled = play.disabled = runButton.disabled;
+      } catch {
+        choice.replaceChildren(new Option('Replay unavailable · check evidence files'));
+      }
+    }
+    loadCaptures();
+
     async function runTriage() {
       const input = document.getElementById('repo');
       readIssueUrl(input);
@@ -474,6 +520,8 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       const repo = document.getElementById('repo').value.trim();
       const issue = parseInt(document.getElementById('issue').value, 10);
       btn.disabled = true;
+      choice.disabled = play.disabled = true;
+      document.getElementById('traceHeading').textContent = '2. Live OpenMinion Runtime Trace';
       btn.textContent = 'Running Live OpenMinion Agent...';
       document.getElementById('resultPanel').classList.add('hidden');
       const consoleBox = document.getElementById('consoleBox');
@@ -543,6 +591,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
         liveText.textContent = 'ERROR: ' + error.message;
       } finally {
         btn.disabled = false;
+        if (play.onclick) choice.disabled = play.disabled = false;
         btn.textContent = 'Run Live OpenMinion Triage Agent';
       }
     }
@@ -576,12 +625,9 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       document.getElementById('metaTime').textContent = data.runtime.elapsed_seconds + 's';
       document.getElementById('summaryBox').textContent = report.summary;
 
-      const actionText = !ok ? 'Review the evidence and rerun before acting.'
-        : ver.rule_state === 'closed' ? 'This issue is closed. Find an open issue.'
-        : report.verdict === 'SKIP' ? 'High competition. Consider another open issue.'
-        : issueData.assignees.length ? 'Already assigned. Coordinate with the assignee before coding.'
-        : report.verdict === 'NEEDS_INFO' ? 'Check the discussion and ask the maintainer about ownership.'
-        : 'Low visible competition. Verify assignment, linked PRs and bounty terms before starting.';
+      const actionText = ok && data.routing
+        ? data.routing.action + ' · ' + data.routing.reason
+        : 'Review the evidence and rerun before acting.';
       document.getElementById('actionBox').textContent = actionText;
 
       const tbody = document.getElementById('evidenceBody');
@@ -648,13 +694,34 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
 """
 
 
+def with_routing(data: dict) -> dict:
+    if data["verification"]["status"] != "verified":
+        return data
+    _, row = inspect_record(data)
+    return {**data, "routing": {"action": row["action"], "reason": row["reason"]}}
+
+
+def recorded_runs() -> list[dict]:
+    # Keep the ownership change together. The rest follow issue number.
+    captures = demo()
+    rank(captures)  # Validate the entire collection, including conflicting timestamps.
+    rows = [with_routing(data) for data in captures]
+    if not rows:
+        raise ValueError("No recorded runs")
+    return sorted(rows, key=lambda data: (
+        data["issue"]["issue_number"] != 1236,
+        data["issue"]["issue_number"],
+        data["runtime"]["fetched_at"],
+    ))
+
+
 def _run_job(job_id: str, repo: str, issue: int) -> None:
     def on_log(msg: str) -> None:
         with JOBS_LOCK:
             JOBS[job_id]["logs"].append(msg)
 
     try:
-        result = asyncio.run(run_triage_with_details(repo, issue, on_log=on_log))
+        result = with_routing(asyncio.run(run_triage_with_details(repo, issue, on_log=on_log)))
         with JOBS_LOCK:
             JOBS[job_id]["status"] = "done"
             JOBS[job_id]["result"] = result
@@ -692,6 +759,11 @@ class TriageHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+        elif path == "/api/recordings":
+            try:
+                self._send_json(recorded_runs())
+            except (ValueError, TypeError, KeyError, OSError):
+                self._send_json({"error": "Recorded evidence failed validation."}, status=422)
         elif path == "/api/pytest":
             proc = subprocess.run(
                 [sys.executable, "-X", "utf8", "-m", "pytest", "-v", "--tb=short"],
@@ -743,7 +815,7 @@ class TriageHandler(BaseHTTPRequestHandler):
         elif path == "/api/triage":
             try:
                 details = asyncio.run(run_triage_with_details(repo, issue))
-                self._send_json(details, status=200)
+                self._send_json(with_routing(details), status=200)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
         else:
