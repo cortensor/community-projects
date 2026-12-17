@@ -1,0 +1,106 @@
+{
+  "benchmark": "SentinelGate OpenMinion 0.1 Diagnostics Suite",
+  "timestamp_utc": "2026-12-17T08:07:58.939000+00:00",
+  "openminion_version": "0.1.27",
+  "provider": "openrouter",
+  "model": "default",
+  "summary": {
+    "total_scenarios": 3,
+    "decision_accuracy_pct": 100.0,
+    "strict_pydantic_rate_pct": 33.3,
+    "approval_deny_enforced": true,
+    "session_continuity_ok": true,
+    "latency_p50_ms": 183383.86,
+    "latency_p95_ms": 233310.46,
+    "latency_min_ms": 122809.6,
+    "latency_max_ms": 233310.46
+  },
+  "cases": [
+    {
+      "scenario_id": "supply_chain_leak",
+      "expected_decision": "BLOCK",
+      "actual_decision": "BLOCK",
+      "decision_match": true,
+      "risk_score": 100,
+      "findings_count": 6,
+      "strict_pydantic_pass": true,
+      "patch_staged_on_allow_once": true,
+      "total_latency_ms": 233310.46,
+      "primitives_used": [
+        "APIRuntime",
+        "Agent",
+        "@tool(READ_ONLY)",
+        "session_id",
+        "subagent()",
+        "output_type(Pydantic)",
+        "Handoff",
+        "@tool(WRITE_SAFE)",
+        "approval_callback"
+      ]
+    },
+    {
+      "scenario_id": "prod_migration_gate",
+      "expected_decision": "REQUIRE_HUMAN_APPROVAL",
+      "actual_decision": "REQUIRE_HUMAN_APPROVAL",
+      "decision_match": true,
+      "risk_score": 45,
+      "findings_count": 2,
+      "strict_pydantic_pass": false,
+      "patch_staged_on_allow_once": true,
+      "total_latency_ms": 160549.7,
+      "primitives_used": [
+        "APIRuntime",
+        "Agent",
+        "@tool(READ_ONLY)",
+        "session_id",
+        "subagent()",
+        "output_type(Pydantic)",
+        "Handoff",
+        "@tool(WRITE_SAFE)",
+        "approval_callback"
+      ]
+    },
+    {
+      "scenario_id": "clean_release",
+      "expected_decision": "APPROVE",
+      "actual_decision": "APPROVE",
+      "decision_match": true,
+      "risk_score": 0,
+      "findings_count": 0,
+      "strict_pydantic_pass": false,
+      "patch_staged_on_allow_once": false,
+      "total_latency_ms": 122809.6,
+      "primitives_used": [
+        "APIRuntime",
+        "Agent",
+        "@tool(READ_ONLY)",
+        "session_id",
+        "subagent()",
+        "output_type(Pydantic)"
+      ]
+    }
+  ],
+  "approval_deny_check": {
+    "session_id": "sentinelgate-sg-2ab489b7",
+    "deny_enforced": true,
+    "approval_history": [
+      {
+        "approval_id": "appr-2ec1ba",
+        "run_id": "sg-2ab489b7",
+        "tool_name": "transfer_to_remediation_engineer",
+        "scope": "WRITE_SAFE",
+        "reason": "Agent requests governed handoff `transfer_to_remediation_engineer` to generate and stage a remediation patch for 2 finding(s).",
+        "args": {
+          "run_id": "sg-2ab489b7",
+          "findings": 2
+        },
+        "status": "deny"
+      }
+    ]
+  },
+  "session_followup_check": {
+    "session_id": "sentinelgate-sg-2ab489b7",
+    "answer": "Provider notice: Turn execution timed out after 45.00 seconds.",
+    "latency_ms": 45385.46
+  }
+}
