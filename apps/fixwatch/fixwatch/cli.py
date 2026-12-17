@@ -264,6 +264,11 @@ def cmd_doctor(a) -> None:
     print("wrote data/diagnostics.json")
 
 
+def cmd_ask(a) -> None:
+    from .ask import ask
+    raise SystemExit(0 if ask(int(a.issue), a.agent)["status"] == "ACCEPTED" else 1)
+
+
 def cmd_checklist(a) -> None:
     from .checklist import write
     print(f"wrote {write().name}")
@@ -295,6 +300,10 @@ def main() -> None:
     sm.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     sm.set_defaults(fn=cmd_summarize)
     sub.add_parser("doctor", help="openminion doctor in each cached venv -> data/diagnostics.json").set_defaults(fn=cmd_doctor)
+    q = sub.add_parser("ask", help="one question to an agent over the results; its answer is checked")
+    q.add_argument("--issue", required=True)
+    q.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
+    q.set_defaults(fn=cmd_ask)
     sub.add_parser("checklist", help="checks mapped to each issue's remaining checklist -> CHECKLIST_MAP.md").set_defaults(fn=cmd_checklist)
     sub.add_parser("site", help="static dashboard of the golden results -> site/index.html").set_defaults(fn=cmd_site)
     a = p.parse_args()
