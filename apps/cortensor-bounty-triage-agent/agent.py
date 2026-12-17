@@ -14,6 +14,7 @@ from typing import Callable, Literal
 
 import httpx
 from openminion import APIRuntime, Agent, OpenMinionConfig, tool
+from openminion.modules.llm.providers.contracts import ProviderError
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -165,6 +166,19 @@ def create_triage_agent() -> Agent:
         tools=[fetch_github_issue],
         output_type=TriageReport,
     )
+
+
+def provider_pause(exc: Exception) -> str | None:
+    """Report shared provider failures without copying upstream response text."""
+    if not isinstance(exc, ProviderError):
+        return None
+    if exc.code == "AUTH_ERROR":
+        return "Model authentication failed. Check OPENMINION_API_KEY and OPENMINION_BASE_URL."
+    if exc.code == "RATE_LIMITED":
+        return "Model quota or rate limit reached. Check provider availability before retrying."
+    if exc.details.get("status_code") in (502, 503, 504):
+        return "Model service unavailable. Retry after the provider recovers."
+    return None
 
 
 def completed_turn(turn: dict) -> bool:
@@ -425,8 +439,13 @@ def main() -> None:
     from contextlib import redirect_stdout
 
     # Keep stdout machine-readable even when SDK console delivery is enabled.
-    with redirect_stdout(sys.stderr):
-        details = asyncio.run(run_triage_with_details(args.repo, args.issue))
+    try:
+        with redirect_stdout(sys.stderr):
+            details = asyncio.run(run_triage_with_details(args.repo, args.issue))
+    except ProviderError as exc:
+        reason = provider_pause(exc) or "Model request failed. Check the provider configuration."
+        print(json.dumps({"error": "ProviderError", "reason": reason}))
+        raise SystemExit(2) from None
     status = details["verification"]["status"]
     print(json.dumps(details if args.details or status != "verified" else details["report"], indent=2))
     if status != "verified":

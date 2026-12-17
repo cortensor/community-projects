@@ -107,3 +107,25 @@ def test_replay_checks_identity_type_even_when_values_compare_equal(field):
     record[field]["issue_number"] = 1236.0
     with pytest.raises(ValueError):
         replay(record)
+
+
+def test_provider_failure_is_not_a_verdict(monkeypatch, capsys):
+    import web
+
+    async def blocked(*args, **kwargs):
+        raise agent.ProviderError("upstream detail", code="RATE_LIMITED")
+
+    monkeypatch.setattr(agent, "run_triage_with_details", blocked)
+    monkeypatch.setattr(
+        sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8"]
+    )
+    with pytest.raises(SystemExit) as exit_info:
+        agent.main()
+    assert exit_info.value.code == 2
+    error = json.loads(capsys.readouterr().out)
+    assert set(error) == {"error", "reason"}
+    assert "quota" in error["reason"] and "upstream detail" not in error["reason"]
+    monkeypatch.setattr(web, "run_triage_with_details", blocked)
+    monkeypatch.setattr(web, "JOBS", {"fixture": {"logs": []}})
+    web._run_job("fixture", "demo/repo", 8)
+    assert web.JOBS["fixture"]["error"] == error["reason"]

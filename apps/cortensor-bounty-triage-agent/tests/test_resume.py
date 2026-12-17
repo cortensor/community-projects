@@ -177,3 +177,51 @@ def test_conflicting_checks_are_rejected_even_after_a_later_refresh():
     for records in ([latest, first, other], [first, other, latest]):
         with pytest.raises(ValueError, match="Ambiguous timelines"):
             q.rank(records)
+
+
+@pytest.mark.parametrize(
+    "code,status,hint",
+    [
+        ("AUTH_ERROR", 401, "OPENMINION_API_KEY"),
+        ("RATE_LIMITED", 429, "quota"),
+        ("PROVIDER_ERROR", 503, "unavailable"),
+    ],
+)
+def test_provider_failure_preserves_reusable_work(
+    tmp_path, monkeypatch, code, status, hint
+):
+    from agent import ProviderError
+
+    calls = []
+    saved = example()
+
+    async def blocked(repo, n):
+        calls.append(n)
+        raise ProviderError(
+            "private detail", code=code, details={"status_code": status}
+        )
+
+    monkeypatch.setattr(q, "run_triage_with_details", blocked)
+    monkeypatch.setattr(q, "fetch_github_issue", lambda *args: saved["issue"])
+    monkeypatch.setattr(q, "fetch_timeline", lambda *args: saved["timeline"])
+    folder = tmp_path / "resumed"
+    rows, errors = asyncio.run(
+        q.collect(REPO, [17, 418, 19], folder, True, q.ROOT / "overlap")
+    )
+    assert calls == [17] and rows == [saved]
+    assert [e["error"] for e in errors] == ["ProviderError", "Deferred"]
+    assert all(hint in e["reason"] for e in errors)
+    assert "private detail" not in (folder / "manual-review.txt").read_text()
+
+
+def test_issue_specific_error_does_not_pause_other_issues(tmp_path, monkeypatch):
+    from agent import ProviderError
+
+    async def run(repo, n):
+        if n == 17:
+            raise ProviderError("invalid request", details={"status_code": 400})
+        return example()
+
+    monkeypatch.setattr(q, "run_triage_with_details", run)
+    rows, errors = asyncio.run(q.collect(REPO, [17, 418], tmp_path / "batch"))
+    assert len(rows) == 1 and [e["number"] for e in errors] == [17]

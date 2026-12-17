@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 
-from agent import fetch_github_issue, run_triage_with_details
+from agent import fetch_github_issue, provider_pause, run_triage_with_details
 from replay import replay
 from pr_references import fetch_timeline, apply_timeline
 
@@ -239,25 +239,27 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
     marker = folder / ".in-progress"
     marker.touch()
     records, errors = [], []
-    pause = None
+    github_block = model_block = None
     for n in dict.fromkeys(numbers):
-        if pause:
-            errors.append(
-                {
-                    "number": n,
-                    "error": "Deferred",
-                    "reason": "Not attempted. " + pause,
-                    "action": "Manual review required",
-                }
-            )
-            continue
         stage = "GitHub or model request failed"
         try:
             data = None
-            if resume is not None:
+            if resume is not None and not github_block:
                 stage = "Could not verify the previous record against GitHub"
                 data = await asyncio.to_thread(reusable_record, resume, repo, n)
             if data is None:
+                # A valid checkpoint needs GitHub but no new model request.
+                pause = github_block or model_block
+                if pause:
+                    errors.append(
+                        {
+                            "number": n,
+                            "error": "Deferred",
+                            "reason": "Triage deferred. " + pause,
+                            "action": "Manual review required",
+                        }
+                    )
+                    continue
                 stage = "GitHub or model request failed"
                 data = compact(await run_triage_with_details(repo, n))
             stage = {
@@ -275,9 +277,11 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
                 data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
                 inspect_record(data)
         except Exception as exc:
-            pause = quota_notice(exc)
-            if pause:
-                stage = pause
+            github_block = quota_notice(exc)
+            failure = provider_pause(exc)
+            if failure:
+                model_block = failure
+            stage = github_block or failure or stage
             errors.append(
                 {
                     "number": n,

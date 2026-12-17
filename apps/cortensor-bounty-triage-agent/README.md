@@ -57,6 +57,8 @@ A partial run exits with code 2 and saves verified records plus a manual review 
 
 When GitHub returns HTTP 429 or a 403 with quota exhaustion or a retry header, the CLI stops making requests. It lists every untouched issue as `Deferred` in `manual-review.txt` and gives the wait time or UTC reset time when available. An ordinary 403 affects only that issue. The queue excludes stale results for deferred issues.
 
+If OpenMinion reports authentication failure, a model quota block or HTTP 502/503/504, the batch defers further inference. During `--resume`, unchanged checkpoints can still be verified against GitHub and receive fresh timeline checks. The single-issue CLI returns an error object and exits with code 2 on a provider failure. No model verdict is recorded for that failure.
+
 A timeline request can fail after a model has already returned a valid answer. With `--check-prs`, the CLI keeps that answer in a local `.pending` file outside the ranked results. After GitHub is available, repeat the issue list with the old directory as `--resume` and a fresh destination.
 
 ```bash

@@ -13,7 +13,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from agent import SDK_VERSION, run_triage_with_details
+from agent import SDK_VERSION, provider_pause, run_triage_with_details
 from review import render_review
 from queue_view import render_queue
 from pr_references import fetch_timeline
@@ -779,7 +779,7 @@ def _run_job(job_id: str, repo: str, issue: int, check_prs: bool = False) -> Non
     except Exception as exc:
         with JOBS_LOCK:
             JOBS[job_id]["status"] = "error"
-            JOBS[job_id]["error"] = str(exc)
+            JOBS[job_id]["error"] = provider_pause(exc) or str(exc)
 
 
 CHECKS = {
