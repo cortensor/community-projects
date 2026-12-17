@@ -2,7 +2,7 @@
 
 Updated 2026-12-17. Twenty two numbered findings, F1 to F22, are in
 `FINDINGS.md` in https://github.com/Godson-droid/repositter
-SDK `openminion==0.1.27`, 96 tests passing.
+SDK `openminion==0.1.27`, 102 tests passing.
 Demo: https://youtu.be/WZZWMHsCNjQ
 
 Highlights:
@@ -30,3 +30,5 @@ Highlights:
   JSON, while 128 stayed empty. Budget 512 or more for structured
   Gemma replies. The pipeline classifies via Portal Gemma with subagent fallback.
 - V5 docs/question cues: docs recall rose to 61.5% (8/13) but question recall collapsed to 9.5% (2/21) and overall accuracy slipped to 80.0% (72/90) from v4 81.1%; pre-registered negative, v4 stays headline. Mean classify latency 5.957 seconds.
+
+V7 question update 2026-12-17: 102 tests passing, offline evidence verifier 23/23 checks. Repo label semantics preregistered in docs/PREREGISTRATION.md section 9; fresh holdout 54 items, 0 errors: question recall 43.3% (13/30), secondary question recall 73.3% (22/30), docs guard exploratory accuracy 50.0% (27/54). Headline stays v4 taxonomy 81.1% (73/90); v5 mixed negative kept. Full evidence in docs/BENCHMARK.md in https://github.com/Godson-droid/repositter (commit 3ae710a). Lesson: secondary-label question recall (73.3%) shows many question items are found under a secondary label, while primary-label recall (43.3%) and the exploratory docs guard (50.0%) stay reported separately, not as the headline.
