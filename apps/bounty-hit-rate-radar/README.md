@@ -14,7 +14,8 @@ only on the candidates that survived, and writes a ranked shortlist with the
 evidence behind every row.
 
 - Source: https://github.com/simsue-labs/minion-bounty-radar (MIT)
-- Demo video: (added with the submission)
+- Live page (latest run): https://simsue-radar.simsuelabs.workers.dev/
+- Demo video: (linked at submission time)
 - Runs on a real model: an OpenAI-compatible endpoint (Cloudflare Workers AI
   gateway or any provider with `base_url` overridden).
 
