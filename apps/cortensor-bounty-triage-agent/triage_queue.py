@@ -11,6 +11,7 @@ from pathlib import Path
 
 from agent import run_triage_with_details
 from replay import replay
+from pr_references import fetch_timeline, apply_timeline
 
 ROOT = Path(__file__).resolve().parent / "examples"
 ACTIONS = {
@@ -78,7 +79,7 @@ def inspect_record(data):
         elif "status:maintainer-investigation" in labels:
             action = "Coordinate"
             reason = "status:maintainer-investigation. " + ACTIONS[action]
-    return stamp.astimezone(timezone.utc), {
+    row = {
         "repo": report.repo,
         "number": report.issue_number,
         "title": item["title"],
@@ -94,6 +95,9 @@ def inspect_record(data):
         "captured": data["runtime"]["fetched_at"],
         "run_id": data["runtime"]["turns"][-1]["run_id"],
     }
+    if "timeline" in data:
+        row = apply_timeline(row, data["timeline"])
+    return stamp.astimezone(timezone.utc), row
 
 
 def rank(records):
@@ -132,13 +136,31 @@ def load_records(folder):
 
 
 def demo():
-    return [
+    records = [
         json.loads((ROOT / f"issue-{n}.json").read_text(encoding="utf8"))
         for n in (1218, 1236, 327)
     ] + load_records(ROOT / "queue")
 
+    refs = json.loads((ROOT / "pr-references.json").read_text(encoding="utf8"))
+    # The timeline observations were made after the model captures.
+    latest = {}
+    for data in records:
+        key = (data["issue"]["repo"], data["issue"]["issue_number"])
+        if key not in latest or datetime.fromisoformat(
+            data["runtime"]["fetched_at"]
+        ) > datetime.fromisoformat(latest[key]["runtime"]["fetched_at"]):
+            latest[key] = data
+    for ref in refs:
+        key = (ref["repo"], ref["issue"])
+        if key not in latest or "timeline" in latest[key]:
+            raise ValueError("Unmatched or repeated timeline")
+        latest[key]["timeline"] = ref
+    if len(latest) != len(refs):
+        raise ValueError("Missing timeline")
+    return records
 
-async def collect(repo, numbers, folder):
+
+async def collect(repo, numbers, folder, check_prs=False):
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or any(
         n < 1 for n in numbers
     ):
@@ -149,6 +171,9 @@ async def collect(repo, numbers, folder):
         try:
             data = compact(await run_triage_with_details(repo, n))
             inspect_record(data)
+            if check_prs:
+                data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
+                inspect_record(data)
         except Exception as exc:
             errors.append(
                 {
@@ -172,6 +197,11 @@ async def collect(repo, numbers, folder):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo")
+    p.add_argument(
+        "--check-prs",
+        action="store_true",
+        help="Also check public PR cross-references for each live issue",
+    )
     p.add_argument("--issues", nargs="+", type=int)
     p.add_argument("--save", type=Path, help="New directory for verified snapshots")
     p.add_argument(
@@ -183,6 +213,8 @@ def main():
     )
     args = p.parse_args()
     live = bool(args.repo or args.issues or args.save)
+    if args.check_prs and not live:
+        p.error("--check-prs requires a live batch")
     if live and not (args.repo and args.issues and args.save):
         p.error("Supply --repo, --issues and --save together")
     records, errors = [], []
@@ -190,7 +222,9 @@ def main():
         records.extend(load_records(folder))
     if live:
         with redirect_stdout(sys.stderr):
-            current, errors = asyncio.run(collect(args.repo, args.issues, args.save))
+            current, errors = asyncio.run(
+                collect(args.repo, args.issues, args.save, args.check_prs)
+            )
         # Do not silently promote stale evidence after a failed refresh.
         failed = {e["number"] for e in errors}
         records = [
@@ -218,6 +252,15 @@ def main():
             trail = " -> ".join(v["verdict"] for v in row["history"] + [row])
             print(f"{row['action']} | {row['url']} | {trail} | {row['captured']}")
             print("  " + row["reason"] + " " + row["summary"])
+            if "timeline" in row:
+                audit = row["timeline"]
+                print(
+                    f"  Timeline {audit['checked_at']} | {len(audit['references'])} local PRs | {audit['external_pr_count']} external mentions"
+                )
+                for ref in audit["references"]:
+                    print(
+                        f"  {ref['state']} https://github.com/{row['repo']}/pull/{ref['number']}"
+                    )
         for error in errors:
             print(
                 f"Manual review | #{error['number']} | {error['error']}",

@@ -23,8 +23,14 @@ After [setup](#setup--run), try the first two commands offline. The last one use
 ```bash
 python triage_queue.py
 python triage_queue.py --history examples/queue --json
-python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --html today.html
+python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --check-prs --html today.html
 ```
+
+### Check for work already in progress
+
+The optional `--check-prs` flag reads GitHub timeline pages for each verified issue in a live batch. A same-repository mention by an open or merged PR changes **Investigate** to **Coordinate**. The model verdict is preserved. Read the linked PR before deciding whether the work overlaps. External PR mentions are counted separately because a project submission can link an issue without proposing a fix.
+
+The offline demo includes [seven public timeline observations](examples/pr-references.json) captured after the model runs. For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
 
 The host processes distinct issue numbers sequentially. Each model report must pass replay. The newest timestamp wins per repository and issue. Actions follow a local order of investigation, coordination, release verification and skip. Ties use fewer signals, fewer comments, repository and issue number. Two OpenMinion labels adjust the action for open issues. These priorities estimate competition and workflow state. They cannot establish eligibility, payout or permission.
 

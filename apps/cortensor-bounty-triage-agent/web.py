@@ -628,7 +628,24 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       const actionText = ok && data.routing
         ? data.routing.action + ' · ' + data.routing.reason
         : 'Review the evidence and rerun before acting.';
-      document.getElementById('actionBox').textContent = actionText;
+      const action = document.getElementById('actionBox');
+      action.textContent = actionText;
+      if (ok && data.timeline) {
+        const info = document.createElement('div');
+        info.style.marginTop = '8px';
+        info.textContent = 'PR timeline checked ' + data.timeline.checked_at +
+          ' · ' + data.timeline.external_pr_count + ' external PRs excluded';
+        action.appendChild(info);
+        for (const ref of data.timeline.references) {
+          const link = document.createElement('a');
+          link.href = `https://github.com/${issueData.repo}/pull/${ref.number}`;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.color = '#7dd3fc';
+          link.textContent = `PR #${ref.number} · ${ref.state} ↗`;
+          action.append(document.createElement('br'), link);
+        }
+      }
 
       const tbody = document.getElementById('evidenceBody');
       tbody.innerHTML = '';

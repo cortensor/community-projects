@@ -14,6 +14,15 @@ def render_queue(rows):
             raise ValueError("Expected a GitHub issue link")
         history = row["history"] + [row]
         trail = " → ".join(r["verdict"] for r in history)
+        references = ""
+        if "timeline" in row:
+            audit = row["timeline"]
+            links = [
+                f'<a href="https://github.com/{escape(row["repo"])}/pull/{ref["number"]}">PR #{ref["number"]} · {escape(ref["state"])} ↗</a>'
+                for ref in audit["references"]
+            ]
+            summary = " / ".join(links) or "No same-repository PR mention found"
+            references = f"<p>{summary}<br><code>Timeline {escape(audit['checked_at'])} · External PRs excluded {audit['external_pr_count']}</code></p>"
         proof = []
         for r in reversed(history):
             owners = ", ".join("@" + x for x in r["owners"]) or "Unassigned"
@@ -25,7 +34,7 @@ def render_queue(rows):
         <div><span>{i:02d}</span><strong>{label}</strong></div>
         <div><a href="{url}">{escape(row["repo"])} #{row["number"]} ↗</a>
         <h2>{escape(row["title"])}</h2><p>{escape(row["reason"])}</p>
-        <details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
+        {references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
         </article>""")
     total = sum(len(row["history"]) + 1 for row in rows)
     return (
@@ -49,7 +58,7 @@ section{border-left:3px solid #90bcac;padding:5px 14px;margin-top:15px;font-size
         + f"<b>{len(rows)} issues · {total} verified snapshots · Offline replay</b></header>"
         + "".join(cards)
         + """
-<footer>Actions use repository labels and a local priority rule. Model verdicts cover competition only. Times use UTC. Links open GitHub. Replay checks consistency, not endpoint authenticity.</footer></html>
+<footer>Actions use repository labels, optional PR references and a local priority rule. A reference alone does not prove ownership. Model verdicts cover competition only. Times use UTC. Links open GitHub. Replay checks consistency, not endpoint authenticity.</footer></html>
 """
     )
 
