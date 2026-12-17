@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from agent import _extract_json_verdict, competition_rules, completed_turn
+from agent import TriageReport, _extract_json_verdict, competition_rules, completed_turn
 
 
 def replay(data):
@@ -17,8 +17,10 @@ def replay(data):
     if data["verdict_source"] != "LLM (Parsed JSON)":
         raise ValueError("Rule fallback cannot serve as model evidence")
     report, _ = _extract_json_verdict(data["raw_llm_reply"])
-    if not report or report.model_dump() != data["report"]:
+    if not report or report != TriageReport.model_validate(data["report"]):
         raise ValueError("Recorded report does not match the assistant reply")
+    if type(issue["issue_number"]) is not int:
+        raise ValueError("Expected an integer issue number")
     if (report.repo.casefold(), report.issue_number) != (issue["repo"].casefold(), issue["issue_number"]):
         raise ValueError("Report describes another issue")
     expected = competition_rules(

@@ -26,6 +26,14 @@ REPORT = json.dumps(
     "metadata,reply,expected",
     [
         (COMPLETE, REPORT, 0),
+        (COMPLETE, REPORT.replace("8", '"8"'), 2),
+        (COMPLETE, REPORT.replace("8", "8.0"), 2),
+        (COMPLETE, REPORT.replace("Reproduce first.", "   "), 2),
+        (
+            COMPLETE,
+            json.dumps({**json.loads(REPORT), "reports": [{"verdict": "SKIP"}]}),
+            2,
+        ),
         ({}, REPORT, 2),
         ({"run_state": "completed"}, REPORT, 2),
         ({"run_id": "sdk-run"}, REPORT, 2),
@@ -83,4 +91,19 @@ def test_replay_rejects_ambiguous_raw_response_even_if_last_value_matches():
         "{", '{"issue_number":42,', 1
     )
     with pytest.raises(ValueError, match="assistant reply"):
+        replay(record)
+
+
+def test_boolean_is_not_issue_one():
+    reply = json.dumps({**json.loads(REPORT), "issue_number": True})
+    assert agent._extract_json_verdict(reply) == (None, "")
+
+
+@pytest.mark.parametrize("field", ["issue", "report"])
+def test_replay_checks_identity_type_even_when_values_compare_equal(field):
+    from triage_queue import ROOT
+
+    record = json.loads((ROOT / "issue-1236.json").read_text(encoding="utf8"))
+    record[field]["issue_number"] = 1236.0
+    with pytest.raises(ValueError):
         replay(record)

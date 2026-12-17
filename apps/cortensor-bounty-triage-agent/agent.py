@@ -14,7 +14,7 @@ from typing import Callable, Literal
 
 import httpx
 from openminion import APIRuntime, Agent, OpenMinionConfig, tool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 SDK_VERSION = version("openminion")
@@ -23,15 +23,17 @@ SDK_VERSION = version("openminion")
 class TriageReport(BaseModel):
     """Structured verdict produced by the triage agent."""
 
+    model_config = ConfigDict(extra="forbid", strict=True)
+
     repo: str = Field(description="GitHub repository in owner/name format")
-    issue_number: int = Field(description="GitHub issue number")
+    issue_number: int = Field(gt=0, description="GitHub issue number")
     verdict: Literal["GO", "SKIP", "NEEDS_INFO"] = Field(
         description="Whether this issue is worth pursuing"
     )
     competition_level: Literal["LOW", "MEDIUM", "HIGH"] = Field(
         description="Estimated competition based on comment count"
     )
-    summary: str = Field(min_length=1, description="Concise summary of the issue and recommended next step")
+    summary: str = Field(pattern=r"\S", description="Concise summary of the issue and recommended next step")
 
 
 def comment_signal(body: str) -> str | None:
