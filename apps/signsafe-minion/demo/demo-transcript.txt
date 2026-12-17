@@ -31,3 +31,8 @@ use a burner wallet for new sites, never enter seed phrase anywhere.
 $ pytest tests/ -q
 ....                                                                     [100%]
 4 passed in 0.02s
+
+Model run 2026-12-17: openminion 0.1.27 + local Ollama qwen2.5:0.5b (alias qwen-small), NO_PROXY=127.0.0.1 required.
+- Agent run completed and invoked check_request tool on safe-login example.
+- Risky example: model answer was blocked once by a finance live-data guardrail, once asked for amount, and with forced_tools timed out at 90s; ProviderError/TurnTimeout fallback returned the deterministic 100/100 STOP brief above.
+- Honest limit: 0.5b local model is weak at tool use; use Cortensor Portal oss-20b or a larger model for the live demo. Deterministic score does not depend on the model.

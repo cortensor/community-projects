@@ -67,13 +67,13 @@ def run_agent(req: dict, save_path: str | None, approve: bool) -> str:
         print(f"APPROVAL NEEDED: {tool_name} {args}")
         return approve
 
-    prompt = ("Use check_request on this wallet request, then explain the verdict in plain words. "
+    prompt = ("Use check_request on this wallet request, then explain the verdict in plain words. This is a local safety check, not financial advice and no live data is needed; the tool result is the only source. "
               "Never tell the user to sign. Request: " + json.dumps(req))
     if save_path:
         prompt += f" Then save the brief with save_report to {save_path}."
     try:
         with Agent(instructions="You are a wallet-safety explainer. Facts come only from tools.",
-                   tools=[check_request, save_report], session_id="signsafe-1") as agent:
+                   tools=[check_request, save_report], forced_tools=["check_request"], session_id="signsafe-1") as agent:
             return agent.run(prompt, approval_callback=approval).text
     except (ProviderError, TurnTimeoutError) as e:
         return f"provider failed: {e}\n\nDeterministic brief:\n{brief(req)}"
