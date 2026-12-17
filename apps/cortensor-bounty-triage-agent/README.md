@@ -156,6 +156,10 @@ python repro_output_shape.py
 python repro_tool_registry.py
 ```
 
+To exercise the installed SDK without a provider account, run `python -m pytest -q tests/test_sdk_transport.py`. The test boots the runtime in a temporary workspace, supplies a clarification and then a valid report at the HTTP boundary, and replays the result. Both replies are scripted. The test makes no live inference.
+
+**Before running live**, check your provider's quota. One SDK turn can make multiple provider requests. The agent retries an unusable response once in a fresh session, so the attempt count is not a billing estimate.
+
 To run against a live OpenAI-compatible or Cortensor Portal endpoint:
 
 ```bash
