@@ -16,6 +16,18 @@ In this community checkout, run all commands from `apps/cortensor-bounty-triage-
 
 On SDK 0.1.27, a controlled two-report reply produced SKIP for issue 274. Reversing the records produced GO for issue 541. Both SDK calls succeeded even though the declared output was one report. The application rejects batches and asks for a single report again. After two invalid replies it flags a rule estimate for review.
 
+## Does the tool registry preserve what the host sees?
+
+Run [the offline registry comparison](repro_tool_registry.py) with no model or GitHub credentials. Only GitHub HTTP responses are mocked. The registry and decorated handlers run locally.
+
+| Case | Control | OpenMinion 0.1.27 registry |
+|---|---|---|
+| Project tool, fixture issue 541 | Direct fetch returns 10 fields | All 10 fields match |
+| [Page conversion #1233](https://github.com/openminion/openminion/issues/1233) | Page 3 maps to index 2 | Validator runs again and returns index 1 |
+| [Ranked candidates #1234](https://github.com/openminion/openminion/issues/1234) | Renaming keys to `backend` and `regions` keeps both records intact | `provider` and `endpoints` disappear from both records |
+
+The last two cases use small diagnostic tools. The live workflow fetches GitHub data directly. For paginated tools, convert page numbers inside the function once. For ranked results, verify identifying fields survive before using a score. The script accepts both the documented SDK behavior and corrected outputs, and fails on unexpected differences or broken controls.
+
 ## Evaluate the two recorded runs
 
 | Issue | Comments | Signals | Model verdict |
@@ -47,6 +59,7 @@ pip install -r requirements.txt
 python -m pytest -v
 python repro_sdk_finding.py
 python repro_output_shape.py
+python repro_tool_registry.py
 ```
 
 To run against a live OpenAI-compatible or Cortensor Portal endpoint:
