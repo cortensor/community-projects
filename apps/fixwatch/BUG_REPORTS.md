@@ -1,8 +1,8 @@
 # SDK bug reports
 
-**Status: drafted, not yet filed upstream.** Each report below was written from what Fixwatch's extractor hit on 2026-12-15. Where a related upstream issue exists it is linked, and the draft would go there as a comment rather than a new issue. The evidence files named here (the Ollama server log and the SDK's own `memory.db`) are local to the machine that ran the extractor and are not committed.
+**Status: drafted, not yet filed upstream.** The one thing posted upstream so far is a separate note with the per-wheel acceptance evidence, [openminion/openminion#1217](https://github.com/openminion/openminion/issues/1217) (16 Dec); none of the seven reports below are in it. Reports 1 to 3 were written from what Fixwatch's extractor hit on 2026-12-15; 4 to 7 come from the building-block probes and the summarize agent on 2026-12-16. Where a related upstream issue exists it is linked, and the draft would go there as a comment rather than a new issue. The evidence files named here (the Ollama server log and the SDK's own `memory.db`) are local to the machine that ran the extractor and are not committed.
 
-Setup for all three: `openminion==0.1.27` from PyPI, Python 3.12 via uv, Windows 11, Ollama 0.40.22 with `qwen3:8b` on an RTX 4050 (6 GB). Agent config written by `openminion setup --provider ollama --model qwen3:8b --no-chat`, with the two timeouts raised as in the README.
+Setup for reports 1 to 3: `openminion==0.1.27` from PyPI, Python 3.12 via uv, Windows 11, Ollama 0.40.22 with `qwen3:8b` on an RTX 4050 (6 GB). Agent config written by `openminion setup --provider ollama --model qwen3:8b --no-chat`, with the two timeouts raised as in the README.
 
 ## 1. Ollama prompts are silently cut to about 2,000 tokens, and OpenMinion can't raise `num_ctx`
 
@@ -25,7 +25,7 @@ Ollama logs `msg="vram-based default context" total_vram="6.0 GiB" default_num_c
 level=WARN source=llama_server.go:350 msg="truncating input prompt" limit=2050 prompt=4168 keep=4 new=2050
 ```
 
-During the extractor runs on 15 Dec, 109 of the 356 requests in that log were cut this way. Prompt sizes were about 4,100 to 9,600 tokens, and each was cut to 2,050, keeping 4 tokens from the start and dropping the middle, where the system scaffold, the instructions and the issue text sit. Nothing reaches the caller: `Agent.run` returns a normal reply and `result.stats` shows nothing unusual. On #384 the agent made 7 LLM calls with 15,529 input tokens in total (about 2,200 per call), called `read_fix` once, then answered in prose ("The bug has been confirmed and is in scope for a fix...") without ever calling `try_check`. That reply reads like a model that never saw its instructions, which fits the truncation. We count it as a symptom of this report, not as a separate SDK bug.
+During the extractor runs on 15 Dec, 109 of the 356 requests in that log were cut this way. Prompt sizes were about 4,100 to 9,600 tokens, and each was cut to 2,050, keeping 4 tokens from the start and dropping the middle, where the system scaffold, the instructions and the issue text sit. Nothing reaches the caller: `Agent.run` returns a normal reply and `result.stats` shows nothing unusual. On the first #384 run (before the 12k-context Modelfile; `data/extract_log.json` now holds a later rerun) the agent made 7 LLM calls with 15,529 input tokens in total (about 2,200 per call), called `read_fix` once, then answered in prose ("The bug has been confirmed and is in scope for a fix...") without ever calling `try_check`. That reply reads like a model that never saw its instructions, which fits the truncation. We count it as a symptom of this report, not as a separate SDK bug.
 
 The SDK has no way to pass the value: `OllamaProviderConfig` (`openminion/base/config/providers.py`) has no `num_ctx` field, and the Ollama adapter (`modules/llm/providers/ollama/adapter.py`) sends only `temperature`, `top_p`, `num_predict` and `stop` in `options`.
 
@@ -77,7 +77,11 @@ openminion 0.1.27.
 
 **Workaround**
 
-Set `"tool_call_strategy": "hybrid"` under `providers.ollama` in `agents.json`. Hybrid sends native `tools` with the schema and still parses text tool calls as a backup. We have not yet measured how much this changes the extractor's results.
+Set `"tool_call_strategy": "hybrid"` under `providers.ollama` in `agents.json`. Hybrid sends native `tools` with the schema and still parses text tool calls as a backup.
+
+**Effect**
+
+Only #384 was re-run after the change, so this is one issue, not a measurement. `data/extract_log.before.json` holds the first run and `data/extract_log.json` the rerun; the other three logged issues (#446, #474, #478) are identical in both files because they were not re-run. Before (default context and `fallback`): NO_RUNNABLE_REPRO after 7 LLM calls, 15,529 input tokens and 3.7 minutes. The agent's one tool call was `read_fix`, and it never called `try_check`. After (the README setup: the 12k Modelfile, `hybrid` and memory off): 16 LLM calls, 83,466 input tokens and 16.7 minutes. All 3 tool calls were `try_check` runs on 0.1.10, and each exited 1 with `ConfigManagerError: config file not found` and no `BUG:` line, so the result is CANNOT_REPRODUCE. The agent did start calling the tool, but because the context window and memory setting also differ between the two runs, we can't credit that to `hybrid` alone, and the yield is still 0.
 
 **Suggestion**
 
@@ -112,3 +116,100 @@ Set `"memory_enabled": false` under `runtime` in `agents.json` and move the old 
 **Suggestion**
 
 Scope post-completion critiques to the session by default for SDK `Agent` runs, or document that agent-scoped critiques are shared across all sessions of an agent id.
+
+## 4. A provider that raises the public `ProviderError` loses its error code, and the call is retried 9 times
+
+Found by the building-block probes, not the extractor. No related upstream issue found.
+
+Probe: `probes/models__custom_provider_error_code_kept.py` (FAIL on 0.1.20, 0.1.24, 0.1.27).
+
+**Version:** openminion 0.1.27 (also 0.1.20 and 0.1.24), Python 3.12, Windows 11. Offline: the echo provider is patched in-process.
+
+**Steps**
+
+```python
+# after: python -m openminion config init --provider echo
+from openminion import Agent, ProviderError
+from openminion.modules.llm.providers.echo import adapter as echo
+
+calls = []
+def bad_key(self, request, config):
+    calls.append(1)
+    raise ProviderError("bad key", code="AUTH_ERROR", details={"request_id": "req-9"})
+echo.EchoProvider.complete = bad_key
+
+with Agent(session_id="s") as agent:
+    try:
+        agent.run("hello", timeout_seconds=120)
+    except ProviderError as e:
+        print(e.code, e.details, len(calls))
+```
+
+**Expected:** `ProviderError` with `code == "AUTH_ERROR"`, `details` keeping `request_id`, and one provider call (auth failures are not retried). That is what happens when a built-in provider reports the same failure through the internal `LLMCtlError("AUTH_ERROR", ...)` (probe `models__provider_error_code_kept` passes: code and request_id arrive, one call for AUTH_ERROR).
+
+**Actual:**
+
+```
+PROVIDER_ERROR {'reason_code': 'provider_error'} 9
+```
+
+The message reads `PROVIDER_ERROR: The configured model provider failed before it could return a decision (ProviderError: AUTH_ERROR: bad key). Please retry or switch models.` The provider's code, its details (request_id) and the right user message ("rejected authentication ... check the provider credentials") are lost, and the call is retried 9 times because PROVIDER_ERROR is retryable.
+
+**Cause (0.1.27 source):** `modules/llm/runtime/flow.py`, the provider round trip, keeps the code only for `LLMCtlError`; every other exception, including the public `ProviderError` with its own `code`, becomes `code="PROVIDER_ERROR", message=f"{type(exc).__name__}: {exc}"`. Built-in providers raise `LLMCtlError`, so only provider plugins (loaded through `modules/llm/providers/plugins.py` entry points) and in-process providers that use the public, documented `openminion.ProviderError` are hit.
+
+**Suggested fix:** in that `except Exception` branch, map a `ProviderError` with a known code through `_safe_code(exc.code)` and keep `exc.details`, like the `LLMCtlError` branch.
+
+**Upstream:** no existing issue found (searched OpenMinion/openminion for "ProviderError code", "PROVIDER_ERROR AUTH_ERROR", "provider error code lost", "custom provider ProviderError", "LLMCtlError ProviderError", "plugin provider", "auth error retried"). Closest is #326 (closed; rate limit after a tool returned as completed text), a different path.
+
+## Note (not a bug): no `Agent.arun`
+
+No released wheel (checked 0.1.20, 0.1.24, 0.1.27, dev) has an async `Agent.arun`; the sync `run` / `run_stream` are the only entry points. No probe was written for it.
+
+## 5. Tool results longer than 16 items are cut silently
+
+Found by `fixwatch summarize` on 2026-12-16. Related: openminion#790 (the 1,200-character string limit).
+
+**Steps:** return a list of 36 dicts from a `@tool` to an `Agent` on `openminion==0.1.27`.
+
+**Expected:** the model sees all 36 items, or the tool author gets an error or warning that the result was too big.
+
+**Actual:** the model sees 16 items followed by the string `...[20 more item(s)]`. The limit is `TOOL_MESSAGE_SEQUENCE_LIMIT = 16` in `modules/brain/constants.py`, applied in `modules/brain/loop/tools/messages.py`. Nothing on the tool side can see or configure it. In Fixwatch's first real summarize run the model copied the marker into its draft and left out 20 of 36 issues; the fact checker rejected the draft. Workaround: `list_issues` now pages 12 items at a time.
+
+## 6. A run whose dangerous tool succeeded ends with a failure message
+
+Found by `fixwatch summarize` on 2026-12-16.
+
+**Steps:** run an `Agent` whose `@tool(dangerous=True)` is approved and completes (Fixwatch's `write_draft`), on `openminion==0.1.27` with Ollama `qwen3:8b`.
+
+**Expected:** a normal final reply.
+
+**Actual:** `result.text` is `[act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.` The draft had been written and was correct. A caller that trusts the reply would think the run failed and might retry, repeating the side effect. Fixwatch is not affected because its status comes from the recorded tool call and the fact checker, not from the reply.
+
+## 7. `capability_report()` marks the provider that serves turns as disabled and blocked
+
+Found by the building-block probes on 2026-12-16.
+
+Probe: `probes/diagnostics__capability_report_selected_provider.py`
+No related upstream issue found.
+
+**Steps**
+1. `openminion config init --provider echo` (one profile, no provider allowlist anywhere in config).
+2. `rt = APIRuntime.from_config_path(cfg)`; `Agent(runtime=rt).run("hello")` completes, with metadata provider="echo".
+3. `rt.capability_report()["providers"]`.
+
+**Expected:** the selected provider (echo) has `enabled: true`, empty `blocked_reason`. With no allowlist,
+provider resolution treats every provider as allowed (`_resolve_effective_provider_order` uses
+`not allowed or item in allowed`).
+
+**Actual:** `effective_enabled: []`, and every item, including the selected echo, is
+`enabled: false, blocked_reason: "blocked by the effective provider allowlist"`. The same happens for modes:
+`modes.items` lists `act`, `respond`, ... with `enabled: false` although those modes run turns.
+Cause: `api/queries/runtime_reports.py::_build_provider_items` computes `enabled = name in effective_enabled`
+and does not treat an empty allowlist as "no restriction".
+
+**Version:** 0.1.20, 0.1.24, 0.1.27 (all the same).
+
+**Workaround:** none in the report itself. Callers should treat `effective_enabled == []` as "all allowed",
+or read the provider from a real run's `metadata["provider"]`.
+
+The same probe set also confirms upstream #949 on 0.1.20, 0.1.24 and 0.1.27: `subagent()` drops the parent's `agent_id`, so the child runs on the default profile (probe `probes/delegation__subagent_keeps_parent_profile.py`). Workaround: set `child.agent_id = parent.agent_id` before running it.

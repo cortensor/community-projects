@@ -67,7 +67,7 @@ def test_report_stale_count_and_no_double_count(tmp_path, monkeypatch):
     _results(tmp_path, monkeypatch, {1: {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"},
                                      2: {"0.1.27": "FIXED", "dev": "BUG"}, 3: {"0.1.27": "BUG", "dev": "BUG"}})
     text = report.build(OPEN, {3: {"status": "NO_RUNNABLE_REPRO", "reason": "x"}}, "agent")
-    assert "still labelled awaiting-release: 1." in text
+    assert "still open under awaiting-release: 1.**" in text
     assert "NO_RUNNABLE_REPRO" not in text  # issue 3 has a result, so its refusal is not counted again
     assert "Each cell is 3 runs" in text
 
@@ -78,7 +78,7 @@ def test_report_skips_results_of_deleted_or_changed_checks(tmp_path, monkeypatch
     (checks / "1.py").unlink()  # extract refused and deleted the script
     (checks / "2.py").write_text("print('new')\n")  # re-extract wrote different code
     text = report.build(OPEN, {1: {"status": "CANNOT_REPRODUCE", "reason": "tautology"}}, "agent")
-    assert "#1](" not in text and "#2](" not in text and "still labelled" not in text
+    assert "#1](" not in text and "#2](" not in text and "still open under" not in text
     assert "| #1 | CANNOT_REPRODUCE |" in text  # the refusal now shows instead of the old verdict
 
 
@@ -92,7 +92,7 @@ def test_report_marks_incomplete_rows_and_install_errors(tmp_path, monkeypatch):
     assert "INCOMPLETE (missing: dev)" in text and "INCOMPLETE (missing: 0.1.27)" in text
     assert "| INCOMPLETE | 2 |" in text and "| INCOMPLETE (missing: dev) |  |" in text  # L1: counted, no fixed-in
     head = text.split("## Matrix")[0]
-    assert "| FIXED |" not in head and "STILL_REPRODUCES" not in head and "still labelled" not in head
+    assert "| FIXED |" not in head and "STILL_REPRODUCES" not in head and "still open under" not in head
     assert "| inst |" in text and "inst = install failed" in text
 
 
@@ -101,7 +101,7 @@ def test_acceptance_lists_fixed_rows_with_fix_prs_and_bug_control(tmp_path, monk
                                      2: {"0.1.27": "BUG", "dev": "BUG"}}, source="golden")
     text = report.acceptance({1: {"title": "t"}}, {"1": {"prs": [{"number": 10}, {"number": 12}]}})
     assert "## First shipped in 0.1.27 (1)" in text
-    assert "| #10, #12 | 0.1.27 | 0.1.25 to 0.1.26 | `results/golden/1.json` |" in text
+    assert "| not recorded | 0.1.27 | 0.1.25 to 0.1.26 | #10, #12 | `results/golden/1.json` |" in text
     assert "#2](" not in text  # STILL_REPRODUCES is not acceptance evidence
 
 
@@ -189,9 +189,9 @@ def test_report_and_acceptance_leave_out_closed_issues(tmp_path, monkeypatch):  
     row = {"0.1.26": "BUG", "0.1.27": "FIXED", "dev": "FIXED"}
     _results(tmp_path, monkeypatch, {1: row, 2: row}, source="golden")
     text = report.build({1: {"title": "t"}}, {}, "golden")
-    assert "#2](" not in text and "still labelled awaiting-release: 1." in text and "since the run: #2." in text
+    assert "#2](" not in text and "still open under awaiting-release: 1.**" in text and "since the run: #2." in text
     acc = report.acceptance({1: {"title": "t"}}, {})
-    assert acc.startswith("# Acceptance evidence\n\n1 open") and "#2](" not in acc
+    assert acc.startswith("# Shipped-fix evidence\n\n") and "\n\n1 open" in acc and "#2](" not in acc
 
 
 def test_acceptance_counts_regressed_then_fixed_like_the_report(tmp_path, monkeypatch):  # L2

@@ -1,10 +1,10 @@
 # Checks that disagreed with the label: what the accepted fix was
 
-In Linux CI run 49626545939 no checked issue still reproduces: all 53 are FIXED in a released wheel. This file records the checks whose first draft tested the issue title instead of the fix the maintainer accepted, and what changed.
+In Linux CI run 49826767530 no check still reports BUG on 0.1.27: all 53 are FIXED in a released wheel. That is a statement about what the checks test, which is the fix the label tracks. For #478 the title bug still reproduces, and for #639 the title asks for more than the accepted fix delivered. This file records those issues and the checks whose first draft tested the issue title instead of the fix the maintainer accepted, and what changed.
 
 Checked 15 Dec 2026. Read-only: `gh` reads of issues, PRs, commits and file contents, plus the local fixwatch venvs.
 
-Each issue below had a first-draft check that still reported BUG on 0.1.27 and dev HEAD. The cause was the same every time: the check tested the issue title, while the label tracks a narrower fix accepted by the maintainer.
+Each issue below except #639 had a first-draft check that still reported BUG on 0.1.27 and dev HEAD. The cause was the same every time: the check tested the issue title, while the label tracks a narrower fix accepted by the maintainer.
 
 | Issue | Category | What happened to the check |
 |---|---|---|
@@ -16,6 +16,7 @@ Each issue below had a first-draft check that still reported BUG on 0.1.27 and d
 | #790 | (a) | rewritten to test the #802 truncation facts |
 | #968 | (a) | rewritten to test the #983 help text |
 | #1005 | (b) + (e) | moved to `checks/not_in_wheel/`, listed as `FIX_NOT_IN_WHEEL` |
+| #639 | (e) | no change needed: `checks/639.py` already tests #794; the title scope is not tested |
 
 Categories:
 - (a) the fix is in the wheel, but the check tested a fix the maintainer rejected;
@@ -27,7 +28,7 @@ Categories:
 None of the "Finding (maintainer-facing)" notes below have been posted upstream.
 
 Common facts:
-- dev HEAD is `9240d6d7673e79846eb6714c0e7451fc4306984f` (committed 2026-12-15T10:41Z). The dev venv's `openminion-0.1.27.dist-info/direct_url.json` records `commit_id` with that same sha, so the dev install is current. Category (c) does not apply to any issue below.
+- dev HEAD is `9240d6d7673e79846eb6714c0e7451fc4306984f` (committed 2026-12-15T10:41Z). The dev venv's `openminion-0.1.27.dist-info/direct_url.json` records `commit_id` with that same sha, so the dev install was current on 15 Dec. Category (c) does not apply to any issue below. (CI run 49826767530 on 16 Dec ran its `dev` cells on 7a9872b.)
 - Tag `v0.1.27` (published 2026-12-15T09:26Z) points at commit `0bdf9fc8768e578a6b8394cae791bd13e4bdc7f9`. Every fix merge listed below is an ancestor of both that tag and dev HEAD (`compare/<merge>...<ref>` gives `ahead`).
 - The 0.1.27 sdist (`pip download --no-binary`) has no `examples/` and no `docs/`. The wheel has neither. Changes made only there can never show up in an installed package.
 
@@ -41,7 +42,7 @@ Common facts:
 
 **Category: (b), plus (e) the runtime behaviour is now intended.**
 - The wheel can never change here. `base/config/providers.py:109` `session_id: int = 1` is still there on dev and is meant to stay.
-- `checks/1133.py` reports FIXED only if `probe_provider_session` returns fail or warn. The maintainer explicitly rejected that change, so the check will report BUG forever.
+- The first-draft check (now `checks/not_in_wheel/1133.py`) reports FIXED only if `probe_provider_session` returns fail or warn. The maintainer explicitly rejected that change, so the check will report BUG forever.
 - The docs fix has shipped in the release source. `docs/getting-started.md` lines 315-321 at `v0.1.27` say "...a default `1` and an explicit `1` pass alike. The check does not establish that a session exists, belongs to you, or is reachable."
 
 **Recommendation at the time:** Point the check at the docs instead of runtime. Fetch `docs/getting-started.md` at the release tag (`gh api repos/OpenMinion/openminion/contents/docs/getting-started.md?ref=v<ver>`). Report FIXED when the file contains both the "defaults to `1`" explanation and "does not establish that a session exists". Or mark the issue as not checkable from the wheel. Do not keep checking runtime.
@@ -64,7 +65,7 @@ Common facts:
 
 **Recommendation at the time:** The label tracks #796, so the matrix check must test #796 and not the unapproved title bug.
 
-**Done:** the title-bug check moved to `checks/not_in_wheel/478.py` (it still reports BUG on 0.1.27 and dev). The new `checks/478.py` feeds `_security_events_from_tool_results` NOT_FOUND/TIMEOUT/RATE_LIMITED/UPSTREAM_ERROR results and checks that a legacy `policy_denied` code still records a policy event. Verified: 0.1.23 rc 1, 0.1.24 rc 0, 0.1.27 rc 0. Matrix verdict in CI run 49626545939: FIXED, first fixed in 0.1.24.
+**Done:** the title-bug check moved to `checks/not_in_wheel/478.py` (it still reports BUG on 0.1.27 and dev). The new `checks/478.py` feeds `_security_events_from_tool_results` NOT_FOUND/TIMEOUT/RATE_LIMITED/UPSTREAM_ERROR results and checks that a legacy `policy_denied` code still records a policy event. Verified: 0.1.23 rc 1, 0.1.24 rc 0, 0.1.27 rc 0. Matrix verdict in CI run 49826767530: FIXED, first fixed in 0.1.24.
 
 **Finding (maintainer-facing):** `status:awaiting-release` here tracks #796 (the security-event projection). The freshness-guard gap in the title is unchanged on dev `9240d6d` (`verification/policy.py:221-222`), and no PR addresses it.
 
@@ -83,7 +84,7 @@ Common facts:
 
 **Category: (b), plus (e) the check tests intended behaviour.**
 - Every #526 fix lives in `examples/`, `CHANGELOG.md` and `tests/`. None of that is in the wheel or the sdist.
-- `checks/526.py` reports BUG when the policy returns `REQUIRE_CONFIRM` for `transfer_to_researcher`, and FIXED only if `Handoff` gains `min_scope`/`idempotent` or the policy allows the call. The maintainer ruled both out of scope. So the check cannot flip on any release, and the label is misleading for anyone checking the wheel.
+- The first-draft check (now `checks/not_in_wheel/526.py`) reports BUG when the policy returns `REQUIRE_CONFIRM` for `transfer_to_researcher`, and FIXED only if `Handoff` gains `min_scope`/`idempotent` or the policy allows the call. The maintainer ruled both out of scope. So the check cannot flip on any release, and the label is misleading for anyone checking the wheel.
 
 **Recommendation at the time:** Replace the policy-decision probe with the actual acceptance point: deny output has no pause or waiting-thread guidance, and the target does not run. That needs `examples/sdk/delegation.py` from the release tag, run against the installed wheel with a scripted provider and `--approval deny`. Report BUG if the output contains "paused: the policy asks the operator". Report FIXED if it does not and the researcher ran 0 times. If that harness is too heavy, mark #526 as not checkable from the wheel.
 
@@ -105,7 +106,7 @@ Common facts:
 - #723 "fix(packaging): ship the approval criteria resources". Base `dev`, merged 2026-11-11T10:42Z, merge `060ec95d5690f81e7263c6b3d5d1c36a398d0b75`. Files: `CHANGELOG.md`, `pyproject.toml`. At `v0.1.27`, `pyproject.toml:215-221` has `"openminion.modules.brain.runtime.approval" = ["criteria/*.md"]`.
 
 **Category: (a). The fixes are in the wheel, but the check tests a fix the maintainer rejected.**
-- `checks/678.py` reports BUG while `ActionApprovalConfig().model_name` is a hardcoded vendor model id (`gate.py:18`, intentionally kept) or there are no production callers (intentionally none). Both are retained by maintainer decision, so the check cannot flip.
+- The first-draft `checks/678.py` reported BUG while `ActionApprovalConfig().model_name` is a hardcoded vendor model id (`gate.py:18`, intentionally kept) or there are no production callers (intentionally none). Both are retained by maintainer decision, so the check cannot flip.
 - The fixes that were actually accepted are visible in the installed package. Local probes:
 
 | venv | `__doc__` contains "no in-tree production caller" | `default_criteria_registry()` |
@@ -137,7 +138,7 @@ This flips at the first release containing `060ec95d`. The tracker says that is 
 
 **Category: (b), plus (e) the inert fields are now intended and publication was already accepted on v0.1.23.**
 - The wheel can never change here. On dev the two fields are still declared (`base/config/runtime/__init__.py:157-158`) and read only by the parser/serializer (`base/config/parser/storage.py:78-82, 109-110`). That is the documented, intended state.
-- `checks/779.py` reports FIXED only if a field is removed or read outside `base/config`. The maintainer ruled both out, so the check will report BUG forever.
+- The first-draft check (now `checks/not_in_wheel/779.py`) reports FIXED only if a field is removed or read outside `base/config`. The maintainer ruled both out, so the check will report BUG forever.
 - The docs fix is in the release source. `docs/configuration-compatibility.md` at `v0.1.27` has both field sections, `CONTEXT_IMPROVEMENT_NOTE_LIMIT = 6` (L19) and "no current in-tree runtime note-selection path reads it" (L35).
 
 **Recommendation at the time:** Point it at the docs instead of runtime. Fetch `docs/configuration-compatibility.md` at the release tag. Report FIXED when it contains `self_improvement.max_applied_notes`, `self_improvement.min_token_overlap`, `CONTEXT_IMPROVEMENT_NOTE_LIMIT` and "no current in-tree runtime note-selection path reads it". Or mark #779 as not checkable from the wheel.
@@ -155,7 +156,7 @@ This flips at the first release containing `060ec95d`. The tracker says that is 
 **Fix PR.** #802 "fix(brain): report bounded truncation facts in tool messages". Base `dev`, merged 2026-11-21T05:30Z, merge `87928fce40cd5df9a4be4559a31c53e81f816637`. Files: `CHANGELOG.md`, `src/openminion/modules/brain/loop/tools/messages.py`, `tests/modules/brain/loop/tools/test_tool_message_truncation.py`. First release containing it: 0.1.24 (`compare` gives `behind` for v0.1.23, `ahead` for v0.1.24).
 
 **Category: (a). The fix is in the wheel, but the check tests the knob wiring the maintainer declined.**
-- `checks/790.py` reports BUG unless the converter takes a limit argument or `modules/brain` reads `agent_loop_tool_result_max_chars`. Both are out of scope by maintainer decision, so the check cannot flip.
+- The first-draft `checks/790.py` reported BUG unless the converter takes a limit argument or `modules/brain` reads `agent_loop_tool_result_max_chars`. Both are out of scope by maintainer decision, so the check cannot flip.
 - What #802 added is visible in the wheel: `action_result_to_tool_message` puts `payload["truncation"]` (`messages.py:273` on dev) with `truncated`, `field_count` and per-field `{path, kind, kept, total}`.
 
 **Recommendation at the time:** Exact condition:
@@ -185,7 +186,7 @@ Verified with a corrected copy run through `runner.run_once`:
 **Fix PR.** #983 "docs(cli): describe what the global --demo flag does". Base `dev`, merged 2026-12-10T04:34Z, merge `e5741fc8ef9d6b39a97dac9dba2d1ae01e165146`. Files: `CHANGELOG.md`, `docs/getting-started.md`, `src/openminion/cli/parser/flags.py`, `tests/cli/test_default_invocation.py`. First release containing it: 0.1.26 (`behind` for v0.1.25, `ahead` for v0.1.26).
 
 **Category: (a). The help-text fix is in the wheel, but the check expects the runtime override the maintainer rejected.**
-- `checks/968.py` reports BUG when `--demo run` with an ollama config still calls ollama. That is now the documented behaviour ("Subcommands such as `run` ignore it and keep the configured provider"), so the check cannot flip.
+- The first-draft `checks/968.py` reported BUG when `--demo run` with an ollama config still calls ollama. That is now the documented behaviour ("Subcommands such as `run` ignore it and keep the configured provider"), so the check cannot flip.
 
 **Recommendation at the time:** Exact condition:
 - Run `python -m openminion --help` and collapse whitespace. Help is fixed if it contains "Bare `openminion` launch only" and "Subcommands such as `run` ignore it", and not "without external credentials".
@@ -201,7 +202,7 @@ Verified with a corrected copy run through `runner.run_once`:
 | 0.1.27 | 0 | same |
 | dev | 0 | same |
 
-**Done in 1ef4a71:** `checks/968.py` now tests the #983 help text and the `--demo run` config error. Matrix verdict: FIXED, first fixed in 0.1.26 (BUG on 0.1.25), CI runs 49585007238 and 49626545939.
+**Done in 1ef4a71:** `checks/968.py` now tests the #983 help text and the `--demo run` config error. Matrix verdict: FIXED, first fixed in 0.1.26 (BUG on 0.1.25), CI runs 49585007238 and 49826767530.
 
 **Finding (maintainer-facing):** On 0.1.26, 0.1.27 and dev `9240d6d` the installed `--help` carries the #983 text, and `--demo --no-interactive run` with no config exits 2 with "config file not found". The getting-started text is in the tag (docs are not in the wheel).
 
@@ -214,7 +215,7 @@ Verified with a corrected copy run through `runner.run_once`:
 **Fix PR.** #1085 "docs(mcp): document mcp_publish tool selection and pin its contract". Base `dev`, merged 2026-12-11T10:22Z, merge `7089e76f37e7191e634ee58a4dbc14785edde8d4`. Files: `CHANGELOG.md`, `docs/runtime-surfaces.md`, `tests/tools/mcp/test_server_publish.py`. First release containing it: 0.1.27 (`behind` for v0.1.26).
 
 **Category: (b), plus (e) empty-list-means-all is now the documented contract.**
-- No `src/` file changed, so the wheel cannot differ. `checks/1005.py` reports FIXED only if an empty list publishes nothing or is rejected. The maintainer refused both, so the check will report BUG forever.
+- No `src/` file changed, so the wheel cannot differ. The first-draft check (now `checks/not_in_wheel/1005.py`) reports FIXED only if an empty list publishes nothing or is rejected. The maintainer refused both, so the check will report BUG forever.
 - The docs are in the release source. `docs/runtime-surfaces.md` at `v0.1.27` L261-265: "An omitted or empty `include_tools` places no include restriction ..." (absent at `v0.1.26`).
 
 **Recommendation at the time:** Invert it to pin the accepted contract, or check the docs. Contract version: FIXED (exit 0) if omitted, `[]` and `["*"]` publish the same set, `["time.*"]` publishes only `time.*`, an exclude pattern removes a matched tool, and `enabled: false` with a non-empty include publishes nothing. That passes on every version that has this code, so it only shows "no regression". To track the label, check `docs/runtime-surfaces.md` at the release tag for "An omitted or empty `include_tools` places no include restriction" instead. That gives BUG on 0.1.26 and earlier and FIXED on 0.1.27.
@@ -222,3 +223,17 @@ Verified with a corrected copy run through `runner.run_once`:
 **Done:** marked not checkable from the wheel. The old check is in `checks/not_in_wheel/1005.py`, and #1005 is listed as `FIX_NOT_IN_WHEEL`.
 
 **Finding (maintainer-facing):** #1085's guidance is in the `v0.1.27` tag (`docs/runtime-surfaces.md` L261-265) but not in the wheel. Runtime is unchanged by design (empty include = every eligible tool). Part 2 is not delivered.
+
+---
+
+## #639 recordings cannot be re-executed and failures have no layer attribution
+
+**Tracker claim.** The label tracks #794, the explicit-denial state fix: a failed tool result whose producer set `denial_source` or `blocked_kind` is classed `denied`, not `error`. The maintainer wrote that "no universal failure_attribution schema or replay cassette was introduced. Those broader proposals remain separate and unapproved."
+
+**Fix PR.** #794, merged 2026-11-20. First release containing it: 0.1.24 (`modules/tool/executor.py::_stamp_execution_facts`).
+
+**Category: (e).** The label tracks #794's explicit-denial state fix. The replay re-execution and failure-attribution scope in the title was ruled unapproved.
+- `checks/639.py` tests #794 only, and gives BUG on 0.1.23 and FIXED from 0.1.24.
+- Nothing in any wheel re-executes a recording or adds a per-layer failure attribution, and no check claims it does.
+
+**Finding (maintainer-facing):** none beyond the thread. A contributor already posted a published-package verification of #794 on 0.1.24.

@@ -12,6 +12,7 @@ import ast
 import hashlib
 import json
 import re
+import sys
 import tempfile
 from pathlib import Path
 from typing import Literal, Optional
@@ -342,9 +343,17 @@ def feedback(last: dict, version: str) -> str:
     if last["rc"] == 1 and runner.has_marker(last["stdout"], "BUG") and unconditional_bug(last["code"]):
         return ("Your check prints BUG without testing anything. bug_present must be computed from the "
                 "behaviour you observe, not set to a literal.")
-    if not runner.has_marker(last["stdout"], "BUG") and re.search(r"ModuleNotFoundError|ImportError|AttributeError", last.get("stderr") or ""):
-        return (f"Your check crashed on {version}: it uses a module or name that does not exist in openminion=={version}. "
-                "Use only the imports and names that appear in the issue's repro code.")
+    err = re.findall(r"(?m)^\w*(?:Error|Exception)\b.*$", last.get("stderr") or "")
+    if not runner.has_marker(last["stdout"], "BUG") and err and re.match(r"ModuleNotFoundError|ImportError|AttributeError", err[-1]):
+        # name the place only when the error names its module: a missing stdlib name (asyncio.coroutines.Coroutine)
+        # is not an openminion problem, and `'Agent' object has no attribute` names no module at all
+        m = re.search(r"(?:module|named|from) '([\w.]+)'", err[-1])
+        top = m.group(1).split(".")[0] if m else ""
+        where = (f": that name does not exist in openminion=={version}" if top == "openminion" else
+                 ": that name does not exist in Python's standard library" if top in sys.stdlib_module_names else "")
+        return (f"Your check crashed on {version} with `{err[-1].strip()}`{where}. "
+                "Use only the imports and names that appear in the issue's repro code, and plain checks such as "
+                "isinstance, `in` or == on the values you print.")
     if last["rc"] == 1 and not runner.has_marker(last["stdout"], "BUG"):
         return (f"Your check exited 1 on {version} but printed no 'BUG:' line, so it crashed or did not decide. "
                 "End the script with the bug_present / BUG: / FIXED: block from your instructions.")

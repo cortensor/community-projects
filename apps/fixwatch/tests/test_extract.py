@@ -171,7 +171,14 @@ def test_prompt_parts_fix_facts_example_and_import_hint():
     assert extract.fix_facts(None) == "No merged fix PR is recorded."
     assert "positional-only" not in extract.instructions_for(474) and "positional-only" in extract.instructions_for(612)
     last = {"rc": 1, "stdout": "", "stderr": "ModuleNotFoundError: No module named 'openminion.freshness'", "code": "x"}
-    assert "issue's repro code" in extract.feedback(last, "0.1.14")
+    assert "issue's repro code" in extract.feedback(last, "0.1.14") and "openminion==0.1.14" in extract.feedback(last, "0.1.14")
+    stdlib = {"rc": 1, "stdout": "", "code": "x", "stderr": "Traceback (most recent call last):\n  File \"t.py\", line 3\n"
+              "AttributeError: module 'asyncio.coroutines' has no attribute 'Coroutine'\n"}
+    msg = extract.feedback(stdlib, "0.1.18")
+    assert "has no attribute 'Coroutine'" in msg and "standard library" in msg and "openminion==" not in msg
+    for err in ("AttributeError: 'Agent' object has no attribute 'run_sync'", "ModuleNotFoundError: No module named 'httpx'"):
+        msg = extract.feedback({"rc": 1, "stdout": "", "code": "x", "stderr": err + "\n"}, "0.1.18")
+        assert err in msg and "standard library" not in msg and "openminion==" not in msg
 
 
 def test_attempts_are_scrubbed_of_home_path():
@@ -224,6 +231,7 @@ def _cli_home(tmp_path, monkeypatch):
     monkeypatch.setitem(cli.SOURCES, "agent", tmp_path / "checks" / "agent")
     (tmp_path / "data").mkdir()
     cli.ISSUES.write_text(json.dumps([{"number": 7, "title": "t", "createdAt": "2026-01-01T00:00:00Z"}]))
+    cli.ISSUES_FULL.write_text(json.dumps([{"number": 7, "body": "b"}]))  # keeps tests offline: no gh call
     return cli
 
 

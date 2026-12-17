@@ -39,7 +39,7 @@ def save(issue: int, rec: dict, source: str) -> None:
     (RESULTS / source / f"{issue}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8", newline="\n")
 
 
-def run_issue(issue: int, script: Path, versions: list[str], source: str, repeats: int = 3, log=print) -> dict:
+def run_issue(issue: int | str, script: Path, versions: list[str], source: str, repeats: int = 3, log=print) -> dict:
     sha = check_sha(script)
     rec = load(issue, source)
     raw = hashlib.sha256(script.read_bytes()).hexdigest()[:16]  # results stored before LF-normalising

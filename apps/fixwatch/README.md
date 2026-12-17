@@ -2,9 +2,13 @@
 
 Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels people actually install. Each issue gets a small check script. Fixwatch runs it 3 times on every released `openminion` wheel, from the version the bug was reported against up to 0.1.27, plus the `dev` branch. It records which release first shows the fixed behaviour.
 
-**Result** (Linux CI run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939), openminion 0.1.27 and `dev` 9240d6d): 68 issues were open under `status:awaiting-release` on 2026-12-15. 53 of them can be checked from an installed wheel, and for all 53 the fix the label tracks already shows in a released wheel. 41 first show it in 0.1.24, 0.1.25 or 0.1.26, and none needed 0.1.27. So these issues are waiting on acceptance, not on a release. Each FIXED verdict rests on the same check giving BUG on an older release (the control) and FIXED on every later release and on `dev`, 3 runs per cell. A check tests the accepted fix, and for 8 issues that is narrower than the title: #478's title bug, for example, still reproduces and is not counted. The other 15 issues can't be checked from a wheel, and each has a typed reason. One row per fixed issue, with its PRs and control: [ACCEPTANCE.md](ACCEPTANCE.md).
+**Result** (Linux CI run [49826767530](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49826767530), openminion 0.1.27 and `dev` 7a9872b): 68 issues were open under `status:awaiting-release` on 2026-12-15. 53 of them can be checked from an installed wheel, and for all 53 the fix the label tracks already shows in a released wheel. 41 first show it in 0.1.24, 0.1.25 or 0.1.26, and none needed 0.1.27. So these issues are waiting on acceptance, not on a release. Each FIXED verdict rests on the same check giving BUG on an older release (the control) and FIXED on every later release and on `dev`, 3 runs per cell. No check still reports BUG on 0.1.27, but a check tests the accepted fix, and for 5 of the 53 (#478, #639, #678, #790, #968) that is narrower than the title. For #478 the label tracks a narrower fix (#796), and the title bug still reproduces. For #639 the label tracks #794, and the replay and failure-attribution scope in the title was ruled unapproved (see [STILL_REPRODUCES.md](STILL_REPRODUCES.md)). The other 15 issues can't be checked from a wheel, and each has a typed reason.
+
+For 36 of the 53, no published-package verification of the accepted fix is in the issue thread yet and the label is not held for another reason, so the per-wheel evidence here is new for them. 16 already have one, and 7 are held open for other reasons (a wider checklist, a separate race, or a closure pass). 6 issues are in both of those groups. An open label is often kept on purpose and does not by itself mean the label is stale. [ACCEPTANCE.md](ACCEPTANCE.md) has one row per fixed issue with its accepted fix, its control and what the thread already shows. All 53 stay in the evidence set.
 
 Built with the OpenMinion Python SDK (`openminion==0.1.27`) for Cortensor Hackathon #5.
+
+Live dashboard: https://dakshhhhh-ops.github.io/fixwatch/ (built from the committed results by `fixwatch site` and deployed by `.github/workflows/pages.yml`). The per-wheel evidence was posted upstream as one consolidated note, [openminion/openminion#1217](https://github.com/openminion/openminion/issues/1217).
 
 ## The problem
 
@@ -14,7 +18,7 @@ https://github.com/openminion/openminion/issues?q=label%3Astatus%3Aawaiting-rele
 
 The list doesn't tell you which fixes have already reached a wheel, which release they arrived in, which are on `dev` only, and which still reproduce. Fixwatch gathers per-wheel evidence for that acceptance. Closing an issue stays the maintainer's decision.
 
-The title is not always what the label tracks. For 8 of the 68 issues, the fix the maintainer accepted is narrower than the issue title, or it lives only in `docs/` or `examples/`. Neither folder ships in the wheel or the sdist. See [STILL_REPRODUCES.md](STILL_REPRODUCES.md).
+The title is not always what the label tracks. For 9 of the 68 issues (#478, #526, #639, #678, #779, #790, #968, #1005, #1133), the fix the maintainer accepted is narrower than the issue title, or it lives only in `docs/` or `examples/`. #1054's fix is also docs and tests only. Neither folder ships in the wheel or the sdist. See [STILL_REPRODUCES.md](STILL_REPRODUCES.md).
 
 ## Why this matters for Cortensor
 
@@ -22,7 +26,7 @@ The OpenMinion SDK is Cortensor's agent stack, and builders install it from PyPI
 
 ## Results
 
-From Linux CI run 49626545939 on commit a0f2245: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 9240d6d.
+From Linux CI run 49826767530 on commit f026e8a: 53 checks x 3 repeats on every release from each issue's reported version to 0.1.27, plus `dev` 7a9872b (`dev_commit` in each `results/golden/<issue>.json`).
 
 | Verdict | Issues |
 |---|---|
@@ -39,13 +43,13 @@ Some rows:
 
 - #474 first fixed in 0.1.25. The sync half was fixed earlier, but the async half waited on #833.
 - #612 first fixed in 0.1.25. #614 was judged incomplete.
-- #868 first fixed in 0.1.26. Its check can't run on the reported 0.1.24 (`err`), because the code under test arrived later, so its control is the BUG on 0.1.25.
+- #868 first fixed in 0.1.26. Its check can't run on the reported 0.1.24 (`n/a` in the report), because the code under test arrived later, so its control is the BUG on 0.1.25. The check forces a peer write into both the entry and the cleanup window, and both give BUG on 0.1.25.
 - #678 first fixed in 0.1.21. The gate in the title stays unwired on purpose. The check tests the accepted fixes, #690 and #723.
 - #478 first fixed in 0.1.24, via #796, the fix the label tracks. The freshness-guard bug in the title was never approved and still reproduces on 0.1.27 and `dev`. Its check is kept in `checks/not_in_wheel/478.py`, outside the matrix ([STILL_REPRODUCES.md](STILL_REPRODUCES.md)).
 
 Testing the accepted fix rather than the first draft moved four first-fixed releases later: #474 and #612 to 0.1.25, #483 and #484 to 0.1.24.
 
-[ACCEPTANCE.md](ACCEPTANCE.md) lists each FIXED issue with its merged PRs, the first wheel that shows the fix and the releases that still give BUG, grouped by release.
+[ACCEPTANCE.md](ACCEPTANCE.md) lists each FIXED issue with its accepted fix, the first wheel that shows it, the releases that still give BUG, and any published-package verification already posted in the thread, grouped by release. Each check tests the accepted fix's code path, not the maintainer's full acceptance checklist.
 
 Full matrix: [REPORT_GOLDEN.md](REPORT_GOLDEN.md). Every run's exit code, duration, output tail and output hash is in `results/golden/<issue>.json`, along with the check script's hash and the `dev` commit it ran against.
 
@@ -60,7 +64,7 @@ uv run --extra test pytest -q tests
 uv run fixwatch report --source golden
 ```
 
-Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The tests run offline (no network, no model). `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
+Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 77 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
 
 ### Quick check: one issue, fresh evidence
 
@@ -80,7 +84,7 @@ On a cold cache this takes about 3 minutes. Each version needs a venv (30 to 60 
 uv run fixwatch matrix --source golden
 ```
 
-This runs 53 checks x (reported version .. 0.1.27, plus `dev`) x 3 repeats. The last Linux CI run (all 53 checks, 3 repeats) took 43 minutes. Allow several hours on Windows. Each run is killed after 300 s (exit 124, counted as could not run). Nothing prints until the first version of the first issue finishes. Results are saved after every version, so if you stop it, the next run resumes. Useful flags:
+This runs 53 checks x (reported version .. 0.1.27, plus `dev`) x 3 repeats. The last Linux CI run (all 53 checks, 3 repeats) took 50 minutes. Allow several hours on Windows. Each run is killed after 300 s (exit 124, counted as could not run). Nothing prints until the first version of the first issue finishes. Results are saved after every version, so if you stop it, the next run resumes. Useful flags:
 
 - `--issue N` runs one issue.
 - `--versions 0.1.26,0.1.27,dev` limits the columns.
@@ -90,6 +94,14 @@ This runs 53 checks x (reported version .. 0.1.27, plus `dev`) x 3 repeats. The 
 Venvs are cached in `~/.cache/fixwatch/venvs/<version>`. Set `FIXWATCH_CACHE` to put them somewhere else, for example a throwaway folder.
 
 `uv run fixwatch fetch` needs `gh`. It writes `data/issues.json` (number, title, labels, dates, author; no bodies), the gitignored `data/issues_full.json` (the same issues with their bodies, which are third-party text) and `data/fixes.json` (for each issue, the merged fix PRs that cross-reference it, with their changed files, and the last maintainer comment). A cached `fixes.json` entry is looked up again only when the issue has changed since. Once you run it, the counts above stop matching. A check whose issue has since closed is skipped unless you pass `--versions`.
+
+### Other commands
+
+- `uv run fixwatch wheels` records each release's `py3-none-any` wheel filename, SHA256 and upload time from the PyPI JSON API in `data/wheels.json`. `report` uses it for the Wheels tested table and the first-wheel hashes in `ACCEPTANCE.md`.
+- `uv run fixwatch site` writes a static dashboard of the golden results to `site/index.html` (gitignored). The `pages` workflow builds it on every push to `main` that touches `results/`, `data/` or `fixwatch/site.py` and publishes it at https://dakshhhhh-ops.github.io/fixwatch/.
+- `uv run fixwatch doctor` runs `openminion doctor` once in each cached venv and writes a compact result (status, counts, checks that are not ok, home paths scrubbed) to `data/diagnostics.json`. All 22 venvs (0.1.4 to 0.1.27 and `dev`) report `ok` with 0 fails.
+- `uv run fixwatch summarize` is a second OpenMinion agent. It reads the stored results with READ_ONLY tools (`read_result`, `list_issues`, 12 issues per page) and writes `drafts/maintainer_digest.md` with `write_draft`, a `dangerous=True` tool behind the same approval gate (`--auto-approve` is logged as auto). Fixwatch then checks every issue, version and PR number in the draft against the results and rejects the draft on any mismatch. The run in `data/summarize_log.json` was ACCEPTED: 36 issues, 9 LLM calls, 39,961 input tokens, 21 minutes on local `qwen3:8b`. That run used `--auto-approve`, so its one approval is logged as `auto`. It needs the same Ollama setup as the extractor.
+- `uv run fixwatch matrix --source blocks` runs the building-block probes in `probes/` (one script per behaviour, offline, with a scripted echo provider instead of a model) on every release from 0.1.10 plus `dev`, and stores the cells in `results/blocks/`. `--issue` takes a probe id here, for example `--issue models__custom_provider_error_code_kept`. `uv run fixwatch report --source blocks` writes `BLOCKS_MATRIX.md`. A probe prints `FIXED:` or `BUG:` like a check, and the report shows these as PASS and FAIL.
 
 ## How it works
 
@@ -127,7 +139,7 @@ A Python crash also exits 1, which is why the marker is required. An unmarked ex
   | `FLAKY_UPSTREAM` | 1 | a race that reproduces in about half of runs |
 
   For #526, #779, #1005 and #1133, the first-draft check tested the title bug. That check is kept in `checks/not_in_wheel/` for reference and stays out of the matrix, because the behaviour it looks for was ruled out of scope by the maintainer. The same folder holds #478's title-bug check: the label tracks #796, which `checks/478.py` tests.
-- Agent checks, `checks/agent/*.py`, created by `fixwatch extract` (see the extractor result below). Judged by the same runner and contract. `fixwatch agree` compares them with the golden checks (`AGREEMENT.md`).
+- Agent checks: `fixwatch extract` saves a proved check as `checks/agent/<issue>.py`, judged by the same runner and contract, and `fixwatch agree` writes the comparison with the golden checks to `AGREEMENT.md`. No agent check has been proved yet (see the extractor result below), so neither exists in the repo.
 - Regression guard, `checks_closed/*.py` (23): one check per closed `bug` issue, each written from its fix PR's tests. Each was run once per cell on the last release before the fix, the first release after it, 0.1.27 and dev. 21 closed fixes still hold on 0.1.27 and dev. #605 needs a rerun (its 0.1.27 cell failed with a full disk) and #606 has not been run. Not part of `fixwatch matrix`. Details: [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md).
 
 Some golden checks call private functions (`_coerce_output`, `_register_tools_for_run`, `_direct_tool_request_name`, ...) or stub a missing dependency (#663 stubs web3). If a later release renames those, the check gives "could not run", not BUG.
@@ -197,14 +209,18 @@ Some golden checks call private functions (`_coerce_output`, `_register_tools_fo
  fixwatch agree -> AGREEMENT.md (agent vs golden verdicts, usage totals)
 ```
 
-- The feedback turns are fresh `agent.run` calls, not `thread_id=` follow-ups. On 0.1.27, continuing the thread returned a canned "could not safely update the task conditions" reply (see [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md)).
+- The feedback turns are fresh `agent.run_stream` calls, not `thread_id=` follow-ups. On 0.1.27, continuing the thread returned a canned "could not safely update the task conditions" reply (see [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md)).
 - What the model says about its own script is never used.
 - Sometimes the model pastes the script into its reply instead of calling `try_check`. In that case Fixwatch runs that script through the same approval gate and records it with `by: fixwatch`. This works around the model not calling the tool. It is not SDK behaviour.
 - Approvals are stored in `.fixwatch/approved.json`, keyed by the sha256 of the version plus the script, so you aren't asked again about the same script on the same version. An entry written under `--auto-approve` never stands in for a human approval.
-- Token, call and duration counts come from each `agent.run` result's `stats`. They are saved per issue in `data/extract_log.json` and summed in `AGREEMENT.md`.
+- Token, call and duration counts come from each `agent.run_stream` result's `stats`. They are saved per issue in `data/extract_log.json`, and `fixwatch agree` sums them in `AGREEMENT.md` once there are agent checks to compare.
 - A `ProviderError` ends the issue with whatever the log holds.
 
-<!-- EXTRACTOR -->
+### Extractor result so far
+
+On a 16 GB laptop with a 6 GB GPU and local `qwen3:8b` (12k context), the extractor has proved 0 issues. `data/extract_log.json` logs #384, #474 and #478 as CANNOT_REPRODUCE and #446 as NO_RUNNABLE_REPRO. Runs on #612 and #483 were stopped before a verdict when Ollama's memory use pushed the pagefile until the disk was nearly full; their traces are in `data/traces/`.
+
+Every script failed while setting itself up. The #384 repro needs a scripted model server that the issue body doesn't include. On #612 and #483 the model invented names (a standard-library type that doesn't exist, openminion classes that don't exist) and kept them after it was shown the real error. The accept rule held: no script was accepted, because none showed the bug on the reported version. The three CANNOT_REPRODUCE issues took 16 to 39 model calls, 80,763 to 114,324 input tokens and 12.8 to 17.6 minutes each. #446 stopped after 3 calls, 7,238 input tokens and 2.3 minutes without running a check. So all 53 matrix checks are hand-written, no agent check exists, and `fixwatch agree` has nothing to compare yet.
 
 ### Extractor setup (local Ollama)
 
@@ -249,7 +265,7 @@ uv run fixwatch agree
 
 ## CI
 
-`.github/workflows/matrix.yml` runs on every push to `main` and on manual dispatch, on Ubuntu with Python 3.12. It installs the project, runs the tests, deletes `results/golden/` so that nothing is resumed from a committed Windows run, runs the full golden matrix with 3 repeats, and uploads `results/` and `REPORT_GOLDEN.md` as the `fixwatch-golden` artifact. A newer push cancels a run that's still in progress. Run [49626545939](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49626545939) completed green on commit a0f2245 in 43m13s over all 53 checks. The committed `results/golden/` and `REPORT_GOLDEN.md` are taken from its artifact.
+`.github/workflows/matrix.yml` runs on every push to `main` and on manual dispatch, on Ubuntu with Python 3.12. It installs the project, runs the tests, deletes `results/golden/` so that nothing is resumed from a committed Windows run, runs the full golden matrix with 3 repeats, and uploads `results/` and `REPORT_GOLDEN.md` as the `fixwatch-golden` artifact. A newer push cancels a run that's still in progress. Run [49826767530](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49826767530) completed green on commit f026e8a in 50m20s over all 53 checks. The committed `results/golden/` and `REPORT_GOLDEN.md` are taken from its artifact. Its `dev` cells ran on 7a9872b. `.github/workflows/pages.yml` rebuilds the dashboard with `fixwatch site` and deploys it to https://dakshhhhh-ops.github.io/fixwatch/.
 
 ## How this differs from related projects
 
@@ -273,7 +289,7 @@ uv run fixwatch agree
 
 ## Docs
 
-[ACCEPTANCE.md](ACCEPTANCE.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) (checks that first disagreed with the label) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
+[ACCEPTANCE.md](ACCEPTANCE.md) · [REPORT_GOLDEN.md](REPORT_GOLDEN.md) · [STATUS.md](STATUS.md) · [RELEASE.md](RELEASE.md) · [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) · [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) · [STILL_REPRODUCES.md](STILL_REPRODUCES.md) (checks that first disagreed with the label) · [checks/GOLDEN_NOTES.md](checks/GOLDEN_NOTES.md) · [checks_closed/FINDINGS.md](checks_closed/FINDINGS.md) · [BUG_REPORTS.md](BUG_REPORTS.md)
 
 ## Data
 
@@ -284,6 +300,13 @@ uv run fixwatch agree
 - `data/refusals.json`, `data/extract_log.json`: extractor outcome and usage per issue (written by `extract`).
 - `data/traces/<issue>.jsonl`: the extractor's streamed SDK events per issue, trimmed to 200 characters per field (written by `extract`).
 - `releases.json`: PyPI upload time per version (sets the reported version).
+- `data/wheels.json`: filename, SHA256 and upload time of each release's `py3-none-any` wheel, from the PyPI JSON API (written by `fixwatch wheels`).
+- `data/thread_evidence.json`: what each issue thread already says, gathered by hand (see below).
+- `data/accepted_fixes.json`: the accepted fix PR(s) per checked issue (used by `ACCEPTANCE.md`).
+- `data/diagnostics.json`: `openminion doctor` per cached venv (written by `fixwatch doctor`).
+- `data/summarize_log.json`, `drafts/maintainer_digest.md`: the last `fixwatch summarize` run and its accepted draft.
+
+`data/thread_evidence.json` has no command that rebuilds it. On 2026-12-16 we read each of the 53 threads with `gh issue view --comments` and recorded four things per issue: the accepted fix PR, any published-package verification of that fix (the versions it names, whether the reporter, a maintainer or someone else posted it, and a link to the comment), any reason a maintainer gave for keeping the issue open (with a link), and the date we checked. A comment only counts as a verification if it names a released version and says the accepted fix works there. Where a thread did not say this clearly, we left the field empty instead of guessing. The "held" entries for #752, #803 and #1029 are not open problems: the fix was accepted and the issue is waiting for the maintainer's closure pass.
 
 ## License
 

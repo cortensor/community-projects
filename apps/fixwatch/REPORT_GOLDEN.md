@@ -11,11 +11,11 @@ Open `status:awaiting-release` issues in OpenMinion/openminion: **68**. Checks t
 | FLAKY_UPSTREAM | 1 |
 | NEEDS_MODEL | 1 |
 
-**Fixed in a released wheel but still labelled awaiting-release: 53.**
+**Fix shipped in a released wheel, issue still open under awaiting-release: 53.** The label is often kept on purpose until the maintainer's acceptance checklist is done, so this does not mean the label is stale. ACCEPTANCE.md shows which threads already have a published-package verification.
 
 ## Matrix
 
-Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = runs disagreed, err = check could not run, inst = install failed, blank = not tested.
+Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = runs disagreed, err = check could not run, n/a = the code under test is not in this release yet, inst = install failed, blank = not tested.
 
 | Issue | Verdict | First fixed in | 0.1.10 | 0.1.11 | 0.1.12 | 0.1.13 | 0.1.14 | 0.1.15 | 0.1.16 | 0.1.17 | 0.1.18 | 0.1.19 | 0.1.20 | 0.1.21 | 0.1.22 | 0.1.23 | 0.1.24 | 0.1.25 | 0.1.26 | 0.1.27 | dev |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = 
 | [#826](https://github.com/OpenMinion/openminion/issues/826) session: diff_session_branches hashes session_id/timestamps  | FIXED | 0.1.24 |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok | ok |
 | [#827](https://github.com/OpenMinion/openminion/issues/827) import_omx allows out-of-bundle table paths, drops heterogen | FIXED | 0.1.25 |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | BUG | ok | ok | ok | ok |
 | [#857](https://github.com/OpenMinion/openminion/issues/857) session: SQLiteSessionStore(":memory:").close() leaks tempor | FIXED | 0.1.25 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok |
-| [#868](https://github.com/OpenMinion/openminion/issues/868) Security repair child scope overwrites concurrently committe | FIXED | 0.1.26 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | err | BUG | ok | ok | ok |
+| [#868](https://github.com/OpenMinion/openminion/issues/868) Security repair child scope overwrites concurrently committe | FIXED | 0.1.26 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | n/a | BUG | ok | ok | ok |
 | [#874](https://github.com/OpenMinion/openminion/issues/874) gateway: omitting default_channel in agents.json raises Runt | FIXED | 0.1.25 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok |
 | [#891](https://github.com/OpenMinion/openminion/issues/891) cli: add a compact session timeline and /timeline slash | FIXED | 0.1.25 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok |
 | [#905](https://github.com/OpenMinion/openminion/issues/905) brain: fail closed when the closure judge raises | FIXED | 0.1.25 |  |  |  |  |  |  |  |  |  |  |  |  |  |  | BUG | ok | ok | ok | ok |
@@ -92,6 +92,56 @@ Each cell is 3 runs: ok = fixed behaviour every time, BUG = bug every time, ~ = 
 | #1111 | NOT_IN_WHEEL | the doc file is not in the wheel and the issue says the CLI behaviour is intended |
 | #1113 | NOT_IN_WHEEL | the doc file is not in the wheel and the issue says the CLI behaviour is intended |
 | #1133 | FIX_NOT_IN_WHEEL | fix PR #1156 changes only CHANGELOG.md and docs/getting-started.md; the maintainer kept default session_id=1 on purpose, |
+
+## Wheels tested
+
+The `py3-none-any` wheel PyPI serves for each release in the matrix (`data/wheels.json`, from `fixwatch wheels`).
+
+| Version | Wheel | SHA256 | Uploaded (UTC) |
+|---|---|---|---|
+| 0.1.10 | openminion-0.1.10-py3-none-any.whl | `c8f093890f17` | 2026-10-23 06:59 |
+| 0.1.11 | openminion-0.1.11-py3-none-any.whl | `90bbe2bc1fe0` | 2026-10-24 11:07 |
+| 0.1.12 | openminion-0.1.12-py3-none-any.whl | `0d9c241e8575` | 2026-10-26 09:37 |
+| 0.1.13 | openminion-0.1.13-py3-none-any.whl | `266033a0a438` | 2026-10-27 04:20 |
+| 0.1.14 | openminion-0.1.14-py3-none-any.whl | `efd06138b2f1` | 2026-10-28 08:42 |
+| 0.1.15 | openminion-0.1.15-py3-none-any.whl | `133e403668f2` | 2026-10-29 03:52 |
+| 0.1.16 | openminion-0.1.16-py3-none-any.whl | `d320ede956aa` | 2026-10-30 04:38 |
+| 0.1.17 | openminion-0.1.17-py3-none-any.whl | `84e50edf3904` | 2026-11-02 07:08 |
+| 0.1.18 | openminion-0.1.18-py3-none-any.whl | `3b13cba5ef9d` | 2026-11-04 16:42 |
+| 0.1.19 | openminion-0.1.19-py3-none-any.whl | `186d310f1ef7` | 2026-11-06 16:00 |
+| 0.1.20 | openminion-0.1.20-py3-none-any.whl | `afde81e7b3ed` | 2026-11-10 11:07 |
+| 0.1.21 | openminion-0.1.21-py3-none-any.whl | `6e444c362dbf` | 2026-11-13 12:59 |
+| 0.1.22 | openminion-0.1.22-py3-none-any.whl | `5f3ec671b74f` | 2026-11-15 16:19 |
+| 0.1.23 | openminion-0.1.23-py3-none-any.whl | `04e5e0a8af96` | 2026-11-17 12:40 |
+| 0.1.24 | openminion-0.1.24-py3-none-any.whl | `d93caac70fa0` | 2026-11-21 14:43 |
+| 0.1.25 | openminion-0.1.25-py3-none-any.whl | `f3afb96cb733` | 2026-12-03 04:48 |
+| 0.1.26 | openminion-0.1.26-py3-none-any.whl | `5979610bb703` | 2026-12-10 11:57 |
+| 0.1.27 | openminion-0.1.27-py3-none-any.whl | `801da1b7e78a` | 2026-12-15 09:23 |
+
+<details><summary>Full SHA256 (sha256sum format)</summary>
+
+```
+c8f093890f1715d20af5a674d6c5d925438492cca40f87a98a26e5140a154a09  openminion-0.1.10-py3-none-any.whl
+90bbe2bc1fe0f57bc74dbe478c96411006ccc2429295e12fe0b05fd79db6e29b  openminion-0.1.11-py3-none-any.whl
+0d9c241e8575a42d54169d50a3db112c23f9980737a593d914ce30090ca74812  openminion-0.1.12-py3-none-any.whl
+266033a0a438b2fccc64b5ffec7a7929789108a4962347d6d57dfeb1cfd55897  openminion-0.1.13-py3-none-any.whl
+efd06138b2f10da019954539f5e33749aea4cd81727436d659efe0821345f3c4  openminion-0.1.14-py3-none-any.whl
+133e403668f24219b66ea1789902229d225e3570fae4c5ede3644746b1594e47  openminion-0.1.15-py3-none-any.whl
+d320ede956aa85f13949d157494ad822ca4ac5f0744f763099d589e9f1b8e2ca  openminion-0.1.16-py3-none-any.whl
+84e50edf39044917df8f15d9ffb432af97a95ba5c6a88d5af60004a87bc9df2c  openminion-0.1.17-py3-none-any.whl
+3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169  openminion-0.1.18-py3-none-any.whl
+186d310f1ef753b058dd6e48dfc1282bcbea0e52ba7c78314f063fafc8b27436  openminion-0.1.19-py3-none-any.whl
+afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19  openminion-0.1.20-py3-none-any.whl
+6e444c362dbf880e865f278b38370a915297c457cabc145ebdc233ab93aa4833  openminion-0.1.21-py3-none-any.whl
+5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b  openminion-0.1.22-py3-none-any.whl
+04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa  openminion-0.1.23-py3-none-any.whl
+d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff  openminion-0.1.24-py3-none-any.whl
+f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce  openminion-0.1.25-py3-none-any.whl
+5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d  openminion-0.1.26-py3-none-any.whl
+801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2  openminion-0.1.27-py3-none-any.whl
+```
+
+</details>
 
 ## Evidence
 

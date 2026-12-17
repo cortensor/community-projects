@@ -1,6 +1,6 @@
 # Release Notes: Fixwatch
 
-## v0.1.0 (2026-12-15)
+## v0.1.0 (2026-12-16)
 
 - Initial release for Cortensor Hackathon #5, pinned to `openminion==0.1.27`.
 - `fixwatch fetch` downloads the open `status:awaiting-release` issues from OpenMinion/openminion with `gh`. It writes `data/issues.json` without bodies, the gitignored `data/issues_full.json` with them, and `data/fixes.json` (merged fix PRs with changed files, plus the last maintainer comment, cached per issue).
@@ -21,8 +21,9 @@
   - 15 issues listed with a typed reason in `data/golden_skips.json`;
   - 5 title-bug checks kept in `checks/not_in_wheel/`, outside the matrix: 4 for docs- or examples-only fixes and #478's unapproved freshness-guard bug.
 - Extractor agent: an OpenMinion `Agent` with a per-issue `session_id` and two tools: `read_fix` (READ_ONLY, idempotent; fix PRs and the maintainer's last comment) and `try_check` (`@tool(dangerous=True)` behind `approval_callback`; approvals are keyed by version plus script, and an auto approval never counts as a human one). Issues whose fix PRs change nothing under `src/` get `FIX_NOT_IN_WHEEL` without a model call. Up to 2 fresh feedback turns carry the previous script and its real output. A model-free `decide()` accepts a check only from a recorded run that exited 1 with a `BUG:` line on the reported version. Token, call and duration totals are recorded per issue. Extraction needs `gh` or `data/issues_full.json` for the issue bodies.
-- `fixwatch agree` writes `AGREEMENT.md`: agent vs golden verdict and `first_fixed_in` agreement, an outcome table, and the extractor's usage totals.
+- `fixwatch agree` writes `AGREEMENT.md`: agent vs golden verdict and `first_fixed_in` agreement, an outcome table, and the extractor's usage totals. It has not been generated yet, because no agent check has been proved.
 - Regression guard: 23 checks for closed bugs in `checks_closed/`. 21 closed fixes still hold on 0.1.27 and dev (`checks_closed/FINDINGS.md`).
 - `fixwatch report` writes `REPORT.md` / `REPORT_GOLDEN.md`, with verdict counts, the issue x version matrix and the typed skips. Results whose check script changed since they ran are left out, with a warning. `--source golden` also writes `ACCEPTANCE.md`: one row per FIXED issue with its merged PRs, first wheel and BUG control, grouped by release.
 - `STILL_REPRODUCES.md` analyses every check that disagreed with the label: the fix PR, the accepted scope, and what happened to the check.
-- A GitHub Actions workflow runs the tests and the full golden matrix from scratch on Linux, and a newer push cancels a run still in progress. Run 49626545939 completed green on commit a0f2245 in 43m13s over all 53 checks, and the committed results are taken from its artifact.
+- A GitHub Actions workflow runs the tests and the full golden matrix from scratch on Linux, and a newer push cancels a run still in progress. Run 49826767530 completed green on commit f026e8a in 50m20s over all 53 checks, and the committed results are taken from its artifact.
+- `fixwatch wheels` records each release's wheel filename, SHA256 and upload time (`data/wheels.json`). `fixwatch doctor` runs `openminion doctor` in every cached venv (`data/diagnostics.json`). `fixwatch summarize` is a second agent that drafts a maintainer digest with READ_ONLY tools and an approval-gated `write_draft`, and every number in the draft is checked against the results. `fixwatch site` builds a static dashboard, deployed to https://dakshhhhh-ops.github.io/fixwatch/ by a Pages workflow.

@@ -9,6 +9,12 @@ def vkey(v: str) -> tuple:
     return (1, ()) if v == "dev" else (0, tuple(int(x) for x in re.match(r"\d+(?:\.\d+)*", v).group().split(".")))
 
 
+def unverified(evidence: dict) -> bool:
+    """A shipped fix counts as unverified when its thread has no published-package verification and is not held
+    (one rule for the digest and the dashboard)."""
+    return not evidence.get("published_verification") and not evidence.get("held")
+
+
 def verdict(row: dict[str, str]) -> dict:
     """row: {version: FIXED|BUG|FLAKY|ERROR}. Released versions are ordered; 'dev' is separate."""
     released = sorted((v for v in row if v != "dev"), key=vkey)
