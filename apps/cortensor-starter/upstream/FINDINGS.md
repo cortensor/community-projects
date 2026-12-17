@@ -6,19 +6,29 @@ drafting, we searched openminion/openminion issues and PRs for each one (queries
 Re-checked on OpenMinion 0.1.27 (PyPI) on Dec 17 2026: all nine offline repros still reproduce,
 and so does finding 4.
 
+Filed on openminion/openminion on Dec 17 2026: findings 1 to 4 as
+[#1253](https://github.com/openminion/openminion/issues/1253),
+[#1254](https://github.com/openminion/openminion/issues/1254),
+[#1255](https://github.com/openminion/openminion/issues/1255) and
+[#1256](https://github.com/openminion/openminion/issues/1256), and the OpenMinion side of finding 11
+as [#1257](https://github.com/openminion/openminion/issues/1257). Our evidence for findings 6, 8
+and 9 is on [#724](https://github.com/openminion/openminion/issues/724#issuecomment-7808010031),
+[#1087](https://github.com/openminion/openminion/issues/1087#issuecomment-7808019727) and
+[#725](https://github.com/openminion/openminion/issues/725#issuecomment-7808028963).
+
 | # | Finding | Area | Status upstream | Repro |
 |---|---|---|---|---|
-| 1 | The Cortensor provider's v1-to-v2 URL rewrite makes the router's trial and x402 completion routes unreachable | providers (cortensor) | new, to file | `repro_1_trial_route_rewrite.py` |
-| 2 | A key-less default agent stops `APIRuntime` from starting, even for runs on other agents | runtime, setup | new, to file | `repro_2_keyless_default_agent.py` |
-| 3 | An unknown `runtime.process_mode` silently runs as daemon (`in_process` included) | config | new, to file | `repro_5_process_mode_fallback.py` |
-| 4 | `setup --json` is documented as general but only works with `--list-providers` | cli | new, to file (small) | command below |
+| 1 | The Cortensor provider's v1-to-v2 URL rewrite makes the router's trial and x402 completion routes unreachable | providers (cortensor) | new, filed as [#1253](https://github.com/openminion/openminion/issues/1253) | `repro_1_trial_route_rewrite.py` |
+| 2 | A key-less default agent stops `APIRuntime` from starting, even for runs on other agents | runtime, setup | new, filed as [#1254](https://github.com/openminion/openminion/issues/1254) | `repro_2_keyless_default_agent.py` |
+| 3 | An unknown `runtime.process_mode` silently runs as daemon (`in_process` included) | config | new, filed as [#1255](https://github.com/openminion/openminion/issues/1255) | `repro_5_process_mode_fallback.py` |
+| 4 | `setup --json` is documented as general but only works with `--list-providers` | cli | new, filed as [#1256](https://github.com/openminion/openminion/issues/1256) | command below |
 | 5 | `output_type` validation failure drops the run's stats and ids | sdk | known: #990, #1123 (fix PR #1001) | `repro_3_output_type_drops_stats.py` |
-| 6 | `forced_tools` is not enforced on Ollama | sdk, providers | known: #724, #909; our numbers below | `starter explain` receipts |
+| 6 | `forced_tools` is not enforced on Ollama | sdk, providers | known: #724, #909; our numbers [added to #724](https://github.com/openminion/openminion/issues/724#issuecomment-7808010031) | `starter explain` receipts |
 | 7 | Freshness refusal text is malformed ("answer.. Please", "because Missing", internal domain name) | brain | related to #726, #809, #835 | `repro_4_freshness_message.py` |
-| 8 | A JSON final answer voids the closure verdict on every provider except Portal; the same decoding reaches ordinary `str` tool arguments | providers (bridge), brain | known: #1087, #1050; Ollama numbers and the Portal exception below | `repro_6_json_final_answer.py`, `repro_9_tool_string_arg_decoded.py` |
-| 9 | Ollama gets no `num_ctx`, and the server's 4,096-token default cuts the start of OpenMinion's act calls | providers (ollama) | known: #725 (fix PR #737 open); our server-side measurement below | `repro_7_ollama_no_num_ctx.py` |
+| 8 | A JSON final answer voids the closure verdict on every provider except Portal; the same decoding reaches ordinary `str` tool arguments | providers (bridge), brain | known: #1087, #1050; our numbers and the Portal exception [added to #1087](https://github.com/openminion/openminion/issues/1087#issuecomment-7808019727) | `repro_6_json_final_answer.py`, `repro_9_tool_string_arg_decoded.py` |
+| 9 | Ollama gets no `num_ctx`, and the server's 4,096-token default cuts the start of OpenMinion's act calls | providers (ollama) | known: #725 (fix PR #737 open); our server-side measurement [added to #725](https://github.com/openminion/openminion/issues/725#issuecomment-7808028963) | `repro_7_ollama_no_num_ctx.py` |
 | 10 | Each string in a tool result reaches the model cut at 1,200 characters | brain (tool messages) | known: #790 (awaiting release); our consequence below | `repro_8_tool_result_cut.py` |
-| 11 | Portal answers OpenMinion's forced `submit_output` call with HTTP 502 when the model's arguments miss the schema, so on `oss-20b` the closure judge voids every tool turn; `gemma4` passes | Portal gateway; brain (closure, structured retry) | new, to report to Cortensor and OpenMinion | `repro_10_portal_structured_502.py` (needs a key: `make repro-portal`) |
+| 11 | Portal answers OpenMinion's forced `submit_output` call with HTTP 502 when the model's arguments miss the schema, so on `oss-20b` the closure judge voids every tool turn; `gemma4` passes | Portal gateway; brain (closure, structured retry) | new; the OpenMinion side filed as [#1257](https://github.com/openminion/openminion/issues/1257), Portal's side for Cortensor | `repro_10_portal_structured_502.py` (needs a key: `make repro-portal`) |
 
 Cortensor side (for the Cortensor Discord, not the OpenMinion tracker): on Dec 14 at about
 12:40 UTC, one keyless `POST /api/v1/trial/completions` to router1-m1 (session 133, one-word
@@ -49,7 +59,7 @@ safe outcome, but the router side may be mixing up results.
 
 ---
 
-## 1. Ready to file
+## 1. Filed as #1253
 
 **Title:** `llm(cortensor): the /api/v1/ to /api/v2/ base URL rewrite makes the router's v1-only trial and x402 completion routes unreachable`
 
@@ -88,7 +98,7 @@ all without credentials, and the 404 does not say why.
 
 ---
 
-## 2. Ready to file
+## 2. Filed as #1254
 
 **Title:** `runtime: a key-less default agent stops APIRuntime from starting, even for runs that name another agent`
 
@@ -119,7 +129,7 @@ until the key is exported in every shell. The message points at OpenAI, not at t
 
 ---
 
-## 3. Ready to file
+## 3. Filed as #1255
 
 **Title:** `config: an unknown runtime.process_mode silently runs as daemon (in_process included)`
 
@@ -153,7 +163,7 @@ fallback exists in other normalizers (`_normalize_channel_authenticity_mode`,
 
 ---
 
-## 4. Ready to file (small)
+## 4. Filed as #1256
 
 **Title:** `cli: setup --json is documented as a general flag but only works with --list-providers`
 
@@ -182,7 +192,7 @@ config path and agent id), or help text that says `--json` applies to `--list-pr
 echo run with and without `output_type`. The starter parses `result.text` itself so every run
 still gets a receipt.
 
-## 6. Known: #724, #909 (numbers to add as a comment on #724)
+## 6. Known: #724, #909 (our numbers added as a comment on #724)
 
 Local Ollama `llama3.1:8b`, OpenMinion 0.1.26, Dec 14:
 - `forced_tools=["search_known_issues"]` with instructions asking for JSON: 3 model calls (entry, freshness_classify, reflect), **0 tool calls**, 18.5 s, an ungrounded JSON answer.
@@ -195,7 +205,7 @@ When the verifier blocks an answer, the user sees
 `I couldn't provide a grounded current general answer because Missing live-data evidence for a freshness-sensitive answer.. Please retry with live data available so I can answer with sources and an exact date.`
 The reason keeps its capital and final period inside the template sentence (`because Missing ...answer.. Please`), and the internal domain value `general` is shown to the user.
 
-## 8. Known: #1087, #1050 (comment to add on #1087)
+## 8. Known: #1087, #1050 (our comment added on #1087)
 
 We hit this on Ollama, not only OpenRouter. Our agent was told to answer with one JSON object.
 On Dec 14, local `llama3.1:8b`, OpenMinion 0.1.26: the agent read the right issue, then the
@@ -225,7 +235,7 @@ saved draft's body was a printed Python dict (`{'Summary': ...}`); we did not fi
 layer turned the rejected dict back into a string. Workaround we ship: the draft tool turns
 a dict, or its printed form, into markdown sections.
 
-## 9. Known: #725, fix PR #737 (comment to add on #725: server-side evidence)
+## 9. Known: #725, fix PR #737 (server-side evidence added as a comment on #725)
 
 The #725 thread has outbound-payload evidence (no `options.num_ctx`) and notes it is not
 proof of server-side truncation. We measured that side. Setup: OpenMinion 0.1.26, Ollama
@@ -309,7 +319,7 @@ What the starter does now: it reads the judge's error from OpenMinion's session 
 (`diagnose.py`) and prints it instead of "closure judgment unavailable", and
 `--model gemma4` runs the Portal profile on Gemma 4.
 
-### Issue draft for openminion/openminion (the client side of finding 11)
+### Filed as #1257: the client side of finding 11
 
 **Title:** `[0.1.27] brain: Portal's HTTP 502 to the closure judge's forced submit_output call skips the structured retry, so the judge fails closed`
 

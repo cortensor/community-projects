@@ -15,7 +15,7 @@ their first agent answers. We hit these, and each one was silent or misleading:
 - Our first CLI run (Dec 14) failed with a session-ownership error that hid the real cause, a
   model that was never pulled ([#603](https://github.com/openminion/openminion/issues/603)).
 - Adding a Portal agent without a key stopped every agent from starting, the local one too,
-  with an error that names "OpenAI" ([finding 2](upstream/FINDINGS.md#2-ready-to-file)).
+  with an error that names "OpenAI" ([finding 2](upstream/FINDINGS.md#2-filed-as-1254)).
 - Ollama's default 4,096-token window cut the start of OpenMinion's longer prompts (4,366 to
   4,468 tokens, measured Dec 14), so the agent lost the user's request
   ([#725](https://github.com/openminion/openminion/issues/725)).
@@ -235,8 +235,15 @@ across two agent runs and the repro: 4 said the model's tool arguments did not m
 schema, 1 was a router error), and OpenMinion then voids the whole turn. `gemma4` returned a
 valid verdict in 2 of 3 tries; the third timed out (finding 11).
 
-The issue drafts, the evidence and the duplicate searches are in
-[upstream/FINDINGS.md](upstream/FINDINGS.md); how each one shaped the starter is in
+Filed on Dec 17 as [openminion#1253](https://github.com/openminion/openminion/issues/1253),
+[#1254](https://github.com/openminion/openminion/issues/1254),
+[#1255](https://github.com/openminion/openminion/issues/1255),
+[#1256](https://github.com/openminion/openminion/issues/1256) and
+[#1257](https://github.com/openminion/openminion/issues/1257), with our evidence added to
+[#724](https://github.com/openminion/openminion/issues/724#issuecomment-7808010031),
+[#1087](https://github.com/openminion/openminion/issues/1087#issuecomment-7808019727) and
+[#725](https://github.com/openminion/openminion/issues/725#issuecomment-7808028963). The reports, the
+evidence and the duplicate searches are in [upstream/FINDINGS.md](upstream/FINDINGS.md); how each one shaped the starter is in
 [What We Learned](WHAT_WE_LEARNED.md).
 
 ## Tests and CI
@@ -254,7 +261,7 @@ src/cortensor_starter/        cli.py, preflight.py, profiles.py, workflows.py, t
                               receipts.py, issues.py, portal.py, ollama.py, trial.py, runtime.py
 src/cortensor_starter/data/   openminion_issues.json (tracker snapshot), cortensor_notes.json
 repros/                       one script per upstream finding; exit 0 means it reproduced
-upstream/FINDINGS.md          the findings, ready to file, with the duplicate searches
+upstream/FINDINGS.md          the findings, as filed upstream, with the duplicate searches
 runs/2026-12-16-take3/        the recorded run from the video: transcript, receipt, model calls
 BUILD_LOG.md                  every measurement, with its date and time
 scripts/refresh_issue_snapshot.py

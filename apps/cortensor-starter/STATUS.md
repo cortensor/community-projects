@@ -16,7 +16,7 @@
 
 ## 🔧 Next Steps
 - Run the example agent on Gemma 4 through Ollama, and finish one Portal run on `gemma4` once Portal's router stops timing out; add both to `BUILDING_BLOCKS_TESTED.md`.
-- File findings 1 to 4 on openminion/openminion and follow them to a fix.
+- Follow the five issues filed on Dec 17 (openminion #1253 to #1257) to a fix. Findings 3 and 4 are small enough for a fix PR once the maintainer confirms the scope.
 - Re-test on each new OpenMinion release (`make test`, then `make live`) and move the pin. Checked 0.1.27 on Dec 17: the offline tests and first run pass and the nine offline repros still reproduce; the pin stays on 0.1.26, the version every live run used.
 - A second example workflow that uses the same profiles, doctor and receipts.
 
