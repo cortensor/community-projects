@@ -5,7 +5,7 @@ the OpenMinion Python SDK for Cortensor Hackathon #5.
 
 - Repository: https://github.com/Godson-droid/repositter
 - Dashboard: https://godson-droid.github.io/repositter/
-- Demo video: https://youtu.be/XEXhUsdk2YQ
+- Demo video: https://youtu.be/A8kSJLWZbfE
 - DoraHacks BUIDL: https://dorahacks.io/build/51339
 - Community projects PR: https://github.com/cortensor/community-projects/pull/224
 
@@ -43,4 +43,4 @@ Upstream issue already filed: https://github.com/openminion/openminion/issues/12
 
 ## Benchmark (Dec 17)
 
-36 labelled closed issues from four public repositories: RepoSitter 63.9% accuracy (23/36) vs 50.0% keyword baseline, 100% bug recall, 1.648s mean latency, $0.2913 per 1,000 issues. Multi-repo scan: 25 + 25 items, plus a live classify endpoint. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: runs/benchmark/proof.json in the main repo. Demo: https://youtu.be/XEXhUsdk2YQ
+36 labelled closed issues from four public repositories: RepoSitter 63.9% accuracy (23/36) vs 50.0% keyword baseline, 100% bug recall, 1.648s mean latency, $0.2913 per 1,000 issues. Multi-repo scan: 25 + 25 items, plus a live classify endpoint. 68 tests. Details: https://github.com/Godson-droid/repositter/blob/main/docs/BENCHMARK.md Proof: runs/benchmark/proof.json in the main repo. Demo: https://youtu.be/A8kSJLWZbfE
