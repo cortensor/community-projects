@@ -1,0 +1,15 @@
+# openminion#797 re-test on openminion 0.1.27 (PyPI), 2026-12-17, Windows 11, Python 3.13, LM Studio qwen/qwen3-4b
+# Same session: run 1 calls a 40 s tool under a 20 s turn limit; runs 2 and 3 ask for a one-word reply with no tool.
+# Script: repro_timeout_session.py variant (attempt 2 and 3 prompts changed to no-tool). Local paths shortened to <venv>.
+
+1 TurnTimeoutError: Turn execution timed out after 20.00 seconds.  (22s)
+2 OK: openminion: hello (9s)
+3 OK: openminion: again (9s)
+session: check797-1797498631
+
+# Logged by the SDK in this session: the interrupted-call recovery added by #801 could not write (traceback from a logging hook in the test script):
+WARNING openminion.modules.brain.loop.tools.transcript: event=brain.tool_transcript.recovery_failed session_id=check797-1797498631::conv:check797-1797498631:5b75842a82864101b6cfdcbdb97e813d turn_scope_id=3d7236eb3c35417398f747ea91e7a457 closed=0 error_type=ProgrammingError
+  File "<venv>\openminion\modules\storage\record_store.py", line 468, in query_dicts
+    rows = self._conn.execute(sql, tuple(params or ())).fetchall()
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.ProgrammingError: Cannot operate on a closed database.

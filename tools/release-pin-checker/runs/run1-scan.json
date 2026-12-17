@@ -1,0 +1,147 @@
+{
+  "release": {
+    "repo": "gonka-ai/wasmvm",
+    "tag": "v2.2.10-gonka.1",
+    "immutable": false,
+    "author": "GLiberman"
+  },
+  "assets": [
+    {
+      "name": "libwasmvmstatic_darwin.a",
+      "size": 156453264,
+      "sha256": "8278b026293a1fa0f9351446624ce45e74070db2c9c37846a1e3720ed4b12560",
+      "uploader": "GLiberman",
+      "url": "https://github.com/gonka-ai/wasmvm/releases/download/v2.2.10-gonka.1/libwasmvmstatic_darwin.a",
+      "used": true,
+      "pinned_in": [],
+      "pin_matches_release": false
+    },
+    {
+      "name": "libwasmvm_muslc.aarch64.a",
+      "size": 111337464,
+      "sha256": "07dfa9bcd82939ce73f649fc7904271909d23d9b8f26ab84badc93fa3d6a8690",
+      "uploader": "GLiberman",
+      "url": "https://github.com/gonka-ai/wasmvm/releases/download/v2.2.10-gonka.1/libwasmvm_muslc.aarch64.a",
+      "used": true,
+      "pinned_in": [
+        "scripts/fetch-libwasmvm.sh"
+      ],
+      "pin_matches_release": true
+    },
+    {
+      "name": "libwasmvm_muslc.x86_64.a",
+      "size": 110806678,
+      "sha256": "2939be2ccee110b796491233b546e75d145ea91efffbe4008b8b72bfe7ad105f",
+      "uploader": "GLiberman",
+      "url": "https://github.com/gonka-ai/wasmvm/releases/download/v2.2.10-gonka.1/libwasmvm_muslc.x86_64.a",
+      "used": true,
+      "pinned_in": [
+        "scripts/fetch-libwasmvm.sh"
+      ],
+      "pin_matches_release": true
+    }
+  ],
+  "files_scanned": 200,
+  "url_variables": [
+    "LIBWASMVM_AARCH64_URL",
+    "LIBWASMVM_DARWIN_URL",
+    "LIBWASMVM_X64_URL",
+    "WASMVM_STATIC_DARWIN_URL",
+    "WASMVM_STATIC_LINUX_ARM64_URL",
+    "WASMVM_STATIC_LINUX_X64_URL"
+  ],
+  "download_sites": [
+    {
+      "path": "decentralized-api/Makefile",
+      "line": 153,
+      "text": "curl -fsSL -o \"$$archive\" '$(WASMVM_STATIC_LINUX_X64_URL)'; \\",
+      "checked": true,
+      "evidence": "if [ \"$$actual\" != \"$$expected\" ]; then \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 53,
+      "text": "@curl -L -o /tmp/wasmvm-static/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL)",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 91,
+      "text": "curl -fsSL -o \"$$archive\" '$(WASMVM_STATIC_LINUX_X64_URL)'; \\",
+      "checked": true,
+      "evidence": "if [ \"$$actual\" != \"$$expected\" ]; then \\"
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 261,
+      "text": "curl -L -o /lib/wasmvm-static/libwasmvm_muslc.x86_64.a $(WASMVM_STATIC_LINUX_X64_URL) && \\",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 278,
+      "text": "curl -L -o /lib/wasmvm-static/libwasmvm_muslc.aarch64.a $(WASMVM_STATIC_LINUX_ARM64_URL) && \\",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 297,
+      "text": "curl -L -o /tmp/wasmvm-static-$(OS)-$(ARCH)/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL); \\",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "scripts/fetch-libwasmvm.sh",
+      "line": 23,
+      "text": "wget -O /lib/libwasmvm_muslc.aarch64.a \"$LIBWASMVM_AARCH64_URL\"",
+      "checked": true,
+      "evidence": "echo \"$LIBWASMVM_AARCH64_SHA256 /lib/libwasmvm_muslc.aarch64.a\" | sha256sum -c"
+    },
+    {
+      "path": "scripts/fetch-libwasmvm.sh",
+      "line": 27,
+      "text": "wget -O /lib/libwasmvm_muslc.x86_64.a \"$LIBWASMVM_X64_URL\"",
+      "checked": true,
+      "evidence": "echo \"$LIBWASMVM_X64_SHA256 /lib/libwasmvm_muslc.x86_64.a\" | sha256sum -c"
+    }
+  ],
+  "unchecked_sites": [
+    {
+      "path": "inference-chain/Makefile",
+      "line": 53,
+      "text": "@curl -L -o /tmp/wasmvm-static/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL)",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 261,
+      "text": "curl -L -o /lib/wasmvm-static/libwasmvm_muslc.x86_64.a $(WASMVM_STATIC_LINUX_X64_URL) && \\",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 278,
+      "text": "curl -L -o /lib/wasmvm-static/libwasmvm_muslc.aarch64.a $(WASMVM_STATIC_LINUX_ARM64_URL) && \\",
+      "checked": false,
+      "evidence": ""
+    },
+    {
+      "path": "inference-chain/Makefile",
+      "line": 297,
+      "text": "curl -L -o /tmp/wasmvm-static-$(OS)-$(ARCH)/libwasmvm.a $(WASMVM_STATIC_DARWIN_URL); \\",
+      "checked": false,
+      "evidence": ""
+    }
+  ],
+  "query": {
+    "producer": "gonka-ai/wasmvm",
+    "tag": "v2.2.10-gonka.1",
+    "consumer": "gonka-ai/gonka",
+    "ref": "aa3c763ab814aa1af9694de76df6fe7dabd3ef50"
+  }
+}

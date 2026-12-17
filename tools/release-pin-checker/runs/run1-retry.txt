@@ -1,0 +1,28 @@
+=== run 1 retry start 2026-12-17 13:30:04 AST | same session | openminion 0.1.27 | model qwen/qwen3-4b via LM Studio
+> python agent.py gonka-ai/wasmvm v2.2.10-gonka.1 gonka-ai/gonka aa3c763ab814aa1af9694de76df6fe7dabd3ef50
+openminion: The review of the release pins for `gonka-ai/wasmvm` tag `v2.2.10-gonka.1` has been completed. The findings indicate that there are issues with the pinning and checksum checks in the consumer repository `gonka-ai/gonka` at reference `aa3c763ab814aa1af9694de76df6fe7dabd3ef50`. Here is the report:
+
+### Report: Check Release Pins
+
+#### Summary
+- **Files scanned**: 200
+- **Assets**:
+- `libwasmvmstatic_darwin.a`: No SHA-256 pin
+- `libwasmvm_muslc.aarch64.a`: Pinned in `scripts/fetch-libwasmvm.sh`
+- `libwasmvm_muslc.x86_64.a`: Pinned in `scripts/fetch-libwasmvm.sh`
+- **Unchecked sites**:
+- `inference-chain/Makefile:53`: Downloads without a checksum check
+- `inference-chain/Makefile:261`: Downloads without a checksum check
+- `inference-chain/Makefile:278`: Downloads without a checksum check
+
+#### Fixes Recommended
+- Pin the SHA-256 of `libwasmvmstatic_darwin.a` in `scripts/fetch-libwasmvm.sh`
+- Run `sha256sum -c` after the `curl` at `inference-chain/Makefile:53`
+- Run `sha256sum -c` after the `curl` at `inference-chain/Makefile:261`
+- Run `sha256sum -c` after the `curl` at `inference-chain/Makefile:278`
+
+The report has been saved as `reports/gonka-aa3c763ab814.md`.
+session: pins-gonka-ai_gonka-aa3c763ab814aa1af9694de76df6fe7dabd3ef50-1 | run_state: completed
+report: reports\gonka-aa3c763ab814.md
+**Verdict: FAIL**. 3 release assets, 3 used here, 2 of them pinned; 8 download sites, 4 without a checksum check. Release immutable: False. Files scanned: 200.
+exit=0 elapsed=53s
