@@ -1,4 +1,4 @@
-"""Tests for tool lockdown (E1), nudge outbox boundary, and preset isolation (F8)."""
+"""Tests for tool lockdown, nudge outbox boundary, and preset isolation (#1209)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def test_presets_never_overwrite_global_providers_openai() -> None:
         base_config=base_cfg,
         memory_enabled=False,
     )
-    # Global providers.openai must stay untouched (guards against F8)
+    # Global providers.openai must stay untouched (guards against openminion#1209)
     assert portal_cfg["providers"]["openai"]["base_url"] == "https://api.openai.com/v1"
     assert portal_cfg["providers"]["openai"]["api_key_env"] == "OPENAI_API_KEY"
     # Portal overrides live strictly inside agent model_connections
@@ -168,13 +168,13 @@ def test_nudge_deny_leaves_zero_files_in_outbox(spaced_tmp_dir: Path) -> None:
 @pytest.mark.xfail(
     strict=True,
     reason=(
-        "Upstream OpenMinion 0.1.27 bug F8 (openminion/openminion#1209): "
+        "Upstream OpenMinion 0.1.27 issue (openminion/openminion#1209): "
         "`openminion setup --provider cortensor-portal` overwrites global providers.openai "
         "instead of scoping Portal settings to model_connections. "
         "See docs/findings/setup-cortensor-portal-overwrites-providers-openai.md"
     ),
 )
-def test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai(
+def test_upstream_setup_cortensor_portal_preserves_global_providers_openai(
     spaced_tmp_dir: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -183,8 +183,8 @@ def test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai(
     import sys
 
     env = os.environ.copy()
-    env["CORTENSOR_API_KEY"] = "dummy-f8-test-key"
-    home_dir = spaced_tmp_dir / "f8-home"
+    env["CORTENSOR_API_KEY"] = "dummy-portal-test-key"
+    home_dir = spaced_tmp_dir / "portal-home"
     home_dir.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [

@@ -109,7 +109,7 @@ def build_preset_config(
 
     Overrides are written strictly inside the agent's model_connections
     provider_config_overrides block so global providers.openai is never clobbered
-    (avoiding upstream bug F8).
+    (avoiding openminion/openminion#1209).
     """
     if preset_name not in PRESETS:
         valid = ", ".join(sorted(PRESETS))

@@ -49,30 +49,33 @@ _FINDINGS_CATALOG: list[dict[str, str]] = [
         "doc": "docs/findings/memory-sqlite-bundle-import-fk.md",
     },
     {
-        "id": "F8-PORTAL",
+        "id": "PORTAL-CFG",
         "issue": "openminion/openminion#1209",
         "url": "https://github.com/openminion/openminion/issues/1209",
         "title": "openminion setup --provider cortensor-portal overwrites global providers.openai",
         "status": "Filed #1209 · Scoped workaround verified",
-        "test": "test_upstream_f8_setup_cortensor_portal_preserves_global_providers_openai",
+        "test": "test_upstream_setup_cortensor_portal_preserves_global_providers_openai",
         "doc": "docs/findings/setup-cortensor-portal-overwrites-providers-openai.md",
     },
     {
-        "id": "B-F2-SNIFF",
+        "id": "PENDING-SNIFF",
         "issue": "openminion/openminion#1210",
         "url": "https://github.com/openminion/openminion/issues/1210",
         "title": "CortensorProvider._looks_like_offchain_result_pending scans valid answer text",
         "status": "Filed #1210 · Patch 0002 verified (20/20 pass)",
-        "test": "test_upstream_bf2_not_found_in_answer_text_is_not_pending",
+        "test": "test_upstream_pending_check_ignores_valid_answer_text",
         "doc": "docs/findings/cortensor-pending-detection-scans-answer-text.md",
     },
     {
-        "id": "B-F3-POLL",
+        "id": "RETRY-REPOST",
         "issue": "openminion/openminion#1211",
         "url": "https://github.com/openminion/openminion/issues/1211",
-        "title": "CortensorProvider._post_with_retries re-POSTs instead of polling offchain result",
-        "status": "Filed #1211 · Reproduced offline",
-        "test": "test_upstream_bf3_post_with_retries_polls_offchain_endpoint",
+        "title": (
+            "CortensorProvider._post_with_retries unconditionally "
+            "re-POSTs on TIMEOUT / pending"
+        ),
+        "status": "Filed #1211 · Reproduced offline (see #888)",
+        "test": "test_upstream_post_with_retries_does_not_repost_on_timeout_by_default",
         "doc": "docs/findings/cortensor-resubmits-completion-while-pending.md",
     },
     {

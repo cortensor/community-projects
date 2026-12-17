@@ -7,11 +7,22 @@ Promise Ledger is a grounded commitment tracker and conflict-detection agent bui
 ## Demo Video
 
 - **Public 1080p Walkthrough (`3:54`):** https://youtu.be/n1dNXR4Iph8
-  - `0:00` — Commitment Register (`4 flagged · 4 open · 1 closed`), SHA-256 hash chain, and character-span note traceability
-  - `1:03` — Grounding Gate sandbox (zero DB writes): quote contradiction (`due_contradicts_quote`) and `v2.4` version bait rejection (`due_unverified`)
-  - `1:51` — Live `gemini-3.5-flash-lite` `ApprovalBroker` `write_nudge` gate (`Deny 0 bytes` -> `Approve` atomic `outbox/c-01.md`) and sanitized `Ask ledger` Q&A
-  - `2:44` — Dark Mode Memory Diagnostics: real SQLite FK `IntegrityError` absorbed -> rebuilt `4 active = 4 open`, 3-layer attribution, and filed issues `#1208`–`#1211`
-  - `3:28` — Verification summary (`48 passed, 4 strict xfailed`, `ruff 0`, CI `4/4` green across Ubuntu & Windows, `cortensor/community-projects#225`)
+  - `0:00`: Commitment Register (`4 flagged · 4 open · 1 closed`), SHA-256 hash chain, and character-span note traceability
+  - `1:03`: Grounding Gate sandbox (zero DB writes): quote contradiction (`due_contradicts_quote`) and `v2.4` version bait rejection (`due_unverified`)
+  - `1:51`: Live `gemini-3.5-flash-lite` `ApprovalBroker` `write_nudge` gate (`Deny 0 bytes` -> `Approve` atomic `outbox/c-01.md`) and sanitized `Ask ledger` Q&A
+  - `2:44`: Dark Mode Memory Diagnostics: real SQLite FK `IntegrityError` absorbed -> rebuilt `4 active = 4 open`, 3-layer attribution, and filed issues `#1208`-`#1211`
+  - `3:28`: Verification summary (`48 passed, 4 strict xfailed`, `ruff 0`, CI `4/4` green across Ubuntu & Windows, `cortensor/community-projects#225`)
+
+## Judging Criteria Evidence
+
+| Official Criterion (Weight) | How Promise Ledger Demonstrates It | Verifiable Proof |
+|---|---|---|
+| Working functionality & useful outcome (25%) | Tracks multi-week release commitments, isolates ungrounded dates/quotes, generates exact `--as-of` drift boards, and gates outgoing nudges | `python -m promise_ledger demo --as-of 2026-12-16` & [`examples/runs/gemini/run.md`](examples/runs/gemini/run.md) |
+| Building-block findings & feedback (25%) | Documents 4 reproducible upstream bugs/findings (`#1208`-`#1211`) + `#1148` deadline note with minimal repros and verified fix patches | [`BUILDING_BLOCKS_TESTED.md`](BUILDING_BLOCKS_TESTED.md), [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md), [`docs/findings/`](docs/findings/) |
+| Meaningful OpenMinion SDK usage (20%) | Uses `Agent(output_type=...)`, `@tool` scoping + `approval_callback`, `APIRuntime.submit_turn` streaming, `MemoryService` handover, and `AgentRunResult.metadata` telemetry | [`src/promise_ledger/runtime.py`](src/promise_ledger/runtime.py), [`memory_mirror.py`](src/promise_ledger/memory_mirror.py), [`attribution.py`](src/promise_ledger/attribution.py) |
+| Reproducibility & demo quality (20%) | Offline quickstart with zero API keys, `48 passed, 4 strict xfailed`, CI `4/4` green (`ubuntu-latest` / `windows-latest`), 3-view Web UI (`promise-ledger ui`), and `1080p` demo video | [`tests/`](tests/), [`.github/workflows/ci.yml`](.github/workflows/ci.yml), https://youtu.be/n1dNXR4Iph8 |
+| Relevance to Cortensor builder workflows (10%) | Isolates Cortensor Portal vs OpenAI config scope, exposes Router retry/pending pitfalls, and separates store/context/model drift cleanly | [`presets.py`](src/promise_ledger/presets.py), [`attribution.py`](src/promise_ledger/attribution.py), [`docs/architecture.md`](docs/architecture.md) |
+| Bonus: Bug Reports & Verified Fix Patches | Upstream issues `#1208`-`#1211` filed + triaged with isolated repros; verified 2-pass FK & pending-check patches ready under [`docs/findings/patches/`](docs/findings/patches/) | [`docs/findings/patches/`](docs/findings/patches/) (no unsolicited upstream PRs) |
 
 ## Problem
 
@@ -43,6 +54,21 @@ Expected output from `promise-ledger demo --as-of 2026-12-16`:
 - `[MOVED] c-05` (`Ship webhook retry guard`): moved `1x` (`2026-12-18 -> 2026-12-21`).
 - `[SILENT] c-02` (`Provision staging TLS rotation`): not mentioned in the last 2 notes (`last seen 2026-W48`).
 
+## Architecture
+
+```text
+Weekly Notes (Markdown + YAML)
+  --> extract.py: Agent(output_type=Changeset), memory_enabled=false
+  --> grounding.py + reconcile.py: verbatim span & date gate (accept / reject / needs_human)
+  --> store.py: append-only SQLite ledger (BEGIN IMMEDIATE + SHA-256 hash chain)
+  |--> board.py: deterministic --as-of flags (CONFLICT, OVERDUE, MOVED, SILENT)
+  |--> nudge.py: @tool(dangerous=True) write_nudge + ApprovalBroker -> outbox/<cid>.md
+  |--> memory_mirror.py: OpenMinion MemoryService projection + FK crash rebuild (4 == 4)
+  +--> attribution.py: AgentRunResult.metadata audit (L1 Ledger vs L2 Store vs L3a Context vs L3b Model)
+```
+
+See [`docs/architecture.md`](docs/architecture.md) for full module boundaries.
+
 ## Web UI (Optional Visual Workspace)
 
 Launch the zero-dependency workspace backed by the SQLite ledger and OpenMinion `0.1.27` runtime (zero Node/npm setup required; works offline and with live `GEMINI_API_KEY`):
@@ -57,7 +83,7 @@ The UI is structured around three operational views:
 
 - **Register (`1`):** Master-detail commitment table sorted by risk (`CONFLICT`, `OVERDUE`, `MOVED`, `SILENT`, closed), per-commitment due-history diff and weekly timeline (`NEW` / `MOVE` / `RESTATE`), source note inspector with character-span highlighting and on-disk SHA-256 verification badges, a non-blocking single-flight `ApprovalBroker` write gate for `write_nudge` (preview exact bytes and `args_sha256` before writing or denying with `0` bytes), and a sticky streaming `Ask ledger` bar with ungrounded-date detection (`verify_answer_dates`).
 - **Grounding Gate (`2`):** Interactive preview inspector with 8 built-in adversarial stress fixtures (quote contradiction, `v2.4` version bait, fabricated quote, dateless remark / injection, closed-commitment move, prior-date move, and subject-reference mismatch) running `check_op_grounding_with_span` and `reconcile_changeset` with zero database writes.
-- **Memory Diagnostics (`3`):** Light/Dark theme toggle, `Handover Check` demonstrating the real SQLite FK `IntegrityError` recovery to `4 active == 4 open`, `Attribution Check` (`L1 Ledger` -> `L2 OpenMinion Store` -> `L3a Context` -> `L3b Model`) with an interactive `skip-supersede` fault injector, and upstream OpenMinion issue references (`#1208`–`#1211`).
+- **Memory Diagnostics (`3`):** Light/Dark theme toggle, `Handover Check` demonstrating the real SQLite FK `IntegrityError` recovery to `4 active == 4 open`, `Attribution Check` (`L1 Ledger` -> `L2 OpenMinion Store` -> `L3a Context` -> `L3b Model`) with an interactive `skip-supersede` fault injector, and upstream OpenMinion issue references (`#1208`-`#1211`).
 
 All HTTP writes enforce loopback-only binding, strict `Host`/`Origin`/`Sec-Fetch-Site`/`X-PL-Token` CSRF checks, lockless WAL reads, single-flight job serialization (`409` when busy), and `Content-Security-Policy` + `nosniff` headers (`0` `innerHTML` calls in static assets).
 
@@ -102,14 +128,14 @@ A complete verified end-to-end live run against `gemini` (`gemini-3.5-flash-lite
 
 All four novel upstream bugs discovered while building Promise Ledger are reproduced against both `openminion==0.1.27` (PyPI) and `dev` HEAD `9240d6d`, documented under `docs/findings/`, and encoded as strict `xfail(strict=True)` regression tests in `tests/` (plus a 5th diagnostic note for `#1148`):
 
-1. **[SQLite bundle import FK crash on superseded records](docs/findings/memory-sqlite-bundle-import-fk.md)** ([`openminion/openminion#1208`](https://github.com/openminion/openminion/issues/1208)) — verified two-pass fix patch in [`docs/findings/patches/0001-memory-import-two-pass-supersession-links.patch`](docs/findings/patches/0001-memory-import-two-pass-supersession-links.patch).
-2. **[`setup --provider cortensor-portal` overwrites global `providers.openai`](docs/findings/setup-cortensor-portal-overwrites-providers-openai.md)** ([`openminion/openminion#1209`](https://github.com/openminion/openminion/issues/1209)) — silently redirects sibling `provider="openai"` agents to Portal.
-3. **[`CortensorProvider._looks_like_offchain_result_pending` scans valid assistant text](docs/findings/cortensor-pending-detection-scans-answer-text.md)** ([`openminion/openminion#1210`](https://github.com/openminion/openminion/issues/1210)) — verified fix patch in [`docs/findings/patches/0002-cortensor-pending-check-skip-answer-text.patch`](docs/findings/patches/0002-cortensor-pending-check-skip-answer-text.patch).
-4. **[`CortensorProvider._post_with_retries` re-POSTs on pending/timeout instead of polling](docs/findings/cortensor-resubmits-completion-while-pending.md)** ([`openminion/openminion#1211`](https://github.com/openminion/openminion/issues/1211)) — amplifies router load during slow responses.
-5. **[SDK turn deadline defaults to 90.00s under Portal preset (comment on `#1148`)](https://github.com/openminion/openminion/issues/1148#issuecomment-7768663096)** ([note](docs/findings/sdk-turn-deadline-90s-under-portal-preset.md)) — distinct from the 45s gateway timeout.
+1. **[SQLite bundle import FK crash on superseded records](docs/findings/memory-sqlite-bundle-import-fk.md)** ([`openminion/openminion#1208`](https://github.com/openminion/openminion/issues/1208)): verified two-pass fix patch in [`docs/findings/patches/0001-memory-import-two-pass-supersession-links.patch`](docs/findings/patches/0001-memory-import-two-pass-supersession-links.patch).
+2. **[`setup --provider cortensor-portal` overwrites global `providers.openai`](docs/findings/setup-cortensor-portal-overwrites-providers-openai.md)** ([`openminion/openminion#1209`](https://github.com/openminion/openminion/issues/1209)): silently redirects sibling `openai` agents using `model_connections` to Portal.
+3. **[`CortensorProvider._looks_like_offchain_result_pending` scans valid assistant text](docs/findings/cortensor-pending-detection-scans-answer-text.md)** ([`openminion/openminion#1210`](https://github.com/openminion/openminion/issues/1210)): verified fix patch in [`docs/findings/patches/0002-cortensor-pending-check-skip-answer-text.patch`](docs/findings/patches/0002-cortensor-pending-check-skip-answer-text.patch).
+4. **[`CortensorProvider._post_with_retries` unconditionally re-POSTs on pending/timeout](docs/findings/cortensor-resubmits-completion-while-pending.md)** ([`openminion/openminion#1211`](https://github.com/openminion/openminion/issues/1211)): retries full completion payloads on `TIMEOUT` and pending status without an opt-in gate (see `#888`).
+5. **[SDK turn deadline defaults to 90.00s under Portal preset (comment on `#1148`)](https://github.com/openminion/openminion/issues/1148#issuecomment-7768663096)** ([note](docs/findings/sdk-turn-deadline-90s-under-portal-preset.md)): distinct from the 45s gateway timeout.
 
 See [`BUILDING_BLOCKS_TESTED.md`](BUILDING_BLOCKS_TESTED.md), [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md), and [`docs/architecture.md`](docs/architecture.md) for full details.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).

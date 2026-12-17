@@ -240,10 +240,6 @@ def test_approval_broker_invariants(spaced_tmp_dir: Path) -> None:
         result_box.append(allowed)
 
     # 1) Wrong args_sha256 -> 409; valid deny once -> allowed=False; second decide -> 404
-    t1 = threading.Thread(target=_run_req, args=("job-1", "apr-1"), daemon=True)
-    runner._jobs["job-1"] = runner.start_job  # noqa: SLF001 — avoid fake thread start; direct dict test
-    # Register a clean real job record cleanly via runner.start_job
-    runner._jobs.clear()
     started = threading.Event()
     proceed = threading.Event()
 
@@ -301,4 +297,3 @@ def test_approval_broker_invariants(spaced_tmp_dir: Path) -> None:
     exp_runner.start_job(kind="nudge", mode="offline", worker=_exp_worker)
     assert exp_done.wait(timeout=3.0)
     assert exp_res == [False]
-    _ = t1  # keep ref clean without spawning

@@ -39,7 +39,7 @@ Inspect `providers.openai`: `base_url` is `https://api.cortensor.app/v1`, `api_k
 ## Expected vs Actual
 
 - **Expected:** `cortensor-portal` setup writes its Portal endpoint, `CORTENSOR_API_KEY`, `oss-20b`, and `provider_identity` strictly into the configured agent's `model_connections` / `provider_config_overrides` block, leaving global `providers.openai` pointing to OpenAI defaults.
-- **Actual:** Global `providers.openai` is overwritten, hijacking any sibling agent using `provider="openai"`.
+- **Actual:** Global `providers.openai` is overwritten. While `_apply_setup_selection` (`shared_adapter` guard in `provider_setup.py`) preserves `providers.openai` when a primary sibling uses `profile.provider == "openai"`, isolated CLI reproduction confirms it misses pre-existing siblings configured via `model_connections` (`provider: "openai"`) and silently redirects them from `https://api.openai.com/v1` (`OPENAI_API_KEY`) to `https://api.cortensor.app/v1` (`CORTENSOR_API_KEY`).
 
 ## Workaround Used in Promise Ledger
 

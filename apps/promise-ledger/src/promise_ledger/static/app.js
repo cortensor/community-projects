@@ -911,7 +911,7 @@
       items.length +
       (items.length === 1 ? " op" : " ops") +
       duePart +
-      " — " +
+      ": " +
       explanation;
     el.gateVerdictBanner.className = "gate-verdict-banner is-" + lead.disposition;
     el.gateVerdictBanner.hidden = false;

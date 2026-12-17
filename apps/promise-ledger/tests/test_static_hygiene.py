@@ -28,5 +28,5 @@ def test_static_assets_free_of_unsafe_dom_cdns_and_slop() -> None:
         assert slop_css not in css, f"Disallowed CSS token {slop_css!r} in styles.css"
 
     combined = "\n".join(files.values())
-    for leak in ("AIza", "GEMINI_API_KEY", "-----BEGIN"):
-        assert leak not in combined
+    for leak in ("AIza", "GEMINI_API_KEY", "-----BEGIN", "\u2014", "\u2013"):
+        assert leak not in combined, f"Disallowed token or punctuation {leak!r} in static assets"
