@@ -1,6 +1,6 @@
 # Cortensor Bounty & PR Triage Agent
 
-[DoraHacks Build 55015](https://dorahacks.io/build/55015) · [Watch the 1m 50s demo with English captions](https://youtu.be/wAuELLwObhI) · [Community submission #229](https://github.com/cortensor/community-projects/pull/229) · [Run the offline checks](#setup--run) · [Read the SDK findings](WHAT_WE_LEARNED.md)
+[DoraHacks Build 55015](https://dorahacks.io/build/55015) · [Watch the 2m 04s demo with English captions](https://youtu.be/QD_oBjQeXTE) · [Community submission #229](https://github.com/cortensor/community-projects/pull/229) · [Run the offline checks](#setup--run) · [Read the SDK findings](WHAT_WE_LEARNED.md)
 
 A local-first, inspectable AI agent built with **OpenMinion 0.1 Python SDK** (`openminion==0.1.27`) for [Cortensor Hackathon #5 on DoraHacks](https://dorahacks.io/hackathon/2418/detail).
 
@@ -60,7 +60,7 @@ The last two cases use small diagnostic tools. The live workflow fetches GitHub 
 
 [Recorded responses](examples/real-model-transcript.md) · [SDK coverage](BUILDING_BLOCKS_TESTED.md) · [Findings and proposed fix](WHAT_WE_LEARNED.md)
 
-These snapshots reflect the recording date. Live results can change. The demo combines 21 offline tests with excerpts from earlier successful model runs. It shortens waiting time. A [later run](STATUS.md) illustrates why a rule estimate needs a separate label.
+These snapshots reflect the recording date. Live results can change. The updated demo shows 53 passing tests and three recorded OpenMinion decisions with waiting time shortened. A [later run](STATUS.md) illustrates why a rule estimate needs a separate label.
 
 A contributor can use the same workflow on an OpenMinion or Cortensor issue before starting a PR. A signal is a comment containing an attempt, claim or PR/bot marker. One person can post several signals. The tool checks GitHub assignees. It cannot establish payout eligibility or detect every linked PR. Quoted lines, fenced code and inline examples are ignored when looking for commands.
 

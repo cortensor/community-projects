@@ -7,7 +7,7 @@
 - **CI**: GitHub Actions workflow (`.github/workflows/ci.yml`) running pytest, three SDK diagnostics and offline replay
 - **Live Model Verification**: Verified end-to-end on both contested (`Feel-ix-343/markdown-oxide #274` -> `SKIP`) and uncontested (`Feel-ix-343/markdown-oxide #541` -> `GO`) live GitHub issues with `Verdict Source: LLM (Parsed JSON)`.
 
-The demo shows 21 tests at recording time. Ten subsequent cases cover batch rejection, explicit message histories, retry and fallback. [OpenMinion #1218](https://github.com/openminion/openminion/issues/1218) tracks the SDK behavior separately.
+The [updated demo](https://youtu.be/QD_oBjQeXTE) shows 53 passing tests, the live input workflow, three recorded decisions and offline review. The array comparison uses fixed responses. [OpenMinion #1218](https://github.com/openminion/openminion/issues/1218) tracks the SDK behavior separately.
 
 ## Reliability notes
 
