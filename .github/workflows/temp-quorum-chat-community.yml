@@ -1,0 +1,39 @@
+name: temp-quorum-chat-community
+on:
+  push:
+    branches:
+      - dev-Godson-droid-repositter
+    paths:
+      - '.github/workflows/temp-quorum-chat-community.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply community-pr quorum chat bundle and clean temp files
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/bundle
+          mkdir -p /tmp/bundle
+          unzip -q repositter-quorum-chat-bundle.zip -d /tmp/bundle
+          test -d /tmp/bundle/community-pr/apps/repositter
+          find /tmp/bundle/community-pr -maxdepth 4 -print | sort
+          grep -rlI 'KIV6jKdHowA' /tmp/bundle/community-pr | xargs -r sed -i 's/KIV6jKdHowA/6Ao9e7vKWUw/g'
+          mkdir -p apps/repositter
+          cp -a /tmp/bundle/community-pr/apps/repositter/. apps/repositter/
+          grep -rlI 'KIV6jKdHowA' apps/repositter | xargs -r sed -i 's/KIV6jKdHowA/6Ao9e7vKWUw/g'
+          rm -f repositter-quorum-chat-bundle.zip .github/workflows/temp-quorum-chat-community.yml
+          if grep -rIn 'KIV6jKdHowA' apps/repositter; then echo 'Old video id still present'; exit 1; fi
+          grep -rIn '6Ao9e7vKWUw' apps/repositter | head -20 || true
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'docs: quorum chat 80 tests benchmark90 demo'
+          git push origin HEAD:dev-Godson-droid-repositter
