@@ -1,0 +1,42 @@
+name: final-links
+on:
+  push:
+    branches: ['dev-Godson-droid-repositter']
+    paths: ['.github/workflows/final-links.yml']
+permissions:
+  contents: write
+jobs:
+  final-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev-Godson-droid-repositter
+      - name: Update final demo and upstream links
+        run: |
+          set -eux
+          grep -RIn 'Fvsfp9UEep0\|youtu\|1230' apps/repositter || true
+          grep -rl 'Fvsfp9UEep0' apps/repositter | xargs -r sed -i 's/Fvsfp9UEep0/XEXhUsdk2YQ/g'
+          python3 - <<'PY'
+          import pathlib
+          issue='Upstream issue already filed: https://github.com/openminion/openminion/issues/1230 (Groq tool names leaking into submit_output-only internal calls).'
+          for p in pathlib.Path('apps/repositter').rglob('*.md'):
+              t=p.read_text()
+              lines=[]
+              for line in t.splitlines(True):
+                  if 'XEXhUsdk2YQ' in line:
+                      line=line.replace('16 Dec 2026','17 Dec 2026').replace('2026-12-16','2026-12-17').replace('1:41','1:47').replace('1:35','1:47').replace('1:27','1:47')
+                  lines.append(line)
+              t=''.join(lines)
+              if p.name in ('README.md','STATUS.md') and 'issues/1230' not in t:
+                  t=t.rstrip()+'\n\n'+issue+'\n'
+              p.write_text(t)
+          PY
+          grep -RIn 'XEXhUsdk2YQ\|issues/1230' apps/repositter || true
+          rm -f .github/workflows/final-links.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apps/repositter .github/workflows/final-links.yml
+          git status --short
+          git commit -m 'Update final demo and upstream issue links' || echo 'nothing to commit'
+          git push origin HEAD:dev-Godson-droid-repositter
