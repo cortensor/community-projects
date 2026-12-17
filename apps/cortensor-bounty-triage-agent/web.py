@@ -530,7 +530,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
 
       document.getElementById('issueTitle').textContent = issueData.title || (report.repo + ' #' + report.issue_number);
       document.getElementById('issueSubtitle').textContent =
-        `${report.repo} #${report.issue_number} • Model: ${data.runtime.model} • SDK: ${data.runtime.sdk}`;
+        `${report.repo} #${report.issue_number} • Assigned: ${issueData.assignees.map(name => "@" + name).join(", ") || "none"} • Model: ${data.runtime.model} • SDK: ${data.runtime.sdk}`;
 
       const pill = document.getElementById('verdictPill');
       pill.textContent = (ok ? 'VERDICT: ' : 'REVIEW: ') + report.verdict;
@@ -560,7 +560,15 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
           `Live Competition Signals Detected on GitHub (Showing Top ${samples.length} of ${ver.rule_competition_signals})`;
         for (const s of samples) {
           const tr = document.createElement('tr');
-          tr.innerHTML = `<td><strong>@${s.user}</strong></td><td><span class="tag-pill">${s.tag}</span></td><td>${s.snippet.replace(/</g, '&lt;')}...</td>`;
+          const link = document.createElement('a');
+          link.href = `https://github.com/${issueData.repo}/issues/${issueData.issue_number}#issuecomment-${s.comment_id}`;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '@' + s.user + ' ↗';
+          link.style.color = '#7dd3fc';
+          tr.insertCell().appendChild(link);
+          tr.insertCell().textContent = s.tag;
+          tr.insertCell().textContent = s.snippet;
           tbody.appendChild(tr);
         }
       } else {

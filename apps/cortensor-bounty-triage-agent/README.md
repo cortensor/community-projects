@@ -10,6 +10,27 @@ It inspects public GitHub issues/bounties, evaluates competition level (e.g. com
 
 In this community checkout, run all commands from `apps/cortensor-bounty-triage-agent/`.
 
+## Check three OpenMinion decisions offline
+
+After [setup](#setup--run), run `python replay.py`. No API key is needed. Each JSON file contains the GitHub fields used for the decision, full assistant reply, parsed report, rule comparison and SDK run ID.
+
+| Live issue | Recorded evidence | Model verdict | What to do |
+|---|---|---|---|
+| [#1218](https://github.com/openminion/openminion/issues/1218) | [1 comment, 1 assignee](examples/issue-1218.json) | NEEDS_INFO | Coordinate with the assigned maintainer before coding. |
+| [#1236](https://github.com/openminion/openminion/issues/1236) | [0 comments, unassigned](examples/issue-1236.json) | GO | Reproduce the vector configuration loss and confirm scope. |
+| [#327](https://github.com/openminion/openminion/issues/327) | [Closed, 8 comments](examples/issue-327.json) | SKIP | Read the resolution before starting related work. |
+
+These are December 17 snapshots. A quiet issue can already have an owner. On #1218 the previous workflow returned GO. Including the assignee count changed that decision to NEEDS_INFO. The host supplies the rubric and the model explains the evidence and proposes a check specific to the issue. A recommendation never grants permission to contribute.
+
+To compare with current data after configuring a model, run the following from the project directory in Bash or PowerShell 7.4+.
+
+```bash
+python agent.py --repo openminion/openminion --issue 1218 --details > current.json
+python replay.py current.json
+```
+
+Replay checks internal consistency offline. It cannot authenticate an endpoint or reconstruct earlier GitHub activity. A fresh run may differ. Review local captures before sharing because they include public issue excerpts and a session ID. Published fixtures omit these fields.
+
 ## Can a batch be mistaken for one verdict?
 
 [OpenMinion issue #1218](https://github.com/openminion/openminion/issues/1218) · [Offline reproduction](repro_output_shape.py) · [Results and scope](WHAT_WE_LEARNED.md#single-report-validation)
@@ -22,7 +43,7 @@ Run [the offline registry comparison](repro_tool_registry.py) with no model or G
 
 | Case | Control | OpenMinion 0.1.27 registry |
 |---|---|---|
-| Project tool, fixture issue 541 | Direct fetch returns 10 fields | All 10 fields match |
+| Project tool, fixture issue 541 | Direct fetch returns 12 fields | All 12 fields match |
 | [Page conversion #1233](https://github.com/openminion/openminion/issues/1233) | Page 3 maps to index 2 | Validator runs again and returns index 1 |
 | [Ranked candidates #1234](https://github.com/openminion/openminion/issues/1234) | Renaming keys to `backend` and `regions` keeps both records intact | `provider` and `endpoints` disappear from both records |
 
@@ -39,13 +60,13 @@ The last two cases use small diagnostic tools. The live workflow fetches GitHub 
 
 These snapshots reflect the recording date. Live results can change. The demo combines 21 offline tests with excerpts from earlier successful model runs. It shortens waiting time. A [later run](STATUS.md) illustrates why a rule estimate needs a separate label.
 
-A contributor can use the same workflow on an OpenMinion or Cortensor issue before starting a PR. A signal is a comment containing an attempt, claim or PR/bot marker. One person can post several signals. The tool does not verify a payout, assignment or ownership.
+A contributor can use the same workflow on an OpenMinion or Cortensor issue before starting a PR. A signal is a comment containing an attempt, claim or PR/bot marker. One person can post several signals. The tool checks GitHub assignees. It cannot establish payout eligibility or detect every linked PR. Quoted lines, fenced code and inline examples are ignored when looking for commands.
 
 | Rule | Competition | Open issue |
 |---|---|---|
 | At least 3 signals or more than 8 comments | HIGH | SKIP |
-| Otherwise, 3 to 8 comments | MEDIUM | NEEDS_INFO |
-| Otherwise, 0 to 2 comments | LOW | GO |
+| Otherwise, any assignee, any signal or 3 to 8 comments | MEDIUM | NEEDS_INFO |
+| Otherwise, unassigned with 0 signals and 0 to 2 comments | LOW | GO |
 
 Closed issues always return SKIP. GO means low visible competition. Confirm ownership and terms with the maintainer.
 
@@ -56,6 +77,7 @@ Tested with Python 3.12 and OpenMinion 0.1.27. Run from the project directory in
 
 ```bash
 pip install -r requirements.txt
+python replay.py
 python -m pytest -v
 python repro_sdk_finding.py
 python repro_output_shape.py
@@ -81,13 +103,13 @@ On Windows PowerShell set the same environment variables with $env:OPENMINION_MO
 
 ## How to inspect a verdict
 
-The application fetches public metadata and paginated comments directly. It supplies the issue title and counts to OpenMinion with the Agent instructions. The model returns a JSON report. The host checks the schema, repository and issue number, retries an invalid reply once, then compares the verdict with independent rules.
+The application fetches public metadata and paginated comments directly. It supplies the issue title, state, assignee count and discussion counts to OpenMinion with the Agent instructions. The model returns a JSON report. The host checks the schema, repository and issue number, retries an invalid reply once, then compares the verdict with independent rules.
 
 - **verified** means the model report matches the rules. It does not certify GitHub facts or bounty eligibility.
 - **conflict** retains the model report and displays the expected rule result for review.
 - **fallback** labels a rule estimate after two unsuccessful parses or mismatched issue identities.
 
-Use the CLI flag --details to inspect the source, reply excerpt and verification. A conflict or fallback prints the details and exits with code 2. The web dashboard flags both in amber.
+Use the CLI flag --details to inspect the source, full accepted reply and verification. A conflict or fallback prints the details and exits with code 2. The web dashboard flags both in amber.
 
 ## OpenMinion 0.1 Building Blocks Tested
 - `OpenMinionConfig.from_dict(...)`: Configured an `openai` provider with workspace isolation and custom OpenAI-compatible/Cortensor endpoints.

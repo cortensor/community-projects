@@ -54,7 +54,7 @@ def test_ignore_earlier_assistant_and_user_json():
 
 @pytest.mark.parametrize("mode,status,attempts", [
     ("valid", "verified", 1), ("fenced", "verified", 1), ("retry", "verified", 2),
-    ("batch", "fallback", 2),
+    ("batch", "fallback", 2), ("failed", "fallback", 2),
     ("other_issue", "fallback", 2), ("invalid", "fallback", 2), ("conflict", "conflict", 1),
 ])
 def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
@@ -74,8 +74,11 @@ def test_runtime_contract(monkeypatch, tmp_path, mode, status, attempts):
             body = json.dumps([json.loads(body)])
         if mode == "fenced":
             body = "default: " + chr(96)*3 + "json\n" + body + "\n" + chr(96)*3
-        return RuntimeTurnResult(id="test", channel="console", target="user", body=body,
+        result = RuntimeTurnResult(id="test", channel="console", target="user", body=body,
                                  metadata={}, agent_id="default").as_payload()
+        if mode == "failed":
+            result["run_state"] = "failed"
+        return result
 
     runtime = SimpleNamespace(run_turn=turn, close=lambda: closed.append(True))
     monkeypatch.setattr(agent.APIRuntime, "from_config", lambda **kw: runtime)
@@ -110,3 +113,28 @@ def test_only_final_assistant_message_can_supply_report():
     assert parsed.issue_number == 1
     assert agent._extract_json_verdict({"messages": [last, report]}) == (None, "")
     assert agent._extract_json_verdict([report]) == (None, "")
+
+@pytest.mark.parametrize("text,tag", [
+    ("/claim this", "CLAIM"), ("hello\n/attempt 541", "ATTEMPT"),
+    ("https://github.com/org/repo/pull/42", "PR/BOT"),
+    ("PR #21", "PR/BOT"), ("> /claim", None), ("`/claim`", None),
+    ("https://example.com/claim", None), ("/claimant", None),
+    ("```text\n/attempt\n```", None),
+])
+def test_comment_signal(text, tag):
+    assert agent.comment_signal(text) == tag
+
+
+def test_quiet_does_not_mean_available():
+    assert agent.competition_rules("open", 0, 0, True) == ("MEDIUM", "NEEDS_INFO")
+    assert agent.competition_rules("open", 1, 1) == ("MEDIUM", "NEEDS_INFO")
+    assert agent.competition_rules("closed", 1, 1, True)[1] == "SKIP"
+    assert agent.competition_rules("open", 9, 0, True) == ("HIGH", "SKIP")
+
+
+def test_pull_request_is_not_an_issue(monkeypatch):
+    def get(self, url, **kwargs):
+        return httpx.Response(200, json={"pull_request": {}}, request=httpx.Request("GET", url))
+    monkeypatch.setattr(httpx.Client, "get", get)
+    with pytest.raises(ValueError, match="pull request"):
+        agent.fetch_github_issue("a/b", 1)

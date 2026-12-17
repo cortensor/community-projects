@@ -6,6 +6,7 @@ import asyncio
 import json
 import re
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 from typing import Callable, Literal
@@ -29,6 +30,30 @@ class TriageReport(BaseModel):
     summary: str = Field(min_length=1, description="Concise summary of the issue and recommended next step")
 
 
+def comment_signal(body: str) -> str | None:
+    """Ignore quoted commands, fenced examples and incidental URL fragments."""
+    visible = []
+    fence = None
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith(">"):
+            continue
+        if fence:
+            if line.startswith(fence):
+                fence = None
+        elif line.startswith(("```", "~~~")):
+            fence = line[:3]
+        else:
+            visible.append(re.sub(r"`[^`]*`", "", line))
+    text = "\n".join(visible)
+    command = re.search(r"^/(claim|attempt)(?=\s|$)", text, re.I | re.M)
+    if command:
+        return command.group(1).upper()
+    if re.search(r"\bPR\s*#\d+|github\.com/[^/\s]+/[^/\s]+/pull/\d+|\bdevin session\b", text, re.I):
+        return "PR/BOT"
+    return None
+
+
 @tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_github_issue(repo: str, issue_number: int) -> dict:
     """Fetch public metadata and competing /attempt or /claim comments for a GitHub issue."""
@@ -42,6 +67,9 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
         resp.raise_for_status()
         data = resp.json()
 
+        if "pull_request" in data:
+            raise ValueError("This number identifies a pull request. Choose an issue to triage.")
+        assignees = [user["login"] for user in data.get("assignees", [])]
         competing_samples: list[dict] = []
         attempt_claim_count = 0
         unique_authors: set[str] = set()
@@ -59,14 +87,7 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
                 author = (c.get("user") or {}).get("login", "unknown")
                 unique_authors.add(author)
                 body = (c.get("body") or "").strip()
-                low = body.lower()
-                tag = None
-                if "/claim" in low:
-                    tag = "CLAIM"
-                elif "/attempt" in low:
-                    tag = "ATTEMPT"
-                elif "pr #" in low or "pull/" in low or "devin session" in low:
-                    tag = "PR/BOT"
+                tag = comment_signal(body)
                 if tag:
                     attempt_claim_count += 1
                     if len(competing_samples) < 6:
@@ -74,6 +95,7 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
                             {
                                 "user": author,
                                 "tag": tag,
+                                "comment_id": c["id"],
                                 "snippet": body.replace("\n", " ")[:110],
                             }
                         )
@@ -87,6 +109,8 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
         "title": data.get("title", ""),
         "state": data.get("state", ""),
         "comments": data.get("comments", 0),
+        "assignees": assignees,
+        "updated_at": data.get("updated_at"),
         "unique_commenters": len(unique_authors),
         "attempt_claim_count": attempt_claim_count,
         "competing_samples": competing_samples,
@@ -169,8 +193,13 @@ def _extract_json_verdict(obj: object) -> tuple[TriageReport | None, str]:
     return None, ""
 
 
-def competition_rules(state: str, comments: int, signals: int) -> tuple[str, str]:
-    level = "HIGH" if signals >= 3 or comments > 8 else "MEDIUM" if comments >= 3 else "LOW"
+def competition_rules(state: str, comments: int, signals: int, assigned: bool = False) -> tuple[str, str]:
+    if signals >= 3 or comments > 8:
+        level = "HIGH"
+    elif assigned or signals or comments >= 3:
+        level = "MEDIUM"
+    else:
+        level = "LOW"
     if state == "closed" or level == "HIGH":
         return level, "SKIP"
     return level, "GO" if level == "LOW" else "NEEDS_INFO"
@@ -209,6 +238,7 @@ async def run_triage_with_details(
     t0 = time.perf_counter()
     emit(f"[1/4] Fetching public GitHub issue: {repo} #{issue_number} via @tool(min_scope='READ_ONLY')...")
     issue_data = await asyncio.to_thread(fetch_github_issue, repo, issue_number)
+    fetched_at = datetime.now(timezone.utc).isoformat()
     agent = create_triage_agent()
     emit(
         f"[1/4] GitHub API 200 OK — state={issue_data['state']}, "
@@ -242,24 +272,33 @@ async def run_triage_with_details(
             f"Issue Number: {issue_number}\n"
             f"Title: {json.dumps(issue_data['title'])}\n"
             f"State: {issue_data['state']}\n"
+            f"Assigned people: {len(issue_data['assignees'])}\n"
             f"Total Comments: {issue_data['comments']}\n"
             f"Competition Signals (/attempt, /claim, PR bots): {issue_data['attempt_claim_count']}\n"
             "Output JSON keys: repo (str), issue_number (int), "
             'verdict ("GO" if open and low competition, "SKIP" if closed or high competition, else "NEEDS_INFO"), '
-            'competition_level ("HIGH" if signals>=3 or comments>8, "MEDIUM" if comments>=3, else "LOW"), '
-            "summary (concise 1-2 sentence explanation)."
+            'competition_level ("HIGH" if signals>=3 or comments>8, "MEDIUM" if assigned people>0 or signals>0 or comments>=3, else "LOW"), '
+            "summary (maximum 45 words, one reason plus a title-specific reproduction check). "
+            "GO means investigate only. Never advise implementing a fix before maintainer approval. "
+            "For assigned issues coordinate with the assignee. For closed issues check the resolution."
         )
         emit(f"[3/4] Running APIRuntime.run_turn() with model={config.providers.openai.model}...")
         parsed = None
         matched_raw = ""
         turn_result: object = {}
+        trace = []
         for attempt in range(2):
             # Each complete snapshot is an independent task, including a retry.
             session_id = f"triage-{uuid4().hex}"
-            turn_result = runtime.run_turn(payload={"message": prompt, "session_id": session_id})
+            turn_result = runtime.run_turn(payload={"message": prompt, "session_id": session_id, "deliver": False})
             if asyncio.iscoroutine(turn_result):
                 turn_result = await turn_result
             parsed, matched_raw = _extract_json_verdict(turn_result)
+            facts = turn_result if isinstance(turn_result, dict) else {}
+            run_state = facts.get("run_state")
+            trace.append({"run_id": facts.get("run_id"), "run_state": run_state})
+            if run_state not in (None, "completed"):
+                parsed = None
             if parsed and (parsed.repo.casefold(), parsed.issue_number) == (repo.casefold(), issue_number):
                 break
             parsed = None
@@ -269,7 +308,7 @@ async def run_triage_with_details(
         comments = int(issue_data.get("comments", 0))
         signals = int(issue_data.get("attempt_claim_count", 0))
         state = str(issue_data.get("state", "open")).lower()
-        expected_comp, expected_verdict = competition_rules(state, comments, signals)
+        expected_comp, expected_verdict = competition_rules(state, comments, signals, bool(issue_data["assignees"]))
         model_output = parsed is not None
         consistent = model_output and (parsed.competition_level, parsed.verdict) == (expected_comp, expected_verdict)
         status = ("verified" if consistent else "conflict") if model_output else "fallback"
@@ -299,7 +338,7 @@ async def run_triage_with_details(
             "issue": issue_data,
             "report": parsed.model_dump(),
             "verdict_source": verdict_source,
-            "raw_llm_reply": raw_llm_reply[:500] if raw_llm_reply else "(no raw text captured)",
+            "raw_llm_reply": raw_llm_reply if model_output else raw_llm_reply[:500] or "(no raw text captured)",
             "verification": {
                 "rule_state": state,
                 "rule_comments": comments,
@@ -310,6 +349,8 @@ async def run_triage_with_details(
                 "rule_consistent": consistent if model_output else None,
             },
             "runtime": {
+                "turns": trace,
+                "fetched_at": fetched_at,
                 "sdk": "openminion==0.1.27",
                 "model": config.providers.openai.model,
                 "tool_scope": "READ_ONLY",
@@ -342,7 +383,12 @@ def main() -> None:
     parser.add_argument("--issue", required=True, type=int, help="GitHub issue number")
     parser.add_argument("--details", action="store_true", help="Include source, rule comparison and evidence.")
     args = parser.parse_args()
-    details = asyncio.run(run_triage_with_details(args.repo, args.issue))
+    import sys
+    from contextlib import redirect_stdout
+
+    # Keep stdout machine-readable even when SDK console delivery is enabled.
+    with redirect_stdout(sys.stderr):
+        details = asyncio.run(run_triage_with_details(args.repo, args.issue))
     status = details["verification"]["status"]
     print(json.dumps(details if args.details or status != "verified" else details["report"], indent=2))
     if status != "verified":
