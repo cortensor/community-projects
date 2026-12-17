@@ -1,0 +1,192 @@
+[
+ {
+  "id": "secrets",
+  "goals": [
+   {
+    "id": "gitleaks",
+    "tool": "Gitleaks",
+    "blades": [
+     "gitleaks.cloud",
+     "gitleaks.code",
+     "gitleaks.money",
+     "gitleaks.files",
+     "gitleaks.other"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "trivy-secrets",
+    "tool": "Trivy",
+    "blades": [
+     "trivy-secrets"
+    ],
+    "needs": ""
+   }
+  ]
+ },
+ {
+  "id": "code",
+  "goals": [
+   {
+    "id": "bandit",
+    "tool": "Bandit",
+    "blades": [
+     "bandit.commands",
+     "bandit.sql",
+     "bandit.passwords",
+     "bandit.network",
+     "bandit.crypto",
+     "bandit.loading",
+     "bandit.settings"
+    ],
+    "needs": "\\.py$"
+   },
+   {
+    "id": "semgrep-web",
+    "tool": "Semgrep",
+    "blades": [
+     "semgrep-web.commands",
+     "semgrep-web.sql",
+     "semgrep-web.html",
+     "semgrep-web.eval",
+     "semgrep-web.login",
+     "semgrep-web.network"
+    ],
+    "needs": "\\.(js|jsx|ts|tsx|mjs|cjs)$"
+   }
+  ]
+ },
+ {
+  "id": "deps",
+  "goals": [
+   {
+    "id": "osv",
+    "tool": "OSV-Scanner",
+    "blades": [
+     "osv"
+    ],
+    "needs": "(^|/)(requirements[\\w.-]*\\.txt|poetry\\.lock|uv\\.lock|Pipfile\\.lock|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml|go\\.mod|Cargo\\.lock|composer\\.lock|Gemfile\\.lock|pom\\.xml|gradle\\.lockfile)$"
+   }
+  ]
+ },
+ {
+  "id": "devops",
+  "goals": [
+   {
+    "id": "trivy-config",
+    "tool": "Trivy",
+    "blades": [
+     "trivy-config.docker",
+     "trivy-config.kubernetes",
+     "trivy-config.cloud"
+    ],
+    "needs": "(^|/)(Dockerfile[\\w.-]*|[\\w.-]+\\.Dockerfile)$|\\.(tf|tf\\.json)$|(^|/)(docker-compose|compose|k8s|kubernetes|helm|Chart)[\\w./-]*\\.ya?ml$"
+   },
+   {
+    "id": "hadolint",
+    "tool": "Hadolint",
+    "blades": [
+     "hadolint"
+    ],
+    "needs": "(^|/)(Dockerfile[\\w.-]*|[\\w.-]+\\.Dockerfile)$"
+   },
+   {
+    "id": "shellcheck",
+    "tool": "ShellCheck",
+    "blades": [
+     "shellcheck"
+    ],
+    "needs": "\\.(sh|bash)$"
+   },
+   {
+    "id": "zizmor",
+    "tool": "Zizmor",
+    "blades": [
+     "zizmor.strangers",
+     "zizmor.permissions",
+     "zizmor.versions"
+    ],
+    "needs": "^\\.github/workflows/[^/]+\\.ya?ml$|(^|/)action\\.ya?ml$"
+   }
+  ]
+ },
+ {
+  "id": "runs",
+  "goals": [
+   {
+    "id": "start",
+    "tool": "Docker",
+    "blades": [
+     "start"
+    ],
+    "needs": ""
+   }
+  ]
+ },
+ {
+  "id": "outside",
+  "goals": [
+   {
+    "id": "errors",
+    "tool": "Jungle probe",
+    "blades": [
+     "errors"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "private",
+    "tool": "Jungle probe",
+    "blades": [
+     "private"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "input",
+    "tool": "Jungle probe",
+    "blades": [
+     "input"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "headers",
+    "tool": "Jungle probe",
+    "blades": [
+     "headers"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "load",
+    "tool": "Jungle probe",
+    "blades": [
+     "load"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "pages",
+    "tool": "Feroxbuster",
+    "blades": [
+     "pages"
+    ],
+    "needs": ""
+   },
+   {
+    "id": "wapiti",
+    "tool": "Wapiti",
+    "blades": [
+     "wapiti.text",
+     "wapiti.data",
+     "wapiti.commands",
+     "wapiti.redirect",
+     "wapiti.leaks",
+     "wapiti.browser"
+    ],
+    "needs": ""
+   }
+  ]
+ }
+]
