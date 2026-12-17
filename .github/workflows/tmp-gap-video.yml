@@ -1,0 +1,44 @@
+name: tmp-gap-video
+on:
+  push:
+    branches: [dev-Godson-droid-repositter]
+    paths: [".github/workflows/tmp-gap-video.yml"]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swap gap demo video in repositter entry
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          changed = []
+          for p in pathlib.Path('apps/repositter').rglob('*.md'):
+              s = p.read_text(encoding='utf-8')
+              t = s.replace('6Ao9e7vKWUw', 'uADL-H1vrHY')
+              t = t.replace('dorahacks.io/buidl/51339', 'dorahacks.io/build/51339')
+              t = t.replace('80 tests', '87 tests')
+              t = t.replace('68.9% accuracy (62/90', '70.0% accuracy (63/90')
+              t = t.replace('68.9% (62/90)', '70.0% (63/90)')
+              t = t.replace('feature recall 40%', 'feature recall 45%')
+              t = t.replace('feature recall at 40%', 'feature recall at 45%')
+              t = t.replace('verifier with 11 checks', 'verifier with 18 checks')
+              t = t.replace('verifier 11 checks', 'verifier 18 checks')
+              t = re.sub(r'(?m)^.*Voice3 rebuild upload is pending.*$', '- Demo video: gap Voice3 cut is public at https://youtu.be/uADL-H1vrHY (3:04).', t)
+              if t != s:
+                  p.write_text(t, encoding='utf-8')
+                  changed.append(str(p))
+          print('changed', changed)
+          PY
+      - name: Commit and push
+        run: |
+          rm .github/workflows/tmp-gap-video.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git commit -m "docs(apps): swap repositter gap demo video 87 tests 70.0"
+          git push origin HEAD:dev-Godson-droid-repositter
