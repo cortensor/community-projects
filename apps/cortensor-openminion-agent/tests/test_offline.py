@@ -980,6 +980,47 @@ class AuditRegression10Tests(unittest.TestCase):
         for hidden in ("HIDDEN", "DISPLAY NONE", "VISIBILITY", "IFRAME"):
             self.assertNotIn(hidden, text)
 
+    def test_closed_details_dialog_and_zero_size_not_page_text(self):
+        # A closed <details> renders only its first <summary>, a
+        # <dialog> without `open` is not rendered at all, and inline
+        # opacity:0 / font-size:0 text is invisible — all of it used
+        # to reach the model as page text "actually read". The open
+        # forms and half-opacity text are visible and must survive.
+        html = (
+            "<p>Visible page text.</p>"
+            "<details><summary>SUMMARY LABEL</summary>"
+            "<p>CLOSED DETAILS TEXT</p><summary>SECOND SUMMARY</summary>"
+            "</details>"
+            "<details open><summary>Open label</summary>"
+            "<p>OPEN DETAILS TEXT</p></details>"
+            "<dialog><p>CLOSED DIALOG TEXT</p></dialog>"
+            "<dialog open><p>OPEN DIALOG TEXT</p></dialog>"
+            '<p style="opacity:0">OPACITY ZERO TEXT</p>'
+            '<p style="opacity: 0.5">HALF OPACITY TEXT</p>'
+            '<p style="font-size:0px">FONT ZERO TEXT</p>'
+            '<p style="font-size:0.8em">SMALL FONT TEXT</p>'
+            "<p>More visible text.</p>"
+        )
+        text = tools._visible_text(html)
+        for visible in (
+            "Visible page text.",
+            "SUMMARY LABEL",
+            "OPEN DETAILS TEXT",
+            "OPEN DIALOG TEXT",
+            "HALF OPACITY TEXT",
+            "SMALL FONT TEXT",
+            "More visible text.",
+        ):
+            self.assertIn(visible, text)
+        for hidden in (
+            "CLOSED DETAILS",
+            "SECOND SUMMARY",
+            "CLOSED DIALOG",
+            "OPACITY ZERO",
+            "FONT ZERO",
+        ):
+            self.assertNotIn(hidden, text)
+
 
 if __name__ == "__main__":
     unittest.main()

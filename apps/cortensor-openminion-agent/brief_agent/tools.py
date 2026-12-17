@@ -91,7 +91,13 @@ _VOID_TAGS = {
     "link", "meta", "param", "source", "track", "wbr",
 }
 _HIDDEN_STYLE_RE = re.compile(
-    r"(?:display\s*:\s*none|visibility\s*:\s*hidden)\b", re.IGNORECASE
+    r"(?:display\s*:\s*none(?![\w-])|visibility\s*:\s*(?:hidden|collapse)(?![\w-])"
+    # opacity/font-size of exactly 0 renders nothing a reader can
+    # see; 0.5 must stay visible, so the zero may not be followed
+    # by another digit or a decimal point.
+    r"|opacity\s*:\s*0(?:\.0+)?%?(?![\d.])"
+    r"|font-size\s*:\s*0(?:\.0+)?(?:px|em|rem|pt|%)?(?![\d.]))",
+    re.IGNORECASE,
 )
 
 
@@ -110,9 +116,16 @@ class _VisibleTextParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self._skip_stack: list[str] = []
+        # Closed <details> renders only its first <summary>; the rest
+        # is not on screen until a reader expands it. Each entry:
+        # [closed, summary_depth, summary_seen].
+        self._details_stack: list[list] = []
 
     def _is_hidden(self, tag: str, attrs) -> bool:
         if tag in _SKIP_TAGS:
+            return True
+        # A <dialog> without `open` is display:none by default.
+        if tag == "dialog" and all(name != "open" for name, _v in attrs):
             return True
         for name, value in attrs:
             if name == "hidden":
@@ -122,6 +135,17 @@ class _VisibleTextParser(HTMLParser):
         return False
 
     def handle_starttag(self, tag, attrs):
+        if tag == "details":
+            closed = all(name != "open" for name, _v in attrs)
+            self._details_stack.append([closed, 0, False])
+        elif tag == "summary" and self._details_stack:
+            top = self._details_stack[-1]
+            if not top[2]:
+                top[2] = True
+                top[1] = 1
+            elif top[1]:
+                top[1] += 1  # summary nested in the first summary
+            # A second summary in closed details is not rendered.
         if self._skip_stack:
             if tag not in _VOID_TAGS:
                 self._skip_stack.append(tag)
@@ -132,6 +156,12 @@ class _VisibleTextParser(HTMLParser):
         pass  # self-closing: no text content either way
 
     def handle_endtag(self, tag):
+        if tag == "details" and self._details_stack:
+            self._details_stack.pop()
+        elif tag == "summary" and self._details_stack:
+            top = self._details_stack[-1]
+            if top[1]:
+                top[1] -= 1
         if tag in self._skip_stack:
             # Pop through the matching open tag (tolerates mis-nesting).
             while self._skip_stack:
@@ -139,8 +169,11 @@ class _VisibleTextParser(HTMLParser):
                     break
 
     def handle_data(self, data):
-        if not self._skip_stack:
-            self.parts.append(data)
+        if self._skip_stack:
+            return
+        if any(closed and not depth for closed, depth, _s in self._details_stack):
+            return
+        self.parts.append(data)
 
 
 def _visible_text(html: str) -> str:

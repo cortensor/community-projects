@@ -10,5 +10,5 @@ Submitted for Cortensor Hackathon #5.
   and 5 real source URLs (see `output/`).
 - Honest status: the default keyless config (`agents.json`) is wired but
   not yet verified live; Cortensor Portal/Router not tested (needs access).
-- Offline tests: 53/53 (`python3 -m unittest discover -s tests -v`).
+- Offline tests: 54/54 (`python3 -m unittest discover -s tests -v`).
 - License: Apache-2.0.

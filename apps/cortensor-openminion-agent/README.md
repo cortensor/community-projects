@@ -51,7 +51,7 @@ export OPENAI_COMPATIBLE_API_KEY=free
 python3 -m unittest discover -s tests -v
 ```
 
-53 offline unit tests (no network, no key; the SDK/pydantic are stubbed
+54 offline unit tests (no network, no key; the SDK/pydantic are stubbed
 when not installed) cover citation integrity (pages actually opened are
 cited before search results, and URLs embedded in model prose are
 stripped), the public-URL guard (literal, IDNA-lookalike, and
