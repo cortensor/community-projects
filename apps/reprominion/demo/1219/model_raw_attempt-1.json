@@ -1,0 +1,25 @@
+{
+"schema_version": "1.0",
+"issue": "openminion/openminion#1219",
+"package": {
+"name": "openminion",
+"version": "0.1.27"
+},
+"objective": "Verify that a plain-text reply containing only the arguments of the offered `respond` tool is either recovered as a `respond` call or detected as a raw tool payload, rather than being returned to the user unchanged.",
+"strategy": "Exercise the public fallback-extraction and raw-payload-detection functions. Preserve positive, negative, and neighbour controls, and accept either documented expected remediation for the bare arguments payload.",
+"script": "from openminion.modules.llm.providers.tool_calling import (\n    detect_raw_tool_payload_json,\n    extract_fallback_tool_calls_from_text,\n)\n\nALLOWED = {\"respond\", \"tool_request\", \"clarify\"}\n\n\ndef inspect(text):\n    calls = extract_fallback_tool_calls_from_text(\n        text,\n        model_name=\"gpt-oss-120b\",\n        allowed_tool_names=ALLOWED,\n    )\n    return [call.name for call in calls], bool(detect_raw_tool_payload_json(text))\n\n\nwrapped = '{\"tool_calls\": [{\"name\": \"respond\", \"arguments\": {\"answer\": \"Here is the plan.\"}}]}'\nwrapped_names, wrapped_leak = inspect(wrapped)\nassert wrapped_names == [\"respond\"], (\n    f\"wrapped respond payload should extract as respond; got calls={wrapped_names!r}\"\n)\nassert wrapped_leak is True, (\n    f\"wrapped respond payload should remain detectable; leak_detected={wrapped_leak!r}\"\n)\n\nnegative = '{\"answer\": \"requested JSON\", \"columns\": [\"step\", \"owner\"]}'\nnegative_names, negative_leak = inspect(negative)\nassert negative_names == [] and negative_leak is False, (\n    \"a requested JSON object with extra keys must not be treated as a tool payload; \"\n    f\"got calls={negative_names!r}, leak_detected={negative_leak!r}\"\n)\n\nneighbour = '{\"freshness\": {\"mode\": \"local_only\"}, \"task_update\": {\"summary\": \"x\"}}'\nneighbour_names, neighbour_leak = inspect(neighbour)\nassert neighbour_names == [] and neighbour_leak is False, (\n    \"a respond-shaped object missing required `answer` must not be treated as a tool payload; \"\n    f\"got calls={neighbour_names!r}, leak_detected={neighbour_leak!r}\"\n)\n\nbare = '{\"answer\": \"Here is the plan.\", \"freshness\": {\"mode\": \"local_only\"}}'\nbare_names, bare_leak = inspect(bare)\nassert set(bare_names) <= {\"respond\"}, (\n    f\"bare respond arguments must not be mapped to another tool; got calls={bare_names!r}\"\n)\nassert bare_names == [\"respond\"] or bare_leak is True, (\n    \"bare respond arguments leaked: expected either calls=['respond'] or \"\n    \"leak_detected=True, but got \"\n    f\"calls={bare_names!r} and leak_detected={bare_leak!r}\"\n)\n",
+"expected_failure_on_buggy_build": "AssertionError",
+"expected_assertion": "On the buggy build, the final assertion fails with calls=[] and leak_detected=False for the bare `respond` arguments payload.",
+"controls": [
+"Wrapped `tool_calls` payload still extracts as `respond` and is detected as a raw payload.",
+"A user-requested JSON object with an `answer` key plus unrelated keys is neither extracted nor flagged.",
+"A respond-shaped object missing the required `answer` key is neither extracted nor flagged."
+],
+"runtime_constraints": {
+"offline": true,
+"network": false,
+"subprocess": false,
+"environment_variables": false,
+"timeout_seconds": 60
+}
+}
