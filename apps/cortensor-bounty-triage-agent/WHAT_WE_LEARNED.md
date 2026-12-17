@@ -38,7 +38,9 @@ On Windows, installed 0.1.27 (Python 3.12) and the [dev source tree](https://git
 
 [LoganZ2 reported #875](https://github.com/openminion/openminion/issues/875). After a [maintainer handoff](https://github.com/openminion/openminion/issues/875#issuecomment-7801936359), QZIRAN contributed [PR #1241](https://github.com/openminion/openminion/pull/1241) to correct six error paths for invalid identity budget settings. [The maintainer confirmed the merge and 18 passing checks](https://github.com/openminion/openminion/issues/875#issuecomment-7806030919). Published-package verification is pending. This contribution is separate from the ten reports above.
 
-## Four GitHub review checks
+<a id="four-github-review-checks"></a>
+
+## Seven GitHub review checks
 
 Run `python repro_pr_review.py` after setup, or read the [recorded output](examples/pr-review-checks.txt). These checks exercise the SDK's GitHub integration and recurring review routine. Our live triage agent reads issues directly, so the following are separate SDK observations. The inputs are synthetic. No GitHub account, network call or model is required.
 
@@ -48,6 +50,9 @@ Run `python repro_pr_review.py` after setup, or read the [recorded output](examp
 | [#1262](https://github.com/openminion/openminion/issues/1262) | An unavailable list tool and a successful empty list both mark PRs 7 and 8 closed. A missing context aborts. | Distinguish an unavailable snapshot from a confirmed empty list. |
 | [#1263](https://github.com/openminion/openminion/issues/1263) | With complete successful snapshots, one closure repeats on the second empty poll. | Compare consecutive active sets separately from review history. |
 | [#1264](https://github.com/openminion/openminion/issues/1264) | A fixture with 150 issue comments and a 100-row page cap returns only 100 at limit 150. Limits 99 and 100 work. | Request subsequent pages up to the combined limit. The fixture models a cap, not a particular live HTTP response. |
+| [#1265](https://github.com/openminion/openminion/issues/1265) | A successful 20-row listing marks PR #1 closed when a 21st open PR arrives. Reading all 21 with the same cursor clears the false closure. | Verify missing PRs before announcing closures. |
+| [#1266](https://github.com/openminion/openminion/issues/1266) | Two identical findings render twice. Separate rows for one PR retain only the last row’s hashes. | Group by PR and deduplicate before rendering and saving. |
+| [#1267](https://github.com/openminion/openminion/issues/1267) | With only PR #7 in the facts, a skipped entry for #99 appears in the artifact and triggers the condition. A reviewed entry for #99 is dropped. | Check skipped entries against the same PR facts. |
 
 The output matched on installed 0.1.27 and the [dev tree](https://github.com/openminion/openminion/tree/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d). These reports await maintainer review.
 

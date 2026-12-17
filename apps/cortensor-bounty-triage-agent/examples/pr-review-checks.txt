@@ -27,3 +27,21 @@ requested 150 page 1
 True 100 100
 requested 200 page 1
 True 100 100
+#1265 source size, inferred closures, oldest open PR
+request 20 1
+20 closed [] open in source 1
+request 20 1
+21 closed [1] open in source 1
+request 100 1
+21 closed [] open in source 1
+#1266 groups, new count, rendered count, stored hashes, unique hashes
+[['A']] 1 1 1 1
+[['A', 'B']] 2 2 2 2
+[['A', 'A']] 2 2 2 1
+[['A'], ['B']] 2 2 1 1
+[['A'], ['A']] 2 2 1 1
+#1267 outcome, PR, dropped count, condition, present in artifact
+reviewed_prs 99 1 False False
+skipped_prs 99 0 True True
+skipped_prs 7 0 True True
+reviewed_prs 7 0 True True

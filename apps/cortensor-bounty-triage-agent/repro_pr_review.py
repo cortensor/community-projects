@@ -1,11 +1,13 @@
-"""Reproduce four GitHub review observations locally. No network or credentials."""
+"""Reproduce seven GitHub review observations locally. No network or credentials."""
 
+import json
 from unittest.mock import Mock
 
 from openminion.modules.tool.registry import ToolRegistry
 from openminion.services.runtime.routine_context import ToolRegistryPreTurnContext
 from openminion.tools.github.rest import GithubRestProvider
 from openminion.tools.github.schemas import GithubFetchCommentsArgs, GithubListPrsArgs
+from openminion.tools.task.pr_review.schemas import build_pr_facts_payload
 from openminion.tools.task.routine.dispatcher import (
     GitHubPrReviewHandler,
     run_routine_pre_turn,
@@ -120,8 +122,124 @@ def comment_pages():
         print(result["ok"], len(rows), rows[-1]["id"])
 
 
+def partial_listing():
+    print("#1265 source size, inferred closures, oldest open PR")
+
+    class Local(GithubRestProvider):
+        def _request_json(self, *, ctx, path, query):
+            assert query["state"] == "open"
+            size, page = int(query["per_page"]), int(query.get("page", 1))
+            print("request", size, page)
+            return self.rows[(page - 1) * size : page * size]
+
+        def invoke_tool(self, *, name, args):
+            if self.limit:
+                args = dict(args, limit=self.limit)
+            return self.list_prs(args=GithubListPrsArgs(**args).model_dump(), ctx=None)
+
+    ctx, h = Local(), GitHubPrReviewHandler()
+    r = RoutinePayloadV1(config={"owner": "demo", "repo": "test"})
+    for count, limit in [(20, None), (21, None), (21, 100)]:
+        ctx.limit = limit
+        ctx.rows = [
+            {"number": n, "state": "open", "head": {"sha": f"{n:040x}"}}
+            for n in range(count, 0, -1)
+        ]
+        f = h.pre_turn(routine=r, routine_id="r", ctx=ctx)
+        print(
+            count,
+            "closed",
+            f.closed_since_last_check,
+            "open in source",
+            ctx.rows[-1]["number"],
+        )
+        if count == 21:
+            continue
+        out = h.post_turn(
+            routine=r,
+            routine_id="r",
+            facts=f,
+            outcome_text="<routine_outcome>{}</routine_outcome>",
+        )
+        assert out.ok
+        r = out.updated_routine
+
+
+SHA = "a" * 40
+
+
+def post(payload):
+    r = RoutinePayloadV1(config={"owner": "demo", "repo": "test"})
+    h = GitHubPrReviewHandler()
+
+    facts = build_pr_facts_payload(
+        routine_id="r",
+        repo="demo/test",
+        cursor=r.cursor,
+        open_prs_raw=[{"number": 7, "head_sha": SHA}],
+    )
+
+    return h.post_turn(
+        routine=r,
+        routine_id="r",
+        facts=facts,
+        outcome_text=f"<routine_outcome>{json.dumps(payload)}</routine_outcome>",
+    )
+
+
+def duplicate_findings():
+    print("#1266 groups, new count, rendered count, stored hashes, unique hashes")
+    for groups in ([["A"]], [["A", "B"]], [["A", "A"]], [["A"], ["B"]], [["A"], ["A"]]):
+        rows = [
+            {
+                "number": 7,
+                "head_sha_reviewed": SHA,
+                "findings": [
+                    {"message": msg, "file": "x.py", "line": 3} for msg in group
+                ],
+            }
+            for group in groups
+        ]
+        out = post({"reviewed_prs": rows})
+        assert out.ok
+        hashes = out.updated_routine.cursor.delivered_findings_hashes["7"]
+        print(
+            groups,
+            out.metadata["new_findings_count"],
+            out.artifact_body.count("- [info]"),
+            len(hashes),
+            len(set(hashes)),
+        )
+
+
+def unknown_pr():
+    print("#1267 outcome, PR, dropped count, condition, present in artifact")
+    for key, n in (
+        ("reviewed_prs", 99),
+        ("skipped_prs", 99),
+        ("skipped_prs", 7),
+        ("reviewed_prs", 7),
+    ):
+        row = (
+            {"number": n, "head_sha_reviewed": SHA, "summary": "review"}
+            if key == "reviewed_prs"
+            else {"number": n, "reason": "defer"}
+        )
+        out = post({key: [row]})
+        print(
+            key,
+            n,
+            out.metadata["dropped_count"],
+            out.condition_value,
+            f"#{n}" in (out.artifact_body or ""),
+        )
+
+
 if __name__ == "__main__":
     state_filter()
     failed_read()
     repeat_poll()
     comment_pages()
+    partial_listing()
+    duplicate_findings()
+    unknown_pr()

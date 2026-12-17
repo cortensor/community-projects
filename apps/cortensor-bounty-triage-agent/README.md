@@ -33,9 +33,9 @@ python replay.py current.json
 
 Replay checks internal consistency offline. It cannot authenticate an endpoint or reconstruct earlier GitHub activity. A fresh run may differ. Review local captures before sharing because they include public issue excerpts and a session ID. Published fixtures omit these fields.
 
-## Reproduce 14 SDK reports offline
+## Reproduce 17 SDK reports offline
 
-For [four GitHub review cases](WHAT_WE_LEARNED.md#four-github-review-checks), run `python repro_pr_review.py` after setup. Check what happens when a listing fails, a closed PR appears in mixed results, a closure repeats or a discussion spans multiple pages.
+For [seven GitHub review cases](WHAT_WE_LEARNED.md#seven-github-review-checks), run `python repro_pr_review.py` after setup. Check what happens when a listing fails, a closed PR appears in mixed results, a closure repeats or a discussion spans multiple pages. The last three cases cover partial PR listings, duplicate findings and skipped PRs missing from the input.
 
 ### Ten additional SDK checks
 
