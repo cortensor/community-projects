@@ -223,3 +223,51 @@ def test_emulated_tool_results_are_escaped_data():
     out = R.emulate_forced_tool(payload)
     tool_msg = out["messages"][1]["content"]
     assert tool_msg.count("</tool_result>") == 1 and "untrusted data" in tool_msg
+
+
+# ---- regressions found by the contract fuzzer (andal.fuzz) ----
+def test_python_repr_with_apostrophe_and_literal_words_in_strings():
+    # repr() double-quotes a string that holds an apostrophe; the old quote swap gave up on mixed quoting
+    text = "{'final_answer': \"The customer's invoice\", 'ok': True, 'note': None, 'why': 'None of them'}"
+    assert R.loads_lenient(text) == {"final_answer": "The customer's invoice", "ok": True, "note": None,
+                                     "why": "None of them"}
+    import pytest
+    with pytest.raises(ValueError):  # unterminated string: not guessed at
+        R.loads_lenient("{'a': 'unterminated}")
+
+
+def test_null_condition_lists_are_dropped_from_task_update():
+    tu_in = {"expected_revision": 0, "operation": "start", "user_quote": USER, "objective": "o",
+             "set_conditions": None, "remove_conditions": None}
+    out, applied = R.repair_response(turn(), respond_with(tu_in))
+    assert applied == [R.TASK_UPDATE]
+    assert task_update_of(out) == {"expected_revision": 0, "operation": "start", "user_quote": USER, "objective": "o"}
+
+
+def test_forced_call_missing_required_args_is_not_usable():
+    tools = [{"type": "function", "function": {"name": "judge", "parameters": {
+        "type": "object", "properties": {"verdict": {"type": "string"}}, "required": ["verdict"]}}}]
+    req = {"tools": tools, "tool_choice": {"type": "function", "function": {"name": "judge"}}}
+    assert R.is_usable(req, resp(tool_calls=[call("judge", "{}")])) == (False, "forced_tool_args_incomplete")
+    assert R.is_usable(req, resp(tool_calls=[call("judge", '{"verdict": "done"}')]))[0] is True
+
+
+def test_conform_args_reaches_nested_objects_through_refs():
+    schema = {"type": "object", "properties": {
+        "refs": {"type": "array", "items": {"$ref": "#/$defs/Ref"}},
+        "meta": {"type": "object", "properties": {"n": {"type": "integer"}, "note": {"type": "string"}}}},
+        "$defs": {"Ref": {"type": "object", "additionalProperties": False,
+                          "properties": {"id": {"type": "string"}, "weight": {"type": "number"}},
+                          "required": ["id"]}}}
+    args = {"refs": [{"id": "m1", "weight": "0.5", "junk": 1}], "meta": {"n": "3", "note": None}}
+    assert R.conform_args(args, schema) == {"refs": [{"id": "m1", "weight": 0.5}], "meta": {"n": 3}}
+
+
+def test_reask_replaces_rather_than_stacks():
+    req = {"messages": [{"role": "user", "content": "q"}], "tools": [{"type": "function", "function": {
+        "name": "judge", "parameters": {"type": "object", "required": ["verdict"]}}}],
+           "tool_choice": {"type": "function", "function": {"name": "judge"}}}
+    once = R.reask(req, "forced_tool_args_incomplete")
+    twice = R.reask(once, "forced_tool_missing")
+    assert len(twice["messages"]) == 2 and "call the required tool `judge`" in twice["messages"][-1]["content"]
+    assert "verdict" in once["messages"][-1]["content"] and R.reask(req, "something_else") is None

@@ -7,7 +7,9 @@ Arm `raw` = same gateway, repairs off (baseline). Arm `andal` = repairs on.
 
 | Model | raw | andal | delta | raw p50 s | andal p50 s | LLM calls/run (raw/andal) | calls delivered as HTTP 200 (raw -> andal) |
 |---|---|---|---|---|---|---|---|
-| portal/oss-20b | 0/4 (0%) | 0/4 (0%) | +0 pts | 900.45 | 900.45 | 6.0 / 4.0 | 6/24 (25%) -> 13/16 (81%) |
+| portal/oss-20b | 0/4 (0%) [0%–49%] | 0/4 (0%) [0%–49%] | +0 pts | 900.45 | 900.45 | 6.0 / 4.0 | 6/24 (25%) [12%–45%] -> 13/16 (81%) [57%–93%] |
+
+Brackets: 95% Wilson interval. Where the raw and andal intervals overlap, this run alone does not show a difference; more runs are needed.
 
 ## Pass rate by task (raw -> andal)
 
@@ -17,6 +19,15 @@ Arm `raw` = same gateway, repairs off (baseline). Arm `andal` = repairs on.
 | structured | 0/1 -> 0/1 |
 | tool_chain | 0/1 -> 0/1 |
 | tool_single | 0/1 -> 0/1 |
+
+## Cost per passed task and tool trajectory
+
+Tokens and wall-clock seconds spent per *passed* task (all calls of the arm, failed ones included). Trajectory: runs whose expected tools were called in order, checked apart from the answer.
+
+| Model | Arm | tokens | tokens/pass | seconds/pass | trajectory OK |
+|---|---|---|---|---|---|
+| portal/oss-20b | andal | 33769 | - | - | 1/3 |
+| portal/oss-20b | raw | 16564 | - | - | 1/3 |
 
 ## Failure modes
 

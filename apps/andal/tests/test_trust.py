@@ -37,6 +37,7 @@ def test_quorum_allow_and_receipt(tmp_path):
     assert g("archive_ticket", {"ticket_id": "T-55"}, "ap1") is True
     rec = json.loads((tmp_path / "r.jsonl").read_text().splitlines()[0])
     assert rec["path"] == "quorum_allow" and len(rec["votes"]) == 3
+    assert rec["agreement"] == 0.667  # allowed, but not unanimous: a reviewable risk signal
     assert rec["args_sha256"] == T.canonical_sha256({"ticket_id": "T-55"})
 
 

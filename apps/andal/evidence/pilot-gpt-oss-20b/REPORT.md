@@ -21,6 +21,15 @@ Arm `raw` = same gateway, repairs off (baseline). Arm `andal` = repairs on.
 | tool_single | 1/1 -> 1/1 |
 | typed_args | 1/1 -> 1/1 |
 
+## Cost per passed task and tool trajectory
+
+Tokens and wall-clock seconds spent per *passed* task (all calls of the arm, failed ones included). Trajectory: runs whose expected tools were called in order, checked apart from the answer.
+
+| Model | Arm | tokens | tokens/pass | seconds/pass | trajectory OK |
+|---|---|---|---|---|---|
+| gpt-oss-20b | andal | 89472 | 14912 | 20.5 | 4/4 |
+| gpt-oss-20b | raw | 63627 | 10604 | 20.7 | 4/4 |
+
 ## Failure modes
 
 | Model | Arm | Outcomes |

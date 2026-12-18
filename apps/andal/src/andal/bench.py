@@ -46,6 +46,7 @@ class Result:
     t1: float = 0.0
     text: str = ""
     tool_log: list = field(default_factory=list)
+    trajectory_ok: bool | None = None  # None: the task has no expected tool trajectory
 
 
 TURN_TIMEOUT = int(os.environ.get("ANDAL_TURN_TIMEOUT", "180"))  # Portal turns need ~600
@@ -199,6 +200,24 @@ TASKS: dict[str, Callable] = {
 }
 
 
+# Expected tool trajectory per task: these tools, in this order (other calls may interleave).
+# Checked apart from the answer: a right answer reached without the lookup is still a regression.
+TRAJECTORY = {
+    "tool_single": ["lookup_order"],
+    "tool_chain": ["find_customer", "list_orders"],
+    "typed_args": ["schedule_reminder"],
+    "approval": ["archive_ticket"],
+}
+
+
+def trajectory_ok(task: str, log: list) -> bool | None:
+    expected = TRAJECTORY.get(task)
+    if expected is None:
+        return None
+    calls = iter(name for name, _ in log)
+    return all(any(c == want for c in calls) for want in expected)  # ordered subsequence
+
+
 def run_task(name: str, alias: str, arm: str, run: int) -> Result:
     from openminion import AgentOutputValidationError, ProviderError, TurnTimeoutError
 
@@ -227,6 +246,7 @@ def run_task(name: str, alias: str, arm: str, run: int) -> Result:
     res.t1 = time.time()
     res.seconds = round(res.t1 - res.t0, 1)
     res.tool_log = log
+    res.trajectory_ok = trajectory_ok(name, log)
     return res
 
 

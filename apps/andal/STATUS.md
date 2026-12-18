@@ -1,19 +1,20 @@
 # Status
 
-v0.1.0, working, still in development.
+v0.2.0, working, still in development.
 
 Done:
-- gateway with repairs, retries, ledger and traces;
-- `raw`/`andal` A/B bench and report;
-- trust gate with hash-chained receipts;
-- doctor;
-- lint (7 rules, each tied to an upstream issue);
-- 54 offline tests;
-- pilot evidence on gpt-oss-20b (OpenRouter);
-- Cortensor Portal evidence: calls delivered as HTTP 200 went from 25% (raw) to 81% (andal).
+- gateway with repairs, retries, per-model failover, hedged requests, hash-chained ledger, traces;
+- `raw`/`andal` A/B bench and report: pass rate, tokens and seconds per passed task, tool trajectory;
+- offline `andal replay` of recorded upstream answers; `andal verify-ledger`;
+- `andal fuzz`: 88 malformed outputs, 100% of repairable ones repaired, 0 unsafe promotions;
+- trust gate with hash-chained receipts, validators pinned to their model; live Portal panel;
+- doctor with `--apply` (writes per-model profiles);
+- lint, project-wide, 7 rules tied to upstream issues; field run on 10 projects;
+- 83 offline tests; CI replays every committed live trace and verifies every ledger chain;
+- circuit breaker, quota guard, re-ask with error, forced-call consensus; `andal top`, `andal otel`;
+- upstream: [openminion#1286](https://github.com/openminion/openminion/issues/1286) (closure judge null field), fix on a branch, waiting for maintainer go-ahead before the PR; [openminion#1287](https://github.com/openminion/openminion/issues/1287): invalid or lowercase `min_scope` crashes the turn after approval (offline repro);
+- Cortensor Portal feedback: `PORTAL_FEEDBACK.md`.
 
 Next:
-- Claude Haiku 5.5 control arm: code and tests done, not yet run live;
-- Portal `oss-20b` run with a 3600 s turn timeout (in progress), then `gemma4` and `qwen`;
-- re-run the pilot after the `task_update` and schema repairs;
-- upstream issue for the late `min_scope` crash.
+- Claude Haiku 5.5 control arm: code and tests done, not run live (needs API credit);
+- more Portal runs when the network is healthier; each run appends, `andal report` re-derives;

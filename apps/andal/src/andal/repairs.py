@@ -69,14 +69,48 @@ def loads_lenient(text: str, fences: bool = True) -> Any:
             pass
     # python-style literals / single quotes as a last resort
     for c in candidates:
-        alt = re.sub(r"\bTrue\b", "true", re.sub(r"\bFalse\b", "false", re.sub(r"\bNone\b", "null", c)))
-        if "'" in alt and '"' not in alt:
-            alt = alt.replace("'", '"')
         try:
-            return json.loads(alt)
+            return json.loads(_pythonish_to_json(c))
         except json.JSONDecodeError:
             pass
     raise ValueError("not JSON")
+
+
+_PY_CONST = {"True": "true", "False": "false", "None": "null"}
+
+
+def _pythonish_to_json(text: str) -> str:
+    """Rewrite Python repr quoting as JSON in one linear pass, for json.loads to judge.
+
+    'single' strings get double quotes (so ``"it's"`` next to ``'k'`` survives),
+    True/False/None become JSON only outside strings. Unterminated string: unchanged.
+    """
+    out, i, n = [], 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "'\"":
+            j, buf = i + 1, []
+            while j < n and text[j] != ch:
+                if text[j] == "\\" and j + 1 < n:
+                    buf.append("'" if ch == "'" and text[j + 1] == "'" else text[j:j + 2])
+                    j += 2
+                    continue
+                buf.append('\\"' if ch == "'" and text[j] == '"' else text[j])
+                j += 1
+            if j >= n:
+                return text
+            out.append('"' + "".join(buf) + '"')
+            i = j + 1
+        elif ch.isalpha() or ch == "_":
+            j = i
+            while j < n and (text[j].isalnum() or text[j] == "_"):
+                j += 1
+            out.append(_PY_CONST.get(text[i:j], text[i:j]))
+            i = j
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
 
 
 def extract_json_object(text: str) -> dict | None:
@@ -150,6 +184,18 @@ def is_usable(request: dict, response: dict) -> tuple[bool, str]:
         names = [((c.get("function") or {}).get("name")) for c in msg.get("tool_calls") or []]
         if forced not in names:
             return False, "forced_tool_missing"
+        # the forced call must carry the schema's required arguments: a call reduced to {} is
+        # rejected by the runtime anyway, so resample instead of delivering it
+        required = (_schemas(request).get(forced) or {}).get("required") or []
+        for c in msg.get("tool_calls") or []:
+            if (c.get("function") or {}).get("name") != forced:
+                continue
+            try:
+                args = json.loads((c.get("function") or {}).get("arguments") or "{}")
+            except (TypeError, ValueError):
+                return False, "forced_tool_args_invalid"
+            if not isinstance(args, dict) or any(k not in args for k in required):
+                return False, "forced_tool_args_incomplete"
     return True, ""
 
 
@@ -327,14 +373,28 @@ def _coerce(value, types: set[str]):
     return value
 
 
-def conform_args(args: dict, schema: dict) -> dict:
+def _deref(schema, root: dict):
+    """Follow local ``#/$defs/...`` references (pydantic nests models this way)."""
+    seen = 0
+    while isinstance(schema, dict) and str(schema.get("$ref", "")).startswith("#/") and seen < 10:
+        node = root
+        for part in schema["$ref"][2:].split("/"):
+            node = node.get(part, {}) if isinstance(node, dict) else {}
+        schema, seen = node, seen + 1
+    return schema if isinstance(schema, dict) else {}
+
+
+def conform_args(args: dict, schema: dict, root: dict | None = None) -> dict:
     """Make arguments satisfy the offered JSON schema where the fix is certain.
 
     * optional property sent as null but not nullable -> omitted (its default applies)
     * unknown key when ``additionalProperties`` is false -> dropped
     * "true"/"45"/"1.5" strings for boolean/integer/number properties -> coerced
-    Required properties and nested objects are never invented.
+    * the same rules inside nested objects and arrays of objects (``$ref`` followed)
+    Required properties are never invented.
     """
+    root = root if root is not None else schema
+    schema = _deref(schema, root)
     props = schema.get("properties") or {}
     required = set(schema.get("required") or [])
     out = {}
@@ -345,8 +405,16 @@ def conform_args(args: dict, schema: dict) -> dict:
                 continue
             out[key] = value
             continue
+        prop = _deref(prop, root)
         types = _types(prop)
         if value is None and key not in required and "null" not in types:
+            continue
+        if isinstance(value, dict) and _deref(prop, root).get("properties"):
+            out[key] = conform_args(value, prop, root)
+            continue
+        items = _deref(prop.get("items"), root) if isinstance(value, list) else {}
+        if items.get("properties"):
+            out[key] = [conform_args(v, items, root) if isinstance(v, dict) else v for v in value]
             continue
         out[key] = _coerce(value, types) if types else value
     return out
@@ -383,6 +451,7 @@ def repair_schema_args(request: dict, msg: dict) -> bool:
 
 TASK_UPDATE = "task_update_normalized"
 _TASK_FIELDS = {"operation", "expected_revision", "user_quote", "objective", "set_conditions", "remove_conditions"}
+_TASK_LISTS = {"set_conditions", "remove_conditions"}
 _ABSENT = re.compile(r"^CURRENT TASK: absent \(revision (\d+)\)", re.M)
 
 
@@ -424,7 +493,8 @@ def normalize_task_update(tu: dict, revision: int, present: bool, latest: str) -
     user_quote must be a substring of the latest user input; extra keys are
     forbidden. Anything ambiguous is left for the runtime to reject.
     """
-    tu = {k: v for k, v in tu.items() if k in _TASK_FIELDS}
+    # null lists are not lists under strict validation; omitted, they default to []
+    tu = {k: v for k, v in tu.items() if k in _TASK_FIELDS and not (v is None and k in _TASK_LISTS)}
     op = tu.get("operation")
     if op == "update" and not present:
         tu["operation"] = op = "start"
@@ -499,6 +569,49 @@ def emulate_forced_tool(payload: dict) -> dict | None:
                      f"schema. No prose, no code fences.\n{json.dumps(schema, separators=(',', ':'))}"})
     out["messages"] = messages
     return out
+
+
+REASK = "reask_with_error"
+_REASK_MARK = "[andal] Your previous reply could not be used"
+_REASK_HINTS = {
+    "empty": "it was empty. Answer the last message.",
+    "forced_tool_missing": "it did not call the required tool `{forced}`. Call `{forced}` now.",
+    "forced_tool_args_incomplete": "the call to `{forced}` was missing required arguments: {required}.",
+    "forced_tool_args_invalid": "the arguments for `{forced}` were not valid JSON.",
+    "upstream_tool_contract": "the tool arguments did not match the advertised schema ({detail}).",
+}
+
+
+def reask(payload: dict, why: str, detail: str = "", request: dict | None = None) -> dict | None:
+    """Resample with the reason the last answer failed (the "re-ask" pattern), not blind.
+
+    Adds one note at the end of a copy of the payload (as a user turn: some chat templates
+    reject a late system turn); a later re-ask replaces it instead of stacking. ``request``
+    is the agent's original request, used for the forced tool and its schema. Returns None
+    when there is nothing specific to say."""
+    hint = _REASK_HINTS.get(why)
+    if not hint:
+        return None
+    spec = request or payload
+    forced = forced_function(spec) or ""
+    required = ", ".join((_schemas(spec).get(forced) or {}).get("required") or []) or "see the schema"
+    note = f"{_REASK_MARK}: " + hint.format(forced=forced, required=required, detail=detail[:200] or why)
+    msgs = [m for m in payload.get("messages") or [] if not str(m.get("content", "")).startswith(_REASK_MARK)]
+    return dict(payload, messages=msgs + [{"role": "user", "content": note}])
+
+
+def tool_vote_key(response: dict) -> str | None:
+    """Canonical form of a response's tool calls, for majority voting across samples."""
+    msg = ((response.get("choices") or [{}])[0]).get("message") or {}
+    calls = []
+    for c in msg.get("tool_calls") or []:
+        fn = c.get("function") or {}
+        try:
+            args = json.loads(fn.get("arguments") or "{}")
+        except (TypeError, ValueError):
+            return None
+        calls.append([fn.get("name"), args])
+    return json.dumps(calls, sort_keys=True) if calls else None
 
 
 def repair_response(request: dict, response: dict) -> tuple[dict, list[str]]:

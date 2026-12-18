@@ -61,6 +61,42 @@ def test_skips_virtualenvs_and_bad_syntax(tmp_path):
     assert lint.scan(tmp_path, env={}) == []
 
 
+def test_cross_file_patterns_from_field_run(tmp_path):
+    """Regression for false positives found on real Hackathon #5 projects (evidence/lint-field)."""
+    (tmp_path / "models.py").write_text("class Plan:\n    title: str\n    bug_summary: str\n    issue_number: int | None = None\n")
+    (tmp_path / "prompts.py").write_text('PLANNER = "Return JSON with title and bug_summary."\n')
+    (tmp_path / "tools.py").write_text('''
+from openminion import tool
+def make_publish_tool():
+    @tool(min_scope="WRITE_SAFE", dangerous=True)
+    def publish_comment(body: str) -> str:
+        """Publish."""
+        return "ok"
+    return publish_comment
+''')
+    (tmp_path / "app.py").write_text('''
+from openminion import Agent
+from models import Plan
+from prompts import PLANNER
+from tools import make_publish_tool
+def publish(gate):
+    publish_tool = make_publish_tool()
+    with Agent(instructions="Publish.", tools=[publish_tool], forced_tools=["publish_comment"]) as a:
+        a.run("go", approval_callback=gate)
+def plan():
+    with Agent(instructions=PLANNER, output_type=Plan) as a:
+        a.run("plan")
+def judge():
+    with Agent(instructions="Judge.", output_type=Plan) as a:
+        a.run('Reply with JSON: {"title": "...", "bug_summary": "..."}')
+''')
+    assert lint.scan(tmp_path, env={}) == []
+    (tmp_path / "app.py").write_text(
+        "from openminion import Agent\nfrom models import Plan\n"
+        "with Agent(instructions='Return a Plan.', output_type=Plan) as a:\n    a.run('x')\n")
+    assert rules(lint.scan(tmp_path, env={})) == ["dangerous-without-callback", "output-type-schema"]
+
+
 def test_doctor_profile_from_ledger_rows():
     from andal import doctor
     rows = [{"alias": "m", "repairs": ["retry:upstream_tool_validation_400"], "would_repair": [], "status": 200, "latency_ms": 10, "max_tokens": None},
@@ -71,3 +107,29 @@ def test_doctor_profile_from_ledger_rows():
     assert d["m"]["calls_needing_repair"] == 3 and d["m"]["profile"] == {"max_retries": 2, "max_tokens_floor": 4096}
     assert d["m"]["http_errors"] == {"502": 1} and len(d["m"]["advice"]) == 3
     assert d["ok"]["profile"] == {"max_retries": 1} and d["ok"]["advice"] == []
+
+
+def test_doctor_apply_writes_per_model_profiles(tmp_path):
+    import json
+    from andal import doctor
+    rows = [{"alias": "portal/oss-20b", "status": 502 if i % 2 else 200, "latency_ms": 20000 + i, "repairs": ["retry:http_502"],
+             "would_repair": []} for i in range(6)]
+    diag = doctor.diagnose(rows)
+    assert diag["portal/oss-20b"]["profile"]["hedge_after_seconds"] == 20
+    cfg = json.loads(doctor.apply(diag, tmp_path / "andal.json").read_text())
+    assert cfg["models"]["portal/oss-20b"]["upstream"] == "portal" and cfg["models"]["portal/oss-20b"]["max_retries"] == 2
+
+
+def test_trajectory_is_an_ordered_subsequence():
+    from andal.bench import trajectory_ok
+    log = [("find_customer", {}), ("lookup_order", {}), ("list_orders", {})]
+    assert trajectory_ok("tool_chain", log) is True
+    assert trajectory_ok("tool_chain", list(reversed(log))) is False
+    assert trajectory_ok("structured", log) is None
+
+
+def test_lowercase_scope_is_flagged_because_it_crashes_at_run_time(tmp_path):
+    (tmp_path / "a.py").write_text(
+        "from openminion import tool\n@tool(min_scope='read_only', idempotent=True)\ndef f(x: str) -> str:\n    return x\n")
+    from andal import lint
+    assert [f.rule for f in lint.scan(tmp_path)] == ["invalid-min-scope"]

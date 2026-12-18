@@ -62,20 +62,24 @@ class ChatValidator:
     """A validator that asks one model through any OpenAI-compatible endpoint."""
 
     def __init__(self, model: str, base_url: str = "http://127.0.0.1:8787/v1", api_key: str | None = None,
-                 timeout: float = 90.0):
+                 timeout: float = 90.0, pin: bool = True):
         self.name = model
         self.model, self.base_url, self.timeout = model, base_url.rstrip("/"), timeout
+        # pin: ask the Andal gateway not to fail over. A vote must come from the model it is
+        # attributed to, or "independent validators" silently become one model voting twice.
+        self.pin = pin
         self.api_key = api_key or os.environ.get("ANDAL_GATEWAY_KEY") or "andal-local"
 
     def vote(self, prompt: str) -> Vote:
         started = time.monotonic()
         try:
+            body = {"model": self.model, "max_tokens": 800, "temperature": 0,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "system", "content": POLICY}, {"role": "user", "content": prompt}]}
+            if self.pin:
+                body["andal"] = {"pin": True}
             r = httpx.post(f"{self.base_url}/chat/completions", timeout=self.timeout,
-                           headers={"Authorization": f"Bearer {self.api_key}"},
-                           json={"model": self.model, "max_tokens": 800, "temperature": 0,
-                                 "response_format": {"type": "json_object"},
-                                 "messages": [{"role": "system", "content": POLICY},
-                                              {"role": "user", "content": prompt}]})
+                           headers={"Authorization": f"Bearer {self.api_key}"}, json=body)
             r.raise_for_status()
             content = r.json()["choices"][0]["message"].get("content") or ""
             obj = whole_json(content) or {}  # strict: prose-wrapped JSON abstains
@@ -97,6 +101,9 @@ class Decision:
     path: str  # quorum_allow | quorum_deny | escalated_allow | escalated_deny | error_deny
     votes: list = field(default_factory=list)
     task: str = ""
+    # share of counted votes on the majority side: 1.0 unanimous, 0.5 a split panel. A low value on
+    # an allowed call is a risk signal worth reviewing even though the quorum was met.
+    agreement: float = 0.0
     ts: float = 0.0
     prev: str = ""
     hash: str = ""
@@ -118,6 +125,13 @@ def decide(votes: list[Vote], quorum: float, min_votes: int) -> str:
     if deny >= quorum:
         return "quorum_deny"
     return "split"
+
+
+def agreement(votes: list[Vote]) -> float:
+    counted = [v.verdict for v in votes if v.verdict in ("allow", "deny")]
+    if not counted:
+        return 0.0
+    return round(max(counted.count("allow"), counted.count("deny")) / len(counted), 3)
 
 
 class TrustGate:
@@ -167,7 +181,7 @@ class TrustGate:
         else:
             allowed = path == "quorum_allow"
         self._record(Decision(approval_id, tool_name, canonical_sha256(args), "allow" if allowed else "deny",
-                              path, [asdict(v) for v in votes], self.task))
+                              path, [asdict(v) for v in votes], self.task, agreement(votes)))
         return allowed
 
     def _record(self, d: Decision) -> None:
