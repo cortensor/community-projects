@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortensor-verifiable-router"
+version = "0.1.0"
+description = "VerifyMinion: Multi-miner PoI/PoUW Semantic Quorum Router, Epistemic Divergence Scorer, Deterministic AST Validator, and x402 Receipt Emitter built on OpenMinion 0.1.27 for Cortensor."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "devtino2605"}]
+dependencies = [
+    "openminion==0.1.27",
+    "pydantic>=2.0",
+    "httpx>=0.27,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+
+[project.scripts]
+verifyminion = "verifyminion.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_default_fixture_loop_scope = "function"

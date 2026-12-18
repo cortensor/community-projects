@@ -1,0 +1,141 @@
+{
+  "openminion_version": "0.1.27",
+  "provider_mode": "live_cloudflare_workers_ai_cortensor_router",
+  "run_id": "7d3d08cb56ce4afa8b27038b5d9bd89b",
+  "run_state": "completed",
+  "session_id": "verifyminion-cortensor-session-01",
+  "stats": {
+    "input_tokens": 1540,
+    "output_tokens": 576,
+    "cache_read_tokens": 0,
+    "llm_calls": 10,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "duration_ms": 14047
+  },
+  "runtime_posture": {
+    "runtime_mode": "brain",
+    "brain_bridge_active": true,
+    "canonical_turn_path": [
+      "services/runtime/ingress.run_turn_payload",
+      "services/request_orchestrator.run_turn",
+      "GatewayService.run_once",
+      "BrainBridgeService.run_turn",
+      "BrainRunner.run"
+    ]
+  },
+  "approvals_recorded": [
+    {
+      "approval_id": "call_tum2382i",
+      "tool_name": "emit_x402_settlement_receipt",
+      "args": {
+        "filename": "poi_receipt_latest.json"
+      },
+      "approved": true
+    }
+  ],
+  "subagent_forensics": {
+    "subagent_name": "byzantine_forensics_worker",
+    "run_id": "c48f80577bae42af986442f5d596b8bc",
+    "run_state": "completed",
+    "context": {
+      "context_id": "subagent-04aa5d162772",
+      "parent_agent_id": "verify_minion",
+      "child_agent_id": "byzantine_forensics_worker",
+      "parent_run_id": "agent:verify_minion",
+      "child_run_id": "subagent-04aa5d162772:byzantine_forensics_worker",
+      "trace_parent_id": "agent:verify_minion",
+      "tool_allowlist": [
+        "inspect_byzantine_outliers"
+      ],
+      "memory_posture": "none",
+      "memory_grant_id": null,
+      "delegated_memory_ancestor": false,
+      "timeout_seconds": 30,
+      "typed_result_handback": true,
+      "parent_transcript_inherited": false,
+      "hidden_reasoning_inherited": false,
+      "implicit_memory_write": false,
+      "cancelled": false
+    },
+    "reply": "openminion: Cortensor PoI/PoUW quorum verified."
+  },
+  "quorum": {
+    "quorum_reached": true,
+    "quorum_count": 2,
+    "total_miners": 3,
+    "winner_miner_id": "cortensor-miner-02",
+    "epistemic_divergence_jsd": 0.6914,
+    "miner_merkle_root": "a00bb793b935a6555f1890c4bb674af170fdc8e6f9598383633939eef66e9afd",
+    "outliers_isolated": [
+      "cortensor-miner-03"
+    ],
+    "per_miner_similarity": {
+      "cortensor-miner-01": 0.1489,
+      "cortensor-miner-02": 0.16,
+      "cortensor-miner-03": 0.0616
+    }
+  },
+  "ast_validation": {
+    "valid": true,
+    "reason": "deterministic_ast_pass",
+    "normalized_call": "settle_cor_escrow({\"amount_cor\":50,\"quorum_verified\":true,\"recipient\":\"0x2e7c1b78f1e0847032680e92e794c33480db7d73\"})",
+    "ast_sha256": "8da0016a365c03dc18ab92e7bba6e048099beb152a1c677224e4d6f8e63a4c85"
+  },
+  "x402_receipt": {
+    "protocol": "cortensor-poi-pouw-x402-v1",
+    "sdk": "openminion==0.1.27",
+    "task_sha256": "c140f977d2a9070626cc5ea54e6024dde85adbd196d272759a0d1a361782d8d1",
+    "miner_merkle_root": "a00bb793b935a6555f1890c4bb674af170fdc8e6f9598383633939eef66e9afd",
+    "miner_commitments": [
+      {
+        "miner_id": "cortensor-miner-01",
+        "session_id": 101,
+        "model": "@cf/meta/llama-3.1-8b-instruct-fast",
+        "output_sha256": "9eaa389198191b3d7f37414ffe93021b6167d2b6528bde9abd0dc4e0590f600d",
+        "live_inference": true
+      },
+      {
+        "miner_id": "cortensor-miner-02",
+        "session_id": 102,
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "output_sha256": "f63f7836cb838d6259804dbac827bebec8c6efe4d2625955957c15994199c9c0",
+        "live_inference": true
+      },
+      {
+        "miner_id": "cortensor-miner-03",
+        "session_id": 103,
+        "model": "@cf/meta/llama-3.2-3b-instruct",
+        "output_sha256": "fe7626075d5964207ab3c3a5e79b7214923561981e5a9b71187ddc28ae6bb111",
+        "live_inference": false
+      }
+    ],
+    "quorum_reached": true,
+    "quorum_count": 2,
+    "total_miners": 3,
+    "outliers_isolated": [
+      "cortensor-miner-03"
+    ],
+    "epistemic_divergence_jsd": 0.6914,
+    "winner_miner_id": "cortensor-miner-02",
+    "winner_output_sha256": "f63f7836cb838d6259804dbac827bebec8c6efe4d2625955957c15994199c9c0",
+    "ast_valid": true,
+    "ast_sha256": "8da0016a365c03dc18ab92e7bba6e048099beb152a1c677224e4d6f8e63a4c85",
+    "openminion_run_id": "7d3d08cb56ce4afa8b27038b5d9bd89b",
+    "openminion_session_id": "verifyminion-cortensor-session-01",
+    "payout_evm_address": "0x2e7c1b78f1e0847032680e92e794c33480db7d73",
+    "receipt_sha256": "4977a8f7f2f6366d06481fd88244903bb0134e8de1968c206182e5c8f931fd83"
+  },
+  "x402_header_preview": "eyJhc3Rfc2hhMjU2IjoiOGRhMDAxNmEzNjVjMDNkYzE4YWI5MmU3YmJhNmUwNDgwOTliZWIx...",
+  "receipt_verification": {
+    "verified": true,
+    "merkle_root_match": true,
+    "canonical_sha256_match": true,
+    "quorum_reached": true,
+    "ast_valid": true,
+    "winner_commitment_match": true,
+    "expected_merkle_root": "a00bb793b935a6555f1890c4bb674af170fdc8e6f9598383633939eef66e9afd",
+    "expected_receipt_sha256": "4977a8f7f2f6366d06481fd88244903bb0134e8de1968c206182e5c8f931fd83"
+  },
+  "agent_reply": "openminion: Cortensor PoI/PoUW quorum verified."
+}
