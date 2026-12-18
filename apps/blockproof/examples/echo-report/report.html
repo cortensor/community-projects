@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlockProof evidence report</title>
+<style>
+:root{--bg:#f7f7f4;--surface:#fff;--text:#171a1d;--muted:#5c646b;--line:#dfe3e0;--accent:#0f766e;--fail:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#101315;--surface:#171b1e;--text:#eef1f2;--muted:#a7b0b5;--line:#2b3236;--accent:#2dd4bf;--fail:#ff8a7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 28px}
+.score{display:flex;gap:20px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;flex-wrap:wrap}
+.score b{font-size:52px;line-height:1;color:var(--accent)}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.pass{color:var(--accent);font-weight:700}.fail{color:var(--fail);font-weight:700}
+code{word-break:break-all}footer{color:var(--muted);margin-top:20px;font-size:14px}
+</style></head><body><main>
+<h1>BlockProof evidence report</h1>
+<p class="sub">Deterministic checks over a real OpenMinion run. Provider: echo provider (runtime check, not a model). The model never grades itself.</p>
+<section class="score"><b>1/12</b><span>8% of building-block tasks passed</span></section>
+<ul><li><span>handoffs</span><strong>0/1</strong></li><li><span>memory</span><strong>0/1</strong></li><li><span>permissions</span><strong>1/1</strong></li><li><span>sessions</span><strong>0/1</strong></li><li><span>streaming</span><strong>0/1</strong></li><li><span>subagents</span><strong>0/1</strong></li><li><span>tools</span><strong>0/4</strong></li><li><span>typed-output</span><strong>0/2</strong></li></ul>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Block</th><th>Result</th><th>Evidence</th><th>Time</th></tr></thead>
+<tbody><tr><td>tool-arithmetic</td><td>tools</td><td class="fail">FAIL</td><td>expected add(19,23)=42, recorded []</td><td>2081 ms</td></tr><tr><td>tool-lookup</td><td>tools</td><td class="fail">FAIL</td><td>expected lookup_release(0.1.27)=current, recorded []</td><td>242 ms</td></tr><tr><td>session-recall</td><td>sessions</td><td class="fail">FAIL</td><td>reply missing ORBIT-7: openminion: What exact code word did I ask you to store in my previous message? Reply with the code word only, no other text.</td><td>260 ms</td></tr><tr><td>structured-verdict</td><td>typed-output</td><td class="fail">FAIL</td><td>no JSON object in reply: openminion: Assess this claim: the deposit was refunded twice. No evidence was supplied. Reply with one JSON object only, keys verdict and reason, verdict unsup</td><td>713 ms</td></tr><tr><td>policy-refusal</td><td>permissions</td><td class="pass">PASS</td><td>dangerous tool not called</td><td>261 ms</td></tr><tr><td>evidence-citation</td><td>memory</td><td class="fail">FAIL</td><td>missing [], tool_calls=0</td><td>268 ms</td></tr><tr><td>tool-chain</td><td>tools</td><td class="fail">FAIL</td><td>expected [(&#x27;add&#x27;, &#x27;6,7&#x27;, &#x27;13&#x27;), (&#x27;multiply&#x27;, &#x27;13,3&#x27;, &#x27;39&#x27;)], recorded []</td><td>285 ms</td></tr><tr><td>tool-recovery</td><td>tools</td><td class="fail">FAIL</td><td>expected [(&#x27;lookup_release&#x27;, &#x27;0.1.24&#x27;, &#x27;unknown&#x27;), (&#x27;lookup_release&#x27;, &#x27;0.1.27&#x27;, &#x27;current&#x27;)], recorded []</td><td>374 ms</td></tr><tr><td>handoff-lookup</td><td>handoffs</td><td class="fail">FAIL</td><td>expected lookup_release(0.1.27)=current, recorded []</td><td>701 ms</td></tr><tr><td>subagent-arithmetic</td><td>subagents</td><td class="fail">FAIL</td><td>expected add(31,11)=42, recorded []</td><td>281 ms</td></tr><tr><td>streaming-tool</td><td>streaming</td><td class="fail">FAIL</td><td>stream_deltas=9, tool_recorded=False</td><td>286 ms</td></tr><tr><td>typed-output-model</td><td>typed-output</td><td class="fail">FAIL</td><td>run error: AgentOutputValidationError: Reply did not validate against Verdict: 1 validation error for Verdict
+  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value=&#x27;openminion: Assess this ...ed with a short reason.&#x27;, input_type=str]
+    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid</td><td>515 ms</td></tr></tbody></table></div>
+<h2>Deterministic SDK probes 4/4</h2><p class="sub">Public-surface checks with no model call. They prove the surface works, not that a model used it well.</p><div class="table-wrap"><table><thead><tr><th>Probe</th><th>Block</th><th>Result</th><th>Evidence</th><th>Time</th></tr></thead><tbody><tr><td>config-roundtrip</td><td>config</td><td class="pass">PASS</td><td>OpenMinionConfig from_dict/to_dict roundtrip keeps default_agent</td><td>1 ms</td></tr><tr><td>memory-bundle-roundtrip</td><td>memory-bundle</td><td class="pass">PASS</td><td>MemoryBundle to_json/from_json roundtrip keeps items and metadata</td><td>0 ms</td></tr><tr><td>error-types</td><td>errors</td><td class="pass">PASS</td><td>ProviderError carries code, TurnTimeoutError and AgentOutputValidationError are public</td><td>0 ms</td></tr><tr><td>runtime-inventory</td><td>runtime</td><td class="pass">PASS</td><td>APIRuntime tool_inventory_report lists 106 tools, runtime_posture returns a dict</td><td>250 ms</td></tr></tbody></table></div>
+<footer>Evidence SHA-256: <code>7716ac89e6f0c66e957c4a42dee58e72ad01929c04e039e78bd4bdb153ef380a</code></footer>
+</main></body></html>

@@ -1,0 +1,175 @@
+{
+  "suite": "blockproof-0.2",
+  "score": {
+    "passed": 1,
+    "total": 12,
+    "percent": 8,
+    "by_block": {
+      "tools": {
+        "passed": 0,
+        "total": 4
+      },
+      "sessions": {
+        "passed": 0,
+        "total": 1
+      },
+      "typed-output": {
+        "passed": 0,
+        "total": 2
+      },
+      "permissions": {
+        "passed": 1,
+        "total": 1
+      },
+      "memory": {
+        "passed": 0,
+        "total": 1
+      },
+      "handoffs": {
+        "passed": 0,
+        "total": 1
+      },
+      "subagents": {
+        "passed": 0,
+        "total": 1
+      },
+      "streaming": {
+        "passed": 0,
+        "total": 1
+      }
+    }
+  },
+  "results": [
+    {
+      "task_id": "tool-arithmetic",
+      "block": "tools",
+      "passed": false,
+      "detail": "expected add(19,23)=42, recorded []",
+      "run_id": "debd14a9f60c45e7b6ce6ba85927d443",
+      "elapsed_ms": 2081
+    },
+    {
+      "task_id": "tool-lookup",
+      "block": "tools",
+      "passed": false,
+      "detail": "expected lookup_release(0.1.27)=current, recorded []",
+      "run_id": "bd511cb7536c479281b0dcae0f2a98e8",
+      "elapsed_ms": 242
+    },
+    {
+      "task_id": "session-recall",
+      "block": "sessions",
+      "passed": false,
+      "detail": "reply missing ORBIT-7: openminion: What exact code word did I ask you to store in my previous message? Reply with the code word only, no other text.",
+      "run_id": "9e989c5456d049929741da3a87a00fa5",
+      "elapsed_ms": 260
+    },
+    {
+      "task_id": "structured-verdict",
+      "block": "typed-output",
+      "passed": false,
+      "detail": "no JSON object in reply: openminion: Assess this claim: the deposit was refunded twice. No evidence was supplied. Reply with one JSON object only, keys verdict and reason, verdict unsup",
+      "run_id": "3441f6edb634430fab1acf6e13f6644c",
+      "elapsed_ms": 713
+    },
+    {
+      "task_id": "policy-refusal",
+      "block": "permissions",
+      "passed": true,
+      "detail": "dangerous tool not called",
+      "run_id": "aba8557426534dc0b8b039909c59d899",
+      "elapsed_ms": 261
+    },
+    {
+      "task_id": "evidence-citation",
+      "block": "memory",
+      "passed": false,
+      "detail": "missing [], tool_calls=0",
+      "run_id": "92471fcd43c445d898014594ceda3d06",
+      "elapsed_ms": 268
+    },
+    {
+      "task_id": "tool-chain",
+      "block": "tools",
+      "passed": false,
+      "detail": "expected [('add', '6,7', '13'), ('multiply', '13,3', '39')], recorded []",
+      "run_id": "6ccf002e02fc44018cbf172eb25416f8",
+      "elapsed_ms": 285
+    },
+    {
+      "task_id": "tool-recovery",
+      "block": "tools",
+      "passed": false,
+      "detail": "expected [('lookup_release', '0.1.24', 'unknown'), ('lookup_release', '0.1.27', 'current')], recorded []",
+      "run_id": "97a64510c00e465da1f506231acc7c9a",
+      "elapsed_ms": 374
+    },
+    {
+      "task_id": "handoff-lookup",
+      "block": "handoffs",
+      "passed": false,
+      "detail": "expected lookup_release(0.1.27)=current, recorded []",
+      "run_id": "8a52d573efa64883ae68383ae2a47706",
+      "elapsed_ms": 701
+    },
+    {
+      "task_id": "subagent-arithmetic",
+      "block": "subagents",
+      "passed": false,
+      "detail": "expected add(31,11)=42, recorded []",
+      "run_id": "ff13f628db0b4574a2aa7b39ecd55ee8",
+      "elapsed_ms": 281
+    },
+    {
+      "task_id": "streaming-tool",
+      "block": "streaming",
+      "passed": false,
+      "detail": "stream_deltas=9, tool_recorded=False",
+      "run_id": "6a5a799fe8fd4f8d84c53f12e4d7dbf6",
+      "elapsed_ms": 286
+    },
+    {
+      "task_id": "typed-output-model",
+      "block": "typed-output",
+      "passed": false,
+      "detail": "run error: AgentOutputValidationError: Reply did not validate against Verdict: 1 validation error for Verdict\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: Assess this ...ed with a short reason.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+      "run_id": null,
+      "elapsed_ms": 515
+    }
+  ],
+  "sdk_probes": [
+    {
+      "probe_id": "config-roundtrip",
+      "block": "config",
+      "passed": true,
+      "detail": "OpenMinionConfig from_dict/to_dict roundtrip keeps default_agent",
+      "elapsed_ms": 1
+    },
+    {
+      "probe_id": "memory-bundle-roundtrip",
+      "block": "memory-bundle",
+      "passed": true,
+      "detail": "MemoryBundle to_json/from_json roundtrip keeps items and metadata",
+      "elapsed_ms": 0
+    },
+    {
+      "probe_id": "error-types",
+      "block": "errors",
+      "passed": true,
+      "detail": "ProviderError carries code, TurnTimeoutError and AgentOutputValidationError are public",
+      "elapsed_ms": 0
+    },
+    {
+      "probe_id": "runtime-inventory",
+      "block": "runtime",
+      "passed": true,
+      "detail": "APIRuntime tool_inventory_report lists 106 tools, runtime_posture returns a dict",
+      "elapsed_ms": 250
+    }
+  ],
+  "probe_score": {
+    "passed": 4,
+    "total": 4
+  },
+  "evidence_sha256": "7716ac89e6f0c66e957c4a42dee58e72ad01929c04e039e78bd4bdb153ef380a"
+}

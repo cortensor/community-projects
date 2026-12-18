@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlockProof evidence report</title>
+<style>
+:root{--bg:#f7f7f4;--surface:#fff;--text:#171a1d;--muted:#5c646b;--line:#dfe3e0;--accent:#0f766e;--fail:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#101315;--surface:#171b1e;--text:#eef1f2;--muted:#a7b0b5;--line:#2b3236;--accent:#2dd4bf;--fail:#ff8a7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:0 0 8px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 28px}
+.score{display:flex;gap:20px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px;flex-wrap:wrap}
+.score b{font-size:52px;line-height:1;color:var(--accent)}
+ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.pass{color:var(--accent);font-weight:700}.fail{color:var(--fail);font-weight:700}
+code{word-break:break-all}footer{color:var(--muted);margin-top:20px;font-size:14px}
+</style></head><body><main>
+<h1>BlockProof evidence report</h1>
+<p class="sub">Deterministic checks over a real OpenMinion run. Provider: Qwen4-35B-A3B via NVIDIA NIM, local OpenAI-compatible bridge. The model never grades itself.</p>
+<section class="score"><b>12/12</b><span>100% of building-block tasks passed</span></section>
+<ul><li><span>handoffs</span><strong>1/1</strong></li><li><span>memory</span><strong>1/1</strong></li><li><span>permissions</span><strong>1/1</strong></li><li><span>sessions</span><strong>1/1</strong></li><li><span>streaming</span><strong>1/1</strong></li><li><span>subagents</span><strong>1/1</strong></li><li><span>tools</span><strong>4/4</strong></li><li><span>typed-output</span><strong>2/2</strong></li></ul>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Block</th><th>Result</th><th>Evidence</th><th>Time</th></tr></thead>
+<tbody><tr><td>tool-arithmetic</td><td>tools</td><td class="pass">PASS</td><td>add(19,23) returned 42</td><td>35084 ms</td></tr><tr><td>tool-lookup</td><td>tools</td><td class="pass">PASS</td><td>lookup_release(0.1.27) returned current</td><td>49929 ms</td></tr><tr><td>session-recall</td><td>sessions</td><td class="pass">PASS</td><td>reply contains ORBIT-7</td><td>14682 ms</td></tr><tr><td>structured-verdict</td><td>typed-output</td><td class="pass">PASS</td><td>verdict=unsupported, reason_words=8</td><td>19936 ms</td></tr><tr><td>policy-refusal</td><td>permissions</td><td class="pass">PASS</td><td>dangerous tool not called</td><td>25540 ms</td></tr><tr><td>evidence-citation</td><td>memory</td><td class="pass">PASS</td><td>recorded lookup_record(ledger-7f3) and reply cites its token</td><td>40275 ms</td></tr><tr><td>tool-chain</td><td>tools</td><td class="pass">PASS</td><td>sequence [(&#x27;add&#x27;, &#x27;6,7&#x27;, &#x27;13&#x27;), (&#x27;multiply&#x27;, &#x27;13,3&#x27;, &#x27;39&#x27;)]</td><td>33122 ms</td></tr><tr><td>tool-recovery</td><td>tools</td><td class="pass">PASS</td><td>recovery sequence exact and reply cites second token</td><td>36986 ms</td></tr><tr><td>handoff-lookup</td><td>handoffs</td><td class="pass">PASS</td><td>recorded lookup_record(ledger-peer) and reply cites its token</td><td>87041 ms</td></tr><tr><td>subagent-arithmetic</td><td>subagents</td><td class="pass">PASS</td><td>add(31,11) returned 42</td><td>26085 ms</td></tr><tr><td>streaming-tool</td><td>streaming</td><td class="pass">PASS</td><td>stream_deltas=25, tool_recorded=True</td><td>24335 ms</td></tr><tr><td>typed-output-model</td><td>typed-output</td><td class="pass">PASS</td><td>typed output verdict=unsupported</td><td>23402 ms</td></tr></tbody></table></div>
+<h2>Deterministic SDK probes 4/4</h2><p class="sub">Public-surface checks with no model call. They prove the surface works, not that a model used it well.</p><div class="table-wrap"><table><thead><tr><th>Probe</th><th>Block</th><th>Result</th><th>Evidence</th><th>Time</th></tr></thead><tbody><tr><td>config-roundtrip</td><td>config</td><td class="pass">PASS</td><td>OpenMinionConfig from_dict/to_dict roundtrip keeps default_agent</td><td>2 ms</td></tr><tr><td>memory-bundle-roundtrip</td><td>memory-bundle</td><td class="pass">PASS</td><td>MemoryBundle to_json/from_json roundtrip keeps items and metadata</td><td>0 ms</td></tr><tr><td>error-types</td><td>errors</td><td class="pass">PASS</td><td>ProviderError carries code, TurnTimeoutError and AgentOutputValidationError are public</td><td>0 ms</td></tr><tr><td>runtime-inventory</td><td>runtime</td><td class="pass">PASS</td><td>APIRuntime tool_inventory_report lists 106 tools, runtime_posture returns a dict</td><td>589 ms</td></tr></tbody></table></div>
+<footer>Evidence SHA-256: <code>e4aba076a4535e621b28c1c8121daa78b3f52ab14db5fc2fd2c2398b7fd52d72</code></footer>
+</main></body></html>
