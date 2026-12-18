@@ -240,3 +240,18 @@ def test_batch_explains_rejections_without_recording_replies(
     )
     assert not records and errors[0]["reason"] == reason
     assert "private raw output" not in (folder / "manual-review.txt").read_text()
+
+
+def test_queue_links_only_to_actions_present_in_this_export():
+    from queue_view import render_queue
+
+    single = render_queue(q.rank(q.load_records(q.ROOT / "overlap")))
+    assert "1 issue · 1 verified snapshot" in single
+    assert 'href="#item-1">Coordinate (1)' in single
+    assert "Investigate" not in single and "first investigation" not in single
+    rows = q.rank(q.demo())
+    full = render_queue(rows)
+    for action in q.ACTIONS:
+        slots = [i for i, row in enumerate(rows, 1) if row["action"] == action]
+        assert f'href="#item-{slots[0]}">{action} ({len(slots)})' in full
+        assert full.count(f'id="item-{slots[0]}"') == 1

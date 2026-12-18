@@ -1,13 +1,18 @@
 """Render the validated queue as a portable HTML file without scripts."""
 
+from collections import Counter
 from html import escape
 from triage_queue import ACTIONS, ROOT, demo, rank
 
 
 def render_queue(rows):
     cards = []
+    counts = Counter()
+    first = {}
     for i, row in enumerate(rows, 1):
         action = row["action"]
+        counts[action] += 1
+        first.setdefault(action, i)
         label = escape(action)
         url = escape(row["url"])
         if not url.startswith("https://github.com/"):
@@ -30,13 +35,20 @@ def render_queue(rows):
             <b>{escape(r["verdict"])}</b> · {escape(r["state"])} · {escape(owners)} · {r["comments"]} comments · {r["signals"]} signals
             <p>{escape(r["summary"])}</p>
             <code>{escape(r["captured"])} · Run {escape(r["run_id"])}</code></section>""")
-        cards.append(f"""<article class="stage{list(ACTIONS).index(action)}">
+        cards.append(f"""<article id="item-{i}" class="stage{list(ACTIONS).index(action)}">
         <div><span>{i:02d}</span><strong>{label}</strong></div>
         <div><a href="{url}">{escape(row["repo"])} #{row["number"]} ↗</a>
         <h2>{escape(row["title"])}</h2><p>{escape(row["reason"])}</p>
         {references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
         </article>""")
     total = sum(len(row["history"]) + 1 for row in rows)
+    jumps = "".join(
+        f'<a href="#item-{first[action]}">{escape(action)} ({counts[action]})</a>'
+        for action in ACTIONS
+        if counts[action]
+    )
+    issues = "issue" if len(rows) == 1 else "issues"
+    snapshots = "snapshot" if total == 1 else "snapshots"
     return (
         """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,15 +62,20 @@ span{font:14px monospace;color:#5d706c;margin-right:10px}strong{font-size:13px;b
 .stage1 strong{color:#7c4b06;background:#fff0c7}.stage2 strong{color:#244794;background:#e6efff}.stage3 strong{color:#445360;background:#ecf0f3}
 h2{font-size:18px;line-height:1.35;margin:7px 0}p{margin:8px 0 13px}a,summary{color:#12675e;font-size:14px;font-weight:600}summary{cursor:pointer}
 section{border-left:3px solid #90bcac;padding:5px 14px;margin-top:15px;font-size:14px}code,footer{font-size:12px;color:#49665d}footer{padding:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav a{background:#22504c;color:#ecfff9;border:1px solid #62958a;border-radius:8px;padding:10px 13px;text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#346960;text-decoration:underline}
+article{scroll-margin-top:16px}article:target{outline:3px solid #268571}
 @media(max-width:660px){article{grid-template-columns:1fr;padding:18px}body{padding:16px}header{padding:22px}}
-</style><header><small>CORTENSOR &nbsp; / &nbsp; OPENMINION 0.1.27</small>
+</style><header id="actions"><small>CORTENSOR &nbsp; / &nbsp; OPENMINION</small>
 <h1>Contributor queue</h1>
-<p>Start with the first investigation. Expand each item to compare model reasoning, ownership and prior decisions. Confirm scope with maintainers before coding.</p>
+<p>Choose an action to jump to its first issue. Expand model evidence to compare ownership and prior decisions. Confirm scope with maintainers before coding.</p>
 """
-        + f"<b>{len(rows)} issues · {total} verified snapshots · Offline replay</b></header>"
+        + f"<b>{len(rows)} {issues} · {total} verified {snapshots} · Offline replay</b>"
+        + f'<nav aria-label="Jump to action">{jumps}</nav></header>'
         + "".join(cards)
         + """
-<footer>Actions use repository labels, optional PR references and a local priority rule. A reference alone does not prove ownership. Model verdicts cover competition only. Times use UTC. Links open GitHub. Replay checks consistency, not endpoint authenticity.</footer></html>
+<footer><a href="#actions">Back to actions ↑</a><p>Actions use repository labels, optional PR references and a local priority rule. A reference alone does not prove ownership. Model verdicts cover competition only. Issue and PR links open GitHub. Replay checks consistency only.</p></footer></html>
 """
     )
 
