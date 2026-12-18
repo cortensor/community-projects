@@ -22,4 +22,4 @@ Benchmark v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percen
 
 ## Findings
 
-The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 is narrowed as described above in https://github.com/openminion/openminion/issues/1275
+The findings matrix has 22 findings, with 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 is narrowed as described above in https://github.com/openminion/openminion/issues/1275
