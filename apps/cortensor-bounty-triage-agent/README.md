@@ -55,7 +55,7 @@ Select **#418 · unassigned · markdown-oxide** in the dashboard and click **Rep
 
 The optional `--check-prs` flag reads GitHub timeline pages for each verified issue in a live batch. A same-repository mention by an open or merged PR changes **Investigate** to **Coordinate**. The model verdict is preserved. Read the linked PR before deciding whether the work overlaps. External PR mentions are counted separately because a project submission can link an issue without proposing a fix.
 
-The offline demo includes [seven public timeline observations](examples/pr-references.json) captured after the model runs. For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
+The [original seven timeline checks](examples/pr-references.json) are supplemented by three [assignment refreshes](examples/assigned) and the [#418 timeline](examples/overlap/issue-418.json). For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
 
 The host processes distinct issue numbers sequentially. Each model report must pass replay. The newest timestamp wins per repository and issue. Actions follow a local order of investigation, coordination, release verification and skip. Ties use fewer signals, fewer comments, repository and issue number. These priorities estimate competition and workflow state. They cannot establish eligibility, payout or permission.
 
@@ -79,7 +79,13 @@ The CLI validates each saved answer, fetches current GitHub evidence and reuses 
 
 ### Replay an ownership change in the dashboard
 
-After setup, start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). Select **Replay snapshot** to inspect **#1236 · unassigned**, then select **#1236 · assigned** and replay it. Compare the action, model summary, owner and turn IDs. Select #875 to see why release verification takes priority. All eight OpenMinion records and the separate #418 case use local files. The replay fills in the live form so you can refresh the same issue with **Run Live OpenMinion Triage Agent** when you have a configured model.
+Start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). The replay menu includes 11 OpenMinion snapshots and one markdown-oxide snapshot. Try these steps without a provider key.
+
+1. Select **#1236 · unassigned** and choose **Replay snapshot**. The earlier model returned GO. The amber banner warns that a newer capture exists.
+2. Choose **Replay latest saved snapshot**. With an assignee recorded, the model and local rule both return NEEDS_INFO. Compare the owner, model suggestion and SDK run ID. This button reads saved evidence and does not refresh GitHub.
+3. Replay **#875** to see why release verification takes priority, then **#418** to see how a PR mention changes the action while the model verdict stays GO.
+
+For the four additional suggestion samples, select **Verify recorded runs and SDK findings** under **Offline checks**, then expand **Inspect command output**. Find `Suggestion #1269` to compare the two answers. The live form also takes the selected issue. Only use **Run Live OpenMinion Triage Agent** when you want a new model call.
 
 ## Check three OpenMinion decisions offline
 
@@ -98,9 +104,10 @@ These are December 17 snapshots. A quiet issue can already have an owner. On #12
 To compare with current data after configuring a model, run the following from the project directory in Bash or PowerShell 7.4+.
 
 ```bash
-python agent.py --repo openminion/openminion --issue 1218 --details > current.json
-python replay.py current.json
+python agent.py --repo openminion/openminion --issue 1218 --details > current.json && python replay.py current.json
 ```
+
+Use a fresh filename. If triage exits with code 2, inspect the error or review status in the saved JSON. The command skips replay when triage fails.
 
 Replay checks internal consistency offline. It cannot authenticate an endpoint or reconstruct earlier GitHub activity. A fresh run may differ. Review local captures before sharing because they include public issue excerpts and a session ID. Published fixtures omit these fields.
 
@@ -159,7 +166,7 @@ Tested with Python 3.12 and OpenMinion 0.1.27. Run from the project directory in
 
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python replay.py
 python review.py  # rebuild examples/review.html from validated records
 python -m pytest -v
