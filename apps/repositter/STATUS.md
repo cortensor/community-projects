@@ -1,28 +1,27 @@
-# Status
+# RepoSitter Status
 
-Updated Dec 18 2026.
+## Current state
 
-1. SDK: `openminion==0.1.27`, all stages proven
-2. Tests: 102 passing
-3. Findings: 22 numbered findings, F1 to F22
-4. Verifier: offline evidence verifier 23/23
-5. CI: run 113 green
-6. Demo: https://youtu.be/s-pxa3iJuQ8
-7. Repo: https://github.com/Godson-droid/repositter
-8. Dashboard: https://godson-droid.github.io/repositter/
-9. DoraHacks BUIDL: https://dorahacks.io/build/51339
-10. Community PR: https://github.com/cortensor/community-projects/pull/224
+617 tests are collected. The offline evidence verifier passes 28/28. CI run 133 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
 
-Repo, dashboard and Dora links are current. The dashboard is interactive.
+The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
-Proven on SDK 0.1.27: deterministic scan of 25 open items, typed classify for PR #1202, record with caught silent refusal retry and store read back, propose held at the policy confirmation gate with zero writes, and approved resume with exactly one mock write and zero real GitHub writes.
+Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake.
 
-Portal Gemma is the primary classify route and its recorded quorum vote is preserved. Signed in Portal key creation was proven. Low token budgets returned empty reasoning plus HTTP 429 and 503. `max_tokens` 512 returned usable bug JSON and 1024 returned usable docs JSON, while 128 stayed empty (F21). Usable Gemma classification is proven in the Portal playground. The pipeline classifies via Portal Gemma when `CORTENSOR_API_KEY` is set, with `max_tokens` floored at 512, retry at 1024, and subagent fallback (F22). No key is stored in repo, proof, or bundle.
+Portal Gemma is the primary classify route with typed output and a disclosed fallback. Multi router quorum classify votes Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, records ties, and supports deadline mode. Maintainer chat has multi turn memory and never executes a write.
 
-Quorum and chat: multi router quorum voting uses Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, shows ties instead of forcing a winner, and applies a deadline. Portal live votes were crash bug 0.98, docs docs 0.98 and webhook retries feature 0.98, all unanimous. Polling was majority question 0.90 with Gemini and Groq feature dissent preserved. Maintainer chat answers from the triage record, can compare verdicts and surface correction notes, has multi turn memory, and never writes to GitHub. Writes still wait for the approval gate. See `docs/QUORUM_CHAT.md` in the main repo.
+The approval gate is proven end to end on SDK 0.1.27. Writes are held with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes. A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
 
-Benchmark: frozen 90 labelled issues. V2 scored 70.0 percent (63/90) against a 52.2 percent baseline and the v3 preregistered negative at 68.9 percent is kept. An untouched holdout of 33 items scored 48.5 percent (16/33), reported as the generalization gap. V4 scored 81.1 percent overall (73/90) with feature recall 95 percent (19/20). V5 is a mixed negative with docs recall 61.5 percent (8/13) and question recall 9.5 percent (2/21). The earlier overall accuracy claim for v5 is not used because it is unverified. V6 was a blocked negative and later completed 33 of 56 items with 23 errors and question recall 8.3 percent. V7 used a fresh holdout of 54 items with question recall 43.3 percent (13/30), secondary question recall 73.3 percent (22/30), guard exploratory accuracy 50 percent (27/54), and docs recall 66.7 percent (8/12). V8 fresh guard confirmation neutral across 103 rows in 16 fresh repositories, guard never fired and remains unconfirmed. See `docs/BENCHMARK.md` and `docs/PREREGISTRATION.md` in the main repo.
+Benchmark v4 is frozen at 81.1 percent accuracy (73/90), with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.5 percent, and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden.
 
-Upstream: issue 1230 narrowing is on hold for the maintainer. Issue 805 remains open and PR 815 is merged.
+The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned.
 
-Findings matrix: 1 maintainer confirmed with merged fix, 2 filed upstream without maintainer confirmation, 17 self reported, 2 historical. F2 issue 1275 filed after duplicate search, related 329 closed and 1159 distinct. Dashboard Classify live uses a locally run endpoint with judge own key, hosted page exposes no key.
+Community PR 224 is awaiting maintainer review: https://github.com/cortensor/community-projects/pull/224
+
+## Known limits
+
+1. Question and docs recall remain weak in the benchmark record.
+2. Portal latency is real, so the Gemini hedge is disclosed and a hedged out Portal leg is never reported as a Portal success.
+3. The real write did not land with the stale credential. The judge token route is the documented retry path under approval.
+4. The v8 guard never fired, so no guard confirmation is claimed.
+5. F2 is narrowed to the docs only slice described above. No wider claim is made.
