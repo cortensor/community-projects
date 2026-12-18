@@ -35,7 +35,7 @@ The hackathon names ten blocks. We split them three ways: what lexwatch runs in 
 | Skills | lexwatch has no reusable skill to package yet |
 | Tasks and cron | a daily schedule is the obvious next step, but the free-tier quota (500 requests per model per day) ran out on 17 Dec, so we could not run it unattended |
 | Cortensor Portal | not run yet; the account is self-serve at portal.cortensor.network and is the next step |
-| Gemma 4 | requests returned 503 (high demand) on 17 Dec |
+| Gemma 4 | requests returned 503 (high demand) on 17 Dec. Retried on 18 Dec around 14h BRT through the same Gemini endpoint: `gemma-4-26b-a4b-it` returned 503, `gemma-4-31b-it` timed out after 60 s on a one-word prompt |
 
 ## Our fix attempt
 
