@@ -7,7 +7,7 @@ The brief file is written only after an approval decision —
 `report.json`/`diagnostics.json` and the `state/` verdict memory are still
 written as run artifacts (see Publisher below).
 
-- **Demo video (1:44, live run):** [watch the USDT-on-BSC run on YouTube](https://youtu.be/HGKtrWelHlE)
+- **Demo video (1:44, live run):** [watch the USDT-on-BSC run (demo.mp4)](https://raw.githubusercontent.com/Klowor2002/tokenguard-minion/main/demo/demo.mp4)
 - **Written walkthrough:** [demo/TRANSCRIPT.md in the source repo](https://github.com/Klowor2002/tokenguard-minion/blob/main/demo/TRANSCRIPT.md) — historical live-run record; its test count predates the current suite
 - **Source repository (public, MIT):** [Klowor2002/tokenguard-minion](https://github.com/Klowor2002/tokenguard-minion) — full code, demo recording, and `SDK_FEEDBACK.md`
 - **DoraHacks BUIDL:** [dorahacks.io/build/51250](https://dorahacks.io/build/51250)
@@ -86,7 +86,7 @@ No API keys are needed for the data sources (GoPlus, honeypot.is and DexScreener
 
 - [x] Forked + starred `openminion/openminion` (fork: [Klowor2002/openminion](https://github.com/Klowor2002/openminion))
 - [x] Public repo with README (setup/run), SDK workflow explanation, worked example, Building Blocks Tested, What We Learned
-- [x] Demo video (1–5 min) — [youtu.be/HGKtrWelHlE](https://youtu.be/HGKtrWelHlE) (1:44)
+- [x] Demo video (1–5 min) — [demo/demo.mp4 in the source repo](https://raw.githubusercontent.com/Klowor2002/tokenguard-minion/main/demo/demo.mp4) (1:44)
 - [x] Follow OpenMinion + Cortensor on GitHub and X
 
 See `docs/BUILDING_BLOCKS_TESTED.md` and `docs/WHAT_WE_LEARNED.md` in this folder. Full SDK field feedback: [SDK_FEEDBACK.md](https://github.com/Klowor2002/tokenguard-minion/blob/main/SDK_FEEDBACK.md) (its pre-fix approval-gate sentence is superseded by the approval bullet in `docs/WHAT_WE_LEARNED.md`)
