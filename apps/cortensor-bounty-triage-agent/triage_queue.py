@@ -20,7 +20,7 @@ from agent import (
     quota_notice,
     run_triage_with_details,
 )
-from replay import replay
+from replay import read_evidence, replay
 from pr_references import fetch_timeline, apply_timeline
 
 ROOT = Path(__file__).resolve().parent / "examples"
@@ -95,18 +95,6 @@ def inspect_record(data):
         or report.issue_number < 1
     ):
         raise ValueError("Invalid GitHub identity")
-    if item["state"] not in ("open", "closed") or not isinstance(
-        item["assignees"], list
-    ):
-        raise ValueError("Invalid snapshot")
-    if (
-        any(
-            type(item[k]) is not int or item[k] < 0
-            for k in ("comments", "attempt_claim_count")
-        )
-        or item["attempt_claim_count"] > item["comments"]
-    ):
-        raise ValueError("Invalid counts")
     stamp = datetime.fromisoformat(data["runtime"]["fetched_at"])
     if stamp.tzinfo is None:
         raise ValueError("Missing capture timezone")
@@ -215,22 +203,6 @@ def rank(records):
             x["number"],
         ),
     )
-
-
-def read_evidence(path):
-    """Identify a damaged capture without printing the payload or local home path."""
-    name = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name
-    try:
-        return json.loads(path.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"Invalid JSON in {name} at line {exc.lineno}, column {exc.colno}. "
-            "Restore the original file and retry."
-        ) from None
-    except UnicodeDecodeError:
-        raise ValueError(
-            f"Invalid UTF-8 in {name}. Restore the original file and retry."
-        ) from None
 
 
 def load_records(folder):
