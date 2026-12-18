@@ -291,7 +291,7 @@ def decide(number: int, version: str, log: list[dict], reply: str, replies: list
         return CheckScript(issue=number, status=m.group(1), reason=m.group(2).strip()[:300], **kw)
     if log:
         return CheckScript(issue=number, status="CANNOT_REPRODUCE",
-                           reason=f"{len(log)} try_check runs, none exited 1 on {version}", **kw)
+                           reason=f"{len(log)} try_check runs, none exited 1 with a BUG: line on {version}", **kw)
     return CheckScript(issue=number, status="NO_RUNNABLE_REPRO",
                        reason=f"agent never ran a check; reply: {reply[-200:]!r}", **kw)
 

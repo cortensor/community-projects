@@ -10,6 +10,7 @@ from fixwatch.extract import add_usage, decide, digest, fix_not_in_wheel, make_a
 def test_proof_needs_bug_marker_at_line_start():
     debug = [{"version": "0.1.18", "rc": 1, "stdout": "DEBUG: loading config\n", "code": "x"}]
     assert decide(1, "0.1.18", debug, "").status == "CANNOT_REPRODUCE"
+    assert "with a BUG: line" in decide(1, "0.1.18", debug, "").reason  # rc 1 alone is not a BUG
     bug = [{"version": "0.1.18", "rc": 1, "stdout": "loading\nBUG: seen\n", "code": "x"}]
     assert decide(1, "0.1.18", bug, "").status == "READY"
 
