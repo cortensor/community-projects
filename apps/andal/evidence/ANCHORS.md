@@ -10,3 +10,12 @@ Head hash of each committed ledger at the time it was committed. Recompute with 
 | 2026-12-18 23:33 | `evidence/openrouter-gpt-oss-20b-n3/ledger.jsonl` | 352 | `0ef3669b22889b22d2aaf4910da4404faa49d87548dbd9aa89cde2b31e1a2cd9` |
 | 2026-12-19 00:00 | `evidence/claude-haiku-control-n3/ledger.jsonl` | 184 | `6ac7dc81dc832fef60c543b841ef86df21bb985ac9814be31025f58f8a7e4947` |
 | 2026-12-19 00:00 | `evidence/claude-haiku-control-n3/typed_args-6runs/ledger.jsonl` | 250 | `6fce4d68f2ff18201e606282052bde93a49e7dd6fba39818157e569693e1442e` |
+| 2026-12-19 05:35 | `evidence/portal-gemma4/ledger.jsonl` | 142 | `f99a575fa97196656521306cff3e5e376aec69d79d7df291e4d3a5c42812a5b7` |
+| 2026-12-19 05:35 | `evidence/trust-gate-2/ledger.jsonl` | 86 | `b9b21b94b307d72da6daa645186d77be88cbf2dd045dc290a59d6a08c37cf025` |
+| 2026-12-19 05:35 | `evidence/openrouter-gpt-oss-20b-n3/ledger.jsonl` | 352 | `0ef3669b22889b22d2aaf4910da4404faa49d87548dbd9aa89cde2b31e1a2cd9` |
+| 2026-12-19 05:35 | `evidence/portal-gemma4/ledger.jsonl` | 142 | `f99a575fa97196656521306cff3e5e376aec69d79d7df291e4d3a5c42812a5b7` |
+| 2026-12-19 05:35 | `evidence/trust-gate-2/ledger.jsonl` | 86 | `b9b21b94b307d72da6daa645186d77be88cbf2dd045dc290a59d6a08c37cf025` |
+| 2026-12-19 05:35 | `evidence/openrouter-gpt-oss-20b-n3/ledger.jsonl` | 352 | `0ef3669b22889b22d2aaf4910da4404faa49d87548dbd9aa89cde2b31e1a2cd9` |
+| 2026-12-19 05:37 | `evidence/portal-gemma4/ledger.jsonl` | 142 | `f99a575fa97196656521306cff3e5e376aec69d79d7df291e4d3a5c42812a5b7` |
+| 2026-12-19 05:37 | `evidence/trust-gate-2/ledger.jsonl` | 86 | `b9b21b94b307d72da6daa645186d77be88cbf2dd045dc290a59d6a08c37cf025` |
+| 2026-12-19 05:37 | `evidence/openrouter-gpt-oss-20b-n3/ledger.jsonl` | 352 | `0ef3669b22889b22d2aaf4910da4404faa49d87548dbd9aa89cde2b31e1a2cd9` |

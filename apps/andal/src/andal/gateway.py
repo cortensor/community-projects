@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import threading
 import time
 import uuid
@@ -69,6 +70,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "trace_dir": "",  # set (or ANDAL_TRACE_DIR) to keep full request/response bodies
     "timeout_seconds": 300,  # Portal cold starts measured at ~160 s
     "max_retries": 2,
+    # chaos: share of upstream attempts replaced by a fault Portal really produced (see CHAOS_FAULTS),
+    # to test an agent before the provider has a bad night. 0 = off. Seeded, so a run can be repeated.
+    "chaos": 0.0,
+    "chaos_seed": 0,
     "max_tokens_floor": 0,
     "max_tokens_ceiling": 8192,
     # failover: a model's "fallbacks" are tried when its upstream fails (network, 5xx, 429).
@@ -161,6 +166,14 @@ class Outcome:
     trail: list[dict] = field(default_factory=list)  # every upstream attempt, in completion order
 
 
+CHAOS_FAULTS = [  # (status, body, text): shapes recorded on Cortensor Portal, 2026-12-17/18
+    (503, {"error": {"message": "router_capacity_full (andal chaos)"}}, "router_capacity_full (andal chaos)"),
+    (502, {"error": {"message": "model_tool_contract_violation (andal chaos)"}},
+     "model_tool_contract_violation (andal chaos)"),
+    (599, None, "ReadTimeout: andal chaos"),
+]
+
+
 class Gateway:
     def __init__(self, config: dict, transport: httpx.BaseTransport | None = None):
         self.config = config
@@ -181,6 +194,7 @@ class Gateway:
         self._quota = {u["base_url"].rstrip("/"): (u["quota_tokens"], u.get("quota_window_seconds", 7200))
                        for u in config["upstreams"].values() if u.get("quota_tokens")}
         self._usage: dict[str, deque] = {base: deque() for base in self._quota}
+        self._chaos = random.Random(config.get("chaos_seed", 0))
         self._seed_usage(ledger)
 
     # ---- circuit breaker and quota ------------------------------------
@@ -308,6 +322,11 @@ class Gateway:
 
     # ---- upstream ------------------------------------------------------
     def _post(self, route: Route, payload: dict) -> tuple[int, dict | None, str]:
+        if self.config.get("chaos"):
+            with self._lock:
+                fault = self._chaos.random() < self.config["chaos"] and self._chaos.choice(CHAOS_FAULTS)
+            if fault:
+                return fault
         if route.kind == "anthropic":
             from . import claude
             return claude.post(payload, route.model, route.alias, route.api_key, self.config["timeout_seconds"])

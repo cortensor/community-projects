@@ -400,3 +400,13 @@ def test_markup_without_tools_is_reasked_and_a_clean_respond_envelope_is_decoded
     gw, seen = make([ok(content=env)], tmp_path)
     out, _ = gw.complete(dict(plain))
     assert out.body["choices"][0]["message"]["content"] == "89" and out.repairs == [R.RESPOND_ENVELOPE] and len(seen) == 1
+
+
+def test_chaos_injects_recorded_portal_faults_and_andal_rides_them_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    gw, seen = make([], tmp_path, chaos=1.0)
+    out, _ = gw.complete(request("raw/gpt-oss-20b"))
+    assert out.status in (502, 503, 599) and seen == []  # every attempt is a fault; upstream never called
+    gw, seen = make([ok(tool_calls=SUBMIT, finish="tool_calls") for _ in range(5)], tmp_path, chaos=0.5, chaos_seed=1)
+    out, _ = gw.complete(request())
+    assert out.status == 200 and any(r.startswith("retry:") for r in out.repairs)

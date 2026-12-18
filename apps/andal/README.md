@@ -78,7 +78,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 104 tests; failure shapes come from recorded traffic
+pytest -q                                          # 106 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -167,6 +167,10 @@ When the gateway resamples, it says why (**re-ask**): the retry carries one shor
 
 Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust-gate validators send `"andal": {"pin": true}`, so a vote attributed to `portal/qwen` can never be answered by another model through failover. Otherwise two "independent" validators could silently be the same model.
 
+## Chaos: rehearse a bad night
+
+`andal gateway --chaos 0.3` replaces 30% of upstream attempts with faults Portal really produced (router_capacity 503, tool-contract 502, timeout); `--chaos-seed` repeats a run. Point your agent at it and see what survives before the provider has a bad night. Offline numbers in `evidence/CHAOS.md` (`python scripts/chaos_sim.py`): at 30% faults, 282/400 calls reach the agent raw and 387/400 through Andal.
+
 ## Security notes
 
 - The gateway holds upstream API keys, so it only accepts `application/json` requests with a loopback `Host`. That blocks cross-site requests and DNS rebinding. Set `ANDAL_GATEWAY_KEY` to require a bearer key; it is required before the gateway will listen on a non-loopback address.
@@ -181,10 +185,11 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 |---|---|---|---|
 | `evidence/portal-oss-20b-t900/` | **Cortensor Portal** `oss-20b`, during its "Partial service disruption" | **6/24 (25%) [95% CI 12–45%] → 13/16 (81%) [57–93%]**. The intervals do not overlap. | 0/4 → 0/4 (turns hit the 900 s timeout: p50 latency 112 s per call, about 8 calls per turn) |
 | `evidence/portal-v2/` | Portal `oss-20b` with failover and hedging, while all three Portal models returned `router_capacity_full` | live failover chain and tool-contract rescue, both replayed byte-identical in CI | 0/1 → 0/1 (timeouts) |
-| `evidence/portal-gemma4/` | **Cortensor Portal** `gemma4`, during saturation (snapshot of a run in progress) | first reply usable 4/11 → **10/11 with Andal** (replayed byte-identical). Strict counterfactual: 9/11 | `long_answer` 1/1 → 1/1; `tool_single`: raw gave a canned reply, andal still running |
+| `evidence/portal-gemma4/` | **Cortensor Portal** `gemma4`, two nights of saturation | **13/93 [8–22%] → 30/43 [55–81%]**, intervals do not overlap. First reply usable 13/37 → **29/37** (replayed byte-identical 37/37); strict 26/37 | 3/9 → 2/7 (N=1, not proven either way; see NOTES.md) |
 | `evidence/openrouter-gpt-oss-20b-n3/` | OpenRouter `gpt-oss-20b`, 3 runs per task, **stopped by a provider billing fault** (402 on 211 of 352 calls) | 10/20 → 14/21 tasks; pass^3 0.17 → 0.29. Intervals overlap. **0 failures without a 402 in the turn**, in either arm | see NOTES.md: how a 402 surfaces as a domain refusal |
 | `evidence/claude-haiku-control-n3/` | **Control arm:** Claude Haiku 5.5 (frontier), 3 runs per task | all calls 200 in both arms. **No-harm:** 0 failures caused by a repair, p50 +3% | **16/21 → 19/21**, pass^3 0.43 → 0.86 (intervals overlap). The gain is the openminion#927 `question_quote` fix: `typed_args` 3/6 → 6/6 |
 | `evidence/trust-gate-haiku/` | Claude Haiku 5.5 as a trust-gate validator | 11/12 votes right; its mistake differs from the open models' | mixed-family panel, rebuilt offline: 10/12 vs 9/12 |
+| `evidence/trust-gate-2/` | the Portal trust gate again, the next night | panel 8/12; with checks 9/12, 0/9 false allows | the −40 refund allowed by the same two models again, stopped again by the check |
 | `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md (and CORRECTION.md) | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
 
 The Portal run shows what the gateway is for. On the same agent traffic, Andal turned three out of four failed upstream calls into responses OpenMinion could use, including live `forced_tool_emulated` recoveries from Portal's `model_tool_contract_violation`. At the call level the difference is statistically clear.

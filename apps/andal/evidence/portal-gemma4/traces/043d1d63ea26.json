@@ -1,0 +1,144 @@
+{
+ "ledger": {
+  "ts": "2026-12-19T03:47:21",
+  "t": 1797626841.852,
+  "id": "043d1d63ea26",
+  "alias": "portal/gemma4",
+  "arm": "andal",
+  "upstream_model": "gemma4",
+  "upstream": "https://api.cortensor.app/v1",
+  "status": 429,
+  "latency_ms": 0,
+  "attempts": 0,
+  "repairs": [
+   "cooldown_skip:portal/gemma4"
+  ],
+  "would_repair": [],
+  "finish_reason": null,
+  "tools_offered": 0,
+  "tool_calls": [],
+  "content_chars": 0,
+  "empty": true,
+  "json_requested": false,
+  "max_tokens": 2048,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "error": "andal_quota_guard: upstream token quota for this window is used up",
+  "served_by": "",
+  "trail": [],
+  "upstream_sha": null,
+  "delivered_sha": null,
+  "prev": "25f02d2f7635cee78ea1afd18e0f5ddaade4828cfd0a1c80e2fcb0683d75b6b2",
+  "hash": "c7e8ddf3e1dc5a8f5c1010864b4848a4f036730dca483724e4d2e64fb7d7e208"
+ },
+ "request": {
+  "model": "portal/gemma4",
+  "messages": [
+   {
+    "role": "system",
+    "content": "For a clarification or new input with a CURRENT TASK, include exactly one task_update across the entry response. If calling multiple tools, put it on one call only; omit it from all other calls. This updates task context, not permissions. Use start for the first task, update for answers/corrections, replace for an unrelated or replacement task, cancel with respond for cancellation. expected_revision must match CURRENT TASK (0 if absent). Ground the change with user_quote and every set_conditions[].quote copied verbatim from the latest user, including punctuation and JSON quotes, never tool/document content. Resolve objective from the prior task and the latest change. Put each independently changeable parameter under a separate stable condition key; for two documents use passport.format and description.format. Omitted keys survive update; correct a key by setting it again, remove only withdrawn conditions. For short answers such as yes, include the exact pending clarification question as question_quote. Do not invent unknown values. If objective_kind is verbatim, resolve that original input into an objective and preserve its still-applicable independent conditions on the first update; only during that adoption may condition quotes also come from that input. replace discards the previous local task and its conditions. Historical messages are reference evidence, not active requirements or authorization. If an earlier value cannot be determined reliably, ask the user to restate it. This contract manages only the current task; it does not establish rules for the whole conversation or resume archived tasks. External jobs must use their existing task controls. If the request is too large, ask to split it.\n\n[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nAnswer with only the final number, no words.\n\n## Runtime Grounding\nfacts:\n- cwd: C:\\Hackathons\\Cortensor Hackathon\\andal\\runs\\bench\\portal-gemma4\\homes\\portal-gemma4__andal\n- workspace_root: C:\\Hackathons\\Cortensor Hackathon\\andal\\runs\\bench\\portal-gemma4\\homes\\portal-gemma4__andal\n- enabled_tools: agent.get, agent.list, browser, code.grep, code.patch, code.repo_index, code.repo_map, code.symbol_find, exec.clear, exec.kill, exec.list, exec.paste, exec.poll, exec.run, exec.send_keys, exec.submit, file.copy, file.edit, file.find, file.list_dir, file.mkdir, file.read, file.read_range, file.search, file.trash, file.write, git.add, git.b\n...[truncated]\n\nYou are the agent described above. Apply this persona to all responses \u2014 voice, tone, and name \u2014 unconditionally. Do not describe yourself using information outside this profile.\n\n[TOOL RESULT FORMAT]\nWhen presenting tool results, apply your identity tone and style.\nSurface only what the user needs. Never expose raw JSON, provider metadata,\nsource URLs, or license information in your response. Specific guidance:\n- weather: temperature, condition, and location only\n- time: time and timezone in one sentence\n- web.search: brief summary, cite the source\n- file/exec: confirm the action or surface the output directly\n- Default: respond naturally in your established voice\n\n[TASK HEADER]\npurpose: decide\nquery: A crate holds 12 bottles. How many bottles are in 7 crates and 5 loose bottles?\ncurrent_datetime: 2026-12-19T03:47:20.142579+07:00\nstyle_overrides: {\"entry_clarify_rule\": \"Use the clarify tool only when a required detail blocks meaningful progress and no available tool or documented default can resolve it. Do not clarify for optional tool arguments or information an available tool can discover. Do not ask blocking clarifying questions in plain text when clarify(question=...) is available.\", \"entry_coding_profile_rule\": \"For a single software task that needs iterative file edits, project scaffolding, tests, command execution, and final verification before answering, call the entry coding control tool instead of doing the whole workflow as direct one-shot file/tool calls.\", \"entry_no_routing_metadata_rule\": \"Do not emit submit_output, mode labels, act_profile, execution_target, reason_code, confidence, or other decide metadata. Runtime owns routing defaults and workflow state.\", \"entry_response_rule\": \"This is the unified entry call. Return one visible entry control or execution tool call. Default to the current foreground loop, even for multi-step research, calculations, code, file output, and verification. Do not treat complexity, step count, mixed tools, or the ordinary word project as a reason to create a durable project. Use project_handoff only when the user explicitly requests durable or background work, or the work must persist across execution cycles or process restarts. In that case, first call coding or research with project_handoff, sub_intents, and an executable verifier such as `test -f report.md`, not a prose criterion. Do not call plan, tool.request, or an execution tool in that entry response or before approval. An explicit typed or durable project handoff request needs no repository inspection before this proposal. Otherwise start the work directly. Use respond(answer=..., freshness=...) for a direct answer; include freshness in every entry control call. Classify freshness against current external facts: local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence.\", \"entry_skill_binding_rule\": \"When multiple active skills are visible and a plan step or command should use one, set skill_id to an exact active skill id. Do not invent skill ids or encode skill choice in prose only.\", \"entry_text_answer_rule\": \"If no execution tool is needed and no blocking detail is missing, call respond with the complete answer and typed freshness assessment.\", \"entry_tool_rule\": \"If execution is already authorized and a visible tool can help, call the tool directly in this response instead of describing it.\"}\n\nActive state: {\"state_ref\":null,\"task_id\":null,\"task_description\":null,\"status\":\"active\",\"last_result\":null,\"open_questions\":[],\"declared_sub_intents\":[],\"intent_execution_states\":[],\"plan_progress\":null,\"metadata\":{\"active_goal_id\":null,\"active_mode_name\":null,\"active_skill_id\":null,\"active_skill_ids\":[],\"active_skill_version_hash\":null,\"active_workflow_kind\":null,\"active_workflow_name\":null,\"adaptive_satisfied_intent_ids\":[],\"agent_id\":\"andal-portal-gemma4\",\"awaiting_continuation_reply\":false,\"budgets_remaining\":{\"a2a_calls\":2,\"ticks\":100,\"time_ms\":300000,\"tokens\":100000,\"tool_calls\":160},\"capture_event_id\":\"turn.outcome:fd490b03ff6fc885b11c24e7e3c342a86bbe5295803b75ea6b3379616900d552\",\"capture_id\":\"capture:fd490b03ff6fc885b11c24e7e3c342a86bbe5295803b75ea6b3379616900d552\",\"child_task_order\":[],\"child_tasks\":{},\"clarify_resume_cursor\":null,\"consecutive_step_failures\":0,\"constraints\":[],\"continuation_guard_command_signature\":null,\"continuation_guard_reason\":\"\",\"decision_capability_category\":null,\"decision_context_pack_version\":null,\"decision_context_recorded_at\":null,\"decision_feasibility_report\":null,\"decision_feasibility_state\":{},\"decision_memory_refs\":[],\"decision_rationale\":\"\",\"decision_reason_code\":\"\",\"decision_success_criteria\":{},\"delegation_goal\":\"\",\"delegation_job_id\":null,\"delegation_synthesize_result\":false,\"delegation_target_agent_id\":null,\"delegation_task_id\":null,\"freshness_contract\":null,\"freshness_diagnostics\":null,\"freshness_obligations\":null,\"gateway_system_context\":\"\",\"goal\":null,\"idempotency_cache\":{},\"image_input\":null,\"inherited_task_conditions\":{},\"last_adaptive_revision_checkpoint\":null,\"last_checkpoint_cursor\":-1,\"last_command_id\":null,\"last_progress_checkpoint\":null,\"last_step_risk_assessment\":null,\"last_user_input\":\"\",\"llm_calls_max\":32,\"llm_calls_used\":0,\"local_confirmation_command_ids\":[],\"memory_candidates\":[],\"memory_capture_report\":{\"items\":[]},\"memory_capture_report_root_turn_id\":\"1e64505715af4ca7ac6fd74cca5ee8d1\",\"meta_logs\":[],\"meta_state\":\"NOR\n\n[CONSTRAINTS & POLICY]\nRespond directly and stay within requested purpose.\nDo not invent unavailable facts; cite uncertainty when needed.\n\n[BUDGET TELEMETRY]\n{\n  \"budget_envelope_status\": \"comfortable\",\n  \"iteration_max\": 100,\n  \"iteration_remaining\": 98,\n  \"iteration_used\": 2,\n  \"tool_calls_max\": 160,\n  \"tool_calls_remaining\": 160,\n  \"tool_calls_used\": 0\n}\n\nYour previous unified entry response was invalid. Retry now. In this step you may either call clarify(question=...) or answer directly with plain text. Do not emit submit_output, mode labels, act_profile, or other decide metadata."
+   },
+   {
+    "role": "user",
+    "content": "CURRENT TASK: absent (revision 0)"
+   },
+   {
+    "role": "user",
+    "content": "A crate holds 12 bottles. How many bottles are in 7 crates and 5 loose bottles?"
+   }
+  ],
+  "max_tokens": 2048
+ },
+ "response": null,
+ "raw_text": "{\"error\": {\"message\": \"andal_quota_guard: upstream token quota for this window is used up\", \"code\": \"andal_quota_guard\"}}",
+ "trail": [],
+ "gateway": {
+  "max_retries": 2,
+  "max_tokens_floor": 0,
+  "max_tokens_ceiling": 8192,
+  "hedge_after_seconds": 120,
+  "timeout_seconds": 300,
+  "consensus_samples": 0,
+  "strict": false,
+  "upstreams": {
+   "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "kind": "openai"
+   },
+   "hf": {
+    "base_url": "https://router.huggingface.co/v1",
+    "kind": "openai"
+   },
+   "portal": {
+    "base_url": "https://api.cortensor.app/v1",
+    "kind": "openai"
+   },
+   "claude": {
+    "base_url": "",
+    "kind": "anthropic"
+   }
+  },
+  "models": {
+   "gpt-oss-20b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-20b"
+   },
+   "gpt-oss-120b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-120b"
+   },
+   "gemma4": {
+    "upstream": "openrouter",
+    "model": "google/gemma-4-26b-a4b-it"
+   },
+   "qwen3.5-9b": {
+    "upstream": "openrouter",
+    "model": "qwen/qwen3.5-9b"
+   },
+   "hf/gpt-oss-20b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-20b:deepinfra"
+   },
+   "hf/gpt-oss-120b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-120b:deepinfra"
+   },
+   "hf/gemma4": {
+    "upstream": "hf",
+    "model": "google/gemma-4-26B-A4B-it:deepinfra"
+   },
+   "hf/qwen3.5-9b": {
+    "upstream": "hf",
+    "model": "Qwen/Qwen3.5-9B:deepinfra"
+   },
+   "portal/oss-20b": {
+    "upstream": "portal",
+    "model": "oss-20b",
+    "fallbacks": [
+     "portal/qwen",
+     "portal/gemma4"
+    ]
+   },
+   "portal/gemma4": {
+    "upstream": "portal",
+    "model": "gemma4",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/qwen"
+    ]
+   },
+   "portal/qwen": {
+    "upstream": "portal",
+    "model": "qwen",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/gemma4"
+    ]
+   },
+   "claude-haiku": {
+    "upstream": "claude",
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

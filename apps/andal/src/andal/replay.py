@@ -30,14 +30,16 @@ def _usable(request: dict, status: int, body) -> bool:
 
 
 def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | None:
-    """Replay one andal-arm trace. None if the trace predates recorded trails.
+    """Replay one andal-arm trace. None if there is nothing to compare: the trace predates recorded
+    trails, no upstream attempt was made (the quota guard refused the call), or only the hedge
+    backup answered (the primary was still running when the call returned).
 
     ``strict`` replays a counterfactual: the same recorded answers under ``strict: true``. Where
     strict mode would have asked the model again and no recorded answer is left, the call is
     marked ``needs_sample`` (it might have passed on a new sample; we do not guess)."""
     trail = trace.get("trail")
     cfg = trace.get("gateway")
-    if not trail or not cfg or trace["ledger"].get("arm") != "andal":
+    if not cfg or trace["ledger"].get("arm") != "andal" or not any(t.get("hedge") != "backup" for t in trail or []):
         return None
     queues: dict[tuple[str, str], list[dict]] = defaultdict(list)
     ran_out = []

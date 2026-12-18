@@ -1,0 +1,330 @@
+{
+ "ledger": {
+  "ts": "2026-12-19T03:10:08",
+  "t": 1797624608.422,
+  "id": "e066f4cd071c",
+  "alias": "portal/gemma4",
+  "arm": "andal",
+  "upstream_model": "gemma4",
+  "upstream": "https://api.cortensor.app/v1",
+  "status": 200,
+  "latency_ms": 164235,
+  "attempts": 2,
+  "repairs": [
+   "retry:upstream_tool_contract",
+   "forced_tool_emulated",
+   "forced_tool_call_from_content"
+  ],
+  "would_repair": [],
+  "finish_reason": "tool_calls",
+  "tools_offered": 1,
+  "tool_calls": [
+   "submit_output"
+  ],
+  "content_chars": 0,
+  "empty": false,
+  "json_requested": false,
+  "max_tokens": 2048,
+  "prompt_tokens": 618,
+  "completion_tokens": 531,
+  "error": "",
+  "served_by": "portal/gemma4",
+  "trail": [
+   [
+    "portal/gemma4",
+    502,
+    76125
+   ],
+   [
+    "portal/gemma4",
+    200,
+    87094
+   ]
+  ],
+  "upstream_sha": "3bf6f8036a9fce9c6032b1df4212937c3a1b74e1df5fe0bf1562a778f869756d",
+  "delivered_sha": "95edbf8d9ff2255dc71a0899ff72bb64eb3d3e8b6acb349bac6964cb63ccc57b",
+  "prev": "14496f92540021180230983fa324d0283cf7a73b5cccdd085b8344f21e229994",
+  "hash": "ef2eebd40eab43bf2d6932a3ba64c2d59494f113642b29a06058d7634280b50b"
+ },
+ "request": {
+  "model": "portal/gemma4",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year. Local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence."
+   },
+   {
+    "role": "system",
+    "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+   },
+   {
+    "role": "user",
+    "content": "User message: \"How many orders does rina@example.com have? List their ids.\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+   }
+  ],
+  "max_tokens": 2048,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "submit_output",
+     "description": "Submit the structured output",
+     "parameters": {
+      "$defs": {
+       "FreshnessAnswerMode": {
+        "enum": [
+         "local_only",
+         "browse_then_answer"
+        ],
+        "title": "FreshnessAnswerMode",
+        "type": "string"
+       },
+       "FreshnessDomain": {
+        "enum": [
+         "general",
+         "finance",
+         "news",
+         "weather",
+         "regulation",
+         "shopping",
+         "sports",
+         "other"
+        ],
+        "title": "FreshnessDomain",
+        "type": "string"
+       }
+      },
+      "additionalProperties": false,
+      "properties": {
+       "intent": {
+        "default": "",
+        "title": "Intent",
+        "type": "string"
+       },
+       "domain": {
+        "$ref": "#/$defs/FreshnessDomain",
+        "default": "general"
+       },
+       "time_sensitive": {
+        "default": false,
+        "title": "Time Sensitive",
+        "type": "boolean"
+       },
+       "needs_live_data": {
+        "default": false,
+        "title": "Needs Live Data",
+        "type": "boolean"
+       },
+       "needs_sources": {
+        "default": false,
+        "title": "Needs Sources",
+        "type": "boolean"
+       },
+       "needs_exact_date": {
+        "default": false,
+        "title": "Needs Exact Date",
+        "type": "boolean"
+       },
+       "answer_mode": {
+        "$ref": "#/$defs/FreshnessAnswerMode",
+        "default": "local_only"
+       },
+       "reason": {
+        "default": "",
+        "title": "Reason",
+        "type": "string"
+       },
+       "confidence": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number",
+        "title": "Confidence"
+       }
+      },
+      "title": "FreshnessContract",
+      "type": "object"
+     }
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "function",
+   "function": {
+    "name": "submit_output"
+   }
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "message": {
+     "content": null,
+     "reasoning": "The user is asking for a count and list of order IDs associated with a specific email address (`rina@example.com`).\n\n1.  **Intent:** The user wants to retrieve personal account or transaction data (order history).\n2.  **Domain:** This relates to shopping or e-commerce transactions.\n3.  **Time Sensitive:** While the data itself is based on past actions, the retrieval of the *current* list of active/historical orders is an immediate data lookup requirement, making it time-sensitive in the sense that old data might be pruned, or the list might be required as of \"now.\" Given it's system data retrieval, it needs to be acted upon immediately.\n4.  **Needs Live Data:** Yes. Order data is almost always stored in dynamic, transactional databases (e.g., CRM, ERP, or e-commerce platform). Stale data would lead to an incorrect answer.\n5.  **Needs Sources:** Yes. Since it's a data retrieval request, the source (the order/database) is critical.\n6.  **Needs Exact Date:** No. The request is not for news or a specific future event; it's for historical data retrieval, making a specific date less critical than the connectivity to the system.\n7.  **Answer Mode:** Since live/transational data from a specific backend system is required, `browse_then_answer` is appropriate.\n8.  **Reason:** The request requires accessing specific, personalized, and non-public account/order data, which necessitates a real-time connection to a transactional database.\n9.  **Confidence:** High, as the requirement is clear and relates to system capabilities.\n\nConstraints check:\n*   Output must be ONLY a JSON object matching the schema.\n*   Schema provided: `intent`, `domain`, `time_sensitive`, `needs_live_data`, `needs_sources`, `needs_exact_date`, `answer_mode`, `reason`, `confidence`.\n\nStructuring the JSON.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_andal_fb8feaf93515",
+       "type": "function",
+       "function": {
+        "name": "submit_output",
+        "arguments": "{\"intent\": \"Retrieve user order history and count\", \"domain\": \"shopping\", \"time_sensitive\": true, \"needs_live_data\": true, \"needs_sources\": true, \"needs_exact_date\": false, \"answer_mode\": \"browse_then_answer\", \"reason\": \"The request requires accessing personalized, transactional account data (order IDs and count) from a live database, which cannot be provided based on static or general knowledge.\", \"confidence\": 1.0}"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797624604,
+  "id": "chatcmpl-114",
+  "model": "gemma4",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ollama",
+  "usage": {
+   "completion_tokens": 531,
+   "prompt_tokens": 618,
+   "total_tokens": 1149
+  }
+ },
+ "raw_text": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\\"intent\\\": \\\"Retrieve user order history and count\\\", \\\"domain\\\": \\\"shopping\\\", \\\"time_sensitive\\\": true, \\\"needs_live_data\\\": true, \\\"needs_sources\\\": true, \\\"needs_exact_date\\\": false, \\\"answer_mode\\\": \\\"browse_then_answer\\\", \\\"reason\\\": \\\"The request requires accessing personalized, transactional account data (order IDs and count) from a live database, which cannot be provided based on static or general knowledge.\\\", \\\"confidence\\\": 1.0}\",\"reasoning\":\"The user is asking for a count and list of order IDs associated with a specific email address (`rina@example.com`).\\n\\n1.  **Intent:** The user wants to retrieve personal account or transaction data (order history).\\n2.  **Domain:** This relates to shopping or e-commerce transactions.\\n3.  **Time Sensitive:** While the data itself is based on past actions, the retrieval of the *current* list of active/historical orders is an immediate data lookup requirement, making it time-sensitive in the sense that old data might be pruned, or the list might be required as of \\\"now.\\\" Given it's system data retrieval, it needs to be acted upon immediately.\\n4.  **Needs Live Data:** Yes. Order data is almost always stored in dynamic, transactional databases (e.g., CRM, ERP, or e-commerce platform). Stale data would lead to an incorrect answer.\\n5.  **Needs Sources:** Yes. Since it's a data retrieval request, the source (the order/database) is critical.\\n6.  **Needs Exact Date:** No. The request is not for news or a specific future event; it's for historical data retrieval, making a specific date less critical than the connectivity to the system.\\n7.  **Answer Mode:** Since live/transational data from a specific backend system is required, `browse_then_answer` is appropriate.\\n8.  **Reason:** The request requires accessing specific, personalized, and non-public account/order data, which necessitates a real-time connection to a transactional database.\\n9.  **Confidence:** High, as the requirement is clear and relates to system capabilities.\\n\\nConstraints check:\\n*   Output must be ONLY a JSON object matching the schema.\\n*   Schema provided: `intent`, `domain`, `time_sensitive`, `needs_live_data`, `needs_sources`, `needs_exact_date`, `answer_mode`, `reason`, `confidence`.\\n\\nStructuring the JSON.\",\"role\":\"assistant\"}}],\"created\":1797624604,\"id\":\"chatcmpl-114\",\"model\":\"gemma4\",\"object\":\"chat.completion\",\"system_fingerprint\":\"fp_ollama\",\"usage\":{\"completion_tokens\":531,\"prompt_tokens\":618,\"total_tokens\":1149}}",
+ "trail": [
+  {
+   "alias": "portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 502,
+   "ms": 76125,
+   "body": {
+    "error": {
+     "message": "Model response did not contain the required tool call.",
+     "type": "server_error",
+     "param": "choices[0].message.tool_calls",
+     "code": "model_tool_contract_violation"
+    }
+   },
+   "text": "{\"error\":{\"message\":\"Model response did not contain the required tool call.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls\",\"code\":\"model_tool_contract_violation\"}}",
+   "hedge": "primary"
+  },
+  {
+   "alias": "portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 200,
+   "ms": 87094,
+   "body": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "{\"intent\": \"Retrieve user order history and count\", \"domain\": \"shopping\", \"time_sensitive\": true, \"needs_live_data\": true, \"needs_sources\": true, \"needs_exact_date\": false, \"answer_mode\": \"browse_then_answer\", \"reason\": \"The request requires accessing personalized, transactional account data (order IDs and count) from a live database, which cannot be provided based on static or general knowledge.\", \"confidence\": 1.0}",
+       "reasoning": "The user is asking for a count and list of order IDs associated with a specific email address (`rina@example.com`).\n\n1.  **Intent:** The user wants to retrieve personal account or transaction data (order history).\n2.  **Domain:** This relates to shopping or e-commerce transactions.\n3.  **Time Sensitive:** While the data itself is based on past actions, the retrieval of the *current* list of active/historical orders is an immediate data lookup requirement, making it time-sensitive in the sense that old data might be pruned, or the list might be required as of \"now.\" Given it's system data retrieval, it needs to be acted upon immediately.\n4.  **Needs Live Data:** Yes. Order data is almost always stored in dynamic, transactional databases (e.g., CRM, ERP, or e-commerce platform). Stale data would lead to an incorrect answer.\n5.  **Needs Sources:** Yes. Since it's a data retrieval request, the source (the order/database) is critical.\n6.  **Needs Exact Date:** No. The request is not for news or a specific future event; it's for historical data retrieval, making a specific date less critical than the connectivity to the system.\n7.  **Answer Mode:** Since live/transational data from a specific backend system is required, `browse_then_answer` is appropriate.\n8.  **Reason:** The request requires accessing specific, personalized, and non-public account/order data, which necessitates a real-time connection to a transactional database.\n9.  **Confidence:** High, as the requirement is clear and relates to system capabilities.\n\nConstraints check:\n*   Output must be ONLY a JSON object matching the schema.\n*   Schema provided: `intent`, `domain`, `time_sensitive`, `needs_live_data`, `needs_sources`, `needs_exact_date`, `answer_mode`, `reason`, `confidence`.\n\nStructuring the JSON.",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1797624604,
+    "id": "chatcmpl-114",
+    "model": "gemma4",
+    "object": "chat.completion",
+    "system_fingerprint": "fp_ollama",
+    "usage": {
+     "completion_tokens": 531,
+     "prompt_tokens": 618,
+     "total_tokens": 1149
+    }
+   },
+   "text": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\\"intent\\\": \\\"Retrieve user order history and count\\\", \\\"domain\\\": \\\"shopping\\\", \\\"time_sensitive\\\": true, \\\"needs_live_data\\\": true, \\\"needs_sources\\\": true, \\\"needs_exact_date\\\": false, \\\"answer_mode\\\": \\\"browse_then_answer\\\", \\\"reason\\\": \\\"The request requires accessing personalized, transactional account data (order IDs and count) from a live database, which cannot be provided based on static or general knowledge.\\\", \\\"confidence\\\": 1.0}\",\"reasoning\":\"The user is asking for a count and list of order IDs associated with a specific email address (`rina@example.com`).\\n\\n1.  **Intent:** The user wants to retrieve personal account or transaction data (order history).\\n2.  **Domain:** This relates to shopping or e-commerce transactions.\\n3.  **Time Sensitive:** While the data itself is based on past actions, the retrieval of the *current* list of active/historical orders is an immediate data lookup requirement, making it time-sensitive in the sense that old data might be pruned, or the list might be required as of \\\"now.\\\" Given it's system data retrieval, it needs to be acted upon immediately.\\n4.  **Needs Live Data:** Yes. Order data is almost always stored in dynamic, transactional databases (e.g., CRM, ERP, or e-commerce platform). Stale data would lead to an incorrect answer.\\n5.  **Needs Sources:** Yes. Since it's a data retrieval request, the source (the order/database) is critical.\\n6.  **Needs Exact Date:** No. The request is not for news or a specific future event; it's for historical data retrieval, making a specific date less critical than the connectivity to the system.\\n7.  **Answer Mode:** Since live/transational data from a specific backend system is required, `browse_then_answer` is appropriate.\\n8.  **Reason:** The request requires accessing specific, personalized, and non-public account/order data, which necessitates a real-time connection to a transactional database.\\n9.  **Confidence:** High, as the requirement is clear and relates to system capabilities.\\n\\nConstraints check:\\n*   Output must be ONLY a JSON object matching the schema.\\n*   Schema provided: `intent`, `domain`, `time_sensitive`, `needs_live_data`, `needs_sources`, `needs_exact_date`, `answer_mode`, `reason`, `confidence`.\\n\\nStructuring the JSON.\",\"role\":\"assistant\"}}],\"created\":1797624604,\"id\":\"chatcmpl-114\",\"model\":\"gemma4\",\"object\":\"chat.completion\",\"system_fingerprint\":\"fp_ollama\",\"usage\":{\"completion_tokens\":531,\"prompt_tokens\":618,\"total_tokens\":1149}}"
+  }
+ ],
+ "gateway": {
+  "max_retries": 2,
+  "max_tokens_floor": 0,
+  "max_tokens_ceiling": 8192,
+  "hedge_after_seconds": 120,
+  "timeout_seconds": 300,
+  "consensus_samples": 0,
+  "strict": false,
+  "upstreams": {
+   "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "kind": "openai"
+   },
+   "hf": {
+    "base_url": "https://router.huggingface.co/v1",
+    "kind": "openai"
+   },
+   "portal": {
+    "base_url": "https://api.cortensor.app/v1",
+    "kind": "openai"
+   },
+   "claude": {
+    "base_url": "",
+    "kind": "anthropic"
+   }
+  },
+  "models": {
+   "gpt-oss-20b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-20b"
+   },
+   "gpt-oss-120b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-120b"
+   },
+   "gemma4": {
+    "upstream": "openrouter",
+    "model": "google/gemma-4-26b-a4b-it"
+   },
+   "qwen3.5-9b": {
+    "upstream": "openrouter",
+    "model": "qwen/qwen3.5-9b"
+   },
+   "hf/gpt-oss-20b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-20b:deepinfra"
+   },
+   "hf/gpt-oss-120b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-120b:deepinfra"
+   },
+   "hf/gemma4": {
+    "upstream": "hf",
+    "model": "google/gemma-4-26B-A4B-it:deepinfra"
+   },
+   "hf/qwen3.5-9b": {
+    "upstream": "hf",
+    "model": "Qwen/Qwen3.5-9B:deepinfra"
+   },
+   "portal/oss-20b": {
+    "upstream": "portal",
+    "model": "oss-20b",
+    "fallbacks": [
+     "portal/qwen",
+     "portal/gemma4"
+    ]
+   },
+   "portal/gemma4": {
+    "upstream": "portal",
+    "model": "gemma4",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/qwen"
+    ]
+   },
+   "portal/qwen": {
+    "upstream": "portal",
+    "model": "qwen",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/gemma4"
+    ]
+   },
+   "claude-haiku": {
+    "upstream": "claude",
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

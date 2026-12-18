@@ -50,9 +50,13 @@ git status --short | head -30
 git add -A evidence README.md WHAT_WE_LEARNED.md 2>/dev/null
 git commit -q -m "Freeze overnight Portal evidence before submission
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VHpCayR6WStmqEspnWrzGi" || echo "nothing new to commit"
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || echo "nothing new to commit"
 git push -q
 ( cd ../cp-fork && rm -rf apps/andal && mkdir apps/andal && (cd ../andal && git archive HEAD) | tar -x -C apps/andal \
   && rm -rf apps/andal/.github && git add -A apps/andal && { git commit -q -m "andal: freeze evidence before submission" || true; } && git push -q )
+# the site: GitHub Pages rebuilds on push; the Vercel copy is deployed from here when the CLI is logged in
+python3 scripts/site.py > /dev/null 2>&1 || .venv/Scripts/python.exe scripts/site.py > /dev/null
+if command -v vercel > /dev/null && vercel whoami > /dev/null 2>&1; then
+  V="${TMPDIR:-${TEMP:-/tmp}}/andal-site"; mkdir -p "$V" && cp -r _site/. "$V"/ && (cd "$V" && vercel deploy --prod --yes > /dev/null) && echo "vercel deployed"
+fi
 echo "frozen at $(git rev-parse --short HEAD)"

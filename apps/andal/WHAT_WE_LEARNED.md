@@ -117,3 +117,14 @@ All of this comes from real traffic recorded by the Andal ledger, using OpenMini
     - `andal explain` showed it: the raw-arm failures had 0 raw-arm calls inside them.
     - Fixed in `bench.py` (the child now gets the arm's model) and checked by running the raw arm alone: 3 of 3 calls went to `raw/claude-haiku`. Earlier `subagent` rows should be read as andal vs andal.
 
+
+32. **Cortensor's own redundant validation is not reachable from Portal yet, so the trust gate speaks its protocol and waits.** Cortensor documents `/validate` v2 as live on router nodes. It takes a `claim`, a `policy.redundancy` (how many independent checks the network runs) and returns VALID / INVALID / RETRY / NEEDS_SPEC.
+    - On 2026-12-19, Portal (`api.cortensor.app`) answered 404 to `/v1/validate`, `/v2/validate`, `/api/v1/validate`, `/api/v2/validate` and `/v1/delegate`. Its public surface is the OpenAI-style `/v1/models`, `/v1/completions`, `/v1/chat/completions` and `/v1/usage`, as its spec says.
+    - So the panel we measured votes at application level: three Portal models, each pinned. That is the closest thing a Portal user can build today.
+    - `andal.trust.CortensorValidator` sends the documented v2 request to a router's `/api/v2/validate`. It maps VALID to allow, INVALID to deny, and everything else (RETRY, NEEDS_SPEC, an unreachable router, an unknown shape) to abstain, so one router vote can sit in the same quorum as model votes. It is unit-tested against the documented shapes and **not exercised live**: no public router was available to us.
+    - The second night repeated the first one's result: the Portal panel again allowed the −40 refund (oss-20b and gemma4 both voted allow), and the deterministic check again stopped it (`evidence/trust-gate-2/`, after the freeze). A shared blind spot is stable, not noise, which is the strongest argument for putting invariants in code.
+
+33. **Bad nights can be rehearsed.** `andal gateway --chaos 0.3` replaces 30% of upstream attempts with the three faults Portal actually produced: router_capacity 503, tool-contract 502 and timeout. The fault draw is seeded, so a run can be repeated.
+    - Offline, over 400 calls per cell (`evidence/CHAOS.md`), raw delivery tracks the fault rate as expected: 90%, 70%, 50%, 26%. With Andal it is 99.8%, 97%, 83%, 62%.
+    - Andal stays below the independent-retry ceiling on purpose: the breaker and the retry budget stop a retry storm against a provider that is already struggling. That is the trade-off from finding 24, now visible in numbers.
+    - A builder can run an OpenMinion agent against `--chaos` before Portal has a bad night, instead of during one.

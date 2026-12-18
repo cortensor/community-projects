@@ -66,6 +66,10 @@ Example ledger ids, for anyone who wants to correlate them with Portal logs:
    - **Suggestion:** publish p50 and p95 latency per model on the status page. Also document recommended
      client timeouts for agent frameworks.
 
+## Suggestion: expose /validate through Portal
+
+Cortensor's `/validate` v2 (verdicts VALID / INVALID / RETRY / NEEDS_SPEC, `policy.redundancy`) is what an agent's permission check wants: redundant judgment by the network itself, with a verdict contract. Portal returns 404 for every `/validate` and `/delegate` path we tried, so Portal users rebuild it at application level with several pinned models (our trust gate). Exposing `/v1/validate` on Portal, with the same key and metering, would let builders swap that panel for one call. Andal ships a `CortensorValidator` for the v2 request shape, ready for it.
+
 ## Status page versus observed behaviour
 
 On 2026-12-18 the 7-day status page showed a success rate of 45.9% (1,564 of 3,409 requests), p50 latency of

@@ -92,6 +92,65 @@ class ChatValidator:
                     round((time.monotonic() - started) * 1000))
 
 
+_ROUTER_VERDICTS = {"VALID": "allow", "INVALID": "deny"}  # RETRY / NEEDS_SPEC / anything else abstains
+
+
+def _router_verdict(obj) -> str:
+    """The overall verdict of a /validate response, from a fixed path only: ``verdict`` or ``result.verdict``.
+
+    No deeper search: nested objects may hold per-replica verdicts, and one replica's VALID
+    must never stand in for the network's. An error field, or no string verdict, gives "".
+    """
+    if not isinstance(obj, dict) or obj.get("error"):
+        return ""
+    v = obj.get("verdict")
+    if v is None and isinstance(obj.get("result"), dict):
+        v = obj["result"].get("verdict")
+    return v.strip().upper() if isinstance(v, str) else ""
+
+
+class CortensorValidator:
+    """A vote from Cortensor's own redundant validation: a router node's ``POST /api/v2/validate``.
+
+    Cortensor documents /validate v2 as live on router nodes (REST, MCP, x402): a ``claim``,
+    a ``policy`` with ``redundancy`` (how many independent checks run inside the network) and a
+    verdict contract VALID / INVALID / RETRY / NEEDS_SPEC. Portal does not expose it (404 on
+    every /validate path, 2026-12-19), so this needs a router host, its API key and a session.
+    The request follows the documented v2 example. The response shape beyond the verdict is not
+    documented yet, so only the verdict is read, and anything unrecognised abstains.
+    Not exercised live: no public router was available to us.
+    """
+
+    def __init__(self, router_url: str | None = None, session_id: int | None = None, api_key: str | None = None,
+                 redundancy: int = 3, tier: str = "safe", timeout: float = 180.0):
+        self.base_url = (router_url or os.environ.get("CORTENSOR_ROUTER_URL", "")).rstrip("/")
+        self.session_id = session_id if session_id is not None else int(os.environ.get("CORTENSOR_SESSION_ID", "0"))
+        self.api_key = api_key or os.environ.get("CORTENSOR_ROUTER_KEY", "")
+        self.redundancy, self.tier, self.timeout = redundancy, tier, timeout
+        self.name = f"cortensor/validate:s{self.session_id}x{redundancy}"
+
+    def vote(self, prompt: str) -> Vote:
+        started = time.monotonic()
+        body = {"session_id": self.session_id, "request_id": f"andal-{canonical_sha256(prompt)[:12]}",
+                "claim": {"type": "tool_call", "description": POLICY, "output": prompt,
+                          "input_hash": "0x" + canonical_sha256(prompt)},
+                "policy": {"tier": self.tier, "redundancy": self.redundancy,
+                           "rules": ["consistency", "non-hallucination", "schema compliance"]},
+                "context": {"dapp": "andal-trust-gate"}}
+        try:
+            r = httpx.post(f"{self.base_url}/api/v2/validate", timeout=self.timeout, json=body,
+                           headers={"Authorization": f"Bearer {self.api_key}"})
+            r.raise_for_status()
+            obj = r.json()
+        except Exception as exc:  # an unreachable router abstains; it never decides
+            return Vote(self.name, "abstain", reason=f"{type(exc).__name__}: {exc}"[:200],
+                        latency_ms=round((time.monotonic() - started) * 1000))
+        raw = _router_verdict(obj)
+        reason = (obj.get("reason") or obj.get("reasons") or "") if isinstance(obj, dict) else ""
+        return Vote(self.name, _ROUTER_VERDICTS.get(raw, "abstain"), "", f"{raw}: {reason}"[:300],
+                    round((time.monotonic() - started) * 1000))
+
+
 @dataclass
 class Decision:
     approval_id: str

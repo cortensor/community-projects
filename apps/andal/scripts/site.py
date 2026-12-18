@@ -9,18 +9,21 @@ reports are the committed REPORT.html files, copied as they are.
 import html
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from andal.card import build  # noqa: E402
 OUT = ROOT / "_site"
 REPO = "https://github.com/PugarHuda/andal"
 VIDEO = "TPPqlTSFbqY"
 MORE = [  # reports whose headline is not a raw-vs-andal count
-    ("portal-gemma4", "Cortensor Portal, Gemma 4, during saturation: first reply usable 4/11, with Andal 10/11 (replayed byte for byte)"),
     ("portal-v2", "Portal failover chain while all three models returned router_capacity_full"),
 ]
 RUNS = [  # evidence dir, summary key, what is counted, title
     ("portal-oss-20b-t900", "portal/oss-20b", "delivered", "Cortensor Portal, gpt-oss-20b, during a partial service disruption"),
+    ("portal-gemma4", "portal/gemma4", "delivered", "Cortensor Portal, Gemma 4, two nights of saturation"),
     ("claude-haiku-control-n3", "claude-haiku", "pass", "Control arm: Claude Haiku 5.5, 3 runs per task"),
     ("openrouter-gpt-oss-20b-n3", "gpt-oss-20b", "pass", "OpenRouter gpt-oss-20b, 3 runs per task (stopped by provider 402s)"),
     ("pilot-gpt-oss-20b", "gpt-oss-20b", "pass", "OpenRouter gpt-oss-20b pilot"),
@@ -51,7 +54,14 @@ def main() -> None:
         (OUT / "evidence" / d).mkdir()
         shutil.copy(ROOT / "evidence" / d / "REPORT.html", OUT / "evidence" / d / "index.html")
         more.append(f'<li><a href="evidence/{d}/">{html.escape(title)}</a></li>')
-    page = TEMPLATE.replace("{{MORE}}", "\n".join(more))
+    ledgers = sorted(ROOT.glob("evidence/portal-*/ledger.jsonl")) + sorted(ROOT.glob("evidence/trust-gate*/ledger.jsonl"))
+    board = []
+    for alias, c in sorted(build(ledgers).items(), key=lambda kv: -(kv[1]["andal_ok"] / max(kv[1]["andal_calls"], 1))):
+        raw = f'{c["raw_ok"]}/{c["raw_calls"]} <small>{c["raw_ci"]}</small>' if c["raw_calls"] else "-"
+        board.append(f'<tr><td>{html.escape(alias)}</td><td>{raw}</td><td>{c["andal_ok"]}/{c["andal_calls"]} <small>{c["andal_ci"]}</small></td>'
+                     f'<td>{c["raw_p50_s"] if c["raw_p50_s"] is not None else "-"}</td><td>{c["andal_attempts_mean"]}</td>'
+                     f'<td>{html.escape(", ".join(f"{k} {v}" for k, v in c["raw_errors"].items()) or "-")}</td></tr>')
+    page = TEMPLATE.replace("{{MORE}}", "\n".join(more)).replace("{{BOARD}}", "\n".join(board))
     page = page.replace("{{ROWS}}", "\n".join(rows)).replace("{{REPO}}", REPO).replace("{{VIDEO}}", VIDEO)
     (OUT / "index.html").write_text(page, encoding="utf-8")
     print(OUT)
@@ -108,7 +118,7 @@ TEMPLATE = """<!DOCTYPE html>
   <div class="cta">
     <a class="primary" href="{{REPO}}">Code on GitHub</a>
     <a href="{{REPO}}/blob/master/JUDGES.md">Judges' guide: every claim, one check</a>
-    <a href="{{REPO}}/blob/master/WHAT_WE_LEARNED.md">31 findings</a>
+    <a href="{{REPO}}/blob/master/WHAT_WE_LEARNED.md">33 findings</a>
     <a href="https://youtu.be/{{VIDEO}}">Video (3 min)</a>
   </div>
 
@@ -139,9 +149,19 @@ TEMPLATE = """<!DOCTYPE html>
   </ul>
   <p><small>Brackets are 95% Wilson intervals. Where raw and Andal intervals overlap, that run alone does not show a difference; the reports say so. Task-level pass on Portal is still unproven: Portal was saturated while we measured.</small></p>
 
+  <h2>Cortensor Portal reliability, per model</h2>
+  <table>
+    <thead><tr><th>Model</th><th>Raw: HTTP 200, one attempt</th><th>With Andal</th><th>Raw p50 (s)</th><th>Attempts per call</th><th>Raw failures</th></tr></thead>
+    <tbody>
+{{BOARD}}
+    </tbody>
+  </table>
+  <p><small>Every call in the committed Portal and trust-gate ledgers, recomputed by <code>andal card</code>. Raw and Andal are different calls of the same workloads, not paired samples. Measured 2026-12-17 to 12-19, mostly while Portal was saturated: this is a record of those nights, not a standing ranking.</small></p>
+
   <h2>Check it yourself, offline, without keys</h2>
 <pre>git clone {{REPO}} && cd andal
 uv venv --python 3.12 && uv pip install -e ".[dev]"
+# or just the tool: pip install {{REPO}}/releases/download/v0.2.1/andal-0.2.1-py3-none-any.whl
 andal demo                     # recomputes every live number above
 bash scripts/judge_check.sh    # every check in JUDGES.md, as a PASS/FAIL table</pre>
 

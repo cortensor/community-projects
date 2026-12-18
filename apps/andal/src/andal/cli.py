@@ -17,6 +17,8 @@ def cmd_gateway(args) -> int:
     cfg = G.load_config(args.config)
     if args.listen:
         cfg["listen"] = args.listen
+    if args.chaos:
+        cfg["chaos"], cfg["chaos_seed"] = args.chaos, args.chaos_seed
     server = G.serve(cfg)
     print(f"andal gateway on http://{cfg['listen']}/v1  ledger={cfg['ledger']}", flush=True)
     print("aliases: " + ", ".join(cfg["models"]) + "  (prefix raw/ for the unrepaired baseline)", flush=True)
@@ -286,6 +288,9 @@ def main(argv: list[str] | None = None) -> int:
 
     g = sub.add_parser("gateway", help="run the reliability gateway")
     g.add_argument("--listen", default=None)
+    g.add_argument("--chaos", type=float, default=0.0,
+                   help="replace this share of upstream attempts with a recorded Portal fault (test your agent)")
+    g.add_argument("--chaos-seed", type=int, default=0)
     g.set_defaults(fn=cmd_gateway)
 
     s = sub.add_parser("setup", help="write OpenMinion agents that use the gateway")

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # (evidence dir, summary key prefix, metric, row label, note)
 ROWS = [
     ("portal-oss-20b-t900", "portal/oss-20b", "delivered", "Cortensor Portal oss-20b", "upstream calls delivered as HTTP 200"),
+    ("portal-gemma4", "portal/gemma4", "delivered", "Cortensor Portal gemma4", "upstream calls delivered as HTTP 200"),
     ("claude-haiku-control-n3", "claude-haiku", "pass", "Claude Haiku 5.5 (control arm)", "tasks passed, 3 runs per task"),
     ("openrouter-gpt-oss-20b-n3", "gpt-oss-20b", "pass", "OpenRouter gpt-oss-20b", "tasks passed; stopped by provider 402s"),
 ]
