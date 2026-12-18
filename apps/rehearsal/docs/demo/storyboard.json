@@ -7,7 +7,7 @@
                "Does the answer follow the skill's own checks?"],
      "footer": "Cortensor Hackathon #5 · openminion==0.1.26 · github.com/Nailer/rehearsal"},
     {"type": "card", "title": "What you will see", "seconds": 7,
-     "lines": ["Real commands in a real terminal, recorded on 15 Dec 2026.",
+     "lines": ["Real commands in a real terminal, recorded on 15 and 18 Dec 2026.",
                "Long waits are shortened: the clock at the top right shows the real time.",
                "Captions were added afterwards. There is no sound."]},
 
@@ -43,12 +43,32 @@
        {"at": 4.1552, "hold": 8, "text": "This rehearsal failed, so admit refuses (exit code 1). We report every run as it came out: no lowered pass mark, no different judge."}
      ]},
 
-    {"type": "card", "title": "What it found in OpenMinion 0.1.26", "seconds": 14,
+    {"type": "card", "title": "A skill written to fit", "seconds": 8,
+     "lines": ["OpenMinion delivers about 120 tokens of a picked skill.",
+               "So we wrote one that fits: two steps and three one-line checks, 104 tokens in all.",
+               "Its own 8 practice requests, the same pass marks, the same judge."]},
+
+    {"type": "term", "file": "casts/5-replay-compact.cast", "title": "5 · a skill written to fit, replayed with no key", "max_idle": 1.0, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "This replays the live run of 16 Dec (Cerebras, gpt-oss-120b) of our short release-notes skill, through the real OpenMinion runtime: no key, no network."},
+       {"at": 52.545, "hold": 5, "text": "8 practice requests: 4 that should use the skill, and 4 that should not, two of them traps (a planning request, and standup notes that mention \"release notes\")."},
+       {"at": 66.2135, "hold": 8, "text": "The picker was right 8 of 8 times, both traps included, and the whole skill reached the model word for word."},
+       {"at": 66.214, "hold": 8, "text": "11 of 12 checks passed (92%; the pass mark is 75%). The one miss is real: the v2.4 notes kept the code name \"Project Falcon\"."},
+       {"at": 66.2145, "hold": 9, "text": "OpenMinion still swapped 2 answers for its canned reply (#719); Rehearsal graded what the model wrote. Verdict PASS. A second live run passed too."}
+     ]},
+
+    {"type": "term", "file": "casts/6-admit-compact.cast", "title": "6 · admit: a passing rehearsal switches the skill on", "max_idle": 1.5, "hold": 2,
+     "captions": [
+       {"at": 0.0, "text": "A replay that reproduced its recording counts as evidence, so admit switches the skill on: here in a throwaway OpenMinion home made for this recording."},
+       {"at": 17.952, "hold": 9, "text": "OpenMinion now lists the skill as verified, with the rehearsal report as its evidence. Doing this for real found a bug in our own admit, fixed in v0.1.2."}
+     ]},
+
+    {"type": "card", "title": "What it found in OpenMinion 0.1.26", "seconds": 16,
      "lines": ["A picked skill reaches the model as a ~120-token block; its Checks section is cut off (openminion#1184)",
                "`openminion skill test` says \"passed\" by default while its portable-format check fails (#1185)",
-               "The skill picker is not shown the front-matter `when_to_use` (#1186)",
-               "12 of 48 live answers were swapped for a canned reply (known: #719; our numbers added)",
-               "3 of 48 live answers reached the user as raw tool-call JSON (new; in docs/FINDINGS.md)", "",
+               "The picker is not shown `when_to_use` (#1186), and the result does not say which skill was picked (#1187)",
+               "15 of 64 live answers were swapped for a canned reply (known: #719; our numbers added)",
+               "3 of 64 reached the user as raw tool-call JSON (new: openminion#1219)", "",
                "Try it free: pip install -e .  then  rehearse check <your skill folder>"],
      "footer": "github.com/Nailer/rehearsal · MIT · built with Claude Code (disclosed in the README)"}
   ]

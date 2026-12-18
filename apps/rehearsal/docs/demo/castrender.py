@@ -318,10 +318,12 @@ def render(storyboard: Path, out: Path) -> None:
             img.save(path, compress_level=1)
             f.write(f"file '{path}'\nduration {secs:.4f}\n")
         f.write(f"file '{frames_dir / f'f{len(merged) - 1:06d}.png'}'\n")
+    total = sum(s for _, s, _ in merged)
+    # `-t`: the concat list must name the last frame twice, and ffmpeg then holds that frame for its duration
+    # again; without the cap, the closing card stayed on screen twice as long as the storyboard says.
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
                     "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-                    "-tune", "stillimage", "-movflags", "+faststart", str(out)], check=True)
-    total = sum(s for _, s, _ in merged)
+                    "-tune", "stillimage", "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)], check=True)
     shutil.rmtree(frames_dir, ignore_errors=True)
     print(f"wrote {out}: {total:.0f} s, {len(merged)} distinct frames", file=sys.stderr)
 

@@ -1,7 +1,7 @@
 # The demo video
 
-[`rehearsal-demo.mp4`](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4): 3 minutes 10 seconds, 1920×1080, no sound. GitHub only offers it
-as a download; [this link](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) plays it in the browser (the jsDelivr CDN serving the same file from
+[`rehearsal-demo.mp4`](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4): 4 minutes 13 seconds, 1920×1080, no sound. GitHub only offers it
+as a download; [this link](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4) plays it in the browser (the jsDelivr CDN serving the same file from
 this repo).
 
 ## What it shows
@@ -18,19 +18,25 @@ this repo).
    --provider cerebras`). 8 of 8 right picks and 7 of 12 checks passed (58%): still FAIL, because every
    plan had more than 5 checkpoints.
 4. **`rehearse admit` refuses it** (exit code 1): only a passing rehearsal can switch a skill on.
-5. A closing card with the findings filed upstream.
-
-The video was made before our first passing rehearsal (16 Dec, evening): a short `release-notes-compact`
-skill passed two live runs and `rehearse admit` switched it on. Those runs are not in the video; the first
-one's recording is in the repo and replays to PASS with no key (README, Quick start, step 2).
+5. **A skill written to fit passes, replayed with no key** (`rehearse replay examples/rehearsals/release-notes-compact.yaml
+   examples/recordings/release-notes-compact.jsonl`). A short card first says what the skill is: two steps and three
+   one-line checks, 104 tokens, so OpenMinion delivers all of it. The recorded live run of 16 Dec: 8 of 8 right picks,
+   the whole skill reached the model, 11 of 12 checks passed (the miss is real: "Project Falcon"), 2 answers swapped
+   for OpenMinion's canned reply, and verdict PASS.
+6. **`rehearse admit` switches it on**, with that replay's report as the evidence (a replay counts only when it
+   reproduced its recording with the same skill and plan). It ran in a throwaway OpenMinion home made for the
+   recording: `OPENMINION_HOME` and `OPENMINION_DATA_ROOT` pointed at an empty folder, which the screen does not
+   show. `openminion skill show` then lists the skill as `verified`.
+7. A closing card with the findings filed upstream.
 
 ## How it was made
 
-Every terminal scene is a real command, recorded on 15 Dec 2026 with
+Every terminal scene is a real command, recorded on 15 Dec 2026 (scenes 1–4) and 18 Dec 2026 (scenes 5–6) with
 [`castrec.py`](demo/castrec.py), which runs the command in a pseudo-terminal and saves an asciicast v2
 file ([`casts/`](demo/casts)). [`castrender.py`](demo/castrender.py) draws those recordings frame by
 frame and adds the title cards and captions from [`storyboard.json`](demo/storyboard.json). The only
-change to the footage is shortening waits: any pause longer than 1.5–2 seconds is cut to that length.
+change to the footage is shortening waits: any pause longer than 1–2 seconds (set per scene) is cut to that
+length.
 The live run took 10 minutes; the clock at the top right of each scene shows the real elapsed time.
 
 The recordings and the renderer are in the repo, so the video can be checked against them, or rebuilt
@@ -41,4 +47,5 @@ python docs/demo/castrender.py docs/demo/storyboard.json docs/demo/rehearsal-dem
 ```
 
 Scene 3's run is the one whose recording is in `examples/recordings/plan-checkpoints-revised.jsonl`;
-scene 2 replays `examples/recordings/plan-checkpoints.jsonl`.
+scene 2 replays `examples/recordings/plan-checkpoints.jsonl`. Scene 5 replays
+`examples/recordings/release-notes-compact.jsonl`, and scene 6 admits the report that replay wrote.

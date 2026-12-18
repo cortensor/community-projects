@@ -18,11 +18,11 @@ with the passing report attached as evidence.
 Built for Cortensor Hackathon #5 on `openminion==0.1.26`. MIT licensed. Entry: [DoraHacks BUIDL](https://dorahacks.io/build/54957) ·
 [community-projects PR #213](https://github.com/cortensor/community-projects/pull/213).
 
-**Demo video (3 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@2ec86b7/docs/demo/rehearsal-demo.mp4) (served from this repo by the
+**Demo video (4 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4) (served from this repo by the
 jsDelivr CDN; the file is [docs/demo/rehearsal-demo.mp4](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)). Real terminal recordings of a free
-check, a replayed live run, a live run of our revised skill and `admit` refusing it, with captions added
-afterwards. [docs/DEMO.md](docs/DEMO.md) says how it was made. The video predates our first PASS
-(below), so it shows `admit` refusing, not admitting.
+check, a replayed live run, a live run of our revised skill and `admit` refusing it, then the short skill
+that passes (replayed with no key) and `admit` switching it on, with captions added afterwards.
+[docs/DEMO.md](docs/DEMO.md) says how it was made.
 
 ## What it found
 
