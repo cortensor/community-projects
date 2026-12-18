@@ -10,7 +10,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 17 2026.
 6. Tests: 102 passing
 7. Findings: 22 numbered findings, F1 to F22
 8. Verifier: offline evidence verifier 23/23
-9. CI: run 109 green
+9. CI: run 113 green
 
 Repo, dashboard and Dora links are current. The dashboard is interactive.
 
