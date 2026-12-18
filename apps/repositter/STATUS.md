@@ -6,7 +6,7 @@ Updated Dec 17 2026.
 2. Tests: 102 passing
 3. Findings: 22 numbered findings, F1 to F22
 4. Verifier: offline evidence verifier 23/23
-5. CI: run 109 green
+5. CI: run 113 green
 6. Demo: https://youtu.be/s-pxa3iJuQ8
 7. Repo: https://github.com/Godson-droid/repositter
 8. Dashboard: https://godson-droid.github.io/repositter/
