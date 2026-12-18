@@ -56,6 +56,8 @@ python triage_queue.py --history examples/queue examples/assigned --json
 python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --check-prs --html today.html
 ```
 
+Keep redirected `--json` summaries outside the `--save` folder. Pass the folder of original issue captures to `--history`. The queue checks that history before contacting GitHub or requesting a model response.
+
 ### Who is already working on this?
 
 Run `python triage_queue.py --history examples/workflow` offline, or open the contributor queue and find **#1245**. One comment and zero claim signals can still mean work is in progress. Compare the [assignee's comment](https://github.com/openminion/openminion/issues/1245#issuecomment-7806224857) with [PR #1246](https://github.com/openminion/openminion/pull/1246). On [#1256](https://github.com/openminion/openminion/issues/1256#issuecomment-7809932375), the maintainer invited a specific reporter. [Cortensor installer #73](examples/workflow/issue-73.json) had zero comments and no owner but was already closed.

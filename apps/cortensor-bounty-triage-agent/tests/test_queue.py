@@ -23,6 +23,38 @@ def test_damaged_capture_reports_filename_without_payload(tmp_path, contents, de
     assert "Restore" in message and "private" not in message and str(tmp_path) not in message
 
 
+@pytest.mark.parametrize("kind", ["summary", "missing", "changed", "conflict"])
+def test_invalid_history_stops_before_live_calls(tmp_path, monkeypatch, capsys, kind):
+    async def unexpected(*args):
+        pytest.fail("History must be validated before live collection")
+
+    data = snapshot()
+    if kind == "summary":
+        data = {"queue": [], "manual_review": []}
+    elif kind == "missing":
+        data["runtime"] = None
+    elif kind == "changed":
+        data["report"]["summary"] = "unverified text"
+    else:
+        (tmp_path / "original.json").write_text(json.dumps(data), encoding="utf8")
+        data["issue"]["title"] = "different title"
+    (tmp_path / "bad.json").write_text(json.dumps(data), encoding="utf8")
+    dest = tmp_path / "new"
+    monkeypatch.setattr(q, "collect", unexpected)
+    monkeypatch.setattr(sys, "argv", [
+        "triage_queue.py", "--history", str(tmp_path), "--repo", "openminion/openminion",
+        "--issues", "1236", "--save", str(dest), "--json",
+    ])
+    with pytest.raises(SystemExit) as exc:
+        q.main()
+    out = capsys.readouterr()
+    assert exc.value.code == 2 and not dest.exists() and not out.out
+    assert "--history:" in out.err and "unverified text" not in out.err
+    assert ("Ambiguous" if kind == "conflict" else "bad.json") in out.err
+    if kind == "summary":
+        assert "queue summary" in out.err
+
+
 def test_order_independent():
     rows = q.rank([snapshot(327), snapshot(1218), snapshot(), snapshot()])
     assert [r["action"] for r in rows] == ["Investigate", "Coordinate", "Skip"]

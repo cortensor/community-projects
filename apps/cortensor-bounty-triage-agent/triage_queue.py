@@ -243,7 +243,23 @@ def load_records(folder):
     paths = sorted(folder.glob("*.json"))
     if not paths:
         raise ValueError(f"No JSON captures in {folder}")
-    return [read_evidence(p) for p in paths]
+    records = []
+    for path in paths:
+        data = read_evidence(path)
+        if isinstance(data, dict) and "queue" in data and "issue" not in data:
+            raise ValueError(
+                f"{path.name} is a queue summary. Keep --json output outside "
+                "the --save folder and use that folder as --history."
+            )
+        try:
+            inspect_record(data)
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
+            raise ValueError(
+                f"Cannot verify {path.name}. Restore the original issue capture "
+                "or use a complete --save folder."
+            ) from None
+        records.append(data)
+    return records
 
 
 def demo():
@@ -441,8 +457,14 @@ def main():
         elif not parent.is_dir() and parent not in save.parents:
             p.error("--html parent must exist or be created by --save")
     records, errors = [], []
-    for folder in args.history or []:
-        records.extend(load_records(folder))
+    try:
+        for folder in args.history or []:
+            records.extend(load_records(folder))
+        # Reject conflicting snapshots before any GitHub or model calls.
+        if args.history:
+            rows = rank(records)
+    except (ValueError, OSError) as exc:
+        p.error(f"--history: {exc}")
     if live:
         with redirect_stdout(sys.stderr):
             current, errors = asyncio.run(
@@ -461,7 +483,8 @@ def main():
         records.extend(current)
     elif not args.history:
         records = demo()
-    rows = rank(records)
+    if live or not args.history:
+        rows = rank(records)
     if args.html and not errors:
         from queue_view import render_queue
 
