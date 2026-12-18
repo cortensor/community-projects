@@ -1,4 +1,6 @@
 """Any-package mode: PyPI metadata, hash lines, the scan summary, the issue reader and the gate, all offline."""
+import urllib.error
+
 import pytest
 
 from fixwatch import extract, project, runner
@@ -29,6 +31,16 @@ def test_final_releases_in_order_without_yanked_or_empty_ones(demo):
 def test_a_name_that_is_not_a_package_never_reaches_the_network(name):
     with pytest.raises(SystemExit):
         project.from_pypi(name, get=lambda url: pytest.fail("asked PyPI"))
+
+
+@pytest.mark.parametrize("error, says", [(urllib.error.HTTPError("u", 404, "Not Found", {}, None), "check the name"),
+                                         (urllib.error.URLError("no network"), "cannot reach")])
+def test_a_mistyped_package_or_no_network_is_one_line(monkeypatch, error, says):
+    def fail(*a, **k):
+        raise error
+    monkeypatch.setattr(project.urllib.request, "urlopen", fail)
+    with pytest.raises(SystemExit, match=says):
+        project.from_pypi("clickk")
 
 
 def test_issue_url_must_be_a_github_issue():

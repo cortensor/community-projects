@@ -18,13 +18,15 @@ uv run fixwatch ask --issue 384
 ## The run
 
 <!-- runs -->
-Every run recorded with all the fixes below in place, in order:
+Every run recorded with the relay and the longer lease in place, in order. 3 of 5 were accepted:
 
 | Run | Model | Model calls | Time | Plain-code check |
 |---|---|---|---|---|
 | [01](runs/ask_384_oss-20b_01.json) | `oss-20b` | 4 | 250.3 s | REJECTED: the facts were right, but the SDK's closing call reworded the line and dropped the `#384:` the check looks for. The agent is now told to copy that line as it is |
 | [02](runs/ask_384_oss-20b_02.json) | `oss-20b` | 4 | 461.5 s | ACCEPTED |
 | [03](runs/ask_384_oss-20b_03.json) | `oss-20b` | 4 | 531.6 s | ACCEPTED |
+| [04](runs/ask_384_oss-20b_04.json) | `oss-20b` | 5 | 361.0 s | REJECTED: the SDK decided before answering that the question needed an exact date, then replaced the answer with "Missing exact-date evidence" |
+| [05](runs/ask_384_oss-20b_05.json) | `oss-20b` | 4 | 336.5 s | ACCEPTED |
 
 In run 02 (the one in the demo video) the model answered: `- #384: first wheel 0.1.12; accepted fix #405; BUG on 0.1.10 to 0.1.11`.
 <!-- /runs -->

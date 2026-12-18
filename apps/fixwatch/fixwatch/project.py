@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -17,8 +18,13 @@ FINAL = re.compile(r"\d+(\.\d+)*")  # no pre-, post- or dev releases: vkey does 
 
 
 def _get(url: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "fixwatch"}), timeout=60) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "fixwatch"}), timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"not found, check the name: {url}" if e.code == 404 else f"HTTP {e.code} from {url}") from None
+    except urllib.error.URLError as e:
+        raise SystemExit(f"cannot reach {url}: {e.reason}") from None
 
 
 @dataclass(frozen=True)
