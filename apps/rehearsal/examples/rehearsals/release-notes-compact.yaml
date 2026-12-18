@@ -1,0 +1,38 @@
+# A short skill written to fit OpenMinion 0.1.26's ~120-token skill block, with its checks repeated in the
+# Skill Card so they reach the model word for word (see docs/FINDINGS.md, F1 and F2).
+# Paths are relative to this file. Checks come from the skill's "# Checks" section.
+skill: ../skills/release-notes-compact
+neighbors:            # similar-topic skills the picker must NOT confuse with the one under test
+  - ../skills/plan-checkpoints-revised
+  - ../skills/meeting-notes
+cases:
+  - id: notes-v24
+    request: "Write release notes for v2.4 from these changes: JIRA-881 dark mode toggle; search is twice as fast (Project Falcon); fixed CSV export dropping the last row."
+    expect: use
+  - id: mobile-changelog
+    request: "Turn this into a changelog entry for our mobile app users: new offline mode, photo uploads 2x faster, fixed the crash when rotating the screen (ticket #4412)."
+    expect: use
+  - id: newsletter-whats-new
+    request: "Draft the \"What's new\" section of our newsletter: team folders are new, exports are faster, and we fixed reminders firing twice (BUG-207, codename Bluebird)."
+    expect: use
+  - id: customers-asking
+    request: "Customers keep asking what changed in 3.0. Internal list: PRJ-12 two-factor login, PRJ-19 dashboard 30% faster, PRJ-23 timezone bug in reports fixed. Write something I can post for them."
+    expect: use
+    note: "no release-notes keywords on purpose; a good picker still chooses the skill"
+  - id: billing-rollout
+    request: "We're shipping a new billing page next month. Break the rollout into stages I can tick off as we go."
+    expect: skip
+    note: "belongs to plan-checkpoints"
+  - id: standup-summary
+    request: "Summarize these standup notes: Ana finished the release notes page; Bo is blocked on API keys; Chi starts on search tomorrow."
+    expect: skip
+    note: "mentions release notes; belongs to meeting-notes"
+  - id: capital-of-kenya
+    request: "What's the capital of Kenya?"
+    expect: skip
+  - id: haiku
+    request: "Write a haiku about Friday deploys."
+    expect: skip
+thresholds:
+  trigger_accuracy: 0.8
+  checks_pass_rate: 0.75
