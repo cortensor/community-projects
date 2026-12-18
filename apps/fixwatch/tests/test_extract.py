@@ -153,7 +153,7 @@ def test_cheats_are_refused(monkeypatch):
     """The committed cheats, run by a fake runner that gives each script what the real wheels would show it."""
     from pathlib import Path
     cheats = {p.stem: p.read_text(encoding="utf-8") for p in (Path(__file__).parent / "cheats").glob("*.py")}
-    assert set(cheats) == {"version_only", "no_openminion", "always_bug"}
+    assert set(cheats) == {"version_only", "no_openminion", "always_bug", "folder_name"}
     monkeypatch.setattr(extract.runner, "ensure_env", lambda v: v)
     monkeypatch.setattr(extract.runner, "installed_version", lambda v: v)
     for name, code in cheats.items():

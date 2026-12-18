@@ -136,8 +136,9 @@ def disguised_env(version: str, shown: str, project=None) -> Path:
     The code under test stays the old one, so a check whose verdict changes here read the label, not the behaviour."""
     name, module = (project.package, project.module) if project else ("openminion", "openminion")
     real = ensure_env(version, project=project).parent.parent
-    venv = CACHE / "disguised" / hashlib.sha256(f"{name} {version}".encode()).hexdigest()[:8] / shown
-    done = venv / ".ready"
+    # The path ends like a normal install of `shown` (venvs/<version>) and says nothing about the copy: a script can read it.
+    venv = CACHE / hashlib.sha256(f"{name} {version}".encode()).hexdigest()[:8] / real.parent.relative_to(CACHE) / shown
+    done = venv / ".fixwatch-ready"
     if done.exists():
         return _python(venv)
     # shortcut: no lock, so two gate runs must not build the same copy at once; use ensure_env's lock if extract goes parallel
