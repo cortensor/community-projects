@@ -1,0 +1,91 @@
+{
+  "request_url": "https://api.cortensor.app/health",
+  "recorded_at": "2026-12-02T17:55:28.396394+00:00",
+  "status_code": 200,
+  "body": {
+    "status": "ok",
+    "service": "cortensor-api-gateway",
+    "environment": "prod",
+    "instance_id": "prod-redis-tokens-28180",
+    "usage_limit_basis": "tokens",
+    "quota_basis": "tokens",
+    "maintenance_mode": "off",
+    "data_path": "supabase_rest_rpc",
+    "router_capacity_mode": "redis",
+    "router_capacity": {
+      "mode": "redis",
+      "enabled": true,
+      "redis_configured": true,
+      "redis_target": "redis://127.0.0.1:6379/15",
+      "key_prefix": "portal:router-capacity:prod",
+      "lease_seconds": 900,
+      "wait_timeout_ms": 2000,
+      "tracked_session_count": 11,
+      "configured_session_capacities": {
+        "112": 1,
+        "114": 1,
+        "117": 1,
+        "172": 1,
+        "173": 1,
+        "113": 1,
+        "115": 1,
+        "118": 1,
+        "174": 1,
+        "175": 1,
+        "176": 1
+      }
+    },
+    "router_pools": [
+      "gemma4",
+      "oss-120b",
+      "oss-20b",
+      "qwen"
+    ],
+    "models": [
+      {
+        "alias": "gemma4",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 2",
+          "Pool route 4",
+          "Pool route 6",
+          "Pool route 11"
+        ],
+        "session_count": 4,
+        "capacity_state": "active_capacity"
+      },
+      {
+        "alias": "oss-120b",
+        "router_pool": "Managed router pool",
+        "routes": [],
+        "session_count": 0,
+        "capacity_state": "no_pinned_capacity"
+      },
+      {
+        "alias": "oss-20b",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 1",
+          "Pool route 3",
+          "Pool route 5",
+          "Pool route 9",
+          "Pool route 10"
+        ],
+        "session_count": 5,
+        "capacity_state": "active_capacity"
+      },
+      {
+        "alias": "qwen",
+        "router_pool": "Managed router pool",
+        "routes": [
+          "Pool route 12",
+          "Pool route 13"
+        ],
+        "session_count": 2,
+        "capacity_state": "active_capacity"
+      }
+    ],
+    "upstream_timeout_seconds": 420,
+    "upstream_precommit_timeout_seconds": 300
+  }
+}

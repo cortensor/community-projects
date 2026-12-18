@@ -1,0 +1,9 @@
+[Unit]
+Description=Publish the Night Shift status page to GitHub Pages
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=nightshift
+ExecStart=/bin/bash /home/nightshift/night-shift/deploy/publish-status.sh

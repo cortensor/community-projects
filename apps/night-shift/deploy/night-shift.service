@@ -1,0 +1,21 @@
+[Unit]
+Description=Cortensor Night Shift Unattended Agent Supervisor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nightshift
+WorkingDirectory=/home/nightshift/night-shift
+EnvironmentFile=/home/nightshift/night-shift/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/nightshift/night-shift/.venv/bin/night-shift --root /home/nightshift/night-shift supervise --duration-minutes 0 --collect-interval 900 --diag-interval 3600 --use-model --poll-watch --status-out docs/status
+Restart=always
+RestartSec=10
+MemoryMax=700M
+OOMPolicy=kill
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
