@@ -212,7 +212,7 @@ docker/           the images of the tools, and our own probe
 evals/            questions for the real models
 examples/         two small shops, broken on purpose
 tests/            92 tests
-docs/             architecture, the tools we tried, a script that reproduces an OpenMinion bug
+docs/             architecture, the tools we tried, scripts that reproduce three OpenMinion bugs
 ```
 
 ## Thanks and license

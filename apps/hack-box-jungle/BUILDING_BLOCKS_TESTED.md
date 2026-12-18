@@ -2,7 +2,7 @@
 
 OpenMinion 0.1.27 from PyPI, Python 3.12, Linux x86_64. Models through Cortensor Portal unless noted.
 
-Sixteen findings. Three were new, and we reported them with a script that reproduces each one with no key and no network: [#1272](https://github.com/openminion/openminion/issues/1272), [#1273](https://github.com/openminion/openminion/issues/1273) and [#1274](https://github.com/openminion/openminion/issues/1274). The others were already known, and we link the report.
+Sixteen findings. Three were new, and we reported them with a script that reproduces each one with no key and no network: [#1272](https://github.com/openminion/openminion/issues/1272), [#1273](https://github.com/openminion/openminion/issues/1273) and [#1274](https://github.com/openminion/openminion/issues/1274). Where a finding was already reported by someone else, we link that report. The rest is what we measured on Portal.
 
 | Block | How we used it | Result |
 |---|---|---|
@@ -14,13 +14,13 @@ Sixteen findings. Three were new, and we reported them with a script that reprod
 | `instructions` | The method and the safety rule | Cut short without a warning. See 1 |
 | `context.identity_budget` | Tried to fit longer instructions | Cannot go above the limit of the purpose; a larger value only changes how the sections share it. See 2 |
 | `task_update` | Added by the runtime to the first tool call | Gemma4 filled it wrong and the tool did not run. See 3 |
-| `brain.auto_fact_extraction` | Turned off | The switch works and saves one model call per turn |
+| `brain.auto_fact_extraction` | Turned off | The switch works and saves one model call per turn. Related: [#746](https://github.com/openminion/openminion/issues/746) |
 | Freshness check | Not chosen, runs by itself | Finished answers were lost behind it. We replaced the function. See 4 |
 | `cancel_event` | Stops the turn when the decision is saved | Works, but raises a plain `RuntimeError`. See 5 |
 | Closure judge | Not chosen, runs by itself | Can replace the model's answer. See 6 |
 | `ProviderError`, `TurnTimeoutError` | Another try, and then the report comes out without the AI | Works |
 | Portal setup preset | `openminion setup --provider cortensor-portal` | Works on the first try |
-| `provider_config_overrides` of a model connection | The timeout and the address of the provider | Not used when the provider has its own value. See 11 |
+| `provider_config_overrides` of a model connection | The timeout and the address of the provider | Used only when the run names that connection. A default run reads `providers.openai`. See 11 |
 | The entry prompt | Not chosen, written by the runtime | It names tools that the request does not offer. See 10 |
 | `providers.openai.max_tokens` | Left at 0 | Nothing is sent, so the model has no limit of ours. See 12 |
 | Memory, skills, delegation, approvals | Not used | Not tested |
@@ -89,7 +89,7 @@ requests to B (the provider):   4
 
 **14. `task_update.user_quote` costs Gemma4 a minute.** The schema asks for the user's words "verbatim". Gemma4 copied our whole message into the tool call: 1,144 characters of arguments, 613 completion tokens, 87 seconds. OSS-20B, on the same call, wrote 31 characters in 143 tokens. With a slow model, an optional field that asks for a copy is expensive. Related: [#719](https://github.com/openminion/openminion/issues/719).
 
-**15. A short question becomes a long prompt.** The same question costs 2,580 prompt tokens through OpenMinion and 203 when sent directly. The user text is sent twice (in the system message as `[TASK HEADER] query:` and as the user message), and the `Active state` JSON is cut in the middle of a string. Already known: [#619](https://github.com/openminion/openminion/issues/619), [#1074](https://github.com/openminion/openminion/issues/1074).
+**15. A short question becomes a long prompt.** The same question costs 2,580 prompt tokens through OpenMinion and 203 when sent directly. The user text is sent twice (in the system message as `[TASK HEADER] query:` and as the user message), and the `Active state` JSON is cut in the middle of a string. The size is already known: [#619](https://github.com/openminion/openminion/issues/619). We did not find a report for the repeated text or the cut JSON.
 
 **16. An answer that says 200 can be an error.** With `stream: true`, Portal sent this inside an HTTP 200 stream, after 31.5 seconds: `{"error":{"code":"router_v4_stream_incomplete","message":"Router V4 stream ended without a terminal frame."}}`. A client that only checks the status sees an empty answer. We did not test OpenMinion with streaming on Portal.
 
