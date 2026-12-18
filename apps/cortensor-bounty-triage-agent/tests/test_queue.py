@@ -22,6 +22,19 @@ def test_repository_release_label_redirects():
     assert row["action"] == "Verify release" and row["verdict"] == "GO"
 
 
+def test_feature_request_preserves_ownership_and_original_suggestion():
+    data = snapshot()
+    data["issue"]["labels"] = ["status:maintainer-investigation", "Enhancement"]
+    row = q.rank([data])[0]
+    assert row["action"] == "Coordinate"
+    assert "status:maintainer-investigation" in row["reason"]
+    assert "current version" in row["reason"]
+    assert row["summary"] == data["report"]["summary"]
+    assert row["verdict"] == data["report"]["verdict"]
+    data["issue"]["labels"] = ["enhancement", "status:awaiting-release"]
+    assert "Feature request" not in q.rank([data])[0]["reason"]
+
+
 def test_investigation_label():
     data = snapshot()
     data["issue"]["labels"] = ["status:maintainer-investigation"]

@@ -162,6 +162,13 @@ def inspect_record(data):
         row["discussion"] = discussion_links(item, row["url"])
     if "timeline" in data:
         row = apply_timeline(row, data["timeline"])
+    if row["action"] in ("Investigate", "Coordinate") and any(
+        label.casefold() == "enhancement" for label in labels
+    ):
+        row["reason"] += (
+            " Feature request. Check the current version's defaults and available"
+            " options before trying the model's suggested test."
+        )
     return stamp.astimezone(timezone.utc), row
 
 

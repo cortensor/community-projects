@@ -203,7 +203,19 @@ def main() -> None:
     overlap = load_records(ROOT / "overlap")
     additional = rank(overlap)
     suggestions = load_records(ROOT / "suggestions")
-    all_records = captures + overlap + suggestions
+    scope = load_records(ROOT / "scope")
+    cases = {row["number"]: row for row in rank(scope)}
+    if (
+        len(scope) != 2 or set(cases) != {1275, 1279}
+        or any(row["repo"] != "openminion/openminion" or row["action"] != "Coordinate"
+               or row["verdict"] != "NEEDS_INFO" for row in cases.values())
+        or "Feature request" not in cases[1279]["reason"]
+        or cases[1275]["timeline"]["references"] != [{"number": 1282, "state": "open"}]
+        or not any(link["url"].endswith("#issuecomment-7834072462")
+                   for link in cases[1275]["discussion"])
+    ):
+        raise ValueError("Unexpected scope evidence for #1275 or #1279")
+    all_records = captures + overlap + suggestions + scope
     ids = [d["runtime"]["turns"][-1]["run_id"] for d in all_records]
     if len(ids) != len(set(ids)):
         raise ValueError("Repeated final run ID across model captures")
@@ -215,6 +227,9 @@ def main() -> None:
         print(
             f"  {row['repo']} #{row['number']} | model {trail} | action {row['action']}"
         )
+    for number, row in sorted(cases.items()):
+        print(f"Scope #{number} | {row['action']} | {row['reason']}")
+        print("  Model suggestion |", row["summary"])
     check_decisions(rows, overlap)
     check_assignment_pairs(rows)
     check_suggestions(load_records(ROOT / "assigned"), suggestions)
