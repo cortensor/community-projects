@@ -58,11 +58,13 @@ def test_recover_after_timeline_timeout(tmp_path, monkeypatch):
         ("comments", 2),
     ],
 )
-def test_changed_snapshot_is_not_reused(key, changed, monkeypatch):
+def test_changed_snapshot_is_not_reused(key, changed, monkeypatch, tmp_path):
     fresh = example()["issue"]
     fresh[key] = changed
     monkeypatch.setattr(q, "fetch_github_issue", lambda *args: fresh)
-    assert q.reusable_record(q.ROOT / "overlap", REPO, 418) is None
+    pending = tmp_path / "issue-418.pending"
+    assert q.reusable_record(q.ROOT / "overlap", REPO, 418, pending=pending) is None
+    assert not pending.exists()
 
 
 def test_bad_prior_report_cannot_trigger_lookup(tmp_path, monkeypatch):
@@ -225,3 +227,51 @@ def test_issue_specific_error_does_not_pause_other_issues(tmp_path, monkeypatch)
     monkeypatch.setattr(q, "run_triage_with_details", run)
     rows, errors = asyncio.run(q.collect(REPO, [17, 418], tmp_path / "batch"))
     assert len(rows) == 1 and [e["number"] for e in errors] == [17]
+
+
+def test_repeated_resume_after_quota_preserves_unchecked_answers(tmp_path, monkeypatch):
+    repo = "openminion/openminion"
+    numbers = [1268, 1269, 1270]
+    source = tmp_path / "source"
+    source.mkdir()
+    cases = {
+        x["issue"]["issue_number"]: x
+        for x in q.demo()
+        if x["issue"]["issue_number"] in numbers
+    }
+    for n, record in cases.items():
+        (source / f"issue-{n}.json").write_text(json.dumps(record))
+    reads = []
+    turns = []
+
+    def lookup(repo, n):
+        reads.append(n)
+        if reads == [1268, 1269]:
+            request = httpx.Request(
+                "GET", "https://api.github.com/repos/openminion/openminion/issues/1269"
+            )
+            httpx.Response(429, request=request).raise_for_status()
+        return cases[n]["issue"]
+
+    async def model(repo, n):
+        turns.append(n)
+        return cases[n]
+
+    monkeypatch.setattr(q, "fetch_github_issue", lookup)
+    monkeypatch.setattr(q, "fetch_timeline", lambda repo, n: cases[n]["timeline"])
+    monkeypatch.setattr(q, "run_triage_with_details", model)
+    partial = tmp_path / "partial"
+    rows, errors = asyncio.run(q.collect(repo, numbers, partial, True, source))
+    assert reads == numbers[:2] and len(rows) == 1
+    assert [e["error"] for e in errors] == ["HTTPStatusError", "Deferred"]
+    with pytest.raises(ValueError):
+        q.load_records(partial)
+    final = tmp_path / "final"
+    rows, errors = asyncio.run(q.collect(repo, numbers, final, True, partial))
+    assert turns == []
+    assert not errors and reads == numbers[:2] + numbers
+    assert rows == [cases[n] for n in numbers]
+    for n in numbers[1:]:
+        saved = json.loads((partial / f"issue-{n}.pending").read_text())
+        assert "timeline" not in saved
+        assert json.loads((source / f"issue-{n}.json").read_text()) == cases[n]

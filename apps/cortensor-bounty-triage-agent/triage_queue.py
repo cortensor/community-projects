@@ -190,8 +190,14 @@ def demo():
     return records
 
 
-def reusable_record(source, repo, n):
-    """Verify the recorded model result and re-read all decision inputs."""
+def save_checkpoint(pending, data):
+    temporary = pending.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
+    temporary.replace(pending)
+
+
+def reusable_record(source, repo, n, *, pending=None, deferred=False):
+    """Keep validated answers recoverable until GitHub confirms their freshness."""
     for suffix in ("pending", "json"):
         path = source / f"issue-{n}.{suffix}"
         if not path.is_file():
@@ -201,14 +207,21 @@ def reusable_record(source, repo, n):
         issue = saved["issue"]
         if (issue["repo"].casefold(), issue["issue_number"]) != (repo.casefold(), n):
             raise ValueError("Resume source belongs to another issue")
+        # An interrupted refresh must not lose the only copy in the new batch.
+        saved.pop("timeline", None)
+        saved = compact(saved)
+        if pending is not None:
+            save_checkpoint(pending, saved)
+        if deferred:
+            return None
         fresh = fetch_github_issue(repo, n)
         if any(
             k not in issue or k not in fresh or fresh[k] != issue[k] for k in FIELDS
         ):
+            if pending is not None:
+                pending.unlink()
             return None
-        # Keep the original inference timestamp. A prior timeline is never current.
-        saved.pop("timeline", None)
-        return compact(saved)
+        return saved
     return None
 
 
@@ -249,9 +262,17 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
         stage = "GitHub or model request failed"
         try:
             data = None
-            if resume is not None and not github_block:
+            pending = folder / f"issue-{n}.pending"
+            if resume is not None:
                 stage = "Could not verify the previous record against GitHub"
-                data = await asyncio.to_thread(reusable_record, resume, repo, n)
+                data = await asyncio.to_thread(
+                    reusable_record,
+                    resume,
+                    repo,
+                    n,
+                    pending=pending,
+                    deferred=bool(github_block),
+                )
             if data is None:
                 # A valid checkpoint needs GitHub but no new model request.
                 pause = github_block or model_block
@@ -274,15 +295,13 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
             inspect_record(data)
             if check_prs:
                 stage = "Could not save the verified checkpoint"
-                pending = folder / f"issue-{n}.pending"
-                temporary = pending.with_suffix(".tmp")
-                temporary.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
-                temporary.replace(pending)
+                if not pending.exists():
+                    save_checkpoint(pending, data)
                 stage = "GitHub timeline unavailable or incomplete"
                 data["timeline"] = await asyncio.to_thread(fetch_timeline, repo, n)
                 inspect_record(data)
         except Exception as exc:
-            github_block = quota_notice(exc)
+            github_block = github_block or quota_notice(exc)
             failure = provider_pause(exc)
             if failure:
                 model_block = failure
