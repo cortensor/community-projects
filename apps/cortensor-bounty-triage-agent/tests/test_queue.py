@@ -9,6 +9,20 @@ def snapshot(n=1236):
     return json.loads((q.ROOT / f"issue-{n}.json").read_text(encoding="utf8"))
 
 
+@pytest.mark.parametrize(
+    "contents, detail",
+    [(b'{"private":', "line 1, column 12"), (b"private\xff", "Invalid UTF-8")],
+)
+def test_damaged_capture_reports_filename_without_payload(tmp_path, contents, detail):
+    path = tmp_path / "issue-1279.json"
+    path.write_bytes(contents)
+    with pytest.raises(ValueError) as error:
+        q.load_records(tmp_path)
+    message = str(error.value)
+    assert path.name in message and detail in message
+    assert "Restore" in message and "private" not in message and str(tmp_path) not in message
+
+
 def test_order_independent():
     rows = q.rank([snapshot(327), snapshot(1218), snapshot(), snapshot()])
     assert [r["action"] for r in rows] == ["Investigate", "Coordinate", "Skip"]

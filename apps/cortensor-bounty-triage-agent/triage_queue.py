@@ -217,6 +217,22 @@ def rank(records):
     )
 
 
+def read_evidence(path):
+    """Identify a damaged capture without printing the payload or local home path."""
+    name = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Invalid JSON in {name} at line {exc.lineno}, column {exc.colno}. "
+            "Restore the original file and retry."
+        ) from None
+    except UnicodeDecodeError:
+        raise ValueError(
+            f"Invalid UTF-8 in {name}. Restore the original file and retry."
+        ) from None
+
+
 def load_records(folder):
     if (folder / ".in-progress").exists() or any(folder.glob("*.pending")):
         raise ValueError(f"Unfinished batch in {folder}. Resume into a fresh folder.")
@@ -227,16 +243,16 @@ def load_records(folder):
     paths = sorted(folder.glob("*.json"))
     if not paths:
         raise ValueError(f"No JSON captures in {folder}")
-    return [json.loads(p.read_text(encoding="utf-8-sig")) for p in paths]
+    return [read_evidence(p) for p in paths]
 
 
 def demo():
     records = [
-        json.loads((ROOT / f"issue-{n}.json").read_text(encoding="utf8"))
+        read_evidence(ROOT / f"issue-{n}.json")
         for n in (1218, 1236, 327)
     ] + load_records(ROOT / "queue")
 
-    refs = json.loads((ROOT / "pr-references.json").read_text(encoding="utf8"))
+    refs = read_evidence(ROOT / "pr-references.json")
     # The timeline observations were made after the model captures.
     latest = {}
     for data in records:
@@ -268,7 +284,7 @@ def reusable_record(source, repo, n, *, pending=None, deferred=False):
         path = source / f"issue-{n}.{suffix}"
         if not path.is_file():
             continue
-        saved = json.loads(path.read_text(encoding="utf-8-sig"))
+        saved = read_evidence(path)
         inspect_record(saved)
         issue = saved["issue"]
         if (issue["repo"].casefold(), issue["issue_number"]) != (repo.casefold(), n):
