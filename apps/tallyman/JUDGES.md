@@ -28,12 +28,15 @@
    the second pass, so the improvement is visible.
 
 5. **Check the findings.** [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md) lists what broke while building, with
-   upstream issue numbers. The three new reports have one-minute reproductions that need no model:
+   upstream issue numbers. Four new reports (openminion #1224, #1225, #1226, #1292) have one-minute reproductions
+   that need no model, and the fix for #1224 is draft PR
+   [openminion#1291](https://github.com/openminion/openminion/pull/1291):
 
    ```bash
    python repro/storage_path_absolute.py
    python repro/power_user_scope.py
-   python repro/mcp_stdio_windows.py   # on Windows
+   python repro/mcp_stdio_windows.py              # on Windows
+   python repro/mcp_stdio_systemroot_windows.py   # on Windows, with the #1291 change
    ```
 
 6. **See an OpenMinion agent use it.** [`docs/mcp-demo.md`](docs/mcp-demo.md): an OpenMinion agent connects to

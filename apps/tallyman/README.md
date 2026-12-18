@@ -158,6 +158,17 @@ openminion mcp add tallyman --trusted --approval-mode never --cwd /path/to/tally
 Details, including what did not work: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md) and
 [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md).
 
+## Findings for OpenMinion
+
+Building and running Tallyman turned up four new OpenMinion bugs, each with a reproduction under `repro/` that
+needs no model: no stdio MCP server works on Windows ([#1224](https://github.com/openminion/openminion/issues/1224),
+fix in draft PR [#1291](https://github.com/openminion/openminion/pull/1291)), an approved `POWER_USER` tool is still
+denied ([#1225](https://github.com/openminion/openminion/issues/1225)), `setup` pins an absolute session database
+path ([#1226](https://github.com/openminion/openminion/issues/1226)), and on Windows a stdio server starts without
+`SystemRoot` ([#1292](https://github.com/openminion/openminion/issues/1292)). [`WHAT_WE_LEARNED.md`](WHAT_WE_LEARNED.md)
+also covers the runtime settings an unattended SDK app needs, what 68 agent-written probes taught us, and a first run
+against Cortensor Portal.
+
 ## Honest limits
 
 - A probe is written by a model. The negative control rejects probes that cannot see the defect, and a

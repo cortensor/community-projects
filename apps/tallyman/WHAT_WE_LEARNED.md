@@ -52,7 +52,7 @@ generated config made every slot write to the first root's database, and two slo
 id blocked each other with `RuntimeSessionTurnBusyError`. A clean reproduction with the `echo` provider writes
 38 session rows into root A while root B gets no database ([`repro/storage_path_absolute.py`](repro/storage_path_absolute.py)). Our workaround is `config.retarget()`.
 
-## 4. No stdio MCP server works on Windows — reported as #1224, fix prepared
+## 4. No stdio MCP server works on Windows — reported as #1224, fix in draft PR #1291
 
 Tallyman serves its verdicts over MCP. `openminion mcp test tallyman` failed on Windows with
 `OSError: [WinError 10038] An operation was attempted on something that is not a socket`. The stdio transport
@@ -74,7 +74,7 @@ refuse inside the tool, not through the approval path. We learned that by losing
 After the report (#1224) the maintainer asked for a bounded proposal covering stop/restart, EOF, partial frames,
 timeouts, child exit, stderr, pending request ids and cleanup without unbounded buffering. The branch now bounds the
 reader's queue to 16 chunks with a stop event, keeps EOF final, and has seven tests that exercise the thread path on
-any OS ([branch](https://github.com/RaYYeR220/openminion/tree/fix/mcp-stdio-windows-reader)). OpenMinion's own
+any OS (draft PR [#1291](https://github.com/openminion/openminion/pull/1291), opened for review under the maintainer's hold). OpenMinion's own
 `tests/mcp` suite on Windows: 44 failed and 3 errors on `dev` before the change, 394 passed and 1 failed after it.
 The remaining test also fails on Linux here (an optional graph package is not installed), but on Windows it stops
 one step earlier, at the next Windows wall.
@@ -84,7 +84,8 @@ default inherits nothing, so on Windows the child has no `SystemRoot`. A Python 
 official MCP Python SDK does, then dies at `import _overlapped` with `WinError 10106` ("The requested service
 provider could not be loaded or initialized"). A child with only `PATH` fails; adding `SYSTEMROOT` fixes it.
 Workaround: `inherit_env_allowlist: ["SYSTEMROOT"]` in the server's `stdio_sandbox`. Python's `subprocess`
-documentation already says an explicit `env` on Windows must carry a valid `SystemRoot`.
+documentation already says an explicit `env` on Windows must carry a valid `SystemRoot`. Reported as #1292
+([`repro/mcp_stdio_systemroot_windows.py`](repro/mcp_stdio_systemroot_windows.py)).
 
 ## 5. Follow-up turns and small models
 
