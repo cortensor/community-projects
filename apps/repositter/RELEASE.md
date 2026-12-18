@@ -5,13 +5,13 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 18 2026.
 1. Repository: https://github.com/Godson-droid/repositter
 2. Hosted dashboard, the default route: https://repositter-classify.onrender.com
 3. Pages dashboard: https://godson-droid.github.io/repositter/
-4. Demo video: https://youtu.be/s-pxa3iJuQ8
+4. Hosted demo video: https://youtu.be/-1R9VBXWsZA
 5. DoraHacks BUIDL 51339: https://dorahacks.io/build/51339
 6. Community PR 224: https://github.com/cortensor/community-projects/pull/224
 7. SDK: `openminion==0.1.27`
 8. Tests: 617 collected
 9. Verifier: offline evidence verifier 28/28
-10. CI: run 133 green, deploy run 46 green, Pages run 52 green
+10. CI: run 135 green, deploy run 46 green, Pages run 52 green
 11. Probes: live probe suite 108/108
 12. Findings: 22 findings, F1 to F22
 
