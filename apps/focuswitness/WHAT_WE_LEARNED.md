@@ -1,0 +1,7 @@
+# What we learned using OpenMinion 0.1.26
+
+1. **Give adapters a provider-owned metadata path.** The key-free `python -m probes.sdk_signature` test compared signed and unsigned synthetic calls. The tested compatibility serializer preserved call IDs, arguments and results while dropping the signature marker. FocusWitness keeps native Gemini parts in memory and correlates tool responses by call ID. An opaque adapter field with a round-trip test would make that boundary easier to implement.
+2. **Report tool effects, output validation and application grounding separately.** A tool body completed in the controlled matrix before malformed terminal JSON failed SDK validation. A genuine inline-schema probe returned a typed answer with a wrong ID. More granular diagnostics would help callers retain evidence and identify the failed boundary.
+3. **Expose a clear budget for tool messages.** In the controlled size comparison, truncation removed the trailing marker at 1,400 and 2,400 characters. Short structured pages preserved it. A documented byte budget and an explicit continuation field would make truncation easier to handle.
+
+The results describe the tested SDK paths and conditions. The project claims no acknowledged upstream issue or submitted fix PR. [Full findings and links to public reproductions](https://github.com/saurabhduhariya/FocusWitness/blob/7be53145cb9a566f2ea89e99f8f0a694653375a8/WHAT_WE_LEARNED.md)
