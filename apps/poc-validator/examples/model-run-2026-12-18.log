@@ -1,0 +1,31 @@
+=== PoC Validator — Cortensor Hackathon #5 ===
+Real model-backed run via OpenMinion 0.1.22 (GLM-5.3-Flash)
+UTC 2026-12-18 (two runs, approval typed yes by operator)
+
+--- Case 1: reflected XSS report (expect CONFIRMED) ---
+
+[approval requested]
+tool=run_poc id=call-62bb30c8-1471-4588-8c04-11003fd68c8e args={'poc_path': 'demo/poc_xss.py'}
+Allow this exact action? [yes/no] 
+Claim: Reflected XSS in GET /search?q=<term>: the q parameter is reflected in the response HTML without escaping, allowing an attacker to inject arbitrary script that runs in a victim's browser.
+Severity (model-proposed): high
+Model verdict: confirmed
+App check (expected effect in PoC output): CONFIRMED
+--- PoC output ---
+REFLECTED
+
+--- Case 2: claimed SQLi report (expect NOT CONFIRMED) ---
+
+[approval requested]
+tool=run_poc id=call-8cab778a-67a9-4e2c-b14c-0cde1557c8ca args={'poc_path': 'demo/poc_sqli.py'}
+Allow this exact action? [yes/no] 
+Claim: SQL injection in GET /user via the id parameter (' OR 1=1 --) returns all users
+Severity (model-proposed): critical
+Model verdict: not confirmed
+App check (expected effect in PoC output): NOT CONFIRMED
+--- PoC output ---
+NOT LEAKED (request failed: HTTP Error 404: Not Found)
+
+--- Offline tests ---
+....... [100%]
+7 passed
