@@ -95,7 +95,15 @@ We reproduced two previously reported configuration problems on Windows with Pyt
   4. Line 60 immediately rejects it:
      `ConfigError: Legacy 'agent' top-level block is no longer supported. Move fields to 'runtime.*' (system-wide) or 'agents.<id>.*' (per-agent).`
 - **Impact**: New SDK users hit a contradictory dead-end loop during initial setup.
-- **Proposed Fix**: Update line 89 in `payload.py` to direct users to `agents.<id>.provider` and `providers.<name>`. See ready-to-apply patch: `patches/0001-fix-legacy-provider-error-message.patch`.
+- **Upstream work.** [Issue #1066](https://github.com/openminion/openminion/issues/1066) and [PR #1067 by tunansong06-png](https://github.com/openminion/openminion/pull/1067) cover the diagnostic correction. Our [local comparison](patches/0001-fix-legacy-provider-error-message.patch) illustrates how line 89 could point to `agents.<id>.provider` and `providers.<name>`. It is separate from our merged contribution on #875.
+
+The comparison uses installed-package paths. The OpenMinion source checkout adds a `src/` directory. To check the diff without modifying any files, run the following from the OpenMinion checkout root, replacing the example path with your local path to this project.
+
+```bash
+git apply --check --directory=src "/path/to/cortensor-bounty-triage-agent/patches/0001-fix-legacy-provider-error-message.patch"
+```
+
+The check passed against [the parser at fb0095b](https://github.com/openminion/openminion/blob/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d/src/openminion/base/config/parser/payload.py#L89). It checks the file path and surrounding lines only. Case 3 above demonstrates the actual runtime behavior.
 
 ---
 
