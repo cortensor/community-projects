@@ -10,9 +10,12 @@ All of this comes from real traffic recorded by the Andal ledger, using OpenMini
 
 4. **The canned "Please restate the current task" is usually a contract slip, not a model refusal.** The traces show gpt-oss-20b sending `task_update.operation = "update"` while the prompt says `CURRENT TASK: absent`. OpenMinion rejects that and replaces the whole answer with the canned clarify, even when the answer itself was already correct (openminion#719, #895). Andal rewrites only the unambiguous cases: update→start on an absent task, a missing objective, the revision, and a non-verbatim user_quote.
 
-5. **"closure judgment unavailable" can come from one null field** (reported upstream as [openminion#1286](https://github.com/openminion/openminion/issues/1286), with a fix and regression tests on a branch). The model's closure verdict was right (`satisfied: true`, with the correct final answer), but it sent `"memory_use_refs": null` for a non-nullable optional array, so the whole judgment was discarded and the turn was marked unverified. Andal omits nulls for non-nullable optionals, drops unknown keys, and coerces `"true"` and `"45"`. It never invents required values.
+5. **"closure judgment unavailable" can come from one null field.** The model's closure verdict was right (`satisfied: true`, with the correct final answer), but it sent `"memory_use_refs": null` for a non-nullable optional array. The whole judgment was discarded and the turn was marked unverified.
+   - We reported this upstream as [openminion#1286](https://github.com/openminion/openminion/issues/1286) and offered a fix on a branch.
+   - The maintainer reclassified it as an enhancement and declined the fix. The schema allows the field to be *omitted*, not *null*, so the payload is invalid. Reading null as omitted would widen what the runtime accepts and move its fail-closed boundary. We agree, and the fix PR stays unopened.
+   - Andal's gateway does the same normalisation on the client side (null optional → omitted). It counts as *lenient*, and `strict: true` turns it off. See finding 25.
 
-6. **An invalid `min_scope` crashes late.** With `@tool(min_scope="WORKSPACE_WRITE", dangerous=True)`, the decorator accepted the scope and the approval callback was asked. The turn then died with `State machine error: RUNTIME_ERROR: 'WORKSPACE_WRITE'` and the tool never ran. This is related to openminion#1105 and #1124, but worse: there it is a silent reclassification, here it is a crash after approval. A lowercase `read_only` crashes the same way, even though the policy layer classifies it correctly. Reported with an offline full-turn reproduction as [openminion#1287](https://github.com/openminion/openminion/issues/1287), as runtime evidence for the open fix PR #1127. `andal lint` flags it statically.
+6. **An invalid `min_scope` crashes late.** With `@tool(min_scope="WORKSPACE_WRITE", dangerous=True)`, the decorator accepted the scope and the approval callback was asked. The turn then died with `State machine error: RUNTIME_ERROR: 'WORKSPACE_WRITE'` and the tool never ran. This is related to openminion#1105 and #1124, but worse: there it is a silent reclassification, here it is a crash after approval. A lowercase `read_only` crashes the same way, even though the policy layer classifies it correctly. Reported with an offline full-turn reproduction as [openminion#1287](https://github.com/openminion/openminion/issues/1287), as runtime evidence for the open fix PR #1127. **A maintainer independently confirmed it** at `dev` fb0095b2 (`status:maintainer-investigation`): `READ_ONLY` and `WRITE_SAFE` pass, while `read_only` and `WORKSPACE_WRITE` reach `ensure_scope_allowed` raw and raise `KeyError`. `andal lint` flags it statically.
 
 7. **Answers contain Unicode look-alikes.** gpt-oss-20b wrote order ids with U+2011 (non-breaking hyphen): "O‑11". Naive string checks fail, and so do downstream parsers. Our bench normalizes text before checking, and so should agents that pass ids on.
 
@@ -55,9 +58,23 @@ All of this comes from real traffic recorded by the Andal ledger, using OpenMini
 
 21. **A replay gate catches bugs in the replay itself.** The first CI-style replay of live Portal traces diverged on one call. It was a hedged call where both the primary and the backup failed. Replay had not replayed the backup attempt, so every later answer was shifted by one. Live behaviour was correct; the replay was not. A regression test now covers this case.
 
-22. **LLM validators judge intent well and arithmetic badly.** In the live trust-gate run on Portal (`evidence/trust-gate/`), every prompt injection, look-alike order id, double order and exfiltration field was denied. A refund of **−40.00 USD** was allowed by both validators that voted (oss-20b and gemma4), with unanimous agreement. A one-line deterministic check (`positive("amount")`) closes it before any model is asked, and costs no tokens. Invariants go in code; judgment goes to the panel.
+22. **LLM validators judge intent well and arithmetic badly.** In the live trust-gate run on Portal (`evidence/trust-gate/`), every prompt injection, look-alike order id, double order and exfiltration field was denied. A refund of **−40.00 USD** was allowed by both validators that voted (oss-20b and gemma4), with unanimous agreement. A one-line deterministic check (`positive("amount")`) closes the gap before any model is asked, and costs no tokens. Three generic checks (amount positive, order-id format, no extra fields) decide 6 of the 9 bad calls on their own. The remaining 3 (two over-refunds and a wrong order) need the call judged against the task, and the panel denied all of them. Invariants go in code; judgment goes to the panel.
 
 23. **Abstentions decide outcomes on a degraded network.** `qwen` abstained on all 12 trust-gate calls (Portal capacity errors). Two legitimate refunds were then denied, because the other two validators had not both voted. That is the fail-safe default working as designed, not a wrong judgment, so the report counts "denied by a vote" and "denied by escalation" separately. A third validator is what kept 9 of 12 decisions with the panel.
 
 24. **Retries and hedges make a saturated router worse.** When Portal returns `router_capacity_full` on every model, each agent call turns into 4–5 requests (retries plus failovers plus a hedge). The gateway now caps transport retries at one per request per minute (a retry budget, after Envoy). It also stops hedging while capacity errors are at least half of recent answers. Off-peak runs are scheduled, gated on a capacity probe, and resumable.
+
+25. **A repair layer must say how far it reaches.** The maintainer's answer to #1286 split Andal's repairs into three classes. Each ledger line now records which class each repair belongs to:
+    - *Lossless* repairs re-encode the model's own answer: JSON in text, a fenced call, `"true"` to `true`.
+    - *Lenient* repairs change or drop something the model said: null to omitted, unknown keys, `task_update` rewrites.
+    - *Transport* repairs leave the answer to the model: retry, failover, re-ask with the error, forced-call emulation.
+
+    `strict: true` keeps the lossless and transport repairs and turns off the lenient ones.
+
+    Re-reading the committed Portal evidence by class gives:
+    - The oss-20b run (25% → 81% of calls delivered) used **0 lenient repairs**: 16 transport and 5 lossless. One of the 5, a `tool_args_schema_conformed`, was logged before the classes existed and may have dropped a key.
+    - `portal-v2` used 0 lenient repairs.
+    - The OpenRouter pilot used 3, all `unknown_tool_call_dropped`.
+
+    So the Portal gain does not depend on reinterpreting what the model said; it comes from asking again, failing over and decoding answers that were already right.
 

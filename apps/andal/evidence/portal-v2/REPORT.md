@@ -40,3 +40,11 @@ Tokens and wall-clock seconds spent per *passed* task (all calls of the arm, fai
 | Model | Repairs applied (andal) | Would repair (raw) |
 |---|---|---|
 | portal/oss-20b | retry:upstream_tool_contract: 2, retry:network: 2, failover:portal/qwen: 2, retry:http_503: 2, forced_tool_emulated: 1, forced_tool_call_from_content: 1, failover:portal/gemma4: 1, failover:portal/oss-20b: 1 | retry:network: 5, retry:http_503: 4, retry:upstream_tool_contract: 1 |
+
+### How far the repairs reach
+
+*Lossless* re-encodes the model's own answer. *Lenient* changes or drops something it said, a policy choice OpenMinion's maintainers do not make in the runtime (openminion#1286); `strict: true` turns it off. *Transport* (retry, failover, re-ask, emulation) leaves the answer to the model.
+
+| Model | lossless | lenient | transport |
+|---|---|---|---|
+| portal/oss-20b | 1 | 0 | 11 |

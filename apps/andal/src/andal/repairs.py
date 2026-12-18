@@ -348,6 +348,8 @@ def wants_json(request: dict) -> bool:
 
 
 SCHEMA_CONFORMED = "tool_args_schema_conformed"
+NULL_OMITTED = "tool_args_null_omitted"
+EXTRA_DROPPED = "tool_args_extra_dropped"
 
 
 def _types(prop: dict) -> set[str]:
@@ -384,7 +386,8 @@ def _deref(schema, root: dict):
     return schema if isinstance(schema, dict) else {}
 
 
-def conform_args(args: dict, schema: dict, root: dict | None = None) -> dict:
+def conform_args(args: dict, schema: dict, root: dict | None = None, strict: bool = False,
+                 notes: set | None = None) -> dict:
     """Make arguments satisfy the offered JSON schema where the fix is certain.
 
     * optional property sent as null but not nullable -> omitted (its default applies)
@@ -392,7 +395,11 @@ def conform_args(args: dict, schema: dict, root: dict | None = None) -> dict:
     * "true"/"45"/"1.5" strings for boolean/integer/number properties -> coerced
     * the same rules inside nested objects and arrays of objects (``$ref`` followed)
     Required properties are never invented.
+
+    The first two change what the model said (lenient); ``strict`` keeps them as sent, so the
+    runtime's own validation decides. Coercion only re-types what the model already said.
     """
+    notes = notes if notes is not None else set()
     root = root if root is not None else schema
     schema = _deref(schema, root)
     props = schema.get("properties") or {}
@@ -401,20 +408,22 @@ def conform_args(args: dict, schema: dict, root: dict | None = None) -> dict:
     for key, value in args.items():
         prop = props.get(key)
         if prop is None:
-            if schema.get("additionalProperties") is False:
+            if schema.get("additionalProperties") is False and not strict:
+                notes.add(EXTRA_DROPPED)
                 continue
             out[key] = value
             continue
         prop = _deref(prop, root)
         types = _types(prop)
-        if value is None and key not in required and "null" not in types:
+        if value is None and key not in required and "null" not in types and not strict:
+            notes.add(NULL_OMITTED)
             continue
         if isinstance(value, dict) and _deref(prop, root).get("properties"):
-            out[key] = conform_args(value, prop, root)
+            out[key] = conform_args(value, prop, root, strict, notes)
             continue
         items = _deref(prop.get("items"), root) if isinstance(value, list) else {}
         if items.get("properties"):
-            out[key] = [conform_args(v, items, root) if isinstance(v, dict) else v for v in value]
+            out[key] = [conform_args(v, items, root, strict, notes) if isinstance(v, dict) else v for v in value]
             continue
         out[key] = _coerce(value, types) if types else value
     return out
@@ -429,9 +438,10 @@ def _schemas(request: dict) -> dict[str, dict]:
     return out
 
 
-def repair_schema_args(request: dict, msg: dict) -> bool:
+def repair_schema_args(request: dict, msg: dict, strict: bool = False) -> list[str]:
+    """Conform every tool call's arguments; returns the repair ids that applied."""
     schemas = _schemas(request)
-    changed = False
+    changed, notes = False, set()
     for call in msg.get("tool_calls") or []:
         fn = call.get("function") or {}
         schema = schemas.get(fn.get("name"))
@@ -442,11 +452,11 @@ def repair_schema_args(request: dict, msg: dict) -> bool:
         except json.JSONDecodeError:
             continue
         if isinstance(args, dict):
-            fixed = conform_args(args, schema)
+            fixed = conform_args(args, schema, strict=strict, notes=notes)
             if fixed != args:
                 fn["arguments"] = json.dumps(fixed)
                 changed = True
-    return changed
+    return [SCHEMA_CONFORMED, *sorted(notes)] if changed else []
 
 
 TASK_UPDATE = "task_update_normalized"
@@ -614,8 +624,11 @@ def tool_vote_key(response: dict) -> str | None:
     return json.dumps(calls, sort_keys=True) if calls else None
 
 
-def repair_response(request: dict, response: dict) -> tuple[dict, list[str]]:
-    """Apply all content-level repairs. Returns (new_response, repair_ids)."""
+def repair_response(request: dict, response: dict, strict: bool = False) -> tuple[dict, list[str]]:
+    """Apply all content-level repairs. Returns (new_response, repair_ids).
+
+    ``strict`` applies only lossless repairs (see ``repair_class``): the runtime's fail-closed
+    validation keeps the last word on anything the model actually got wrong."""
     resp = copy.deepcopy(response)
     repairs: list[str] = []
     choices = resp.get("choices") or []
@@ -673,9 +686,9 @@ def repair_response(request: dict, response: dict) -> tuple[dict, list[str]]:
             msg["content"] = None
             choice["finish_reason"] = "tool_calls"
 
-    if msg.get("tool_calls") and repair_schema_args(request, msg):
-        repairs.append(SCHEMA_CONFORMED)
-    if msg.get("tool_calls") and repair_task_updates(request, msg):
+    if msg.get("tool_calls"):
+        repairs += repair_schema_args(request, msg, strict)
+    if msg.get("tool_calls") and not strict and repair_task_updates(request, msg):
         repairs.append(TASK_UPDATE)
 
     if wants_json(request) and not msg.get("tool_calls"):
@@ -688,3 +701,18 @@ def repair_response(request: dict, response: dict) -> tuple[dict, list[str]]:
                 msg["content"] = json.dumps(obj)
                 repairs.append(JSON_CONTENT)
     return resp, repairs
+
+
+# How far a repair reaches into what the model said. OpenMinion's maintainers hold the runtime
+# fail-closed (openminion#1286): a payload that breaks the contract is rejected, not reinterpreted.
+# Lossless repairs only re-encode the model's own answer; lenient ones change or drop something it
+# said, so they are a policy choice; everything else (retry, failover, re-ask, emulation) leaves the
+# answer to the model. ``strict: true`` in the gateway config allows lossless repairs only.
+LOSSLESS = {JSON_ARGS, TEXT_TOOL_CALL, TOOL_NAME, JSON_CONTENT, FORCED_FROM_CONTENT, SCHEMA_CONFORMED}
+LENIENT = {NULL_OMITTED, EXTRA_DROPPED, UNKNOWN_TOOL_DROPPED, TASK_UPDATE}
+
+
+def repair_class(repair_id: str) -> str:
+    """lossless | lenient | transport"""
+    return "lossless" if repair_id in LOSSLESS else "lenient" if repair_id in LENIENT else "transport"
+

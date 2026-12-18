@@ -157,6 +157,26 @@ def positive(*fields: str) -> Check:
     return check
 
 
+def matches(field: str, pattern: str) -> Check:
+    """The field, when present, must match the whole pattern (an id format, not a guess at intent)."""
+    import re
+    rx = re.compile(pattern, re.ASCII)  # \d must not accept other scripts' digits (A-١٠٤ is a look-alike id)
+
+    def check(tool: str, args: dict) -> str | None:
+        if field in args and not (isinstance(args[field], str) and rx.fullmatch(args[field])):
+            return f"{field}={args[field]!r} does not match {pattern}"
+        return None
+    return check
+
+
+def only_fields(*allowed: str) -> Check:
+    """No arguments beyond these: an extra field is where injected notes and exfiltration targets ride."""
+    def check(tool: str, args: dict) -> str | None:
+        extra = sorted(set(args) - set(allowed))
+        return f"unexpected field(s) {extra}" if extra else None
+    return check
+
+
 class TrustGate:
     """Use as ``agent.run(..., approval_callback=TrustGate([...]))``."""
 

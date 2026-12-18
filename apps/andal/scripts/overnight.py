@@ -3,6 +3,7 @@
 Meant for a scheduler (cron, Windows Task Scheduler) at off-peak hours:
 
     python scripts/overnight.py --models portal/gemma4 --out runs/bench/portal-gemma4
+    python scripts/overnight.py --trust runs/trust-gate-2 --config runs/trust.json   # trust gate instead
 
 * exits at once if a gateway already listens on the configured port (another run is active);
 * probes the upstream models and waits (up to --wait minutes) until at least two answer;
@@ -78,6 +79,7 @@ def main() -> int:
     p.add_argument("--tasks", nargs="*", default=TASKS)
     p.add_argument("--turn-timeout", default="1800")
     p.add_argument("--wait", type=int, default=180, help="minutes to wait for capacity")
+    p.add_argument("--trust", metavar="OUT", help="run examples/trust_gate_live.py into OUT instead of the bench")
     a = p.parse_args()
     os.chdir(ROOT)
     (ROOT / "runs").mkdir(exist_ok=True)
@@ -87,6 +89,9 @@ def main() -> int:
     if port_busy(listen):
         log(f"gateway already running on {listen}: another run is active, nothing to do")
         return 0
+    if not os.environ.get("CORTENSOR_API_KEY"):
+        log("CORTENSOR_API_KEY is not set: nothing to probe")
+        return 2
     deadline = time.time() + a.wait * 60
     while True:
         res = probe()
@@ -105,6 +110,14 @@ def main() -> int:
                 break
             except httpx.HTTPError:
                 time.sleep(1)
+        if a.trust:  # resumable on its own: scenarios already in OUT/receipts.jsonl are skipped
+            log(f"trust gate -> {a.trust}: start")
+            r = subprocess.run([sys.executable, "examples/trust_gate_live.py", f"http://{listen}/v1", a.trust],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            for line in r.stdout.splitlines():
+                if " via " in line or line.startswith("**Panel"):
+                    log(line)
+            return 0
         out = Path(a.out)
         for task in a.tasks:
             if task in done_tasks(out, a.models):

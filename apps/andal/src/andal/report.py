@@ -171,6 +171,17 @@ def render(summary: dict, meta: dict) -> str:
         an, raw = summary.get(f"{a}|andal", {}), summary.get(f"{a}|raw", {})
         fmt = lambda d: ", ".join(f"{k}: {n}" for k, n in sorted(d.items(), key=lambda kv: -kv[1])) or "none"
         lines.append(f"| {a} | {fmt(an.get('repairs', {}))} | {fmt(raw.get('would_repair', {}))} |")
+    lines += ["", "### How far the repairs reach", "",
+              "*Lossless* re-encodes the model's own answer. *Lenient* changes or drops something it said, a policy "
+              "choice OpenMinion's maintainers do not make in the runtime (openminion#1286); `strict: true` turns it "
+              "off. *Transport* (retry, failover, re-ask, emulation) leaves the answer to the model.", "",
+              "| Model | lossless | lenient | transport |", "|---|---|---|---|"]
+    from .repairs import repair_class
+    for a in aliases:
+        by = Counter()
+        for rid, n in summary.get(f"{a}|andal", {}).get("repairs", {}).items():
+            by[repair_class(rid.split(":", 1)[0] if rid.startswith(("retry:", "failover:", "cooldown_skip:")) else rid)] += n
+        lines.append(f"| {a} | {by['lossless']} | {by['lenient']} | {by['transport']} |")
     return "\n".join(lines) + "\n"
 
 

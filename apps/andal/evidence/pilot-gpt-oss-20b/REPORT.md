@@ -46,3 +46,11 @@ Tokens and wall-clock seconds spent per *passed* task (all calls of the arm, fai
 | Model | Repairs applied (andal) | Would repair (raw) |
 |---|---|---|
 | gpt-oss-20b | retry:upstream_tool_validation_400: 5, unknown_tool_call_dropped: 3, retry:empty: 3, forced_tool_call_from_content: 1, retry:http_502: 1, max_tokens_escalated: 1 | retry:upstream_tool_validation_400: 10, unknown_tool_call_dropped: 1, retry:empty: 1 |
+
+### How far the repairs reach
+
+*Lossless* re-encodes the model's own answer. *Lenient* changes or drops something it said, a policy choice OpenMinion's maintainers do not make in the runtime (openminion#1286); `strict: true` turns it off. *Transport* (retry, failover, re-ask, emulation) leaves the answer to the model.
+
+| Model | lossless | lenient | transport |
+|---|---|---|---|
+| gpt-oss-20b | 1 | 3 | 10 |

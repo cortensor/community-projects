@@ -10,6 +10,7 @@ import json
 import httpx
 
 from andal import gateway as G
+from andal import repairs as R
 
 TOOLS = [{"type": "function", "function": {"name": "submit_output", "parameters": {}}}]
 FORCED = {"type": "function", "function": {"name": "submit_output"}}
@@ -355,3 +356,18 @@ def test_quota_counts_other_gateways_on_the_same_account(tmp_path):
                                  "prompt_tokens": 150000, "completion_tokens": 0}) + "\n")
     gw, _ = _portal({}, tmp_path)
     assert gw.quota_left("https://api.cortensor.app/v1") == 40000
+
+
+def test_strict_profile_resamples_instead_of_reinterpreting(tmp_path):
+    schema = {"type": "object", "additionalProperties": False, "required": ["kind"],
+              "properties": {"kind": {"type": "string"}, "refs": {"type": "array"}}}
+    call = lambda args: [{"id": "c1", "type": "function", "function": {"name": "submit_output", "arguments": args}}]
+    answers = [ok(tool_calls=call('{"kind": "x", "refs": null}'), finish="tool_calls")]
+    gw, _ = _portal({"oss-20b": answers}, tmp_path, strict=True)
+    request = {"model": "portal/oss-20b", "messages": [{"role": "user", "content": "q"}],
+               "tools": [{"type": "function", "function": {"name": "submit_output", "parameters": schema}}]}
+    out, _ = gw.complete(request)
+    args = json.loads(out.body["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
+    assert args == {"kind": "x", "refs": None}  # delivered as sent: OpenMinion's validator decides
+    assert not [r for r in out.repairs if R.repair_class(r) == "lenient"]
+    assert G.replay_config(gw.config)["strict"] is True

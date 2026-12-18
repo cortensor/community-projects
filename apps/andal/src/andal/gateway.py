@@ -33,7 +33,8 @@ from . import repairs as R
 
 MAX_TOKENS_ESCALATED = "max_tokens_escalated"
 MAX_BODY_BYTES = 32 * 1024 * 1024  # an agent turn with long history; anything bigger is refused
-PROFILE_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "consensus_samples")
+PROFILE_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "consensus_samples",
+                "strict")
 QUOTA_GUARD = "andal_quota_guard"
 TRANSIENT_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 520, 522, 524}
 # Upstreams that validate tool calls server-side (Groq behind OpenRouter, for
@@ -84,6 +85,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # forced tool calls (classifier, closure judge): sample this many times and deliver the
     # majority call. Costs N times the tokens, so off by default. 0/1 = off.
     "consensus_samples": 0,
+    # strict: lossless repairs only. Never reinterpret what the model said (null -> omitted,
+    # dropped keys, task_update rewrites); resample instead and let OpenMinion validate.
+    "strict": False,
     "upstreams": {
         "openrouter": {"base_url": "https://openrouter.ai/api/v1", "api_key_env": "OPENROUTER_API_KEY"},
         "hf": {"base_url": "https://router.huggingface.co/v1", "api_key_env": "HF_TOKEN",
@@ -473,7 +477,7 @@ class Gateway:
                     out.repairs.append(MAX_TOKENS_ESCALATED)
                     continue
 
-            fixed, applied = R.repair_response(request, body)
+            fixed, applied = R.repair_response(request, body, bool(cfg.get("strict")))
             ok, why = R.is_usable(request, fixed)
             if route.raw:
                 out.would_repair += applied
@@ -491,10 +495,10 @@ class Gateway:
                     out.repairs.append(R.REASK)
                 continue
             if ok and (cfg.get("consensus_samples") or 0) > 1 and R.forced_function(request):
-                self._consensus(request, payload, current, out, int(cfg["consensus_samples"]))
+                self._consensus(request, payload, current, out, int(cfg["consensus_samples"]), bool(cfg.get("strict")))
             return out, route
 
-    def _consensus(self, request: dict, payload: dict, route: Route, out: Outcome, n: int) -> None:
+    def _consensus(self, request: dict, payload: dict, route: Route, out: Outcome, n: int, strict: bool = False) -> None:
         """Sample the forced call n times in total; deliver the call most samples agree on."""
         votes: dict[str, list] = {}
         first = R.tool_vote_key(out.body)
@@ -504,7 +508,7 @@ class Gateway:
             status, body, _text = self._attempt(route, payload, out)
             if status != 200 or not isinstance(body, dict) or not body.get("choices"):
                 continue
-            fixed, _ = R.repair_response(request, body)
+            fixed, _ = R.repair_response(request, body, strict)
             key = R.tool_vote_key(fixed) if R.is_usable(request, fixed)[0] else None
             if key:
                 votes.setdefault(key, [0, fixed])[0] += 1
@@ -624,7 +628,7 @@ def verify_ledger(path: str | Path) -> tuple[int, int, list[str]]:
 def replay_config(config: dict) -> dict:
     """The parts of the config a replay needs. No keys, no paths."""
     keep = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "timeout_seconds",
-            "consensus_samples")
+            "consensus_samples", "strict")
     return {**{k: config.get(k) for k in keep},
             "upstreams": {n: {"base_url": u.get("base_url", ""), "kind": u.get("kind", "openai")}
                           for n, u in config["upstreams"].items()},

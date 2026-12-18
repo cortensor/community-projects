@@ -176,7 +176,8 @@ def test_schema_repair_wired_into_repair_response():
     req = {"tools": [{"type": "function", "function": {"name": "submit_output", "parameters": JUDGE_SCHEMA}}]}
     out, applied = R.repair_response(req, resp(tool_calls=[call("submit_output", json.dumps(
         {"satisfied": True, "next_action": "close", "memory_use_refs": None}))], finish="tool_calls"))
-    assert applied == [R.SCHEMA_CONFORMED]
+    assert applied == [R.SCHEMA_CONFORMED, R.NULL_OMITTED]
+    assert [R.repair_class(a) for a in applied] == ["lossless", "lenient"]
     assert "memory_use_refs" not in json.loads(out["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
 
 
@@ -271,3 +272,16 @@ def test_reask_replaces_rather_than_stacks():
     twice = R.reask(once, "forced_tool_missing")
     assert len(twice["messages"]) == 2 and "call the required tool `judge`" in twice["messages"][-1]["content"]
     assert "verdict" in once["messages"][-1]["content"] and R.reask(req, "something_else") is None
+
+
+def test_strict_mode_keeps_what_the_model_said():
+    """openminion#1286: maintainers hold the contract fail-closed; strict mode never reinterprets."""
+    req = {"tools": [{"type": "function", "function": {"name": "submit_output", "parameters": JUDGE_SCHEMA}}]}
+    sent = {"satisfied": "true", "next_action": "close", "memory_use_refs": None}
+    out, applied = R.repair_response(req, resp(tool_calls=[call("submit_output", json.dumps(sent))],
+                                               finish="tool_calls"), strict=True)
+    args = json.loads(out["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
+    assert applied == [R.SCHEMA_CONFORMED]  # "true" -> true is a re-encoding; the null stays
+    assert args == {"satisfied": True, "next_action": "close", "memory_use_refs": None}
+    assert all(R.repair_class(a) != "lenient" for a in applied)
+    assert R.repair_class("retry:empty") == "transport"

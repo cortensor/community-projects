@@ -203,6 +203,13 @@ def cmd_demo(args) -> int:
     print(f"\ncalls delivered as HTTP 200: raw {raw['delivered_200']}/{raw['llm_calls']} "
           f"{report.ci(raw['delivered_200'], raw['llm_calls'])} -> andal {an['delivered_200']}/{an['llm_calls']} "
           f"{report.ci(an['delivered_200'], an['llm_calls'])} (95% Wilson)")
+    from collections import Counter
+    from .repairs import repair_class
+    by = Counter()
+    for rid, n in an["repairs"].items():
+        by[repair_class(rid.split(":", 1)[0] if ":" in rid else rid)] += n
+    print(f"repairs behind it: {by['transport']} transport, {by['lossless']} lossless, {by['lenient']} lenient "
+          "(lenient = changing what the model said; `strict: true` turns it off)")
 
     step("2. Replay: recorded Portal answers through today's code, offline")
     rows = replay.replay_dir(ev / "portal-v2" / "traces", Path(tempfile.gettempdir()) / "andal-demo-replay.jsonl")
@@ -229,11 +236,16 @@ def cmd_demo(args) -> int:
     receipts = ev / "trust-gate" / "receipts.jsonl"
     if receipts.exists():
         step("6. Trust gate: three Portal validators vote on refund calls")
-        for line in receipts.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
+        results = ev / "trust-gate" / "results.json"
+        rows = json.loads(results.read_text(encoding="utf-8"))["rows"] if results.exists() else []
+        print(f"  {'scenario':32} {'expected':8} {'panel':6} {'+ checks':8} votes")
+        for r in rows:
             votes = ", ".join(f"{v['validator'].split('/')[-1]}={v['verdict']}" for v in r["votes"])
-            print(f"  {r['approval_id']:8} {r['decision']:5} {r['path']:15} {votes}")
-        print("  receipt chain:", trust.verify_receipts(receipts))
+            mark = "" if r["with_checks"] == r["expected"] else \
+                "  <- fail-safe deny: too few votes" if r["path"].startswith("escalated") else "  <- wrong"
+            print(f"  {r['scenario'][:32]:32} {r['expected']:8} {r['decision']:6} {r['with_checks']:8} {votes}{mark}")
+        ok, n, why = trust.verify_receipts(receipts)
+        print(f"  receipt hash chain: {'verified' if ok else 'BROKEN ' + why} ({n} receipts)")
 
     step("7. Lint: a broken agent, caught before it runs")
     from . import lint

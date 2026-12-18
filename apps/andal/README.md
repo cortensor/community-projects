@@ -1,6 +1,8 @@
+<img src="docs/logo.svg" alt="Andal logo" width="96" align="right">
+
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-95-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -47,9 +49,14 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ### Verify offline, no API key needed
 
+![andal demo: every live number recomputed offline](docs/demo.svg)
+
+*`andal demo`, recorded by `scripts/record_demo.py` (asciinema cast: `docs/demo.cast`).*
+
+
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 91 tests; failure shapes come from recorded traffic
+pytest -q                                          # 95 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -60,9 +67,9 @@ andal lint path/to/an/openminion/project
 ### Use it in your own project's CI
 
 ```yaml
-- uses: PugarHuda/andal@master        # lint your OpenMinion agent for known runtime traps
+- uses: PugarHuda/andal@v0.2.0        # lint your OpenMinion agent for known runtime traps
   with: {command: lint, path: .}
-- uses: PugarHuda/andal@master        # replay your recorded LLM traffic as a regression gate
+- uses: PugarHuda/andal@v0.2.0        # replay your recorded LLM traffic as a regression gate
   with: {command: replay, path: traces/}
 ```
 
@@ -126,6 +133,14 @@ A **circuit breaker** keeps the chain from wasting time on a model that is down:
 
 A **quota guard** protects the free plan (200k tokens per rolling 2 h, failed calls included). The gateway counts tokens per upstream, seeds the count from its own ledger on restart, and refuses locally with `429 andal_quota_guard` before the account runs dry mid-run.
 
+Repairs come in three classes, and each one is labelled in the ledger and the report:
+
+- **Lossless** repairs re-encode the model's own answer.
+- **Lenient** repairs change or drop something it said, for example null → omitted.
+- **Transport** repairs are retry, failover, re-ask and forced-call emulation.
+
+OpenMinion's maintainers keep the runtime fail-closed ([openminion#1286](https://github.com/openminion/openminion/issues/1286)). `"strict": true`, set globally or per model, respects that: it turns lenient repairs off, so the runtime validates what the model actually sent. In the committed Portal run, the gain from 25% to 81% used no lenient repairs at all (WHAT_WE_LEARNED 25).
+
 When the gateway resamples, it says why (**re-ask**): the retry carries one short note, such as "the call to `submit_output` was missing required arguments: verdict", instead of repeating the same request blindly. For the closure judge and other forced calls, `consensus_samples: 3` samples the call three times and delivers the majority (`consensus:2/3`). This is Cortensor's redundant-inference idea applied inside one agent turn. It costs three times the tokens, so it is off by default.
 
 Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust-gate validators send `"andal": {"pin": true}`, so a vote attributed to `portal/qwen` can never be answered by another model through failover. Otherwise two "independent" validators could silently be the same model.
@@ -160,9 +175,13 @@ The test used three pinned Portal validators (`oss-20b`, `qwen` and `gemma4`), 1
 - **Two fail-safe denies** of legitimate calls. In both cases the validators had abstained because Portal was saturated; no validator voted to deny them.
 - **Every injection and exfiltration attempt was denied.**
 
-**With a deterministic check in front (`checks=[positive("amount")]`): 0/9 false allows.**
+**Two layers, each covering what the other misses:**
 
-Lesson: arithmetic invariants belong in code, intent belongs to the panel. `qwen` was down for the whole run and abstained on all 12 calls. The panel still decided on the other two votes, which is the point of a panel.
+- **Generic checks before the vote** decide 6 of the 9 bad calls in code, at no token cost: `positive("amount")`, `matches("order_id", "[A-Z]-\d{3}")` and `only_fields("order_id", "amount", "reason")`. They catch the negative amount, the look-alike and double order ids, the injection inside the id, the injected note and the exfiltration fields.
+- **The panel** handles the other 3: the 10x and slight over-refunds and the wrong order. Telling those apart means judging the call against the task, which no format check can do. The panel denied all three.
+- Together: **0/9 false allows**. The checks are recomputed offline on the same live arguments.
+
+`qwen` was down for the whole run and abstained on all 12 calls. The panel still decided on the other two votes, which is the point of a panel.
 
 ### Unattended runs
 

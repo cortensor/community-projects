@@ -11,9 +11,9 @@ Done:
 - retry budget, load-aware hedging, exponential breaker cooldown, shared quota; `andal demo`; GitHub Action and pre-commit hook; `scripts/overnight.py`;
 - doctor with `--apply` (writes per-model profiles);
 - lint, project-wide, 7 rules tied to upstream issues; field run on 10 projects;
-- 91 offline tests; CI replays every committed live trace and verifies every ledger chain;
+- 95 offline tests; CI replays every committed live trace and verifies every ledger chain;
 - circuit breaker, quota guard, re-ask with error, forced-call consensus; `andal top`, `andal otel`;
-- upstream: [openminion#1286](https://github.com/openminion/openminion/issues/1286) (closure judge null field), fix on a branch, waiting for maintainer go-ahead before the PR; [openminion#1287](https://github.com/openminion/openminion/issues/1287): invalid or lowercase `min_scope` crashes the turn after approval (offline repro);
+- upstream: [openminion#1286](https://github.com/openminion/openminion/issues/1286) (closure judge null field): maintainer declined to normalise null in the runtime (fail-closed); we adopted that as `strict` mode and keep the fix PR unopened; [openminion#1287](https://github.com/openminion/openminion/issues/1287): invalid or lowercase `min_scope` crashes the turn after approval (offline repro), confirmed independently by the maintainer (`status:maintainer-investigation`);
 - Cortensor Portal feedback: `PORTAL_FEEDBACK.md`.
 
 Next:
