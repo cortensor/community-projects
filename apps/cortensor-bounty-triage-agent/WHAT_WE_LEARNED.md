@@ -100,10 +100,10 @@ We reproduced two previously reported configuration problems on Windows with Pyt
 The comparison uses installed-package paths. The OpenMinion source checkout adds a `src/` directory. To check the diff without modifying any files, run the following from the OpenMinion checkout root, replacing the example path with your local path to this project.
 
 ```bash
-git apply --check --directory=src "/path/to/cortensor-bounty-triage-agent/patches/0001-fix-legacy-provider-error-message.patch"
+git apply --check --ignore-space-change --directory=src "/path/to/cortensor-bounty-triage-agent/patches/0001-fix-legacy-provider-error-message.patch"
 ```
 
-The check passed against [the parser at fb0095b](https://github.com/openminion/openminion/blob/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d/src/openminion/base/config/parser/payload.py#L89). It checks the file path and surrounding lines only. Case 3 above demonstrates the actual runtime behavior.
+The check passed against [the parser at fb0095b](https://github.com/openminion/openminion/blob/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d/src/openminion/base/config/parser/payload.py#L89). The whitespace option accommodates Windows checkouts with CRLF line endings. This checks the file path and surrounding lines only. Case 3 above demonstrates the actual runtime behavior.
 
 ---
 
