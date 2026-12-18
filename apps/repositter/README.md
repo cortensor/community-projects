@@ -13,7 +13,7 @@ RepoSitter is a GitHub issue and pull request triage agent built on the OpenMini
 
 617 tests are collected. The offline evidence verifier passes 28/28. CI green, deploy green, and Pages green. The live probe suite passes 108/108.
 
-The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
+The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake.
 
@@ -21,7 +21,7 @@ Quorum, maintainer chat and the closed loop are live on the hosted dashboard. Th
 
 RepoSitter scans open issues and pull requests in a target repository, classifies each new item with a typed `TriageReport`, records the decision in persistent memory so later runs skip or recall it, and proposes labels or comments only through an approval gate. It never writes to GitHub without human approval.
 
-Portal Gemma is the primary classify route. Cortensor Portal Gemma is tried first (gemma4, token limit 512, retrying at 1024 if needed), with typed classification and a disclosed fallback. On the hosted dashboard the Gemini hedge starts after 20 seconds.
+Portal Gemma is the primary classify route. Cortensor Portal Gemma is tried first (gemma4, token limit 512, retrying at 1024 if needed), with typed classification and a disclosed fallback. On the hosted dashboard the Gemini hedge starts after 5 seconds.
 
 Multi router quorum classify votes Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, records ties instead of silently overwriting them, and supports deadline mode. Maintainer chat has multi turn memory, answers from recorded decisions, compares views and adds correction notes to the quorum chat flow, and never executes a write.
 
