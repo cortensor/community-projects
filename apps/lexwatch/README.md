@@ -112,7 +112,7 @@ One full pass over the 20 flags took about 150 LLM calls. Run 2 alone used 120 c
 
 ## SDK findings
 
-Building this surfaced 13 findings in OpenMinion. Two are new and confirmed by the maintainer:
+Building this surfaced 14 findings in OpenMinion. Two are new and confirmed by the maintainer:
 
 | Finding | Issue | State |
 |---|---|---|

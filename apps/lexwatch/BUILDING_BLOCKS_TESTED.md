@@ -27,13 +27,13 @@ The hackathon names ten blocks. We split them three ways: what lexwatch runs in 
 | Built-in tools | `openminion tools run web.fetch` on planalto.gov.br; offline repro `repros/f05_fetch_charset.py` | every accented character becomes U+FFFD (F05, [#1247](https://github.com/openminion/openminion/issues/1247)); a 62,000-char page reaches the model as a 1,217-char preview with the truncation note only in `data.warnings` (F06) |
 | Agent execution, cost | `p01_hello.py`, `matrix.py tool` | one-line hello: 2 LLM calls, 13,048 input tokens; one read-only tool call: 5 LLM calls, 11,752 tokens (F03, F10) |
 | Language and refusals | `i18n_trials.py` (same request in en, pt, es) | the refusal hit all three languages at similar rates; not language-linked (F12, negative result) |
+| Tasks and cron | `openminion cron create --cron "0 9 * * *" --tz America/Sao_Paulo`, then `show`, `resume`, `run --job-id`, `pause`; log in `sdk-findings/probes/cron.log` | create, show, resume and pause work, and the next run time is right (09:04 BRT with the 5-minute stagger). `run` only queues: execution needs the daemon, and `openminion daemon start` gave up on this Mac because the first `/v1/health` answer took 9.3 s (F14), so no scheduled run executed. Pausing cancels the queued run. `run` takes `--job-id` while `show`, `resume` and `pause` take the id as a positional argument |
 
 ## Not tested
 
 | Block | Why |
 |---|---|
 | Skills | lexwatch has no reusable skill to package yet |
-| Tasks and cron | a daily schedule is the obvious next step, but the free-tier quota (500 requests per model per day) ran out on 17 Dec, so we could not run it unattended |
 | Cortensor Portal | not run yet; the account is self-serve at portal.cortensor.network and is the next step |
 | Gemma 4 | requests returned 503 (high demand) on 17 Dec. Retried on 18 Dec around 14h BRT through the same Gemini endpoint: `gemma-4-26b-a4b-it` returned 503, `gemma-4-31b-it` timed out after 60 s on a one-word prompt |
 
