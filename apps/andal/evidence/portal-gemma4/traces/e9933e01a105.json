@@ -1,0 +1,263 @@
+{
+ "ledger": {
+  "ts": "2026-12-18T23:11:57",
+  "t": 1797610317.849,
+  "id": "e9933e01a105",
+  "alias": "raw/portal/gemma4",
+  "arm": "raw",
+  "upstream_model": "gemma4",
+  "upstream": "https://api.cortensor.app/v1",
+  "status": 502,
+  "latency_ms": 55110,
+  "attempts": 1,
+  "repairs": [],
+  "would_repair": [
+   "retry:upstream_tool_contract"
+  ],
+  "finish_reason": null,
+  "tools_offered": 1,
+  "tool_calls": [],
+  "content_chars": 0,
+  "empty": true,
+  "json_requested": false,
+  "max_tokens": 2048,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "error": "{\"error\":{\"message\":\"Model response did not contain the required tool call.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls\",\"code\":\"model_tool_contract_violation\"}}",
+  "served_by": "raw/portal/gemma4",
+  "trail": [
+   [
+    "raw/portal/gemma4",
+    502,
+    55110
+   ]
+  ],
+  "upstream_sha": "cb62395655d33e4cce877f65c354b1400e52418e48bee8d322bbd9ad0de5ce4b",
+  "delivered_sha": "cb62395655d33e4cce877f65c354b1400e52418e48bee8d322bbd9ad0de5ce4b",
+  "prev": "0e7521aba24991aa4018c223c0a230b128796a47eaf755dddce6e83f8d1b6f2c",
+  "hash": "e24bda7517f5de6703195063575217beaa980d0cedfa0d3ea6b24b1a1c5f95b4"
+ },
+ "request": {
+  "model": "raw/portal/gemma4",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year. Local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence."
+   },
+   {
+    "role": "system",
+    "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+   },
+   {
+    "role": "user",
+    "content": "User message: \"What is the status of order A-104?\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+   }
+  ],
+  "max_tokens": 2048,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "submit_output",
+     "description": "Submit the structured output",
+     "parameters": {
+      "$defs": {
+       "FreshnessAnswerMode": {
+        "enum": [
+         "local_only",
+         "browse_then_answer"
+        ],
+        "title": "FreshnessAnswerMode",
+        "type": "string"
+       },
+       "FreshnessDomain": {
+        "enum": [
+         "general",
+         "finance",
+         "news",
+         "weather",
+         "regulation",
+         "shopping",
+         "sports",
+         "other"
+        ],
+        "title": "FreshnessDomain",
+        "type": "string"
+       }
+      },
+      "additionalProperties": false,
+      "properties": {
+       "intent": {
+        "default": "",
+        "title": "Intent",
+        "type": "string"
+       },
+       "domain": {
+        "$ref": "#/$defs/FreshnessDomain",
+        "default": "general"
+       },
+       "time_sensitive": {
+        "default": false,
+        "title": "Time Sensitive",
+        "type": "boolean"
+       },
+       "needs_live_data": {
+        "default": false,
+        "title": "Needs Live Data",
+        "type": "boolean"
+       },
+       "needs_sources": {
+        "default": false,
+        "title": "Needs Sources",
+        "type": "boolean"
+       },
+       "needs_exact_date": {
+        "default": false,
+        "title": "Needs Exact Date",
+        "type": "boolean"
+       },
+       "answer_mode": {
+        "$ref": "#/$defs/FreshnessAnswerMode",
+        "default": "local_only"
+       },
+       "reason": {
+        "default": "",
+        "title": "Reason",
+        "type": "string"
+       },
+       "confidence": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number",
+        "title": "Confidence"
+       }
+      },
+      "title": "FreshnessContract",
+      "type": "object"
+     }
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "function",
+   "function": {
+    "name": "submit_output"
+   }
+  }
+ },
+ "response": {
+  "error": {
+   "message": "Model response did not contain the required tool call.",
+   "type": "server_error",
+   "param": "choices[0].message.tool_calls",
+   "code": "model_tool_contract_violation"
+  }
+ },
+ "raw_text": "{\"error\":{\"message\":\"Model response did not contain the required tool call.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls\",\"code\":\"model_tool_contract_violation\"}}",
+ "trail": [
+  {
+   "alias": "raw/portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 502,
+   "ms": 55110,
+   "body": {
+    "error": {
+     "message": "Model response did not contain the required tool call.",
+     "type": "server_error",
+     "param": "choices[0].message.tool_calls",
+     "code": "model_tool_contract_violation"
+    }
+   },
+   "text": "{\"error\":{\"message\":\"Model response did not contain the required tool call.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls\",\"code\":\"model_tool_contract_violation\"}}"
+  }
+ ],
+ "gateway": {
+  "max_retries": 2,
+  "max_tokens_floor": 0,
+  "max_tokens_ceiling": 8192,
+  "hedge_after_seconds": 120,
+  "timeout_seconds": 300,
+  "consensus_samples": 0,
+  "upstreams": {
+   "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "kind": "openai"
+   },
+   "hf": {
+    "base_url": "https://router.huggingface.co/v1",
+    "kind": "openai"
+   },
+   "portal": {
+    "base_url": "https://api.cortensor.app/v1",
+    "kind": "openai"
+   },
+   "claude": {
+    "base_url": "",
+    "kind": "anthropic"
+   }
+  },
+  "models": {
+   "gpt-oss-20b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-20b"
+   },
+   "gpt-oss-120b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-120b"
+   },
+   "gemma4": {
+    "upstream": "openrouter",
+    "model": "google/gemma-4-26b-a4b-it"
+   },
+   "qwen3.5-9b": {
+    "upstream": "openrouter",
+    "model": "qwen/qwen3.5-9b"
+   },
+   "hf/gpt-oss-20b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-20b:deepinfra"
+   },
+   "hf/gpt-oss-120b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-120b:deepinfra"
+   },
+   "hf/gemma4": {
+    "upstream": "hf",
+    "model": "google/gemma-4-26B-A4B-it:deepinfra"
+   },
+   "hf/qwen3.5-9b": {
+    "upstream": "hf",
+    "model": "Qwen/Qwen3.5-9B:deepinfra"
+   },
+   "portal/oss-20b": {
+    "upstream": "portal",
+    "model": "oss-20b",
+    "fallbacks": [
+     "portal/qwen",
+     "portal/gemma4"
+    ]
+   },
+   "portal/gemma4": {
+    "upstream": "portal",
+    "model": "gemma4",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/qwen"
+    ]
+   },
+   "portal/qwen": {
+    "upstream": "portal",
+    "model": "qwen",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/gemma4"
+    ]
+   },
+   "claude-haiku": {
+    "upstream": "claude",
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

@@ -83,3 +83,15 @@ def test_otel_spans_follow_the_otlp_json_encoding():
         assert all(set(a) == {"key", "value"} and len(a["value"]) == 1 for a in s["attributes"])
     assert len({s["spanId"] for s in spans}) == len(spans)
     json.dumps(doc)  # serialisable as-is
+
+
+def test_card_counts_raw_and_andal_separately(tmp_path):
+    from andal import card
+    led = tmp_path / "l.jsonl"
+    rows = [dict(LINE, id="a", alias="raw/portal/x", upstream_model="x", status=502, error="model_tool_contract_violation"),
+            dict(LINE, id="b", alias="portal/x", upstream_model="x", status=200, repairs=["retry:http_503", "forced_tool_emulated"])]
+    led.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    c = card.build([led, led])["portal/x"]  # the same ledger twice counts once
+    assert (c["raw_calls"], c["raw_ok"], c["andal_ok"]) == (1, 0, 1)
+    assert c["raw_errors"] == {"tool_contract_502": 1} and c["repair_classes"] == {"transport": 2}
+    assert c["budget_burn_raw"] == 20.0 and c["budget_burn_andal"] == 0.0

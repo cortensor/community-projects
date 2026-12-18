@@ -196,6 +196,22 @@ def is_usable(request: dict, response: dict) -> tuple[bool, str]:
                 return False, "forced_tool_args_invalid"
             if not isinstance(args, dict) or any(k not in args for k in required):
                 return False, "forced_tool_args_incomplete"
+    # a null for a non-nullable optional, or a key the schema forbids: OpenMinion's validator rejects
+    # the call. Default mode has already repaired these (leniently); strict mode resamples instead.
+    msg = ((response.get("choices") or [{}])[0]).get("message") or {}
+    schemas = _schemas(request)
+    for c in msg.get("tool_calls") or []:
+        fn = c.get("function") or {}
+        schema = schemas.get(fn.get("name"))
+        try:
+            args = json.loads(fn.get("arguments") or "{}")
+        except (TypeError, ValueError):
+            continue
+        notes: set = set()
+        if schema and isinstance(args, dict):
+            conform_args(args, schema, notes=notes)
+        if notes:
+            return False, "tool_args_off_schema"
     return True, ""
 
 
@@ -589,6 +605,8 @@ _REASK_HINTS = {
     "forced_tool_args_incomplete": "the call to `{forced}` was missing required arguments: {required}.",
     "forced_tool_args_invalid": "the arguments for `{forced}` were not valid JSON.",
     "upstream_tool_contract": "the tool arguments did not match the advertised schema ({detail}).",
+    "tool_args_off_schema": "the tool arguments did not fit the schema: send only the declared fields, and leave "
+                            "an optional field out instead of sending null.",
 }
 
 

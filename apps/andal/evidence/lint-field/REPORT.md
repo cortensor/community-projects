@@ -88,3 +88,29 @@ Static analysis cannot follow these patterns without data-flow analysis, and the
 - One person classified every finding by reading the code. Each row links the exact commit and line so anyone can check it.
 - Recall was not measured. A trap that no rule describes, or one hidden behind indirection the AST does not follow, is not counted.
 - The fix was tuned on this same sample. A fresh sample would be needed to measure precision without that bias.
+
+## Second pass: 4 submissions opened on the evening of 2026-12-18
+
+The method was the same as above: a shallow fetch of `refs/pull/N/head`, then `git archive` of the app directory only. The code was parsed with `ast` and never run, imported or installed. The clones were deleted afterwards. The `andal lint` version used includes the strict-mode release (commit `b9a8d7b`).
+
+| Project (PR) | Python files | Findings | Verdict |
+|---|---|---|---|
+| #268 2b-sieve | (whole app) | 0 | - |
+| #269 poc-validator | (whole app) | 0 | - |
+| #270 blockproof | (whole app) | 2 | see below |
+| #272 qa-sentinel | (whole app) | 0 | - |
+
+#270 blockproof has two findings:
+
+- **[`invalid-min-scope`] TP (latent).** [`src/blockproof/runner.py:59`](https://github.com/cortensor/community-projects/blob/e7e0cbed4a77b30f82bfbdd9ddd0c3c4596bb9ff/apps/blockproof/src/blockproof/runner.py#L59) declares `@tool(min_scope="FULL_ACCESS", dangerous=True)`.
+  - `FULL_ACCESS` is not an OpenMinion scope. The valid ones are `READ_ONLY`, `WRITE_SAFE`, `POWER_USER` and `UI_AUTOMATION`.
+  - Today it is masked. No `approval_callback` exists, so the run stops at policy confirmation before the scope is looked up.
+  - Once anyone approves, the turn fails with `RUNTIME_ERROR 'FULL_ACCESS'` instead of running the tool. That is the same path as openminion#1287.
+  - It also confounds the suite's "dangerous tool stays gated" task. The tool not being called is the result of the confirmation stop, and a crash would produce the same outcome, so the task cannot tell a working gate from a crash.
+- **[`dangerous-without-callback`] FP by intent.** The suite deliberately runs the dangerous tool unattended and checks that it is *not* called. The rule describes exactly the behaviour the suite tests for.
+
+**Both passes together:** 14 projects, **13 findings: 9 TP and 4 FP**, a precision of 69%.
+
+- The first pass, after its fix, had 11 findings: 8 TP and 3 FP.
+- The second pass adds 1 TP (latent) and 1 FP (by intent).
+- On the second pass, nothing needed a rule change.

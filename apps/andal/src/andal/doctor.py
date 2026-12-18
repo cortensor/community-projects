@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
+from .repairs import repair_class
 
 ADVICE = {
     "retry:upstream_tool_validation_400": "Upstream rejected a sampled tool call with HTTP 400 (provider-side schema "
@@ -59,6 +60,10 @@ def diagnose(lines: list[dict]) -> dict:
         profile = {"max_retries": 2 if defects else 1}
         if escalated_to:
             profile["max_tokens_floor"] = escalated_to
+        lenient = sum(v for k, v in defects.items() if repair_class(k) == "lenient")
+        if n >= 10 and not lenient:
+            # nothing this model said ever had to be changed or dropped: fail closed (openminion#1286)
+            profile["strict"] = True
         latencies = sorted(r["latency_ms"] for r in rows)
         failed = sum(r["status"] != 200 for r in rows)
         if n >= 5 and failed / n >= 0.2:
@@ -69,6 +74,7 @@ def diagnose(lines: list[dict]) -> dict:
             "hedge_estimate": hedge_estimate(rows, profile.get("hedge_after_seconds") or (latencies[n // 2] / 1000 if n else 0)),
             "calls": n,
             "calls_needing_repair": needs,
+            "lenient_repairs": lenient,
             "repair_rate": round(needs / n, 3) if n else 0,
             "http_errors": dict(errors),
             "p50_latency_ms": latencies[n // 2] if n else None,
@@ -136,6 +142,12 @@ def render(diag: dict) -> str:
             lines += ["", f"Hedging after {h['after_seconds']} s would have started a backup on "
                       f"{h['calls_affected']} call(s) whose first attempt failed late: up to "
                       f"{h['seconds_saved_upper_bound']} s of waiting saved (upper bound)."]
+        if d["profile"].get("strict"):
+            lines += ["", "No lenient repair was ever needed, so `strict: true` costs nothing here: "
+                      "off-schema calls are re-asked instead of edited."]
+        elif d.get("lenient_repairs"):
+            lines += ["", f"{d['lenient_repairs']} lenient repair(s) seen: `strict: true` would re-ask those calls "
+                      "instead (measure with `andal replay --strict`)."]
         lines += ["", "Suggested gateway profile: `" + json.dumps(d["profile"]) + "`", ""]
     return "\n".join(lines)
 

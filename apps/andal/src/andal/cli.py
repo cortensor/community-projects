@@ -1,4 +1,4 @@
-"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel|demo``."""
+"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel|demo|card``."""
 
 from __future__ import annotations
 
@@ -96,6 +96,8 @@ def cmd_replay(args) -> int:
 
     rows = replay.replay_dir(args.traces)
     text = replay.render(rows)
+    if args.strict:  # counterfactual: the strict profile on the same recorded answers
+        text += "\n" + replay.render_strict(rows, replay.replay_dir(args.traces, strict=True))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(text, encoding="utf-8")
@@ -256,6 +258,17 @@ def cmd_demo(args) -> int:
     return 0
 
 
+def cmd_card(args) -> int:
+    from . import card
+
+    sources = [str(Path(x)) for x in args.ledgers]
+    text = card.render(card.build(sources), sources)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="andal", description=__doc__)
     p.add_argument("--config", default="andal.json", help="gateway config (optional)")
@@ -290,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("replay", help="replay recorded traces offline and re-check every rescue")
     rp.add_argument("traces", help="trace directory (written with ANDAL_TRACE_DIR)")
     rp.add_argument("--out", default=None, help="also write the markdown report here")
+    rp.add_argument("--strict", action="store_true", help="also replay under strict: true and compare")
     rp.set_defaults(fn=cmd_replay)
 
     fz = sub.add_parser("fuzz", help="deterministic contract fuzz of the repair layer (offline)")
@@ -307,6 +321,11 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("--interval", type=float, default=2.0)
     tp.add_argument("--once", action="store_true")
     tp.set_defaults(fn=cmd_top)
+
+    cd = sub.add_parser("card", help="per-model reliability card from ledgers (raw vs andal, error budget)")
+    cd.add_argument("ledgers", nargs="+")
+    cd.add_argument("--out", default=None)
+    cd.set_defaults(fn=cmd_card)
 
     dm = sub.add_parser("demo", help="offline tour of the committed evidence (no keys, no network)")
     dm.add_argument("--pause", action="store_true", help="wait for Enter between steps (for recording)")

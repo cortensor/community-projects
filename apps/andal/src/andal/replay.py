@@ -29,13 +29,18 @@ def _usable(request: dict, status: int, body) -> bool:
     return R.is_usable(request, body)[0]
 
 
-def replay_trace(trace: dict, ledger_path: str) -> dict | None:
-    """Replay one andal-arm trace. None if the trace predates recorded trails."""
+def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | None:
+    """Replay one andal-arm trace. None if the trace predates recorded trails.
+
+    ``strict`` replays a counterfactual: the same recorded answers under ``strict: true``. Where
+    strict mode would have asked the model again and no recorded answer is left, the call is
+    marked ``needs_sample`` (it might have passed on a new sample; we do not guess)."""
     trail = trace.get("trail")
     cfg = trace.get("gateway")
     if not trail or not cfg or trace["ledger"].get("arm") != "andal":
         return None
     queues: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    ran_out = []
     for t in trail:
         queues[(t["upstream"], t["model"])].append(t)
 
@@ -44,6 +49,7 @@ def replay_trace(trace: dict, ledger_path: str) -> dict | None:
         model = json.loads(req.content).get("model")
         queue = queues.get((base, model))
         if not queue:
+            ran_out.append(model)
             return httpx.Response(599, text="replay: no recorded answer left for this upstream")
         t = queue.pop(0)
         if t["status"] == 599:
@@ -54,6 +60,10 @@ def replay_trace(trace: dict, ledger_path: str) -> dict | None:
 
     config = json.loads(json.dumps(cfg))
     config.update(ledger=ledger_path, retry_sleep=False, trace_dir="")
+    if strict:
+        config["strict"] = True
+        for spec in (config.get("models") or {}).values():
+            spec.pop("strict", None)
     for up in config["upstreams"].values():
         up.setdefault("api_key", "replay")
     gw = Gateway(config, transport=httpx.MockTransport(handler))
@@ -76,13 +86,15 @@ def replay_trace(trace: dict, ledger_path: str) -> dict | None:
         "andal_usable": _usable(trace["request"], out.status, out.body),
         "matches": content_sha(out.body) == trace["ledger"].get("delivered_sha"),
         "repairs": out.repairs,
+        "needs_sample": bool(ran_out) and not _usable(trace["request"], out.status, out.body),
+        "lenient": [r for r in out.repairs if R.repair_class(r) == "lenient"],
     }
 
 
-def replay_dir(trace_dir: str | Path, ledger_path: str = "runs/replay-ledger.jsonl") -> list[dict]:
+def replay_dir(trace_dir: str | Path, ledger_path: str = "runs/replay-ledger.jsonl", strict: bool = False) -> list[dict]:
     rows = []
     for f in sorted(Path(trace_dir).glob("*.json")):
-        row = replay_trace(json.loads(f.read_text(encoding="utf-8")), ledger_path)
+        row = replay_trace(json.loads(f.read_text(encoding="utf-8")), ledger_path, strict)
         if row:
             rows.append(row)
     return rows
@@ -109,3 +121,30 @@ def render(rows: list[dict]) -> str:
     if diverged:
         lines += ["", "## Diverged (code and trace disagree)", ""] + [f"- {r['id']} ({r['alias']})" for r in diverged]
     return "\n".join(lines) + "\n"
+
+
+def render_strict(default: list[dict], strict: list[dict]) -> str:
+    """Same recorded answers, default profile vs strict: what does the fail-closed contract cost?"""
+    n = len(default)
+    if not n:
+        return "No replayable traces.\n"
+    by = {r["id"]: r for r in strict}
+    raw = sum(r["raw_usable"] for r in default)
+    d_ok = sum(r["andal_usable"] for r in default)
+    s_ok = sum(by[r["id"]]["andal_usable"] for r in default)
+    need = sum(by[r["id"]]["needs_sample"] for r in default)
+    lines = ["# Strict vs default, replayed offline", "",
+             f"{n} recorded calls through today's gateway, once with the default profile and once with `strict: true` "
+             "(lossless and transport repairs only).", "",
+             "| | usable answers |", "|---|---|",
+             f"| first upstream reply as-is | {raw}/{n} |",
+             f"| Andal, default | {d_ok}/{n} |",
+             f"| Andal, strict | {s_ok}/{n} (+{need} that strict would have re-asked; no recorded answer to replay) |", "",
+             "| call | model | default | strict | lenient repairs the default used |", "|---|---|---|---|---|"]
+    for r in default:
+        st = by[r["id"]]
+        s_cell = "usable" if st["andal_usable"] else "needs a new sample" if st["needs_sample"] else "not usable"
+        lines.append(f"| {r['id']} | {r['alias']} | {'usable' if r['andal_usable'] else 'not usable'} | {s_cell} | "
+                     f"{', '.join(r['lenient']) or '-'} |")
+    return "\n".join(lines) + "\n"
+

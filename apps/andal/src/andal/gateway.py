@@ -51,6 +51,11 @@ def retry_reason(status: int, body: dict | None, text: str) -> str:
         return "upstream_tool_contract"
     if status in TRANSIENT_STATUS:
         return f"http_{status}"
+    if status == 402 and "in-flight" in text.lower():
+        # OpenRouter reserves credit for requests still running and 402s the rest, with
+        # "retry after in-flight requests settle". Measured: 200s arrive between these 402s.
+        # A plain out-of-credit 402 stays final.
+        return "payment_402_inflight"
     if status == 400 and any(m in text.lower() for m in TOOL_VALIDATION_MARKERS):
         return "upstream_tool_validation_400"
     if status == 200 and not (isinstance(body, dict) and body.get("choices")):

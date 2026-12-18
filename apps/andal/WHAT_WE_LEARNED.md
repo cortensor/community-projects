@@ -78,3 +78,20 @@ All of this comes from real traffic recorded by the Andal ledger, using OpenMini
 
     So the Portal gain does not depend on reinterpreting what the model said; it comes from asking again, failing over and decoding answers that were already right.
 
+26. **Strict mode has a price, and it is measurable offline.** We replayed the recorded Portal answers through the gateway twice, once with the default profile and once with `strict: true`:
+    - **gemma4:** the default profile delivers 10 of 11 calls; strict delivers 9 of 11.
+    - **oss-20b (`portal-v2`):** both deliver 1 of 2.
+
+    The only call strict loses is the one where the default had dropped a key the schema forbids. In strict mode, an off-schema call is not passed on: the gateway re-asks the model and states the reason. In that recorded call, failover had already used up the retries, so there was no attempt left.
+
+    This gives operators a number for the trade-off before they switch strict mode on. It costs nothing to compute, because it comes from traces that are already recorded.
+
+27. **A provider billing error reaches the user disguised as a domain answer.** Our OpenRouter N=3 run hit HTTP 402 part-way through (211 of 352 calls; see `evidence/openrouter-gpt-oss-20b-n3/NOTES.md`).
+    - **Every failed turn in both arms had a 402 inside it.** No turn without a 402 failed.
+    - **In 3 of 4 failed invoice-extraction turns, OpenMinion answered "I couldn't provide a grounded current finance answer because Missing exact-date evidence".** Nothing in the task asks for current data: a classifier step had failed with 402 first.
+    - **In the `tool_single` failures, the tool ran correctly,** the closure judge then got 402, and the turn ended with "closure judgment unavailable".
+
+    Failing closed is right. But the user cannot tell "your provider is out of credit" from "your question needs live data". The ledger can.
+
+    The run also changed the gateway. OpenRouter's 402 says "retry after in-flight requests settle", and 200s did arrive between the 402s. Andal now retries that one 402 (`payment_402_inflight`), within the retry budget. A plain out-of-credit 402 stays final.
+

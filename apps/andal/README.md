@@ -2,9 +2,25 @@
 
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-95-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-99-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
+
+> **In 60 seconds**
+>
+> **Problem.** One OpenMinion turn makes 7–10 LLM calls, and each one needs an exact tool-call shape. Small open models on Cortensor Portal miss that shape often enough to fail whole turns.
+>
+> **Results.** All measured live on Portal, all committed, all re-checkable offline:
+>
+> - **Calls delivered to the agent: 25% → 81%** on oss-20b, with non-overlapping 95% intervals. This used **0 lenient repairs**: Andal re-asked, failed over and decoded, and never rewrote what the model said.
+> - **gemma4:** the first reply was usable in 4 of 11 calls; with Andal, 10 of 11. Replay is byte-identical in CI.
+> - **Trust gate** with 3 Portal validators: **0 of 9 bad refund calls allowed** once generic checks sit in front of the panel. The panel alone let a −40 USD refund through.
+>
+> **Upstream.** [openminion#1287](https://github.com/openminion/openminion/issues/1287) was confirmed by the maintainer. The maintainer's answer on [#1286](https://github.com/openminion/openminion/issues/1286) became `strict` mode.
+>
+> **Judging?** [JUDGES.md](JUDGES.md) maps each criterion to its evidence, with a one-minute check for each.
+>
+> **Try it with no keys:** `andal demo`, recorded below. What did not work is in [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md): task-level pass on Portal is still unproven because Portal was saturated.
 
 OpenMinion turns one user turn into 7–10 LLM calls: a freshness classifier, a task-context update, the action call, a closure judge, and more. Each of those calls requires the model to emit an exact tool call or JSON shape. Small open models, the ones Cortensor serves (gpt-oss-20b, Gemma 4, Qwen 3.5 9B, gpt-oss-120b), miss that shape often enough that whole turns fail. The failures look like canned replies ("Please restate the current task") or "closure judgment unavailable". We recorded all of these on live traffic.
 
@@ -15,9 +31,9 @@ Andal has five parts:
 | **Gateway** | OpenAI-compatible proxy between OpenMinion and Cortensor Portal or OpenRouter. It repairs malformed responses, resamples the ones it cannot repair, **fails over** to the next model when an upstream is down, **hedges** slow calls, and writes every call to a hash-chained JSONL ledger. | `andal gateway`, `andal verify-ledger` |
 | **Bench** | A conformance suite of 7 tasks that exercises the OpenMinion SDK building blocks. Every model runs it twice: `raw` (repairs off) and `andal` (repairs on). | `andal bench`, `andal report` |
 | **Trust gate** | An `approval_callback` that asks N independent models to vote before a dangerous tool runs. Every decision goes into a hash-chained receipt log. This is Cortensor's redundant-inference idea applied to agent permissions. | `andal.trust.TrustGate` |
-| **Doctor and lint** | Doctor diagnoses each model from the ledger and writes a per-model gateway profile back into the config (`--apply`: observe → diagnose → tune). Lint statically catches OpenMinion traps that are tracked upstream, each with its issue link; it was run on 10 other Hackathon #5 projects. | `andal doctor --apply`, `andal lint` |
+| **Doctor and lint** | Doctor diagnoses each model from the ledger and writes a per-model gateway profile back into the config (`--apply`: observe → diagnose → tune). It turns on `strict` mode for any model that never needed a lenient repair. Lint statically catches OpenMinion traps that are tracked upstream, each with its issue link; it was run on 14 other Hackathon #5 projects (13 findings, 9 true). | `andal doctor --apply`, `andal lint` |
 | **Proof tools** | Replay re-runs recorded upstream answers through the gateway offline, so every rescue can be checked without keys; CI does this on every push. Fuzz feeds 28 deterministic malformed-output mutations, plus every real answer in the traces, through the repair layer and fails on any unsafe promotion. | `andal replay`, `andal fuzz --corpus` |
-| **Operator views** | A live per-model terminal view, an OpenTelemetry export (gen_ai semantic conventions, one child span per upstream attempt) for Jaeger, Tempo or Langfuse, and ledger head-hash anchoring. | `andal top`, `andal otel`, `andal verify-ledger --anchor` |
+| **Operator views** | A live per-model terminal view, an OpenTelemetry export (gen_ai semantic conventions, one child span per upstream attempt) for Jaeger, Tempo or Langfuse (CI posts it to a real OpenTelemetry Collector, which must accept every span), and ledger head-hash anchoring. | `andal top`, `andal otel`, `andal verify-ledger --anchor` |
 
 The `claude-haiku` alias (Claude Haiku 5.5 through the official `anthropic` SDK, translated to and from the OpenAI format) is a **control arm**, not a Cortensor model. A frontier model running the same tasks shows which failures come from the open models' output format and which come from the tasks themselves. It can also serve as one more trust-gate validator.
 
@@ -56,7 +72,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 95 tests; failure shapes come from recorded traffic
+pytest -q                                          # 99 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -67,9 +83,9 @@ andal lint path/to/an/openminion/project
 ### Use it in your own project's CI
 
 ```yaml
-- uses: PugarHuda/andal@v0.2.0        # lint your OpenMinion agent for known runtime traps
+- uses: PugarHuda/andal@v0.2.1        # lint your OpenMinion agent for known runtime traps
   with: {command: lint, path: .}
-- uses: PugarHuda/andal@v0.2.0        # replay your recorded LLM traffic as a regression gate
+- uses: PugarHuda/andal@v0.2.1        # replay your recorded LLM traffic as a regression gate
   with: {command: replay, path: traces/}
 ```
 
@@ -159,11 +175,24 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 |---|---|---|---|
 | `evidence/portal-oss-20b-t900/` | **Cortensor Portal** `oss-20b`, during its "Partial service disruption" | **6/24 (25%) [95% CI 12–45%] → 13/16 (81%) [57–93%]**. The intervals do not overlap. | 0/4 → 0/4 (turns hit the 900 s timeout: p50 latency 112 s per call, about 8 calls per turn) |
 | `evidence/portal-v2/` | Portal `oss-20b` with failover and hedging, while all three Portal models returned `router_capacity_full` | live failover chain and tool-contract rescue, both replayed byte-identical in CI | 0/1 → 0/1 (timeouts) |
+| `evidence/portal-gemma4/` | **Cortensor Portal** `gemma4`, during saturation (snapshot of a run in progress) | first reply usable 4/11 → **10/11 with Andal** (replayed byte-identical). Strict counterfactual: 9/11 | `long_answer` 1/1 → 1/1; `tool_single`: raw gave a canned reply, andal still running |
+| `evidence/openrouter-gpt-oss-20b-n3/` | OpenRouter `gpt-oss-20b`, 3 runs per task, **stopped by a provider billing fault** (402 on 211 of 352 calls) | 10/20 → 14/21 tasks; pass^3 0.17 → 0.29. Intervals overlap. **0 failures without a 402 in the turn**, in either arm | see NOTES.md: how a 402 surfaces as a domain refusal |
 | `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
 
 The Portal run shows what the gateway is for. On the same agent traffic, Andal turned three out of four failed upstream calls into responses OpenMinion could use, including live `forced_tool_emulated` recoveries from Portal's `model_tool_contract_violation`. At the call level the difference is statistically clear.
 
 At the task level it is not yet. Both arms passed 0/4, because every turn hit the 900 s timeout at Portal's latency that evening, so this run cannot show a task-level effect either way. We report it as it is. Every number, including the intervals, can be re-derived with `andal report <dir>`, which also writes `REPORT.html`.
+
+### Reliability cards (`evidence/PORTAL_CARD.md`)
+
+`andal card` summarises every committed Portal ledger per model. It reports the share of HTTP 200 answers with a 95% interval, failures by kind, one-attempt latency and error-budget burn against a 95% SLO. Each figure is given twice: for a single raw upstream attempt, and for what reached the agent through Andal.
+
+| Model | Error-budget burn, raw | Error-budget burn, through Andal |
+|---|---|---|
+| gemma4 | 18.5x | 3.7x |
+| oss-20b | 16x | 4.8x |
+
+Through Andal both models are still over budget, which says more about Portal's state that night than about the gateway. `qwen` delivered nothing all night; the breaker and the pinned validators are what kept that from costing more.
 
 ### Trust gate, live on Portal (`evidence/trust-gate/`)
 

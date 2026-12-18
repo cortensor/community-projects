@@ -133,3 +133,12 @@ def test_lowercase_scope_is_flagged_because_it_crashes_at_run_time(tmp_path):
         "from openminion import tool\n@tool(min_scope='read_only', idempotent=True)\ndef f(x: str) -> str:\n    return x\n")
     from andal import lint
     assert [f.rule for f in lint.scan(tmp_path)] == ["invalid-min-scope"]
+
+
+def test_doctor_recommends_strict_only_when_nothing_lenient_was_needed():
+    from andal import doctor
+    clean = [{"alias": "a", "repairs": ["retry:http_503"], "would_repair": [], "status": 200, "latency_ms": 9} for _ in range(10)]
+    lenient = clean[:9] + [{"alias": "a", "repairs": ["unknown_tool_call_dropped"], "would_repair": [], "status": 200, "latency_ms": 9}]
+    assert doctor.diagnose(clean)["a"]["profile"]["strict"] is True
+    d = doctor.diagnose(lenient)["a"]
+    assert "strict" not in d["profile"] and d["lenient_repairs"] == 1 and "andal replay --strict" in doctor.render({"a": d})

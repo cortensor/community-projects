@@ -78,3 +78,15 @@ On 2026-12-18 the 7-day status page showed a success rate of 45.9% (1,564 of 3,4
   - **Suggestion:** say in the error body whether the capacity limit is per model or router-wide, so clients know whether failing over is worth trying.
 - `qwen` failed every one of our 12 trust-gate requests between 21:31 and 22:31: timeouts, then 503s. In the same window, `oss-20b` and `gemma4` answered most requests in 40–60 s.
   - **Suggestion:** show per-model availability on the status page.
+
+## Reliability cards
+
+`evidence/PORTAL_CARD.md` gives per-model numbers from every committed ledger. On a single attempt, Portal's error mix was as follows:
+
+| Model | Router capacity | Tool contract (502) | Network or timeout |
+|---|---|---|---|
+| gemma4 | 11 | 10 | 4 |
+| oss-20b | 4 | 12 | 10 |
+
+Of these, the tool-contract 502 is the error clients can do the most about. The gateway already turns it into a delivered call by emulating the forced tool call. It would be cheaper still if Portal returned the rejected arguments in the error body.
+

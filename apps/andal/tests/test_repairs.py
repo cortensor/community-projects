@@ -285,3 +285,14 @@ def test_strict_mode_keeps_what_the_model_said():
     assert args == {"satisfied": True, "next_action": "close", "memory_use_refs": None}
     assert all(R.repair_class(a) != "lenient" for a in applied)
     assert R.repair_class("retry:empty") == "transport"
+
+
+def test_off_schema_call_is_not_usable_until_repaired():
+    req = {"tools": [{"type": "function", "function": {"name": "submit_output", "parameters": JUDGE_SCHEMA}}]}
+    bad = resp(tool_calls=[call("submit_output", json.dumps({"satisfied": True, "next_action": "close",
+                                                              "memory_use_refs": None}))], finish="tool_calls")
+    assert R.is_usable(req, bad) == (False, "tool_args_off_schema")
+    fixed, _ = R.repair_response(req, bad)
+    assert R.is_usable(req, fixed) == (True, "")
+    assert "leave an optional field out" in R.reask({"messages": [{"role": "user", "content": "q"}]},
+                                                    "tool_args_off_schema")["messages"][-1]["content"]

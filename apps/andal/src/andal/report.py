@@ -185,6 +185,13 @@ def render(summary: dict, meta: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# docs/logo.svg, reduced: the shield and the check
+FAVICON = ("%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' "
+           "fill='%230f172a'/%3E%3Cpath d='M256 70 L404 124 V246 C404 342 342 410 256 446 C170 410 108 342 108 246 V124 Z' "
+           "fill='none' stroke='%23f97316' stroke-width='30'/%3E%3Cpath d='M176 362 L256 152 L336 362' fill='none' "
+           "stroke='%23f8fafc' stroke-width='38' stroke-linecap='round'/%3E%3C/svg%3E")
+
+
 def render_html(summary: dict, title: str) -> str:
     """One self-contained page: raw vs andal bars with 95% intervals. No JS, no dependencies."""
     def bar(k: int, n: int, cls: str) -> str:
@@ -202,7 +209,7 @@ def render_html(summary: dict, title: str) -> str:
                                        an["delivered_200"], an["llm_calls"])):
             rows.append(f"<tr><th>{html.escape(a)}<small>{label}</small></th>"
                         f"<td>raw {bar(kr, nr, 'raw')}</td><td>andal {bar(ka, na, 'andal')}</td></tr>")
-    return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{html.escape(title)}</title>
+    return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{html.escape(title)}</title><link rel="icon" href="data:image/svg+xml,{FAVICON}">
 <style>body{{font:15px/1.4 system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1d2433}}
 table{{border-collapse:collapse;width:100%}}th,td{{padding:.6rem;border-bottom:1px solid #e3e6ec;text-align:left;vertical-align:middle}}
 th small{{display:block;font-weight:400;color:#5b6475}}.track{{position:relative;height:14px;background:#f0f2f5;border-radius:3px;margin:.2rem 0}}

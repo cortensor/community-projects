@@ -362,12 +362,27 @@ def test_strict_profile_resamples_instead_of_reinterpreting(tmp_path):
     schema = {"type": "object", "additionalProperties": False, "required": ["kind"],
               "properties": {"kind": {"type": "string"}, "refs": {"type": "array"}}}
     call = lambda args: [{"id": "c1", "type": "function", "function": {"name": "submit_output", "arguments": args}}]
-    answers = [ok(tool_calls=call('{"kind": "x", "refs": null}'), finish="tool_calls")]
-    gw, _ = _portal({"oss-20b": answers}, tmp_path, strict=True)
+    answers = [ok(tool_calls=call('{"kind": "x", "refs": null}'), finish="tool_calls"),
+               ok(tool_calls=call('{"kind": "x"}'), finish="tool_calls")]
+    gw, seen = _portal({"oss-20b": answers}, tmp_path, strict=True)
     request = {"model": "portal/oss-20b", "messages": [{"role": "user", "content": "q"}],
                "tools": [{"type": "function", "function": {"name": "submit_output", "parameters": schema}}]}
     out, _ = gw.complete(request)
     args = json.loads(out.body["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
-    assert args == {"kind": "x", "refs": None}  # delivered as sent: OpenMinion's validator decides
+    # the null is never rewritten: strict asks the model again, with the reason, and delivers its own fix
+    assert args == {"kind": "x"} and out.repairs == ["retry:tool_args_off_schema", R.REASK]
     assert not [r for r in out.repairs if R.repair_class(r) == "lenient"]
     assert G.replay_config(gw.config)["strict"] is True
+
+
+def test_inflight_402_is_retried_but_out_of_credit_402_is_final(tmp_path, monkeypatch):
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    inflight = httpx.Response(402, json={"error": {"message": "This request would exceed your available credits given "
+                                                   "your current in-flight requests. Retry after in-flight requests settle, or add credits."}})
+    gw, seen = make([inflight, ok(tool_calls=SUBMIT, finish="tool_calls")], tmp_path)
+    out, _ = gw.complete(request())
+    assert out.status == 200 and out.repairs[0] == "retry:payment_402_inflight"
+    broke = httpx.Response(402, json={"error": {"message": "Insufficient credits"}})
+    gw, seen = make([broke], tmp_path)
+    out, _ = gw.complete(request())
+    assert out.status == 402 and len(seen) == 1 and out.repairs == []
