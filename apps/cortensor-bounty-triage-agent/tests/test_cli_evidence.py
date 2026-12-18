@@ -231,3 +231,28 @@ def test_failed_github_read_returns_actionable_json(monkeypatch, capsys, failure
     assert set(body) == {"error", "reason"}
     assert body["error"] == "GitHubSnapshotError" and expected in body["reason"]
     assert "hidden detail" not in body["reason"] and "rate limit" not in body["reason"]
+
+
+def test_turn_timeout_is_manual_review_without_a_model_verdict(monkeypatch, capsys, tmp_path):
+    import asyncio
+    import triage_queue as q
+    import web
+
+    async def timeout(*args, **kwargs):
+        raise agent.TurnTimeoutError("private session detail")
+
+    for module in (agent, web, q):
+        monkeypatch.setattr(module, "run_triage_with_details", timeout)
+    monkeypatch.setattr(sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "555"])
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2
+    body = json.loads(capsys.readouterr().out)
+    assert body == {"error": "TurnTimeoutError", "reason": agent.TURN_TIMEOUT_NOTICE}
+    monkeypatch.setattr(web, "JOBS", {"test": {"logs": [], "result": None}})
+    web._run_job("test", "demo/repo", 555)
+    assert web.JOBS["test"]["error"] == body["reason"]
+    assert web.JOBS["test"]["result"] is None
+    rows, errors = asyncio.run(q.collect("demo/repo", [555], tmp_path / "run"))
+    assert rows == [] and errors[0]["reason"] == body["reason"]
+    assert not list((tmp_path / "run").glob("*.json"))

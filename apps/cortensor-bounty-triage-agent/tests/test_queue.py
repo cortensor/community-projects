@@ -328,3 +328,14 @@ def test_discussion_alone_does_not_imply_an_owner():
     assert row["action"] == "Coordinate" and not row["owners"]
     assert "3 comments" in row["rule_basis"]
     assert "ask a maintainer" in row["reason"]
+
+
+@pytest.mark.parametrize("pointer", [
+    {"latest": True}, {"latest": "123"}, {"latest": -1},
+    {"signal": 45}, {"latest": 12, "assignee": 13}, {"url": "external"},
+])
+def test_invalid_discussion_pointers_cannot_enter_replay(pointer):
+    data = snapshot(1218)
+    data["issue"]["discussion"] = pointer
+    with pytest.raises(ValueError):
+        q.rank([data])

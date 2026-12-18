@@ -151,3 +151,29 @@ def test_pull_request_is_not_an_issue(monkeypatch):
     monkeypatch.setattr(httpx.Client, "get", get)
     with pytest.raises(ValueError, match="pull request"):
         agent.fetch_github_issue("a/b", 1)
+
+
+def test_comment_pointers_span_pages_without_copying_discussion(monkeypatch):
+    import triage_queue as q
+
+    def get(self, url, **kwargs):
+        if "/comments?" not in url:
+            data = {"title": "A", "state": "open", "comments": 101,
+                    "assignees": [{"login": "Alex"}]}
+        elif url.endswith("page=1"):
+            data = [{"id": i, "body": "/claim"} for i in range(1, 101)]
+            data[4].update(user={"login": "alex"}, body="private excerpt")
+        else:
+            data = [{"id": 101, "body": "/attempt 2"}]
+        return httpx.Response(200, json=data, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.Client, "get", get)
+    issue = agent.fetch_github_issue("demo/repo", 2)
+    assert issue["discussion"] == {"assignee": 5, "latest": 101, "signal": 101}
+    saved = q.compact({"issue": issue, "runtime": {}})["issue"]
+    assert "excerpt" not in json.dumps(saved) and "competing_samples" not in saved
+    links = q.discussion_links(saved, "https://github.com/demo/repo/issues/2")
+    assert len(links) == 2
+    assert links[0]["url"].endswith("#issuecomment-5")
+    assert links[1]["url"].endswith("#issuecomment-101")
+    assert links[1]["label"] == "Competition signal / Latest comment"

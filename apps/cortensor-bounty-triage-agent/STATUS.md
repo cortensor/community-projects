@@ -9,9 +9,22 @@
 
 The [updated demo](https://youtu.be/QD_oBjQeXTE) shows 53 passing tests, the live input workflow, three recorded decisions and offline review. The array comparison uses fixed responses. [OpenMinion #1218](https://github.com/openminion/openminion/issues/1218) tracks the SDK behavior separately.
 
+## Following an issue to its discussion
+
+The [workflow captures](examples/workflow) used OpenMinion 0.1.27 with `cn:hy4flash-free` on December 18. Each issue ran in a separate working directory. We fetched the timeline after inference. For issues with comments we attached numeric discussion pointers in a separate read after confirming the saved GitHub fields still matched. Comment text and links were outside the model prompt.
+
+| Issue | Observation | What to check |
+|---|---|---|
+| [Cortensor installer #73](examples/workflow/issue-73.json) | Closed with no assignee or comments. The model returned SKIP. | Read the resolution before considering similar work. The model's proposed queue field is unverified. |
+| [OpenMinion #1256](examples/workflow/issue-1256.json) | One assignee and an invitation to a named reporter. | In separate temporary homes with no stdin, `openminion setup --json` exited 2 without valid JSON. Adding `--list-providers` produced valid JSON and exit 0. Neither run created files in its temporary home. |
+| [OpenMinion #1245](examples/workflow/issue-1245.json) | Two assignees and zero claim signals. | The assignee's comment identifies the contributor. The timeline independently links open PR #1246. A second branch could duplicate work. |
+| [OpenMinion #555](examples/workflow/issue-555.json) | A separate manual retry completed after two SDK turns. The 19 comments put the issue in HIGH competition. | The model returned SKIP. Follow the assignee's comment and the later response separately to understand ongoing work. |
+
+The first #555 execution raised `TurnTimeoutError`. No verdict was saved for it. A timeout produces a CLI error object and exit code 2. A batch marks the affected issue for manual review. The app does not automatically repeat a timed-out model request.
+
 ## Testing the model suggestions
 
-On December 18 we asked for a technical check naming an input to vary and an outcome to compare. Each new call used OpenMinion 0.1.27 and `cn:hy4flash-free` in a fresh working directory. All four completed in one SDK turn with NEEDS_INFO. Each issue had one assignee. No new timeline was requested. The dashboard keeps the original 12 decisions and their timeline evidence. Run `python verify.py` to include these four separate samples.
+On December 18 we asked for a technical check naming an input to vary and an outcome to compare. Each new call used OpenMinion 0.1.27 and `cn:hy4flash-free` in a fresh working directory. All four completed in one SDK turn with NEEDS_INFO. Each issue had one assignee. No new timeline was requested. The dashboard keeps these comparisons separate from the chronological queue. Run `python verify.py` to include these four separate samples.
 
 | Model response | Earlier suggestion | Revised suggestion and independent SDK observation |
 |---|---|---|

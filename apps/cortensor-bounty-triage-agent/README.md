@@ -23,7 +23,7 @@ Two offline controls separate the model's decision from the application's rules.
 
 Prefer the dashboard? Run `python web.py`, open [the local page](http://127.0.0.1:8765) and select **Verify recorded runs and SDK findings** under **Offline checks**. The summary shows the replay count and any platform skip. Expand **Inspect command output** to see each decision.
 
-Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates 16 saved decisions across nine issues (12 dashboard replays and four additional model suggestions), compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
+Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates 20 saved decisions across 13 issues (16 dashboard replays and four additional model suggestions), compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
 
 ## Can the model suggest a useful test?
 
@@ -47,6 +47,12 @@ python triage_queue.py --history examples/queue examples/assigned --json
 python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --check-prs --html today.html
 ```
 
+### Who is already working on this?
+
+Run `python triage_queue.py --history examples/workflow` offline, or open the contributor queue and find **#1245**. One comment and zero claim signals can still mean work is in progress. Compare the [assignee's comment](https://github.com/openminion/openminion/issues/1245#issuecomment-7806224857) with [PR #1246](https://github.com/openminion/openminion/pull/1246). On [#1256](https://github.com/openminion/openminion/issues/1256#issuecomment-7809932375), the maintainer invited a specific reporter. [Cortensor installer #73](examples/workflow/issue-73.json) had zero comments and no owner but was already closed.
+
+New captures link to the last comment by a current assignee, the last competition signal and the latest comment when available. A comment serving multiple roles gets one link. Compact exports keep numeric comment IDs and omit excerpts. These links open GitHub and can become stale. Read the discussion before requesting a handoff. Assignment alone cannot authorize a PR.
+
 ### Check for work already in progress
 
 **A quiet issue with an open PR.** [markdown-oxide #418](https://github.com/Feel-ix-343/markdown-oxide/issues/418) had no comments and no assignee. The model returned GO. The public timeline showed [PR #609](https://github.com/Feel-ix-343/markdown-oxide/pull/609) referring to the issue, so the final action changed to **Coordinate**. The PR author was unsure whether the implementation matched the request. A contributor should check scope before duplicating the work.
@@ -55,7 +61,7 @@ Select **#418 · unassigned · markdown-oxide** in the dashboard and click **Rep
 
 The optional `--check-prs` flag reads GitHub timeline pages for each verified issue in a live batch. A same-repository mention by an open or merged PR changes **Investigate** to **Coordinate**. The model verdict is preserved. Read the linked PR before deciding whether the work overlaps. External PR mentions are counted separately because a project submission can link an issue without proposing a fix.
 
-The [original seven timeline checks](examples/pr-references.json) are supplemented by three [assignment refreshes](examples/assigned) and the [#418 timeline](examples/overlap/issue-418.json). For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
+The [original seven timeline checks](examples/pr-references.json) are supplemented by three [assignment refreshes](examples/assigned), [four workflow cases](examples/workflow) and the [#418 timeline](examples/overlap/issue-418.json). For #875, the timeline showed [merged PR #1241](https://github.com/openminion/openminion/pull/1241) and two external PRs. For #1236, the only PR mention was external. Each check has its own timestamp. The tool sees public cross-references only and can miss work in progress. It reads up to five pages of 100 events per issue. A rate limit, failed request or incomplete pagination sends that issue to manual review.
 
 The host processes distinct issue numbers sequentially. Each model report must pass replay. The newest timestamp wins per repository and issue. Actions follow a local order of investigation, coordination, release verification and skip. Ties use fewer signals, fewer comments, repository and issue number. These priorities estimate competition and workflow state. They cannot establish eligibility, payout or permission.
 
@@ -79,7 +85,7 @@ The CLI validates each saved answer, fetches current GitHub evidence and reuses 
 
 ### Replay an ownership change in the dashboard
 
-Start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). The replay menu includes 11 OpenMinion snapshots and one markdown-oxide snapshot. Try these steps without a provider key.
+Start `python web.py` and open [the local dashboard](http://127.0.0.1:8765). The replay menu includes 14 OpenMinion snapshots, one Cortensor installer snapshot and one markdown-oxide snapshot. Try these steps without a provider key.
 
 1. Select **#1236 · unassigned** and choose **Replay snapshot**. The earlier model returned GO. The amber banner warns that a newer capture exists.
 2. Choose **Replay latest saved snapshot**. With an assignee recorded, the model and local rule both return NEEDS_INFO. Compare the owner, model suggestion and SDK run ID. This button reads saved evidence and does not refresh GitHub.

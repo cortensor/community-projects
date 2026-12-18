@@ -11,6 +11,8 @@ from pathlib import Path
 
 from agent import (
     GitHubSnapshotError,
+    TURN_TIMEOUT_NOTICE,
+    TurnTimeoutError,
     IssueInputError,
     explain_competition,
     fetch_github_issue,
@@ -45,9 +47,43 @@ def compact(data):
     """Omit excerpts, session IDs and unrelated tool fields from local exports."""
     return {
         **data,
-        "issue": {k: data["issue"][k] for k in FIELDS if k in data["issue"]},
+        "issue": {
+            k: data["issue"][k]
+            for k in (*FIELDS, "discussion")
+            if k in data["issue"]
+        },
         "runtime": {k: v for k, v in data["runtime"].items() if k != "session_id"},
     }
+
+
+def discussion_links(item, url):
+    """Derive links locally, keeping one link per distinct public comment."""
+    pointers = item.get("discussion", {})
+    labels = {
+        "assignee": "Assignee comment",
+        "signal": "Competition signal",
+        "latest": "Latest comment",
+    }
+    if not isinstance(pointers, dict) or pointers.keys() - labels.keys():
+        raise ValueError("Invalid discussion pointers")
+    grouped = {}
+    for key, label in labels.items():
+        if key not in pointers:
+            continue
+        number = pointers[key]
+        if type(number) is not int or number <= 0:
+            raise ValueError("Invalid GitHub comment ID")
+        grouped.setdefault(number, []).append(label)
+    if (
+        len(grouped) > item["comments"]
+        or ("signal" in pointers and not item["attempt_claim_count"])
+        or ("assignee" in pointers and not item["assignees"])
+    ):
+        raise ValueError("Discussion pointers conflict with issue counts")
+    return [
+        {"label": " / ".join(names), "url": f"{url}#issuecomment-{number}"}
+        for number, names in grouped.items()
+    ]
 
 
 def inspect_record(data):
@@ -121,6 +157,8 @@ def inspect_record(data):
         "captured": data["runtime"]["fetched_at"],
         "run_id": data["runtime"]["turns"][-1]["run_id"],
     }
+    if "discussion" in item:
+        row["discussion"] = discussion_links(item, row["url"])
     if "timeline" in data:
         row = apply_timeline(row, data["timeline"])
     return stamp.astimezone(timezone.utc), row
@@ -207,7 +245,7 @@ def demo():
     if len(latest) != len(refs):
         raise ValueError("Missing timeline")
     # The later captures carry their own timelines. Keep the earlier audits attached.
-    return records + load_records(ROOT / "assigned")
+    return records + load_records(ROOT / "assigned") + load_records(ROOT / "workflow")
 
 
 def save_checkpoint(pending, data):
@@ -235,7 +273,7 @@ def reusable_record(source, repo, n, *, pending=None, deferred=False):
         if deferred:
             return None
         fresh = fetch_github_issue(repo, n)
-        if any(
+        if issue.get("discussion") != fresh.get("discussion") or any(
             k not in issue or k not in fresh or fresh[k] != issue[k] for k in FIELDS
         ):
             if pending is not None:
@@ -306,6 +344,8 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
                 model_block = failure
             if isinstance(exc, (IssueInputError, GitHubSnapshotError)):
                 stage = str(exc)
+            if isinstance(exc, TurnTimeoutError):
+                stage = TURN_TIMEOUT_NOTICE
             stage = github_block or failure or stage
             errors.append(
                 {
@@ -396,6 +436,8 @@ def main():
             print(f"{row['action']} | {row['url']} | {trail} | {row['captured']}")
             print("  Rule | " + row["rule_basis"])
             print("  Action | " + row["reason"])
+            for link in row.get("discussion", []):
+                print(f"  {link['label']} | {link['url']}")
             print("  Model suggestion | " + row["summary"])
             if "timeline" in row:
                 audit = row["timeline"]

@@ -59,6 +59,21 @@ def test_invalid_replay_is_not_served(local, monkeypatch, field):
     assert result.status_code == 422 and "run_id" not in result.text
 
 
+def test_replay_has_the_source_comment_and_related_pr(local):
+    rows = local.get("/api/recordings").json()
+    case = next(d for d in rows if d["issue"]["issue_number"] == 1245)
+    assert case["routing"]["action"] == "Coordinate"
+    links = case["routing"]["discussion"]
+    assert len(links) == 1
+    assert links[0]["url"] == (
+        "https://github.com/openminion/openminion/issues/1245#issuecomment-7806224857"
+    )
+    assert case["timeline"]["references"] == [{"number": 1246, "state": "open"}]
+    page = local.get("/queue").text
+    assert links[0]["url"] in page and "/pull/1246" in page
+    assert "competing_samples" not in case["issue"]
+
+
 def test_job_uses_same_routing(monkeypatch):
     original = next(d for d in web.demo() if d["issue"]["issue_number"] == 875)
 

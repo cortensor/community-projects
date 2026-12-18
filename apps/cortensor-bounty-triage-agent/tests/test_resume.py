@@ -67,6 +67,16 @@ def test_changed_snapshot_is_not_reused(key, changed, monkeypatch, tmp_path):
     assert not pending.exists()
 
 
+def test_resume_does_not_reuse_a_replaced_comment(monkeypatch):
+    current = next(
+        d for d in q.load_records(q.ROOT / "workflow") if d["issue"]["issue_number"] == 1256
+    )
+    issue = current["issue"]
+    issue["discussion"] = {"latest": 44, "assignee": 44}
+    monkeypatch.setattr(q, "fetch_github_issue", lambda *args: issue)
+    assert q.reusable_record(q.ROOT / "workflow", issue["repo"], 1256) is None
+
+
 def test_bad_prior_report_cannot_trigger_lookup(tmp_path, monkeypatch):
     data = example()
     data["raw_llm_reply"] = "{}"

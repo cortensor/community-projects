@@ -14,6 +14,7 @@ from typing import Callable, Literal
 
 import httpx
 from openminion import APIRuntime, Agent, OpenMinionConfig, tool
+from openminion.services.runtime.ingress.types import TurnTimeoutError
 from openminion.modules.llm.providers.contracts import ProviderError
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -126,6 +127,8 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
             raise IssueInputError("This number identifies a pull request. Choose an issue to triage.")
         assignees = [user["login"] for user in data.get("assignees", [])]
         competing_samples: list[dict] = []
+        discussion = {}
+        owners = {login.casefold() for login in assignees}
         attempt_claim_count = 0
         unique_authors: set[str] = set()
         total = data.get("comments")
@@ -149,7 +152,13 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
                 unique_authors.add(author)
                 body = (c.get("body") or "").strip()
                 tag = comment_signal(body)
+                # GitHub returns issue comments oldest first. Keep only numeric
+                # pointers for the queue, separate from the model input.
+                discussion["latest"] = c["id"]
+                if author.casefold() in owners:
+                    discussion["assignee"] = c["id"]
                 if tag:
+                    discussion["signal"] = c["id"]
                     attempt_claim_count += 1
                     if len(competing_samples) < 6:
                         competing_samples.append(
@@ -175,6 +184,7 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
         "unique_commenters": len(unique_authors),
         "attempt_claim_count": attempt_claim_count,
         "competing_samples": competing_samples,
+        **({"discussion": discussion} if discussion else {}),
         "labels": [lbl.get("name", "") for lbl in data.get("labels", [])],
         "body_preview": (data.get("body") or "")[:350],
     }
@@ -250,6 +260,12 @@ def quota_notice(exc):
         stamp = datetime.fromtimestamp(int(reset), timezone.utc)
         return f"GitHub rate limit. Resume after {stamp.isoformat()}."
     return "GitHub rate limit. Resume when quota is available."
+
+
+TURN_TIMEOUT_NOTICE = (
+    "OpenMinion turn timed out. No verdict recorded. "
+    "Check the model service before retrying this issue."
+)
 
 
 def provider_pause(exc: Exception) -> str | None:
@@ -547,6 +563,9 @@ def main() -> None:
         if not reason:
             raise
         print(json.dumps({"error": "GitHubRateLimit", "reason": reason}))
+        raise SystemExit(2) from None
+    except TurnTimeoutError:
+        print(json.dumps({"error": "TurnTimeoutError", "reason": TURN_TIMEOUT_NOTICE}))
         raise SystemExit(2) from None
     except ProviderError as exc:
         reason = provider_pause(exc) or "Model request failed. Check the provider configuration."

@@ -52,6 +52,12 @@ def render_queue(rows):
             ]
             summary = " / ".join(links) or "No same-repository PR mention found"
             references = f"<p>{summary}<br><code>Timeline {escape(audit['checked_at'])} · External PRs excluded {audit['external_pr_count']}</code></p>"
+        discussion = " · ".join(
+            f'<a href="{escape(link["url"])}">{escape(link["label"])} ↗</a>'
+            for link in row.get("discussion", [])
+        )
+        if discussion:
+            discussion = f"<p>{discussion}</p>"
         change = ""
         if row["history"]:
             previous = row["history"][-1]
@@ -76,7 +82,7 @@ def render_queue(rows):
         <h2>{escape(row["title"])}</h2>
         <p><b>Rule</b> · {escape(row["rule_basis"])}</p>
         <p><b>Next step</b> · {escape(row["reason"])}</p>
-        {change}{sdk_check(row)}{references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
+        {discussion}{change}{sdk_check(row)}{references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
         </article>""")
     total = sum(len(row["history"]) + 1 for row in rows)
     jumps = "".join(

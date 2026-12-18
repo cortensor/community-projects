@@ -14,7 +14,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from agent import SDK_VERSION, IssueInputError, provider_pause, quota_notice, run_triage_with_details, validate_target
+from agent import (
+    SDK_VERSION, TURN_TIMEOUT_NOTICE, IssueInputError, TurnTimeoutError,
+    provider_pause, quota_notice, run_triage_with_details, validate_target,
+)
 from review import render_review
 from queue_view import render_queue, sdk_script
 from pr_references import fetch_timeline
@@ -691,6 +694,17 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
           action.appendChild(check);
         }
       }
+      if (ok && data.routing?.discussion) {
+        for (const ref of data.routing.discussion) {
+          const link = document.createElement('a');
+          link.href = ref.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.color = '#7dd3fc';
+          link.textContent = ref.label + ' ↗';
+          action.append(document.createElement('br'), link);
+        }
+      }
       if (ok && data.timeline) {
         const info = document.createElement('div');
         info.style.marginTop = '8px';
@@ -778,6 +792,8 @@ def with_routing(data: dict) -> dict:
         return data
     _, row = inspect_record(data)
     routing = {key: row[key] for key in ("action", "reason", "rule_basis")}
+    if row.get("discussion"):
+        routing["discussion"] = row["discussion"]
     if script := sdk_script(row):
         routing["sdk_check"] = f"python {script}"
     return {**data, "routing": routing}
@@ -807,7 +823,10 @@ def recorded_runs() -> list[dict]:
 
 
 def live_result(repo: str, issue: int, check_prs: bool, on_log=None) -> dict:
-    data = asyncio.run(run_triage_with_details(repo, issue, on_log=on_log))
+    try:
+        data = asyncio.run(run_triage_with_details(repo, issue, on_log=on_log))
+    except TurnTimeoutError:
+        raise RuntimeError(TURN_TIMEOUT_NOTICE) from None
     if check_prs and data["verification"]["status"] == "verified":
         if on_log:
             on_log("Checking public GitHub timeline for related PRs...")
