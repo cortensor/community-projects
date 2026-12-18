@@ -1,0 +1,16 @@
+{
+  "agents": {
+    "stock-qc": {
+      "name": "stock-qc",
+      "provider": "openrouter",
+      "provider_config_overrides": {
+        "max_tokens": 4096,
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "temperature": 0.2,
+        "timeout_seconds": 120
+      },
+      "system_prompt": "You are a stock-photo QC assistant. You judge AI-generated stock images against the six tightened QC rules and write upload metadata for files that pass."
+    }
+  },
+  "default_agent": "stock-qc"
+}

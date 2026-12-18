@@ -1,0 +1,21 @@
+stock-qc: Based on the inspection measurements, **this image FAILS QC** on multiple rules:
+
+### QC Rule Evaluation
+
+| Rule | Requirement | Measurement | Verdict |
+|------|-------------|-------------|---------|
+| **R1** Sharpness (centre crop) | Main subject sharp at 100% zoom | Centre Laplacian 324.2, Centre Tenengrad 36.1 | **PASS** — centre metrics are strong |
+| **R2** Multi-metric sharpness | Laplacian + Tenengrad + composition weighed together | Both centre metrics well above the ambiguous 21.5 threshold | **PASS** |
+| **R3** Empty centre | ≤ 0.30 empty-centre fraction | **0.408 (40.8%)** | **FAIL** — too much empty space in centre |
+| **R4** Exposure | No blown highlights/blocked shadows > 5% | **33% near-black pixels** (0% near-white) | **FAIL** — excessive blocked shadows |
+| **R5** Hero subject evidence | Large contour count ≥ 1 OR largest contour fraction ≥ 0.05 | 0 contours, 0.0 fraction | **FAIL** — no dominant subject detected |
+| **R6** Technical minimums | ≥ 4 MP, sRGB, ≤ 50 MB | **2.5 MP** (1920×1280), 434 KB | **FAIL** — below 4 MP minimum |
+
+### Summary
+The image fails **4 of 6 rules** (R3, R4, R5, R6). Primary issues:
+- Resolution only 2.5 MP (needs ≥4 MP)
+- 40.8% empty centre (limit 30%)
+- 33% near-black pixels indicating blocked shadows (limit 5%)
+- No detectable hero subject contour
+
+**No metadata will be written** — the image does not pass QC. Consider regenerating at higher resolution (≥4000×3000), with stronger subject placement away from centre, better shadow detail, and a clear dominant subject.

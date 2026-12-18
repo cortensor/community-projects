@@ -1,0 +1,44 @@
+stock-qc: **QC Verdict: FAIL** — *b7-04-ski-goggles-helmet.webp* does not pass the six tightened QC rules.
+
+---
+
+### Measurements (from `inspect_image`)
+
+| Metric | Value |
+|--------|-------|
+| Resolution | 1920 × 1280 (2.5 MP) |
+| Laplacian variance (full / centre) | 43.6 / 59.6 |
+| Tenengrad (full / centre) | 14.5 / 16.5 |
+| Centre local-contrast (std) | 62.4 |
+| **Empty-centre fraction** | **0.703 (70.3 %)** |
+| Mean brightness | 181 |
+| Near-white / near-black | 0.53 % / 0.98 % |
+| Colorfulness | 23.0 |
+| Large contour count / largest contour fraction | 0 / 0.0 |
+| Hands detected | No |
+
+---
+
+### Rule-by-rule judgement
+
+| Rule | Requirement | Result | Notes |
+|------|-------------|--------|-------|
+| **R1** Sharpness on main subject (centre crop) | Centre sharpness must be solid | **Marginal** | Centre Laplacian 59.6 & Tenengrad 16.5 are acceptable, *but* the centre is 70 % empty — the “main subject” is likely **not** in the centre. |
+| **R2** Laplacian not used alone | Weigh with Tenengrad, centre contrast, composition | **N/A** | Other metrics support R1 assessment. |
+| **R3** Minimum 2 MP | ≥ 2 MP | **PASS** | 2.5 MP. |
+| **R4** No empty-centre “donut” composition | Empty-centre fraction must be low | **FAIL** | **70.3 % empty centre** — classic donut composition; the subject (goggles/helmet) sits off-centre leaving a hollow middle. |
+| **R5** Exposure control | Near-white ≤ 1 %, near-black ≤ 2 % | **PASS** | 0.53 % / 0.98 %, mean 181 — well exposed. |
+| **R6** Hero-subject evidence | Clear dominant subject (large contour) | **FAIL** | **Large-contour count = 0**, largest contour fraction = 0.0 — no single hero subject detected. |
+
+---
+
+### Summary
+
+The image fails **two hard rules**:
+
+1. **R4 – Donut composition** (70 % empty centre).
+2. **R6 – No hero subject** (zero large contours).
+
+Because it fails QC, **no metadata is written**.
+
+**Recommendation:** Re-shoot or re-compose so the ski goggles/helmet sit nearer the centre with a clear, dominant silhouette, and ensure the background doesn’t create a hollow middle.
