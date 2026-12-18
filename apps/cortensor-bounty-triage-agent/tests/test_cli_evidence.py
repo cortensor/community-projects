@@ -202,3 +202,32 @@ def test_growing_comment_page_stops_before_inference(monkeypatch, capsys):
     body = json.loads(capsys.readouterr().out)
     assert set(body) == {"error", "reason"}
     assert body["error"] == "GitHubSnapshotError" and "Retry" in body["reason"]
+
+
+@pytest.mark.parametrize("failure,expected", [
+    ("timeout", "timed out"),
+    ("forbidden", "403"),
+    ("moved", "current issue URL"),
+    ("comments", "JSON"),
+])
+def test_failed_github_read_returns_actionable_json(monkeypatch, capsys, failure, expected):
+    import httpx
+
+    def get(self, url, **kwargs):
+        request = httpx.Request("GET", url)
+        if failure == "timeout":
+            raise httpx.ReadTimeout("hidden detail", request=request)
+        if failure == "comments" and "/comments?" not in url:
+            return httpx.Response(200, request=request, json={"state": "open", "comments": 1})
+        code = {"forbidden": 403, "moved": 301, "comments": 200}[failure]
+        return httpx.Response(code, request=request, text="hidden detail")
+
+    monkeypatch.setattr(httpx.Client, "get", get)
+    monkeypatch.setattr(sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8"])
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2
+    body = json.loads(capsys.readouterr().out)
+    assert set(body) == {"error", "reason"}
+    assert body["error"] == "GitHubSnapshotError" and expected in body["reason"]
+    assert "hidden detail" not in body["reason"] and "rate limit" not in body["reason"]

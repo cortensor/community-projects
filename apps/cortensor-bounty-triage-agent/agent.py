@@ -82,39 +82,63 @@ def validate_target(repo: str, issue_number: int) -> None:
         raise IssueInputError("Use owner/repository and a positive integer issue number.")
 
 
+def _github_page(client: httpx.Client, url: str, *, issue: bool = False):
+    """Keep GitHub failures separate from model errors and preserve quota headers."""
+    try:
+        response = client.get(url, headers={"User-Agent": "cortensor-bounty-triage-agent"})
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        if quota_notice(exc):
+            raise
+        status = exc.response.status_code
+        if issue and status in (404, 410):
+            raise IssueInputError(
+                "Issue unavailable. Check the repository, issue number and public visibility."
+            ) from None
+        if 300 <= status < 400:
+            reason = "Check the current issue URL and retry with its repository and number."
+        elif status in (401, 403):
+            reason = "Check that the issue and discussion are publicly accessible."
+        else:
+            reason = "Retry when the GitHub API is available."
+        raise GitHubSnapshotError(f"GitHub returned HTTP {status}. {reason}") from None
+    except httpx.TimeoutException:
+        raise GitHubSnapshotError("GitHub timed out. Retry the issue or replay saved data.") from None
+    except httpx.RequestError:
+        raise GitHubSnapshotError("GitHub request failed. Check connectivity and retry.") from None
+    try:
+        return response, response.json()
+    except ValueError:
+        raise GitHubSnapshotError("GitHub returned invalid JSON. Retry the issue.") from None
+
+
 @tool(min_scope="READ_ONLY", idempotent=True)
 def fetch_github_issue(repo: str, issue_number: int) -> dict:
     """Fetch public metadata and competing /attempt or /claim comments for a GitHub issue."""
     validate_target(repo, issue_number)
     url = f"https://api.github.com/repos/{repo}/issues/{issue_number}"
     comments_url = f"https://api.github.com/repos/{repo}/issues/{issue_number}/comments?per_page=100"
-    headers = {"User-Agent": "cortensor-bounty-triage-agent"}
     with httpx.Client(timeout=12.0) as client:
-        resp = client.get(url, headers=headers)
-        if resp.status_code in (404, 410):
-            raise IssueInputError("Issue unavailable. Check the repository, issue number and public visibility.")
-        resp.raise_for_status()
-        data = resp.json()
-
+        _, data = _github_page(client, url, issue=True)
+        if not isinstance(data, dict):
+            raise GitHubSnapshotError("Invalid GitHub issue response. Retry the issue.")
         if "pull_request" in data:
             raise IssueInputError("This number identifies a pull request. Choose an issue to triage.")
         assignees = [user["login"] for user in data.get("assignees", [])]
         competing_samples: list[dict] = []
         attempt_claim_count = 0
         unique_authors: set[str] = set()
-        total = data["comments"]
-        if data.get("state") not in {"open", "closed"}:
-            raise ValueError("Unknown GitHub issue state")
+        total = data.get("comments")
+        if data.get("state") not in ("open", "closed"):
+            raise GitHubSnapshotError("Unknown GitHub issue state. Retry the issue.")
         if type(total) is not int or total < 0:
             raise GitHubSnapshotError("Invalid GitHub comment count. Retry this issue.")
         seen = set()
         pages = (total + 99) // 100
         for page in range(1, pages + 1):
-            response = client.get(f"{comments_url}&page={page}", headers=headers)
-            response.raise_for_status()
+            response, comments = _github_page(client, f"{comments_url}&page={page}")
             # A new page can appear after the issue count was read. Even if we
             # collected exactly that count, a newer claim could be on the next page.
-            comments = response.json()
             if not isinstance(comments, list) or (page == pages and "next" in response.links):
                 raise GitHubSnapshotError("GitHub comments changed or are incomplete. Retry this issue.")
             for c in comments:
