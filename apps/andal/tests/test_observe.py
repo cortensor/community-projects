@@ -95,3 +95,18 @@ def test_card_counts_raw_and_andal_separately(tmp_path):
     assert (c["raw_calls"], c["raw_ok"], c["andal_ok"]) == (1, 0, 1)
     assert c["raw_errors"] == {"tool_contract_502": 1} and c["repair_classes"] == {"transport": 2}
     assert c["budget_burn_raw"] == 20.0 and c["budget_burn_andal"] == 0.0
+
+
+def test_explain_matches_calls_by_arm_and_window(tmp_path):
+    from andal import explain
+    led = tmp_path / "l.jsonl"
+    led.write_text("\n".join(json.dumps(r) for r in [
+        {"t": 5, "alias": "raw/m", "status": 402, "error": "credits", "repairs": [], "would_repair": []},
+        {"t": 6, "alias": "m", "status": 200, "repairs": ["task_update_normalized"], "would_repair": []}]) + "\n")
+    bench = tmp_path / "b.jsonl"
+    bench.write_text("\n".join(json.dumps(r) for r in [
+        {"run": 0, "task": "x", "arm": "raw", "outcome": "canned", "passed": False, "t0": 4, "t1": 7,
+         "text": "Please restate the current task"},
+        {"run": 0, "task": "x", "arm": "andal", "outcome": "pass", "passed": True, "t0": 4, "t1": 7}]) + "\n")
+    rows = explain.explain(bench, led)
+    assert len(rows) == 1 and rows[0]["calls"] == 1 and rows[0]["cause"].startswith("provider billing")

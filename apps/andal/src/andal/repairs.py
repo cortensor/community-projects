@@ -16,6 +16,24 @@ from typing import Any
 # Repair ids. Kept as constants so the ledger, bench and docs agree.
 JSON_ARGS = "tool_args_json_repaired"
 TEXT_TOOL_CALL = "tool_call_recovered_from_text"
+RESPOND_ENVELOPE = "respond_envelope_decoded"
+# Claude-style markup for OpenMinion's own `respond` step, written as text when no tool is offered.
+# Seen: <invoke name="respond"> and <invoke:respond>, extra parameters (freshness, task_update), and
+# trailing token debris without letters ("==", "\ufffd89", "@@ -0,0 +1 @@\n+89").
+# ponytail: anything with words outside the block is left for OpenMinion to block.
+_RESPOND_XML = re.compile(
+    r'\s*(?:<function_calls>\s*)?<invoke(?: name="respond"|:respond)>\s*(.*?)\s*</invoke>\s*(?:</function_calls>)?([^A-Za-z]{0,40})', re.S)
+_PARAM_XML = re.compile(r'<parameter name="([\w.-]+)">(.*?)</parameter>', re.S)
+
+
+def decode_respond_envelope(content: str) -> str | None:
+    """The `answer` of a lone <invoke name="respond"> block, or None."""
+    m = _RESPOND_XML.fullmatch(content or "")
+    if not m or not _PARAM_XML.sub("", m.group(1)).strip() == "":
+        return None
+    params = dict(_PARAM_XML.findall(m.group(1)))
+    answer = params.get("answer", "").strip()
+    return answer or None
 TOOL_NAME = "tool_name_matched"
 UNKNOWN_TOOL_DROPPED = "unknown_tool_call_dropped"
 JSON_CONTENT = "json_content_extracted"
@@ -212,7 +230,25 @@ def is_usable(request: dict, response: dict) -> tuple[bool, str]:
             conform_args(args, schema, notes=notes)
         if notes:
             return False, "tool_args_off_schema"
+    # no tool offered, and the reply is markup that OpenMinion blocks as an unexecutable tool envelope
+    # (seen on Claude Haiku as an OpenMinion subagent: <tool_call>, <invoke:default>, tag spam)
+    if not offered_tool_names(request) and not msg.get("tool_calls") and markup_without_tools(msg.get("content") or ""):
+        return False, "markup_without_tools"
     return True, ""
+
+
+_ENVELOPE_START = re.compile(r"\s*<(?:invoke|tool_call|parameter|function_calls)\b|\s*<invoke:")
+_TAG = re.compile(r"</?([A-Za-z_][\w:-]*)[^>]*>")
+
+
+def markup_without_tools(content: str) -> bool:
+    """A tool envelope, or nothing but repeated tags: never a real answer to a tool-less step.
+
+    An answer that is HTML has words between its tags, so it is not caught."""
+    if _ENVELOPE_START.match(content):
+        return True
+    tags = _TAG.findall(content)
+    return len(tags) >= 4 and len(set(tags)) <= 2 and not re.search(r"[A-Za-z]", _TAG.sub("", content))
 
 
 def _as_call(obj: dict, offered: list[str]) -> dict | None:
@@ -510,7 +546,7 @@ def task_state(request: dict) -> tuple[int | None, bool, str]:
     return revision, present, latest
 
 
-def normalize_task_update(tu: dict, revision: int, present: bool, latest: str) -> dict:
+def normalize_task_update(tu: dict, revision: int, present: bool, latest: str, asked: str | None = None) -> dict:
     """Fix only the unambiguous violations of OpenMinion's task_update contract.
 
     Mirrors ``TaskContextUpdate`` / ``apply_task_update`` in OpenMinion 0.1.27:
@@ -536,6 +572,15 @@ def normalize_task_update(tu: dict, revision: int, present: bool, latest: str) -
         tu["user_quote"] = latest[:2048]
     if op in ("start", "replace") and not (isinstance(tu.get("objective"), str) and tu["objective"].strip()):
         tu["objective"] = (tu.get("user_quote") or latest)[:2048]
+    if asked is not None and isinstance(tu.get("set_conditions"), list):
+        # question_quote must equal the pending clarification question, which the assistant asked
+        # earlier. One that the conversation never asked fails the whole update (openminion#927).
+        conds = []
+        for c in tu["set_conditions"]:
+            if isinstance(c, dict) and isinstance(c.get("question_quote"), str) and c["question_quote"] not in asked:
+                c = {k: v for k, v in c.items() if k != "question_quote"}
+            conds.append(c)
+        tu["set_conditions"] = conds
     return tu
 
 
@@ -544,6 +589,9 @@ def repair_task_updates(request: dict, msg: dict) -> bool:
     if revision is None:
         return False
     changed = False
+    # every place a pending clarification question can appear: what the assistant said, and the task block
+    asked = "\n".join(_text(m) for m in request.get("messages") or []
+                       if m.get("role") == "assistant" or _text(m).startswith("CURRENT TASK (user instructions"))
     for call in msg.get("tool_calls") or []:
         fn = call.get("function") or {}
         try:
@@ -552,7 +600,7 @@ def repair_task_updates(request: dict, msg: dict) -> bool:
             continue
         tu = args.get("task_update") if isinstance(args, dict) else None
         if isinstance(tu, dict):
-            fixed = normalize_task_update(tu, revision, present, latest)
+            fixed = normalize_task_update(json.loads(json.dumps(tu)), revision, present, latest, asked)
             if fixed != tu:
                 args["task_update"] = fixed
                 fn["arguments"] = json.dumps(args)
@@ -601,6 +649,8 @@ REASK = "reask_with_error"
 _REASK_MARK = "[andal] Your previous reply could not be used"
 _REASK_HINTS = {
     "empty": "it was empty. Answer the last message.",
+    "markup_without_tools": "no tools are available in this step, so tool-call markup and tags cannot run. "
+                            "Reply with the answer itself as plain text.",
     "forced_tool_missing": "it did not call the required tool `{forced}`. Call `{forced}` now.",
     "forced_tool_args_incomplete": "the call to `{forced}` was missing required arguments: {required}.",
     "forced_tool_args_invalid": "the arguments for `{forced}` were not valid JSON.",
@@ -704,6 +754,12 @@ def repair_response(request: dict, response: dict, strict: bool = False) -> tupl
             msg["content"] = None
             choice["finish_reason"] = "tool_calls"
 
+    elif not offered and not msg.get("tool_calls") and not strict:  # lenient: off in strict mode
+        answer = decode_respond_envelope(msg.get("content") or "")
+        if answer is not None:
+            msg["content"] = answer
+            repairs.append(RESPOND_ENVELOPE)
+
     if msg.get("tool_calls"):
         repairs += repair_schema_args(request, msg, strict)
     if msg.get("tool_calls") and not strict and repair_task_updates(request, msg):
@@ -727,7 +783,7 @@ def repair_response(request: dict, response: dict, strict: bool = False) -> tupl
 # said, so they are a policy choice; everything else (retry, failover, re-ask, emulation) leaves the
 # answer to the model. ``strict: true`` in the gateway config allows lossless repairs only.
 LOSSLESS = {JSON_ARGS, TEXT_TOOL_CALL, TOOL_NAME, JSON_CONTENT, FORCED_FROM_CONTENT, SCHEMA_CONFORMED}
-LENIENT = {NULL_OMITTED, EXTRA_DROPPED, UNKNOWN_TOOL_DROPPED, TASK_UPDATE}
+LENIENT = {RESPOND_ENVELOPE, NULL_OMITTED, EXTRA_DROPPED, UNKNOWN_TOOL_DROPPED, TASK_UPDATE}
 
 
 def repair_class(repair_id: str) -> str:

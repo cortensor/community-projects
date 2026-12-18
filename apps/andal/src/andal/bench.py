@@ -167,11 +167,16 @@ def task_approval(agent_id: str, log: list):
     return good, r.text, ("" if good else f"approval asked={asked} ran={ran}")
 
 
+_ARM_MODEL: str | None = None
+
+
 def task_subagent(agent_id: str, log: list):
     from openminion import Agent, subagent
 
     with Agent(name="coordinator", agent_id=agent_id, session_id=f"bench-{uuid.uuid4().hex[:8]}") as parent:
-        child = subagent(parent, name="counter", timeout_seconds=TURN_TIMEOUT,
+        # the child does not inherit the parent's agent config: without model= it ran on the default
+        # (andal) agent in both arms, so the raw column of this task was never raw. Fixed 2026-12-19.
+        child = subagent(parent, name="counter", timeout_seconds=TURN_TIMEOUT, model=_ARM_MODEL,
                          instructions="Answer with only the final number, no words.")
         r = child.run("A crate holds 12 bottles. How many bottles are in 7 crates and 5 loose bottles?")
     good = "89" in plain(r.text)
@@ -223,6 +228,8 @@ def run_task(name: str, alias: str, arm: str, run: int) -> Result:
 
     from .omconfig import agent_id as make_id
 
+    global _ARM_MODEL
+    _ARM_MODEL = ("raw/" if arm == "raw" else "") + alias  # ponytail: module global, the bench runs tasks one at a time
     res = Result(task=name, alias=alias, arm=arm, run=run, t0=time.time())
     log: list = []
     try:

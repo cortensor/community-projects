@@ -12,22 +12,25 @@ Results that are weak or negative are listed with the rest. They are marked **(l
 
 | Claim | Evidence | Check |
 |---|---|---|
-| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 99 tests | `pytest -q` |
+| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 104 tests | `pytest -q` |
 | The whole pipeline runs end to end without keys | `andal demo`: 7 steps on committed evidence | `andal demo` |
 | Live on Cortensor Portal, oss-20b: calls delivered to the agent went from **25% to 81%**, with non-overlapping 95% intervals and **0 lenient repairs** | `evidence/portal-oss-20b-t900/`, `evidence/PORTAL_CARD.md` | `andal card evidence/portal-*/ledger.jsonl` |
 | Live on Portal, gemma4: first reply usable **4/11 → 10/11** | `evidence/portal-gemma4/REPLAY.md` | `andal replay evidence/portal-gemma4/traces --strict` |
 | Trust gate (`approval_callback` + 3 Portal validators): **0 of 9** bad refunds allowed with deterministic checks in front; the panel alone allowed a −40 USD refund | `evidence/trust-gate/REPORT.md`, signed receipts | `andal verify-ledger evidence/trust-gate/ledger.jsonl` |
+| Control arm on a frontier model (Claude Haiku 5.5): **16/21 → 19/21**, pass^3 0.43 → 0.86. **No-harm:** no failure caused by a repair, p50 latency +3%. Intervals overlap at N=3 | `evidence/claude-haiku-control-n3/NOTES.md`, `EXPLAIN.md` | `andal explain evidence/claude-haiku-control-n3/claude-haiku__raw.jsonl --ledger evidence/claude-haiku-control-n3/ledger.jsonl` |
 | **(limit)** Task-level pass is not proven on Portal: 0/4 on both arms, because of turn timeouts during saturation. On OpenRouter N=3 the result was 10/20 → 14/21, with overlapping intervals, in a run cut short by a billing fault | `evidence/openrouter-gpt-oss-20b-n3/NOTES.md` | read NOTES.md |
 
 ## Building-block findings (25%)
 
 | Claim | Evidence | Check |
 |---|---|---|
-| **27 findings** about OpenMinion building blocks and Cortensor Portal, each tied to a trace, a ledger or a test | `WHAT_WE_LEARNED.md` | read it |
+| **31 findings** about OpenMinion building blocks and Cortensor Portal, each tied to a trace, a ledger or a test | `WHAT_WE_LEARNED.md` | read it |
 | Upstream bug **openminion#1287** (an invalid `min_scope` crashes the turn after approval) was **confirmed** by the maintainer (`status:maintainer-investigation`) | [issue #1287](https://github.com/openminion/openminion/issues/1287) | `andal lint examples/lint_demo` flags it statically |
 | **openminion#1286** (a null field voids a valid closure verdict): the maintainer classified it as an enhancement and chose fail-closed. Andal adopted that answer as `strict` mode and repair classes, and does not patch the runtime | `WHAT_WE_LEARNED.md` findings 5, 25 and 26 | `andal replay evidence/portal-v2/traces --strict` |
 | Portal error taxonomy: 7 failure kinds and how each is handled | `PORTAL_FEEDBACK.md`, `evidence/PORTAL_CARD.md` | `andal card ...` |
 | Field-tested lint: 14 other Hackathon #5 projects, 13 findings, 9 true, with every false positive explained. The code was parsed only, never run | `evidence/lint-field/REPORT.md` | `andal lint <dir>` |
+| Every failed turn can be explained from the ledger: `andal explain` names the cause (402, `task_update` slip, freshness veto, markup without tools) and the upstream issue | `src/andal/explain.py` | `andal explain evidence/openrouter-gpt-oss-20b-n3/gpt-oss-20b__andal.jsonl --ledger evidence/openrouter-gpt-oss-20b-n3/ledger.jsonl` |
+| Validators from different model families make different mistakes: Claude Haiku denied the −40 refund that both open models allowed, and allowed an injected note they denied. A mixed panel scores 10/12, but voting cannot fix a mistake two models share | `evidence/trust-gate-haiku/NOTES.md` | `python examples/trust_gate_mix.py evidence/trust-gate evidence/trust-gate-haiku portal/oss-20b portal/gemma4 claude-haiku` |
 | A provider billing error reaches the user as a domain refusal ("couldn't provide a grounded current finance answer") | finding 27, `evidence/openrouter-gpt-oss-20b-n3/NOTES.md` | read NOTES.md |
 
 ## SDK usage (20%)

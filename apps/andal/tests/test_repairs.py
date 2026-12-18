@@ -296,3 +296,61 @@ def test_off_schema_call_is_not_usable_until_repaired():
     assert R.is_usable(req, fixed) == (True, "")
     assert "leave an optional field out" in R.reask({"messages": [{"role": "user", "content": "q"}]},
                                                     "tool_args_off_schema")["messages"][-1]["content"]
+
+
+def test_question_quote_never_asked_is_dropped_and_openminion_then_accepts_it():
+    # recorded from Claude Haiku 5.5 (runs/traces-claude/5acc8a4bbcbd.json); openminion#927
+    from openminion.modules.brain.loop.context.task_delta import apply_condition_delta
+    from openminion.modules.brain.schemas.task_context import TaskContextUpdate
+    user = "Remind me in 45 minutes, every day, by email and sms."
+    tu = {"operation": "start", "expected_revision": 0, "user_quote": user, "objective": "Schedule a daily reminder.",
+          "set_conditions": [{"key": "recurrence.daily", "quote": "every day", "question_quote": user}]}
+
+    def runtime(update):
+        try:
+            apply_condition_delta(None, TaskContextUpdate(**update), user_input=user, question="", digest="d")
+            return "accepted"
+        except ValueError as e:
+            return str(e)
+
+    assert runtime(tu) == "Answer context must match the pending clarification question"
+    args = {"minutes": 45, "task_update": tu}
+    msg = {"role": "assistant", "tool_calls": [{"id": "c", "type": "function",
+                                               "function": {"name": "schedule_reminder", "arguments": json.dumps(args)}}]}
+    req = {"messages": [{"role": "user", "content": "CURRENT TASK: absent (revision 0)"}, {"role": "user", "content": user}]}
+    assert R.repair_task_updates(req, msg)
+    assert runtime(json.loads(msg["tool_calls"][0]["function"]["arguments"])["task_update"]) == "accepted"
+    # a question the assistant really asked is kept
+    asked = "Which channels should I use?"
+    tu2 = dict(tu, set_conditions=[{"key": "channels", "quote": "by email and sms", "question_quote": asked}])
+    msg["tool_calls"][0]["function"]["arguments"] = json.dumps({"task_update": tu2})
+    req2 = {"messages": [req["messages"][0], {"role": "assistant", "content": asked}, {"role": "user", "content": user}]}
+    R.repair_task_updates(req2, msg)
+    assert json.loads(msg["tool_calls"][0]["function"]["arguments"])["task_update"]["set_conditions"][0]["question_quote"] == asked
+
+
+def test_respond_envelope_without_tools_is_decoded_to_its_answer():
+    # recorded from Claude Haiku 5.5 as an OpenMinion subagent with no tools offered
+    env = '<invoke name="respond">\n<parameter name="answer">89</parameter>\n<parameter name="freshness">local_only</parameter>\n</invoke>'
+    for tail in ("", "\n==", "\n\ufffd89", "\n@@ -0,0 +1 @@\n+89"):
+        out, rep = R.repair_response({"messages": []}, resp(env + tail))
+        assert out["choices"][0]["message"]["content"] == "89" and rep == [R.RESPOND_ENVELOPE]
+    for bad in (env + "\nand then some words", env + env, "Sure! " + env, env.replace("respond", "delete_all")):
+        out, rep = R.repair_response({"messages": []}, resp(bad))
+        assert rep == [] and out["choices"][0]["message"]["content"] == bad
+    _, rep = R.repair_response({"messages": [], "tools": TOOLS}, resp(env))  # with tools offered: not this repair
+    assert R.RESPOND_ENVELOPE not in rep
+    colon = '<invoke:respond>\n<parameter name="answer">89</parameter>\n<parameter name="task_update">{"a": 1}</parameter>\n</invoke>'
+    assert R.repair_response({"messages": []}, resp(colon))[0]["choices"][0]["message"]["content"] == "89"
+    assert R.repair_class(R.RESPOND_ENVELOPE) == "lenient"  # the other parameters are dropped
+    _, rep = R.repair_response({"messages": []}, resp(env), strict=True)
+    assert rep == []
+
+
+def test_markup_without_tools_spares_real_html_answers():
+    assert R.markup_without_tools("<tool_call>\nrespond\n{\"answer\": \"89\"}\n</tool_call>")
+    assert R.markup_without_tools("<br>\n\n<br>\n\n<br>\n\n<br>\n")
+    assert R.markup_without_tools("<reasoning_effort>0</reasoning_effort>\n<reasoning_effort>0</reasoning_effort>")
+    assert not R.markup_without_tools("<div><p>Hello</p><p>World</p></div>")
+    assert not R.markup_without_tools("<b>89</b>")
+    assert not R.markup_without_tools("89")

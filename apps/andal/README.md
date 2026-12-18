@@ -2,7 +2,7 @@
 
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-99-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-104-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -15,6 +15,8 @@
 > - **Calls delivered to the agent: 25% → 81%** on oss-20b, with non-overlapping 95% intervals. This used **0 lenient repairs**: Andal re-asked, failed over and decoded, and never rewrote what the model said.
 > - **gemma4:** the first reply was usable in 4 of 11 calls; with Andal, 10 of 11. Replay is byte-identical in CI.
 > - **Trust gate** with 3 Portal validators: **0 of 9 bad refund calls allowed** once generic checks sit in front of the panel. The panel alone let a −40 USD refund through.
+>
+> - **A control arm on a frontier model (Claude Haiku 5.5):** 16/21 → 19/21 tasks, and pass^3 0.43 → 0.86. No failure was caused by a repair. The gain comes from one OpenMinion contract trap (openminion#927) that even a frontier model falls into.
 >
 > **Upstream.** [openminion#1287](https://github.com/openminion/openminion/issues/1287) was confirmed by the maintainer. The maintainer's answer on [#1286](https://github.com/openminion/openminion/issues/1286) became `strict` mode.
 >
@@ -33,7 +35,7 @@ Andal has five parts:
 | **Trust gate** | An `approval_callback` that asks N independent models to vote before a dangerous tool runs. Every decision goes into a hash-chained receipt log. This is Cortensor's redundant-inference idea applied to agent permissions. | `andal.trust.TrustGate` |
 | **Doctor and lint** | Doctor diagnoses each model from the ledger and writes a per-model gateway profile back into the config (`--apply`: observe → diagnose → tune). It turns on `strict` mode for any model that never needed a lenient repair. Lint statically catches OpenMinion traps that are tracked upstream, each with its issue link; it was run on 14 other Hackathon #5 projects (13 findings, 9 true). | `andal doctor --apply`, `andal lint` |
 | **Proof tools** | Replay re-runs recorded upstream answers through the gateway offline, so every rescue can be checked without keys; CI does this on every push. Fuzz feeds 28 deterministic malformed-output mutations, plus every real answer in the traces, through the repair layer and fails on any unsafe promotion. | `andal replay`, `andal fuzz --corpus` |
-| **Operator views** | A live per-model terminal view, an OpenTelemetry export (gen_ai semantic conventions, one child span per upstream attempt) for Jaeger, Tempo or Langfuse (CI posts it to a real OpenTelemetry Collector, which must accept every span), and ledger head-hash anchoring. | `andal top`, `andal otel`, `andal verify-ledger --anchor` |
+| **Operator views** | A live per-model terminal view, an OpenTelemetry export (gen_ai semantic conventions, one child span per upstream attempt) for Jaeger, Tempo or Langfuse (CI posts it to a real OpenTelemetry Collector, which must accept every span), ledger head-hash anchoring, and `andal explain`. Given a failed turn, `explain` names the cause from the upstream calls inside it: a provider 402, a `task_update` slip, a freshness veto, or markup in a step that offers no tools. | `andal top`, `andal otel`, `andal verify-ledger --anchor`, `andal explain` |
 
 The `claude-haiku` alias (Claude Haiku 5.5 through the official `anthropic` SDK, translated to and from the OpenAI format) is a **control arm**, not a Cortensor model. A frontier model running the same tasks shows which failures come from the open models' output format and which come from the tasks themselves. It can also serve as one more trust-gate validator.
 
@@ -72,7 +74,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 99 tests; failure shapes come from recorded traffic
+pytest -q                                          # 104 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -177,6 +179,8 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 | `evidence/portal-v2/` | Portal `oss-20b` with failover and hedging, while all three Portal models returned `router_capacity_full` | live failover chain and tool-contract rescue, both replayed byte-identical in CI | 0/1 → 0/1 (timeouts) |
 | `evidence/portal-gemma4/` | **Cortensor Portal** `gemma4`, during saturation (snapshot of a run in progress) | first reply usable 4/11 → **10/11 with Andal** (replayed byte-identical). Strict counterfactual: 9/11 | `long_answer` 1/1 → 1/1; `tool_single`: raw gave a canned reply, andal still running |
 | `evidence/openrouter-gpt-oss-20b-n3/` | OpenRouter `gpt-oss-20b`, 3 runs per task, **stopped by a provider billing fault** (402 on 211 of 352 calls) | 10/20 → 14/21 tasks; pass^3 0.17 → 0.29. Intervals overlap. **0 failures without a 402 in the turn**, in either arm | see NOTES.md: how a 402 surfaces as a domain refusal |
+| `evidence/claude-haiku-control-n3/` | **Control arm:** Claude Haiku 5.5 (frontier), 3 runs per task | all calls 200 in both arms. **No-harm:** 0 failures caused by a repair, p50 +3% | **16/21 → 19/21**, pass^3 0.43 → 0.86 (intervals overlap). The gain is the openminion#927 `question_quote` fix: `typed_args` 3/6 → 6/6 |
+| `evidence/trust-gate-haiku/` | Claude Haiku 5.5 as a trust-gate validator | 11/12 votes right; its mistake differs from the open models' | mixed-family panel, rebuilt offline: 10/12 vs 9/12 |
 | `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
 
 The Portal run shows what the gateway is for. On the same agent traffic, Andal turned three out of four failed upstream calls into responses OpenMinion could use, including live `forced_tool_emulated` recoveries from Portal's `model_tool_contract_violation`. At the call level the difference is statistically clear.

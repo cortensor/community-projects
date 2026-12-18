@@ -1,4 +1,4 @@
-"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel|demo|card``."""
+"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel|demo|card|explain``."""
 
 from __future__ import annotations
 
@@ -258,6 +258,16 @@ def cmd_demo(args) -> int:
     return 0
 
 
+def cmd_explain(args) -> int:
+    from . import explain
+
+    text = "\n\n".join(f"## {Path(b).name}\n\n" + explain.render(explain.explain(b, args.ledger)) for b in args.bench)
+    if args.out:
+        Path(args.out).write_text("# Why the failed turns failed\n\nBuilt by `andal explain`.\n\n" + text + "\n", encoding="utf-8")
+    print(text)
+    return 0
+
+
 def cmd_card(args) -> int:
     from . import card
 
@@ -321,6 +331,12 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("--interval", type=float, default=2.0)
     tp.add_argument("--once", action="store_true")
     tp.set_defaults(fn=cmd_top)
+
+    ex = sub.add_parser("explain", help="why each failed bench turn failed, from the ledger calls inside it")
+    ex.add_argument("bench", nargs="+", help="bench result files (<alias>__<arm>.jsonl)")
+    ex.add_argument("--ledger", required=True)
+    ex.add_argument("--out", default=None)
+    ex.set_defaults(fn=cmd_explain)
 
     cd = sub.add_parser("card", help="per-model reliability card from ledgers (raw vs andal, error budget)")
     cd.add_argument("ledgers", nargs="+")

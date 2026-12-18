@@ -386,3 +386,17 @@ def test_inflight_402_is_retried_but_out_of_credit_402_is_final(tmp_path, monkey
     gw, seen = make([broke], tmp_path)
     out, _ = gw.complete(request())
     assert out.status == 402 and len(seen) == 1 and out.repairs == []
+
+
+def test_markup_without_tools_is_reasked_and_a_clean_respond_envelope_is_decoded(tmp_path, monkeypatch):
+    monkeypatch.setattr(G.time, "sleep", lambda s: None)
+    plain = {"model": "gpt-oss-20b", "messages": [{"role": "user", "content": "7 crates of 12 plus 5?"}], "max_tokens": 512}
+    gw, seen = make([ok(content="<reasoning_effort>0</reasoning_effort>\n<reasoning_effort>0</reasoning_effort>"),
+                     ok(content="89")], tmp_path)
+    out, _ = gw.complete(dict(plain))
+    assert out.body["choices"][0]["message"]["content"] == "89"
+    assert out.repairs == ["retry:markup_without_tools", R.REASK] and "plain text" in json.dumps(seen[1]["messages"])
+    env = '<invoke name="respond">\n<parameter name="answer">89</parameter>\n</invoke>'
+    gw, seen = make([ok(content=env)], tmp_path)
+    out, _ = gw.complete(dict(plain))
+    assert out.body["choices"][0]["message"]["content"] == "89" and out.repairs == [R.RESPOND_ENVELOPE] and len(seen) == 1
