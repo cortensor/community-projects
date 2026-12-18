@@ -244,3 +244,26 @@ def test_timeline_rate_limit_keeps_wait_time_and_withholds_action(local, monkeyp
     assert set(response.json()) == {"error"}
     assert "45 seconds" in response.json()["error"]
     assert "timeline incomplete" in response.json()["error"]
+
+
+def test_older_replays_point_to_latest_saved_decision_without_rewriting_history(local):
+    rows = local.get("/api/recordings").json()
+    older = [r for r in rows if "newer_index" in r]
+    assert {r["issue"]["issue_number"] for r in older} == {1236, 1268, 1269, 1270}
+    for old in older:
+        latest = rows[old["newer_index"]]
+        assert "newer_index" not in latest
+        for key in ("repo", "issue_number"):
+            assert old["issue"][key] == latest["issue"][key]
+        assert old["routing"]["action"] == "Investigate"
+        assert latest["routing"]["action"] == "Coordinate"
+
+
+def test_older_replays_follow_instants_across_offsets(monkeypatch):
+    pair = [d for d in web.demo() if d["issue"]["issue_number"] == 1236]
+    pair[0]["runtime"]["fetched_at"] = "2026-12-17T09:00:00+08:00"
+    pair[1]["runtime"]["fetched_at"] = "2026-12-17T02:00:00+00:00"
+    monkeypatch.setattr(web, "demo", lambda: list(reversed(pair)))
+    rows = web.recorded_runs()
+    assert rows[0]["newer_index"] == 1
+    assert rows[1]["issue"]["assignees"] and "newer_index" not in rows[1]

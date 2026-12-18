@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import datetime
 from html import escape
 from pathlib import Path
 import subprocess
@@ -523,7 +524,28 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
             'Use the live button for a fresh decision.'
           ].join('\\n');
           renderResult(data);
-          document.getElementById('verifyBanner').textContent = 'Offline replay · Model and rules agreed at capture time';
+          const banner = document.getElementById('verifyBanner');
+          const newer = captures[data.newer_index];
+          if (newer) {
+            banner.style.cssText = 'color:#fcd34d;background:#352813;border-color:#a16207';
+            banner.textContent = `Earlier snapshot · Latest saved action: ${newer.routing.action}. `;
+            const jump = document.createElement('button');
+            jump.type = 'button';
+            jump.className = 'preset-btn';
+            jump.textContent = 'Replay latest saved snapshot';
+            jump.onclick = () => {
+              choice.selectedIndex = data.newer_index;
+              play.click();
+            };
+            banner.appendChild(jump);
+            document.getElementById('liveStatusText').textContent = 'EARLIER SNAPSHOT · ' + rt.fetched_at;
+            const pill = document.getElementById('verdictPill');
+            pill.className = 'verdict-pill verdict-NEEDS_INFO';
+            pill.textContent = 'EARLIER MODEL: ' + data.report.verdict;
+            document.getElementById('actionBox').prepend('At capture time: ');
+          } else {
+            banner.textContent = 'Offline replay · Model and rules agreed at capture time';
+          }
           if (window.innerWidth <= 1020) document.getElementById('liveBar').scrollIntoView();
         };
         choice.disabled = play.disabled = runButton.disabled;
@@ -754,11 +776,20 @@ def recorded_runs() -> list[dict]:
     rows = [with_routing(data) for data in captures]
     if not rows:
         raise ValueError("No recorded runs")
-    return sorted(rows, key=lambda data: (
+    rows.sort(key=lambda data: (
         data["issue"]["issue_number"] != 1236,
         data["issue"]["issue_number"],
-        data["runtime"]["fetched_at"],
+        data["issue"]["repo"].casefold(),
+        datetime.fromisoformat(data["runtime"]["fetched_at"]),
     ))
+    newest = {}
+    for index in reversed(range(len(rows))):
+        issue = rows[index]["issue"]
+        key = issue["repo"].casefold(), issue["issue_number"]
+        latest = newest.setdefault(key, index)
+        if latest != index:
+            rows[index]["newer_index"] = latest
+    return rows
 
 
 def live_result(repo: str, issue: int, check_prs: bool, on_log=None) -> dict:
