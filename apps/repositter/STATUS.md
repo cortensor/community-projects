@@ -2,7 +2,7 @@
 
 ## Current state
 
-617 tests are collected. The offline evidence verifier passes 28/28. CI run 133 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
+617 tests are collected. The offline evidence verifier passes 28/28. CI run 135 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
 
 The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
@@ -16,7 +16,7 @@ Benchmark v4 is frozen at 81.1 percent accuracy (73/90), with feature recall 95.
 
 The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned.
 
-Community PR 224 is awaiting maintainer review: https://github.com/cortensor/community-projects/pull/224
+Hosted demo video: https://youtu.be/-1R9VBXWsZA. Community PR 224 is awaiting maintainer review: https://github.com/cortensor/community-projects/pull/224
 
 ## Known limits
 
