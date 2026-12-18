@@ -1,5 +1,9 @@
 """context.identity_budget.total_tokens can lower the instruction limit but not raise it.
 
+The limit of the purpose (160 tokens for "decide") stays whatever you set. A larger
+value only changes how the sections share that limit: here one section goes from its
+usual 64 tokens to the whole 160, so more text is kept, and still not all of it.
+
 No model, key or network needed:  python docs/repros/identity_budget_only_lowers.py
 """
 

@@ -12,7 +12,7 @@ Sixteen findings. Three were new, and we reported them with a script that reprod
 | `@tool` with `READ_ONLY` | `submit_groups`; also `read_code` and `submit_review` in the optional judge | Works, and runs with no approval prompt |
 | `forced_tools` | In the judge, makes the first step read the code | Works |
 | `instructions` | The method and the safety rule | Cut short without a warning. See 1 |
-| `context.identity_budget` | Tried to fit longer instructions | Can lower the limit, not raise it. See 2 |
+| `context.identity_budget` | Tried to fit longer instructions | Cannot go above the limit of the purpose; a larger value only changes how the sections share it. See 2 |
 | `task_update` | Added by the runtime to the first tool call | Gemma4 filled it wrong and the tool did not run. See 3 |
 | `brain.auto_fact_extraction` | Turned off | The switch works and saves one model call per turn |
 | Freshness check | Not chosen, runs by itself | Finished answers were lost behind it. We replaced the function. See 4 |
@@ -29,7 +29,7 @@ Sixteen findings. Three were new, and we reported them with a script that reprod
 
 **1. Long instructions are cut.** Our solved examples and half of the rules never reached the model. Already reported as [#811](https://github.com/openminion/openminion/issues/811). Workaround: keep `instructions` under about 600 characters and put the method in the message. Our test `test_full_turn_hides_secrets_and_keeps_every_instruction` fails if this comes back.
 
-**2. `context.identity_budget.total_tokens` cannot raise the limit.** Reported by us as [#1272](https://github.com/openminion/openminion/issues/1272). Setting 1200 still uses 160, because the code takes the smaller of the two.
+**2. `context.identity_budget.total_tokens` cannot go above the limit of the purpose.** Reported by us as [#1272](https://github.com/openminion/openminion/issues/1272). There are two numbers here: the budget you configure, and the fixed limit of the purpose (160 tokens for `decide`). The code takes the smaller of the two, so 1200 still means 160. A larger value is not ignored, though: each section gets its share from the configured number before the limit is applied, so one section can then take the whole 160 instead of its usual 64. That is why 1200 keeps 647 characters below and not 246. It is more, and still less than half of the text.
 
 ```bash
 python docs/repros/identity_budget_only_lowers.py
@@ -41,7 +41,7 @@ total_tokens=80: kept 129 characters, truncated=True, cap used=80
 total_tokens=1200: kept 647 characters, truncated=True, cap used=160
 ```
 
-Expected: 1200 fits all 1,621 characters, or the setup warns that the value has no effect.
+Expected: 1200 fits all 1,621 characters, or loading the config warns that the value is above the limit of the purpose. The maintainers corrected our first wording, which said that a larger value changes nothing.
 
 **3. A wrong optional `task_update` stops the tool.** Gemma4 sent `"operation": "start"` with no objective, and `read_code` never ran. Already reported as [#719](https://github.com/openminion/openminion/issues/719). Workaround: give the model the exact value to send.
 
