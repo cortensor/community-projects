@@ -1,0 +1,574 @@
+"""Pure repair functions for OpenAI-compatible chat completion responses.
+
+Every function takes plain dicts/strings and returns new values plus the list of
+repair ids it applied, so the gateway can log exactly what changed and the
+bench can count it.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+import uuid
+from typing import Any
+
+# Repair ids. Kept as constants so the ledger, bench and docs agree.
+JSON_ARGS = "tool_args_json_repaired"
+TEXT_TOOL_CALL = "tool_call_recovered_from_text"
+TOOL_NAME = "tool_name_matched"
+UNKNOWN_TOOL_DROPPED = "unknown_tool_call_dropped"
+JSON_CONTENT = "json_content_extracted"
+FORCED_FROM_CONTENT = "forced_tool_call_from_content"
+
+_FENCE = re.compile(r"```(?:json|tool_call|tool_code)?\s*(.*?)```", re.S | re.I)
+
+
+def _balanced_objects(text: str) -> list[str]:
+    """Return every top-level balanced {...} substring, string-aware."""
+    out, depth, start, in_str, esc = [], 0, -1, False, False
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch == "}" and depth:
+            depth -= 1
+            if depth == 0:
+                out.append(text[start : i + 1])
+    return out
+
+
+def loads_lenient(text: str, fences: bool = True) -> Any:
+    """json.loads with the fixes open models most often need. Raises ValueError.
+
+    ``fences=False`` parses exactly ``text``: no searching inside it for a fenced
+    block, so the parsed object is always the text that was validated.
+    """
+    candidates = [text.strip()]
+    cleaned = text.strip()
+    m = _FENCE.search(cleaned) if fences else None
+    if m:
+        candidates.append(m.group(1).strip())
+    # trailing commas before } or ]
+    candidates += [re.sub(r",\s*([}\]])", r"\1", c) for c in list(candidates)]
+    for c in candidates:
+        try:
+            return json.loads(c)
+        except (json.JSONDecodeError, TypeError):
+            pass
+    # python-style literals / single quotes as a last resort
+    for c in candidates:
+        alt = re.sub(r"\bTrue\b", "true", re.sub(r"\bFalse\b", "false", re.sub(r"\bNone\b", "null", c)))
+        if "'" in alt and '"' not in alt:
+            alt = alt.replace("'", '"')
+        try:
+            return json.loads(alt)
+        except json.JSONDecodeError:
+            pass
+    raise ValueError("not JSON")
+
+
+def extract_json_object(text: str) -> dict | None:
+    """Find the first JSON object in prose / fences. None if there is none."""
+    if not text:
+        return None
+    try:
+        obj = loads_lenient(text)
+        if isinstance(obj, dict):
+            return obj
+    except ValueError:
+        pass
+    for chunk in _balanced_objects(text):
+        try:
+            obj = loads_lenient(chunk)
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def match_tool_name(name: str, offered: list[str]) -> str | None:
+    """Map a model-produced tool name onto an offered one.
+
+    Exact match wins; otherwise compare ignoring case and separators, and accept
+    a namespaced suffix (``functions.lookup_order`` -> ``lookup_order``).
+    """
+    if not name:
+        return None
+    if name in offered:
+        return name
+    tail = re.split(r"[./:]", name)[-1]
+    if tail in offered:
+        return tail
+    by_norm = {_norm(o): o for o in offered}
+    return by_norm.get(_norm(name)) or by_norm.get(_norm(tail))
+
+
+def offered_tool_names(request: dict) -> list[str]:
+    names = []
+    for t in request.get("tools") or []:
+        fn = t.get("function") if isinstance(t, dict) else None
+        if isinstance(fn, dict) and fn.get("name"):
+            names.append(fn["name"])
+    return names
+
+
+def forced_function(request: dict) -> str | None:
+    """Name of the function the request forces via tool_choice, if any."""
+    tc = request.get("tool_choice")
+    if isinstance(tc, dict):
+        return (tc.get("function") or {}).get("name") or tc.get("name")
+    return None
+
+
+def is_usable(request: dict, response: dict) -> tuple[bool, str]:
+    """Whether a (repaired) response can be handed to the agent runtime.
+
+    Returns (ok, reason). Reasons double as retry labels in the ledger.
+    """
+    if is_empty(response):
+        return False, "empty"
+    forced = forced_function(request)
+    if forced:
+        msg = ((response.get("choices") or [{}])[0]).get("message") or {}
+        names = [((c.get("function") or {}).get("name")) for c in msg.get("tool_calls") or []]
+        if forced not in names:
+            return False, "forced_tool_missing"
+    return True, ""
+
+
+def _as_call(obj: dict, offered: list[str]) -> dict | None:
+    """Turn {"name":..,"arguments":..} style objects into an OpenAI tool_call."""
+    if "function" in obj and isinstance(obj["function"], dict):
+        obj = obj["function"]
+    name = obj.get("name") or obj.get("tool") or obj.get("tool_name")
+    args = obj.get("arguments", obj.get("parameters", obj.get("args", obj.get("input", {}))))
+    matched = match_tool_name(str(name or ""), offered)
+    if not matched:
+        return None
+    if isinstance(args, str):
+        try:
+            args = loads_lenient(args)
+        except ValueError:
+            return None
+    if not isinstance(args, dict):
+        return None
+    return {
+        "id": f"call_andal_{uuid.uuid4().hex[:12]}",
+        "type": "function",
+        "function": {"name": matched, "arguments": json.dumps(args)},
+    }
+
+
+_TAG_NAMES = ("tool_call", "function_call", "tool_code")
+_CLOSERS = {name: re.compile(re.escape(f"</{name}>"), re.I) for name in _TAG_NAMES}
+_LANG_TAG = re.compile(r"[A-Za-z_]*")
+
+
+def _only_tag_blocks(text: str) -> list[str] | None:
+    """Inner texts if ``text`` is nothing but <tool_call>-style blocks, else None.
+
+    A linear scan (no regex backtracking): adversarial content cannot stall the gateway.
+    """
+    i, n, blocks = 0, len(text), []  # one string only: no lower() index drift on Unicode
+    while True:
+        while i < n and text[i].isspace():
+            i += 1
+        if i == n:
+            return blocks or None
+        for name in _TAG_NAMES:
+            opening = f"<{name}>"
+            if text[i:i + len(opening)].lower() == opening:
+                close = _CLOSERS[name].search(text, i + len(opening))
+                if close is None:
+                    return None
+                blocks.append(text[i + len(opening):close.start()].strip())
+                i = close.end()
+                break
+        else:
+            return None
+
+
+def whole_json(content: str):
+    """Parse content only if the *whole* message is one JSON object (optionally fenced).
+
+    Security: JSON embedded in prose may be quoted tool-result text (prompt
+    injection), so it is never promoted to a tool call or a verdict.
+    """
+    text = whole_json_text(content)
+    if text is None:
+        return None
+    try:
+        obj = loads_lenient(text, fences=False)
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None
+
+
+def whole_json_text(content: str) -> str | None:
+    """The exact text ``whole_json`` validates: the message, or the inside of one
+    fence whose first line is only a language tag. Callers must use this text
+    and nothing else, so no unvalidated text is scanned afterwards."""
+    text = (content or "").strip()
+    if text.startswith("```") and text.endswith("```") and len(text) > 6:
+        inner = text[3:-3]
+        head, sep, rest = inner.partition("\n")
+        if sep and _LANG_TAG.fullmatch(head.strip()):
+            inner = rest
+        elif not inner.lstrip().startswith("{"):
+            return None
+        text = inner.strip()
+    if "```" in text:  # a second fence inside: ambiguous, refuse
+        return None
+    return text if text.startswith("{") and text.endswith("}") else None
+
+
+def recover_text_tool_calls(content: str, offered: list[str]) -> list[dict]:
+    """Recover tool calls that a model wrote as text instead of native calls.
+
+    Only when the whole message is the call: a ``<tool_call>`` block at the
+    start, or a single JSON object. Calls mentioned inside prose are ignored.
+    """
+    if not content or not offered:
+        return []
+    stripped = content.strip()
+    tagged = _only_tag_blocks(stripped)
+    if tagged:
+        objects = [whole_json(block) for block in tagged]  # each block must itself be one JSON object
+    else:
+        objects = [whole_json(stripped)]
+    calls = []
+    for obj in objects:  # the parsed objects themselves: nothing is re-scanned
+        if obj is None:
+            continue
+        # OpenMinion's text tool contract: {"tool_calls":[{"name":..,"arguments":..}]}
+        inner = obj.get("tool_calls")
+        for item in inner if isinstance(inner, list) else [obj]:
+            call = _as_call(item, offered) if isinstance(item, dict) else None
+            if call:
+                calls.append(call)
+    return calls
+
+
+def forced_call_from_content(content: str, forced: str) -> dict | None:
+    """The model answered a forced function with the arguments as plain JSON."""
+    obj = whole_json(content)
+    if obj is None or obj.get("tool_calls") or obj.get("name") == forced:
+        return None
+    return {
+        "id": f"call_andal_{uuid.uuid4().hex[:12]}",
+        "type": "function",
+        "function": {"name": forced, "arguments": json.dumps(obj)},
+    }
+
+
+def is_empty_truncation(response: dict) -> bool:
+    """HTTP 200 with no usable content and no tool calls, cut off by length.
+
+    This is the Portal gemma4 trap: the token budget is spent on hidden
+    reasoning, so the visible answer is empty.
+    """
+    choice = ((response.get("choices") or [{}])[0]) or {}
+    msg = choice.get("message") or {}
+    empty = not (msg.get("content") or "").strip() and not msg.get("tool_calls")
+    return empty and choice.get("finish_reason") == "length"
+
+
+def is_empty(response: dict) -> bool:
+    choice = ((response.get("choices") or [{}])[0]) or {}
+    msg = choice.get("message") or {}
+    return not (msg.get("content") or "").strip() and not msg.get("tool_calls")
+
+
+def wants_json(request: dict) -> bool:
+    rf = request.get("response_format") or {}
+    return isinstance(rf, dict) and rf.get("type") in ("json_object", "json_schema")
+
+
+SCHEMA_CONFORMED = "tool_args_schema_conformed"
+
+
+def _types(prop: dict) -> set[str]:
+    t = prop.get("type")
+    types = set(t) if isinstance(t, list) else {t} if t else set()
+    for alt in prop.get("anyOf", []) + prop.get("oneOf", []):
+        if isinstance(alt, dict) and alt.get("type"):
+            types.add(alt["type"])
+    return types
+
+
+def _coerce(value, types: set[str]):
+    if isinstance(value, str):
+        v = value.strip()
+        if "boolean" in types and v.lower() in ("true", "false"):
+            return v.lower() == "true"
+        if "integer" in types and re.fullmatch(r"-?\d+", v):
+            return int(v)
+        if "number" in types and re.fullmatch(r"-?\d+(\.\d+)?", v):
+            return float(v)
+    if "array" in types and isinstance(value, str) and types.isdisjoint({"string"}):
+        return [value]
+    return value
+
+
+def conform_args(args: dict, schema: dict) -> dict:
+    """Make arguments satisfy the offered JSON schema where the fix is certain.
+
+    * optional property sent as null but not nullable -> omitted (its default applies)
+    * unknown key when ``additionalProperties`` is false -> dropped
+    * "true"/"45"/"1.5" strings for boolean/integer/number properties -> coerced
+    Required properties and nested objects are never invented.
+    """
+    props = schema.get("properties") or {}
+    required = set(schema.get("required") or [])
+    out = {}
+    for key, value in args.items():
+        prop = props.get(key)
+        if prop is None:
+            if schema.get("additionalProperties") is False:
+                continue
+            out[key] = value
+            continue
+        types = _types(prop)
+        if value is None and key not in required and "null" not in types:
+            continue
+        out[key] = _coerce(value, types) if types else value
+    return out
+
+
+def _schemas(request: dict) -> dict[str, dict]:
+    out = {}
+    for t in request.get("tools") or []:
+        fn = t.get("function") if isinstance(t, dict) else None
+        if isinstance(fn, dict) and isinstance(fn.get("parameters"), dict):
+            out[fn.get("name")] = fn["parameters"]
+    return out
+
+
+def repair_schema_args(request: dict, msg: dict) -> bool:
+    schemas = _schemas(request)
+    changed = False
+    for call in msg.get("tool_calls") or []:
+        fn = call.get("function") or {}
+        schema = schemas.get(fn.get("name"))
+        if not schema:
+            continue
+        try:
+            args = json.loads(fn.get("arguments") or "{}")
+        except json.JSONDecodeError:
+            continue
+        if isinstance(args, dict):
+            fixed = conform_args(args, schema)
+            if fixed != args:
+                fn["arguments"] = json.dumps(fixed)
+                changed = True
+    return changed
+
+
+TASK_UPDATE = "task_update_normalized"
+_TASK_FIELDS = {"operation", "expected_revision", "user_quote", "objective", "set_conditions", "remove_conditions"}
+_ABSENT = re.compile(r"^CURRENT TASK: absent \(revision (\d+)\)", re.M)
+
+
+def _text(m: dict) -> str:
+    c = m.get("content")
+    if isinstance(c, list):
+        return "".join(p.get("text", "") for p in c if isinstance(p, dict))
+    return c or ""
+
+
+def task_state(request: dict) -> tuple[int | None, bool, str]:
+    """(current revision, task_present, latest user input) from an OpenMinion turn.
+
+    Returns revision None when the request carries no task contract.
+    """
+    revision, present, latest = None, False, ""
+    for m in request.get("messages") or []:
+        if m.get("role") != "user":
+            continue
+        t = _text(m)
+        absent = _ABSENT.match(t)
+        if absent:
+            revision, present = int(absent.group(1)), False
+        elif t.startswith("CURRENT TASK (user instructions"):
+            obj = extract_json_object(t)
+            if obj and isinstance(obj.get("revision"), int):
+                revision, present = obj["revision"], True
+        elif not t.startswith(("Continue the active task", "LATEST USER INPUT")):
+            latest = t
+    return revision, present, latest
+
+
+def normalize_task_update(tu: dict, revision: int, present: bool, latest: str) -> dict:
+    """Fix only the unambiguous violations of OpenMinion's task_update contract.
+
+    Mirrors ``TaskContextUpdate`` / ``apply_task_update`` in OpenMinion 0.1.27:
+    ``update`` on an absent task must be ``start``; ``expected_revision`` must
+    equal the revision the prompt states; a new task needs an objective; the
+    user_quote must be a substring of the latest user input; extra keys are
+    forbidden. Anything ambiguous is left for the runtime to reject.
+    """
+    tu = {k: v for k, v in tu.items() if k in _TASK_FIELDS}
+    op = tu.get("operation")
+    if op == "update" and not present:
+        tu["operation"] = op = "start"
+    try:
+        if int(tu.get("expected_revision", -1)) != revision:
+            tu["expected_revision"] = revision
+        else:
+            tu["expected_revision"] = int(tu["expected_revision"])
+    except (TypeError, ValueError):
+        tu["expected_revision"] = revision
+    quote = tu.get("user_quote")
+    if latest and (not isinstance(quote, str) or not quote.strip() or quote not in latest):
+        tu["user_quote"] = latest[:2048]
+    if op in ("start", "replace") and not (isinstance(tu.get("objective"), str) and tu["objective"].strip()):
+        tu["objective"] = (tu.get("user_quote") or latest)[:2048]
+    return tu
+
+
+def repair_task_updates(request: dict, msg: dict) -> bool:
+    revision, present, latest = task_state(request)
+    if revision is None:
+        return False
+    changed = False
+    for call in msg.get("tool_calls") or []:
+        fn = call.get("function") or {}
+        try:
+            args = json.loads(fn.get("arguments") or "{}")
+        except json.JSONDecodeError:
+            continue
+        tu = args.get("task_update") if isinstance(args, dict) else None
+        if isinstance(tu, dict):
+            fixed = normalize_task_update(tu, revision, present, latest)
+            if fixed != tu:
+                args["task_update"] = fixed
+                fn["arguments"] = json.dumps(args)
+                changed = True
+    return changed
+
+
+FORCED_EMULATED = "forced_tool_emulated"
+
+
+def emulate_forced_tool(payload: dict) -> dict | None:
+    """Re-ask a forced single-tool call as plain JSON, without native tools.
+
+    For upstreams that validate sampled tool arguments server-side and reject
+    the whole response (Cortensor Portal: HTTP 502 model_tool_contract_violation;
+    Groq: HTTP 400 tool_use_failed). The arguments come back as text, and
+    ``repair_response`` (run against the *original* request) turns them into the
+    forced call and conforms them to the schema. Returns None if not applicable.
+    """
+    forced = forced_function(payload)
+    schema = _schemas(payload).get(forced)
+    if not forced or schema is None:
+        return None
+    out = {k: v for k, v in payload.items() if k not in ("tools", "tool_choice", "parallel_tool_calls")}
+    messages = []
+    for m in payload.get("messages") or []:  # tool-free history: upstream no longer sees tools
+        if m.get("role") == "tool":
+            messages.append({"role": "user", "content": f"[tool result] {_text(m)}"})
+        elif m.get("role") == "assistant" and m.get("tool_calls"):
+            calls = "; ".join(f"{(c.get('function') or {}).get('name')}({(c.get('function') or {}).get('arguments')})"
+                              for c in m["tool_calls"])
+            messages.append({"role": "assistant", "content": (_text(m) + f"\n[called] {calls}").strip()})
+        else:
+            messages.append(m)
+    messages.append({"role": "system", "content":
+                     f"Reply with ONLY one JSON object: the arguments for `{forced}`, valid against this JSON "
+                     f"schema. No prose, no code fences.\n{json.dumps(schema, separators=(',', ':'))}"})
+    out["messages"] = messages
+    return out
+
+
+def repair_response(request: dict, response: dict) -> tuple[dict, list[str]]:
+    """Apply all content-level repairs. Returns (new_response, repair_ids)."""
+    resp = copy.deepcopy(response)
+    repairs: list[str] = []
+    choices = resp.get("choices") or []
+    if not choices:
+        return resp, repairs
+    choice = choices[0]
+    msg = choice.setdefault("message", {})
+    offered = offered_tool_names(request)
+
+    calls = msg.get("tool_calls") or []
+    if calls:
+        kept = []
+        for call in calls:
+            fn = call.get("function") or {}
+            matched = match_tool_name(fn.get("name", ""), offered) if offered else fn.get("name")
+            if offered and not matched:
+                repairs.append(UNKNOWN_TOOL_DROPPED)
+                continue
+            if matched != fn.get("name"):
+                fn["name"] = matched
+                repairs.append(TOOL_NAME)
+            args = fn.get("arguments")
+            if isinstance(args, dict):
+                fn["arguments"] = json.dumps(args)
+                repairs.append(JSON_ARGS)
+            elif isinstance(args, str):
+                try:
+                    json.loads(args or "{}")
+                    if not args:
+                        fn["arguments"] = "{}"
+                except json.JSONDecodeError:
+                    try:
+                        fn["arguments"] = json.dumps(loads_lenient(args))
+                        repairs.append(JSON_ARGS)
+                    except ValueError:
+                        pass  # leave it; OpenMinion will report it honestly
+            kept.append(call)
+        msg["tool_calls"] = kept or None
+        if not kept:
+            msg.pop("tool_calls", None)
+            if choice.get("finish_reason") == "tool_calls":
+                choice["finish_reason"] = "stop"
+    elif offered and request.get("tool_choice") != "none":
+        recovered = recover_text_tool_calls(msg.get("content") or "", offered)
+        forced = forced_function(request)
+        if not recovered and forced in offered:
+            call = forced_call_from_content(msg.get("content") or "", forced)
+            if call:
+                recovered = [call]
+                repairs.append(FORCED_FROM_CONTENT)
+        elif recovered:
+            repairs.append(TEXT_TOOL_CALL)
+        if recovered:
+            msg["tool_calls"] = recovered
+            msg["content"] = None
+            choice["finish_reason"] = "tool_calls"
+
+    if msg.get("tool_calls") and repair_schema_args(request, msg):
+        repairs.append(SCHEMA_CONFORMED)
+    if msg.get("tool_calls") and repair_task_updates(request, msg):
+        repairs.append(TASK_UPDATE)
+
+    if wants_json(request) and not msg.get("tool_calls"):
+        content = msg.get("content") or ""
+        try:
+            json.loads(content)
+        except (json.JSONDecodeError, TypeError):
+            obj = extract_json_object(content)
+            if obj is not None:
+                msg["content"] = json.dumps(obj)
+                repairs.append(JSON_CONTENT)
+    return resp, repairs

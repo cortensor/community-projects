@@ -1,0 +1,80 @@
+"""Andal Doctor: read the gateway ledger, diagnose each model, propose a profile.
+
+Deterministic rules over recorded traffic, so the diagnosis is reproducible
+offline from a committed ledger.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ADVICE = {
+    "retry:upstream_tool_validation_400": "Upstream rejected a sampled tool call with HTTP 400 (provider-side schema "
+        "validation, openminion#1230). Keep max_retries >= 2: the resample usually passes.",
+    "unknown_tool_call_dropped": "Model called tools that were not offered (often OpenMinion internals). Andal drops "
+        "them; without that the runtime receives an invalid call.",
+    "forced_tool_call_from_content": "Model wrote the forced tool's arguments as text instead of a tool call. Andal "
+        "converts the text into the call.",
+    "retry:empty": "Model returned an empty message. Andal resamples.",
+    "retry:forced_tool_missing": "tool_choice forced a tool but the model answered without it. Andal resamples.",
+    "max_tokens_escalated": "Reasoning consumed the whole max_tokens budget and returned nothing. Raise max_tokens_floor.",
+    "task_update_normalized": "Model broke OpenMinion's task_update contract (e.g. 'update' on an absent task), which "
+        "surfaces as 'Please restate the current task' (openminion#719/#895). Andal fixes the unambiguous cases.",
+    "tool_args_schema_conformed": "Tool arguments violated the offered schema (null for a non-nullable optional, "
+        "unknown keys). This is what made the closure judge report 'judgment unavailable'.",
+}
+
+
+def load(ledger: str | Path) -> list[dict]:
+    p = Path(ledger)
+    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()] if p.exists() else []
+
+
+def diagnose(lines: list[dict]) -> dict:
+    by_model = defaultdict(list)
+    for line in lines:
+        alias = line["alias"][4:] if line["alias"].startswith("raw/") else line["alias"]
+        by_model[alias].append(line)
+    out = {}
+    for alias, rows in sorted(by_model.items()):
+        n = len(rows)
+        fixes, would, errors = Counter(), Counter(), Counter()
+        escalated_to = 0
+        for r in rows:
+            fixes.update(x.split(":")[0] if x.startswith("max_tokens") else x for x in r["repairs"])
+            would.update(r["would_repair"])
+            if r["status"] != 200:
+                errors[str(r["status"])] += 1
+            if any(x.startswith("max_tokens") for x in r["repairs"]):
+                escalated_to = max(escalated_to, r.get("max_tokens") or 0)
+        defects = fixes + would
+        needs = sum(1 for r in rows if r["repairs"] or r["would_repair"])
+        profile = {"max_retries": 2 if defects else 1}
+        if escalated_to:
+            profile["max_tokens_floor"] = escalated_to
+        latencies = sorted(r["latency_ms"] for r in rows)
+        out[alias] = {
+            "calls": n,
+            "calls_needing_repair": needs,
+            "repair_rate": round(needs / n, 3) if n else 0,
+            "http_errors": dict(errors),
+            "p50_latency_ms": latencies[n // 2] if n else None,
+            "defects": dict(defects.most_common()),
+            "advice": [ADVICE[k] for k, _ in defects.most_common() if k in ADVICE],
+            "profile": profile,
+        }
+    return out
+
+
+def render(diag: dict) -> str:
+    lines = ["# Andal Doctor", ""]
+    for alias, d in diag.items():
+        lines += [f"## {alias}", "",
+                  f"{d['calls']} LLM calls, {d['calls_needing_repair']} needed a repair "
+                  f"({100 * d['repair_rate']:.0f}%), p50 {d['p50_latency_ms']} ms, HTTP errors {d['http_errors'] or 'none'}.", ""]
+        lines += [f"- `{k}` x{v}" for k, v in d["defects"].items()] or ["- no defects seen"]
+        lines += [""] + [f"> {a}" for a in d["advice"]]
+        lines += ["", "Suggested gateway profile: `" + json.dumps(d["profile"]) + "`", ""]
+    return "\n".join(lines)
