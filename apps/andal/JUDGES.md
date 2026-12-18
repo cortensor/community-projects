@@ -6,6 +6,10 @@ Every number below is in a committed file. Every command runs offline, with no A
 uv venv --python 3.12 && uv pip install -e ".[dev]"
 ```
 
+**Video:** [youtu.be/TPPqlTSFbqY](https://youtu.be/TPPqlTSFbqY) (3 min, generated from `docs/video`). **Site:** [andal-site.vercel.app](https://andal-site.vercel.app).
+
+**All checks at once:** `bash scripts/judge_check.sh` runs every check below and prints a PASS/FAIL table (about 20 seconds; CI runs it on every push).
+
 Results that are weak or negative are listed with the rest. They are marked **(limit)**.
 
 ## Functionality (25%)

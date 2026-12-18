@@ -37,3 +37,7 @@ Both are fail-closed, which is correct. But a user cannot tell "your provider is
 OpenRouter's 402 body says *"Retry after in-flight requests settle, or add credits"*, and the ledger shows 200s arriving between the 402s in the same turn. That 402 is transient, so the gateway now retries it as `payment_402_inflight`. Retries still count against the retry budget, and failover applies when a fallback is configured. A plain out-of-credit 402 stays final. Test: `tests/test_gateway.py::test_inflight_402_is_retried_but_out_of_credit_402_is_final`.
 
 This was not re-run live: there is no credit to spend.
+
+## Correction (2026-12-19): the raw `subagent` row is not raw
+
+Before commit `bf8c155`, the bench's `subagent` task started its child agent without a model, so the child ran on the andal arm even in the raw column (WHAT_WE_LEARNED.md, finding 31). In this run the raw arm passed `subagent` 3/3. Those passes may have been helped by Andal, so the raw total here may be too high by up to 3 tasks. The andal column and every per-call number (ledger, delivered calls, repairs) are unaffected. The fixed bench was checked with a raw-only run: all child calls went to `raw/<model>`.

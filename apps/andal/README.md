@@ -20,6 +20,10 @@
 >
 > **Upstream.** [openminion#1287](https://github.com/openminion/openminion/issues/1287) was confirmed by the maintainer. The maintainer's answer on [#1286](https://github.com/openminion/openminion/issues/1286) became `strict` mode.
 >
+**[▶ Watch the 3-minute video](https://youtu.be/TPPqlTSFbqY)** · **[Project site](https://andal-site.vercel.app)** (also on [GitHub Pages](https://pugarhuda.github.io/andal/))
+
+![Without Andal vs with Andal: Portal oss-20b calls delivered 6/24 to 13/16; Claude Haiku control 16/21 to 19/21 tasks; OpenRouter gpt-oss-20b 10/20 to 14/21 tasks, with 95% Wilson intervals](docs/summary.svg)
+
 > **Judging?** [JUDGES.md](JUDGES.md) maps each criterion to its evidence, with a one-minute check for each.
 >
 > **Try it with no keys:** `andal demo`, recorded below. What did not work is in [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md): task-level pass on Portal is still unproven because Portal was saturated.
@@ -181,7 +185,7 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 | `evidence/openrouter-gpt-oss-20b-n3/` | OpenRouter `gpt-oss-20b`, 3 runs per task, **stopped by a provider billing fault** (402 on 211 of 352 calls) | 10/20 → 14/21 tasks; pass^3 0.17 → 0.29. Intervals overlap. **0 failures without a 402 in the turn**, in either arm | see NOTES.md: how a 402 surfaces as a domain refusal |
 | `evidence/claude-haiku-control-n3/` | **Control arm:** Claude Haiku 5.5 (frontier), 3 runs per task | all calls 200 in both arms. **No-harm:** 0 failures caused by a repair, p50 +3% | **16/21 → 19/21**, pass^3 0.43 → 0.86 (intervals overlap). The gain is the openminion#927 `question_quote` fix: `typed_args` 3/6 → 6/6 |
 | `evidence/trust-gate-haiku/` | Claude Haiku 5.5 as a trust-gate validator | 11/12 votes right; its mistake differs from the open models' | mixed-family panel, rebuilt offline: 10/12 vs 9/12 |
-| `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
+| `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md (and CORRECTION.md) | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
 
 The Portal run shows what the gateway is for. On the same agent traffic, Andal turned three out of four failed upstream calls into responses OpenMinion could use, including live `forced_tool_emulated` recoveries from Portal's `model_tool_contract_violation`. At the call level the difference is statistically clear.
 
