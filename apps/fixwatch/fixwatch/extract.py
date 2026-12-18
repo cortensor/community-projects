@@ -418,5 +418,7 @@ def extract(issue: dict, auto_approve: bool = False, agent_id: str | None = None
         reply = f"error: {type(e).__name__}: {e}"
     finally:
         trace.close()
+        if not Path(trace.name).stat().st_size:  # nothing streamed: leave no empty file
+            Path(trace.name).unlink()
     usage["read_fix_calls"] = len(reads)
     return decide(issue["number"], version, log, reply, replies).model_copy(update={"usage": usage})

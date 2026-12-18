@@ -4,7 +4,8 @@
 
 - **Agent that proves fixes:** `fixwatch extract`, an OpenMinion Agent, wrote check scripts that proved 3 of the 5 issues it was run on (#752, #857, #950). Plain code then confirmed each one: BUG on the reported wheel, FIXED from the fix release onward, and the same verdict as the hand-written check. [Details](#extractor-result-so-far)
 - **Awaiting-release fixes checked on real wheels:** 53 of the 68 `status:awaiting-release` issues can be checked from an installed wheel, and all 53 fixes already ship in a released wheel (the other 15 each have a typed reason). Each was checked on every release, with every installed wheel's sha256 matched to PyPI (1,179 runs, Linux CI run [50109072892](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50109072892)).
-- **SDK bugs:** 37 probes cover the 10 building blocks on every wheel from 0.1.10 to `dev`. Two of the bugs they found were filed and confirmed by the maintainer: [#1258](https://github.com/openminion/openminion/issues/1258) and [#1259](https://github.com/openminion/openminion/issues/1259), each with a fix proposal tested against their test suite. A third, found by hand, was filed on 18 December and is not confirmed yet: [#1284](https://github.com/openminion/openminion/issues/1284), `file.search` skips files over 200,000 bytes and reports no match. Evidence was also added to [#725](https://github.com/openminion/openminion/issues/725), [#1080](https://github.com/openminion/openminion/issues/1080) and [#1217](https://github.com/openminion/openminion/issues/1217), where the maintainer asked for, and got, a checklist map and stricter checks. On 18 December the maintainer inspected the revised #827 check, its CI log and its artifact, and [accepted that bounded evidence](https://github.com/openminion/openminion/issues/1217#issuecomment-7830700148) (that one check, not the other 52, and not closure of the issue).
+- **SDK bugs:** 37 probes cover the 10 building blocks on every wheel from 0.1.10 to `dev`. Two of the bugs they found were filed and confirmed by the maintainer: [#1258](https://github.com/openminion/openminion/issues/1258) and [#1259](https://github.com/openminion/openminion/issues/1259), each with a fix proposal tested against their test suite. A third, found by hand, was filed and confirmed on 18 December: [#1284](https://github.com/openminion/openminion/issues/1284), `file.search` skips files over 200,000 bytes and reports no match. A [tested fix proposal](https://github.com/openminion/openminion/issues/1284#issuecomment-7846103685) is posted there. Evidence was also added to [#725](https://github.com/openminion/openminion/issues/725), [#1080](https://github.com/openminion/openminion/issues/1080) and [#1217](https://github.com/openminion/openminion/issues/1217), where the maintainer asked for, and got, a checklist map and stricter checks. On 18 December the maintainer inspected the revised #827 check, its CI log and its artifact, and [accepted that bounded evidence](https://github.com/openminion/openminion/issues/1217#issuecomment-7830700148) (that one check, not the other 52, and not closure of the issue).
+- **Two agents that decide if an issue can close:** `fixwatch triage` uses typed output, a handoff to a second agent, a continued thread, a skill, memory and a scheduled task in one run. Plain code checks every field before anything is stored. [Details](#triage-can-this-issue-close)
 - **Links:** demo video (link added when uploaded) · live dashboard https://dakshhhhh-ops.github.io/fixwatch/ · submission PR [cortensor/community-projects#210](https://github.com/cortensor/community-projects/pull/210)
 
 Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels people actually install. Each issue gets a small check script. Fixwatch runs it 3 times on every released `openminion` wheel, from the version the bug was reported against up to 0.1.27, plus the `dev` branch. It records which release first shows the fixed behaviour.
@@ -117,6 +118,7 @@ Venvs are cached in `~/.cache/fixwatch/venvs/<version>`. Set `FIXWATCH_CACHE` to
 - `uv run fixwatch site` writes a static dashboard of the golden results to `site/index.html` (gitignored). The `pages` workflow builds it on every push to `main` that touches `results/`, `data/` or `fixwatch/site.py` and publishes it at https://dakshhhhh-ops.github.io/fixwatch/.
 - `uv run fixwatch doctor` runs `openminion doctor` once in each cached venv and writes a compact result (status, counts, checks that are not ok, home paths scrubbed) to `data/diagnostics.json`. All 22 venvs (0.1.4 to 0.1.27 and `dev`) report `ok` with 0 fails.
 - `uv run fixwatch summarize` is a second OpenMinion agent. It reads the stored results with READ_ONLY tools (`read_result`, `list_issues`, 12 issues per page) and writes `drafts/maintainer_digest.md` with `write_draft`, a `dangerous=True` tool behind the same approval gate (`--auto-approve` is logged as auto). Fixwatch then checks every issue, version and PR number in the draft against the results and rejects the draft on any mismatch. The run in `data/summarize_log.json` was ACCEPTED: 36 issues, 9 LLM calls, 39,961 input tokens, 21 minutes on local `qwen3:8b`. That run used `--auto-approve`, so its one approval is logged as `auto`. It needs the same Ollama setup as the extractor.
+- `uv run fixwatch triage --issue 384` asks two OpenMinion agents whether an issue can close, and `--recall` reads the stored answer back in a new session. See [Triage](#triage-can-this-issue-close).
 - `uv run fixwatch matrix --source blocks` runs the building-block probes in `probes/` (one script per behaviour, offline, with a scripted echo provider instead of a model) on every release from 0.1.10 plus `dev`, and stores the cells in `results/blocks/`. `--issue` takes a probe id here, for example `--issue models__custom_provider_error_code_kept`. `uv run fixwatch report --source blocks` writes `BLOCKS_MATRIX.md`. A probe prints `FIXED:` or `BUG:` like a check, and the report shows these as PASS and FAIL.
 
 ## How it works
@@ -293,6 +295,53 @@ uv run fixwatch agree
 
 **The approval gate is not a sandbox.** The prompt shows you each script before it runs. Every run (extractor or matrix) gets an allowlisted environment, `python -I` and a fresh temporary home, so it sees no tokens and no existing OpenMinion state. The code still has full network and filesystem access as your user. Scripts come from public issue text. Run untrusted batches, and anything with `--auto-approve`, inside a VM or a container.
 
+## Triage: can this issue close?
+
+`fixwatch triage --issue N` is the second SDK workflow. A FIXED verdict does not mean an issue can close, because the thread usually still asks for more. Triage reads both facts, gives a decision, and remembers it. The agents propose. Plain code compares every field with the stored results and stops the run on the first mismatch.
+
+```
+turn 1  lead: read_result(N), read_checklist(N)          READ_ONLY tools
+          | Handoff
+          v
+        auditor: no tools, output_type=Audit             typed reply, every field checked
+turn 2  same thread, no tools: KEEP_OPEN or CAN_CLOSE    compared with the closure rule
+        plus a one-line note                             every version and PR number checked
+turn 3  memory.write(note)                               approval: key and content must match the facts
+        task.schedule(every 168 hours)                   approval: schedule and issue number must match
+recall  new session, memory.search only                  note vs today's results: CURRENT, STALE or NOT_FOUND
+```
+
+The closure rule itself is an OpenMinion skill, [skills/closure-policy/SKILL.md](skills/closure-policy/SKILL.md). Fixwatch ingests and admits it through the `openminion skill` commands, and the run record keeps its version hash.
+
+Results on 18 December 2026, OpenAI `gpt-4.1-mini`, SDK 0.1.27:
+
+| issue | triage | decision | open items (partial / gap / hold) | recall in a new session | LLM calls | input / output tokens | time |
+|---|---|---|---|---|---|---|---|
+| #384 | ACCEPTED | KEEP_OPEN | 1 / 5 / 1 | CURRENT | 27 | 73,456 / 2,572 | 94 s |
+| #474 | ACCEPTED | KEEP_OPEN | 3 / 5 / 1 | CURRENT | 27 | 71,631 / 2,367 | 91 s |
+| #478 | ACCEPTED | KEEP_OPEN | 3 / 5 / 1 | CURRENT | 27 | 73,230 / 2,422 | 92 s |
+
+One triage run costs about $0.03 at list price. These are the last runs of three issues, not a success rate.
+
+It needs an OpenMinion profile with memory on. This is the setup used for the runs above:
+
+```
+export OPENMINION_HOME=$PWD/.omhome-triage
+uv run openminion setup --provider openai --model gpt-4.1-mini --no-chat
+# in agents.json: runtime.memory_enabled true, self_improvement.enabled false
+uv run fixwatch triage --issue 384
+uv run fixwatch triage --issue 384 --recall
+```
+
+Without `--auto-approve`, the memory write and the task each ask you first. A request that fails the fact check is refused before you are asked.
+
+Limits:
+
+- The recorded runs used `--auto-approve`, so those approvals are logged as `auto`.
+- No triage run has completed on local `qwen3:8b`. The only attempt used an earlier design and was stopped.
+- The weekly task is a reminder that fires only while the OpenMinion daemon is running. We tested that it is created, not that it fires a week later. Each triage run adds another one.
+- Earlier versions of this workflow failed seven times before this design held. [WHAT_WE_LEARNED.md](WHAT_WE_LEARNED.md) says what went wrong.
+
 ## CI
 
 `.github/workflows/matrix.yml` runs on every push to `main` and on manual dispatch, on Ubuntu with Python 3.12. It installs the project, runs the tests, deletes `results/golden/` so that nothing is resumed from a committed Windows run, runs the full golden matrix with 3 repeats, and uploads `results/` and `REPORT_GOLDEN.md` as the `fixwatch-golden` artifact. A newer push cancels a run that's still in progress. Run [49826767530](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/49826767530) completed green on commit f026e8a in 50m20s over all 53 checks. The committed `results/golden/` and `REPORT_GOLDEN.md` are taken from its artifact. Its `dev` cells ran on 7a9872b. `.github/workflows/pages.yml` rebuilds the dashboard with `fixwatch site` and deploys it to https://dakshhhhh-ops.github.io/fixwatch/.
@@ -329,7 +378,8 @@ uv run fixwatch agree
 - `data/fixes.json`: merged fix PRs and the last maintainer comment per issue.
 - `data/golden_skips.json`: typed skips.
 - `data/refusals.json`, `data/extract_log.json`: extractor outcome and usage per issue (written by `extract`).
-- `data/traces/<issue>.jsonl`: the extractor's streamed SDK events per issue, trimmed to 200 characters per field (written by `extract`).
+- `data/traces/<issue>.jsonl`: the extractor's streamed SDK events per issue, trimmed to 200 characters per field (written by `extract`). #446 has none: its run called no tool and streamed nothing.
+- `data/triage/<issue>.json`, `data/triage/<issue>.recall.json`: the last `triage` and `--recall` run per issue, with the audit, decision, approvals, completed tools and token use.
 - `releases.json`: PyPI upload time per version (sets the reported version).
 - `data/wheels.json`: filename, SHA256 and upload time of each release's `py3-none-any` wheel, from the PyPI JSON API (written by `fixwatch wheels`).
 - `data/thread_evidence.json`: what each issue thread already says, gathered by hand (see below).

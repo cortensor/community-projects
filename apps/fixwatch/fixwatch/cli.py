@@ -274,6 +274,13 @@ def cmd_ask(a) -> None:
     raise SystemExit(0 if ask(int(a.issue), a.agent)["status"] == "ACCEPTED" else 1)
 
 
+def cmd_triage(a) -> None:
+    from .triage import recall, triage  # imports openminion
+    preflight(a.agent)
+    rec = recall(a.issue, a.agent) if a.recall else triage(a.issue, a.agent, a.auto_approve)
+    raise SystemExit(0 if rec["status"] in ("ACCEPTED", "CURRENT") else 1)
+
+
 def cmd_checklist(a) -> None:
     from .checklist import write
     print(f"wrote {write().name}")
@@ -309,6 +316,12 @@ def main() -> None:
     q.add_argument("--issue", required=True)
     q.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     q.set_defaults(fn=cmd_ask)
+    t = sub.add_parser("triage", help="can this issue close? two agents propose, plain code checks every field")
+    t.add_argument("--issue", type=int, required=True)
+    t.add_argument("--recall", action="store_true", help="new session: find the stored note in memory, compare it with today's results")
+    t.add_argument("--auto-approve", action="store_true", help="approve the memory write and the weekly task (logged as auto)")
+    t.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
+    t.set_defaults(fn=cmd_triage)
     sub.add_parser("checklist", help="checks mapped to each issue's remaining checklist -> CHECKLIST_MAP.md").set_defaults(fn=cmd_checklist)
     sub.add_parser("site", help="static dashboard of the golden results -> site/index.html").set_defaults(fn=cmd_site)
     a = p.parse_args()
