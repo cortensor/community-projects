@@ -218,3 +218,27 @@ def test_check_cwd_holds_no_capture_files(tmp_path, monkeypatch):  # L3
     s = tmp_path / "c.py"
     s.write_text("import os\nprint('BUG:', os.listdir('.'))\nraise SystemExit(1)\n")
     assert runner.run_once(s, "0.1.27", timeout=30).stdout_tail.strip() == "BUG: []"
+
+
+def test_verify_compares_fresh_runs_with_the_stored_cells(monkeypatch):
+    import pytest
+    from fixwatch import matrix
+    stored = matrix.load(612, "golden")
+
+    def fresh(change=None, sha=None):
+        def run_check(script, v, repeats):
+            kind = change or stored["outcome"][v]
+            saved = stored["runs"][v][0]["installed_sha256"]
+            return [Run(v, int(kind == "BUG"), 0, f"{kind}: x", "", "", sha or saved)]
+        return run_check
+    seen = []
+    monkeypatch.setattr(runner, "run_check", fresh())
+    before = (matrix.RESULTS / "golden" / "612.json").read_bytes()
+    assert matrix.verify(612, log=seen.append) and [m.split()[1] for m in seen] == ["0.1.24:", "0.1.25:", "0.1.27:"]
+    monkeypatch.setattr(runner, "run_check", fresh(change="BUG"))
+    assert not matrix.verify(612, log=seen.append)
+    monkeypatch.setattr(runner, "run_check", fresh(sha="0" * 64))
+    assert not matrix.verify(612, log=seen.append)  # right answer from the wrong wheel
+    assert (matrix.RESULTS / "golden" / "612.json").read_bytes() == before
+    with pytest.raises(SystemExit):
+        matrix.verify(1)

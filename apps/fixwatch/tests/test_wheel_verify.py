@@ -52,7 +52,7 @@ def fake_install(tmp_path, monkeypatch, sha=GOOD):
     def run(cmd, lock):
         cmds.append(cmd)
         if cmd[:2] == ["uv", "venv"]:
-            runner._python(Path(cmd[-1])).parent.mkdir(parents=True)
+            runner._python(Path(cmd[-1])).parent.mkdir(parents=True, exist_ok=True)
             runner._python(Path(cmd[-1])).touch()
     monkeypatch.setattr(runner, "_run_holding", run)
     monkeypatch.setattr(runner, "fetch_wheel", lambda v, d: ((d / NAME).write_bytes(WHEEL) and d / NAME, sha))
@@ -63,21 +63,22 @@ def test_released_install_uses_the_verified_file_and_records_its_hash(tmp_path, 
     cmds = fake_install(tmp_path, monkeypatch)
     py = runner.ensure_env("0.1.25")
     install = cmds[-1]
-    assert install[-1].endswith(NAME) and "openminion==0.1.25" not in install and "--reinstall-package" in install
+    assert install[-1].endswith(NAME) and "openminion==0.1.25" not in install
+    assert install[install.index("--exclude-newer") + 1] == runner.PINS["dependencies_before"]
     assert runner.installed_sha256(py) == GOOD
     n = len(cmds)
     runner.ensure_env("0.1.25")
     assert len(cmds) == n  # verified venv is reused
 
 
-def test_cached_venv_without_marker_is_verified_once(tmp_path, monkeypatch):
+def test_venv_from_before_the_pins_is_rebuilt(tmp_path, monkeypatch):
     cmds = fake_install(tmp_path, monkeypatch)
     venv = tmp_path / "venvs" / "0.1.25"
     runner._python(venv).parent.mkdir(parents=True)
     runner._python(venv).touch()
-    (venv / ".fixwatch-ready").touch()  # built before installs were verified
+    (venv / ".fixwatch-ready").touch()
     py = runner.ensure_env("0.1.25")
-    assert len(cmds) == 1 and cmds[0][-1].endswith(NAME)  # reinstalled from the checked file, venv kept
+    assert len(cmds) == 2 and "--clear" in cmds[0] and cmds[1][-1].endswith(NAME)
     assert runner.installed_sha256(py) == GOOD
 
 
@@ -95,10 +96,15 @@ def test_mismatch_leaves_venv_not_ready(tmp_path, monkeypatch):
     assert issubclass(runner.HashMismatch, INSTALL_ERRORS)  # the matrix records it as that cell's install error
 
 
-def test_dev_needs_no_marker(tmp_path, monkeypatch):
+def test_dev_is_the_pinned_commit_until_refreshed(tmp_path, monkeypatch):
     cmds = fake_install(tmp_path, monkeypatch)
     py = runner.ensure_env("dev")
-    assert cmds[-1][-1] == runner.DEV_SPEC and runner.installed_sha256(py) is None
+    assert cmds[-1][-1].endswith("@" + runner.PINS["dev_commit"]) and runner.installed_sha256(py) is None
+    runner.ensure_env("dev", refresh=True)
+    assert cmds[-1][-1].endswith("@dev") and "--exclude-newer" not in cmds[-1]
+    n = len(cmds)
+    runner.ensure_env("dev")
+    assert len(cmds) == n  # a refreshed dev is kept, not silently moved back to the pin
 
 
 def test_run_carries_installed_sha256(tmp_path, monkeypatch):

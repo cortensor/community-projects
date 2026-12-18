@@ -4,6 +4,7 @@ Turn 1  the lead reads the stored evidence with tools and hands it off to an aud
         checked field by field.
 Turn 2  the same thread continues, without tools: the lead decides KEEP_OPEN or CAN_CLOSE and writes a one-line note.
 Turn 3  only after both checks pass: the note goes to memory and a weekly re-check is scheduled, each behind approval.
+Replay  (--replay) no model: every saved run in data/triage/runs.jsonl goes through the same checks again.
 Recall  (--recall) a new session finds the note in memory; plain code says if the results have changed since.
 """
 from __future__ import annotations
@@ -24,8 +25,10 @@ from .summarize import load_facts, make_tools, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "data" / "triage"
+RUNS = LOG / "runs.jsonl"  # one line per run, rejected ones included; <issue>.json is only the last one
 SKILL = ROOT / "skills" / "closure-policy" / "SKILL.md"
 SKILL_ID = "fixwatch.closure-policy"
+EFFECTS = ("memory.write", "task.schedule")
 WEEK_HOURS = 168
 AUDIT_TRIES = 2  # each in a fresh session; a reply that is not the Audit type is never used
 TURN_TRIES = 3  # 0.1.27 sometimes answers a tool request with a canned reply and calls nothing (openminion#1129)
@@ -87,6 +90,43 @@ def check_audit(e: Audit, fact: dict, todo: dict) -> list[str]:
 def decision(reply: str) -> str | None:
     found = set(re.findall(r"KEEP_OPEN|CAN_CLOSE", reply))
     return found.pop() if len(found) == 1 else None
+
+
+def check_decision(rec: dict, facts: dict, todo: dict) -> list[str]:
+    want = "KEEP_OPEN" if todo["partial"] or todo["gap"] or todo["hold"] else "CAN_CLOSE"
+    bad = [] if rec["decision"] == want else [f"decision {rec['decision']}, the policy gives {want}"]
+    bad += validate(rec["note"], facts, [rec["issue"]]) if rec["note"] else ["no note line in the reply"]
+    return bad if rec["same_thread"] else [*bad, "the second turn left the thread"]
+
+
+def judge(rec: dict, facts: dict) -> list[str]:
+    """A saved run through the same checks as a live one."""
+    todo = load_checklist(rec["issue"])
+    if "audit" not in rec:
+        return ["the lead got no typed audit"]
+    bad = check_audit(Audit(**rec["audit"]), facts[rec["issue"]], todo)
+    if not bad:
+        bad = check_decision(rec, facts, todo) if "decision" in rec else ["no decision turn"]
+    done = {d.get("tool_name") for d in rec["tools_completed"] if d.get("ok") == "True"}
+    return bad or [f"{n} did not complete" for n in EFFECTS if n not in done]
+
+
+def replay(issue: int | None = None, say=print) -> bool:
+    """Judge every saved triage run again: each must get its recorded status, and its opposite decision must be refused."""
+    facts = load_facts()
+    runs = [r for r in map(json.loads, RUNS.read_text(encoding="utf-8").splitlines())
+            if r["kind"] == "triage" and issue in (None, r["issue"])]
+    if not runs:
+        raise SystemExit("no saved triage run to replay")
+    good = True
+    for r in runs:
+        bad = judge(r, facts)
+        now = "REJECTED" if bad else "ACCEPTED"
+        flipped = judge(r | {"decision": "CAN_CLOSE" if r["decision"] == "KEEP_OPEN" else "KEEP_OPEN"}, facts) if not bad else ["-"]
+        good &= now == r["status"] and bool(flipped)
+        say(f"#{r['issue']} {r['at']}: recorded {r['status']}, replayed {now}" + (f" ({'; '.join(bad)})" if bad else
+            f"; with the opposite decision: {'REJECTED' if flipped else 'ACCEPTED'}"))
+    return good
 
 
 def note_line(text: str, issue: int) -> str:
@@ -236,14 +276,10 @@ def triage(issue: int, agent_id: str | None = None, auto: bool = False, say=prin
                 r2 = run.turn("Do not call any tool. From the evidence already in this conversation, apply the closure policy to "
                               f"issue {issue} and reply with exactly two lines: KEEP_OPEN or CAN_CLOSE, then the note:\n{NOTE}",
                               r1.thread_id)
-                want = "KEEP_OPEN" if todo["partial"] or todo["gap"] or todo["hold"] else "CAN_CLOSE"
                 rec |= {"decision": decision(r2.text), "note": note_line(r2.text, issue),
                         "same_thread": r2.thread_id == r1.thread_id}
-                if rec["decision"] != want:
-                    rec["reasons"].append(f"decision {rec['decision']}, the policy gives {want}; reply: {scrub(r2.text)[:150]!r}")
-                rec["reasons"] += validate(rec["note"], facts, [issue]) if rec["note"] else ["no note line in the reply"]
-                if not rec["same_thread"]:
-                    rec["reasons"].append("the second turn left the thread")
+                rec["reply"] = scrub(r2.text)[:300]
+                rec["reasons"] += check_decision(rec, facts, todo)
                 say(f"2 same thread, no tools: {rec['decision']}\n  {rec['note']}")
 
             if not rec["reasons"]:
@@ -299,6 +335,9 @@ def recall(issue: int, agent_id: str | None = None, say=print) -> dict:
 
 def save(rec: dict, name: str, say) -> dict:
     LOG.mkdir(parents=True, exist_ok=True)
+    line = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kind": "recall" if "recall" in name else "triage"} | rec
+    with RUNS.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(line, ensure_ascii=False) + "\n")
     (LOG / name).write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     say(f"{rec['status']}" + (f": {'; '.join(rec['reasons'])}" if rec["reasons"] else "") + f" -> data/triage/{name}")
     return rec

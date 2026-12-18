@@ -39,6 +39,27 @@ def save(issue: int, rec: dict, source: str) -> None:
     (RESULTS / source / f"{issue}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8", newline="\n")
 
 
+def verify(issue: int, repeats: int = 1, log=print) -> bool:
+    """Re-run one golden check on the versions its verdict rests on and compare with the stored cells. Writes nothing."""
+    rec = load(issue, "golden")
+    if not rec:
+        raise SystemExit(f"no stored golden result for #{issue}")
+    script = ROOT / rec["check"]
+    if rec["check_sha"] != check_sha(script):
+        raise SystemExit(f"{rec['check']} changed since its result was stored; run `fixwatch matrix` first")
+    saved = {v: o for v, o in rec["outcome"].items() if v != "dev"}
+    last_bug = max((v for v, o in saved.items() if o == "BUG"), key=vkey, default=None)
+    fixed = [v for v, o in saved.items() if o == "FIXED" and (last_bug is None or vkey(v) > vkey(last_bug))]
+    ok = True
+    for v in dict.fromkeys(x for x in (last_bug, min(fixed, key=vkey, default=None), max(saved, key=vkey)) if x):
+        runs = runner.run_check(script, v, repeats=repeats)
+        now = runner.outcome(runs)
+        same_wheel = {r.installed_sha256 for r in runs} == {r.get("installed_sha256") for r in rec["runs"][v]}
+        ok &= now == saved[v] and same_wheel
+        log(f"#{issue} {v}: stored {saved[v]}, now {now}, wheel hash {'matches' if same_wheel else 'DIFFERS'}")
+    return ok
+
+
 def run_issue(issue: int | str, script: Path, versions: list[str], source: str, repeats: int = 3, log=print) -> dict:
     sha = check_sha(script)
     rec = load(issue, source)

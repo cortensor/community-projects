@@ -1,8 +1,8 @@
 import pytest
 
 from fixwatch.summarize import load_facts
-from fixwatch.triage import (Audit, check_audit, decision, load_checklist, make_approval, memory_key, note_line,
-                             refuse)
+from fixwatch.triage import (Audit, check_audit, decision, load_checklist, judge, make_approval, memory_key,
+                             note_line, refuse, replay)
 
 N = 384
 FACTS = load_facts()
@@ -68,3 +68,23 @@ def test_side_effects_are_checked_before_approval(name, args, ok):
 def test_human_no_is_respected(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: "")
     assert not make_approval(N, FACTS, False, [])("memory.write", {"key": memory_key(N), "content": NOTE}, "id")
+
+
+def test_replay_reaches_the_recorded_status_without_a_model(tmp_path, monkeypatch):
+    import json
+
+    from fixwatch import triage
+    assert replay(say=lambda m: None)  # the committed runs
+    run = next(r for r in map(json.loads, triage.RUNS.read_text(encoding="utf-8").splitlines())
+               if r["kind"] == "triage" and r["status"] == "ACCEPTED")
+    assert judge(run, FACTS) == []
+    assert "the policy gives KEEP_OPEN" in judge(run | {"decision": "CAN_CLOSE"}, FACTS)[0]
+    assert judge(run | {"note": run["note"].replace("first wheel 0.1", "first wheel 0.2")}, FACTS)
+    assert judge(run | {"tools_completed": []}, FACTS) == ["memory.write did not complete", "task.schedule did not complete"]
+    assert judge({k: v for k, v in run.items() if k != "audit"}, FACTS) == ["the lead got no typed audit"]
+    monkeypatch.setattr(triage, "RUNS", tmp_path / "runs.jsonl")
+    triage.RUNS.write_text(json.dumps(run | {"status": "REJECTED"}) + "\n", encoding="utf-8")
+    assert not replay(say=lambda m: None)  # a record whose status the checks do not give
+    monkeypatch.setattr(triage, "LOG", tmp_path)
+    triage.save({"issue": 1, "status": "REJECTED", "reasons": ["x"]}, "1.json", lambda m: None)
+    assert len(triage.RUNS.read_text(encoding="utf-8").splitlines()) == 2  # rejected runs are kept too

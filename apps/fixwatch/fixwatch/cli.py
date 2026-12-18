@@ -228,6 +228,13 @@ def cmd_matrix(a) -> None:
         print(f"#{n}: {rec['verdict']}")
 
 
+def cmd_verify(a) -> None:
+    from .matrix import verify
+    ok = verify(a.issue, a.repeats)
+    print("VERIFIED: the fresh runs match the stored result" if ok else "MISMATCH: the fresh runs differ from the stored result")
+    raise SystemExit(not ok)
+
+
 def cmd_report(a) -> None:
     from .report import acceptance, blocks_report, build, load_current
     if a.source == "blocks":
@@ -290,7 +297,13 @@ def cmd_ask(a) -> None:
 
 
 def cmd_triage(a) -> None:
-    from .triage import recall, triage  # imports openminion
+    from .triage import recall, replay, triage  # imports openminion
+    if a.replay:
+        ok = replay(a.issue)
+        print("REPLAYED: every saved run gets its recorded status" if ok else "MISMATCH: a saved run no longer gets its recorded status")
+        raise SystemExit(not ok)
+    if not a.issue:
+        raise SystemExit("--issue is required without --replay")
     preflight(a.agent)
     rec = recall(a.issue, a.agent) if a.recall else triage(a.issue, a.agent, a.auto_approve)
     raise SystemExit(0 if rec["status"] in ("ACCEPTED", "CURRENT") else 1)
@@ -316,8 +329,12 @@ def main() -> None:
     m.add_argument("--versions", help="comma list, e.g. 0.1.26,0.1.27,dev")
     m.add_argument("--repeats", type=int, default=3)
     m.add_argument("--source", choices=SOURCES, default="agent")
-    m.add_argument("--refresh-dev", action="store_true", help="reinstall dev from the branch HEAD and rerun dev cells")
+    m.add_argument("--refresh-dev", action="store_true", help="use the dev branch HEAD instead of the commit in data/pins.json, and rerun dev cells")
     m.set_defaults(fn=cmd_matrix)
+    v = sub.add_parser("verify", help="re-run one issue's check on its key versions and compare with the stored result")
+    v.add_argument("--issue", type=int, default=612)
+    v.add_argument("--repeats", type=int, default=1)
+    v.set_defaults(fn=cmd_verify)
     r = sub.add_parser("report", help="write REPORT.md")
     r.add_argument("--source", choices=SOURCES, default="agent")
     r.set_defaults(fn=cmd_report)
@@ -337,7 +354,8 @@ def main() -> None:
     g.add_argument("--auto-approve", action="store_true", help="run the script without asking (it is not sandboxed)")
     g.set_defaults(fn=cmd_gate)
     t = sub.add_parser("triage", help="can this issue close? two agents propose, plain code checks every field")
-    t.add_argument("--issue", type=int, required=True)
+    t.add_argument("--issue", type=int, help="required unless --replay")
+    t.add_argument("--replay", action="store_true", help="judge every saved run again with today's code and results; no model, no key")
     t.add_argument("--recall", action="store_true", help="new session: find the stored note in memory, compare it with today's results")
     t.add_argument("--auto-approve", action="store_true", help="approve the memory write and the weekly task (logged as auto)")
     t.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")

@@ -2,17 +2,12 @@
 
 Issues with both an agent and a golden matrix result: **4**.
 
-- Exact verdict agreement: **3/4 (75%)**
-- `first_fixed_in` consistent (same version, or one inside the other's range), where both sides found a fix: **3/3 (100%)**; exact: 3/3 (100%)
+- Exact verdict agreement: **4/4 (100%)**
+- `first_fixed_in` consistent (same version, or one inside the other's range), where both sides found a fix: **4/4 (100%)**; exact: 4/4 (100%)
 
 ## Verdict or fixed-in differs
 
-### #766: agent INCONCLUSIVE (None) vs golden FIXED (0.1.23)
-
-| source | 0.1.22 | 0.1.23 | 0.1.24 | 0.1.25 | 0.1.26 | 0.1.27 | dev |
-|---|---|---|---|---|---|---|---|
-| agent | BUG | ERROR | ERROR | ERROR | ERROR | ERROR | ERROR |
-| golden | BUG | FIXED | FIXED | FIXED | FIXED | FIXED | FIXED |
+None.
 
 ## What each side did (agent rows, golden columns)
 

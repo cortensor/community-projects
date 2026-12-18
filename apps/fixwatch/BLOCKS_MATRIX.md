@@ -79,7 +79,7 @@
 | `memory__notes_isolated_per_agent` | PASS: memory notes stay inside their agent/session scope; beta_prompt_has_fact=False beta_default_search_leak=False beta_foreign_scope=error/POLICY_DENIED other_session_scope=error/POLICY_DENIED |
 | `memory__write_then_recall_new_session` | PASS: memory.write -> memory.search + prompt injection in a new session; search_status=success search_hits=1 found=True injected_next_session=True |
 | `models__custom_provider_error_code_kept` | FAIL: ProviderError code from the provider reaches the caller; caller code=PROVIDER_ERROR details={'reason_code': 'provider_error'} provider_calls=9 |
-| `models__oversized_request_not_retried` | FAIL: HTTP 413 request-too-large is not retried and reaches the caller; server_hits=9 gaps_s=[0.3, 0.6, 0.3, 0.3, 0.6, 0.6, 0.3, 0.6] took=6.9s 413_seen=True raised ProviderError code=PROVIDER_ERROR s |
+| `models__oversized_request_not_retried` | FAIL: HTTP 413 request-too-large is not retried and reaches the caller; server_hits=9 gaps_s=[0.3, 0.6, 0.3, 0.3, 0.6, 0.5, 0.3, 0.6] took=4.5s 413_seen=True raised ProviderError code=PROVIDER_ERROR s |
 | `models__provider_config_loads` | PASS: provider config from agents.json reaches the provider; model='fw-model-1' base_url='http://127.0.0.1:9/v1' api_key_set=True |
 | `models__provider_error_code_kept` | PASS: provider error code and details reach the caller; code=RATE_LIMITED details={'request_id': 'req-9', 'reason_code': 'provider_rate_limited'} |
 | `models__provider_timeout_config_honoured` | PASS: provider timeout_seconds is honoured; timeout_seconds=7 timeouts={'request_timeout_sec': 7, 'connect_timeout_sec': 10} |

@@ -24,7 +24,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 CACHE = Path(os.environ.get("FIXWATCH_CACHE", Path.home() / ".cache" / "fixwatch"))
-DEV_SPEC = "openminion @ git+https://github.com/OpenMinion/openminion@dev"
+DEV_REPO = "openminion @ git+https://github.com/OpenMinion/openminion@"
+PINS = json.loads((Path(__file__).resolve().parent.parent / "data" / "pins.json").read_text(encoding="utf-8"))
 TAIL = 1500
 WHEELS = Path(__file__).resolve().parent.parent / "data" / "wheels.json"  # PyPI sha256 per release, from `fixwatch wheels`
 SHA_MARKER = ".fixwatch-wheel-sha256"  # sha256 of the wheel file this venv was installed from
@@ -76,12 +77,17 @@ def _run_holding(cmd: list[str], lock: Path) -> None:
 
 
 def ensure_env(version: str, refresh: bool = False) -> Path:
-    """One cached venv per version. `dev` installs the dev branch HEAD; refresh=True reinstalls it."""
+    """One cached venv per version. Dependencies resolve as of PINS["dependencies_before"], so a later install gets the
+    same packages. `dev` is the pinned commit; refresh=True installs the branch HEAD with today's dependencies instead."""
     venv = CACHE / "venvs" / version
     py = _python(venv)
     done = venv / ".fixwatch-ready"
-    ready = done.exists() and (version == "dev" or (venv / SHA_MARKER).exists())  # older venvs: verify once
-    if ready and not refresh:
+    pin = PINS["dependencies_before"] + (" " + PINS["dev_commit"] if version == "dev" else "")
+
+    def is_ready() -> bool:  # a venv built before a pin changed is rebuilt; a refreshed dev stays until the next refresh
+        stamp = done.read_text(encoding="utf-8") if done.exists() else None
+        return stamp == pin and (version == "dev" or (venv / SHA_MARKER).exists()) or stamp == "HEAD"
+    if is_ready() and not refresh:
         return py
     venv.parent.mkdir(parents=True, exist_ok=True)
     lock = venv.parent / f"{version}.lock"
@@ -98,22 +104,20 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
                 lock.unlink(missing_ok=True)  # stale lock from a killed process
             time.sleep(2)
     try:
-        ready = done.exists() and (version == "dev" or (venv / SHA_MARKER).exists())
-        if refresh or not ready:
+        if refresh or not is_ready():
             done.unlink(missing_ok=True)
-            if not py.exists():
-                _run_holding(["uv", "venv", "-q", "-p", "3.12", str(venv)], lock)
+            _run_holding(["uv", "venv", "-q", "--clear", "-p", "3.12", str(venv)], lock)
+            install = ["uv", "pip", "install", "-q", "--python", str(py)]
+            cutoff = ["--exclude-newer", PINS["dependencies_before"]]
             if version == "dev":
-                again = ["--refresh-package", "openminion", "--reinstall-package", "openminion"] if refresh else []
-                _run_holding(["uv", "pip", "install", "-q", "--python", str(py), *again, DEV_SPEC], lock)
+                _run_holding([*install, "--refresh-package", "openminion", DEV_REPO + "dev"] if refresh else
+                             [*install, *cutoff, DEV_REPO + PINS["dev_commit"]], lock)
             else:
                 with tempfile.TemporaryDirectory(prefix="fixwatch-wheel-") as d:
                     wheel, sha = fetch_wheel(version, Path(d))
-                    # the verified local file, not a name uv resolves again; reinstall replaces a pre-marker install
-                    _run_holding(["uv", "pip", "install", "-q", "--python", str(py),
-                                  "--reinstall-package", "openminion", str(wheel)], lock)
+                    _run_holding([*install, *cutoff, str(wheel)], lock)  # the verified local file, not a name uv resolves again
                 (venv / SHA_MARKER).write_text(sha + "\n", encoding="utf-8")
-            done.touch()
+            done.write_text("HEAD" if refresh else pin, encoding="utf-8")
     finally:
         os.close(fd)
         lock.unlink(missing_ok=True)
