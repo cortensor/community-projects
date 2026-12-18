@@ -1,6 +1,6 @@
 # Building Blocks Tested
 
-Updated Dec 17 2026. SDK `openminion==0.1.27`, all stages proven, 102 tests passing, 22 numbered findings (F1 to F22), offline evidence verifier 23/23, and CI run 109 green. Full evidence is in `FINDINGS.md` in https://github.com/Godson-droid/repositter
+Updated Dec 17 2026. SDK `openminion==0.1.27`, all stages proven, 102 tests passing, 22 numbered findings (F1 to F22), offline evidence verifier 23/23, and CI run 113 green. Full evidence is in `FINDINGS.md` in https://github.com/Godson-droid/repositter
 
 1. Agent execution with typed outputs, fresh sessions, run ids, and telemetry.
 2. Real hosted models through a loopback relay that logs every request. Portal Gemma is the primary classify route and its recorded quorum vote is preserved. Gemini and Groq vote in multi router quorum, and OpenRouter was wired as an earlier route.
