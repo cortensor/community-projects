@@ -20,9 +20,9 @@ echo "|---|---|"
 check "offline test suite" " passed" "$P" -m pytest -q
 check "andal demo recomputes every live number" "Every number above was recomputed" "$A" demo
 check "Portal oss-20b: calls delivered 6/24 -> 13/16" "raw 6/24" "$A" demo
-check "Portal gemma4: live rescues replay byte-identical (11/11)" "identical to the one delivered live: 11/11" "$A" replay evidence/portal-gemma4/traces
+check "Portal gemma4: every rescue replays byte-identical (37/37)" "identical to the one delivered live: 37/37" "$A" replay evidence/portal-gemma4/traces
 check "Portal failover chain replays byte-identical (2/2)" "identical to the one delivered live: 2/2" "$A" replay evidence/portal-v2/traces
-check "strict-mode counterfactual on gemma4 (9/11)" "9/11" "$A" replay evidence/portal-gemma4/traces --strict
+check "strict-mode counterfactual on gemma4 (26/37)" "Andal, strict | 26/37" "$A" replay evidence/portal-gemma4/traces --strict
 for l in evidence/*/ledger.jsonl; do
   check "ledger hash chain: $l" "OK" "$A" verify-ledger "$l"
 done
