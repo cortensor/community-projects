@@ -99,3 +99,21 @@ def test_a_turn_the_sdk_turned_down_is_sent_again(demo, monkeypatch, tmp_path):
     res = extract.extract({"number": 7, "title": "t", "body": "SECRET BODY", "createdAt": "2026-02-15T00:00:00Z"}, project=demo)
     assert len(sent) == 2 and sent[0] == sent[1] and "SECRET BODY" not in sent[0]
     assert (res.status, res.code, res.usage["turns"]) == ("NO_RUNNABLE_REPRO", None, 2)
+
+
+@pytest.mark.parametrize("code,calls", [("PROVIDER_ERROR", 3), ("AUTH_ERROR", 1)])
+def test_a_failed_provider_call_is_sent_again_but_a_bad_key_is_not(demo, monkeypatch, tmp_path, code, calls):
+    sent = []
+
+    class FakeAgent:
+        def __init__(self, **k): ...
+        def __enter__(self): return self
+        def __exit__(self, *a): ...
+        def run_stream(self, text, **k):
+            sent.append(text)
+            raise extract.ProviderError("router_error", code=code)
+    monkeypatch.setattr(extract.time, "sleep", lambda s: None)
+    monkeypatch.setattr(extract, "Agent", FakeAgent)
+    monkeypatch.setattr(extract, "TRACES", tmp_path)
+    res = extract.extract({"number": 7, "title": "t", "body": "b", "createdAt": "2026-02-15T00:00:00Z"}, project=demo)
+    assert len(sent) == calls and res.code is None and code in res.reason

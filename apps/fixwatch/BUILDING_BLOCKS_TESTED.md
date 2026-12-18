@@ -50,7 +50,7 @@ uv run fixwatch report --source blocks
 
 ## How Fixwatch itself uses the SDK
 
-This part is about Fixwatch's own agents (the extractor, the summarizer, and the lead and auditor of `fixwatch triage`) on OpenMinion 0.1.27 (PyPI), Python 3.12 via uv, Windows 11. The extractor and summarizer notes come from local Ollama `qwen3:8b` (RTX 4050, 6 GB) unless they name another model. Triage ran on OpenAI `gpt-4.1-mini`. There was no Portal key, so the Cortensor Portal was not tested.
+This part is about Fixwatch's own agents (the extractor, the summarizer, and the lead and auditor of `fixwatch triage`) on OpenMinion 0.1.27 (PyPI), Python 3.12 via uv, Windows 11. The extractor and summarizer notes come from local Ollama `qwen3:8b` (RTX 4050, 6 GB) unless they name another model. Triage ran on OpenAI `gpt-4.1-mini`. `fixwatch ask` also ran on the Cortensor Portal; what broke there is in [portal/README.md](portal/README.md).
 
 Where an upstream issue already exists, the finding links it. Nothing below was re-filed. Drafts of the new findings, in steps / expected / actual form, are in [BUG_REPORTS.md](BUG_REPORTS.md).
 
@@ -61,7 +61,7 @@ The agents use all ten blocks. Memory, skills, tasks, delegation and typed outpu
 | Building block | In Fixwatch's agents | Evidence |
 |---|---|---|
 | Agent execution | used | `Agent(...).run_stream()` once per issue, plus up to 2 feedback turns (`fixwatch/extract.py`) |
-| Models | used | local Ollama `qwen3:8b` through `openminion setup --provider ollama`, and OpenAI `gpt-4.1-mini` for the extractor and triage; the Cortensor Portal was not tested |
+| Models | used | local Ollama `qwen3:8b` through `openminion setup --provider ollama`, and OpenAI `gpt-4.1-mini` for the extractor and triage, and the Cortensor Portal (`oss-20b`, preset `cortensor-portal`) for `fixwatch ask`, with a relay and a longer session lease ([portal/](portal/README.md)) |
 | Tools | used | extractor: `read_fix` (READ_ONLY) and `try_check` (`dangerous=True`); summarizer: `read_result` and `list_issues` (READ_ONLY) and `write_draft` (`dangerous=True`); all `@tool` functions |
 | Permissions | used | `approval_callback` gates every `try_check` run (approvals stored in `.fixwatch/approved.json`) and every `write_draft` call (logged in `data/summarize_log.json`) |
 | Sessions | used | one `session_id` per issue. Triage continues its thread with `thread_id=` and decides from that history without tools; in the extractor, `thread_id=` follow-ups were tried and dropped (Sessions row below) |

@@ -254,6 +254,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;paddi
 <div><dt>No published-package verification in the thread yet</dt><dd>{{UNVERIFIED}}</dd></div>
 </dl>
 <p class="meta">From {{RUN}}: openminion up to {{NEWEST}}{{DEV}}, 3 runs per cell. Results updated {{UPDATED}}. A check tests the accepted fix's code path, not the maintainer's full acceptance checklist.</p>
+<p class="meta">The <code>fixwatch ask</code> agent, built on the OpenMinion SDK, has run on Cortensor's own network through the Cortensor Portal, and plain code accepted its answer: <a href="https://github.com/{{REPO}}/tree/main/portal">the run and what broke on the way</a>.</p>
 </header>
 <main>
 <section aria-labelledby="h-matrix">

@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -22,6 +23,7 @@ from openminion import Agent, ProviderError, tool
 from pydantic import BaseModel
 
 from . import runner
+from .lease import hold_turns_longer
 from .verdict import vkey
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -471,15 +473,25 @@ def extract(issue: dict, auto_approve: bool = False, agent_id: str | None = None
         d = ev if isinstance(ev, dict) else getattr(ev, "model_dump", lambda: {"repr": repr(ev)})()
         trace.write(json.dumps({"turn": turn[0]} | {str(k): scrub(str(v))[:200] for k, v in d.items() if v not in (None, "", [], {})}) + "\n")
 
+    hold_turns_longer()
     try:
         try_check = make_try_check(log, project, reads)
         tools = [make_read_issue(issue, version, reads), try_check] if project else [make_read_fix(fix, reads), try_check]
         with Agent(instructions=instructions_for(issue["number"], project), tools=tools, agent_id=agent_id,
                    session_id=f"fixwatch-extract-{key}") as agent:
             def ask(text: str) -> str:
-                for _ in range(1 + FEEDBACK_ROUNDS):
+                for left in reversed(range(1 + FEEDBACK_ROUNDS)):
                     ran = len(log)
-                    result = agent.run_stream(text, on_delta=on_delta, approval_callback=approve, timeout_seconds=1200)
+                    try:
+                        result = agent.run_stream(text, on_delta=on_delta, approval_callback=approve, timeout_seconds=1200)
+                    except ProviderError as e:  # the SDK never retries the Cortensor Portal, whose routers answer 502 now and then
+                        print(f"provider error {e.code}: {scrub(str(e))[:300]}", file=sys.stderr)
+                        if not left or len(log) > ran or e.code == "AUTH_ERROR":
+                            raise
+                        usage["provider_retries"] = usage.get("provider_retries", 0) + 1
+                        turn[0] += 1
+                        time.sleep(20)  # "Router capacity is temporarily full. Please retry shortly."
+                        continue
                     add_usage(usage, result.stats)
                     replies.append(result.text)
                     if len(log) > ran or TASK_REFUSED not in result.text:

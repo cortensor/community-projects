@@ -20,6 +20,7 @@ These four bugs were reported by users of those packages. The scripts are in [`e
 
 **In short** (Cortensor Hackathon #5, OpenMinion SDK 0.1.27):
 
+- **Runs on Cortensor's own network:** on 19 December the `fixwatch ask` agent ran through the [Cortensor Portal](portal/README.md) (`oss-20b`, 4 model calls, 461.5 s). It called its tool, answered, and plain code ACCEPTED the answer. At first no agent turn could finish there: long prompts are cut without an error, a typed answer sent as text comes back as a 502, the SDK never sends a failed Portal call again, and it drops its session after 60 s while Portal calls took up to 290 s. [`portal/`](portal/README.md) has the workarounds, the failed runs and every reply the Portal gave.
 - **Agent that proves fixes:** `fixwatch extract`, an OpenMinion Agent, wrote check scripts that proved 3 of the 5 issues it was run on (#752, #857, #950). Plain code then confirmed each one: BUG on the reported wheel, FIXED from the fix release onward, and the same verdict as the hand-written check. [Details](#extractor-result-so-far)
 - **Awaiting-release fixes checked on real wheels:** 53 of the 68 `status:awaiting-release` issues can be checked from an installed wheel, and all 53 fixes already ship in a released wheel (the other 15 each have a typed reason). Each was checked on every release, with every installed wheel's sha256 matched to PyPI (1,179 runs, Linux CI run [50109072892](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50109072892)).
 - **SDK bugs:** 37 probes cover the 10 building blocks on every wheel from 0.1.10 to `dev`. Two of the bugs they found were filed and confirmed by the maintainer: [#1258](https://github.com/openminion/openminion/issues/1258) and [#1259](https://github.com/openminion/openminion/issues/1259), each with a fix proposal tested against their test suite. A third, found by hand, was filed and confirmed on 18 December: [#1284](https://github.com/openminion/openminion/issues/1284), `file.search` skips files over 200,000 bytes and reports no match. A [tested fix proposal](https://github.com/openminion/openminion/issues/1284#issuecomment-7846103685) is posted there. Evidence was also added to [#725](https://github.com/openminion/openminion/issues/725), [#1080](https://github.com/openminion/openminion/issues/1080) and [#1217](https://github.com/openminion/openminion/issues/1217), where the maintainer asked for, and got, a checklist map and stricter checks. On 18 December the maintainer inspected the revised #827 check, its CI log and its artifact, and [accepted that bounded evidence](https://github.com/openminion/openminion/issues/1217#issuecomment-7830700148) (that one check, not the other 52, and not closure of the issue).
@@ -92,6 +93,8 @@ The title is not always what the label tracks. For 9 of the 68 issues (#478, #52
 
 ## Why this matters for Cortensor
 
+The agent has run on Cortensor's network, and anyone with a Portal key can repeat it: [`portal/README.md`](portal/README.md) has the steps. The same folder tells other builders what stops an OpenMinion agent on the Portal today and how to get past it. The small relay there (`portal/relay.py`) works for any OpenMinion app.
+
 Fixwatch is an OpenMinion SDK app that people outside the project have a reason to run: anyone who maintains or depends on a Python package can use it. It is also a working example of the SDK's approval callback, since the agent writes code and nothing it writes runs without a yes.
 
 The OpenMinion SDK is Cortensor's agent stack, and builders install it from PyPI. While a fixed issue keeps its `status:awaiting-release` label, a user reading the tracker can't tell whether the wheel they already have contains the fix. Fixwatch answers that per issue with the first release that shows the fix and an older release that still shows the bug. Maintainers can use the same evidence when they decide whether to close an issue.
@@ -138,7 +141,7 @@ uv run --extra test pytest -q tests
 uv run fixwatch report --source golden
 ```
 
-Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 133 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
+Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 139 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
 
 ### Check our results yourself, no key
 
@@ -438,7 +441,7 @@ Limits:
 - The reported version comes from the issue date.
 - Golden checks that use private APIs can stop running on a later release (they give "could not run", not a verdict).
 - The extractor was run on 5 of the 68 issues with `gpt-4.1-mini` (3 proved) and on 6 with local `qwen3:8b` (0 proved). The accept rule tests a script on the reported version and one newer version, so a check can still be wrong on a version in between; the matrix and `agree` catch that. All 53 golden matrix checks are hand-written.
-- The Cortensor Portal was not tested (no Portal key).
+- On the Cortensor Portal only `fixwatch ask` has finished (2 of 3 recorded runs accepted after the fixes). The extractor, triage and digest results come from OpenAI `gpt-4.1-mini` or local `qwen3:8b`, as marked. The Portal cuts long prompts, and the extractor's are long.
 - Issues that need a live provider, a secret or an outside service are listed with a typed reason, not checked.
 - Checks run untrusted code without a sandbox (see above).
 - The building-block probes use a scripted offline provider, so a PASS says the SDK path works, not that a real model uses it well.
