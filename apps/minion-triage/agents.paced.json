@@ -1,0 +1,35 @@
+{
+  "agents": {
+    "triage": {
+      "name": "triage",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "api_key": "pollinations-anonymous",
+        "base_url": "http://127.0.0.1:8799/openai",
+        "model": "openai",
+        "temperature": 0.2,
+        "timeout_seconds": 180,
+        "tool_call_strategy": "hybrid"
+      },
+      "system_prompt": "You are MinionTriage, a pragmatic maintainer assistant.",
+      "thinking": "minimal"
+    }
+  },
+  "default_agent": "triage",
+  "enabled_channels": [
+    "console"
+  ],
+  "providers": {
+    "openai": {
+      "api_key": "pollinations-anonymous",
+      "base_url": "http://127.0.0.1:8799/openai",
+      "model": "openai",
+      "temperature": 0.2,
+      "timeout_seconds": 180,
+      "tool_call_strategy": "hybrid"
+    }
+  },
+  "runtime": {
+    "brain_turn_timeout_seconds": 1800
+  }
+}
