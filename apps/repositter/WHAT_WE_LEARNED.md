@@ -2,7 +2,7 @@
 
 Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
-Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
+Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat. A maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake. Memory without correction is only storage. Correction with read back is learning the maintainer can audit.
 
@@ -24,6 +24,6 @@ The approval gate lesson is concrete. Writes held with 0 GitHub writes, then app
 
 1. Memory is only useful when read back verifies it. The closed loop makes correction durable and auditable.
 2. Approval gates need proof at both ends: zero writes at the hold and exactly one write after approval.
-3. Portal latency is real. A 20 second hedge with the winner disclosed beats a silent wait or an overstated Portal claim.
+3. Portal latency is real. A 5 second hedge with the winner disclosed beats a silent wait or an overstated Portal claim.
 4. Honest negatives protect the claims that do hold. Weak question recall, blocked runs and a guard that never fired stay in the record.
 5. Maintainer review improves the claim. F2 is narrower and truer after issue 1275 than before it.
