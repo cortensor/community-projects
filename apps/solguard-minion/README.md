@@ -92,21 +92,21 @@ python main.py diagnostics
 
 ## Building Blocks Tested
 
-- **Agent Execution & `@tool` Registry:** Worked end-to-end across 3 sequential tools on OpenRouter (`openai/gpt-4.1-mini`, `2/2` live runs) and `--local-sim`.
-- **Policy Approval Gate (`require_confirm`):** Worked cleanly; paused before `issue_jupiter_swap_link`, showed exact arguments and risk verdict, ran on `y`, and halted cleanly on `N`.
-- **Sessions & SQLite State:** Isolated `--session` runs worked; added a fallback config initializer in `runtime_profiles.py` so fresh clones do not fail when `.openminion/agents.json` is absent.
-- **Cortensor Portal & Gemma4:** Tested live against `https://api.cortensor.app/v1` (`gemma4`). Out of `3` logged Portal runs, `0/3` completed the full 3-tool pipeline (`2/3` returned single-turn HTTP 200 responses with `Tools: 0`, and `1/3` raised `ProviderError` after `1` tool call at `158.48s`). End-to-end live verification was therefore completed on OpenRouter (`openai/gpt-4.1-mini`), while Portal findings and telemetry were preserved in full.
-- **Diagnostics:** Logged per-run latency, tool counts, approval outcomes, and verifier scores via `main.py diagnostics`.
+- **Agent Execution & `@tool` Registry:** Completed `2/2` live end-to-end runs on OpenRouter (`openai/gpt-4.1-mini`) plus deterministic runs on `--local-sim`.
+- **Policy Approval Gate (`require_confirm`):** Paused before `issue_jupiter_swap_link`, showed exact arguments and risk verdict, ran on `y`, and halted cleanly on `N`.
+- **Sessions & SQLite State:** Isolated `--session` runs worked; added a fallback config initializer in `runtime_profiles.py` so fresh clones run cleanly when `.openminion/agents.json` is absent.
+- **Cortensor Portal & Gemma4:** Tested live against `https://api.cortensor.app/v1` (`gemma4`). Across `3` logged SolGuard Portal runs, `0/3` completed the full 3-tool pipeline (`2/3` stopped after `entry` with `0` tools executed, and `1/3` executed `audit_solana_token` then failed in `act` iteration 2 with `EMPTY_PROVIDER_RESPONSE`). Full end-to-end live runs were therefore verified on OpenRouter (`openai/gpt-4.1-mini`), with all Portal traces preserved.
+- **Diagnostics & Telemetry:** Inspected both `main.py diagnostics` and OpenMinion's own `telemetry.db` (`chat.phase_timing`, `llm.call.completed`, `brain.*` events) to trace exact phase timings and failure causes.
 
 ## What We Learned & Upstream OpenMinion Issues
 
-While testing `openminion==0.1.27` against Cortensor Portal (`gemma4`), we hit four concrete rough edges and filed upstream issues on `openminion/openminion`:
+We tested `openminion==0.1.27` against Cortensor Portal (`gemma4`) and opened three upstream issues with full redacted `telemetry.db` traces:
 
-1. **Hidden freshness LLM call (`classify_request_freshness`)** adds a redundant round-trip and quota burn even when tools fetch live API data -> [openminion#1277](https://github.com/openminion/openminion/issues/1277)
-2. **Closure judge failures (`_evaluate_closure_or_unverified`)** raise `ProviderError` after `158s` even when tool execution already succeeded -> [openminion#1278](https://github.com/openminion/openminion/issues/1278)
-3. **Entry `TASK_UPDATE_FIELD` schema injection & `tool_choice="auto"`** bloat prompts and let smaller models (`gemma4`, `max_tokens: 768`) skip required entry tools (`Tools: 0`) -> [openminion#1279](https://github.com/openminion/openminion/issues/1279)
+1. **Freshness entry fallback latency on `gemma4`** ([openminion#1277](https://github.com/openminion/openminion/issues/1277)): Stock `0.1.27` does not always call `classify_request_freshness`, but when `gemma4` omits a valid typed entry freshness contract, `brain.freshness.entry_fallback` (`missing_or_invalid_contract`) fires and added `67.95s` (ending in `PROVIDER_ERROR`) on top of a `103.92s` `entry` call.
+2. **Task-context rejection on `entry`** ([openminion#1279](https://github.com/openminion/openminion/issues/1279)): In the stock run (`solguard-live-1`), `gemma4` actually emitted `audit_solana_token` (`finish_reason="tool_calls"`), but `brain.task_context.rejected` (`invalid_or_missing_update`) rerouted the turn to clarification before any tool executed.
+3. **Provider output ceiling in `act` iteration 2 & fail-closed closure design** ([openminion#1278](https://github.com/openminion/openminion/issues/1278)): Re-checking `telemetry.db` for `solguard-live-3` showed the `157.59s` `ProviderError` (`EMPTY_PROVIDER_RESPONSE` / `EMPTY_PAYLOAD`) occurred during `act` iteration 2 when `gemma4` hit `completion_tokens=768`, before closure judging ran. Maintainers also confirmed that fail-closed `act_closure_unverified` is intentional in `v0.1.27`.
 
-Applying our local compatibility shim (`solguard/openminion_compat.py`) on Cortensor Portal (`gemma4`) reduced single-turn latency from **173.46s down to 53.88s** (note: this speedup is from the compat layer, not stock SDK changes, and both Portal runs still returned `Tools: 0`). Passing `--strict-sdk` disables the shim to reproduce stock `0.1.27` behavior. Full reproduction steps, expected vs. actual behavior, and measured telemetry are in [`docs/SDK_FINDINGS.md`](docs/SDK_FINDINGS.md).
+Passing `--strict-sdk` disables our local experimental shim (`solguard/openminion_compat.py`) to reproduce stock `0.1.27` behavior. Full phase-level `telemetry.db` breakdowns are in [`docs/SDK_FINDINGS.md`](docs/SDK_FINDINGS.md).
 
 ---
 
