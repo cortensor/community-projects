@@ -22,12 +22,19 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 from openminion import Agent, ProviderError, TurnTimeoutError
 
-from .brief import BRIEF_INSTRUCTIONS, parse_brief, slugify
-from .tools import fetch_url, wikipedia_fetch, wikipedia_search
+from .brief import BRIEF_INSTRUCTIONS, parse_and_validate, slugify
+from .tools import (
+    clear_observed_sources,
+    fetch_url,
+    observed_sources,
+    wikipedia_fetch,
+    wikipedia_search,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PROJECT_ROOT / ".openminion-home" / ".openminion" / "agents.json"
@@ -105,6 +112,11 @@ def ensure_config(provider: str, model: str) -> Path:
             "Add it with `openminion setup --provider "
             f"{provider} --no-focus` or edit the config."
         )
+    if provider == "ollama":
+        # "minimal" reasoning profile makes OpenMinion's Ollama adapter send
+        # think=false, which hybrid models (qwen3:1.7b) honour; without it
+        # a thinking model can burn the whole turn budget before tool calls.
+        profile["thinking"] = "minimal"
     providers[provider]["model"] = model
     providers[provider]["timeout_seconds"] = PROVIDER_TIMEOUT_S
     if provider == "ollama":
@@ -129,7 +141,9 @@ def build_agent(topic: str, provider: str, model: str) -> Agent:
         config_path=str(config_path),
         agent_id="openminion",
         model=model,
-        session_id=f"research-brief-{slugify(topic)}",
+        # Fresh session per run: a resumed session can replay stale context
+        # and mask whether this run really used its tools.
+        session_id=f"research-brief-{slugify(topic)}-{int(time.time())}",
     )
 
 
@@ -138,10 +152,15 @@ def run_brief(topic: str, provider: str, model: str) -> dict:
     topic = (topic or "").strip()
     if not topic:
         raise ValueError("Topic must not be empty.")
+    clear_observed_sources()
     with build_agent(topic, provider, model) as agent:
         try:
             result = agent.run(
-                f"Research this topic and produce the brief: {topic}",
+                "Research this topic and produce the brief: "
+                f"{topic}. Call wikipedia_search once, then "
+                "wikipedia_fetch once for the best matching title, then "
+                "answer with the JSON object only. Copy the source title "
+                "and URL exactly from the tool result.",
                 timeout_seconds=TURN_TIMEOUT_S,
             )
         except TurnTimeoutError as exc:
@@ -153,12 +172,16 @@ def run_brief(topic: str, provider: str, model: str) -> dict:
                 f"Provider '{provider}' ({model}) failed: "
                 f"[{exc.code}] {exc.message}"
             ) from exc
-    brief = parse_brief(topic, result.text)
+    observed = observed_sources()
+    # Raises BriefValidationError (CLI exit 2) on empty/refusal/unsourced
+    # output instead of presenting it as a finished brief.
+    brief = parse_and_validate(topic, result.text, observed)
     return {
         "brief": brief,
+        "observed_sources": observed,
         "provider": provider,
         "model": model,
-        "session_id": result.session_id or f"research-brief-{slugify(topic)}",
+        "session_id": result.session_id or "",
         "run_id": result.run_id,
         "stats": dict(result.stats or {}),
         "raw_text": result.text,

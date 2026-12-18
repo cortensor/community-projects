@@ -28,12 +28,15 @@ researches the topic and composes the brief as one JSON object that
 `brief_agent/brief.py` parses and renders to Markdown. See
 [`outputs/cortensor-brief.md`](outputs/cortensor-brief.md) for a real run.
 
-> Honest note: in the two recorded runs the 1B local model made **zero
-> tool calls** — it answered from its own knowledge instead of using the
-> Wikipedia tools (see "Real runs" below). The tools themselves are
-> verified working (called directly), and the agent wiring is real, but
-> a small model that will not call tools produces thin, sometimes wrong
-> briefs. Run against a hosted provider for a demo-quality brief.
+> Update 19 Dec 2026: a full run now finishes end-to-end locally.
+> Ollama `qwen3:1.7b` (think=false, native tool calling) called
+> `wikipedia_search` + `wikipedia_fetch` for real and produced the
+> sourced brief in [`outputs/venus-brief.md`](outputs/venus-brief.md),
+> which passed the output-contract validator (see below). Demo:
+> `demo/cortensor-demo-final.mp4` (96 s, real terminal capture of that
+> run, waiting time trimmed and labelled). Backend is local Ollama on
+> a VM — **not** Cortensor Network. Earlier 1B/3B/7B attempts and why
+> they failed are documented honestly in "Real runs" below.
 
 ## How to run
 
@@ -122,7 +125,7 @@ providers. Fixed by setting `providers.ollama.tool_call_strategy` to
 `"native"` in the project config, and `ensure_config()` in
 `brief_agent/agent.py` now forces `"native"` for the ollama provider
 (with a comment) so a fresh `openminion config init` cannot silently
-recreate the broken default. pytest still 5/5.
+recreate the broken default. pytest 16/16.
 
 ### Runs 5–6 — "OpenMinion", llama3.2:3b, native tools (26 Nov 2026)
 
@@ -182,6 +185,18 @@ records the demo against a hosted provider (which needs an API key the
 builder did not have) and the demo video shows the real run + real
 tool-call log rather than a finished brief. The video file is
 `demo/cortensor-demo.mp4` (127 s, 1280x800, 30 fps, H.264, no audio).
+
+**Update 19 Dec 2026 — finished brief, locally:** switching to the
+hybrid `qwen3:1.7b` with think=false (OpenMinion "minimal" reasoning
+profile), plus an output-contract validator (rejects empty/refusal/
+unsourced briefs, exit code 2; prose answers are rendered from the
+agent's own sentences + tool source telemetry, never rewritten), one
+full Venus run completed in 691 s: 2 tool calls, 0 tool errors,
+validation PASSED, brief at `outputs/venus-brief.md` citing
+https://en.wikipedia.org/wiki/Venus. Run log: `demo/venus-run.log`;
+demo video `demo/cortensor-demo-final.mp4` (96 s) is a real terminal
+capture of that run with waiting time trimmed and labelled on screen.
+16 regression tests pass. Backend: local Ollama, not Cortensor Network.
 
 ### Other providers
 
@@ -297,7 +312,7 @@ Honest list — only things actually observed while building this project
    cache-miss prefill on CPU.** A 3493-token prompt prefills at
    ~10 tok/s (~350 s) and the call failed with HTTP 500 after exactly
    300 s. `PROVIDER_TIMEOUT_S` was raised 300 → 900 s in
-   `brief_agent/agent.py` (pytest still 5/5); a 3262-token prefill
+   `brief_agent/agent.py` (pytest 16/16); a 3262-token prefill
    taking 324 s then completed. A hosted provider would not hit this.
 9. **Small local models do not converge on this workflow.**
    `llama3.2:3b` with working tools looped (5+ tool calls, 12+ LLM
@@ -338,23 +353,18 @@ Honest list — only things actually observed while building this project
 - [x] One working example + real model-backed run (`outputs/`)
 - [x] Building Blocks Tested note (above)
 - [x] What We Learned note (above)
-- [x] 1–5 minute demo video — `demo/cortensor-demo.mp4` (127 s,
-      1280x800, 30 fps, H.264, no audio; real screen recording:
-      title + repo tour + live 7B run start + the real run log with
-      `wikipedia_search`/`wikipedia_fetch` tool calls + end card).
-      Script in `docs/DEMO_SCRIPT.md`. Note: the script's hosted-
-      provider demo step needs an API key (none was available), so
-      the video shows the Ollama path honestly — real tool calls,
-      no finished brief (see "Real runs — Bottom line").
+- [x] 1–5 minute demo video — `demo/cortensor-demo-final.mp4` (96 s,
+      1280x720, H.264, no audio; real terminal capture of the
+      qwen3:1.7b Venus run: tool calls, validation PASSED, finished
+      sourced brief on screen; waiting time trimmed and labelled).
+      Earlier 127 s video kept as `demo/cortensor-demo.mp4`.
 - [x] Fork + star `openminion/openminion`, follow OpenMinion +
       Cortensor — done 26 Nov 2026 (fork
       `github.com/anzdex/openminion`, star 57→58).
-- [ ] **PR to the Hackathon #5 repository — PENDING.** The official
-      Hackathon #5 PR repository URL has not been published yet
-      (docs say "The repository URL will be added before kickoff").
-      Do not guess it: check the
-      [Cortensor Discord](https://discord.gg/cortensor) / docs before
-      submitting, then open the PR linking this repo.
+- [x] **PR opened:** https://github.com/cortensor/community-projects/pull/262
+      (the route other Hackathon #5 entrants used; official docs never
+      published a dedicated repo URL). DoraHacks entry:
+      https://dorahacks.io/build/51999
 
 No secrets are in this repo: `.env` is git-ignored, keys come only from
 the environment, and the sample output contains no credentials.

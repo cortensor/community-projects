@@ -22,6 +22,24 @@ from socket import timeout as SocketTimeout
 from openminion import tool
 
 _USER_AGENT = "ResearchBriefAgent/0.1 (Cortensor Hackathon #5; +https://github.com/anzdex)"
+
+# Source telemetry: every page a tool really touched this run, in order.
+# The brief validator only accepts source URLs recorded here, so a brief
+# can never cite a page the agent did not actually fetch.
+_OBSERVED_SOURCES: list[dict] = []
+
+
+def clear_observed_sources() -> None:
+    _OBSERVED_SOURCES.clear()
+
+
+def observed_sources() -> list[dict]:
+    return list(_OBSERVED_SOURCES)
+
+
+def _record_source(title: str, url: str) -> None:
+    if url and all(s["url"] != url for s in _OBSERVED_SOURCES):
+        _OBSERVED_SOURCES.append({"title": title, "url": url})
 _MAX_CHARS = 4000
 _HTTP_TIMEOUT_S = 15
 
@@ -78,8 +96,13 @@ def wikipedia_search(query: str) -> str:
         return f"No Wikipedia results for '{query}'."
     lines = []
     for item in results:
+        title = item.get("title", "")
         snippet = html.unescape(re.sub(r"<[^>]+>", "", item.get("snippet", "")))
-        lines.append(f"- {item.get('title', '')}: {snippet}")
+        url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(
+            title.replace(" ", "_")
+        )
+        _record_source(title, url)
+        lines.append(f"- {title} ({url}): {snippet}")
     return "\n".join(lines)
 
 
@@ -87,6 +110,8 @@ def wikipedia_search(query: str) -> str:
 def wikipedia_fetch(title: str) -> str:
     """Fetch the summary of one Wikipedia article by exact title."""
     title = (title or "").strip()
+    # Models often copy the search line verbatim: "Venus (https://...)".
+    title = re.sub(r"\s*\(https?://[^)]*\)\s*$", "", title).strip()
     if not title:
         return "Empty title: pass an article title from wikipedia_search."
     path = urllib.parse.quote(title.replace(" ", "_"))
@@ -97,7 +122,9 @@ def wikipedia_fetch(title: str) -> str:
     extract = data.get("extract", "")
     if not extract:
         return f"No summary found for '{title}'."
-    return extract[:_MAX_CHARS]
+    url = f"https://en.wikipedia.org/wiki/{path}"
+    _record_source(title, url)
+    return extract[:_MAX_CHARS] + f"\n\nSource: {title} — {url}"
 
 
 @tool(min_scope="READ_ONLY", idempotent=True)
@@ -115,6 +142,8 @@ def fetch_url(url: str) -> str:
     if not _is_public_host(parsed.hostname):
         return "Refused: localhost/private hosts are not allowed."
     try:
-        return _get_text(url)
+        text = _get_text(url)
     except (urllib.error.URLError, SocketTimeout, ValueError) as exc:
         return f"Fetch failed for {url}: {exc}"
+    _record_source(url, url)
+    return text + f"\n\nSource: {url}"

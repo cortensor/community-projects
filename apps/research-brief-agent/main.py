@@ -44,7 +44,7 @@ def _sanitize_no_proxy() -> None:
 
 
 from brief_agent.agent import resolve_provider, run_brief  # noqa: E402
-from brief_agent.brief import render_markdown, slugify  # noqa: E402
+from brief_agent.brief import BriefValidationError, render_markdown, slugify  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,6 +82,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[brief-agent] provider={provider} model={model} topic={args.topic!r}")
     try:
         run = run_brief(args.topic, provider, model)
+    except BriefValidationError as exc:
+        # Output-contract failure: no brief file is written, exit code 2.
+        print(f"[brief-agent] VALIDATION FAILED: {exc}", file=sys.stderr)
+        return 2
     except (ValueError, RuntimeError) as exc:
         print(f"[brief-agent] ERROR: {exc}", file=sys.stderr)
         return 1
@@ -97,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     out_path.write_text(markdown)
     print(f"[brief-agent] wrote {out_path}")
     print(f"[brief-agent] session={run['session_id']} run_id={run['run_id']}")
+    print(f"[brief-agent] observed_sources={run.get('observed_sources', [])}")
     if run["stats"]:
         print(f"[brief-agent] stats={run['stats']}")
     print()
