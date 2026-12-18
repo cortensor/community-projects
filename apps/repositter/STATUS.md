@@ -2,7 +2,7 @@
 
 ## Current state
 
-617 tests are collected. The offline evidence verifier passes 28/28. CI run 135 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
+617 tests are collected. The offline evidence verifier passes 28/28. CI green, deploy green, and Pages green. The live probe suite passes 108/108.
 
 The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
