@@ -16,7 +16,7 @@ Benchmark v7 used a fresh holdout of 54, preregistered before the run. Question 
 
 Benchmark v8 ran fresh across 103 rows in 16 repositories with zero promotions. The guard never fired, so no guard confirmation is claimed. That negative is published.
 
-The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned. Narrowing a claim in public is part of the evidence, not a failure to hide.
+The findings matrix has 22 findings, with 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned. Narrowing a claim in public is part of the evidence, not a failure to hide.
 
 The approval gate lesson is concrete. Writes held with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes. A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
 
