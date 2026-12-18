@@ -1,22 +1,29 @@
 # What We Learned
 
-Updated Dec 18 2026. Twenty two numbered findings, F1 to F22, are in `FINDINGS.md` in https://github.com/Godson-droid/repositter . SDK `openminion==0.1.27`, all stages proven, 106 tests passing, offline evidence verifier 23/23, and CI run 119 green. Final video: https://youtu.be/s-pxa3iJuQ8 . Interactive dashboard: https://godson-droid.github.io/repositter/ . DoraHacks: https://dorahacks.io/build/51339 . Repo, dashboard and Dora links are current.
+Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI run 133 is green, deploy run 46 is green, Pages run 52 is green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Final video: https://youtu.be/s-pxa3iJuQ8 DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
-Highlights:
+Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
 
-1. One run costs far more model requests than its visible tool calls, so every request is logged and budgeted.
-2. A run can report success while doing nothing. Stages are judged by tool calls or read back, never by absence of an error. The record stage on SDK 0.1.27 proved this again and landed on retry.
-3. Free tier limits differ by provider. Relay side pacing sized from limit headers helps quorum voters such as Groq stay within limits, while Portal Gemma is the primary classify route and its recorded quorum vote is preserved.
-4. An ingested skill is invisible until admitted, and nothing says so.
-5. Typed outputs are fragile with small free models. JSON salvage plus orchestrator owned identity fields keeps reports usable.
-6. Tool names in agent instructions can leak into SDK internal decision calls. Scan is deterministic by default and agent scan is opt in.
-7. The memory operator CLI could not run in the standard layout. Issue 805 remains open and fix PR 815 is merged.
-8. Approval resume is proven on SDK 0.1.27. Propose held with zero writes, approval resumed the same thread, exactly one mock write executed, and zero real GitHub writes occurred.
-9. Portal Gemma (F21): Gemma reasoning starves low token budgets. Empty reasoning and 429 or 503 capacity attempts came first. Raising `max_tokens` to 512 returned usable bug JSON and 1024 returned usable docs JSON, while 128 stayed empty. Budget 512 or more for structured Gemma replies. The pipeline classifies via Portal Gemma with subagent fallback (F22).
-10. Multi router quorum preserves dissent and applies a deadline. Maintainer chat has multi turn memory and never writes.
+Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat. A maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake. Memory without correction is only storage. Correction with read back is learning the maintainer can audit.
 
-Benchmark lessons: v4 scored 81.1 percent overall (73/90) with feature recall 95 percent (19/20). V5 is a mixed negative with docs recall 61.5 percent (8/13) and question recall 9.5 percent (2/21). The earlier overall accuracy claim for v5 is not used because it is unverified. V6 was a blocked negative and later completed 33 of 56 items with 23 errors and question recall 8.3 percent. V7 used a fresh holdout of 54 items with question recall 43.3 percent (13/30), secondary question recall 73.3 percent (22/30), guard exploratory accuracy 50 percent (27/54), and docs recall 66.7 percent (8/12). V8 fresh guard confirmation neutral across 103 rows in 16 fresh repositories, guard never fired and remains unconfirmed.
+Benchmark v4 ended at 81.1 percent accuracy (73/90) with feature recall 95.0 percent (19/20), up from v1 at 68.9 percent and the keyword baseline at 52.2 percent. The frozen 36 subset scored 70.0 percent with feature recall 45.0 percent, so it is kept as evidence that the remaining weakness is real. Question and docs recall remain weak.
 
-Upstream issue 1230 narrowing is on hold for the maintainer.
+Benchmark v5 is a mixed negative, preregistered before any v5 fetch on a larger fresh holdout. Docs recall improved to 61.5 percent, question recall stayed weak at 9.5 percent, and latency improved. The negative parts are published, not hidden.
 
-Findings matrix: 1 maintainer confirmed with merged fix, 2 filed upstream without maintainer confirmation, 17 self reported, 2 historical. F2 issue 1275 filed after duplicate search, related 329 closed and 1159 distinct. Dashboard Classify live uses a locally run endpoint with judge own key, hosted page exposes no key.
+Benchmark v6 was an infrastructure blocked negative, preregistered before the run, and was later completed as 33 of 56 with 23 errors and question recall 8.3 percent. The symptom question profile was bug dominated and the holdout was blocked by free tier caps. The negative is published.
+
+Benchmark v7 used a fresh holdout of 54, preregistered before the run. Question recall was 43.5 percent, feature recall was 100 percent, the question miss rate was 65.2 percent, and the secondary profile is recorded with the run. That negative is published.
+
+Benchmark v8 ran fresh across 103 rows in 16 repositories with zero promotions. The guard never fired, so no guard confirmation is claimed. That negative is published.
+
+The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned. Narrowing a claim in public is part of the evidence, not a failure to hide.
+
+The approval gate lesson is concrete. Writes held with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes. A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
+
+## Highlights
+
+1. Memory is only useful when read back verifies it. The closed loop makes correction durable and auditable.
+2. Approval gates need proof at both ends: zero writes at the hold and exactly one write after approval.
+3. Portal latency is real. A 20 second hedge with the winner disclosed beats a silent wait or an overstated Portal claim.
+4. Honest negatives protect the claims that do hold. Weak question recall, blocked runs and a guard that never fired stay in the record.
+5. Maintainer review improves the claim. F2 is narrower and truer after issue 1275 than before it.
