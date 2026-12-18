@@ -187,6 +187,21 @@ def cmd_extract(a) -> None:
         print(f"#{n}: {res.status} - {res.reason[:100]}")
 
 
+def cmd_gate(a) -> None:
+    """Put a check script through the extractor's accept rule, without a model."""
+    from .extract import decide, make_approval, outcome, record_run, run_controls
+    code, log, approve = a.script.read_text(encoding="utf-8"), [], make_approval(a.auto_approve)
+    if not approve("try_check", {"code": code, "version": a.version}, "gate"):
+        raise SystemExit("not run")
+    record_run(log, code, a.version, "agent")
+    run_controls(a.version, log, approve)
+    for c in log:
+        print(f"{c['version']}{' relabelled ' + c['shown'] if c['shown'] else ''}: {outcome(c)}")
+    res = decide(0, a.version, log, "")
+    print(f"{'ACCEPTED' if res.status == 'READY' else 'REFUSED'}: {res.reason}")
+    raise SystemExit(res.status != "READY")
+
+
 def cmd_matrix(a) -> None:
     from .extract import reported_version
     from . import runner
@@ -316,6 +331,11 @@ def main() -> None:
     q.add_argument("--issue", required=True)
     q.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     q.set_defaults(fn=cmd_ask)
+    g = sub.add_parser("gate", help="run one check script through the extractor's accept rule, no model")
+    g.add_argument("script", type=Path)
+    g.add_argument("--version", required=True, help="the version the bug was reported on")
+    g.add_argument("--auto-approve", action="store_true", help="run the script without asking (it is not sandboxed)")
+    g.set_defaults(fn=cmd_gate)
     t = sub.add_parser("triage", help="can this issue close? two agents propose, plain code checks every field")
     t.add_argument("--issue", type=int, required=True)
     t.add_argument("--recall", action="store_true", help="new session: find the stored note in memory, compare it with today's results")

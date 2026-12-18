@@ -3,8 +3,9 @@
 The agent writes a script and must run it with the `try_check` tool on the version
 the bug was reported against. `try_check` runs untrusted code taken from a public
 issue, so it is a dangerous tool behind approval. Fixwatch records every call and
-accepts a script only if a recorded run of that exact script exited 1 on the
-reported version: the model's own claim of success is never used.
+accepts a script only on three recorded runs of that exact script (see refusal):
+BUG on the reported version, FIXED on a newer one, and still BUG when the reported
+version is relabelled as the newer one. The model's own claim of success is never used.
 """
 from __future__ import annotations
 
@@ -136,10 +137,10 @@ def scrub(s: str) -> str:
     return (s or "").replace(HOME, "~").replace(HOME.replace("\\", "/"), "~")
 
 
-def control_version(version: str) -> str:
-    """Where a READY check is run once more: the newest release, or dev when that is the reported one."""
+def newer_versions(version: str) -> list[str]:
+    """Where a check that showed the bug must also show the fix: the newest release, then dev."""
     latest = max(RELEASES, key=vkey)
-    return "dev" if version == latest else latest
+    return ["dev"] if version in (latest, "dev") else [latest, "dev"]
 
 
 def reported_version(created_at: str) -> str:
@@ -189,21 +190,26 @@ def make_approval(auto: bool):
     return approve
 
 
+def record_run(log: list[dict], code: str, version: str, by: str, shown: str | None = None) -> runner.Run:
+    """Run the script once and log it. `shown` relabels the wheel as another version (runner.disguised_env)."""
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
+        f.write(code)
+    try:
+        r = runner.run_once(Path(f.name), version, timeout=90, shown=shown)
+    finally:
+        Path(f.name).unlink(missing_ok=True)
+    log.append({"by": by, "version": version, "shown": shown, "rc": r.rc, "code": code, "stdout": r.stdout_tail,
+                "stderr": runner.tail(r.stderr_tail, 300)})  # full stdout tail: a long BUG line must stay whole
+    return r
+
+
 def make_try_check(log: list[dict]):
     @tool(dangerous=True, description="Run a check script once on an exact openminion version "
                                       "(for example '0.1.18'). Returns exit_code, stdout and stderr.")
     def try_check(code: str, version: str) -> dict:
         if not known_version(version):
             return {"error": f"unknown version {version!r}; use one of the released versions, e.g. the reported one"}
-        code = normalise(code)
-        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
-            f.write(code)
-        try:
-            r = runner.run_once(Path(f.name), version, timeout=90)
-        finally:
-            Path(f.name).unlink(missing_ok=True)
-        log.append({"by": "agent", "version": version, "rc": r.rc, "code": code, "stdout": r.stdout_tail,
-                    "stderr": runner.tail(r.stderr_tail, 300)})  # full stdout tail: a long BUG line must stay whole
+        r = record_run(log, normalise(code), version, "agent")
         return {"exit_code": r.rc, "stdout": runner.tail(r.stdout_tail, 800), "stderr": runner.tail(r.stderr_tail, 800)}
     return try_check
 
@@ -241,51 +247,70 @@ def add_usage(total: dict, stats: dict | None) -> dict:
     return total
 
 
-def _bug_print(node: ast.AST) -> bool:
-    if not (isinstance(node, ast.Call) and getattr(node.func, "id", None) == "print" and node.args):
-        return False
-    a = node.args[0]
-    first = a.values[0] if isinstance(a, ast.JoinedStr) and a.values else a
-    return isinstance(first, ast.Constant) and str(first.value).startswith("BUG")
-
-
-def unconditional_bug(code: str) -> bool:
-    """True when the script prints BUG but no BUG print sits under an `if` that tests something
-    (a literal, or a name only ever bound to one literal like `bug_present = True`, tests nothing)."""
+def uses_openminion(code: str) -> bool:
+    """True when the script imports openminion or starts `python -m openminion`."""
     try:
         tree = ast.parse(code)
     except SyntaxError:
         return False
-    binds: dict[str, list] = {}
+    ours = lambda n: isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.split(".")[0] == "openminion"
     for n in ast.walk(tree):
-        if isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
-            for t in (n.targets if isinstance(n, ast.Assign) else [n.target]):
-                if isinstance(t, ast.Name):
-                    binds.setdefault(t.id, []).append(n.value)
-    literal = lambda t: isinstance(t, ast.Constant) or (
-        isinstance(t, ast.Name) and t.id in binds and all(isinstance(v, ast.Constant) for v in binds[t.id])
-        and len({repr(v.value) for v in binds[t.id]}) == 1)  # False then True in an except does test something
-    if not any(_bug_print(n) for n in ast.walk(tree)):
-        return False
-    return not any(_bug_print(n) for i in ast.walk(tree) if isinstance(i, ast.If) and not literal(i.test)
-                   for b in i.body + i.orelse for n in ast.walk(b))
+        if isinstance(n, ast.Import) and any(a.name.split(".")[0] == "openminion" for a in n.names):
+            return True
+        if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] == "openminion":
+            return True
+        if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) in ("import_module", "__import__") \
+                and n.args and ours(n.args[0]):
+            return True
+        if isinstance(n, (ast.List, ast.Tuple)) and any(
+                isinstance(a, ast.Constant) and a.value == "-m" and ours(b) for a, b in zip(n.elts, n.elts[1:])):
+            return True
+    return False
+
+
+def outcome(c: dict) -> str:
+    if c["rc"] == 1 and runner.has_marker(c["stdout"], "BUG"):
+        return "BUG"
+    return "FIXED" if c["rc"] == 0 and runner.has_marker(c["stdout"], "FIXED") else "ERROR"
+
+
+def last_proof(version: str, log: list[dict]) -> str | None:
+    """The last script whose own run (not a control) showed BUG on the reported version."""
+    return next((c["code"] for c in reversed(log) if c["version"] == version and outcome(c) == "BUG"
+                 and c.get("by") not in ("control", "disguised")), None)
+
+
+def refusal(code: str, log: list[dict]) -> str | None:
+    """Why a script that showed BUG on the reported version is still not accepted, or None."""
+    if not uses_openminion(code):
+        return "the check never runs openminion"
+    ctl = [c for c in log if c.get("by") == "control" and c["code"] == code]
+    if not ctl:
+        return "no control run on a newer version"
+    if outcome(ctl[-1]) != "FIXED":
+        return f"the check gave {outcome(ctl[-1])} on {ctl[-1]['version']}, so it was never seen to pass on fixed code"
+    same = [c for c in log if c.get("by") == "disguised" and c["code"] == code]
+    if not same:
+        return "no run with the version label changed"
+    if outcome(same[-1]) != "BUG":
+        return (f"the check gave {outcome(same[-1])} when the reported wheel was relabelled {same[-1]['shown']}: "
+                "it reads the version, not the behaviour")
+    return None
 
 
 def decide(number: int, version: str, log: list[dict], reply: str, replies: list[str] = ()) -> CheckScript:
     """Status comes from recorded tool runs, not from what the model says."""
-    proven = [c for c in log if c["version"] == version and c["rc"] == 1 and runner.has_marker(c["stdout"], "BUG")]
-    trail = [{k: c.get(k) for k in ("by", "version", "rc")} | {"stdout": scrub(runner.tail(c.get("stdout") or "", 300)),
+    code = last_proof(version, log)
+    trail = [{k: c.get(k) for k in ("by", "version", "rc")} | ({"shown": c["shown"]} if c.get("shown") else {}) | {"stdout": scrub(runner.tail(c.get("stdout") or "", 300)),
                                                                 "stderr": scrub(runner.tail(c.get("stderr") or "", 300))}
              for c in log]
     kw = {"attempts": trail, "replies": [r[-400:] for r in replies]}
-    if proven:
-        code = proven[-1]["code"]
-        ctl = [c for c in log if c.get("by") == "control" and c["code"] == code]
-        # M9: a BUG print under no real `if` is accepted only if a control run on a newer version did not print BUG.
-        if unconditional_bug(code) and not (ctl and ctl[-1]["rc"] == 0 and runner.has_marker(ctl[-1]["stdout"], "FIXED")):
-            return CheckScript(issue=number, status="CANNOT_REPRODUCE", **kw,
-                               reason=f"check prints BUG without testing anything (control: {ctl[-1]['rc'] if ctl else 'not run'})")
-        return CheckScript(issue=number, status="READY", reason=f"exit 1 on {version}", code=code, **kw)
+    if code:
+        why = refusal(code, log)
+        if why:
+            return CheckScript(issue=number, status="CANNOT_REPRODUCE", reason=why, **kw)
+        return CheckScript(issue=number, status="READY", reason=f"BUG on {version} under its own and a newer label, FIXED on a newer version",
+                           code=code, **kw)
     m = re.search(r"REFUSE (" + "|".join(STATUSES) + r"):\s*(.*)", reply)
     if m:
         return CheckScript(issue=number, status=m.group(1), reason=m.group(2).strip()[:300], **kw)
@@ -327,22 +352,26 @@ def run_reply_code(reply: str, version: str, log: list[dict], approve, try_check
             log[n]["by"] = "fixwatch"
 
 
-def run_control(version: str, log: list[dict], approve, try_check) -> None:
-    """Run the proven script once on control_version(version), recorded as by=control (M9 guard in decide)."""
-    proven = [c for c in log if c["version"] == version and c["rc"] == 1 and runner.has_marker(c["stdout"], "BUG")]
-    ctl = control_version(version)
-    if proven and unconditional_bug(proven[-1]["code"]) and approve(  # decide reads the control only then
-            "try_check", {"code": proven[-1]["code"], "version": ctl}, "fixwatch-control"):
-        n = len(log)
-        try_check(code=proven[-1]["code"], version=ctl)
-        if len(log) > n:
-            log[n]["by"] = "control"
+def run_controls(version: str, log: list[dict], approve) -> None:
+    """The two runs refusal() needs for the last script that showed the bug: a newer version, then the relabelled wheel."""
+    code = last_proof(version, log)
+    if not code or not uses_openminion(code) or any(c["by"] == "control" and c["code"] == code for c in log):
+        return
+    for ctl in newer_versions(version):
+        if not approve("try_check", {"code": code, "version": ctl}, "fixwatch-control"):
+            return
+        record_run(log, code, ctl, "control")
+        if outcome(log[-1]) != "BUG":
+            break
+    if outcome(log[-1]) == "FIXED":
+        shown = runner.installed_version(runner.ensure_env(ctl))
+        record_run(log, code, version, "disguised", shown=shown)  # same script and wheel as the approved run
 
 
-def feedback(last: dict, version: str) -> str:
-    if last["rc"] == 1 and runner.has_marker(last["stdout"], "BUG") and unconditional_bug(last["code"]):
-        return ("Your check prints BUG without testing anything. bug_present must be computed from the "
-                "behaviour you observe, not set to a literal.")
+def feedback(last: dict, version: str, why: str | None = None) -> str:
+    if why:
+        return (f"Your check printed BUG on {version} but was refused: {why}. bug_present must be computed from what "
+                "openminion does, and the script must print FIXED and exit 0 on fixed code.")
     err = re.findall(r"(?m)^\w*(?:Error|Exception)\b.*$", last.get("stderr") or "")
     if not runner.has_marker(last["stdout"], "BUG") and err and re.match(r"ModuleNotFoundError|ImportError|AttributeError", err[-1]):
         # name the place only when the error names its module: a missing stdlib name (asyncio.coroutines.Coroutine)
@@ -395,23 +424,25 @@ def extract(issue: dict, auto_approve: bool = False, agent_id: str | None = None
             reply = result.text
             replies.append(reply)
             run_reply_code(reply, version, log, approve, try_check)
+            run_controls(version, log, approve)
             for _ in range(FEEDBACK_ROUNDS):
                 if not log or decide(issue["number"], version, log, reply).status == "READY" or "REFUSE" in reply:
                     break
-                last = log[-1]
+                last = [c for c in log if c["by"] not in ("control", "disguised")][-1]
+                why = refusal(last["code"], log) if outcome(last) == "BUG" else None
                 turn[0] += 1
                 # A fresh turn, not thread_id=: continuing the thread returns the canned
                 # "could not safely update the task conditions" reply on 0.1.27 (see BUILDING_BLOCKS_TESTED.md).
                 result = agent.run_stream(
                     message + "\n\nYour previous check was:\n```python\n" + last["code"] + "\n```\n"
-                    + feedback(last, version) + f"\nstdout:\n{runner.tail(last['stdout'], 300)}\nstderr:\n{last['stderr']}\n"
+                    + feedback(last, version, why) + f"\nstdout:\n{runner.tail(last['stdout'], 300)}\nstderr:\n{last['stderr']}\n"
                     f"Fix the check and call try_check again with version='{version}'.",
                     on_delta=on_delta, approval_callback=approve, timeout_seconds=1200)
                 add_usage(usage, result.stats)
                 reply = result.text
                 replies.append(reply)
                 run_reply_code(reply, version, log, approve, try_check)
-            run_control(version, log, approve, try_check)
+                run_controls(version, log, approve)
     except ProviderError as e:
         reply = f"provider error: {e.code}"
     except Exception as e:  # e.g. a uv install failure inside try_check: keep the runs already recorded

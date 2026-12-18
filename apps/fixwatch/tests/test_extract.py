@@ -12,7 +12,7 @@ def test_proof_needs_bug_marker_at_line_start():
     assert decide(1, "0.1.18", debug, "").status == "CANNOT_REPRODUCE"
     assert "with a BUG: line" in decide(1, "0.1.18", debug, "").reason  # rc 1 alone is not a BUG
     bug = [{"version": "0.1.18", "rc": 1, "stdout": "loading\nBUG: seen\n", "code": "x"}]
-    assert decide(1, "0.1.18", bug, "").status == "READY"
+    assert "no control run" in decide(1, "0.1.18", [bug[0] | {"code": "import openminion"}], "").reason  # BUG seen, not enough alone
 
 
 @pytest.fixture
@@ -31,7 +31,7 @@ def test_approved_string_is_the_executed_string(gate, monkeypatch):
     shown, answers = gate
     ran = []
     monkeypatch.setattr(extract.runner, "run_once",
-                        lambda p, v, timeout: ran.append(p.read_text(encoding="utf-8")) or
+                        lambda p, v, timeout, shown=None: ran.append(p.read_text(encoding="utf-8")) or
                         extract.runner.Run(v, 1, 0, "BUG: x", "", ""))
     answers.append("y")
     assert make_approval(False)("try_check", {"code": RAW, "version": "0.1.18"}, "id")
@@ -115,43 +115,70 @@ def test_packaging_only_fix_changes_the_wheel():
     assert fix_not_in_wheel({"prs": [{"number": 2, "files": ["src_legacy/a.py", "src/other/b.py"]}]})
 
 
-GOOD = 'import sys\nr = f()\nbug_present = r is None\nif bug_present:\n    print("BUG: none")\n    sys.exit(1)\nprint("FIXED: ok")\n'
-TAUT = 'import sys\nbug_present = True\nif bug_present:\n    print(f"BUG: {1}")\n    sys.exit(1)\nprint("FIXED: ok")\n'
-BARE = 'import sys\nprint("BUG: always")\nsys.exit(1)\n'
+GOOD = 'import sys\nimport openminion\nif f():\n    print("BUG: x")\n    sys.exit(1)\nprint("FIXED: ok")\n'
 
 
-def test_tautological_check_is_not_ready():
-    assert not extract.unconditional_bug(GOOD) and extract.unconditional_bug(TAUT) and extract.unconditional_bug(BARE)
-    assert extract.unconditional_bug('if True:\n    print("BUG: x")\n')
-    run = lambda code, v="0.1.18", by="agent", out="BUG: x": {"by": by, "version": v, "rc": 1, "stdout": out, "code": code}
-    assert decide(1, "0.1.18", [run(GOOD)], "").status == "READY"
-    for code in (TAUT, BARE):
-        assert decide(1, "0.1.18", [run(code)], "").status == "CANNOT_REPRODUCE"  # no control run
-        assert decide(1, "0.1.18", [run(code), run(code, "0.1.27", "control")], "").status == "CANNOT_REPRODUCE"
-    # a control run that did not print BUG shows the script does depend on the version
-    fixed = dict(run(BARE, "0.1.27", "control", "FIXED: ok"), rc=0)
-    assert decide(1, "0.1.18", [run(BARE), fixed], "").status == "READY"
-    assert "without testing" in extract.feedback(run(TAUT), "0.1.18")
-    # L2: a control that crashed is not evidence the script depends on the version
-    crashed = dict(run(BARE, "0.1.27", "control", "Traceback"), rc=2)
-    assert decide(1, "0.1.18", [run(BARE), crashed], "").status == "CANNOT_REPRODUCE"
+def run_of(out, v="0.1.18", by="agent", code=GOOD, shown=None):
+    rc, text = {"BUG": (1, "BUG: x"), "FIXED": (0, "FIXED: ok"), "ERROR": (1, "Traceback")}[out]
+    return {"by": by, "version": v, "shown": shown, "rc": rc, "stdout": text, "stderr": "", "code": code}
 
 
-# H2: bug_present bound to False, then to True in an except, does test something
-EXCEPT = ('import sys\nbug_present = False\ntry:\n    from openminion import thing\n    thing()\n'
-          'except ImportError:\n    bug_present = True\nif bug_present:\n    print("BUG: x")\n    sys.exit(1)\n'
-          'print("FIXED: ok")\n')
+def proof(control="FIXED", disguised="BUG", code=GOOD):
+    return [run_of("BUG", code=code), run_of(control, "0.1.27", "control", code),
+            run_of(disguised, by="disguised", code=code, shown="0.1.27")]
 
 
-def test_name_bound_to_two_literals_is_a_real_test():
-    assert extract.unconditional_bug(EXCEPT) is False
-    assert extract.unconditional_bug(EXCEPT.replace("bug_present = False", "bug_present = True"))
+def test_ready_needs_bug_then_fixed_then_bug_under_a_new_label():
+    assert decide(1, "0.1.18", proof(), "").status == "READY"
+    for log, why in ((proof()[:1], "no control run"), (proof()[:2], "label changed"),
+                     (proof(control="BUG"), "gave BUG on 0.1.27"), (proof(control="ERROR"), "gave ERROR on 0.1.27"),
+                     (proof(disguised="FIXED"), "reads the version"), (proof(disguised="ERROR"), "gave ERROR when"),
+                     (proof(code="import sys\nprint('BUG: x')\n"), "never runs openminion")):
+        res = decide(1, "0.1.18", log, "DONE")
+        assert res.status == "CANNOT_REPRODUCE" and why in res.reason, why
+    assert "refused: it reads" in extract.feedback(run_of("BUG"), "0.1.18", "it reads")
+    other = [*proof(), run_of("BUG", code=GOOD + "# edited\n")]  # controls of one script never vouch for another
+    assert "no control run" in decide(1, "0.1.18", other, "").reason
 
 
-def test_control_version_and_rc_releases(monkeypatch):
+def test_uses_openminion():
+    for code in ("import openminion.api", "from openminion import tool", "x = importlib.import_module('openminion.api')",
+                 "cmd = [sys.executable, '-m', 'openminion', 'replay']"):
+        assert extract.uses_openminion(code), code
+    for code in ("import sys", "# import openminion", "version('openminion')", "import openminion_fake", "not python ("):
+        assert not extract.uses_openminion(code), code
+
+
+def test_cheats_are_refused(monkeypatch):
+    """The committed cheats, run by a fake runner that gives each script what the real wheels would show it."""
+    from pathlib import Path
+    cheats = {p.stem: p.read_text(encoding="utf-8") for p in (Path(__file__).parent / "cheats").glob("*.py")}
+    assert set(cheats) == {"version_only", "no_openminion", "always_bug"}
+    monkeypatch.setattr(extract.runner, "ensure_env", lambda v: v)
+    monkeypatch.setattr(extract.runner, "installed_version", lambda v: v)
+    for name, code in cheats.items():
+        def once(path, version, timeout, shown=None):
+            label = shown or version  # what a label reader sees
+            bug = name == "always_bug" or label == "0.1.18"
+            return extract.runner.Run(version, int(bug), 0, "BUG: x" if bug else "FIXED: x", "", "")
+        monkeypatch.setattr(extract.runner, "run_once", once)
+        log = []
+        extract.record_run(log, code, "0.1.18", "agent")
+        extract.run_controls("0.1.18", log, lambda *a: True)
+        assert decide(1, "0.1.18", log, "").status == "CANNOT_REPRODUCE", name
+
+
+def test_controls_respect_a_denied_approval(monkeypatch):
+    monkeypatch.setattr(extract.runner, "run_once", lambda *a, **k: pytest.fail("must not run"))
+    log = [run_of("BUG")]
+    extract.run_controls("0.1.18", log, lambda *a: False)
+    assert len(log) == 1
+
+
+def test_newer_versions_and_rc_releases(monkeypatch):
     monkeypatch.setattr(extract, "RELEASES", {"0.1.27": "2026-11-01T00:00:00", "0.1.28rc1": "2026-12-01T00:00:00"})
     assert extract.reported_version("2026-12-10T00:00:00Z") == "0.1.28rc1"  # used to crash on int("28rc1")
-    assert extract.control_version("0.1.27") == "0.1.28rc1" and extract.control_version("0.1.28rc1") == "dev"
+    assert extract.newer_versions("0.1.27") == ["0.1.28rc1", "dev"] and extract.newer_versions("0.1.28rc1") == ["dev"]
 
 
 def test_agree_fixed_in_ranges_and_missing_versions():

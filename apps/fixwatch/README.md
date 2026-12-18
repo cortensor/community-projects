@@ -80,7 +80,7 @@ uv run --extra test pytest -q tests
 uv run fixwatch report --source golden
 ```
 
-Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 77 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
+Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 119 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
 
 ### Quick check: one issue, fresh evidence
 
@@ -216,10 +216,10 @@ Some golden checks call private functions (`_coerce_output`, `_register_tools_fo
        |
        v
  decide(issue, version, log, reply)      pure function, no model
-   a logged run exited 1 with a BUG: line on the reported version -> READY, script saved
+   three logged runs of the same script                            -> READY, script saved
+     BUG on the reported version, FIXED on a newer one, and BUG again
+     on the reported wheel relabelled as the newer version
    reply says "REFUSE NEEDS_SECRET|NEEDS_SERVICE|NO_RUNNABLE_REPRO" -> typed refusal
-     ...but BUG printed under no real if, and a control run on a
-        newer version did not give FIXED                            -> CANNOT_REPRODUCE
    ran, never proven                                               -> CANNOT_REPRODUCE
    never ran a check                                               -> NO_RUNNABLE_REPRO
    every fix PR outside src/ (checked before the agent runs)       -> FIX_NOT_IN_WHEEL
@@ -231,6 +231,9 @@ Some golden checks call private functions (`_coerce_output`, `_register_tools_fo
 
 - The feedback turns are fresh `agent.run_stream` calls, not `thread_id=` follow-ups. On 0.1.27, continuing the thread returned a canned "could not safely update the task conditions" reply (see [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md)).
 - What the model says about its own script is never used.
+- A check that only reads the version number is refused. Until 18 December the gate only required BUG on the reported version, so a script that only compared version numbers passed it. Now Fixwatch copies the reported wheel's venv, changes its folder name, package metadata and `__version__` to the newer version, and runs the script there. The code is still the old code, so an honest check still says BUG. A script that reads the label says FIXED and is refused. The script must also import openminion or start `python -m openminion`.
+- You can try the gate without a model: `uv run fixwatch gate tests/cheats/version_only.py --version 0.1.25`. The three scripts in `tests/cheats/` are all refused.
+- The gate has a limit. A script that looks for a new function name or reads the package's source files would still pass, because those really differ between the two wheels. The comparison with the hand-written checks (`fixwatch agree`) and a human reader are the defence against that.
 - Sometimes the model pastes the script into its reply instead of calling `try_check`. In that case Fixwatch runs that script through the same approval gate and records it with `by: fixwatch`. This works around the model not calling the tool. It is not SDK behaviour.
 - Approvals are stored in `.fixwatch/approved.json`, keyed by the sha256 of the version plus the script, so you aren't asked again about the same script on the same version. An entry written under `--auto-approve` never stands in for a human approval.
 - Token, call and duration counts come from each `agent.run_stream` result's `stats`. They are saved per issue in `data/extract_log.json`, and `fixwatch agree` sums them in `AGREEMENT.md`.
@@ -248,7 +251,7 @@ On OpenAI `gpt-4.1-mini` (2026-12-17), the extractor proved 3 of the 5 issues it
 | #766 | READY, exit 1 on 0.1.22 | BUG on 0.1.22, ERROR from 0.1.23 | no (INCONCLUSIVE) | 7 | 31,818 / 1,911 | $0.014 | 82 s |
 | #474 | NO_RUNNABLE_REPRO | not run | - | 2 | 4,615 / 724 | $0.003 | 50 s |
 
-On #766 the check prints FIXED on every later wheel, then exits 1 because Windows can't delete its temporary directory while the SQLite file it opened is still in use. The accept rule only needs exit 1 on the reported version, so the check was accepted; the matrix then shows it can't give FIXED, and `agree` lists it as a disagreement. On #474 the SDK answered both a fresh session and a fresh `OPENMINION_HOME` with its canned "could not safely update the task conditions" reply before any tool call. The same reply ended a #950 run whose session had been cut off partway; #950 was then re-run in a fresh home. All OpenAI calls in this run, including those failed attempts and one smoke call, came to 41 LLM calls, 162,807 input tokens (29,184 cached) and 12,001 output tokens, about $0.08. Agent results are in `results/agent/`, the comparison in `AGREEMENT.md`.
+On #766 the check prints FIXED on every later wheel, then exits 1 because Windows can't delete its temporary directory while the SQLite file it opened is still in use. The accept rule at the time only needed exit 1 on the reported version, so the check was accepted; the matrix then showed it can't give FIXED, and `agree` lists it as a disagreement. The stricter gate of 18 December, replayed on the four saved scripts without a model, accepts #752, #857 and #950 and refuses #766. On #474 the SDK answered both a fresh session and a fresh `OPENMINION_HOME` with its canned "could not safely update the task conditions" reply before any tool call. The same reply ended a #950 run whose session had been cut off partway; #950 was then re-run in a fresh home. All OpenAI calls in this run, including those failed attempts and one smoke call, came to 41 LLM calls, 162,807 input tokens (29,184 cached) and 12,001 output tokens, about $0.08. Agent results are in `results/agent/`, the comparison in `AGREEMENT.md`.
 
 Earlier, on a 16 GB laptop with a 6 GB GPU and local `qwen3:8b` (12k context), the extractor proved 0 issues. That log is kept in `data/extract_log.ollama.json` and `data/refusals.ollama.json`: #384, #474 and #478 CANNOT_REPRODUCE and #446 NO_RUNNABLE_REPRO. Runs on #612 and #483 were stopped before a verdict when Ollama's memory use pushed the pagefile until the disk was nearly full; their traces are in `data/traces/`.
 
@@ -323,6 +326,8 @@ Results on 18 December 2026, OpenAI `gpt-4.1-mini`, SDK 0.1.27:
 
 One triage run costs about $0.03 at list price. These are the last runs of three issues, not a success rate.
 
+**Why use a model here at all?** For the decision alone, you don't need one. All 53 checked issues still have open checklist items, so the right answer is KEEP_OPEN every time, and plain code already knows it. That is why triage is a fair test of the SDK: every step of a multi-agent run can be marked against a known answer. It needed the gate. In one development run the model wrote that #384 can be closed while five checklist items were open. The gate rejected the run, and nothing was written to memory. (That record was overwritten by later runs of #384.) The 27 model calls are what this workflow costs on 0.1.27, not what the question needs.
+
 It needs an OpenMinion profile with memory on. This is the setup used for the runs above:
 
 ```
@@ -337,6 +342,7 @@ Without `--auto-approve`, the memory write and the task each ask you first. A re
 
 Limits:
 
+- CAN_CLOSE has never been the right answer on real data. Only the unit tests cover that branch.
 - The recorded runs used `--auto-approve`, so those approvals are logged as `auto`.
 - No triage run has completed on local `qwen3:8b`. The only attempt used an earlier design and was stopped.
 - The weekly task is a reminder that fires only while the OpenMinion daemon is running. We tested that it is created, not that it fires a week later. Each triage run adds another one.
@@ -349,6 +355,9 @@ Limits:
 ## How this differs from related projects
 
 - openminion-veritas ([LBCron/openminion-veritas](https://github.com/LBCron/openminion-veritas)) wrote and merged the fix PRs for #821, #823, #824, #825 and #826. Fixwatch independently confirms that those fixes shipped, and in which wheel. It doesn't verify patches of its own.
+- Gauntlet ([codeswithroh/openminion-gauntlet](https://github.com/codeswithroh/openminion-gauntlet), [community-projects #223](https://github.com/cortensor/community-projects/pull/223)) also probes the 10 building blocks, on one SDK release and several real models, the Cortensor Portal among them. Fixwatch's probes use a scripted provider and vary the release instead: each runs on every wheel from 0.1.10 to `dev`. Gauntlet tells you which blocks work on your model; Fixwatch tells you which release broke or fixed one.
+- FirstBad ([Investorquab/firstbad](https://github.com/Investorquab/firstbad), [community-projects #226](https://github.com/cortensor/community-projects/pull/226)) is the closest project. It searches any PyPI package's releases for the one that broke or fixed something, also with three verdicts, and an agent can write its test. It answers one bug at a time and runs only the releases its search needs. Fixwatch covers one project's whole awaiting-release backlog, runs every release in range 3 times, so it also sees a fix that regressed and came back, and maps each check to what the issue thread still asks for.
+- ReproMinion ([gopanihitansh5-collab/reprominion](https://github.com/gopanihitansh5-collab/reprominion), [community-projects #238](https://github.com/cortensor/community-projects/pull/238)) turns an issue into a script that fails on one pinned version. `fixwatch extract` starts the same way, but a script that fails is not enough for it: the script must also pass on a fixed wheel, and still fail when the old wheel carries the new version number.
 - minion-qa ([driftwork-dev/minion-qa](https://github.com/driftwork-dev/minion-qa), [community-projects #200](https://github.com/cortensor/community-projects/pull/200)) audits a repo for release readiness. Fixwatch starts from OpenMinion's own bug backlog.
 - pinbump ([community-projects #150](https://github.com/cortensor/community-projects/pull/150)) reads the changelog to suggest a version bump. Fixwatch runs code on each wheel instead.
 - repro-check ([community-projects #130](https://github.com/cortensor/community-projects/pull/130)) checks a bug-report draft before it is filed. Fixwatch works after the fix is merged.
@@ -360,7 +369,7 @@ Limits:
 - A check encodes one reading of the accepted fix. Some cover only part of an issue (see `checks/GOLDEN_NOTES.md`). A FIXED verdict means the behaviour this check looks for is fixed, not that every symptom in the thread is gone. Acceptance can need more than one check. #790's acceptance list, for example, includes neighbour controls that the check does not run. [CHECKLIST_MAP.md](CHECKLIST_MAP.md) lists what each check leaves out.
 - The reported version comes from the issue date.
 - Golden checks that use private APIs can stop running on a later release (they give "could not run", not a verdict).
-- The extractor was run on 5 of the 68 issues with `gpt-4.1-mini` (3 proved) and on 6 with local `qwen3:8b` (0 proved). The accept rule only checks the reported version, so a check can be accepted and still fail on fixed wheels (#766); the matrix and `agree` catch that. All 53 golden matrix checks are hand-written.
+- The extractor was run on 5 of the 68 issues with `gpt-4.1-mini` (3 proved) and on 6 with local `qwen3:8b` (0 proved). The accept rule tests a script on the reported version and one newer version, so a check can still be wrong on a version in between; the matrix and `agree` catch that. All 53 golden matrix checks are hand-written.
 - The Cortensor Portal was not tested (no Portal key).
 - Issues that need a live provider, a secret or an outside service are listed with a typed reason, not checked.
 - Checks run untrusted code without a sandbox (see above).

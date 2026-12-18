@@ -149,10 +149,10 @@ def test_tail_keeps_the_start_of_the_cut_line():
 
 
 def test_long_bug_line_still_counts_as_proof():  # M3
-    from fixwatch.extract import decide
-    out = "BUG: " + "z" * 600
-    r = decide(1, "0.1.18", [{"version": "0.1.18", "rc": 1, "stdout": out, "code": "c"}], "")
-    assert r.status == "READY" and len(r.attempts[0]["stdout"]) == 323 and has_marker(r.attempts[0]["stdout"], "BUG")
+    from fixwatch.extract import decide, last_proof
+    log = [{"version": "0.1.18", "rc": 1, "stdout": "BUG: " + "z" * 600, "code": "c"}]
+    r = decide(1, "0.1.18", log, "")
+    assert last_proof("0.1.18", log) == "c" and len(r.attempts[0]["stdout"]) == 323 and has_marker(r.attempts[0]["stdout"], "BUG")
 
 
 def test_scrub_removes_home_and_temp_paths(tmp_path):

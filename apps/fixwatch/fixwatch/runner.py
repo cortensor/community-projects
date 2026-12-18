@@ -13,6 +13,7 @@ import json
 import os
 import platform
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -119,6 +120,37 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
     return py
 
 
+def disguised_env(version: str, shown: str) -> Path:
+    """The venv of `version` with every version label changed to `shown`: folder name, package metadata and __version__.
+    The code under test stays the old one, so a check whose verdict changes here read the label, not the behaviour."""
+    real = ensure_env(version).parent.parent
+    venv = CACHE / "disguised" / hashlib.sha256(version.encode()).hexdigest()[:8] / shown
+    done = venv / ".ready"
+    if done.exists():
+        return _python(venv)
+    # shortcut: no lock, so two gate runs must not build the same copy at once; use ensure_env's lock if extract goes parallel
+    shutil.rmtree(venv, ignore_errors=True)
+
+    def skip(folder: str, names: list[str]) -> list[str]:  # fixwatch's markers, and bytecode that embeds the real path
+        return [n for n in names if n.startswith(".fixwatch") or n == "__pycache__" and "openminion" in folder]
+    shutil.copytree(real, venv, symlinks=True, ignore=skip)
+    info = next(venv.glob("**/site-packages/openminion-*.dist-info"))
+    old = info.name.removeprefix("openminion-").removesuffix(".dist-info")
+    for f in [*info.glob("*"), info.parent / "openminion" / "__init__.py", info.parent / "openminion" / "base" / "version.py"]:
+        if f.is_file():
+            text = f.read_text(encoding="utf-8")
+            f.write_text(text.replace(old, shown), encoding="utf-8")
+    info.rename(info.with_name(f"openminion-{shown}.dist-info"))
+    py = _python(venv)
+    subprocess.run([str(py), "-m", "compileall", "-q", str(info.parent / "openminion")], capture_output=True)
+    seen = subprocess.run([str(py), "-I", "-c", "import openminion, importlib.metadata as m; "
+                           "print(openminion.__version__, m.version('openminion'))"], capture_output=True, text=True).stdout.split()
+    if seen != [shown, shown]:
+        raise RuntimeError(f"could not disguise openminion {version} as {shown}: it reports {seen}")
+    done.touch()
+    return py
+
+
 def fetch_wheel(version: str, dest: Path) -> tuple[Path, str]:
     """Download the release's py3-none-any wheel and check its sha256 against data/wheels.json."""
     w = (json.loads(WHEELS.read_text(encoding="utf-8")) if WHEELS.exists() else {}).get(version)
@@ -192,8 +224,9 @@ def scrub(text: str, tmp: str) -> str:
     return text
 
 
-def run_once(script: Path, version: str, timeout: int = 300) -> Run:
-    py = ensure_env(version)
+def run_once(script: Path, version: str, timeout: int = 300, shown: str | None = None) -> Run:
+    """One run. `shown` runs the same wheel under another version label (see disguised_env)."""
+    py = disguised_env(version, shown) if shown else ensure_env(version)
     with tempfile.TemporaryDirectory(prefix="fixwatch-", ignore_cleanup_errors=True) as tmp:  # Windows: sqlite -shm may still be locked
         # Fresh home per run so no state leaks between versions or repeats; -I drops PYTHON* vars, user site, script dir.
         # Output goes to files, not pipes: a leftover grandchild holding a pipe must not hide a finished check's output.

@@ -62,12 +62,11 @@ def test_flaky_and_error_on_latest():
 
 
 def test_extract_status_comes_from_recorded_runs_not_model_claims():
-    from fixwatch.extract import decide
+    from fixwatch.extract import decide, last_proof
     ok = [{"version": "0.1.18", "rc": 0, "code": "a", "stdout": "", "stderr": ""},
           {"version": "0.1.18", "rc": 1, "code": "b", "stdout": "BUG: coroutine", "stderr": ""},
           {"version": "0.1.18", "rc": 1, "code": "crash", "stdout": "", "stderr": "SyntaxError"}]
-    r = decide(612, "0.1.18", ok, "DONE")
-    assert r.status == "READY" and r.code == "b"  # the later crash (exit 1, no BUG: line) is not proof
+    assert last_proof("0.1.18", ok) == "b"  # the later crash (exit 1, no BUG: line) is not proof
     # A claimed DONE with no exit-1 run on the reported version is not accepted.
     wrong_version = [{"version": "0.1.27", "rc": 1, "code": "c", "stdout": "BUG: x", "stderr": ""}]
     assert decide(612, "0.1.18", wrong_version, "DONE").status == "CANNOT_REPRODUCE"
