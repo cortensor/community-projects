@@ -11,7 +11,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 18 2026.
 7. SDK: `openminion==0.1.27`
 8. Tests: 617 collected
 9. Verifier: offline evidence verifier 28/28
-10. CI: run 135 green, deploy run 46 green, Pages run 52 green
+10. CI green, deploy green, Pages green
 11. Probes: live probe suite 108/108
 12. Findings: 22 findings, F1 to F22
 
