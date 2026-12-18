@@ -28,6 +28,34 @@ def test_investigation_label():
     assert q.rank([data])[0]["action"] == "Coordinate"
 
 
+@pytest.mark.parametrize(
+    "status,detail",
+    [
+        ("awaiting-contributor", "invitation"),
+        ("contributor-in-progress", "claimed"),
+    ],
+)
+def test_contributor_labels_require_coordination_even_without_an_assignee(status, detail):
+    data = snapshot()
+    label = "status:" + status
+    data["issue"]["labels"] = [label]
+    row = q.rank([data])[0]
+    assert row["action"] == "Coordinate" and row["verdict"] == "GO"
+    assert label in row["reason"] and detail in row["reason"]
+    closed = snapshot(327)
+    closed["issue"]["labels"] = [label]
+    assert q.rank([closed])[0]["action"] == "Skip"
+
+
+def test_overlapping_status_labels_prefer_release_then_existing_claim():
+    data = snapshot()
+    labels = ["status:awaiting-contributor", "status:contributor-in-progress"]
+    data["issue"]["labels"] = labels
+    assert "claimed" in q.rank([data])[0]["reason"]
+    labels.append("status:awaiting-release")
+    assert q.rank([data])[0]["action"] == "Verify release"
+
+
 def test_overlapping_timestamps():
     a, b = snapshot(), snapshot()
     b["issue"]["title"] = "Different"

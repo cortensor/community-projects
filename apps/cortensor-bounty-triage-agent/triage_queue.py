@@ -86,6 +86,18 @@ def inspect_record(data):
         elif "status:maintainer-investigation" in labels:
             action = "Coordinate"
             reason = "status:maintainer-investigation. " + ACTIONS[action]
+        elif action != "Skip" and "status:contributor-in-progress" in labels:
+            action = "Coordinate"
+            reason = (
+                "status:contributor-in-progress. A contributor has claimed the fix. "
+                "Check their ETA and coordinate before starting."
+            )
+        elif action != "Skip" and "status:awaiting-contributor" in labels:
+            action = "Coordinate"
+            reason = (
+                "status:awaiting-contributor. Check who received the invitation "
+                "and wait for explicit maintainer approval before coding."
+            )
     row = {
         "repo": report.repo,
         "number": report.issue_number,
