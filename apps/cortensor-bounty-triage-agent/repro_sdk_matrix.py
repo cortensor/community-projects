@@ -192,18 +192,22 @@ def local_time():
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        sys.exit("Run without -O so control assertions are enabled.")
-    print(platform.system(), platform.python_version())
-    print("#1218 single report")
-    repro_output_shape.main()
-    repro_tool_registry.check_app()
-    repro_tool_registry.check_page()
-    repro_tool_registry.check_records()
-    handoff()
-    vector()
-    isolation()
-    booleans()
-    stagger()
-    local_time()
-    runtime_edit()
+    from contextlib import chdir
+
+    # Keep SDK artifact databases and session paths out of the checkout.
+    with TemporaryDirectory() as workspace, chdir(workspace):
+        if not __debug__:
+            sys.exit("Run without -O so control assertions are enabled.")
+        print(platform.system(), platform.python_version())
+        print("#1218 single report")
+        repro_output_shape.main()
+        repro_tool_registry.check_app()
+        repro_tool_registry.check_page()
+        repro_tool_registry.check_records()
+        handoff()
+        vector()
+        isolation()
+        booleans()
+        stagger()
+        local_time()
+        runtime_edit()

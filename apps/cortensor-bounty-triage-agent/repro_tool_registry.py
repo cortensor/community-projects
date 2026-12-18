@@ -74,7 +74,12 @@ def check_records():
 
 
 if __name__ == "__main__":
-    print("OpenMinion", version("openminion"), "Pydantic", version("pydantic"))
-    check_app()
-    check_page()
-    check_records()
+    from contextlib import chdir
+    from tempfile import TemporaryDirectory
+
+    # Keep SDK artifact databases and session paths out of the checkout.
+    with TemporaryDirectory() as workspace, chdir(workspace):
+        print("OpenMinion", version("openminion"), "Pydantic", version("pydantic"))
+        check_app()
+        check_page()
+        check_records()
