@@ -400,6 +400,22 @@ def main():
         p.error("--check-prs requires a live batch")
     if live and not (args.repo and args.issues and args.save):
         p.error("Supply --repo, --issues and --save together")
+    if live and args.html:
+        # Reject predictable failures before spending a model turn. The final
+        # exclusive open still protects against concurrent writers.
+        dest = args.html
+        save = args.save.resolve()
+        parent = dest.parent.resolve()
+        if dest.exists() or dest.is_symlink() or dest.resolve() in (save, *save.parents):
+            p.error("--html requires a new file separate from the --save directory")
+        if parent == save:
+            if dest.name.lower().endswith((".json", ".pending")) or dest.name.lower() in (
+                ".in-progress",
+                "manual-review.txt",
+            ):
+                p.error("--html conflicts with a batch evidence or status file")
+        elif not parent.is_dir() and parent not in save.parents:
+            p.error("--html parent must exist or be created by --save")
     records, errors = [], []
     for folder in args.history or []:
         records.extend(load_records(folder))

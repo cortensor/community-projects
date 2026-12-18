@@ -227,6 +227,32 @@ def test_saved_page_with_history(tmp_path, monkeypatch, capsys):
         q.main()
 
 
+@pytest.mark.parametrize(
+    "report",
+    ["old.html", "missing/page.html", "batch", "batch/issue-327.json",
+     "batch/.in-progress", "batch/manual-review.txt", "batch/issue-327.pending"],
+)
+def test_bad_live_report_path_prevents_inference(tmp_path, monkeypatch, capsys, report):
+    async def unexpected(*args):
+        pytest.fail("Invalid output should stop before GitHub or model calls")
+
+    monkeypatch.setattr(q, "collect", unexpected)
+    old = tmp_path / "old.html"
+    old.write_text("original", encoding="utf8")
+    folder = tmp_path / "batch"
+    monkeypatch.setattr(
+        sys, "argv",
+        ["triage_queue.py", "--repo", "openminion/openminion", "--issues", "327",
+         "--save", str(folder), "--html", str(tmp_path / report)],
+    )
+    with pytest.raises(SystemExit) as exc:
+        q.main()
+    assert exc.value.code == 2
+    assert "--html" in capsys.readouterr().err
+    assert not folder.exists()
+    assert old.read_text(encoding="utf8") == "original"
+
+
 def test_live_batch_replays_without_model(tmp_path, monkeypatch, capsys):
     async def run(repo, number):
         return snapshot(number)
@@ -245,10 +271,13 @@ def test_live_batch_replays_without_model(tmp_path, monkeypatch, capsys):
             "1236",
             "--save",
             str(folder),
+            "--html",
+            str(folder / "queue.html"),
             "--json",
         ],
     )
     q.main()
+    assert (folder / "queue.html").is_file()
     first = json.loads(capsys.readouterr().out)
     assert [row["number"] for row in first["queue"]] == [1236, 327]
     monkeypatch.setattr(q, "run_triage_with_details", None)
