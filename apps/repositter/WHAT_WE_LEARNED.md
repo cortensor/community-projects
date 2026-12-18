@@ -1,6 +1,6 @@
 # What We Learned
 
-Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI run 133 is green, deploy run 46 is green, Pages run 52 is green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Final video: https://youtu.be/s-pxa3iJuQ8 DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
+Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI run 135 is green, deploy run 46 is green, Pages run 52 is green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
 Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
 
