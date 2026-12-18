@@ -9,8 +9,9 @@ after the owner's go.
 - [x] Starred and forked `openminion/openminion` (Nailer)
 - [x] Followed `openminion` and `cortensor` on GitHub (as Nailer) and on X (16 Dec)
 - [x] Live rehearsals with a real model: eight runs on Cerebras `gpt-oss-120b`; three recordings in `examples/recordings/` (one a PASS) replay to the same result
-- [x] Demo video, 4 minutes, including the passing skill and `admit`: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
+- [x] Demo video, 4 minutes 47 seconds and narrated, including the passing skill and `admit`: [watch](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@c59a271/docs/demo/rehearsal-demo.mp4) · [file](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)
 - [x] Issues filed upstream for the new findings: [#1184](https://github.com/openminion/openminion/issues/1184), [#1185](https://github.com/openminion/openminion/issues/1185), [#1186](https://github.com/openminion/openminion/issues/1186), [#1187](https://github.com/openminion/openminion/issues/1187), plus live numbers on [#719](https://github.com/openminion/openminion/issues/719#issuecomment-7735757067) and evidence on [#1170](https://github.com/openminion/openminion/issues/1170#issuecomment-7735945594) (15 Dec, as Nailer); corrections on [#1184](https://github.com/openminion/openminion/issues/1184#issuecomment-7770940017) and [#1185](https://github.com/openminion/openminion/issues/1185#issuecomment-7770941051) (16 Dec); F7 filed as [#1219](https://github.com/openminion/openminion/issues/1219) (16 Dec)
+- [x] Anyone can try it with no key: `./try.sh`, or one click in [GitHub Codespaces](https://codespaces.new/Nailer/rehearsal?quickstart=1); CI runs `./try.sh --all` in the Codespaces image on every push (18 Dec)
 - [x] PR to `cortensor/community-projects` adding `apps/rehearsal/`: [#213](https://github.com/cortensor/community-projects/pull/213) (16 Dec)
 - [x] DoraHacks BUIDL submitted: [dorahacks.io/build/54957](https://dorahacks.io/build/54957) (16 Dec, under review; logo `docs/logo.png`)
 - [x] AI assistance disclosed (README, "How this was built")
@@ -30,7 +31,8 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
 `rehearse admit` switches a skill on only with a passing report as its verification evidence.
 
 - **Public repo:** https://github.com/Nailer/rehearsal
-- **Demo video (4 min):** https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4 (plays in the browser; the file is `docs/demo/rehearsal-demo.mp4` in the repo)
+- **Demo video (4 min 47 s, narrated):** https://cdn.jsdelivr.net/gh/Nailer/rehearsal@c59a271/docs/demo/rehearsal-demo.mp4 (plays in the browser; the file is `docs/demo/rehearsal-demo.mp4` in the repo)
+- **Try it (no key, a few minutes):** `./try.sh` in a clone, or in the browser: https://codespaces.new/Nailer/rehearsal?quickstart=1
 - **DoraHacks BUIDL:** https://dorahacks.io/build/54957
 - **OpenMinion SDK:** `openminion==0.1.26` (Python 3.11+; built and tested on 3.12, macOS; CI on Linux)
 - **Tests:** 51 (`pytest`), 7 of them through the real OpenMinion runtime, including key-free replays of all three saved live runs
@@ -66,7 +68,8 @@ it (graded by a typed `Agent[str, JudgeReport]`). Every model call is recorded f
       `output_type`, `approval_callback`, `ProviderError`/`TurnTimeoutError`/`AgentOutputValidationError`, run
       metadata/stats, `openminion setup`, skill `test`/`ingest`/`admit`/`show`, LLM skill selection
 - [x] `BUILDING_BLOCKS_TESTED.md`, `WHAT_WE_LEARNED.md`, `docs/SDK_WORKFLOW.md`, `docs/FINDINGS.md`
-- [x] `README.md` with setup and run steps, one working example (`examples/rehearsals/plan-checkpoints.yaml`)
+- [x] `README.md` with setup and run steps, one working example (`examples/rehearsals/plan-checkpoints.yaml`), and
+      `./try.sh`, which runs the key-free demo end to end (also one click in GitHub Codespaces)
 - [x] `PROJECTS.yml`, `STATUS.md`, `RELEASE.md`, `LICENSE` (MIT)
 - [x] No secrets committed (keys are read from `.env`, which is git-ignored, and never written to recordings)
 - [x] Built with AI assistance (Claude Code), disclosed in the README
@@ -105,4 +108,4 @@ with reproduction steps and replayable recordings; an OpenMinion team member tri
 
 Built with AI assistance (Claude Code), disclosed in the README.
 
-Links: repo https://github.com/Nailer/rehearsal · demo video https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4 · community-projects PR https://github.com/cortensor/community-projects/pull/213
+Links: repo https://github.com/Nailer/rehearsal · demo video https://cdn.jsdelivr.net/gh/Nailer/rehearsal@c59a271/docs/demo/rehearsal-demo.mp4 · try it in the browser https://codespaces.new/Nailer/rehearsal?quickstart=1 · community-projects PR https://github.com/cortensor/community-projects/pull/213

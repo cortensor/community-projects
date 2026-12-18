@@ -14,7 +14,10 @@
 - **Tests:** 51 `pytest` tests, 7 of them through the real OpenMinion runtime: the live-forwarding path
   with recording and replay, the key-free check, `admit` in a throwaway home (with a plan-relative `..`
   path since v0.1.2), `ping`, and replays of all three saved live recordings. CI runs them on every push.
-- **Demo:** `docs/demo/rehearsal-demo.mp4` (4 min; scenes of the passing skill and `admit` added 18 Dec), rendered from real terminal recordings.
+- **Demo:** `docs/demo/rehearsal-demo.mp4` (4 min 47 s), rendered from real terminal recordings. On 18 Dec we added
+  scenes of the passing skill and `admit`, and a narration in a computer voice.
+- **Try it:** `./try.sh` (no key; a few minutes, install included), or one click in [GitHub Codespaces](https://codespaces.new/Nailer/rehearsal?quickstart=1). CI runs
+  `./try.sh --all` on every push, in the image a Codespace uses.
 - **Submitted (16 Dec 2026):** [community-projects PR #213](https://github.com/cortensor/community-projects/pull/213)
   and the [DoraHacks BUIDL](https://dorahacks.io/build/54957), both under review.
 - **Cortensor Portal:** preset included (`--provider cortensor-portal`), untested without Portal access.

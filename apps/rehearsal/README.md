@@ -18,11 +18,32 @@ with the passing report attached as evidence.
 Built for Cortensor Hackathon #5 on `openminion==0.1.26`. MIT licensed. Entry: [DoraHacks BUIDL](https://dorahacks.io/build/54957) ·
 [community-projects PR #213](https://github.com/cortensor/community-projects/pull/213).
 
-**Demo video (4 min, no sound):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@ca9a14d/docs/demo/rehearsal-demo.mp4) (served from this repo by the
+**Demo video (4 min 47 s, narrated):** [watch it in the browser](https://cdn.jsdelivr.net/gh/Nailer/rehearsal@c59a271/docs/demo/rehearsal-demo.mp4) (served from this repo by the
 jsDelivr CDN; the file is [docs/demo/rehearsal-demo.mp4](https://github.com/Nailer/rehearsal/blob/main/docs/demo/rehearsal-demo.mp4)). Real terminal recordings of a free
 check, a replayed live run, a live run of our revised skill and `admit` refusing it, then the short skill
-that passes (replayed with no key) and `admit` switching it on, with captions added afterwards.
-[docs/DEMO.md](docs/DEMO.md) says how it was made.
+that passes (replayed with no key) and `admit` switching it on. Captions and a computer voice (macOS `say`)
+were added afterwards; [docs/DEMO.md](docs/DEMO.md) says how it was made.
+
+## Try it
+
+No key, and nothing is sent to a model. A few minutes the first time, install included (2½ in CI on
+Linux, 4½ on an Intel Mac).
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Nailer/rehearsal?quickstart=1)
+
+- **In your browser:** click the button. You need a GitHub account; the Codespace runs on the free monthly
+  hours of whoever opens it. It installs Rehearsal while it starts; then type `./try.sh` in its terminal.
+- **On your machine** (macOS or Linux, Python 3.11 or newer):
+
+  ```bash
+  git clone https://github.com/Nailer/rehearsal && cd rehearsal && ./try.sh
+  ```
+
+[`try.sh`](try.sh) installs Rehearsal into `.venv` the first time, then runs three steps: the free check (how
+much of three skills reaches the model), a replay of a recorded live run that PASSED, through the real
+OpenMinion runtime, and `rehearse admit` switching that skill on in a throwaway OpenMinion home (yours is never
+touched). `./try.sh --all` also replays the two recorded runs that FAIL. CI runs `./try.sh --all` on every
+push, in the same image a Codespace uses. To rehearse your own skill, see [Quick start](#quick-start).
 
 ## What it found
 
@@ -102,10 +123,12 @@ including the live runs: [docs/FINDINGS.md](docs/FINDINGS.md)
 
 ## Quick start
 
+The same steps as [`try.sh`](#try-it), by hand, and then how to rehearse a skill of your own.
+
 ```bash
 git clone https://github.com/Nailer/rehearsal && cd rehearsal
 python3 -m venv .venv && source .venv/bin/activate   # Python 3.11+
-pip install -e ".[dev]"
+pip install --prefer-binary -e ".[dev]"   # --prefer-binary: no Rust build of `cryptography` on Intel Macs
 ```
 
 **1. Free check, no key.** What OpenMinion keeps from a skill and how much reaches the model:

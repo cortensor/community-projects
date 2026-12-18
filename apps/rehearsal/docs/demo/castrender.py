@@ -5,17 +5,22 @@
 Only the waits are shortened: a pause longer than the scene's `max_idle` seconds (model calls take minutes
 on a free tier) is cut to `max_idle`. A clock in the corner shows the recording's real elapsed time, so the
 cut is visible. Captions are added on top; a caption with `hold` pauses the recording while it is read.
-Needs Pillow and ffmpeg. The terminal emulation is minimal: enough for Rich's append-only colour output.
+With a top-level `"voice"` in the storyboard, every card or caption with a `say` line is spoken by that macOS
+voice (`say -v`), and stays on screen until its line has been spoken (the picture holds, like a `hold`).
+Needs Pillow and ffmpeg (and macOS `say` for the voice). The terminal emulation is minimal: enough for
+Rich's append-only colour output.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -241,8 +246,55 @@ def _clock(seconds: float) -> str:
     return f"real time {m:02d}:{s:02d}"
 
 
-def plan_scene(scene: dict, base: Path) -> list[tuple[tuple, float]]:
-    """(frame state, seconds) pairs for one recorded scene; frames are drawn later, after merging."""
+LEAD, TAIL = 0.3, 0.5   # seconds of quiet before and after each spoken line
+
+
+def synthesize(texts: list[str], voice: str, rate: int, cache: Path) -> dict[str, tuple[Path, float]]:
+    """Speak each line with macOS `say` into a 24 kHz mono WAV file; returns its path and length per line.
+
+    Files are cached by voice, rate and text, so a re-render only speaks the lines that changed."""
+    from concurrent.futures import ThreadPoolExecutor
+    cache.mkdir(parents=True, exist_ok=True)
+
+    def one(text: str) -> tuple[str, tuple[Path, float]]:
+        key = hashlib.sha256(f"{voice}|{rate}|{text}".encode()).hexdigest()[:20]
+        path = cache / f"{key}.wav"
+        if not path.exists():
+            tmp = path.with_suffix(".part.wav")
+            subprocess.run(["say", "-v", voice, "-r", str(rate), "-o", str(tmp), "--file-format=WAVE",
+                            "--data-format=LEI16@24000", text], check=True)
+            tmp.rename(path)
+        with wave.open(str(path)) as w:
+            return text, (path, w.getnframes() / w.getframerate())
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(pool.map(one, dict.fromkeys(texts)))
+
+
+def mix_voice(spoken: list[tuple[float, tuple[Path, float]]], total: float, path: Path) -> None:
+    """One mono track: silence, and each spoken line at its time (the timing keeps lines from overlapping)."""
+    rate, pos = 0, 0
+    with wave.open(str(path), "wb") as out:
+        for start, (clip, _) in sorted(spoken, key=lambda item: item[0]):
+            with wave.open(str(clip)) as w:
+                if not rate:
+                    rate = w.getframerate()
+                    out.setnchannels(1)
+                    out.setsampwidth(2)
+                    out.setframerate(rate)
+                frames = w.readframes(w.getnframes())
+            at = max(int(start * rate), pos)
+            out.writeframes(b"\x00\x00" * (at - pos) + frames)
+            pos = at + len(frames) // 2
+        out.writeframes(b"\x00\x00" * max(0, int(total * rate) - pos))
+
+
+def plan_scene(scene: dict, base: Path, clips: dict | None = None) -> tuple[list[tuple[tuple, float]], list]:
+    """(frame state, seconds) pairs for one recorded scene, and (second, clip) for its spoken lines.
+
+    Frames are drawn later, after merging. A caption stays on screen until its `say` line has been spoken:
+    if the recording reaches the next caption sooner, the picture holds until the line ends."""
+    clips = clips or {}
     header, events = load_cast(base / scene["file"])
     term = Term(header["width"], scene.get("rows", header["height"]))
     max_idle = scene.get("max_idle", 1.0)
@@ -253,39 +305,73 @@ def plan_scene(scene: dict, base: Path) -> list[tuple[tuple, float]]:
     moments.sort(key=lambda m: (m[0], m[1]))
     caption = ""
     out: list[tuple[tuple, float]] = []
+    voice: list[tuple[float, tuple[Path, float]]] = []
+    video_t, spoken_until = 0.0, 0.0
 
     def state(t: float) -> tuple:
         return ("term", term.screen(), caption, _clock(t) if clock_on else "", title)
 
+    def push(st: tuple, secs: float) -> None:
+        nonlocal video_t
+        out.append((st, secs))
+        video_t += max(secs, 0.0)
+
     cur, cur_t = None, 0.0
     for t, _, kind, payload in moments:
         if cur is not None:
-            out.append((cur, min(t - cur_t, max_idle)))
+            push(cur, min(t - cur_t, max_idle))
         if kind == "event":
             term.feed(payload)
         else:
+            if cur is not None and video_t < spoken_until:
+                push(cur, spoken_until - video_t)        # let the previous line finish first
             caption = payload["text"]
+            clip = clips.get(payload.get("say", ""))
+            if clip:
+                voice.append((video_t + LEAD, clip))
+                spoken_until = video_t + LEAD + clip[1] + TAIL
             if payload.get("hold"):
-                out.append((state(t), payload["hold"]))
+                push(state(t), payload["hold"])
         cur, cur_t = state(t), t
     if cur is not None:
         if scene.get("end_caption"):
             caption = scene["end_caption"]
             cur = state(cur_t)
-        out.append((cur, scene.get("hold", 4)))
-    return out
+        push(cur, max(scene.get("hold", 4), spoken_until - video_t))
+    return out, voice
 
 
 def render(storyboard: Path, out: Path) -> None:
     board = json.loads(storyboard.read_text(encoding="utf-8"))
     base = storyboard.parent
+    work = Path(tempfile.mkdtemp(prefix="castrender-"))
+    clips: dict[str, tuple[Path, float]] = {}
+    if board.get("voice"):
+        lines = [sc["say"] for sc in board["scenes"] if sc.get("say")]
+        lines += [c["say"] for sc in board["scenes"] for c in sc.get("captions", []) if c.get("say")]
+        clips = synthesize(lines, board["voice"]["name"], board["voice"].get("rate", 175),
+                           Path(tempfile.gettempdir()) / "castrender-voice")
+
     timeline: list[tuple[tuple, float, dict]] = []
+    spoken: list[tuple[float, tuple[Path, float]]] = []
+    now = 0.0
     for scene in board["scenes"]:
         if scene["type"] == "card":
             st = ("card", scene["title"], tuple(scene.get("lines", [])), scene.get("footer", ""))
-            timeline.append((st, scene.get("seconds", 5), scene))
+            secs = scene.get("seconds", 5)
+            clip = clips.get(scene.get("say", ""))
+            if clip:
+                spoken.append((now + LEAD + 0.3, clip))
+                secs = max(secs, LEAD + 0.3 + clip[1] + TAIL + 0.4)
+            timeline.append((st, secs, scene))
+            now += secs
         else:
-            timeline += [(st, secs, scene) for st, secs in plan_scene(scene, base) if secs > 0]
+            frames, voice = plan_scene(scene, base, clips)
+            spoken += [(now + t, clip) for t, clip in voice]
+            for st, secs in frames:
+                if secs > 0:
+                    timeline.append((st, secs, scene))
+                    now += secs
 
     # Drop frames shorter than one video frame (their time goes to the next) and join identical neighbours.
     merged: list[list] = []
@@ -303,9 +389,8 @@ def render(storyboard: Path, out: Path) -> None:
     if carry and merged:
         merged[-1][1] += carry
 
-    frames_dir = Path(tempfile.mkdtemp(prefix="castrender-"))
     fonts_cache: dict[int, Fonts] = {}
-    listing = frames_dir / "list.txt"
+    listing = work / "list.txt"
     with listing.open("w") as f:
         for n, (st, secs, scene) in enumerate(merged):
             if st[0] == "card":
@@ -314,18 +399,23 @@ def render(storyboard: Path, out: Path) -> None:
                 size = scene.get("font_size", 22)
                 fonts = fonts_cache.setdefault(size, Fonts(size))
                 img = draw_terminal(st[1], fonts, scene.get("line_height", 25), st[2], st[3], st[4])
-            path = frames_dir / f"f{n:06d}.png"
+            path = work / f"f{n:06d}.png"
             img.save(path, compress_level=1)
             f.write(f"file '{path}'\nduration {secs:.4f}\n")
-        f.write(f"file '{frames_dir / f'f{len(merged) - 1:06d}.png'}'\n")
+        f.write(f"file '{work / f'f{len(merged) - 1:06d}.png'}'\n")
     total = sum(s for _, s, _ in merged)
     # `-t`: the concat list must name the last frame twice, and ffmpeg then holds that frame for its duration
     # again; without the cap, the closing card stayed on screen twice as long as the storyboard says.
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
-                    "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-                    "-tune", "stillimage", "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)], check=True)
-    shutil.rmtree(frames_dir, ignore_errors=True)
-    print(f"wrote {out}: {total:.0f} s, {len(merged)} distinct frames", file=sys.stderr)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing)]
+    if spoken:
+        mix_voice(spoken, total, work / "voice.wav")
+        cmd += ["-i", str(work / "voice.wav"), "-map", "0:v", "-map", "1:a",
+                "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k"]
+    cmd += ["-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+            "-tune", "stillimage", "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)]
+    subprocess.run(cmd, check=True)
+    shutil.rmtree(work, ignore_errors=True)
+    print(f"wrote {out}: {total:.0f} s, {len(merged)} distinct frames, {len(spoken)} spoken lines", file=sys.stderr)
 
 
 if __name__ == "__main__":

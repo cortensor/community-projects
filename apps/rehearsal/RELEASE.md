@@ -15,7 +15,13 @@ The first live PASS, and the bug it found.
   headings). `rehearse admit` then switched it on, status `verified`. The first run's recording is in
   `examples/recordings/` and replays to PASS with no key.
 - **Demo video (18 Dec).** Two new scenes, recorded the same way: the passing skill replayed with no key,
-  and `rehearse admit` switching it on in a throwaway OpenMinion home. The video is now 4 minutes 13 seconds.
+  and `rehearse admit` switching it on in a throwaway OpenMinion home. It is now narrated, too: a computer voice
+  (macOS `say`) speaks each card and caption, and a caption stays on screen until its line is spoken. The video is
+  now 4 minutes 47 seconds.
+- **Try it in one command (18 Dec).** `./try.sh` installs Rehearsal into `.venv`, then runs the free check, a
+  replay that PASSES and `admit` in a throwaway OpenMinion home, with no key; `--all` adds the two replays that
+  FAIL. A dev container makes it one click in GitHub Codespaces, and CI runs `./try.sh --all` in that image on
+  every push. The package itself is unchanged.
 
 ## v0.1.1 (2026-12-15)
 A strict review before submission found 27 bugs; checking the fixes found two more, and CI one more. All 30
