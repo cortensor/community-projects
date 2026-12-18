@@ -5,6 +5,7 @@ which call failed, with which arguments, why, and who has to do what.
 
 - **Source:** https://github.com/bongbongcrypto/why-it-failed (MIT), v0.1.0 at commit [`6868e84`](https://github.com/bongbongcrypto/why-it-failed/tree/6868e8470ea94ea0af4a6320fa6d3db4ee6eff51). This folder holds the submission notes; the code lives there.
 - **Demo video:** https://youtu.be/KtuDZQhW8C0
+- **DoraHacks BUIDL:** https://dorahacks.io/build/55188
 - **Notes:** [Building Blocks Tested](BUILDING_BLOCKS_TESTED.md), [What We Learned](WHAT_WE_LEARNED.md)
 
 ## Why
