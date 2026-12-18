@@ -7,6 +7,11 @@ what to enter first, what to skip, and the single next action.
 
 Built for **Cortensor Hackathon #5**.
 
+Unlike paper-deadline databases, deadline-scout is opportunity-registry
+triage: enter/skip decisions plus one next action, with dates owned by
+deterministic code. Demo: `demo/deadline-scout-demo.mp4` (80s, real model
+run). DoraHacks BUIDL: https://dorahacks.io/build/55251
+
 ## Why this shape
 
 Dates and sorting are deterministic code, never the model. The model only
@@ -17,9 +22,9 @@ invent deadlines or prizes. That split is the whole design.
 
 - `Agent(instructions=..., tools=[list_deadlines, submit_brief])` — one
   agent turn over the ranked table.
-- `@tool(min_scope="READ_ONLY", idempotent=True)` — two read-only tools:
-  `list_deadlines` re-reads the ranked table, `submit_brief` records the
-  final brief so the app does not have to parse prose.
+- `@tool(min_scope="READ_ONLY", idempotent=True)` — two read-only tools (`list_deadlines`, `submit_brief`) plus
+  `archive_item` marked `dangerous=True`, so skipping an item goes through
+  the SDK approval gate.
 - `ProviderError` / `TurnTimeoutError` / `ConfigManagerError` are mapped to
   distinct exit codes (1 / 3 / 5) instead of tracebacks.
 - Provider is whatever `openminion setup` configured; the app itself is
