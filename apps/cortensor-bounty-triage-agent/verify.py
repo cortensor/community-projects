@@ -144,6 +144,34 @@ def check_decisions(rows, overlap):
     )
 
 
+def check_assignment_pairs(rows):
+    """Replay real pairs with unchanged discussion counts and check local routing."""
+    pairs = {
+        row["number"]: row
+        for row in rows
+        if row["repo"] == "openminion/openminion" and row["number"] in (1268, 1269, 1270)
+    }
+    if set(pairs) != {1268, 1269, 1270}:
+        raise ValueError("Missing assignment comparison")
+    for n, after in sorted(pairs.items()):
+        if len(after["history"]) != 1:
+            raise ValueError(f"Expected two captures for #{n}")
+        before = after["history"][0]
+        if (
+            before["title"] != after["title"]
+            or before["owners"]
+            or after["owners"] != ["wireindevice"]
+            or any(
+                (r["state"], r["comments"], r["signals"]) != ("open", 0, 0)
+                for r in (before, after)
+            )
+            or (before["verdict"], after["verdict"]) != ("GO", "NEEDS_INFO")
+            or (before["action"], after["action"]) != ("Investigate", "Coordinate")
+        ):
+            raise ValueError(f"Assignment comparison changed for #{n}")
+    print("Assignment pairs | #1268, #1269, #1270 | 0 comments and signals | owners 0 -> 1")
+
+
 def main() -> None:
     print(
         f"Offline evidence check | {platform.system()} | Python {platform.python_version()}"
@@ -165,6 +193,7 @@ def main() -> None:
             f"  {row['repo']} #{row['number']} | model {trail} | action {row['action']}"
         )
     check_decisions(rows, overlap)
+    check_assignment_pairs(rows)
     for name, generated in [
         ("queue.html", render_queue(rows)),
         ("review.html", render_review()),

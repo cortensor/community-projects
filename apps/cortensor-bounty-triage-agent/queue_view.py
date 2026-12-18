@@ -5,6 +5,23 @@ from html import escape
 from triage_queue import ACTIONS, ROOT, demo, rank
 
 
+def sdk_check(row):
+    """Link the project's own OpenMinion reports to the matching offline checks."""
+    if row["repo"].casefold() != "openminion/openminion":
+        return ""
+    number = row["number"]
+    if number in (1218, *range(1233, 1241), 1260):
+        script = "repro_sdk_matrix.py"
+    elif 1261 <= number <= 1270:
+        script = "repro_pr_review.py"
+    else:
+        return ""
+    return (
+        f"<p>Offline SDK check · <code>python {script}</code> · "
+        f"Find <code>#{number}</code> in the output.</p>"
+    )
+
+
 def render_queue(rows):
     cards = []
     counts = Counter()
@@ -28,6 +45,17 @@ def render_queue(rows):
             ]
             summary = " / ".join(links) or "No same-repository PR mention found"
             references = f"<p>{summary}<br><code>Timeline {escape(audit['checked_at'])} · External PRs excluded {audit['external_pr_count']}</code></p>"
+        change = ""
+        if row["history"]:
+            previous = row["history"][-1]
+            change = (
+                f'<p class="change"><b>Since previous capture</b><br>'
+                f'Owners {len(previous["owners"])} → {len(row["owners"])} · '
+                f'Comments {previous["comments"]} → {row["comments"]} · '
+                f'Signals {previous["signals"]} → {row["signals"]}<br>'
+                f'Model {escape(previous["verdict"])} → {escape(row["verdict"])} · '
+                f'Action {escape(previous["action"])} → {label}</p>'
+            )
         proof = []
         for r in reversed(history):
             owners = ", ".join("@" + x for x in r["owners"]) or "Unassigned"
@@ -39,7 +67,7 @@ def render_queue(rows):
         <div><span>{i:02d}</span><strong>{label}</strong></div>
         <div><a href="{url}">{escape(row["repo"])} #{row["number"]} ↗</a>
         <h2>{escape(row["title"])}</h2><p>{escape(row["reason"])}</p>
-        {references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
+        {change}{sdk_check(row)}{references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
         </article>""")
     total = sum(len(row["history"]) + 1 for row in rows)
     jumps = "".join(
@@ -61,6 +89,7 @@ header p{max-width:680px;color:#d0e8df}article{display:grid;grid-template-column
 span{font:14px monospace;color:#5d706c;margin-right:10px}strong{font-size:13px;border-radius:6px;padding:6px 9px;background:#d5f4de;color:#145834}
 .stage1 strong{color:#7c4b06;background:#fff0c7}.stage2 strong{color:#244794;background:#e6efff}.stage3 strong{color:#445360;background:#ecf0f3}
 h2{font-size:18px;line-height:1.35;margin:7px 0}p{margin:8px 0 13px}a,summary{color:#12675e;font-size:14px;font-weight:600}summary{cursor:pointer}
+.change{background:#eaf4f0;padding:12px 15px;border-radius:9px;font-size:14px}
 section{border-left:3px solid #90bcac;padding:5px 14px;margin-top:15px;font-size:14px}code,footer{font-size:12px;color:#49665d}footer{padding:12px}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 nav a{background:#22504c;color:#ecfff9;border:1px solid #62958a;border-radius:8px;padding:10px 13px;text-decoration:none}

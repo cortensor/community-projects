@@ -21,8 +21,13 @@ The [queue](examples/queue.html) combines the original snapshots with new live c
 | [#1236](examples/queue/issue-1236.json) | 1 | 65.66 | NEEDS_INFO | `6a5f5dc735da4a9ea5d5d3036f6545f6` |
 | [#1268](examples/queue/issue-1268.json) | 1 | 43.4 | GO | `d487931f84d74658b3539feaa2a668b3` |
 | [#1270](examples/queue/issue-1270.json) | 2 | 96.28 | GO | `2b2e71412aaa4adba247ccf08b5adbd0` |
+| [#1268 assigned](examples/assigned/issue-1268.json) | 2 | 87.78 | NEEDS_INFO | `865c7c5b23e0414c9e6f1dbaaebe0c11` |
+| [#1269 assigned](examples/assigned/issue-1269.json) | 2 | 101.7 | NEEDS_INFO | `d459072f2f034543b629ca9474bde8f8` |
+| [#1270 assigned](examples/assigned/issue-1270.json) | 1 | 53.12 | NEEDS_INFO | `4ef81ce6bd354f2384ee178be71b59dc` |
 
-The first #1236 execution returned a request to restate task conditions after two attempts. The rule fallback is excluded from model results. A separate execution completed on its first turn. This refresh changed the recommendation after a maintainer was assigned. The retry prompt now restates the evidence in compact JSON. The #1270 response recommends confirming ownership but supplies no code-level reproduction. These examples do not measure accuracy or establish whether the retry change improves success rates.
+Around 12:58 UTC+8 on December 18, a maintainer took ownership of #1268–#1270. We ran one fresh batch with PR checks after assignment. In all three pairs, the title, state, comment count and claim count stayed fixed. The model saw the assignee count change from zero to one. The host separately read the maintainer investigation label and checked the timeline. Zero same-repository PR mentions appeared in either set. These are observations from two collection windows, with prompts that can differ on retry. They do not isolate model causality. The new #1268 and #1269 summaries give coordination advice but omit the CI reproductions. The queue supplies a separate offline command for the fixture.
+
+The first #1236 execution returned a request to restate task conditions after two attempts. The rule fallback is excluded from model results. A separate execution completed on its first turn. This refresh changed the recommendation after a maintainer was assigned. The retry prompt now restates the evidence in compact JSON. The original #1270 response recommends confirming ownership but supplies no code-level reproduction. The new answer suggests checking whether an unchanged approved PR requeues when its summary is absent. These examples do not measure accuracy or establish whether the retry change improves success rates.
 
 ## Separate overlap check on December 18 (UTC+8)
 

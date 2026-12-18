@@ -173,6 +173,27 @@ def test_history_change():
     assert row["action"] == "Coordinate"
 
 
+def test_queue_shows_delta_for_the_latest_pair_only():
+    from queue_view import render_queue
+
+    row = next(r for r in q.rank(q.demo()) if r["number"] == 1269)
+    row["history"].insert(0, {**row["history"][0], "comments": 2})
+    page = render_queue([row])
+    assert "Owners 0 → 1 · Comments 0 → 0 · Signals 0 → 0" in page
+    assert "Model GO → NEEDS_INFO · Action Investigate → Coordinate" in page
+    assert "Since previous capture" not in render_queue([{**row, "history": []}])
+
+
+def test_sdk_check_only_for_matching_repository_and_report():
+    from queue_view import sdk_check
+
+    row = {"number": 1269, "repo": "OpenMinion/OpenMinion"}
+    assert "python repro_pr_review.py" in sdk_check(row)
+    assert "python repro_sdk_matrix.py" in sdk_check({**row, "number": 1236})
+    assert not sdk_check({**row, "number": 875})
+    assert not sdk_check({**row, "repo": "other/project"})
+
+
 def test_page_matches_evidence():
     from queue_view import render_queue
 
@@ -281,5 +302,8 @@ def test_queue_links_only_to_actions_present_in_this_export():
     full = render_queue(rows)
     for action in q.ACTIONS:
         slots = [i for i, row in enumerate(rows, 1) if row["action"] == action]
+        if not slots:
+            assert f">{action} (" not in full
+            continue
         assert f'href="#item-{slots[0]}">{action} ({len(slots)})' in full
         assert full.count(f'id="item-{slots[0]}"') == 1

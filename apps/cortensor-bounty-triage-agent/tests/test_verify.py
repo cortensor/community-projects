@@ -46,6 +46,14 @@ def test_duplicate_final_run_is_not_counted_twice(monkeypatch):
         verify.main()
 
 
+def test_assignment_comparison_rejects_a_changed_discussion_even_if_verdict_matches():
+    rows = verify.rank(verify.demo())
+    verify.check_assignment_pairs(rows)
+    next(r for r in rows if r["number"] == 1269)["comments"] = 1
+    with pytest.raises(ValueError, match="comparison changed for #1269"):
+        verify.check_assignment_pairs(rows)
+
+
 def test_wrong_sdk_has_a_recovery_command(monkeypatch):
     monkeypatch.setattr(verify, "version", lambda package: "0.1.27+fixture")
     with pytest.raises(SystemExit, match=r"openminion 0.1.27\+fixture.*pip install"):

@@ -199,7 +199,8 @@ def demo():
         latest[key]["timeline"] = ref
     if len(latest) != len(refs):
         raise ValueError("Missing timeline")
-    return records
+    # The later captures carry their own timelines. Keep the earlier audits attached.
+    return records + load_records(ROOT / "assigned")
 
 
 def save_checkpoint(pending, data):

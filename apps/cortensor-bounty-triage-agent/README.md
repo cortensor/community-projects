@@ -23,7 +23,7 @@ Two offline controls separate the model's decision from the application's rules.
 
 Prefer the dashboard? Run `python web.py`, open [the local page](http://127.0.0.1:8765) and select **Verify recorded runs and SDK findings** under **Offline checks**. The summary shows the replay count and any platform skip. Expand **Inspect command output** to see each decision.
 
-Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates nine saved decisions across eight issues, compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
+Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates twelve saved decisions across eight issues, compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
 
 ## Which issue should I investigate first?
 
@@ -31,13 +31,13 @@ Open [the contributor queue](examples/queue.html) locally or use **Contributor q
 
 - **Ownership changed.** Compare [the first #1236 snapshot](examples/issue-1236.json) with [the refresh](examples/queue/issue-1236.json). A maintainer was assigned after the original GO. The new model decision is NEEDS_INFO.
 - **Open but already fixed on dev.** [#875](examples/queue/issue-875.json) has an awaiting-release label. The queue suggests checking the published package, preserving the original model verdict.
-- **Reproduce first.** [#1268](examples/queue/issue-1268.json) and [#1269](examples/queue/issue-1269.json) had no competing signals. Run `python repro_pr_review.py` to inspect both CI cases.
+- **Zero comments can hide active work.** [#1268](examples/assigned/issue-1268.json), [#1269](examples/assigned/issue-1269.json) and [#1270](examples/assigned/issue-1270.json) stayed open with zero comments and zero claim signals. After assignment, all three moved from GO to NEEDS_INFO. The queue now recommends coordinating with the maintainer. Compare the [earlier captures](examples/queue) with the [refresh](examples/assigned) using the second command below. Run `python repro_pr_review.py` for the underlying SDK checks.
 
 After [setup](#setup--run), try the first two commands offline. The last one uses GitHub and a configured model. Pick a fresh output directory and file for each run.
 
 ```bash
 python triage_queue.py
-python triage_queue.py --history examples/queue --json
+python triage_queue.py --history examples/queue examples/assigned --json
 python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --history examples/queue --save captures/today --check-prs --html today.html
 ```
 

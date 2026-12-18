@@ -59,7 +59,7 @@ Run `python repro_pr_review.py` after setup, or read the [recorded output](examp
 | [#1269](https://github.com/openminion/openminion/issues/1269) | With a passing Actions run and zero legacy statuses, the default result stays pending. Naming the same check yields success. | Distinguish absent statuses from active ones. The fixture follows the [CI run](https://github.com/QZIRAN/cortensor-bounty-triage-agent/actions/runs/50096802151) on our own submission. |
 | [#1270](https://github.com/openminion/openminion/issues/1270) | A clean approval without a summary leaves the same commit actionable on the next poll. Adding a summary prevents this. | Record validated approvals independently of notification text. |
 
-The output matched on installed 0.1.27 and the [dev tree](https://github.com/openminion/openminion/tree/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d). These reports await maintainer review.
+The output matched on installed 0.1.27 and the [dev tree](https://github.com/openminion/openminion/tree/fb0095b2c3c16c1129d11cbdfccad038e8a4d35d). The [maintainer's review of #1261 through #1270](https://github.com/openminion/openminion/issues/1262#issuecomment-7830697532) describes independently running all ten fixtures and prioritizes incomplete observations in #1262, #1265 and #1268. The [separate review of #1260](https://github.com/openminion/openminion/issues/1260#issuecomment-7830698189) confirms the stale configuration mirror. Both reviews request proposals and keep implementation on hold.
 
 ## Single-report validation
 
