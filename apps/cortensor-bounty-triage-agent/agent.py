@@ -46,10 +46,13 @@ def comment_signal(body: str) -> str | None:
         if line.startswith(">"):
             continue
         if fence:
-            if line.startswith(fence):
+            # A shorter fence or a language tag inside an example is still code.
+            if line.startswith(fence) and not line.strip(fence[0]):
                 fence = None
-        elif line.startswith(("```", "~~~")):
-            fence = line[:3]
+        elif line.startswith("~~~") or (
+            line.startswith("```") and "`" not in line.lstrip("`")
+        ):
+            fence = line[:len(line) - len(line.lstrip(line[0]))]
         else:
             visible.append(re.sub(r"`[^`]*`", "", line))
     text = "\n".join(visible)

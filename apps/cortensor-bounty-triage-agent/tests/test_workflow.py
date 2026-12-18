@@ -129,6 +129,10 @@ def test_only_final_assistant_message_can_supply_report():
     ("PR #21", "PR/BOT"), ("> /claim", None), ("`/claim`", None),
     ("https://example.com/claim", None), ("/claimant", None),
     ("```text\n/attempt\n```", None),
+    ("```PR #22```\n/claim", "CLAIM"),
+    ("````markdown\n```text\n/claim\n```\n````", None),
+    ("~~~~markdown\n~~~\n/attempt\n~~~\n~~~~~\n/claim", "CLAIM"),
+    ("```markdown\n```text\nPR #21\n```\n/attempt", "ATTEMPT"),
 ])
 def test_comment_signal(text, tag):
     assert agent.comment_signal(text) == tag
