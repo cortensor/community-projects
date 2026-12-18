@@ -45,7 +45,7 @@ Expected: 1200 fits all 1,621 characters, or loading the config warns that the v
 
 **3. A wrong optional `task_update` stops the tool.** Gemma4 sent `"operation": "start"` with no objective, and `read_code` never ran. Already reported as [#719](https://github.com/openminion/openminion/issues/719). Workaround: give the model the exact value to send.
 
-**4. The freshness call can lose a finished answer.** When the model calls a tool without freshness data, OpenMinion holds that call and first asks the model whether the request depends on current facts. On Portal this second call failed every time we saw it (502, `model_tool_contract_violation`), after 20 to 220 seconds. In our log, OSS-20B had already written two complete answers, and both were lost while the turn waited. Our tools are local, so the question is never useful here, and we found no setting to turn it off. Workaround: [quiet.py](src/check_audit/quiet.py) replaces the function, and `test_the_answer_is_not_held_by_another_question` fails if the call comes back. Related: [#635](https://github.com/openminion/openminion/issues/635), [#718](https://github.com/openminion/openminion/issues/718).
+**4. The freshness call can lose a finished answer.** When the model calls a tool without freshness data, OpenMinion holds that call and first asks the model whether the request depends on current facts. On Portal this second call failed all six times we logged it: five with 502 `model_tool_contract_violation` after 32 to 118 seconds, and one with no answer in 400 seconds. Twice, OSS-20B had already written a good tool call, and it was lost while the turn waited. Our tools are local, so the question is never useful here, and we found no setting to turn it off. Workaround: [quiet.py](src/check_audit/quiet.py) replaces the function, and `test_the_answer_is_not_held_by_another_question` fails if the call comes back. Related: [#635](https://github.com/openminion/openminion/issues/635), [#718](https://github.com/openminion/openminion/issues/718).
 
 **5. Cancel has no error type of its own.** The caller has to catch `RuntimeError`. Already reported as [#952](https://github.com/openminion/openminion/issues/952).
 
@@ -83,7 +83,7 @@ requests to A (the connection): 0
 requests to B (the provider):   4
 ```
 
-**12. Gemma4 thinks for about 500 tokens before every answer.** We first read this as a limit of 500. It is not: `finish_reason: "length"` is in none of our logs, and OpenMinion sent no `max_tokens` in any of the 87 requests we logged. Asked directly, with no tools, for an answer of one digit, Gemma4 answered 5 of 7 questions, all right, in 51 to 72 seconds, and each answer cost 481 to 707 completion tokens. The other two gave nothing in 120 seconds. With streaming, the first byte came after 20.7 seconds, and then about ten tokens a second of reasoning. So a one-digit answer takes a minute, and a question that needs more thinking runs out of time. This is why the comparer gets one small question at a time.
+**12. Gemma4 thinks for about 500 tokens before every answer.** We first read this as a limit of 500. It is not: `finish_reason: "length"` is in none of our logs, and OpenMinion sent no `max_tokens` in any of the 78 requests we logged. Asked directly, with no tools, for an answer of one digit, Gemma4 answered 5 of 7 questions, all right, in 51 to 72 seconds, and each answer cost 481 to 707 completion tokens. The other two gave nothing in 120 seconds. With streaming, the first byte came after 20.7 seconds, and then about ten tokens a second of reasoning. So a one-digit answer takes a minute, and a question that needs more thinking runs out of time. This is why the comparer gets one small question at a time.
 
 **13. Gemma4 can stop with nothing.** Once it ended with `finish_reason: "stop"`, 354 completion tokens, empty content and no tool call, after 156 seconds. Its reasoning ended with "I will submit the review based on my findings", and then nothing came. OpenMinion turns an empty answer into `EMPTY_PROVIDER_RESPONSE ... after configured retries`. Related: [#602](https://github.com/openminion/openminion/issues/602).
 
@@ -102,12 +102,12 @@ Every request that went through OpenMinion to Portal in our logs (`runs/`, not i
 | `oss-20b` | 200 | 11 | 75 to 301 |
 | `oss-20b` | 503 `router_capacity_full` | 31 | 4 to 7 |
 | `oss-20b` | 502 `model_tool_contract_violation` | 7 | 32 to 182 |
-| `oss-20b` | nothing, until our own limit | 13 | 400 to 602 |
+| `oss-20b` | nothing, until our own limit | 19 | 400 to 602 |
 | `gemma4` | 200 (one of them empty) | 4 | 87 to 156 |
 | `gemma4` | 502 `model_tool_contract_violation` | 3 | 74 to 96 |
 | `gemma4` | nothing, until our own limit | 3 | 400 |
 
-All 31 answers of "capacity full" came in one window of 16 minutes, while nine requests of ours were hanging. We had filled the places of the model ourselves: see 9.
+All 31 answers of "capacity full" came in one window of 16 minutes. It began while the last of nine hanging requests of ours were still open, and went on after we had stopped waiting for them. We had filled the places of the model ourselves: see 9.
 
 The strict tool check does not need OpenMinion to fail. Sent directly to `oss-20b`, four tries each: a plain "hello" passed 4 of 4, our small `submit_review` tool passed 1 of 4, and the same with `reasoning_effort: low` passed 0 of 4. Every failure was a 502 after 22 to 82 seconds. The forced `submit_output` call of OpenMinion never passed in our logs: 0 of 14. That side is already reported as [#1257](https://github.com/openminion/openminion/issues/1257).
 
