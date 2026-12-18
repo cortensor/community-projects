@@ -4,7 +4,11 @@ An [OpenMinion](https://github.com/openminion/openminion) agent that checks plai
 
 Built for Cortensor Hackathon #5 on `openminion==0.1.27`.
 
-> **This folder is the hackathon copy.** The standalone repository, with the 103 saved law pages that `python -m lexwatch check` reads, is https://github.com/lavinialencar/lexwatch. Here `data/` holds only `citations.json`, so `pytest` runs as is; for `check`, clone the standalone repo or run `python scripts/fetch_all.py` first. Demo video (1:56): https://github.com/lavinialencar/lexwatch/releases/download/v0.1.0/lexwatch-demo.mp4
+> **This folder is the hackathon copy.** The standalone repository, with the 103 saved law pages that `python -m lexwatch check` reads, is https://github.com/lavinialencar/lexwatch. Here `data/` holds only `citations.json`, so `pytest` runs as is; for `check`, clone the standalone repo or run `python scripts/fetch_all.py` first.
+
+**Demo video (1:56):**
+
+https://github.com/user-attachments/assets/823c5a42-0550-4ee0-a944-ef1dc2a31eda
 
 ## The problem
 
@@ -112,8 +116,8 @@ Building this surfaced 13 findings in OpenMinion. Two are new and confirmed by t
 
 | Finding | Issue | State |
 |---|---|---|
-| `web.fetch` turns every accented character of a legacy-encoded page into U+FFFD (planalto.gov.br serves windows-1252 with no charset) | [openminion#1247](https://github.com/openminion/openminion/issues/1247) | confirmed; fix with a WHATWG label table and a bounded meta prescan on [`fix/1247-html-meta-charset`](https://github.com/lavinialencar/openminion/tree/fix/1247-html-meta-charset), 26 new tests |
-| answering a confirmation with "sim", "ok" or "approve" silently drops the pending write | [openminion#1248](https://github.com/openminion/openminion/issues/1248) | confirmed; owner module identified |
+| `web.fetch` turns every accented character of a legacy-encoded page into U+FFFD (planalto.gov.br serves windows-1252 with no charset) | [openminion#1247](https://github.com/openminion/openminion/issues/1247) | confirmed, kept high priority by the maintainer. Our first fix (a WHATWG label table, on [`fix/1247-html-meta-charset`](https://github.com/lavinialencar/openminion/tree/fix/1247-html-meta-charset)) was judged broader than the bug and is paused; a narrower meta-only option is proposed on the issue, no code until it is approved |
+| answering a confirmation with "sim", "ok" or "approve" silently drops the pending write | [openminion#1248](https://github.com/openminion/openminion/issues/1248) | confirmed; fix design still under discussion on the issue, no code |
 
 All 13, with repro scripts and logs: [`sdk-findings/FINDINGS.md`](sdk-findings/FINDINGS.md). Which SDK blocks we used, probed or skipped: [BUILDING_BLOCKS_TESTED.md](BUILDING_BLOCKS_TESTED.md).
 

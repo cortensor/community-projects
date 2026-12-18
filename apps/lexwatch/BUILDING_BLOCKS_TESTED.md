@@ -39,4 +39,4 @@ The hackathon names ten blocks. We split them three ways: what lexwatch runs in 
 
 ## Our fix attempt
 
-F05 has a fix on [`lavinialencar/openminion@fix/1247-html-meta-charset`](https://github.com/lavinialencar/openminion/tree/fix/1247-html-meta-charset): a static WHATWG label table and a bounded `<meta>` prescan in `core_http`, 26 new tests, all 102 fetch tests passing. Per the maintainer's request on the issue, the upstream PR opens after the scope is approved.
+F05 has a first fix on [`lavinialencar/openminion@fix/1247-html-meta-charset`](https://github.com/lavinialencar/openminion/tree/fix/1247-html-meta-charset): a static WHATWG label table and a `<meta>` prescan in `core_http`, 26 new tests, all 102 fetch tests passing. The maintainer judged it a larger compatibility change than the bug and paused it. A narrower meta-only option is proposed on #1247; no upstream PR until that scope is approved.
