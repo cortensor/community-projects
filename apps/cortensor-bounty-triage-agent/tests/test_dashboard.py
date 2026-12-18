@@ -223,3 +223,24 @@ def test_no_default_or_rounded_issue(local, monkeypatch, payload):
         assert response.status_code == 400
         assert "positive integer" in response.json()["error"]
     assert web.JOBS == {}
+
+
+def test_timeline_rate_limit_keeps_wait_time_and_withholds_action(local, monkeypatch):
+    async def recorded(*args, **kwargs):
+        return web.demo()[0]
+
+    def limited(*args):
+        httpx.Response(
+            429,
+            request=httpx.Request("GET", "https://api.github.com/repos/org/repo/issues/1/timeline"),
+            headers={"Retry-After": "45"},
+        ).raise_for_status()
+
+    monkeypatch.setattr(web, "run_triage_with_details", recorded)
+    monkeypatch.setattr(web, "fetch_timeline", limited)
+    response = local.post(
+        "/api/triage", json={"repo": "openminion/openminion", "issue": 1218, "check_prs": True}
+    )
+    assert set(response.json()) == {"error"}
+    assert "45 seconds" in response.json()["error"]
+    assert "timeline incomplete" in response.json()["error"]

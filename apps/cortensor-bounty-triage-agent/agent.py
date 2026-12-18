@@ -183,6 +183,27 @@ def create_triage_agent() -> Agent:
     )
 
 
+def quota_notice(exc):
+    """Only pause on an explicit GitHub quota signal, never a generic 403."""
+    if (
+        not isinstance(exc, httpx.HTTPStatusError)
+        or exc.request.url.host != "api.github.com"
+    ):
+        return None
+    status, headers = exc.response.status_code, exc.response.headers
+    delay = headers.get("retry-after", "")
+    exhausted = headers.get("x-ratelimit-remaining") == "0"
+    if status != 429 and not (status == 403 and (delay or exhausted)):
+        return None
+    if re.fullmatch(r"[0-9]{1,9}", delay):
+        return f"GitHub rate limit. Wait at least {delay} seconds before resuming."
+    reset = headers.get("x-ratelimit-reset", "")
+    if exhausted and re.fullmatch(r"[1-9][0-9]{9}", reset):
+        stamp = datetime.fromtimestamp(int(reset), timezone.utc)
+        return f"GitHub rate limit. Resume after {stamp.isoformat()}."
+    return "GitHub rate limit. Resume when quota is available."
+
+
 def provider_pause(exc: Exception) -> str | None:
     """Report shared provider failures without copying upstream response text."""
     if not isinstance(exc, ProviderError):
@@ -459,6 +480,12 @@ def main() -> None:
             details = asyncio.run(run_triage_with_details(args.repo, args.issue))
     except IssueInputError as exc:
         print(json.dumps({"error": "IssueInputError", "reason": str(exc)}))
+        raise SystemExit(2) from None
+    except httpx.HTTPStatusError as exc:
+        reason = quota_notice(exc)
+        if not reason:
+            raise
+        print(json.dumps({"error": "GitHubRateLimit", "reason": reason}))
         raise SystemExit(2) from None
     except ProviderError as exc:
         reason = provider_pause(exc) or "Model request failed. Check the provider configuration."

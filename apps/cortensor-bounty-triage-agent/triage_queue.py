@@ -9,12 +9,11 @@ from contextlib import redirect_stdout
 from datetime import datetime, timezone
 from pathlib import Path
 
-import httpx
-
 from agent import (
     IssueInputError,
     fetch_github_issue,
     provider_pause,
+    quota_notice,
     run_triage_with_details,
 )
 from replay import replay
@@ -236,27 +235,6 @@ def reusable_record(source, repo, n, *, pending=None, deferred=False):
             return None
         return saved
     return None
-
-
-def quota_notice(exc):
-    """Only pause on an explicit GitHub quota signal, never a generic 403."""
-    if (
-        not isinstance(exc, httpx.HTTPStatusError)
-        or exc.request.url.host != "api.github.com"
-    ):
-        return None
-    status, headers = exc.response.status_code, exc.response.headers
-    delay = headers.get("retry-after", "")
-    exhausted = headers.get("x-ratelimit-remaining") == "0"
-    if status != 429 and not (status == 403 and (delay or exhausted)):
-        return None
-    if re.fullmatch(r"[0-9]{1,9}", delay):
-        return f"GitHub rate limit. Wait at least {delay} seconds before resuming."
-    reset = headers.get("x-ratelimit-reset", "")
-    if exhausted and re.fullmatch(r"[1-9][0-9]{9}", reset):
-        stamp = datetime.fromtimestamp(int(reset), timezone.utc)
-        return f"GitHub rate limit. Resume after {stamp.isoformat()}."
-    return "GitHub rate limit. Resume when quota is available."
 
 
 async def collect(repo, numbers, folder, check_prs=False, resume=None):

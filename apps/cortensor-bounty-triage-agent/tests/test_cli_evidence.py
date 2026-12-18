@@ -149,3 +149,27 @@ def test_unavailable_issue_returns_guidance_without_a_verdict(monkeypatch, capsy
     body = json.loads(capsys.readouterr().out)
     assert set(body) == {"error", "reason"}
     assert "public visibility" in body["reason"]
+
+
+def test_github_quota_has_the_same_recovery_time_in_cli_and_dashboard(monkeypatch, capsys):
+    import httpx
+    import web
+
+    def blocked(self, url, **kwargs):
+        return httpx.Response(
+            403,
+            request=httpx.Request("GET", url),
+            headers={"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1800000000"},
+        )
+
+    monkeypatch.setattr(httpx.Client, "get", blocked)
+    monkeypatch.setattr(sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8"])
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2
+    body = json.loads(capsys.readouterr().out)
+    assert set(body) == {"error", "reason"}
+    assert "2027-01-15T08:00:00+00:00" in body["reason"]
+    monkeypatch.setattr(web, "JOBS", {"fixture": {"logs": []}})
+    web._run_job("fixture", "demo/repo", 8)
+    assert web.JOBS["fixture"]["error"] == body["reason"]

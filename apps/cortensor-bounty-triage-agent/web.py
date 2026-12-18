@@ -13,7 +13,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from agent import SDK_VERSION, IssueInputError, provider_pause, run_triage_with_details, validate_target
+from agent import SDK_VERSION, IssueInputError, provider_pause, quota_notice, run_triage_with_details, validate_target
 from review import render_review
 from queue_view import render_queue
 from pr_references import fetch_timeline
@@ -769,7 +769,8 @@ def live_result(repo: str, issue: int, check_prs: bool, on_log=None) -> dict:
         try:
             data = {**data, "timeline": fetch_timeline(repo, issue)}
         except Exception as exc:
-            raise ValueError("PR timeline incomplete. Check the issue manually before proceeding.") from exc
+            guidance = quota_notice(exc) or "Check the issue manually before proceeding."
+            raise ValueError(f"PR timeline incomplete. {guidance}") from exc
     return with_routing(data)
 
 
@@ -786,7 +787,7 @@ def _run_job(job_id: str, repo: str, issue: int, check_prs: bool = False) -> Non
     except Exception as exc:
         with JOBS_LOCK:
             JOBS[job_id]["status"] = "error"
-            JOBS[job_id]["error"] = provider_pause(exc) or str(exc)
+            JOBS[job_id]["error"] = quota_notice(exc) or provider_pause(exc) or str(exc)
 
 
 CHECKS = {
@@ -905,7 +906,7 @@ class TriageHandler(BaseHTTPRequestHandler):
             except IssueInputError as exc:
                 self._send_json({"error": str(exc)}, status=400)
             except Exception as exc:
-                self._send_json({"error": provider_pause(exc) or str(exc)}, status=500)
+                self._send_json({"error": quota_notice(exc) or provider_pause(exc) or str(exc)}, status=500)
         else:
             self._send_json({"error": "Not found"}, status=404)
 

@@ -59,7 +59,7 @@ A partial run exits with code 2 and saves verified records plus a manual review 
 
 ### Resume a batch after a timeout or rate limit
 
-When GitHub returns HTTP 429 or a 403 with quota exhaustion or a retry header, the CLI stops making requests. It lists every untouched issue as `Deferred` in `manual-review.txt` and gives the wait time or UTC reset time when available. An ordinary 403 affects only that issue. The queue excludes stale results for deferred issues.
+When GitHub returns HTTP 429 or a 403 with quota exhaustion or a retry header, the dashboard and single-issue CLI show the retry delay or UTC reset time when available. The single-issue CLI returns a `GitHubRateLimit` error and exits with code 2. You can still replay saved captures offline. The batch CLI stops making requests. It lists every untouched issue as `Deferred` in `manual-review.txt` and gives the wait time or UTC reset time when available. An ordinary 403 affects only that issue. The queue excludes stale results for deferred issues.
 
 If OpenMinion reports authentication failure, a model quota block or HTTP 502/503/504, the batch defers further inference. During `--resume`, unchanged checkpoints can still be verified against GitHub and receive fresh timeline checks. The single-issue CLI returns an error object and exits with code 2 on a provider failure. No model verdict is recorded for that failure.
 
