@@ -1,6 +1,34 @@
-# Demo — 3:30 screen recording
+# Demo
 
-Source script: `runbook-router` demo script v1 (달님이(@yj26) 측, 2026-12-13).
+## Recorded cut — 88 s (2026-12-18)
+
+The delivered demo is the 88-second cut: **`docs/demo/runbook-router-demo.mp4`** (1920×1080,
+English narration, burned-in captions; captions also in `docs/demo/captions.srt`), mirrored at
+<https://drive.google.com/file/d/1OT7qijDgGjyjI9Ss4ksl2jeMmxNKhVCf/view>.
+
+| Time | Scene | What is on screen |
+|---|---|---|
+| 0:00 | the problem | 20 sample runbooks; a general model answering with no citation |
+| 0:13 | ingest + ledger | `ingest ./runbooks` → 20 admitted skills; `ledger` → file ↔ skill ↔ version ↔ sha256 |
+| 0:28 | live answer | `ask "…webhook 500s…" --provider openai` on `gemini-3.5-flash-lite`; citation, then `{'checked_citations': 1, 'valid_citations': 1}` from the run record |
+| 0:43 | refusals | refund → `insufficient_runbook` (`policy:refund_tracing`); signing key → `policy:secret_value` |
+| 0:57 | measured results | fixture bench 26/26 (pipeline check); live 25/26 and 24/26, 0/56 fabricated quotes; `--k 1` route_hit_all 11/14; `pytest` 112 passed |
+| 1:15 | close | repository, MIT, `openminion==0.1.25`, findings |
+
+One checkout and one OpenMinion home were used throughout, so `rb_01_payment_webhook_500` carries
+the same version hash in the ingest table, in `ledger` and in the citation. Every terminal line is
+captured stdout from that run — the file is a replay of those captures, waits over ~1 s are
+time-cut and labelled on screen (`53 s (cut)` on the ingest badge), and
+`docs/demo/manifest.json` holds the capture times and run-record ids. The live answer used a
+free-tier Gemini key that is not in this repository.
+
+Everything below is the longer 3:30 cue sheet, kept as the plan for a longer cut.
+
+---
+
+## Cue sheet — 3:30
+
+Source script: an earlier draft of the demo script (2026-12-13).
 This file adapts it to the commands that exist in this repository. The numbers in the
 cue sheet were filled from `bench/results/gemini-k2/summary.md` and
 `bench/results/truncation.json` on 2026-12-15; re-check them if you re-run the bench.

@@ -7,10 +7,14 @@
   is missing — when the runbooks do not cover the question or the request is
   destructive, privileged, or asks for a secret.
 - Public source: https://github.com/lsm571551/community-projects/tree/dev-lsm571551/apps/runbook-router
-- Demo: `docs/DEMO.md` holds the 3:30 cue sheet, the verbatim command list and the
-  measured numbers. The screen recording has not been made yet; it will be linked
-  here before the deadline (see *Pending* at the bottom). Every number in the table
-  below comes from a committed run, not from the video.
+- Demo: **88-second screen recording** — [in this branch](https://github.com/lsm571551/community-projects/blob/dev-lsm571551/apps/runbook-router/docs/demo/runbook-router-demo.mp4) ·
+  [Google Drive](https://drive.google.com/file/d/1OT7qijDgGjyjI9Ss4ksl2jeMmxNKhVCf/view) (1080p, English narration, burned-in captions; the 3:30 cue
+  sheet is in `docs/DEMO.md`). Every terminal line in it is a real run of this build on
+  2026-12-18: 20 runbooks ingested, one live `gemini-3.5-flash-lite` answer whose citation
+  is re-read from the run record, two policy refusals, the fixture bench and `pytest`.
+  Waits over ~1 s are time-cut and labelled on screen; no number in it is typed by hand.
+  Scenes: 0:00 the problem · 0:13 ingest + ledger · 0:28 live answer + validator ·
+  0:43 refusals · 0:57 measured results · 1:15 close.
 
 ## OpenMinion SDK workflow (one turn)
 
@@ -98,7 +102,7 @@ pytest -q                                              # 112 tests, offline
 
 - [x] public repo + README with setup/run
 - [x] 1 working example (20 demo-fixture runbooks, 26 fixed questions, live-model run)
-- [ ] demo video (1–5 min) — not recorded yet, see *Pending*
+- [x] demo video (1–5 min) — 88 s, [in this branch](https://github.com/lsm571551/community-projects/blob/dev-lsm571551/apps/runbook-router/docs/demo/runbook-router-demo.mp4) · [Google Drive](https://drive.google.com/file/d/1OT7qijDgGjyjI9Ss4ksl2jeMmxNKhVCf/view) (1080p, English narration + captions)
 - [x] `docs/BUILDING_BLOCKS_TESTED.md` (unused blocks marked as not used)
 - [x] `docs/WHAT_WE_LEARNED.md`
 - [x] `docs/FINDINGS.md` with #811 / #1021 cited and a live-model finding (F6)
@@ -108,8 +112,9 @@ pytest -q                                              # 112 tests, offline
 
 ## Pending (before the 2026-12-19 16:59 KST deadline)
 
-- Demo video: the cue sheet and the exact commands are in `docs/DEMO.md`; the
-  recording will be linked here as soon as it is uploaded. No number in this PR
-  depends on the video.
+- Demo video: recorded and linked above (88 s, 2026-12-18). `docs/DEMO.md` keeps the
+  full cue sheet and the exact commands if a longer cut is ever wanted. No number in
+  this PR depends on the video.
 - On a winning entry the `$COR` payout wallet and KYC are provided by the account
   holder (`@lsm571551`) in person; nothing wallet-related is stored in this PR.
+
