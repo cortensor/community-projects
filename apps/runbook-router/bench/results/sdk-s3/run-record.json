@@ -1,0 +1,94 @@
+{
+  "answer": {
+    "status": "insufficient_runbook",
+    "steps": [],
+    "citations": [],
+    "missing": [
+      "the model reply could not be used (schema_error: [{'type': 'json_invalid', 'loc': (), 'msg': 'Invalid JSON: expected value at line 1 column 2', 'input': '[act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.', 'ctx': {'error': 'expected value at line 1 column 2'}, 'url': 'https://errors.pydantic.dev/2.14/v/json_invalid'}])"
+    ],
+    "confidence": "low"
+  },
+  "validation": {
+    "reasons": [],
+    "downgraded": false,
+    "checked_citations": 0,
+    "valid_citations": 0
+  },
+  "trace": {
+    "question": "Our Postgres pool usage is at 87% and the app logs say 'too many clients already'. What now?",
+    "backend": "openminion-agent",
+    "route": [
+      {
+        "skill_id": "rb_02_db_pool_exhaustion",
+        "score": 19.0619,
+        "matched": [
+          "postgres",
+          "postgre",
+          "pool",
+          "usage",
+          "log",
+          "say"
+        ]
+      },
+      {
+        "skill_id": "rb_01_payment_webhook_500",
+        "score": 9.9484,
+        "matched": [
+          "pool",
+          "log",
+          "too",
+          "many",
+          "clients",
+          "client"
+        ]
+      }
+    ],
+    "capsule": {
+      "skills": [
+        "rb_02_db_pool_exhaustion",
+        "rb_01_payment_webhook_500"
+      ],
+      "chars": 4286,
+      "max_chars": 6000,
+      "truncated": [],
+      "capsules": [
+        {
+          "skill_id": "rb_02_db_pool_exhaustion",
+          "version": "99533d0ee39d49c3618f25acce4d2647494b950803869aaa14a1b12b999efac5",
+          "chars_total": 1695,
+          "chars_included": 1695,
+          "truncated": false,
+          "marker_start_present": true,
+          "marker_end_present": true
+        },
+        {
+          "skill_id": "rb_01_payment_webhook_500",
+          "version": "8903c25473c2649b1e47edbab31330333f75283ea351d7c3ce32ead05ee27bf7",
+          "chars_total": 2493,
+          "chars_included": 2493,
+          "truncated": false,
+          "marker_start_present": true,
+          "marker_end_present": true
+        }
+      ]
+    },
+    "validator_reasons": [],
+    "downgraded": false,
+    "latency_ms": 7401,
+    "session_id": "rr-cli",
+    "run_id": "",
+    "markers_seen": [
+      "RB-02S",
+      "RB-02E",
+      "RB-01S",
+      "RB-01E"
+    ],
+    "parse_error": "schema_error: [{'type': 'json_invalid', 'loc': (), 'msg': 'Invalid JSON: expected value at line 1 column 2', 'input': '[act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.', 'ctx': {'error': 'expected value at line 1 column 2'}, 'url': 'https://errors.pydantic.dev/2.14/v/json_invalid'}]",
+    "refused_by": "",
+    "instructions_chars": 454,
+    "prompt_chars": 4890,
+    "termination_reason": "",
+    "backend_error": "AgentOutputValidationError: Reply did not validate against Answer: 1 validation error for Answer\n  Invalid JSON: expected value at line 1 column 1 [type=json_invalid, input_value='openminion: [act] closur...side effects may exist.', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_inval",
+    "raw_reply": "openminion: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist."
+  }
+}

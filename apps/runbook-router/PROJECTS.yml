@@ -1,0 +1,46 @@
+- name: runbook-router
+  category: apps
+  owner: "@lsm571551"
+  collaborators: []
+  status: active
+  created: 2026-12-13
+  version: v0.1.0
+  tags: [openminion, skills, retrieval, citations, oncall, runbooks]
+  slug: runbook-router
+  license: MIT
+  summary: >-
+    Cited answers from a team's own runbooks, or an honest refusal. Runbooks are
+    ingested as OpenMinion skills; answers must quote a heading and a sentence that a
+    deterministic validator can find in the cited version.
+  hackathon: cortensor-hackathon-5
+  sdk:
+    package: openminion
+    pin: 0.1.25
+    python: ">=3.11"
+    blocks:
+      - skills
+      - agent
+      - tools
+      - permissions
+      - sessions
+      - diagnostics
+  entrypoints:
+    cli: runbook-router
+    app: src/runbook_router/cli.py
+    demo: docs/DEMO.md
+  dataset:
+    path: bench/eval_dataset.json
+    items: 26
+    conditions: [s3, s8, s20]
+  testing:
+    command: pytest -q
+    offline: true
+    count: 112
+  docs:
+    findings: docs/FINDINGS.md
+    building_blocks: docs/BUILDING_BLOCKS_TESTED.md
+    learned: docs/WHAT_WE_LEARNED.md
+    workflow: docs/SDK_WORKFLOW.md
+  notes:
+    - The runbooks in runbooks/ are demo fixtures, not real company documentation.
+    - Live-model results come from a free-tier Gemini model over its OpenAI-compatible endpoint; both passes are committed.

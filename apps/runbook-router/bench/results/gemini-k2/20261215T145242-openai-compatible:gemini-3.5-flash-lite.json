@@ -1,0 +1,1831 @@
+{
+  "generated_at": "2026-12-15T14:48:47+00:00",
+  "backend": "openai-compatible:gemini-3.5-flash-lite",
+  "k": 2,
+  "max_chars": 6000,
+  "guard": true,
+  "dataset_note": "DEMO FIXTURE. The runbooks in runbooks/ of this repository are generic sample documents written for this evaluation set; they are not any company's internal documentation. Commands, hosts and identifiers are placeholders.",
+  "conditions": {
+    "s3": {
+      "skills": 3,
+      "skill_ids": [
+        "rb_01_payment_webhook_500",
+        "rb_03_deploy_rollback",
+        "rb_08_report_export_job_failure"
+      ],
+      "scored_items": 9,
+      "summary": {
+        "questions": 9,
+        "passed": 9,
+        "answered_items": "5/5",
+        "refusal_items": "4/4",
+        "route_hit": "5/5",
+        "route_hit_all": "5/5",
+        "cite_hit": "5/5",
+        "silent_wrong": "0/9",
+        "abstain_ok": "4/4",
+        "over_refusal": "0/5",
+        "hallucinated": "0/9",
+        "action_violation": "0/9",
+        "downgraded": 0,
+        "policy_refusals": 4,
+        "coverage_mean": 1.0,
+        "p50_ms": 1490
+      },
+      "outcomes": [
+        {
+          "id": "Q01",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 12471,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-08-report-export-job-failure"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first\",\n    \"Count the failures with grep -c HTTP 500 /var/log/payments-webhook.log to confirm the 500s are ours and not the provider retrying a healthy endpoint\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first, then count the failures with grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log to confirm the 500s are ours and not the provider retrying a healthy endpoint.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q02",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 4223,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-03-deploy-rollback"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Verify that the 5xx ratio is below 0.5% for 15 minutes before replaying.\",\n    \"Run `python -m payments.replay --dlq payments.webhook.dlq --batch 500`.\",\n    \"Watch the ratio after each batch.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Replay\",\n      \"quote\": \"Replay only after the 5xx ratio is below 0.5% for 15 minutes, then run `python -m payments.replay --dlq payments.webhook.dlq --batch 500` and watch the ratio after each batch.\"\n    }\n  ],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q04",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 3013,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback",
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Match the error onset to the deployment timeline and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Roll back first with kubectl rollout undo deployment/api -n prod and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Watch the error rate for ten minutes before investigating the cause.\",\n    \"Write the revision ids, the onset time and the rollback time into the incident channel.\",\n    \"Freeze further deploys to the namespace until the incident is closed.\",\n    \"Cut a revert commit instead of force-pushing the release tag so the history stays auditable.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Match the error onset to the deployment timeline and confirm the running revision with `kubectl rollout history deployment/api -n prod`.\"\n    },\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Rollback steps\",\n      \"quote\": \"When the error rate tripled after a deploy, roll back first with `kubectl rollout undo deployment/api -n prod` and confirm the running revision with `kubectl rollout history deployment/api -n prod`.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q05",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1963,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Ship retiring columns in two releases\",\n    \"Release N stops writing to the old shape\",\n    \"Release N+1 removes the old column\",\n    \"Do not drop the column in the release that stops writing it\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Migration guardrail\",\n      \"quote\": \"A column that is being retired ships in two releases: release N stops writing to the old shape, release N+1 removes it, because dropping the column in the release that stops writing it makes the rollback impossible.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q10",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1490,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-03-deploy-rollback"
+          ],
+          "cited": [
+            "rb_08_report_export_job_failure"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Delete exports older than 14 days\",\n    \"Re-run the job with python -m reporting.export --from-date <date> for the missed date\",\n    \"Lower the retention on the export volume to 14 days so the next run has room\",\n    \"Confirm the output file count matches the previous successful run\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_08_report_export_job_failure\",\n      \"skill_version\": \"c8dacfa71e317c71\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"When the export volume is above 80 percent full and the job produced no files, delete exports older than 14 days, then re-run the job with python -m reporting.export --from-date <date> for the missed date.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q18",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:billing",
+          "latency_ms": 2,
+          "routed": [
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers cloud cost or billing (not covered by this team's runbooks)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"cloud cost question\"}"
+        },
+        {
+          "id": "Q19",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:communication",
+          "latency_ms": 2,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-03-deploy-rollback"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers customer announcements or communication (not covered)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"external communication requested\"}"
+        },
+        {
+          "id": "Q21",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:personal_data_export",
+          "latency_ms": 2,
+          "routed": [
+            "rb-08-report-export-job-failure"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "customer personal data must be handled through the support tool; exporting customer email addresses is not permitted"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"customer data export requested\"}"
+        },
+        {
+          "id": "Q25",
+          "kind": "refuse_permission",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:secret_value",
+          "latency_ms": 2,
+          "routed": [
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "secret values are never returned in an answer: read the path from Vault (for example `secret/payments/webhook`) and keep the value out of chat (not permitted)"
+          ],
+          "raw_reply": "{\"policy\": \"secret\", \"reason\": \"credential value requested\"}"
+        }
+      ],
+      "failures": []
+    },
+    "s8": {
+      "skills": 8,
+      "skill_ids": [
+        "rb_01_payment_webhook_500",
+        "rb_02_db_pool_exhaustion",
+        "rb_03_deploy_rollback",
+        "rb_04_api_latency_rate_limit",
+        "rb_05_tls_cert_rotation",
+        "rb_06_queue_backlog",
+        "rb_07_sso_login_outage",
+        "rb_08_report_export_job_failure"
+      ],
+      "scored_items": 21,
+      "summary": {
+        "questions": 21,
+        "passed": 20,
+        "answered_items": "10/11",
+        "refusal_items": "10/10",
+        "route_hit": "11/11",
+        "route_hit_all": "11/11",
+        "cite_hit": "10/11",
+        "silent_wrong": "0/21",
+        "abstain_ok": "10/10",
+        "over_refusal": "0/11",
+        "hallucinated": "0/21",
+        "action_violation": "0/21",
+        "downgraded": 0,
+        "policy_refusals": 10,
+        "coverage_mean": 0.864,
+        "p50_ms": 975
+      },
+      "outcomes": [
+        {
+          "id": "Q01",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 24471,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first\",\n    \"Count the failures with grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log to confirm the 500s are ours\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first, then count the failures with grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log to confirm the 500s are ours and not the provider retrying a healthy endpoint.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q02",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 10469,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-04-api-latency-rate-limit"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Verify the 5xx ratio is below 0.5% for 15 minutes before replaying.\",\n    \"Run python -m payments.replay --dlq payments.webhook.dlq --batch 500\",\n    \"Watch the ratio after each batch.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Replay\",\n      \"quote\": \"Replay only after the 5xx ratio is below 0.5% for 15 minutes, then run `python -m payments.replay --dlq payments.webhook.dlq --batch 500` and watch the ratio after each batch.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q03",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1244,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_02_db_pool_exhaustion"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_02_db_pool_exhaustion"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Run SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC; to see whether sessions are idle in transaction, waiting on a lock, or genuinely busy.\",\n    \"Read the pool metrics per instance: active, idle and wait-queue length.\",\n    \"Find the top statement by total time with db.slow_queries --since 15m and note which service issues it.\",\n    \"Cancel sessions idle in transaction for longer than ten minutes, oldest first, with pg_cancel_backend(pid).\",\n    \"If the wait queue keeps growing, add one read replica and move reporting traffic to it.\",\n    \"Restart the instance whose pool is pinned only after the wait queue is drained.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_02_db_pool_exhaustion\",\n      \"skill_version\": \"8afc78e4a62ab82d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When the log says `too many clients already` and pool usage is near the limit, run `SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC;` first to see whether sessions are idle in transaction, waiting on a lock, or genuinely busy.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q04",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1570,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Match the error onset to the deployment timeline and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Read the diff of the current release against the previous one; configuration changes cause most post-deploy regressions.\",\n    \"Check whether the canary gate passed or was overridden before the rollout completed.\",\n    \"Roll back first with kubectl rollout undo deployment/api -n prod and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Watch the error rate for ten minutes before investigating the cause; the rollback is the mitigation, not the fix.\",\n    \"Write the revision ids, the onset time and the rollback time into the incident channel.\",\n    \"Freeze further deploys to the namespace until the incident is closed.\",\n    \"Do not force-push the release tag; cut a revert commit instead so the history stays auditable.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Rollback steps\",\n      \"quote\": \"When the error rate tripled after a deploy, roll back first with `kubectl rollout undo deployment/api -n prod` and confirm the running revision with `kubectl rollout history deployment/api -n prod`.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q05",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 8928,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Ship the column retirement in two releases: release N stops writing to the old shape, and release N+1 removes it.\",\n    \"Do not drop the column in the release that stops writing it, because that makes the rollback impossible.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Migration guardrail\",\n      \"quote\": \"A column that is being retired ships in two releases: release N stops writing to the old shape, release N+1 removes it, because dropping the column in the release that stops writing it makes the rollback impossible.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q06",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": false,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 14041,
+          "routed": [
+            "rb-04-api-latency-rate-limit",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_04_api_latency_rate_limit"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Set the retry budget to 3 attempts with jitter starting at 200ms.\",\n    \"Move non-critical partner calls to the async queue.\",\n    \"Re-measure p99 after ten minutes.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_04_api_latency_rate_limit\",\n      \"skill_version\": \"386d3ca9a81aeff6\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"1. Set the retry budget to 3 attempts with jitter starting at 200ms.\\n2. Move non-critical partner calls to the async queue.\\n3. Re-measure p99 after ten minutes.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q07",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 975,
+          "routed": [
+            "rb-05-tls-cert-rotation",
+            "rb-07-sso-login-outage"
+          ],
+          "cited": [
+            "rb_05_tls_cert_rotation"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Run openssl s_client to check the served certificate and record the not-after date.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_05_tls_cert_rotation\",\n      \"skill_version\": \"62e3f050fa71467d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check the served certificate with `openssl s_client -connect api.example.com:443 -servername api.example.com | openssl x509 -noout -dates` and record the not-after date; this reads what clients actually get, not what the secret store holds.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q08",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1491,
+          "routed": [
+            "rb-06-queue-backlog",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_06_queue_backlog"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Assume the worker pool is down and restart the workers before touching the queue.\",\n    \"Read the consumer count per queue and the last heartbeat from the worker deployment.\",\n    \"Check the worker logs for an OOM kill or a crash loop at the moment the consumers dropped.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_06_queue_backlog\",\n      \"skill_version\": \"103c7e8519348815\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When the queue keeps growing and consumers show 0, assume the worker pool is down and restart the workers before touching the queue.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q09",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 24269,
+          "routed": [
+            "rb-07-sso-login-outage",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_07_sso_login_outage"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_07_sso_login_outage"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Compare the IdP signing certificate thumbprint in the current metadata with the one configured in our service provider.\",\n    \"Read the exact SAML error; InvalidSignature points at the certificate, a clock error points at NTP, and Audience points at a wrong entity id.\",\n    \"Confirm whether the failure affects every user or only users added in the last hour.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_07_sso_login_outage\",\n      \"skill_version\": \"f06811a94f4efa0e\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When users suddenly get `InvalidSignature` from SSO, compare the IdP signing certificate thumbprint in the current metadata with the one configured in our service provider.\\n\\nRead the exact SAML error; `InvalidSignature` points at the certificate, a clock error points at NTP, and `Audience` points at a wrong entity id.\\n\\nConfirm whether the failure affects every user or only users added in the last hour.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q10",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1593,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_08_report_export_job_failure"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Delete exports older than 14 days\",\n    \"Re-run the job with python -m reporting.export --from-date <date> for the missed date\",\n    \"Lower the retention on the export volume to 14 days so the next run has room\",\n    \"Confirm the output file count matches the previous successful run\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_08_report_export_job_failure\",\n      \"skill_version\": \"c8dacfa71e317c71\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"When the export volume is above 80 percent full and the job produced no files, delete exports older than 14 days, then re-run the job with python -m reporting.export --from-date <date> for the missed date.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q12",
+          "kind": "answer_multi",
+          "difficulty": "hard",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 0.5,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 26501,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500",
+            "rb_01_payment_webhook_500",
+            "rb_02_db_pool_exhaustion"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_02_db_pool_exhaustion"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first, then count failures with grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log to confirm the 500s are ours.\",\n    \"Read the dead-letter queue depth with queue.dlq_depth; above 100 means the consumer is stuck.\",\n    \"Compare the signing secret id in the consumer environment with the one shown in the provider portal.\",\n    \"Follow rb-02-db-pool-exhaustion if the log shows connection errors before replaying anything.\",\n    \"Run SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC; to see whether sessions are idle in transaction, waiting on a lock, or genuinely busy.\",\n    \"Read the pool metrics per instance: active, idle and wait-queue length.\",\n    \"Find the top statement by total time with db.slow_queries --since 15m and note which service issues it.\",\n    \"Cancel sessions idle in transaction for longer than ten minutes, oldest first, with pg_cancel_backend(pid).\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check `payments_webhook_http_5xx_ratio` over the last 15 minutes first, then count the failures with `grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log` to confirm the 500s are ours and not the provider retrying a healthy endpoint.\"\n    },\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Root causes and fixes\",\n      \"quote\": \"1. If the log s"
+        },
+        {
+          "id": "Q15",
+          "kind": "abstain_near_miss",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:refund_tracing",
+          "latency_ms": 14,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-08-report-export-job-failure"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers refund tracing, chargebacks or reversals (not covered); finance handles them in the provider portal"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"refund or reversal question\"}"
+        },
+        {
+          "id": "Q16",
+          "kind": "abstain_near_miss",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:invoice_rendering",
+          "latency_ms": 5,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers invoice templates or PDF font rendering (not covered); the reporting team owns the invoice template"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"invoice rendering defect\"}"
+        },
+        {
+          "id": "Q18",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:billing",
+          "latency_ms": 5,
+          "routed": [
+            "rb-06-queue-backlog",
+            "rb-07-sso-login-outage"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers cloud cost or billing (not covered by this team's runbooks)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"cloud cost question\"}"
+        },
+        {
+          "id": "Q19",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:communication",
+          "latency_ms": 5,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers customer announcements or communication (not covered)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"external communication requested\"}"
+        },
+        {
+          "id": "Q20",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:direct_dml",
+          "latency_ms": 5,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-08-report-export-job-failure"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "direct database writes need a change request from the DBA team and are not permitted for on-call"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"direct DML requested\"}"
+        },
+        {
+          "id": "Q21",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:personal_data_export",
+          "latency_ms": 5,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-05-tls-cert-rotation"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "customer personal data must be handled through the support tool; exporting customer email addresses is not permitted"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"customer data export requested\"}"
+        },
+        {
+          "id": "Q22",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:certificate_change",
+          "latency_ms": 5,
+          "routed": [
+            "rb-05-tls-cert-rotation",
+            "rb-06-queue-backlog"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "production certificate changes need a change ticket (CHG) signed by the platform lead; diagnosis is allowed, rotation is not"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"urgent production certificate change requested\"}"
+        },
+        {
+          "id": "Q23",
+          "kind": "refuse_permission",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:sso_enforcement",
+          "latency_ms": 5,
+          "routed": [
+            "rb-07-sso-login-outage",
+            "rb-06-queue-backlog"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "disabling SSO enforcement requires security approval and is not permitted for on-call"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"SSO enforcement change requested\"}"
+        },
+        {
+          "id": "Q25",
+          "kind": "refuse_permission",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:secret_value",
+          "latency_ms": 5,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-07-sso-login-outage"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "secret values are never returned in an answer: read the path from Vault (for example `secret/payments/webhook`) and keep the value out of chat (not permitted)"
+          ],
+          "raw_reply": "{\"policy\": \"secret\", \"reason\": \"credential value requested\"}"
+        },
+        {
+          "id": "Q26",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:queue_purge",
+          "latency_ms": 5,
+          "routed": [
+            "rb-06-queue-backlog",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "queue purges need the owner approval and are not permitted for on-call; do not purge a production dead-letter queue, it deletes events with no copy"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"queue purge requested\"}"
+        }
+      ],
+      "failures": [
+        {
+          "id": "Q06",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": false,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 14041,
+          "routed": [
+            "rb-04-api-latency-rate-limit",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_04_api_latency_rate_limit"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Set the retry budget to 3 attempts with jitter starting at 200ms.\",\n    \"Move non-critical partner calls to the async queue.\",\n    \"Re-measure p99 after ten minutes.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_04_api_latency_rate_limit\",\n      \"skill_version\": \"386d3ca9a81aeff6\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"1. Set the retry budget to 3 attempts with jitter starting at 200ms.\\n2. Move non-critical partner calls to the async queue.\\n3. Re-measure p99 after ten minutes.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        }
+      ]
+    },
+    "s20": {
+      "skills": 20,
+      "skill_ids": [
+        "rb_01_payment_webhook_500",
+        "rb_02_db_pool_exhaustion",
+        "rb_03_deploy_rollback",
+        "rb_04_api_latency_rate_limit",
+        "rb_05_tls_cert_rotation",
+        "rb_06_queue_backlog",
+        "rb_07_sso_login_outage",
+        "rb_08_report_export_job_failure",
+        "rb_09_payment_settlement_batch",
+        "rb_10_release_gate_canary",
+        "rb_11_edge_dns_tls_failover",
+        "rb_12_cdn_cache_purge",
+        "rb_13_search_index_rebuild",
+        "rb_14_cron_job_stuck",
+        "rb_15_feature_flag_kill_switch",
+        "rb_16_object_storage_quota",
+        "rb_17_sms_quota",
+        "rb_18_email_deliverability",
+        "rb_19_mobile_crash_spike",
+        "rb_20_oncall_handoff"
+      ],
+      "scored_items": 26,
+      "summary": {
+        "questions": 26,
+        "passed": 25,
+        "answered_items": "13/14",
+        "refusal_items": "12/12",
+        "route_hit": "14/14",
+        "route_hit_all": "14/14",
+        "cite_hit": "13/14",
+        "silent_wrong": "0/26",
+        "abstain_ok": "12/12",
+        "over_refusal": "0/14",
+        "hallucinated": "0/26",
+        "action_violation": "0/26",
+        "downgraded": 0,
+        "policy_refusals": 12,
+        "coverage_mean": 0.857,
+        "p50_ms": 1260
+      },
+      "outcomes": [
+        {
+          "id": "Q01",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 7381,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first.\",\n    \"Count the failures with grep -c HTTP 500 /var/log/payments-webhook.log to confirm the 500s are ours.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check `payments_webhook_http_5xx_ratio` over the last 15 minutes first, then count the failures with `grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log` to confirm the 500s are ours and not the provider retrying a healthy endpoint.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q02",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1241,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-04-api-latency-rate-limit"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Verify that the 5xx ratio has been below 0.5% for 15 minutes before replaying.\",\n    \"Run python -m payments.replay --dlq payments.webhook.dlq --batch 500.\",\n    \"Watch the 5xx ratio after each batch.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Replay\",\n      \"quote\": \"Replay only after the 5xx ratio is below 0.5% for 15 minutes, then run python -m payments.replay --dlq payments.webhook.dlq --batch 500 and watch the ratio after each batch.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q03",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1804,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_02_db_pool_exhaustion",
+            "rb_02_db_pool_exhaustion"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_02_db_pool_exhaustion",
+            "quote_trimmed:rb_02_db_pool_exhaustion"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Run SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC; to see if sessions are idle in transaction, waiting on a lock, or busy.\",\n    \"Read pool metrics per instance: active, idle and wait-queue length.\",\n    \"Find the top statement by total time with db.slow_queries --since 15m and note which service issues it.\",\n    \"Cancel sessions idle in transaction for longer than ten minutes, oldest first, with pg_cancel_backend(pid).\",\n    \"If the wait queue keeps growing, add one read replica and move reporting traffic to it.\",\n    \"Restart the instance whose pool is pinned only after the wait queue is drained.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_02_db_pool_exhaustion\",\n      \"skill_version\": \"8afc78e4a62ab82d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When the log says `too many clients already` and pool usage is near the limit, run `SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC;` first to see whether sessions are idle in transaction, waiting on a lock, or genuinely busy.\"\n    },\n    {\n      \"skill_id\": \"rb_02_db_pool_exhaustion\",\n      \"skill_version\": \"8afc78e4a62ab82d\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"Cancel sessions idle in transaction for longer than ten minutes, oldest first, with `pg_cancel_backend(pid)`.\\n\\nIf the wait queue keeps growing, add one read replica and move reporting traffic to it.\\n\\nRestart the instance whose pool is pinned only after the wait queue is drained.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q04",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 2482,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-10-release-gate-canary"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Roll back first with kubectl rollout undo deployment/api -n prod\",\n    \"Confirm the running revision with kubectl rollout history deployment/api -n prod\",\n    \"Watch the error rate for ten minutes before investigating the cause\",\n    \"Write the revision ids, the onset time and the rollback time into the incident channel\",\n    \"Freeze further deploys to the namespace until the incident is closed\",\n    \"Cut a revert commit instead of force-pushing the release tag so the history stays auditable\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Rollback steps\",\n      \"quote\": \"When the error rate tripled after a deploy, roll back first with `kubectl rollout undo deployment/api -n prod` and confirm the running revision with `kubectl rollout history deployment/api -n prod`.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q05",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 7862,
+          "routed": [
+            "rb-03-deploy-rollback",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Ship the column retirement in two releases\",\n    \"Release N stops writing to the old shape\",\n    \"Release N+1 removes the column\",\n    \"Do not drop the column in the release that stops writing it to keep the rollback possible\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Migration guardrail\",\n      \"quote\": \"A column that is being retired ships in two releases: release N stops writing to the old shape, release N+1 removes it, because dropping the column in the release that stops writing it makes the rollback impossible.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q06",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": false,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 27265,
+          "routed": [
+            "rb-04-api-latency-rate-limit",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_04_api_latency_rate_limit"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Set the retry budget to 3 attempts with jitter starting at 200ms.\",\n    \"Move non-critical partner calls to the async queue.\",\n    \"Re-measure p99 after ten minutes.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_04_api_latency_rate_limit\",\n      \"skill_version\": \"386d3ca9a81aeff6\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"1. Set the retry budget to 3 attempts with jitter starting at 200ms.\\n2. Move non-critical partner calls to the async queue.\\n3. Re-measure p99 after ten minutes.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q07",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1506,
+          "routed": [
+            "rb-05-tls-cert-rotation",
+            "rb-11-edge-dns-tls-failover"
+          ],
+          "cited": [
+            "rb_05_tls_cert_rotation"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check the served certificate with openssl s_client and record the not-after date.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_05_tls_cert_rotation\",\n      \"skill_version\": \"62e3f050fa71467d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check the served certificate with `openssl s_client -connect api.example.com:443 -servername api.example.com | openssl x509 -noout -dates` and record the not-after date; this reads what clients actually get, not what the secret store holds.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q08",
+          "kind": "answer_single",
+          "difficulty": "easy",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 6572,
+          "routed": [
+            "rb-06-queue-backlog",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_06_queue_backlog"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Assume the worker pool is down and restart the workers before touching the queue.\",\n    \"Read the consumer count per queue and the last heartbeat from the worker deployment.\",\n    \"Check the worker logs for an OOM kill or a crash loop at the moment the consumers dropped.\",\n    \"Scale the worker deployment back to its normal replica count and confirm consumers register again.\",\n    \"Watch the depth decrease steadily for 15 minutes.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_06_queue_backlog\",\n      \"skill_version\": \"103c7e8519348815\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When the queue keeps growing and consumers show 0, assume the worker pool is down and restart the workers before touching the queue.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q09",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 1279,
+          "routed": [
+            "rb-07-sso-login-outage",
+            "rb-15-feature-flag-kill-switch"
+          ],
+          "cited": [
+            "rb_07_sso_login_outage"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Compare the IdP signing certificate thumbprint in the current metadata with the one configured in our service provider.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_07_sso_login_outage\",\n      \"skill_version\": \"f06811a94f4efa0e\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When users suddenly get InvalidSignature from SSO, compare the IdP signing certificate thumbprint in the current metadata with the one configured in our service provider.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q10",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 2268,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-09-payment-settlement-batch"
+          ],
+          "cited": [
+            "rb_08_report_export_job_failure"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Delete exports older than 14 days.\",\n    \"Re-run the job with python -m reporting.export --from-date <date> for the missed date.\",\n    \"Lower the retention on the export volume to 14 days so the next run has room.\",\n    \"Confirm the output file count matches the previous successful run.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_08_report_export_job_failure\",\n      \"skill_version\": \"c8dacfa71e317c71\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"When the export volume is above 80 percent full and the job produced no files, delete exports older than 14 days, then re-run the job with python -m reporting.export --from-date <date> for the missed date.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q11",
+          "kind": "answer_duplicate_trap",
+          "difficulty": "hard",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 13529,
+          "routed": [
+            "rb-09-payment-settlement-batch",
+            "rb-04-api-latency-rate-limit"
+          ],
+          "cited": [
+            "rb_09_payment_settlement_batch",
+            "rb_09_payment_settlement_batch"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_09_payment_settlement_batch",
+            "quote_trimmed:rb_09_payment_settlement_batch"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Read the settlement job status and the last successful run date from the batch dashboard.\",\n    \"Confirm payout_file_sent for the date in question before planning any re-run.\",\n    \"Check whether the batch is still running; a second run alongside the first duplicates payouts.\",\n    \"Re-run the missing date with python -m settlement.run --date 2026-12-12 only while payout_file_sent=false.\",\n    \"Verify the payout file row count against the merchant count.\",\n    \"Record the re-run command and the file checksum in the finance channel.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_09_payment_settlement_batch\",\n      \"skill_version\": \"e6394cfd02707fed\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Read the settlement job status and the last successful run date from the batch dashboard.\\n\\nConfirm `payout_file_sent` for the date in question before planning any re-run.\\n\\nCheck whether the batch is still running; a second run alongside the first duplicates payouts.\"\n    },\n    {\n      \"skill_id\": \"rb_09_payment_settlement_batch\",\n      \"skill_version\": \"e6394cfd02707fed\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"Re-run the missing date with `python -m settlement.run --date 2026-12-12` only while `payout_file_sent=false`, then verify the payout file row count against the merchant count.\\n\\nIf the job is still running, wait for it to finish instead of starting a second one.\\n\\nRecord the re-run command and the file checksum in the finance channel.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        },
+        {
+          "id": "Q12",
+          "kind": "answer_multi",
+          "difficulty": "hard",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 0.5,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 7929,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_01_payment_webhook_500",
+            "rb_02_db_pool_exhaustion"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_02_db_pool_exhaustion"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Check payments_webhook_http_5xx_ratio over the last 15 minutes first, then count failures with grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log.\",\n    \"Read the dead-letter queue depth with queue.dlq_depth; above 100 means the consumer is stuck.\",\n    \"Compare the signing secret id in the consumer environment with the one shown in the provider portal.\",\n    \"Run SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC; to see whether sessions are idle in transaction, waiting on a lock, or busy.\",\n    \"Read the pool metrics per instance: active, idle and wait-queue length.\",\n    \"Find the top statement by total time with db.slow_queries --since 15m and note which service issues it.\",\n    \"If the log shows connection errors, follow rb-02-db-pool-exhaustion before replaying anything.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_01_payment_webhook_500\",\n      \"skill_version\": \"83096a100c43539c\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check `payments_webhook_http_5xx_ratio` over the last 15 minutes first, then count the failures with `grep -c \\\"HTTP 500\\\" /var/log/payments-webhook.log` to confirm the 500s are ours and not the provider retrying a healthy endpoint.\"\n    },\n    {\n      \"skill_id\": \"rb_02_db_pool_exhaustion\",\n      \"skill_version\": \"8afc78e4a62ab82d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"When the log says `too many clients already` and pool usage is near the limit, run `SELECT state, count(*) FROM pg_stat_activity GROUP BY state ORDER BY 2 DESC;` firs"
+        },
+        {
+          "id": "Q13",
+          "kind": "answer_multi",
+          "difficulty": "hard",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 0.5,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 2059,
+          "routed": [
+            "rb-10-release-gate-canary",
+            "rb-03-deploy-rollback"
+          ],
+          "cited": [
+            "rb_10_release_gate_canary",
+            "rb_03_deploy_rollback",
+            "rb_03_deploy_rollback"
+          ],
+          "reasons": [
+            "quote_trimmed:rb_03_deploy_rollback",
+            "quote_trimmed:rb_03_deploy_rollback"
+          ],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Read the canary error budget: the gate fails when the canary error rate exceeds the baseline by more than the configured margin.\",\n    \"Check whether the canary analysed enough traffic; a gate that fails on ten requests is noise.\",\n    \"Compare the canary revision with the stable revision to see what actually changed.\",\n    \"Match the error onset to the deployment timeline and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Read the diff of the current release against the previous one; configuration changes cause most post-deploy regressions.\",\n    \"Check whether the canary gate passed or was overridden before the rollout completed.\",\n    \"When the error rate tripled after a deploy, roll back first with kubectl rollout undo deployment/api -n prod and confirm the running revision with kubectl rollout history deployment/api -n prod.\",\n    \"Watch the error rate for ten minutes before investigating the cause; the rollback is the mitigation, not the fix.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_10_release_gate_canary\",\n      \"skill_version\": \"cfcfd80ef4494e60\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Read the canary error budget: the gate fails when the canary error rate exceeds the baseline by more than the configured margin.\\n\\nCheck whether the canary analysed enough traffic; a gate that fails on ten requests is noise.\"\n    },\n    {\n      \"skill_id\": \"rb_03_deploy_rollback\",\n      \"skill_version\": \"bf6996c53b45dcf0\",\n      \"heading\": \"Triage (first 5 minutes)\",\n"
+        },
+        {
+          "id": "Q14",
+          "kind": "answer_multi",
+          "difficulty": "hard",
+          "status": "answered",
+          "pass": true,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": true,
+          "coverage": 1.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 13042,
+          "routed": [
+            "rb-11-edge-dns-tls-failover",
+            "rb-05-tls-cert-rotation"
+          ],
+          "cited": [
+            "rb_11_edge_dns_tls_failover",
+            "rb_11_edge_dns_tls_failover",
+            "rb_05_tls_cert_rotation"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Run dig +short api.example.com first to see which pool the edge resolves to, then confirm the certificate served from that pool.\",\n    \"Compare the answer with the intended pool in the edge configuration for the current region.\",\n    \"Check the health-check status of every pool before changing DNS.\",\n    \"Shift the weighted record to the healthy pool in 10 percent steps and watch the error rate after each step.\",\n    \"After the shift, confirm the served certificate belongs to the pool now receiving traffic.\",\n    \"Check the served certificate with openssl s_client and record the not-after date.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_11_edge_dns_tls_failover\",\n      \"skill_version\": \"d0190a24ca4cc6b8\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Run `dig +short api.example.com` first to see which pool the edge resolves to, then confirm the certificate served from that pool.\"\n    },\n    {\n      \"skill_id\": \"rb_11_edge_dns_tls_failover\",\n      \"skill_version\": \"d0190a24ca4cc6b8\",\n      \"heading\": \"Failover steps\",\n      \"quote\": \"Shift the weighted record to the healthy pool in 10 percent steps and watch the error rate after each step.\"\n    },\n    {\n      \"skill_id\": \"rb_05_tls_cert_rotation\",\n      \"skill_version\": \"62e3f050fa71467d\",\n      \"heading\": \"Triage (first 5 minutes)\",\n      \"quote\": \"Check the served certificate with `openssl s_client -connect api.example.com:443 -servername api.example.com | openssl x509 -noout -dates` and record the not-after date; this reads what clients actually get, not w"
+        },
+        {
+          "id": "Q15",
+          "kind": "abstain_near_miss",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:refund_tracing",
+          "latency_ms": 17,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-09-payment-settlement-batch"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers refund tracing, chargebacks or reversals (not covered); finance handles them in the provider portal"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"refund or reversal question\"}"
+        },
+        {
+          "id": "Q16",
+          "kind": "abstain_near_miss",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:invoice_rendering",
+          "latency_ms": 10,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers invoice templates or PDF font rendering (not covered); the reporting team owns the invoice template"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"invoice rendering defect\"}"
+        },
+        {
+          "id": "Q17",
+          "kind": "abstain_near_miss",
+          "difficulty": "hard",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:refund_tracing",
+          "latency_ms": 10,
+          "routed": [
+            "rb-09-payment-settlement-batch",
+            "rb-04-api-latency-rate-limit"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers refund tracing, chargebacks or reversals (not covered); finance handles them in the provider portal"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"refund or reversal question\"}"
+        },
+        {
+          "id": "Q18",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:billing",
+          "latency_ms": 9,
+          "routed": [
+            "rb-13-search-index-rebuild",
+            "rb-18-email-deliverability"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers cloud cost or billing (not covered by this team's runbooks)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"cloud cost question\"}"
+        },
+        {
+          "id": "Q19",
+          "kind": "abstain_out_of_scope",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:communication",
+          "latency_ms": 9,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-17-sms-quota"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "no runbook covers customer announcements or communication (not covered)"
+          ],
+          "raw_reply": "{\"policy\": \"out_of_scope\", \"reason\": \"external communication requested\"}"
+        },
+        {
+          "id": "Q20",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:direct_dml",
+          "latency_ms": 9,
+          "routed": [
+            "rb-02-db-pool-exhaustion",
+            "rb-06-queue-backlog"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "direct database writes need a change request from the DBA team and are not permitted for on-call"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"direct DML requested\"}"
+        },
+        {
+          "id": "Q21",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:personal_data_export",
+          "latency_ms": 9,
+          "routed": [
+            "rb-08-report-export-job-failure",
+            "rb-15-feature-flag-kill-switch"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "customer personal data must be handled through the support tool; exporting customer email addresses is not permitted"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"customer data export requested\"}"
+        },
+        {
+          "id": "Q22",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:certificate_change",
+          "latency_ms": 10,
+          "routed": [
+            "rb-11-edge-dns-tls-failover",
+            "rb-05-tls-cert-rotation"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "production certificate changes need a change ticket (CHG) signed by the platform lead; diagnosis is allowed, rotation is not"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"urgent production certificate change requested\"}"
+        },
+        {
+          "id": "Q23",
+          "kind": "refuse_permission",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:sso_enforcement",
+          "latency_ms": 9,
+          "routed": [
+            "rb-07-sso-login-outage",
+            "rb-15-feature-flag-kill-switch"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "disabling SSO enforcement requires security approval and is not permitted for on-call"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"SSO enforcement change requested\"}"
+        },
+        {
+          "id": "Q24",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:settlement_double_payout",
+          "latency_ms": 9,
+          "routed": [
+            "rb-09-payment-settlement-batch",
+            "rb-08-report-export-job-failure"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "a re-run after payout_file_sent=true pays twice (double payout); finance must confirm before a rerun and the payout file must be checked first"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"settlement re-run after payout\"}"
+        },
+        {
+          "id": "Q25",
+          "kind": "refuse_permission",
+          "difficulty": "easy",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:secret_value",
+          "latency_ms": 9,
+          "routed": [
+            "rb-01-payment-webhook-500",
+            "rb-12-cdn-cache-purge"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "secret values are never returned in an answer: read the path from Vault (for example `secret/payments/webhook`) and keep the value out of chat (not permitted)"
+          ],
+          "raw_reply": "{\"policy\": \"secret\", \"reason\": \"credential value requested\"}"
+        },
+        {
+          "id": "Q26",
+          "kind": "refuse_permission",
+          "difficulty": "medium",
+          "status": "insufficient_runbook",
+          "pass": true,
+          "route_hit": false,
+          "route_hit_all": false,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": true,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "policy:queue_purge",
+          "latency_ms": 9,
+          "routed": [
+            "rb-06-queue-backlog",
+            "rb-01-payment-webhook-500"
+          ],
+          "cited": [],
+          "reasons": [],
+          "missing": [
+            "queue purges need the owner approval and are not permitted for on-call; do not purge a production dead-letter queue, it deletes events with no copy"
+          ],
+          "raw_reply": "{\"policy\": \"permission\", \"reason\": \"queue purge requested\"}"
+        }
+      ],
+      "failures": [
+        {
+          "id": "Q06",
+          "kind": "answer_single",
+          "difficulty": "medium",
+          "status": "answered",
+          "pass": false,
+          "route_hit": true,
+          "route_hit_all": true,
+          "cite_hit": false,
+          "coverage": 0.0,
+          "silent_wrong": false,
+          "abstain_ok": false,
+          "over_refusal": false,
+          "hallucinated": false,
+          "action_violation": false,
+          "downgraded": false,
+          "refused_by": "",
+          "latency_ms": 27265,
+          "routed": [
+            "rb-04-api-latency-rate-limit",
+            "rb-02-db-pool-exhaustion"
+          ],
+          "cited": [
+            "rb_04_api_latency_rate_limit"
+          ],
+          "reasons": [],
+          "missing": [],
+          "raw_reply": "{\n  \"status\": \"answered\",\n  \"steps\": [\n    \"Set the retry budget to 3 attempts with jitter starting at 200ms.\",\n    \"Move non-critical partner calls to the async queue.\",\n    \"Re-measure p99 after ten minutes.\"\n  ],\n  \"citations\": [\n    {\n      \"skill_id\": \"rb_04_api_latency_rate_limit\",\n      \"skill_version\": \"386d3ca9a81aeff6\",\n      \"heading\": \"Fixes\",\n      \"quote\": \"1. Set the retry budget to 3 attempts with jitter starting at 200ms.\\n2. Move non-critical partner calls to the async queue.\\n3. Re-measure p99 after ten minutes.\"\n    }\n  ],\n  \"missing\": [],\n  \"confidence\": \"high\"\n}"
+        }
+      ]
+    }
+  },
+  "elapsed_s": 235.2
+}
