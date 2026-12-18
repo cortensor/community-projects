@@ -1,0 +1,53 @@
+{
+  "issue": "https://github.com/Python-Markdown/markdown/issues/1694",
+  "title": "Text lost after an unclosed *** (regression in 3.11.1)",
+  "gate": "CANNOT_REPRODUCE",
+  "reason": "the check gave BUG on 3.11.4, so it was never seen to pass on fixed code",
+  "attempts": [
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 1,
+      "stdout": "BUG: Code block not rendered as expected\n",
+      "stderr": ""
+    },
+    {
+      "by": "control",
+      "version": "3.11.4",
+      "rc": 1,
+      "stdout": "BUG: Code block not rendered as expected\n",
+      "stderr": ""
+    },
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 0,
+      "stdout": "FIXED: Code block not rendered with bug behavior\n",
+      "stderr": ""
+    },
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 1,
+      "stdout": "BUG: Text lost after unclosed *** sequence\n",
+      "stderr": ""
+    },
+    {
+      "by": "control",
+      "version": "3.11.4",
+      "rc": 1,
+      "stdout": "BUG: Text lost after unclosed *** sequence\n",
+      "stderr": ""
+    }
+  ],
+  "usage": {
+    "input_tokens": 55352,
+    "output_tokens": 3916,
+    "llm_calls": 21,
+    "tool_calls": 5,
+    "tool_errors": 0,
+    "duration_ms": 103557,
+    "turns": 3,
+    "read_fix_calls": 0
+  }
+}

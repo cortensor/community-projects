@@ -187,6 +187,33 @@ def cmd_extract(a) -> None:
         print(f"#{n}: {res.status} - {res.reason[:100]}")
 
 
+def cmd_scan(a) -> None:
+    from .project import from_pypi, pick, save, scan, summary
+    p = from_pypi(a.package, a.module)
+    rec = scan(p, a.check, pick(p, a.since), a.repeats)
+    save(rec, a.out / p.package, a.check.stem)
+    print(f"{summary(rec)}\nsaved {a.out / p.package / a.check.stem}.json")
+    if a.fail_on_bug and list(rec["outcome"].values())[-1] != "FIXED":
+        raise SystemExit(1)
+
+
+def cmd_issue(a) -> None:
+    """An agent writes the check from the issue, the gate accepts or refuses it, and every release since then is scanned."""
+    from .extract import extract  # imports openminion
+    from .project import fetch_issue, from_pypi, pick, save, scan, summary
+    preflight(a.agent)
+    p, issue = from_pypi(a.package, a.module), fetch_issue(a.url)
+    res = extract(issue, auto_approve=a.auto_approve, agent_id=a.agent, project=p)
+    rec = {"issue": a.url, "title": issue["title"], "gate": res.status, "reason": res.reason, "attempts": res.attempts, "usage": res.usage}
+    print(f"gate: {'ACCEPTED' if res.code else 'REFUSED'}: {res.reason}")
+    name = str(issue["number"])
+    save(rec, a.out / p.package, name, res.code)
+    if not res.code:
+        raise SystemExit(1)
+    save(rec | scan(p, a.out / p.package / f"{name}.py", pick(p, a.since), a.repeats), a.out / p.package, name)
+    print(f"{summary(load_json(a.out / p.package / f'{name}.json', {}))}\nsaved {a.out / p.package / name}.json")
+
+
 def cmd_gate(a) -> None:
     """Put a check script through the extractor's accept rule, without a model."""
     from .extract import decide, make_approval, outcome, record_run, run_controls
@@ -348,6 +375,22 @@ def main() -> None:
     q.add_argument("--issue", required=True)
     q.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     q.set_defaults(fn=cmd_ask)
+    for name, fn, text in (("scan", cmd_scan, "any PyPI package: run one check script on every release, no model"),
+                           ("issue", cmd_issue, "any PyPI package: an agent writes the check from a GitHub issue, then every release is scanned")):
+        x = sub.add_parser(name, help=text)
+        x.add_argument("package", help="name on PyPI, e.g. click")
+        if name == "scan":
+            x.add_argument("check", type=Path, help="script that prints BUG: and exits 1, or prints FIXED: and exits 0")
+            x.add_argument("--fail-on-bug", action="store_true", help="exit 1 unless the newest release gives FIXED (for CI)")
+        else:
+            x.add_argument("url", help="https://github.com/<owner>/<repo>/issues/<n>")
+            x.add_argument("--auto-approve", action="store_true", help="run the agent's scripts without asking (they are not sandboxed)")
+            x.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
+        x.add_argument("--module", help="import name, when it differs from the package name")
+        x.add_argument("--since", help="oldest release to test (default: the newest 30)")
+        x.add_argument("--repeats", type=int, default=1)
+        x.add_argument("--out", type=Path, default=Path("fixwatch-out"))
+        x.set_defaults(fn=fn)
     g = sub.add_parser("gate", help="run one check script through the extractor's accept rule, no model")
     g.add_argument("script", type=Path)
     g.add_argument("--version", required=True, help="the version the bug was reported on")

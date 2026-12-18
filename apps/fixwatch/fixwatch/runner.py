@@ -25,7 +25,8 @@ from pathlib import Path
 
 CACHE = Path(os.environ.get("FIXWATCH_CACHE", Path.home() / ".cache" / "fixwatch"))
 DEV_REPO = "openminion @ git+https://github.com/OpenMinion/openminion@"
-PINS = json.loads((Path(__file__).resolve().parent.parent / "data" / "pins.json").read_text(encoding="utf-8"))
+_PINS = Path(__file__).resolve().parent.parent / "data" / "pins.json"  # absent when installed without the repo: only `scan` and `issue` work then
+PINS = json.loads(_PINS.read_text(encoding="utf-8")) if _PINS.exists() else {}
 TAIL = 1500
 WHEELS = Path(__file__).resolve().parent.parent / "data" / "wheels.json"  # PyPI sha256 per release, from `fixwatch wheels`
 SHA_MARKER = ".fixwatch-wheel-sha256"  # sha256 of the wheel file this venv was installed from
@@ -76,17 +77,18 @@ def _run_holding(cmd: list[str], lock: Path) -> None:
         raise subprocess.CalledProcessError(p.returncode, cmd, out, err)
 
 
-def ensure_env(version: str, refresh: bool = False) -> Path:
+def ensure_env(version: str, refresh: bool = False, project=None) -> Path:
     """One cached venv per version. Dependencies resolve as of PINS["dependencies_before"], so a later install gets the
-    same packages. `dev` is the pinned commit; refresh=True installs the branch HEAD with today's dependencies instead."""
-    venv = CACHE / "venvs" / version
+    same packages. `dev` is the pinned commit; refresh=True installs the branch HEAD with today's dependencies instead.
+    `project` (project.Project) is any other PyPI package; None is openminion."""
+    venv = CACHE / "projects" / project.package / version if project else CACHE / "venvs" / version
     py = _python(venv)
     done = venv / ".fixwatch-ready"
-    pin = PINS["dependencies_before"] + (" " + PINS["dev_commit"] if version == "dev" else "")
+    pin = project.as_of if project else PINS["dependencies_before"] + (" " + PINS["dev_commit"] if version == "dev" else "")
 
     def is_ready() -> bool:  # a venv built before a pin changed is rebuilt; a refreshed dev stays until the next refresh
         stamp = done.read_text(encoding="utf-8") if done.exists() else None
-        return stamp == pin and (version == "dev" or (venv / SHA_MARKER).exists()) or stamp == "HEAD"
+        return stamp == pin and (project is not None or version == "dev" or (venv / SHA_MARKER).exists()) or stamp == "HEAD"
     if is_ready() and not refresh:
         return py
     venv.parent.mkdir(parents=True, exist_ok=True)
@@ -108,8 +110,13 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
             done.unlink(missing_ok=True)
             _run_holding(["uv", "venv", "-q", "--clear", "-p", "3.12", str(venv)], lock)
             install = ["uv", "pip", "install", "-q", "--python", str(py)]
-            cutoff = ["--exclude-newer", PINS["dependencies_before"]]
-            if version == "dev":
+            cutoff = ["--exclude-newer", project.as_of if project else PINS["dependencies_before"]]
+            if project:
+                with tempfile.TemporaryDirectory(prefix="fixwatch-req-") as d:
+                    req = Path(d) / "requirements.txt"
+                    req.write_text(project.requirement(version) + "\n", encoding="utf-8")
+                    _run_holding([*install, *cutoff, "-r", str(req)], lock)
+            elif version == "dev":
                 _run_holding([*install, "--refresh-package", "openminion", DEV_REPO + "dev"] if refresh else
                              [*install, *cutoff, DEV_REPO + PINS["dev_commit"]], lock)
             else:
@@ -124,11 +131,12 @@ def ensure_env(version: str, refresh: bool = False) -> Path:
     return py
 
 
-def disguised_env(version: str, shown: str) -> Path:
+def disguised_env(version: str, shown: str, project=None) -> Path:
     """The venv of `version` with every version label changed to `shown`: folder name, package metadata and __version__.
     The code under test stays the old one, so a check whose verdict changes here read the label, not the behaviour."""
-    real = ensure_env(version).parent.parent
-    venv = CACHE / "disguised" / hashlib.sha256(version.encode()).hexdigest()[:8] / shown
+    name, module = (project.package, project.module) if project else ("openminion", "openminion")
+    real = ensure_env(version, project=project).parent.parent
+    venv = CACHE / "disguised" / hashlib.sha256(f"{name} {version}".encode()).hexdigest()[:8] / shown
     done = venv / ".ready"
     if done.exists():
         return _python(venv)
@@ -136,21 +144,25 @@ def disguised_env(version: str, shown: str) -> Path:
     shutil.rmtree(venv, ignore_errors=True)
 
     def skip(folder: str, names: list[str]) -> list[str]:  # fixwatch's markers, and bytecode that embeds the real path
-        return [n for n in names if n.startswith(".fixwatch") or n == "__pycache__" and "openminion" in folder]
+        return [n for n in names if n.startswith(".fixwatch") or n == "__pycache__" and f"site-packages{os.sep}{module}" in folder]
     shutil.copytree(real, venv, symlinks=True, ignore=skip)
-    info = next(venv.glob("**/site-packages/openminion-*.dist-info"))
-    old = info.name.removeprefix("openminion-").removesuffix(".dist-info")
-    for f in [*info.glob("*"), info.parent / "openminion" / "__init__.py", info.parent / "openminion" / "base" / "version.py"]:
+    plain = lambda n: re.sub(r"[-_.]+", "-", n).lower()  # PEP 503 name
+    info = next(d for d in venv.glob("**/site-packages/*.dist-info") if plain(d.name.split("-")[0]) == plain(name))
+    dist, old = info.name.removesuffix(".dist-info").split("-", 1)
+    code = info.parent / module
+    for f in [*info.glob("*"), code.with_suffix(".py"), code / "base" / "version.py",
+              *(code / f"{n}.py" for n in ("__init__", "version", "_version", "__version__", "__about__", "__meta__"))]:
         if f.is_file():
             text = f.read_text(encoding="utf-8")
-            f.write_text(text.replace(old, shown), encoding="utf-8")
-    info.rename(info.with_name(f"openminion-{shown}.dist-info"))
+            as_tuple = [", ".join(v.split(".")) for v in (old, shown)]  # __version_info__ = (3, 11, 3, ...)
+            f.write_text(text.replace(old, shown).replace("(" + as_tuple[0], "(" + as_tuple[1]), encoding="utf-8")
+    info.rename(info.with_name(f"{dist}-{shown}.dist-info"))
     py = _python(venv)
-    subprocess.run([str(py), "-m", "compileall", "-q", str(info.parent / "openminion")], capture_output=True)
-    seen = subprocess.run([str(py), "-I", "-c", "import openminion, importlib.metadata as m; "
-                           "print(openminion.__version__, m.version('openminion'))"], capture_output=True, text=True).stdout.split()
+    subprocess.run([str(py), "-m", "compileall", "-q", str(code)], capture_output=True)
+    seen = subprocess.run([str(py), "-I", "-W", "ignore", "-c", f"import importlib.metadata as m, {module}; v = m.version('{name}'); "
+                           f"print(v, getattr({module}, '__version__', v))"], capture_output=True, text=True).stdout.split()
     if seen != [shown, shown]:
-        raise RuntimeError(f"could not disguise openminion {version} as {shown}: it reports {seen}")
+        raise RuntimeError(f"could not disguise {name} {version} as {shown}: it reports {seen}")
     done.touch()
     return py
 
@@ -228,9 +240,10 @@ def scrub(text: str, tmp: str) -> str:
     return text
 
 
-def run_once(script: Path, version: str, timeout: int = 300, shown: str | None = None) -> Run:
+def run_once(script: Path, version: str, timeout: int = 300, shown: str | None = None, project=None) -> Run:
     """One run. `shown` runs the same wheel under another version label (see disguised_env)."""
-    py = disguised_env(version, shown) if shown else ensure_env(version)
+    kw = {"project": project} if project else {}
+    py = disguised_env(version, shown, **kw) if shown else ensure_env(version, **kw)
     with tempfile.TemporaryDirectory(prefix="fixwatch-", ignore_cleanup_errors=True) as tmp:  # Windows: sqlite -shm may still be locked
         # Fresh home per run so no state leaks between versions or repeats; -I drops PYTHON* vars, user site, script dir.
         # Output goes to files, not pipes: a leftover grandchild holding a pipe must not hide a finished check's output.

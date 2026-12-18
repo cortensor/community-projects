@@ -1,5 +1,23 @@
 # Fixwatch
 
+"Is this bug fixed in the version I can install?" Fixwatch answers that for any PyPI package by running a check on every release. An agent built on the OpenMinion SDK can write the check from a GitHub issue, and plain code refuses the check if it doesn't prove the bug.
+
+```
+curl -O https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/examples/click/3071.py
+uvx --from git+https://github.com/Dakshhhhh-ops/fixwatch fixwatch scan click 3071.py --since 8.2.0
+```
+
+(In Windows PowerShell write `curl.exe`.) It prints one line per release and ends with `click: broke in 8.3.0, fixed in 8.3.1; bug seen on 8.3.0`.
+
+| Package | Issue | Releases run | Broke in | Fixed in |
+|---|---|---|---|---|
+| click | [#3071](https://github.com/pallets/click/issues/3071): a flag's `default=True` is ignored | 13 | 8.3.0 | 8.3.1 |
+| Markdown | [#1694](https://github.com/Python-Markdown/markdown/issues/1694): text after an unclosed `***` disappears | 13 | 3.11.1 | 3.11.4 |
+| Markdown | [#1712](https://github.com/Python-Markdown/markdown/issues/1712): a bare `data-toc-label` crashes the toc extension | 13 | 3.11.3 | 3.11.4 |
+| marshmallow | [#2915](https://github.com/marshmallow-code/marshmallow/issues/2915): `Constant(required=True)` raises ValueError | 33 | 4.2.2 | 4.2.3 |
+
+These four bugs were reported by users of those packages. The scripts are in [`examples/`](examples) and the stored runs in `examples/results/`. OpenMinion is the largest case so far, with 53 issues checked on every release. [How to use it on your package](#use-it-on-any-pypi-package)
+
 **In short** (Cortensor Hackathon #5, OpenMinion SDK 0.1.27):
 
 - **Agent that proves fixes:** `fixwatch extract`, an OpenMinion Agent, wrote check scripts that proved 3 of the 5 issues it was run on (#752, #857, #950). Plain code then confirmed each one: BUG on the reported wheel, FIXED from the fix release onward, and the same verdict as the hand-written check. [Details](#extractor-result-so-far)
@@ -15,6 +33,44 @@ Fixwatch checks OpenMinion's `status:awaiting-release` issues against the wheels
 For 36 of the 53, no published-package verification of the accepted fix is in the issue thread yet and the label is not held for another reason, so the per-wheel evidence here is new for them. 16 already have one, and 7 are held open for other reasons (a wider checklist, a separate race, or a closure pass). 6 issues are in both of those groups. An open label is often kept on purpose and does not by itself mean the label is stale. [ACCEPTANCE.md](ACCEPTANCE.md) has one row per fixed issue with its accepted fix, its control and what the thread already shows. All 53 stay in the evidence set.
 
 FIXED is not the same as "ready to close". A FIXED verdict says the accepted fix's code path behaves on that wheel. [CHECKLIST_MAP.md](CHECKLIST_MAP.md) maps every check to what its issue's thread still asks for: of 372 checklist items, the checks cover 35, cover 126 in part, miss 200, and 11 are held in the thread. No issue is fully covered by its check. The upstream maintainer asked for this mapping on [#1217](https://github.com/openminion/openminion/issues/1217) and keeps the issue-by-issue decision.
+
+## Use it on any PyPI package
+
+You need [uv](https://docs.astral.sh/uv/). You don't need to clone this repository.
+
+**With your own script, no model.** The script imports the package, prints `BUG: ...` and exits 1 when the bug shows, or prints `FIXED: ...` and exits 0. Anything else counts as "no answer", and the last line of the output names those releases.
+
+```
+uvx --from git+https://github.com/Dakshhhhh-ops/fixwatch fixwatch scan Markdown check.py --module markdown --since 3.8
+```
+
+Each release gets its own venv. uv refuses a file whose sha256 is not one PyPI lists for that release, and dependencies resolve as of two days after the newest release. Every release is run, so a bug that was fixed and came back shows up. Without `--since` it runs the newest 30 final releases.
+
+**From a GitHub issue, with the agent.** This needs a model profile (see [Extractor setup](#extractor-setup-local-ollama)).
+
+```
+uvx --from git+https://github.com/Dakshhhhh-ops/fixwatch fixwatch issue marshmallow https://github.com/marshmallow-code/marshmallow/issues/2915 --since 3.20.0
+```
+
+An OpenMinion Agent reads the issue through a READ_ONLY tool and tests its script through `try_check`, a `dangerous=True` tool that asks you before each run. The same accept rule as for OpenMinion then applies: BUG on the reported release, FIXED on the newest one, and BUG again when the old release carries the new version number. Only an accepted script is run on every release.
+
+**What the agent managed.** With `gpt-4.1-mini` on these four issues, the gate accepted two of its scripts (Markdown #1712 and marshmallow #2915). Both gave the same answer as the hand-written check on every release. It refused the other two: the #1694 script looked for the wrong text and said BUG on the fixed release too, and none of the #3071 scripts showed the bug. Marshmallow took four runs while I fixed the agent: the first was accepted, then in one the model tested a bug it had made up, and in one the SDK turned its correction down. `try_check` now runs nothing until the issue has been read. The last record per issue is in `examples/agent/`.
+
+**In CI.** The same scan is a GitHub Action. With `fail-on-bug` the job fails while the newest release still has the bug, so you find out when a fix reaches PyPI, or when it regresses.
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Dakshhhhh-ops/fixwatch@main
+  with:
+    package: click
+    check: checks/flag_default.py
+    since: 8.2.0
+    fail-on-bug: true
+```
+
+[`any-package.yml`](.github/workflows/any-package.yml) runs the four examples through this action on Linux, Windows and macOS and compares every release with the stored run.
+
+Limits: final releases only (no pre-releases), Python 3.12, and the package must install there. The scripts are not sandboxed, so read them first. The agent path can't accept a check for a bug that is still open in the newest release, because there is no fixed release to test against; use `scan` for those. The steps that read OpenMinion's labels, fix PRs and checklists (`fetch`, `triage`, `checklist`) are for OpenMinion only.
 
 ## What works and what is broken in the SDK
 
@@ -35,6 +91,8 @@ The list doesn't tell you which fixes have already reached a wheel, which releas
 The title is not always what the label tracks. For 9 of the 68 issues (#478, #526, #639, #678, #779, #790, #968, #1005, #1133), the fix the maintainer accepted is narrower than the issue title, or it lives only in `docs/` or `examples/`. #1054's fix is also docs and tests only. Neither folder ships in the wheel or the sdist. See [STILL_REPRODUCES.md](STILL_REPRODUCES.md).
 
 ## Why this matters for Cortensor
+
+Fixwatch is an OpenMinion SDK app that people outside the project have a reason to run: anyone who maintains or depends on a Python package can use it. It is also a working example of the SDK's approval callback, since the agent writes code and nothing it writes runs without a yes.
 
 The OpenMinion SDK is Cortensor's agent stack, and builders install it from PyPI. While a fixed issue keeps its `status:awaiting-release` label, a user reading the tracker can't tell whether the wheel they already have contains the fix. Fixwatch answers that per issue with the first release that shows the fix and an older release that still shows the bug. Maintainers can use the same evidence when they decide whether to close an issue.
 
@@ -80,7 +138,7 @@ uv run --extra test pytest -q tests
 uv run fixwatch report --source golden
 ```
 
-Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 121 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
+Use `--extra test`: plain `uv run pytest` fails with `Failed to spawn: pytest`, because pytest is an optional extra. The 133 tests run offline (no network, no model) in about 15 s. `report` rebuilds `REPORT_GOLDEN.md` and `ACCEPTANCE.md` from the committed runs. A stored result whose check script has changed since it ran is left out, and `report` prints a warning with the count.
 
 ### Check our results yourself, no key
 
@@ -366,7 +424,7 @@ Limits:
 
 - openminion-veritas ([LBCron/openminion-veritas](https://github.com/LBCron/openminion-veritas)) wrote and merged the fix PRs for #821, #823, #824, #825 and #826. Fixwatch independently confirms that those fixes shipped, and in which wheel. It doesn't verify patches of its own.
 - Gauntlet ([codeswithroh/openminion-gauntlet](https://github.com/codeswithroh/openminion-gauntlet), [community-projects #223](https://github.com/cortensor/community-projects/pull/223)) also probes the 10 building blocks, on one SDK release and several real models, the Cortensor Portal among them. Fixwatch's probes use a scripted provider and vary the release instead: each runs on every wheel from 0.1.10 to `dev`. Gauntlet tells you which blocks work on your model; Fixwatch tells you which release broke or fixed one.
-- FirstBad ([Investorquab/firstbad](https://github.com/Investorquab/firstbad), [community-projects #226](https://github.com/cortensor/community-projects/pull/226)) is the closest project. It searches any PyPI package's releases for the one that broke or fixed something, also with three verdicts, and an agent can write its test. It answers one bug at a time and runs only the releases its search needs. Fixwatch covers one project's whole awaiting-release backlog, runs every release in range 3 times, so it also sees a fix that regressed and came back, and maps each check to what the issue thread still asks for.
+- FirstBad ([Investorquab/firstbad](https://github.com/Investorquab/firstbad), [community-projects #226](https://github.com/cortensor/community-projects/pull/226)) is the closest project. It searches any PyPI package's releases for the one that broke or fixed something, also with three verdicts, and an agent can write its test. It answers one bug at a time and runs only the releases its search needs, which is faster. Fixwatch also works on any PyPI package. It runs every release in range, so it sees a fix that regressed and came back, and it refuses a check that reads the version number instead of the behaviour. For OpenMinion it covers the whole awaiting-release backlog and maps each check to what the issue thread still asks for.
 - ReproMinion ([gopanihitansh5-collab/reprominion](https://github.com/gopanihitansh5-collab/reprominion), [community-projects #238](https://github.com/cortensor/community-projects/pull/238)) turns an issue into a script that fails on one pinned version. `fixwatch extract` starts the same way, but a script that fails is not enough for it: the script must also pass on a fixed wheel, and still fail when the old wheel carries the new version number.
 - minion-qa ([driftwork-dev/minion-qa](https://github.com/driftwork-dev/minion-qa), [community-projects #200](https://github.com/cortensor/community-projects/pull/200)) audits a repo for release readiness. Fixwatch starts from OpenMinion's own bug backlog.
 - pinbump ([community-projects #150](https://github.com/cortensor/community-projects/pull/150)) reads the changelog to suggest a version bump. Fixwatch runs code on each wheel instead.

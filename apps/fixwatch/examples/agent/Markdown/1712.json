@@ -1,0 +1,238 @@
+{
+  "issue": "https://github.com/Python-Markdown/markdown/issues/1712",
+  "title": "toc + attr_list: valueless {: data-toc-label } crashes with TypeError (regression in 3.11.3)",
+  "gate": "READY",
+  "reason": "BUG on 3.11.3 under its own and a newer label, FIXED on a newer version",
+  "attempts": [
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 0,
+      "stdout": "FIXED: Language class correctly formatted: <pre><code class=\"language-python\">print(&quot;hello&quot;)\n</code></pre>\n",
+      "stderr": ""
+    },
+    {
+      "by": "fixwatch",
+      "version": "3.11.3",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "  File \"<tmp>\\tmpnbzzwe97.py\", line 1\n    '''\n    ^\nSyntaxError: unterminated triple-quoted string literal (detected at line 17)\n"
+    },
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "           ^^^^^^^^^^^^^^^^\n  File \"~\\.cache\\fixwatch\\projects\\Markdown\\3.11.3\\Lib\\site-packages\\markdown\\treeprocessors.py\", line 470, in unescape\n    return self.RE.sub(self._unescape, text)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: expected string or bytes-like object, got 'NoneType'\n"
+    },
+    {
+      "by": "agent",
+      "version": "3.11.3",
+      "rc": 1,
+      "stdout": "BUG: TypeError due to unescape on NoneType\n",
+      "stderr": ""
+    },
+    {
+      "by": "control",
+      "version": "3.11.4",
+      "rc": 0,
+      "stdout": "FIXED: HTML output rendered without exception\n",
+      "stderr": ""
+    },
+    {
+      "by": "disguised",
+      "version": "3.11.3",
+      "rc": 1,
+      "shown": "3.11.4",
+      "stdout": "BUG: TypeError due to unescape on NoneType\n",
+      "stderr": ""
+    }
+  ],
+  "usage": {
+    "input_tokens": 74992,
+    "output_tokens": 4977,
+    "llm_calls": 25,
+    "tool_calls": 6,
+    "tool_errors": 0,
+    "duration_ms": 108536,
+    "turns": 3,
+    "read_fix_calls": 0
+  },
+  "package": "Markdown",
+  "check": "1712.py",
+  "dependencies_before": "2026-11-27T00:00:00Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12 (uv)",
+    "runner_python": "3.12.15"
+  },
+  "outcome": {
+    "3.8": "FIXED",
+    "3.8.1": "FIXED",
+    "3.8.2": "FIXED",
+    "3.9": "FIXED",
+    "3.10": "FIXED",
+    "3.10.1": "FIXED",
+    "3.10.2": "FIXED",
+    "3.10.3": "FIXED",
+    "3.11": "FIXED",
+    "3.11.1": "FIXED",
+    "3.11.2": "FIXED",
+    "3.11.3": "BUG",
+    "3.11.4": "FIXED"
+  },
+  "verdict": {
+    "verdict": "REGRESSED_THEN_FIXED",
+    "first_fixed_in": "3.11.4",
+    "regressed": {
+      "fixed_in": "3.8",
+      "broken_again_in": "3.11.3"
+    }
+  },
+  "install_errors": {},
+  "runs": {
+    "3.8": [
+      {
+        "version": "3.8",
+        "rc": 0,
+        "seconds": 0.88,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.8.1": [
+      {
+        "version": "3.8.1",
+        "rc": 0,
+        "seconds": 0.75,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.8.2": [
+      {
+        "version": "3.8.2",
+        "rc": 0,
+        "seconds": 0.76,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.9": [
+      {
+        "version": "3.9",
+        "rc": 0,
+        "seconds": 0.8,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.10": [
+      {
+        "version": "3.10",
+        "rc": 0,
+        "seconds": 0.75,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.10.1": [
+      {
+        "version": "3.10.1",
+        "rc": 0,
+        "seconds": 0.8,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.10.2": [
+      {
+        "version": "3.10.2",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.10.3": [
+      {
+        "version": "3.10.3",
+        "rc": 0,
+        "seconds": 0.77,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.11": [
+      {
+        "version": "3.11",
+        "rc": 0,
+        "seconds": 0.75,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.11.1": [
+      {
+        "version": "3.11.1",
+        "rc": 0,
+        "seconds": 0.83,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.11.2": [
+      {
+        "version": "3.11.2",
+        "rc": 0,
+        "seconds": 0.78,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ],
+    "3.11.3": [
+      {
+        "version": "3.11.3",
+        "rc": 1,
+        "seconds": 0.73,
+        "stdout_tail": "BUG: TypeError due to unescape on NoneType\n",
+        "stderr_tail": "",
+        "output_sha256": "4c89b3f106e08291",
+        "installed_sha256": null
+      }
+    ],
+    "3.11.4": [
+      {
+        "version": "3.11.4",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: HTML output rendered without exception\n",
+        "stderr_tail": "",
+        "output_sha256": "e9bc4f56b25ea9f6",
+        "installed_sha256": null
+      }
+    ]
+  }
+}

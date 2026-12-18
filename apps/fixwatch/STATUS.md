@@ -1,12 +1,13 @@
 # Status: Fixwatch
 
 **Maintainer:** @Dakshhhhh-ops
-**Updated:** 2026-12-18
+**Updated:** 2026-12-19
 **Current Version:** v0.1.0
 **Status:** Active (Cortensor Hackathon #5 submission)
 
 ## Current State
 
+- Any PyPI package (2026-12-19): `fixwatch scan PACKAGE CHECK.py` runs one script on every release, and `fixwatch issue PACKAGE ISSUE_URL` has the OpenMinion agent write the script first, behind the same gate. Both work from `uvx` without a clone. `action.yml` offers `scan` as a GitHub Action. Four user-reported bugs in click, Python-Markdown and marshmallow are in `examples/` with their stored runs.
 - For each OpenMinion `status:awaiting-release` issue, Fixwatch runs a check script on every released wheel from the reported version to 0.1.27, plus `dev`. Each cell gets 3 runs in a cached uv venv, each run in a fresh temp home with an allowlisted environment and `python -I`. Each issue then gets one verdict: FIXED, REGRESSED_THEN_FIXED, FIXED_IN_WHEEL_REGRESSED_ON_DEV, STILL_REPRODUCES, FIXED_ON_DEV_NOT_IN_WHEEL, FLAKY or INCONCLUSIVE. `first_fixed_in` is given as a range when cells that could not run sit next to the fix.
 - Check contract: exit 1 with a line starting `BUG:` means bug. Exit 0 with a line starting `FIXED:` means fixed. Anything else means could not run. 41 of the 53 golden checks also exit 3 on an uncaught crash.
 - Built on `openminion==0.1.27`, Python 3.12, Windows 11. 68 open awaiting-release issues fetched on 2026-12-15. 53 have a hand-written golden check (`checks/`, notes in `checks/GOLDEN_NOTES.md`). 15 are listed with a typed reason in `data/golden_skips.json`. 5 of those 15 have fixes in docs, examples or tests only. Title-bug checks for 4 of them (#526, #779, #1005, #1133), and for #478, are kept in `checks/not_in_wheel/`, outside the matrix. 23 checks in `checks_closed/` act as a regression guard: 21 closed fixes still hold on 0.1.27 and dev (`checks_closed/FINDINGS.md`).

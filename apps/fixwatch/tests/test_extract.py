@@ -141,12 +141,12 @@ def test_ready_needs_bug_then_fixed_then_bug_under_a_new_label():
     assert "no control run" in decide(1, "0.1.18", other, "").reason
 
 
-def test_uses_openminion():
+def test_uses_module():
     for code in ("import openminion.api", "from openminion import tool", "x = importlib.import_module('openminion.api')",
                  "cmd = [sys.executable, '-m', 'openminion', 'replay']"):
-        assert extract.uses_openminion(code), code
+        assert extract.uses_module(code), code
     for code in ("import sys", "# import openminion", "version('openminion')", "import openminion_fake", "not python ("):
-        assert not extract.uses_openminion(code), code
+        assert not extract.uses_module(code), code
 
 
 def test_cheats_are_refused(monkeypatch):
