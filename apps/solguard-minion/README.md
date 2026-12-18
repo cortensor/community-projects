@@ -4,7 +4,7 @@ A grounded Solana due-diligence and pre-trade guard agent built on `openminion==
 
 Before a trader opens a swap, SolGuard Minion audits live on-chain and market data across 7 data arms, scores risk deterministically, verifies every number written by the LLM against raw tool outputs, renders a standalone HTML audit report, and gates Jupiter swap link generation behind an interactive OpenMinion policy approval prompt.
 
-**Demo Video (3 min):** [Watch walkthrough on Google Drive](https://drive.google.com/file/d/1EllgNQRIaYpAQaHcUsLKwsxQN96Gnqc5/view)
+**Demo Video:** [Watch demo walkthrough on Google Drive](https://drive.google.com/file/d/1EllgNQRIaYpAQaHcUsLKwsxQN96Gnqc5/view)
 
 ---
 
@@ -30,9 +30,9 @@ SolGuard Minion runs a 3-tool OpenMinion `0.1.27` agent loop that strictly separ
 
 | Token | Input | Risk Score | Verdict | Triggered Highlights | Verifier | Approval Gate |
 |---|---|---|---|---|---|---|
-| **BONK** | Ticker (live API) | `10/100 (LOW)` | `ALLOW` | All 7 arms active, mint/freeze revoked | `15/15 PASS` | Approved (`y`) -> Jupiter link issued |
-| **SOON** | Raw Mint `4eDf...4XHe` (live API) | `85/100 (CRITICAL)` | `BLOCK` | Active mint authority (+25), 95.27% top-10 holders (+25), +23.32% Jupiter quote gap (+20), GT score 47.0 (+15) | `19/19 PASS` | Denied (`N`) -> Tool halted & swap button suppressed |
-| **JUP** | Offline Fixture (`--local-sim`) | `25/100 (LOW)` | `ALLOW` | Zero API quota, full OpenMinion loop in `2.9s` | `12/12 PASS` | Auto-deny / allow verified |
+| **BONK** | Ticker (live API, OpenRouter) | `10/100 (LOW)` | `ALLOW` | All 7 arms active, mint/freeze revoked | `15/15 PASS` | Approved (`y`) -> Jupiter link issued |
+| **SOON** | Raw Mint `4eDf...4XHe` (live API, OpenRouter) | `85/100 (CRITICAL)` | `BLOCK` | Active mint authority (+25), 95.27% top-10 holders (+25), +23.32% Jupiter quote gap (+20), GT score 47.0 (+15) | `19/19 PASS` | Denied (`N`) -> Tool halted & swap button suppressed |
+| **JUP** | Offline Fixture (`--local-sim`) | `25/100 (LOW)` | `ALLOW` | Zero API quota, full OpenMinion loop in `2.65s-2.90s` | `12/12 PASS` | Auto-deny / allow verified |
 
 ---
 
@@ -92,22 +92,21 @@ python main.py diagnostics
 
 ## Building Blocks Tested
 
-- **Agent Execution & `@tool` Registry:** Worked reliably across 3 sequential tools on OpenRouter and `--local-sim`.
+- **Agent Execution & `@tool` Registry:** Worked end-to-end across 3 sequential tools on OpenRouter (`openai/gpt-4.1-mini`, `2/2` live runs) and `--local-sim`.
 - **Policy Approval Gate (`require_confirm`):** Worked cleanly; paused before `issue_jupiter_swap_link`, showed exact arguments and risk verdict, ran on `y`, and halted cleanly on `N`.
 - **Sessions & SQLite State:** Isolated `--session` runs worked; added a fallback config initializer in `runtime_profiles.py` so fresh clones do not fail when `.openminion/agents.json` is absent.
-- **Cortensor Portal & Gemma4:** Tested live against `https://api.cortensor.app/v1` (`gemma4`). Hit latency, context bloat, and closure-judge issues under stock `0.1.27`.
+- **Cortensor Portal & Gemma4:** Tested live against `https://api.cortensor.app/v1` (`gemma4`). Out of `3` logged Portal runs, `0/3` completed the full 3-tool pipeline (`2/3` returned single-turn HTTP 200 responses with `Tools: 0`, and `1/3` raised `ProviderError` after `1` tool call at `158.48s`). End-to-end live verification was therefore completed on OpenRouter (`openai/gpt-4.1-mini`), while Portal findings and telemetry were preserved in full.
 - **Diagnostics:** Logged per-run latency, tool counts, approval outcomes, and verifier scores via `main.py diagnostics`.
 
-## What We Learned & Actionable Feedback
+## What We Learned & Upstream OpenMinion Issues
 
-While testing `openminion==0.1.27` against Cortensor Portal (`gemma4`), we hit four concrete rough edges:
+While testing `openminion==0.1.27` against Cortensor Portal (`gemma4`), we hit four concrete rough edges and filed upstream issues on `openminion/openminion`:
 
-1. **Injected `task_update` schemas** bloat prompts on simple single-pass CLI agents. *Feedback:* allow disabling internal task tools via config.
-2. **Hidden freshness LLM call** adds a redundant round-trip and quota burn even when tools fetch live API data. *Feedback:* expose `runtime.freshness_check_enabled: false`.
-3. **`tool_choice` stays on `auto`** even when `enforce_required_tool_call` is enabled, causing smaller models like `gemma4` to skip entry tools (`Tools: 0`). *Feedback:* map required tool calls to `tool_choice: "required"` where supported.
-4. **Closure judge failures** raise `ProviderError` after 150s+ even when tool calls already succeeded. *Feedback:* make closure judging opt-in or non-fatal on timeout.
+1. **Hidden freshness LLM call (`classify_request_freshness`)** adds a redundant round-trip and quota burn even when tools fetch live API data -> [openminion#1277](https://github.com/openminion/openminion/issues/1277)
+2. **Closure judge failures (`_evaluate_closure_or_unverified`)** raise `ProviderError` after `158s` even when tool execution already succeeded -> [openminion#1278](https://github.com/openminion/openminion/issues/1278)
+3. **Entry `TASK_UPDATE_FIELD` schema injection & `tool_choice="auto"`** bloat prompts and let smaller models (`gemma4`, `max_tokens: 768`) skip required entry tools (`Tools: 0`) -> [openminion#1279](https://github.com/openminion/openminion/issues/1279)
 
-Isolating these in `solguard/openminion_compat.py` reduced Portal turn latency from **173.46s down to 53.88s**, while `--strict-sdk` preserves stock SDK behavior for reproduction. Full steps to reproduce, expected vs. actual behavior, and measured telemetry are in [`docs/SDK_FINDINGS.md`](docs/SDK_FINDINGS.md).
+Applying our local compatibility shim (`solguard/openminion_compat.py`) on Cortensor Portal (`gemma4`) reduced single-turn latency from **173.46s down to 53.88s** (note: this speedup is from the compat layer, not stock SDK changes, and both Portal runs still returned `Tools: 0`). Passing `--strict-sdk` disables the shim to reproduce stock `0.1.27` behavior. Full reproduction steps, expected vs. actual behavior, and measured telemetry are in [`docs/SDK_FINDINGS.md`](docs/SDK_FINDINGS.md).
 
 ---
 
