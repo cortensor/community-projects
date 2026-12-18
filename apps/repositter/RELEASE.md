@@ -15,7 +15,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 18 2026.
 11. Probes: live probe suite 108/108
 12. Findings: 22 findings, F1 to F22
 
-The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
+The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake.
 
