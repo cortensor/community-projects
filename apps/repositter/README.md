@@ -53,7 +53,7 @@ Benchmark v5 is a mixed negative: docs recall improved to 61.5 percent, question
 
 ## Findings
 
-The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream with no maintainer confirmation claimed, 17 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is that the default list and versionless lookup return no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned, so RepoSitter claims no more than that narrowed gap: https://github.com/openminion/openminion/issues/1275
+The findings matrix has 22 findings, with 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is that the default list and versionless lookup return no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned, so RepoSitter claims no more than that narrowed gap: https://github.com/openminion/openminion/issues/1275
 
 ## Video
 
