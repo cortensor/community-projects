@@ -61,3 +61,5 @@ where they are enforced today (`store.py:519-531`, `:594-638`, `:546`,
    `test_confirmation_replay_bridge_integration.py:250`) stay green.
 
 No classifier, no new grants, no reask policy.
+
+**Edit (scope limit, found after posting).** This only covers confirmations that carry a policy approval id. Only exact-authorization pairs and exact ops commands get one (`modules/policy/runtime/service.py:586-602`). The original repro uses a plain `@tool(min_scope="WRITE_SAFE")` `save_note`, which gets no approval id, so for that case `deny_confirmation` is a no-op (`policy/adapters/brain.py:440`) and the reported symptom stays: "sim" drops the pending write with no notice. Nothing is left pending in the policy store in that case, so what remains there is the missing notice. I'm not proposing a design for that part until you say whether it belongs in this issue.
