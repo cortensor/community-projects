@@ -1,6 +1,6 @@
 # What We Learned
 
-Updated Dec 17 2026. Twenty two numbered findings, F1 to F22, are in `FINDINGS.md` in https://github.com/Godson-droid/repositter . SDK `openminion==0.1.27`, all stages proven, 102 tests passing, offline evidence verifier 23/23, and CI run 109 green. Final video: https://youtu.be/s-pxa3iJuQ8 . Interactive dashboard: https://godson-droid.github.io/repositter/ . DoraHacks: https://dorahacks.io/build/51339 . Repo, dashboard and Dora links are current.
+Updated Dec 17 2026. Twenty two numbered findings, F1 to F22, are in `FINDINGS.md` in https://github.com/Godson-droid/repositter . SDK `openminion==0.1.27`, all stages proven, 102 tests passing, offline evidence verifier 23/23, and CI run 113 green. Final video: https://youtu.be/s-pxa3iJuQ8 . Interactive dashboard: https://godson-droid.github.io/repositter/ . DoraHacks: https://dorahacks.io/build/51339 . Repo, dashboard and Dora links are current.
 
 Highlights:
 
