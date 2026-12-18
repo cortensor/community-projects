@@ -51,7 +51,9 @@ python triage_queue.py --repo openminion/openminion --issues 1236 1269 875 --his
 
 Run `python triage_queue.py --history examples/workflow` offline, or open the contributor queue and find **#1245**. One comment and zero claim signals can still mean work is in progress. Compare the [assignee's comment](https://github.com/openminion/openminion/issues/1245#issuecomment-7806224857) with [PR #1246](https://github.com/openminion/openminion/pull/1246). On [#1256](https://github.com/openminion/openminion/issues/1256#issuecomment-7809932375), the maintainer invited a specific reporter. [Cortensor installer #73](examples/workflow/issue-73.json) had zero comments and no owner but was already closed.
 
-New captures link to the last comment by a current assignee, the last competition signal and the latest comment when available. A comment serving multiple roles gets one link. Compact exports keep numeric comment IDs and omit excerpts. These links open GitHub and can become stale. Read the discussion before requesting a handoff. Assignment alone cannot authorize a PR.
+New captures link to the latest repository team comment (GitHub OWNER, MEMBER or COLLABORATOR), the last comment by a current assignee, the last competition signal and the latest comment when available. A comment serving multiple roles gets one link. Compact exports keep numeric comment IDs and omit excerpts. These links open GitHub and can become stale. Read the discussion before requesting a handoff. Neither assignment nor GitHub association grants permission to open a PR.
+
+For example, on [#1275](https://github.com/openminion/openminion/issues/1275) two assignees replied. The [team comment](https://github.com/openminion/openminion/issues/1275#issuecomment-7834072462) narrowed the work to documentation after testing repository-qualified listing. The [later assignee reply](https://github.com/openminion/openminion/issues/1275#issuecomment-7838518205) confirmed that scope. A model using the original issue title can still suggest testing the broader claim. Check both links before acting.
 
 ### Check for work already in progress
 

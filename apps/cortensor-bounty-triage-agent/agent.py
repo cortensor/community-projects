@@ -155,6 +155,10 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
                 # GitHub returns issue comments oldest first. Keep only numeric
                 # pointers for the queue, separate from the model input.
                 discussion["latest"] = c["id"]
+                # A later reply from a co-assignee can bury a scope correction.
+                # Association is useful for navigation only, never approval.
+                if c.get("author_association") in ("OWNER", "MEMBER", "COLLABORATOR"):
+                    discussion["team"] = c["id"]
                 if author.casefold() in owners:
                     discussion["assignee"] = c["id"]
                 if tag:

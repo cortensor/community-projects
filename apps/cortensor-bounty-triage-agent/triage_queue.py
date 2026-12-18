@@ -60,6 +60,7 @@ def discussion_links(item, url):
     """Derive links locally, keeping one link per distinct public comment."""
     pointers = item.get("discussion", {})
     labels = {
+        "team": "Repository team comment",
         "assignee": "Assignee comment",
         "signal": "Competition signal",
         "latest": "Latest comment",
