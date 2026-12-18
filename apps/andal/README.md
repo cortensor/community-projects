@@ -44,7 +44,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 ### Verify offline, no API key needed
 
 ```bash
-pytest -q                                          # 52 tests; failure shapes come from recorded traffic
+pytest -q                                          # 54 tests; failure shapes come from recorded traffic
 andal report evidence/pilot-gpt-oss-20b            # re-derives every number from committed JSONL
 andal doctor --ledger evidence/pilot-gpt-oss-20b/ledger.jsonl
 ```

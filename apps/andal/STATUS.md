@@ -8,7 +8,7 @@ Done:
 - trust gate with hash-chained receipts;
 - doctor;
 - lint (7 rules, each tied to an upstream issue);
-- 52 offline tests;
+- 54 offline tests;
 - pilot evidence on gpt-oss-20b (OpenRouter);
 - Cortensor Portal evidence: calls delivered as HTTP 200 went from 25% (raw) to 81% (andal).
 
