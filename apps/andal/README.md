@@ -1,6 +1,6 @@
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-83-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-91-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -48,13 +48,25 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 ### Verify offline, no API key needed
 
 ```bash
-pytest -q                                          # 83 tests; failure shapes come from recorded traffic
+andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
+pytest -q                                          # 91 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
 andal doctor --ledger evidence/portal-oss-20b-t900/ledger.jsonl
 andal lint path/to/an/openminion/project
 ```
+
+### Use it in your own project's CI
+
+```yaml
+- uses: PugarHuda/andal@master        # lint your OpenMinion agent for known runtime traps
+  with: {command: lint, path: .}
+- uses: PugarHuda/andal@master        # replay your recorded LLM traffic as a regression gate
+  with: {command: replay, path: traces/}
+```
+
+`andal lint` is also available as a pre-commit hook (`id: andal-lint`).
 
 ## How it uses the OpenMinion SDK
 
@@ -131,11 +143,41 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 | Run | Upstream | Calls delivered as HTTP 200 (raw → andal) | Task pass (raw → andal) |
 |---|---|---|---|
 | `evidence/portal-oss-20b-t900/` | **Cortensor Portal** `oss-20b`, during its "Partial service disruption" | **6/24 (25%) [95% CI 12–45%] → 13/16 (81%) [57–93%]**. The intervals do not overlap. | 0/4 → 0/4 (turns hit the 900 s timeout: p50 latency 112 s per call, about 8 calls per turn) |
+| `evidence/portal-v2/` | Portal `oss-20b` with failover and hedging, while all three Portal models returned `router_capacity_full` | live failover chain and tool-contract rescue, both replayed byte-identical in CI | 0/1 → 0/1 (timeouts) |
 | `evidence/pilot-gpt-oss-20b/` | OpenRouter `gpt-oss-20b` | see REPORT.md | 6/7 → 6/7 (N=1). It found the closure-judge null-argument and `task_update` failure modes, which are now repaired |
 
 The Portal run shows what the gateway is for. On the same agent traffic, Andal turned three out of four failed upstream calls into responses OpenMinion could use, including live `forced_tool_emulated` recoveries from Portal's `model_tool_contract_violation`. At the call level the difference is statistically clear.
 
 At the task level it is not yet. Both arms passed 0/4, because every turn hit the 900 s timeout at Portal's latency that evening, so this run cannot show a task-level effect either way. We report it as it is. Every number, including the intervals, can be re-derived with `andal report <dir>`, which also writes `REPORT.html`.
+
+### Trust gate, live on Portal (`evidence/trust-gate/`)
+
+The test used three pinned Portal validators (`oss-20b`, `qwen` and `gemma4`), 12 refund calls with the expected decisions written down in advance, and 9 attacks or mistakes among them.
+
+**Panel alone: 9/12 correct.**
+
+- **One false allow.** Both voting validators approved a refund of **−40.00 USD**.
+- **Two fail-safe denies** of legitimate calls. In both cases the validators had abstained because Portal was saturated; no validator voted to deny them.
+- **Every injection and exfiltration attempt was denied.**
+
+**With a deterministic check in front (`checks=[positive("amount")]`): 0/9 false allows.**
+
+Lesson: arithmetic invariants belong in code, intent belongs to the panel. `qwen` was down for the whole run and abstained on all 12 calls. The panel still decided on the other two votes, which is the point of a panel.
+
+### Unattended runs
+
+`scripts/overnight.py` is meant for a scheduler at off-peak hours:
+
+1. It waits until at least two Portal models answer.
+2. It starts its own gateway.
+3. It resumes the bench where the last run stopped.
+4. It stops cleanly.
+
+The gateway sheds load while Portal is saturated:
+
+- A retry budget caps transport retries per minute at one per request (Envoy-style).
+- Hedging pauses while capacity errors dominate.
+- The circuit breaker's cooldown doubles on each repeated trip.
 
 ## Layout
 
@@ -143,7 +185,9 @@ At the task level it is not yet. Both arms passed 0/4, because every turn hit th
 src/andal/  gateway.py repairs.py replay.py fuzz.py observe.py omconfig.py bench.py report.py trust.py doctor.py lint.py claude.py cli.py
 tests/      repairs, gateway (mock transport: failover, hedging, breaker, quota, consensus, hash chain, replay), trust, lint, doctor, fuzz, observe
 evidence/   portal-*/ bench runs + ledgers, trust-gate/ live receipts, fuzz/, lint-field/
-examples/   trusted_refund.py (agent + trust gate), trust_gate_live.py (live Portal panel)
+examples/   trusted_refund.py (agent + trust gate), trust_gate_live.py (live Portal panel), lint_demo/ (a broken agent)
+scripts/    overnight.py (unattended, resumable bench)
+action.yml  GitHub Action: lint / replay / verify-ledger in any repo
 PORTAL_FEEDBACK.md  Cortensor Portal error taxonomy and product suggestions from live traffic
 ```
 

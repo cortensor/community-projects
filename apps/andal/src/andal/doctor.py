@@ -65,6 +65,7 @@ def diagnose(lines: list[dict]) -> dict:
             # an unreliable upstream: start a backup request at its median latency
             profile["hedge_after_seconds"] = max(5, round(latencies[n // 2] / 1000))
         out[alias] = {
+            "resample_outcomes": resample_outcomes(rows),
             "hedge_estimate": hedge_estimate(rows, profile.get("hedge_after_seconds") or (latencies[n // 2] / 1000 if n else 0)),
             "calls": n,
             "calls_needing_repair": needs,
@@ -77,6 +78,25 @@ def diagnose(lines: list[dict]) -> dict:
             "advice": [ADVICE[k] for k, _ in defects.most_common() if k in ADVICE],
             "profile": profile,
         }
+    return out
+
+
+CONTENT_RETRIES = ("retry:empty", "retry:forced_tool_missing", "retry:forced_tool_args_incomplete",
+                   "retry:forced_tool_args_invalid", "retry:upstream_tool_contract")
+
+
+def resample_outcomes(rows: list[dict]) -> dict:
+    """Did resampling after a bad answer end in a delivered answer, with vs without re-ask?
+
+    Ledgers written before re-ask existed are all "blind". Comparing the two on live traffic
+    is how the re-ask claim gets measured rather than asserted."""
+    out = {"with_reask": [0, 0], "blind": [0, 0]}
+    for r in rows:
+        if r["alias"].startswith("raw/") or not any(x in CONTENT_RETRIES for x in r["repairs"]):
+            continue
+        key = "with_reask" if "reask_with_error" in r["repairs"] else "blind"
+        out[key][1] += 1
+        out[key][0] += r["status"] == 200
     return out
 
 
@@ -107,6 +127,10 @@ def render(diag: dict) -> str:
                   f"({100 * d['repair_rate']:.0f}%), p50 {d['p50_latency_ms']} ms, HTTP errors {d['http_errors'] or 'none'}.", ""]
         lines += [f"- `{k}` x{v}" for k, v in d["defects"].items()] or ["- no defects seen"]
         lines += [""] + [f"> {a}" for a in d["advice"]]
+        ro = d.get("resample_outcomes") or {}
+        parts = [f"{k.replace('_', ' ')} {v[0]}/{v[1]} delivered" for k, v in ro.items() if v[1]]
+        if parts:
+            lines += ["", "Resamples after a bad answer: " + "; ".join(parts) + "."]
         h = d.get("hedge_estimate") or {}
         if h.get("calls_affected"):
             lines += ["", f"Hedging after {h['after_seconds']} s would have started a backup on "

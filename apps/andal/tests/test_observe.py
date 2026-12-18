@@ -54,3 +54,32 @@ def test_verify_ledger_anchor(tmp_path):
     gw.record({"model": "m"}, out, gw.resolve("gpt-oss-20b"), 0.0)
     assert cli.main(["verify-ledger", str(tmp_path / "l.jsonl"), "--anchor", str(tmp_path / "A.md")]) == 0
     assert gw._last_hash in (tmp_path / "A.md").read_text()
+
+
+def test_pass_hat_k_rewards_consistency():
+    steady = {"a": [3, 3], "b": [0, 3]}
+    flaky = {"a": [2, 3], "b": [1, 3]}
+    assert report.pass_hat_k(steady, 1) == report.pass_hat_k(flaky, 1) == 0.5
+    assert report.pass_hat_k(steady, 3) == 0.5 and report.pass_hat_k(flaky, 3) == 0.0
+
+
+def test_resample_outcomes_split_by_reask():
+    rows = [dict(LINE, repairs=["retry:empty", "reask_with_error"], status=200),
+            dict(LINE, repairs=["retry:forced_tool_missing"], status=200),
+            dict(LINE, repairs=["retry:empty"], status=502)]
+    assert doctor.resample_outcomes(rows) == {"with_reask": [1, 1], "blind": [1, 2]}
+
+
+def test_otel_spans_follow_the_otlp_json_encoding():
+    # OTLP/JSON rules: ids are lowercase hex (16-byte trace, 8-byte span), times are decimal strings
+    # of unix nanoseconds, kind 3 = CLIENT, status code 1 = OK / 2 = ERROR, attributes are key/value
+    import re
+    doc = observe.otel([LINE, dict(LINE, id="def456", status=503)])
+    spans = doc["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    for s in spans:
+        assert re.fullmatch(r"[0-9a-f]{32}", s["traceId"]) and re.fullmatch(r"[0-9a-f]{16}", s["spanId"])
+        assert s["startTimeUnixNano"].isdigit() and int(s["endTimeUnixNano"]) >= int(s["startTimeUnixNano"])
+        assert s["kind"] == 3 and s["status"]["code"] in (1, 2)
+        assert all(set(a) == {"key", "value"} and len(a["value"]) == 1 for a in s["attributes"])
+    assert len({s["spanId"] for s in spans}) == len(spans)
+    json.dumps(doc)  # serialisable as-is

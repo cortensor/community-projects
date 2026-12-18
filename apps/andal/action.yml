@@ -1,0 +1,31 @@
+name: Andal for OpenMinion
+description: Lint an OpenMinion agent project for known runtime traps, and replay recorded LLM traffic as a regression gate.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  command:
+    description: "lint | replay | verify-ledger"
+    default: lint
+  path:
+    description: "lint: project dir. replay: trace dir (ANDAL_TRACE_DIR). verify-ledger: ledger file."
+    default: "."
+  python-version:
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - shell: bash
+      env:
+        CMD: ${{ inputs.command }}
+        TARGET: ${{ inputs.path }}
+      run: |
+        case "$CMD" in
+          lint|replay|verify-ledger) andal "$CMD" "$TARGET" ;;
+          *) echo "unknown command: $CMD" >&2; exit 2 ;;
+        esac

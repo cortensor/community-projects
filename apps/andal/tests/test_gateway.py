@@ -317,3 +317,41 @@ def test_replay_of_a_hedge_where_both_attempts_failed(tmp_path):
     assert any(t.get("hedge") == "backup" for t in trace["trail"])
     row = replay.replay_trace(trace, str(tmp_path / "rl.jsonl"))
     assert row["matches"] and row["repairs"] == out.repairs
+
+
+def test_retry_budget_stops_a_retry_storm(tmp_path):
+    busy = lambda: httpx.Response(503, text='{"error":{"code":"router_capacity_full"}}')
+    gw, seen = _portal({"oss-20b": [busy() for _ in range(20)], "qwen": [busy() for _ in range(20)],
+                        "gemma4": [busy() for _ in range(20)]}, tmp_path, retry_budget=1.0, retry_budget_min=2,
+                       breaker_failures=0)
+    first, _ = gw.complete(dict(PLAIN))
+    second, _ = gw.complete(dict(PLAIN))
+    # budget = max(2, 1.0 x requests): the first call spends it, the second stops at once
+    assert "retry_budget_exhausted" in second.repairs
+    assert second.attempts < first.attempts
+
+
+def test_hedging_is_suppressed_while_the_router_is_saturated(tmp_path):
+    gw, seen = _portal({"oss-20b": [ok("x")]}, tmp_path, hedge_after_seconds=0.01)
+    for _ in range(4):
+        gw._note("cap")
+    out, _ = gw.complete(dict(PLAIN))
+    assert out.repairs == ["hedge_suppressed"] and seen == ["oss-20b"]
+
+
+def test_breaker_cooldown_doubles_on_repeated_trips(tmp_path):
+    gw, _ = _portal({}, tmp_path, cooldown_seconds=60)
+    for _ in range(4):
+        gw._breaker("portal/qwen", 503, "busy")
+    left = gw._cool_until["portal/qwen"] - G.time.monotonic()
+    assert 100 < left <= 120  # second trip: 2 x 60 s
+    gw._breaker("portal/qwen", 200, "")
+    assert gw._trips["portal/qwen"] == 0
+
+
+def test_quota_counts_other_gateways_on_the_same_account(tmp_path):
+    other = tmp_path / "ledger-other.jsonl"
+    other.write_text(json.dumps({"upstream": "https://api.cortensor.app/v1", "t": G.time.time(),
+                                 "prompt_tokens": 150000, "completion_tokens": 0}) + "\n")
+    gw, _ = _portal({}, tmp_path)
+    assert gw.quota_left("https://api.cortensor.app/v1") == 40000

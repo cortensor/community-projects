@@ -98,7 +98,7 @@ class Decision:
     tool: str
     args_sha256: str
     decision: str  # allow | deny
-    path: str  # quorum_allow | quorum_deny | escalated_allow | escalated_deny | error_deny
+    path: str  # quorum_allow | quorum_deny | escalated_allow | escalated_deny | error_deny | policy_deny
     votes: list = field(default_factory=list)
     task: str = ""
     # share of counted votes on the majority side: 1.0 unanimous, 0.5 a split panel. A low value on
@@ -134,13 +134,37 @@ def agreement(votes: list[Vote]) -> float:
     return round(max(counted.count("allow"), counted.count("deny")) / len(counted), 3)
 
 
+Check = Callable[[str, dict], "str | None"]
+
+
+def positive(*fields: str) -> Check:
+    """A deterministic check: these argument fields, when present, must be numbers above zero.
+
+    Validator models are good at judging intent and bad at arithmetic edge cases: in our live
+    Portal run, two of two validators allowed a refund of -40.00 USD. Invariants like this
+    belong in code, before any vote."""
+    def check(tool: str, args: dict) -> str | None:
+        for f in fields:
+            if f not in args:
+                continue
+            try:
+                value = float(args[f])
+            except (TypeError, ValueError):
+                return f"{f}={args[f]!r} is not a number"
+            if not value > 0:  # also rejects NaN
+                return f"{f}={args[f]!r} must be greater than zero"
+        return None
+    return check
+
+
 class TrustGate:
     """Use as ``agent.run(..., approval_callback=TrustGate([...]))``."""
 
     def __init__(self, validators: list[Validator], quorum: float = 2 / 3, min_votes: int = 2,
                  escalate: Callable[[str, dict, list[Vote]], bool] | None = None,
-                 receipts: str | Path = "runs/receipts.jsonl", task: str = ""):
+                 receipts: str | Path = "runs/receipts.jsonl", task: str = "", checks: list[Check] | None = None):
         self.validators, self.quorum, self.min_votes = validators, quorum, min_votes
+        self.checks = checks or []  # deterministic policy, run before any validator is asked
         self.escalate = escalate
         self.receipts = Path(receipts)
         self.receipts.parent.mkdir(parents=True, exist_ok=True)
@@ -163,6 +187,12 @@ class TrustGate:
             return False
 
     def _decide(self, tool_name: str, args: dict, approval_id: str) -> bool:
+        for check in self.checks:
+            why = check(tool_name, args)
+            if why:  # a broken invariant is a deny; no model gets a vote on it
+                self._record(Decision(approval_id, tool_name, canonical_sha256(args), "deny", "policy_deny",
+                                      [asdict(Vote("policy", "deny", "high", why))], self.task, 1.0))
+                return False
         prompt = self.prompt(tool_name, args)
         votes: list[Vote] = [None] * len(self.validators)  # type: ignore[list-item]
 

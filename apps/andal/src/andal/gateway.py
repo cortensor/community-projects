@@ -73,7 +73,14 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # circuit breaker: after this many upstream failures in a row (network, 5xx, 429) a model
     # is moved to the back of every fallback chain for cooldown_seconds. 0 = off.
     "breaker_failures": 2,
-    "cooldown_seconds": 60,
+    "cooldown_seconds": 60,  # doubles on each consecutive trip (60, 120, 240 ...), capped at 600
+    # retry budget (Envoy-style): transport retries (5xx, 429, network) may not exceed
+    # retry_budget x requests in the last minute (but at least retry_budget_min). During a
+    # router saturation, retries only add load; the budget stops the storm.
+    "retry_budget": 1.0,
+    "retry_budget_min": 3,
+    # load-aware hedging: no backup request while capacity errors are this share of recent answers
+    "hedge_suppress_capacity_share": 0.5,
     # forced tool calls (classifier, closure judge): sample this many times and deliver the
     # majority call. Costs N times the tokens, so off by default. 0/1 = off.
     "consensus_samples": 0,
@@ -158,6 +165,10 @@ class Gateway:
         self.replay_cooled: set[str] | None = None  # set by replay: models the breaker had skipped
         self._fails: dict[str, int] = {}
         self._cool_until: dict[str, float] = {}
+        self._trips: dict[str, int] = {}
+        self._window: deque = deque()  # (monotonic time, kind): "req" | "retry" | "cap" | "ok"
+        self.replay_budget: int | None = None  # replay: transport retries the live call was allowed
+        self._shared_at, self._shared = 0.0, {}
         self._quota = {u["base_url"].rstrip("/"): (u["quota_tokens"], u.get("quota_window_seconds", 7200))
                        for u in config["upstreams"].values() if u.get("quota_tokens")}
         self._usage: dict[str, deque] = {base: deque() for base in self._quota}
@@ -177,10 +188,39 @@ class Gateway:
         with self._lock:
             if status == 200 or reason in ("", "upstream_tool_contract", "upstream_tool_validation_400"):
                 self._fails[alias] = 0  # the model answered; content problems are not outages
+                self._trips[alias] = 0
                 return
             self._fails[alias] = self._fails.get(alias, 0) + 1
             if self._fails[alias] >= limit:
-                self._cool_until[alias] = time.monotonic() + self.config.get("cooldown_seconds", 60)
+                self._fails[alias] = 0
+                self._trips[alias] = self._trips.get(alias, 0) + 1
+                cool = min(600, self.config.get("cooldown_seconds", 60) * 2 ** (self._trips[alias] - 1))
+                self._cool_until[alias] = time.monotonic() + cool
+
+    # ---- retry budget and load-aware hedging --------------------------
+    def _note(self, kind: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            self._window.append((now, kind))
+            while self._window and now - self._window[0][0] > 60:
+                self._window.popleft()
+
+    def _count(self, kind: str) -> int:
+        with self._lock:
+            return sum(k == kind for _, k in self._window)
+
+    def retry_allowed(self, transport_retries_so_far: int) -> bool:
+        if self.replay_budget is not None:
+            return transport_retries_so_far < self.replay_budget
+        ratio = self.config.get("retry_budget")
+        if not ratio:
+            return True
+        return self._count("retry") < max(self.config.get("retry_budget_min", 3), ratio * self._count("req"))
+
+    def saturated(self) -> bool:
+        share = self.config.get("hedge_suppress_capacity_share")
+        answers = self._count("cap") + self._count("ok")
+        return bool(share) and answers >= 4 and self._count("cap") / answers >= share
 
     def _seed_usage(self, ledger: Path) -> None:
         """Count tokens already spent in the window, so a restarted gateway still knows."""
@@ -207,15 +247,41 @@ class Gateway:
         with self._lock:
             self._usage[base].append((time.time(), tokens))
 
+    def _shared_usage(self, base: str, window: float) -> int:
+        """Tokens other gateways spent on the same upstream (their ledgers sit next to ours).
+
+        One account, several gateways: each must see the whole spend. Re-read at most once a minute."""
+        now = time.time()
+        if now - self._shared_at > 60:
+            spent: dict[str, list] = {}
+            for path in self.ledger_path.parent.glob("ledger*.jsonl"):
+                if path.resolve() == self.ledger_path.resolve():
+                    continue
+                try:
+                    lines = path.read_text(encoding="utf-8").splitlines()
+                except OSError:
+                    continue
+                for raw in lines[-2000:]:
+                    try:
+                        line = json.loads(raw)
+                    except ValueError:
+                        continue
+                    if line.get("upstream") in self._quota:
+                        tokens = (line.get("prompt_tokens") or 0) + (line.get("completion_tokens") or 0)
+                        spent.setdefault(line["upstream"], []).append((line.get("t", 0), tokens))
+            self._shared, self._shared_at = spent, now
+        return sum(t for ts, t in self._shared.get(base, []) if now - ts < window)
+
     def quota_left(self, base: str) -> int | None:
         if base not in self._quota:
             return None
         limit, window = self._quota[base]
+        others = self._shared_usage(base, window)
         with self._lock:
             q = self._usage[base]
             while q and time.time() - q[0][0] >= window:
                 q.popleft()
-            return limit - sum(t for _, t in q)
+            return limit - sum(t for _, t in q) - others
 
     # ---- routing -------------------------------------------------------
     def resolve(self, alias: str) -> Route:
@@ -261,6 +327,10 @@ class Gateway:
         status, body, text = self._post(route, dict(payload, model=route.model))
         self._breaker(route.alias, status, text)
         self._spend(route.base_url, payload, body)
+        if status == 200:
+            self._note("ok")
+        elif status in (429, 503) or "capacity" in text:
+            self._note("cap")
         entry = {"alias": route.alias, "upstream": route.base_url, "model": route.model, "status": status,
                  "ms": round((time.monotonic() - started) * 1000), "body": body, "text": text[:4000]}
         if hedge:
@@ -344,6 +414,12 @@ class Gateway:
         retries_left = 0 if route.raw else cfg["max_retries"] + len(cands) - 1
         hedge_after = cfg.get("hedge_after_seconds") or 0
         hedge = len(cands) > 1 and (hedge_after or self.replay_hedges is not None)
+        if hedge and self.replay_hedges is None and self.saturated():
+            hedge = False  # a backup request would only add load to a saturated router
+            out.repairs.append("hedge_suppressed")
+        if not route.raw:
+            self._note("req")
+        transport_retries = 0
 
         while True:
             out.attempts += 1
@@ -358,9 +434,17 @@ class Gateway:
                     if reason:
                         out.would_repair.append(f"retry:{reason}")
                 elif reason and retries_left > 0:
+                    content = reason in ("upstream_tool_contract", "upstream_tool_validation_400")
+                    if not content and not self.retry_allowed(transport_retries):
+                        out.repairs.append("retry_budget_exhausted")
+                        out.error = text[:500]
+                        return out, route
                     retries_left -= 1
                     out.repairs.append(f"retry:{reason}")
-                    if reason in ("upstream_tool_contract", "upstream_tool_validation_400"):
+                    if not content:
+                        transport_retries += 1
+                        self._note("retry")
+                    if content:
                         emulated = R.emulate_forced_tool(payload)
                         if emulated is not None:
                             payload = emulated

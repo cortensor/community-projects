@@ -116,8 +116,9 @@ def check_python(path: Path, rel: str, project: dict | None = None) -> list[Find
             if isinstance(scope, str) and scope not in VALID_SCOPES:
                 findings.append(Finding(
                     "invalid-min-scope", "error", rel, call.lineno,
-                    f"@tool {exposed!r} uses min_scope={scope!r}. The decorator accepts it, then the run fails after "
-                    f"approval with RUNTIME_ERROR {scope!r} (reproduced on 0.1.27).",
+                    f"@tool {exposed!r} uses min_scope={scope!r}. The decorator accepts it, then the turn fails "
+                    f"with RUNTIME_ERROR {scope!r} before the tool runs, after approval if it asks for one "
+                    f"(reproduced on 0.1.27).",
                     "openminion#1287, openminion#1105, openminion#1124", f"Use one of {sorted(VALID_SCOPES)}."))
         if fn.args.vararg or fn.args.kwarg:
             findings.append(Finding(

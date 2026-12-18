@@ -40,6 +40,15 @@ def ci(k: int, n: int) -> str:
     return f"[{lo:.0%}–{hi:.0%}]"
 
 
+def pass_hat_k(by_task: dict, k: int) -> float | None:
+    """tau-bench's pass^k: the chance that all k runs of a task pass, averaged over tasks.
+
+    Unbiased per task as C(c, k) / C(n, k) for c passes in n runs. pass^1 is the pass rate;
+    a reliable agent keeps pass^k high as k grows, a lucky one does not."""
+    vals = [math.comb(v[0], k) / math.comb(v[1], k) for v in by_task.values() if v[1] >= k]
+    return round(sum(vals) / len(vals), 3) if vals else None
+
+
 def summarize(bench_dir: Path, ledger_path: Path) -> dict:
     results = [r for f in sorted(bench_dir.glob("*__*.jsonl")) for r in _jsonl(f)]
     ledger = _jsonl(ledger_path)
@@ -99,6 +108,8 @@ def summarize(bench_dir: Path, ledger_path: Path) -> dict:
             "tokens_per_pass": round(c["tokens"] / c["pass"]) if c["pass"] else None,
             "seconds_per_pass": round(sum(c["seconds"]) / c["pass"], 1) if c["pass"] else None,
             "trajectory_ok": c["traj"][0], "trajectory_checked": c["traj"][1],
+            "pass_hat_k": {k: pass_hat_k(c["by_task"], k) for k in range(1, max(v[1] for v in c["by_task"].values()) + 1)}
+            if c["by_task"] else {},
         }
     return out
 
@@ -141,6 +152,15 @@ def render(summary: dict, meta: dict) -> str:
     for v in summary.values():
         lines.append(f"| {v['alias']} | {v['arm']} | {v['tokens']} | {v['tokens_per_pass'] or '-'} | "
                      f"{v['seconds_per_pass'] or '-'} | {v['trajectory_ok']}/{v['trajectory_checked']} |")
+    if any(len(v.get("pass_hat_k") or {}) > 1 for v in summary.values()):
+        ks = sorted({k for v in summary.values() for k in v["pass_hat_k"]})
+        lines += ["", "## Consistency: pass^k", "",
+                  "Chance that all k runs of a task pass (tau-bench), averaged over tasks. Reliability is pass^k "
+                  "staying high as k grows.", "", "| Model | Arm | " + " | ".join(f"pass^{k}" for k in ks) + " |",
+                  "|---|---|" + "---|" * len(ks)]
+        for v in summary.values():
+            lines.append(f"| {v['alias']} | {v['arm']} | " +
+                         " | ".join(str(v["pass_hat_k"].get(k, "-")) for k in ks) + " |")
     lines += ["", "## Failure modes", "", "| Model | Arm | Outcomes |", "|---|---|---|"]
     for key, v in summary.items():
         lines.append(f"| {v['alias']} | {v['arm']} | " + ", ".join(f"{k}: {n}" for k, n in sorted(v["outcomes"].items())) + " |")

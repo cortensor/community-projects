@@ -60,6 +60,12 @@ def replay_trace(trace: dict, ledger_path: str) -> dict | None:
     hedged = any(t.get("hedge") == "backup" for t in trail)
     won = [t["alias"] for t in trail if t.get("won")]
     gw.replay_hedges = [won[0] if won else "*"] if hedged else []  # one hedge per call: the first attempt
+    reps = trace["ledger"].get("repairs", [])
+    if "retry_budget_exhausted" in reps:  # the live call stopped retrying here: so does the replay
+        gw.replay_budget = sum(r.startswith("retry:") and r not in ("retry:upstream_tool_contract",
+                                                                    "retry:upstream_tool_validation_400")
+                               for r in reps)
+    # a suppressed hedge left no backup in the trail, so replay_hedges is [] and only the primary runs
     gw.replay_cooled = {r.split(":", 1)[1] for r in trace["ledger"].get("repairs", []) if r.startswith("cooldown_skip:")}
     out, _ = gw.complete(trace["request"])
     first = next(t for t in trail if t.get("hedge") != "backup")  # the primary's first reply

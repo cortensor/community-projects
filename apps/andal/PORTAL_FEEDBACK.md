@@ -71,3 +71,10 @@ Example ledger ids, for anyone who wants to correlate them with Portal logs:
 On 2026-12-18 the 7-day status page showed a success rate of 45.9% (1,564 of 3,409 requests), p50 latency of
 23.6 s and p95 latency of 436.6 s. Our single-attempt sample is small (50 calls). It is consistent with that page:
 16 of 50 attempts returned HTTP 200 (32%).
+
+## Later the same evening (21:00–22:35)
+
+- At 21:23 and 21:26, all three models (`oss-20b`, `qwen` and `gemma4`) returned `503 router_capacity_full` at the same time. Failing over between Portal models cannot help in that case.
+  - **Suggestion:** say in the error body whether the capacity limit is per model or router-wide, so clients know whether failing over is worth trying.
+- `qwen` failed every one of our 12 trust-gate requests between 21:31 and 22:31: timeouts, then 503s. In the same window, `oss-20b` and `gemma4` answered most requests in 40–60 s.
+  - **Suggestion:** show per-model availability on the status page.

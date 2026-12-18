@@ -22,8 +22,8 @@ Cortensor Portal (`api.cortensor.app/v1`, free plan) is exercised through the `p
 |---|---|---|
 | Portal chat completions with native tools | Full bench through the gateway, 900 s turns (`evidence/portal-oss-20b-t900/`) | Calls delivered as HTTP 200: 6/24 raw → 13/16 andal. Tasks 0/4 on both arms (turn timeouts, Portal latency) |
 | Portal server-side tool validation | Observed 502 `model_tool_contract_violation` in three variants | Repaired live by `forced_tool_emulated`. Taxonomy in `PORTAL_FEEDBACK.md` |
-| Multiple Portal models as failover targets | `portal/oss-20b → qwen → gemma4` on upstream errors, hedging on slow calls | Mock-tested; live run in `evidence/portal-v2/` |
-| Portal models as independent validators (`approval_callback`) | `examples/trust_gate_live.py`: oss-20b + qwen + gemma4 vote on 4 refund calls with known right answers | `evidence/trust-gate/` |
+| Multiple Portal models as failover targets | `portal/oss-20b → qwen → gemma4` on upstream errors, hedging on slow calls | Live failover chain recorded and replayed byte-identical in CI (`evidence/portal-v2/`) |
+| Portal models as independent validators (`approval_callback`) | `examples/trust_gate_live.py`: oss-20b + qwen + gemma4 vote on 12 refund calls with known right answers | Panel 9/12 correct; 1 false allow (negative amount), 0 with a deterministic check in front. `evidence/trust-gate/` |
 
 ## Other OpenMinion building blocks checked statically
 

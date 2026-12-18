@@ -1,4 +1,4 @@
-"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel``."""
+"""Command line entry point: ``andal gateway|setup|bench|report|doctor|lint|replay|fuzz|verify-ledger|top|otel|demo``."""
 
 from __future__ import annotations
 
@@ -181,6 +181,69 @@ def cmd_lint(args) -> int:
     return 1 if any(f.severity == "error" for f in found) else 0
 
 
+def cmd_demo(args) -> int:
+    """Offline tour of the committed evidence: no keys, no network, about a minute.
+
+    Made for reproducing the results and for recording the demo while the network is down."""
+    import json
+    import tempfile
+
+    from . import doctor, fuzz, observe, replay, report, trust
+
+    def step(title: str) -> None:
+        if args.pause:
+            input("\n[enter] ")
+        print(f"\n=== {title} " + "=" * max(0, 70 - len(title)), flush=True)
+
+    ev = Path("evidence")
+    step("1. Live Portal traffic: what the agent got (raw) vs with Andal")
+    print(observe.summary(observe._lines(ev / "portal-oss-20b-t900" / "ledger.jsonl"), last=5))
+    s = report.summarize(ev / "portal-oss-20b-t900", ev / "portal-oss-20b-t900" / "ledger.jsonl")
+    raw, an = s["portal/oss-20b|raw"], s["portal/oss-20b|andal"]
+    print(f"\ncalls delivered as HTTP 200: raw {raw['delivered_200']}/{raw['llm_calls']} "
+          f"{report.ci(raw['delivered_200'], raw['llm_calls'])} -> andal {an['delivered_200']}/{an['llm_calls']} "
+          f"{report.ci(an['delivered_200'], an['llm_calls'])} (95% Wilson)")
+
+    step("2. Replay: recorded Portal answers through today's code, offline")
+    rows = replay.replay_dir(ev / "portal-v2" / "traces", Path(tempfile.gettempdir()) / "andal-demo-replay.jsonl")
+    for r in rows:
+        print(f"  {r['id']} {r['alias']}: raw usable={r['raw_usable']} andal usable={r['andal_usable']} "
+              f"identical to live={r['matches']}\n    {', '.join(r['repairs'])}")
+
+    step("3. Tamper evidence: the ledger hash chain")
+    for ledger in sorted(ev.glob("*/ledger*.jsonl")):
+        chained, legacy, problems = G.verify_ledger(ledger)
+        print(f"  {ledger}: {chained} chained, {legacy} legacy, {'OK' if not problems else problems[0]}")
+
+    step("4. Contract fuzz: malformed outputs, repairable and must-reject")
+    t = fuzz.totals(fuzz.run_fuzz())
+    print(f"  repairable: raw {t['repairable_raw']}/{t['repairable']} -> andal {t['repairable_andal']}/{t['repairable']}; "
+          f"must-reject promoted: {t['promoted']}/{t['must_reject']}; crashes: {t['crashes']}")
+
+    step("5. Doctor: diagnosis and tuned profile from the Portal ledger")
+    d = doctor.diagnose(doctor.load(ev / "portal-oss-20b-t900" / "ledger.jsonl"))
+    for alias, v in d.items():
+        print(f"  {alias}: {v['calls']} calls, failure rate {v['failure_rate']:.0%}, p50 {v['p50_latency_ms']} ms "
+              f"-> profile {json.dumps(v['profile'])}")
+
+    receipts = ev / "trust-gate" / "receipts.jsonl"
+    if receipts.exists():
+        step("6. Trust gate: three Portal validators vote on refund calls")
+        for line in receipts.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            votes = ", ".join(f"{v['validator'].split('/')[-1]}={v['verdict']}" for v in r["votes"])
+            print(f"  {r['approval_id']:8} {r['decision']:5} {r['path']:15} {votes}")
+        print("  receipt chain:", trust.verify_receipts(receipts))
+
+    step("7. Lint: a broken agent, caught before it runs")
+    from . import lint
+    for f in lint.scan("examples/lint_demo"):
+        print(f"  {f.file}:{f.line} [{f.rule}] {f.message[:110]}")
+
+    print("\nFull reports: evidence/*/REPORT.md and REPORT.html. Every number above was recomputed just now.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="andal", description=__doc__)
     p.add_argument("--config", default="andal.json", help="gateway config (optional)")
@@ -232,6 +295,10 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("--interval", type=float, default=2.0)
     tp.add_argument("--once", action="store_true")
     tp.set_defaults(fn=cmd_top)
+
+    dm = sub.add_parser("demo", help="offline tour of the committed evidence (no keys, no network)")
+    dm.add_argument("--pause", action="store_true", help="wait for Enter between steps (for recording)")
+    dm.set_defaults(fn=cmd_demo)
 
     ot = sub.add_parser("otel", help="export the ledger as OpenTelemetry spans (OTLP/JSON)")
     ot.add_argument("ledger", nargs="?", default="runs/ledger.jsonl")
