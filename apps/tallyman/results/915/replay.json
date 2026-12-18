@@ -1,0 +1,204 @@
+{
+  "issue": 915,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.24; the probe does not detect the original defect",
+    "unconfirmed: c2, c3, c4, c9, c10 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)",
+    "c1 only identify the release: their observations differ by version or digest alone, so they are not evidence about the defect"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "published openminion identity is 0.1.25",
+        "pass": false,
+        "observed": "0.1.24",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "memctl registers consolidate",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "DIAG consolidate help",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "DIAG write help",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "DIAG cycle fact keys",
+        "pass": false,
+        "observed": "EXC ModuleNotFoundError: No module named 'openminion.modules.memory.consolidation_cli'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "DIAG coordinator scope lines",
+        "pass": true,
+        "observed": "target_scope: str = \"\" / target_scope: str, / target_scope=target_scope,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "DIAG config content",
+        "pass": true,
+        "observed": "cfg=agents.json { \"action_policy\": { \"affirmative_tokens\": [ \"yes\", \"y\", \"proceed\", \"go\", \"confirm\", \"sure\", \"affirmative\", \"sounds good\" ], \"al",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "DIAG data root files",
+        "pass": true,
+        "observed": "roots=2 files=['.openminion\\\\agents.json:10448', '__pycache__\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10448', 'probe.py:4566', 'scripted_provider.py:6268']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "DIAG scope behaviour",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "DIAG json output shape",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.4,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"published openminion identity is 0.1.25\", \"pass\": false, \"observed\": \"0.1.24\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"memctl registers consolidate\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"DIAG consolidate help\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"DIAG write help\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"DIAG cycle fact keys\", \"pass\": false, \"observed\": \"EXC ModuleNotFoundError: No module named 'openminion.modules.memory.consolidation_cli'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"DIAG coordinator scope lines\", \"pass\": true, \"observed\": \"target_scope: str = \\\"\\\" / target_scope: str, / target_scope=target_scope,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"DIAG config content\", \"pass\": true, \"observed\": \"cfg=agents.json { \\\"action_policy\\\": { \\\"affirmative_tokens\\\": [ \\\"yes\\\", \\\"y\\\", \\\"proceed\\\", \\\"go\\\", \\\"confirm\\\", \\\"sure\\\", \\\"affirmative\\\", \\\"sounds good\\\" ], \\\"al\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"DIAG data root files\", \"pass\": true, \"observed\": \"roots=2 files=['.openminion\\\\\\\\agents.json:10448', '__pycache__\\\\\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10448', 'probe.py:4566', 'scripted_provider.py:6268']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"DIAG scope behaviour\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"DIAG json output shape\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "published openminion identity is 0.1.25",
+        "pass": true,
+        "observed": "0.1.25",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "memctl registers consolidate",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "DIAG consolidate help",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "DIAG write help",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "DIAG cycle fact keys",
+        "pass": true,
+        "observed": "facts=agent_id,force,gate_bypassed_reason,maintenance_path,manual_gating,manual_marker,model,rate_limit_probe,session_id,target_scope,turn_id",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "DIAG coordinator scope lines",
+        "pass": true,
+        "observed": "target_scope: str = \"\" / target_scope: str, / target_scope=target_scope,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "DIAG config content",
+        "pass": true,
+        "observed": "cfg=agents.json { \"action_policy\": { \"affirmative_tokens\": [ \"yes\", \"y\", \"proceed\", \"go\", \"confirm\", \"sure\", \"affirmative\", \"sounds good\" ], \"al",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "DIAG data root files",
+        "pass": true,
+        "observed": "roots=2 files=['.openminion\\\\agents.json:10449', '__pycache__\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10449', 'probe.py:4566', 'scripted_provider.py:6268']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "DIAG scope behaviour",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "DIAG json output shape",
+        "pass": false,
+        "observed": "EXC RuntimeError: no typer app",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.4,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"published openminion identity is 0.1.25\", \"pass\": true, \"observed\": \"0.1.25\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"memctl registers consolidate\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"DIAG consolidate help\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"DIAG write help\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"DIAG cycle fact keys\", \"pass\": true, \"observed\": \"facts=agent_id,force,gate_bypassed_reason,maintenance_path,manual_gating,manual_marker,model,rate_limit_probe,session_id,target_scope,turn_id\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"DIAG coordinator scope lines\", \"pass\": true, \"observed\": \"target_scope: str = \\\"\\\" / target_scope: str, / target_scope=target_scope,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"DIAG config content\", \"pass\": true, \"observed\": \"cfg=agents.json { \\\"action_policy\\\": { \\\"affirmative_tokens\\\": [ \\\"yes\\\", \\\"y\\\", \\\"proceed\\\", \\\"go\\\", \\\"confirm\\\", \\\"sure\\\", \\\"affirmative\\\", \\\"sounds good\\\" ], \\\"al\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"DIAG data root files\", \"pass\": true, \"observed\": \"roots=2 files=['.openminion\\\\\\\\agents.json:10449', '__pycache__\\\\\\\\scripted_provider.cpython-312.pyc:10902', 'agents.json:10449', 'probe.py:4566', 'scripted_provider.py:6268']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"DIAG scope behaviour\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"DIAG json output shape\", \"pass\": false, \"observed\": \"EXC RuntimeError: no typer app\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "b3e0e17592d4f0cf8fd8d6eae210752cf2b5c606ac2b4c347da0c2cd3761c249",
+  "decided_at": "2026-12-15T08:47:05+00:00"
+}

@@ -1,0 +1,21 @@
+{
+  "number": 612,
+  "title": "tools: async @tool handlers are never awaited; the tool result is a coroutine object",
+  "url": "https://github.com/openminion/openminion/issues/612",
+  "acceptance_note": "The ordinary brain-caller correction from @faust-dark is now merged in #833: exact head 9aa14b40ee8111c2fafa0b98f54b8ad4f0367dff, dev merge 4e2b86d4f586e8193f18a70b4f410f152a21d699. The tested and landed tree 2b4a353b499422774bdc0e2a57a9777e9d8902f0 and both parents/containment were verified. The earlier shared execution-path delivery remains separate.\n\nIndependent current-integration validation: 62 focused passes/1 existing xfail, critical559/4 existing skips, repository Ruff check/format and make lint4294 pass. All18 exact-head hosted checks passed, with actual relevant logs bound to their checkout/base/head/tree. The final implementation awaits in the existing owner without a new wrapper or ceiling increase, preserving authorization before dispatch, once-only execution, error/event ownership and cancellation cleanup.\n\nKeeping this issue OPEN awaiting published acceptance. When a package containing this merge is published, record its version, artifact identity and installed import path, then verify through the actual ordinary brain caller:\n- a decorated async handler executes once and returns its resolved output, with nonempty arguments preserved;\n- synchronous and async calls work in both no-loop and existing-loop contexts;\n- cancellation and an inherited deadline interrupt the await and execute its finally cleanup;\n- normal failures and ToolRuntimeError retain their existing event/outcome behavior, with permission and approval/replay neighbors unchanged.\n\nUse controlled fixtures where sufficient and state their limits; no paid-provider rerun is requested. This merge is source delivery, not installed or live-provider acceptance. Contributor credit and branch ownership remain with faust-dark; wireindevice retains maintainer accountability.\n",
+  "merged_prs": [
+    {
+      "number": 614,
+      "merge_sha": "bf3e9f1d65c95ec2af3c16f2128bc61ee9b0f8c4",
+      "first_release": "0.1.19"
+    },
+    {
+      "number": 833,
+      "merge_sha": "4e2b86d4f586e8193f18a70b4f410f152a21d699",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

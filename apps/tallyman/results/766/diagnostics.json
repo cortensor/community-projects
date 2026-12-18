@@ -1,0 +1,167 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-766-a1",
+        "run_id": "a46de49585c24363a8d91d0b904ce69d",
+        "thread_id": "tallyman-issue-766-a1:0fb6bad118fa406a971cdde579f83ea3",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 266278,
+          "output_tokens": 56065,
+          "cache_read_tokens": 203136,
+          "llm_calls": 15,
+          "tool_calls": 23,
+          "tool_errors": 0,
+          "duration_ms": 312141
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 137,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "23",
+        "llm_call_counts_by_purpose": "{\"act\": 13, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "266278",
+        "total_output_tokens_used": "56065",
+        "total_tokens_used": "322343",
+        "elapsed_ms": "312141",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-766-a2",
+        "run_id": "fbed37e7aa5e4499ad7fba495371e73d",
+        "thread_id": "tallyman-issue-766-a2:e6abd1fcc4134aef9a19a09b5ee9a75b",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 286971,
+          "output_tokens": 52827,
+          "cache_read_tokens": 172800,
+          "llm_calls": 11,
+          "tool_calls": 11,
+          "tool_errors": 0,
+          "duration_ms": 370581
+        },
+        "reply": "openminion: Probe authored, trial-run against both releases, and submitted.\n\n**Trial results (R_PREV 0.1.22 → R_FIX 0.1.23)**\n\n| id | bug-specific | 0.1.22 | 0.1.23 | what it asserts |\n|---|---|---|---|---|\n| c2 | yes | FAIL — `resolve('')` returned the data_root *directory* | PASS — `resolve('') == resolve(None) == <data_root>/state/openminion.db` | empty path == omitted path |\n| c3 | yes | FAIL — `sqlite3.OperationalError: unable to open database file` | PASS — db created, closeable | storage bootstrap with `path=\"\"` |\n| c4 | yes | FAIL — `OperationalError` on `APIRuntime.from_config_path` |",
+        "stream_events": 82,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "11",
+        "tool_calls_count": "11",
+        "llm_call_counts_by_purpose": "{\"act\": 7, \"decide\": 0, \"entry\": 2, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "286971",
+        "total_output_tokens_used": "52827",
+        "total_tokens_used": "339798",
+        "elapsed_ms": "370581",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 694.7,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "This probe verifies the published-package acceptance items for openminion #766: it records the installed release provenance (version, install source, Python/OS, package location), loads an agents.json with storage.path=\"\" through APIRuntime.from_config_path and asserts the SQLite file is <data_root>/state/openminion.db, and confirms the resolver contract still holds for omitted paths, whitespace-only and spaced filenames, explicit relative/absolute/Path values and the containment refusal. On R_PREV 0.1.22 the three bug-specific checks fail (resolve('') returns the data_root directory and both the storage bootstrap and APIRuntime raise sqlite3.OperationalError: unable to open database file), while on R_FIX 0.1.23 all of them pass with a real SQLite file at <data_root>/state/openminion.db, the non-regression checks pass on both releases, and PostgreSQL/live-provider items are recorded as env-missing.",
+  "reply": "openminion: Probe authored, trial-run against both releases, and submitted.\n\n**Trial results (R_PREV 0.1.22 → R_FIX 0.1.23)**\n\n| id | bug-specific | 0.1.22 | 0.1.23 | what it asserts |\n|---|---|---|---|---|\n| c2 | yes | FAIL — `resolve('')` returned the data_root *directory* | PASS — `resolve('') == resolve(None) == <data_root>/state/openminion.db` | empty path == omitted path |\n| c3 | yes | FAIL — `sqlite3.OperationalError: unable to open database file` | PASS — db created, closeable | storage bootstrap with `path=\"\"` |\n| c4 | yes | FAIL — `OperationalError` on `APIRuntime.from_config_path` | PASS — agents.json with `storage.path=\"\"` bootstraps, real SQLite header, 20 tables | end-to-end published-package path |\n| c5–c11, c14 | no | PASS | PASS | omitted path, whitespace-only, spaced filename, relative path, `Path` value, absolute path preserved, relative escape refused (`ConfigError`), import/version check |\n| c1 | no | PASS | PASS | provenance: version, site-packages (not a git checkout), wheel install source, Python/OS |\n| c12–c13 | no | env-missing | env-missing | PostgreSQL backend and live provider credentials unavailable in the isolated venv |\n\n**Verdict:** the three bug-specific checks fail on 0.1.22 exactly at the reported symptom and pass on 0.1.23, while every non-regression check passes on both releases — so the fix is targeted, not a behaviour change.\n\n<session_work_summary>\nRead the fixed resolver (`openminion/modules/storage/runtime/sqlite.py`, `resolve_database_path`) in 0.1.23 and confirmed the guard `if database_path is None or database_path == \"\":` → `<data_root>/state/openminion.db`. Built a 14-check probe (provenance, resolver contract, storage bootstrap, agents.json→APIRuntime end-to-end, containment/absolute-path policy, PostgreSQL and live-provider env-gap markers), isolated each check with its own temp data root, and ran it five times against the pinned 0.1.22/0.1.23 wheels until the table was stable and correctly discriminating. Submitted the final script to Tallyman for a from-scratch re-run.\n</session_work_summary>\n\n<confident_complete>\nProbe for openminion #766 is submitted and verified: R_PREV 0.1.22 fails the three bug-specific checks (empty `storage.path` resolves to the data_root directory and raises `sqlite3.OperationalError`), R_FIX 0.1.23 satisfies them with the database at `<data_root>/state/openminion.db`, and all non-regression checks pass on both releases.\n</confident_complete>",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ed30c07c1ca543fe974e0b4b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_7c323ec96c33420fa2c71bae",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_586ce6c9170c4b6480542720",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_79efbcf5ddc04946be98255f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_da42e7f34ef646259a6696dd",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8bc4e465d56e49c5b11aae3a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_03410f3f77324b53a93de501",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4ccd394c4c5a4b6eb966a691",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_7e4f1288ba1944bcba1cea79",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_9b9c9c4c00cd48e59ba3b2ff",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_10420c9aaaa043c388daf06d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_20fcdb362b22499f84bab5db",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_3d3c473818474289a38a0ddc",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_p | PASS: version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_p |\n| c2 | True | here | FAIL: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c2\\data; resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8 | PASS: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c2\\data\\state\\openminion.db; resolve(None)->C:\\Users\\egori\\AppData\\Local |\n| c3 | True | here | FAIL: OperationalError: unable to open database file | PASS: build_runtime_storage('') succeeded; closed_via=close; db_file_exists=True at C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c3\\data |\n| c4 | True | here | FAIL: OperationalError: unable to open database file | FAIL: ConfigValidationError: OpenMinionConfig.agents is empty; no default agent is available. Post-CSC configs must populate the 'agents' catalog. |\n| c5 | False | here | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem |\n| c6 | False | here | FAIL: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c6\\data (name='data', parent=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr | FAIL: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c6\\data (name='data', parent=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr |\n| c7 | False | here | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c7\\data\\ spaced.db  (name=' spaced.db ') | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c7\\data\\ spaced.db  (name=' spaced.db ') |\n| c8 | False | here | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p |\n| c9 | False | here | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData |\n| c10 | False | here | PASS: resolve(abs C:\\om766_explicit_absolute.db)->C:\\om766_explicit_absolute.db; outside_data_root=True | PASS: resolve(abs C:\\om766_explicit_absolute.db)->C:\\om766_explicit_absolute.db; outside_data_root=True |\n| c11 | False | here | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k\\c11\\data | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd\\c11\\data |\n| c12 | False | env-missing | FAIL: not exercised: no PostgreSQL server/client in this isolated venv; only the sqlite record backend of the published wheel is verified here | FAIL: not exercised: no PostgreSQL server/client in this isolated venv; only the sqlite record backend of the published wheel is verified here |\n| c13 | False | env-missing | FAIL: not exercised: no real provider credentials or outbound network here; only a local scripted 127.0.0.1 endpoint is used | FAIL: not exercised: no real provider credentials or outbound network here; only a local scripted 127.0.0.1 endpoint is used |\n| c14 | False | provider-scripted | FAIL: OperationalError: unable to open database file | PASS: provider-config agents.json storage.path='' -> APIRuntime bootstrapped; closed_via=close; db_file_exists=True; expected=C:\\Users\\egori\\AppDa |\n| c15 | False | here | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_w8rkch5k still_exists=False | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe__z3i4afd still_exists=False |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_p | PASS: version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_p |\n| c2 | True | here | FAIL: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c2\\data; resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lv | PASS: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c2\\data\\state\\openminion.db; resolve(None)->C:\\Users\\egori\\AppData\\Local |\n| c3 | True | here | FAIL: OperationalError: unable to open database file | PASS: build_runtime_storage('') ok; closed_via=close; db_exists=True at C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c3\\data\\state\\openm |\n| c4 | True | provider-scripted | FAIL: OperationalError: unable to open database file | PASS: agents.json(storage.path='') -> APIRuntime bootstrapped; closed_via=close; storage_keys=['backend', 'path', 'postgres_pool_max', 'postgres_p |\n| c5 | False | here | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem |\n| c6 | False | here | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c6\\data (name='data'); treated_as_omission=False; default=C:\\Users\\egor | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c6\\data (name='data'); treated_as_omission=False; default=C:\\Users\\egor |\n| c7 | False | here | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c7\\data\\ spaced.db  (name=' spaced.db '); under_data_root=Tru | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c7\\data\\ spaced.db  (name=' spaced.db '); under_data_root=Tru |\n| c8 | False | here | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p |\n| c9 | False | here | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData |\n| c10 | False | here | PASS: resolve(abs C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c10\\explicit_absolute.db)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ | PASS: resolve(abs C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c10\\explicit_absolute.db)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ |\n| c11 | False | here | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf\\c11\\data | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y\\c11\\data |\n| c12 | False | env-missing | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri |\n| c13 | False | env-missing | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used |\n| c14 | False | here | PASS: $ python -c 'import openminion;...': rc=0; out=0.1.22 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__. | PASS: $ python -c 'import openminion;...': rc=0; out=0.1.23 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__. |\n| c15 | False | here | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_lveulfzf still_exists=False; runtime_db_removed=None | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_3l15pc2y still_exists=False; runtime_db_removed=True |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_p | PASS: version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_p |\n| c2 | True | here | FAIL: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c2\\data; resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i | PASS: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c2\\data\\state\\openminion.db; resolve(None)->C:\\Users\\egori\\AppData\\Local |\n| c3 | True | here | FAIL: OperationalError: unable to open database file | PASS: build_runtime_storage('') ok; closed_via=close; db_exists=True at C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c3\\data\\state\\openm |\n| c4 | True | provider-scripted | FAIL: OperationalError: unable to open database file | PASS: agents.json(storage.path='') -> APIRuntime bootstrapped; closed_via=close; db_exists=True; sqlite_header=True; tables=20; at C:\\Users\\egori\\ |\n| c5 | False | here | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c5\\data\\state\\openminion.db; expected=C:\\Users\\egori\\AppData\\Local\\Tem |\n| c6 | False | here | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c6\\data (name='data'); treated_as_omission=False; default=C:\\Users\\egor | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c6\\data (name='data'); treated_as_omission=False; default=C:\\Users\\egor |\n| c7 | False | here | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c7\\data\\ spaced.db  (name=' spaced.db '); under_data_root=Tru | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c7\\data\\ spaced.db  (name=' spaced.db '); under_data_root=Tru |\n| c8 | False | here | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c8\\data\\rel.db; expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_p |\n| c9 | False | here | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c9\\data\\rel2.db; resolve('rel2.db')->C:\\Users\\egori\\AppData |\n| c10 | False | here | PASS: resolve(abs C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c10\\explicit_absolute.db)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ | PASS: resolve(abs C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c10\\explicit_absolute.db)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ |\n| c11 | False | here | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj\\c11\\data | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk\\c11\\data |\n| c12 | False | env-missing | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri |\n| c13 | False | env-missing | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used |\n| c14 | False | here | PASS: $ python -c 'import openminion; ...': rc=0; out=0.1.22 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__ | PASS: $ python -c 'import openminion; ...': rc=0; out=0.1.23 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__ |\n| c15 | False | here | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_4i8y6frj still_exists=False; runtime_db_removed=None | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_t9j257zk still_exists=False; runtime_db_removed=False |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c4 | True | provider-scripted | FAIL: OperationalError: unable to open database file | PASS: storage.path='' -> APIRuntime ok, closed=close, db_exists=True, sqlite_header=True, tables=20, db=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman |\n| c2 | True | here | FAIL: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c2\\data | resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_7 | PASS: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c2\\data\\state\\openminion.db | resolve(None)->C:\\Users\\egori\\AppData\\Loca |\n| c3 | True | here | FAIL: OperationalError: unable to open database file | PASS: build_runtime_storage('') ok, closed=close, db_exists=True, db=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c3\\data\\state\\openmini |\n| c6 | False | here | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c6\\data (name='data') treated_as_omission=False | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c6\\data (name='data') treated_as_omission=False |\n| c7 | False | here | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True |\n| c14 | False | here | PASS: $ python -c 'import openminion; ...' rc=0 out=0.1.22 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.p | PASS: $ python -c 'import openminion; ...' rc=0 out=0.1.23 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.p |\n| c11 | False | here | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c11\\data | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c11\\data |\n| c10 | False | here | PASS: resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c10\\explicit_absolute.db preserved=True | PASS: resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c10\\explicit_absolute.db preserved=True |\n| c1 | False | here | PASS: version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_p | PASS: version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_p |\n| c5 | False | here | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp |\n| c8 | False | here | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr |\n| c9 | False | here | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppDat | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppDat |\n| c12 | False | env-missing | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri |\n| c13 | False | env-missing | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used |\n| c15 | False | here | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_73gws7h7 still_exists=False runtime_db_removed=None | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_ng5bodi_ still_exists=False runtime_db_removed=True |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| c4 | True | provider-scripted | FAIL: OperationalError: unable to open database file | PASS: storage.path='' -> APIRuntime ok, closed=close, db_exists=True, sqlite_header=True, tables=20, db=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman |\n| c2 | True | here | FAIL: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c2\\data | resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_k | PASS: resolve('')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c2\\data\\state\\openminion.db | resolve(None)->C:\\Users\\egori\\AppData\\Loca |\n| c3 | True | here | FAIL: OperationalError: unable to open database file | PASS: build_runtime_storage('') ok, closed=close, db_exists=True, db=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c3\\data\\state\\openmini |\n| c14 | False | here | PASS: $ python -c 'import openminion; ...' rc=0 out=0.1.22 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.p | PASS: $ python -c 'import openminion; ...' rc=0 out=0.1.23 | C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.p |\n| c7 | False | here | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True | PASS: resolve(' spaced.db ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c7\\data\\ spaced.db  (name=' spaced.db ') under_data_root=True |\n| c6 | False | here | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c6\\data (name='data') treated_as_omission=False | PASS: resolve(' ')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c6\\data (name='data') treated_as_omission=False |\n| c11 | False | here | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c11\\data | PASS: relative escape refused: ConfigError: database_path must be under data_root (C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c11\\data |\n| c10 | False | here | PASS: resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c10\\explicit_absolute.db preserved=True | PASS: resolve(abs)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c10\\explicit_absolute.db preserved=True |\n| c1 | False | here | PASS: version=0.1.22 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py site_p | PASS: version=0.1.23 py=3.12.11 os=Windows-AMD64 pkg=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py site_p |\n| c5 | False | here | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp | PASS: resolve(None)->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c5\\data\\state\\openminion.db expected=C:\\Users\\egori\\AppData\\Local\\Temp |\n| c8 | False | here | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr | PASS: resolve('rel.db')->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c8\\data\\rel.db expected=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_pr |\n| c9 | False | here | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppDat | PASS: resolve(Path('rel2.db'))->C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb\\c9\\data\\rel2.db | resolve('rel2.db')->C:\\Users\\egori\\AppDat |\n| c12 | False | env-missing | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri | FAIL: not exercised: no PostgreSQL server in this isolated venv (no psycopg client); only the sqlite record backend of the published wheel is veri |\n| c13 | False | env-missing | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used | FAIL: not exercised: no live provider credentials or outbound network here; only the local scripted 127.0.0.1 endpoint is used |\n| c15 | False | here | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_kx7qwf6q still_exists=False runtime_db_removed=None | PASS: removed=C:\\Users\\egori\\AppData\\Local\\Temp\\om766_probe_obfyr0gb still_exists=False runtime_db_removed=True |"
+    }
+  ]
+}

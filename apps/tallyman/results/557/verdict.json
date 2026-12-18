@@ -1,0 +1,923 @@
+{
+  "issue": 557,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.18; the probe does not detect the original defect",
+    "unconfirmed: iface fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "prev": {
+    "version": "0.1.18",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169",
+    "record_ok": 2790,
+    "record_files": 2790,
+    "checks": [
+      {
+        "id": "env",
+        "claim": "release/platform/whoami resolution",
+        "pass": true,
+        "observed": "v=0.1.18 py=3.12.11 win32 link=False real=C:\\usr\\bin\\whoami",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key0",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "api\\agent.py:352:trusted_subagent_context=run_context, | api\\handoff.py:121:\"\"\"Explicit read-only memory scope requested by trusted developer code.\"\"\" | api\\runtime.py:143:trusted_subagent_context: Any | None = None, | api\\runtime.py:154:trusted_subagent_context=trusted_subagent_context, | base\\conf",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key1",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ig\\core.py:105:trusted_channels: list[str] = field(default_factory=lambda: [\"console\"]) | base\\config\\mcp.py:329:require_trust: bool = True | base\\config\\mcp.py:335:trust_reason: str = \"\" | base\\config\\mcp.py:338:self.require_trust = _normalize_boolean( | base\\config\\mcp.py:339:self.require_trust, \"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key2",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "runtime.mcp_servers[].stdio_sandbox.require_trust\" | base\\config\\mcp.py:348:self.trust_reason = str(self.trust_reason or \"\").strip() | base\\config\\mcp.py:358:require_trust=value.get(\"require_trust\", True), | base\\config\\mcp.py:364:trust_reason=value.get(\"trust_reason\", \"\"), | base\\config\\mcp.py:376:",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key3",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "trust_state: str = \"\" | base\\config\\mcp.py:385:self.trust_state = str(self.trust_state or \"\").strip().lower() | base\\config\\mcp.py:392:\"trust_state\": self.trust_state, | base\\config\\mcp.py:408:trust_state=value.get(\"trust_state\", \"\"), | base\\config\\mcp.py:574:trusted: bool = False | base\\config\\mcp.",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key4",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "py:612:self.trusted = _normalize_boolean(self.trusted, \"runtime.mcp_servers[].trusted\") | base\\config\\mcp.py:676:trusted=item.get(\"trusted\", False), | base\\config\\env\\registry.py:216:name=\"OPENMINION_TOOL_EXEC_ENABLE_HOST_EXEC\", | base\\config\\env\\registry.py:230:name=\"OPENMINION_TOOL_EXEC_SAFE_BINS\"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key5",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": ", | base\\config\\env\\registry.py:234:description=\"Safe executable names allowed in trusted dirs for host exec mode.\", | base\\config\\env\\registry.py:237:name=\"OPENMINION_TOOL_EXEC_SAFE_BIN_TRUSTED_DIRS\", | base\\config\\env\\registry.py:239:default=\"/bin,/usr/bin,/usr/local/bin,/usr/lib/cargo/bin/coreuti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key6",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ls\", | base\\config\\env\\registry.py:241:description=\"Trusted directories for safe executable names.\", | base\\config\\parser\\channels.py:33:trusted_channels = channel_authenticity_payload.get(\"trusted_channels\") | base\\config\\parser\\channels.py:38:trusted_channels = ( | base\\config\\parser\\channels.py:3",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key7",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "9:trusted_channels if isinstance(trusted_channels, list) else [\"console\"] | base\\config\\parser\\channels.py:50:\"trusted_channels\": trusted_channels, | base\\config\\parser\\security.py:75:trusted_channels=_normalized_tokens( | base\\config\\parser\\security.py:76:normalized_channel_defaults[\"trusted_channe",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key8",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ls\"], [\"console\"] | base\\config\\parser\\security.py:146:\"trusted_channels\": list(config.channel_authenticity.trusted_channels), | cli\\main.py:257:from openminion.tools.exec.constants import EXEC_ENABLE_HOST_EXEC_ENV | cli\\main.py:260:{EXEC_ENABLE_HOST_EXEC_ENV: \"1\"}, | cli\\commands\\mcp.py:29:\"trust\":",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key9",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": " _mcp_trust, | cli\\commands\\mcp.py:30:\"untrust\": _mcp_untrust, | cli\\commands\\mcp.py:105:trusted=bool(getattr(args, \"trusted\", False)), | cli\\commands\\mcp.py:107:require_trust=getattr(args, \"sandbox_require_trust\", True), | cli\\commands\\mcp.py:113:trust_reason=getattr(args, \"sandbox_trust_reason\", \"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key10",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "\"), | cli\\commands\\mcp.py:174:def _mcp_trust(args: argparse.Namespace) -> int: | cli\\commands\\mcp.py:175:return _mcp_set_trusted(args, trusted=True) | cli\\commands\\mcp.py:178:def _mcp_untrust(args: argparse.Namespace) -> int: | cli\\commands\\mcp.py:179:return _mcp_set_trusted(args, trusted=False) | c",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key11",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "li\\commands\\mcp.py:208:def _mcp_set_trusted(args: argparse.Namespace, *, trusted: bool) -> int: | cli\\commands\\mcp.py:216:raise RuntimeError(\"mcp trust/untrust applies only to stdio servers\") | cli\\commands\\mcp.py:217:updated = replace(server, trusted=trusted) | cli\\commands\\mcp.py:293:and server.st",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key12",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "dio_sandbox.require_trust | cli\\commands\\mcp.py:294:and not server.trusted | cli\\commands\\mcp.py:299:\"reason_code\": \"mcp_stdio_untrusted\", | cli\\commands\\mcp.py:300:\"message\": \"stdio server requires explicit trust before startup\", | cli\\commands\\mcp.py:785:trust_state=package_payload.get(\"trust_stat",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key13",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "e\", \"\"), | cli\\commands\\mcp.py:808:trusted=False, | cli\\commands\\mcp.py:852:\"trusted\": server.trusted, | cli\\commands\\mcp_parser.py:103:\"--sandbox-require-trust\", action=argparse.BooleanOptionalAction, default=True | cli\\commands\\mcp_parser.py:110:parser.add_argument(\"--sandbox-trust-reason\", defaul",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const0",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "from typing import Final, Literal ; from openminion.tools.constants import ( ; OPENMINION_POLICY_PATH_ENV as EXEC_POLICY_PATH_ENV, ; ) ; EXEC_ENABLE_HOST_EXEC_ENV = \"OPENMINION_TOOL_EXEC_ENABLE_HOST_EXEC\" ; EXEC_DEBUG_PARSE_EVENT_ENV = \"OPENMINION_TOOL_EXEC_DEBUG_PARSE_EVENT\" ; EXEC_ALLOWLIST_PATHS_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const1",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "ENV = \"OPENMINION_TOOL_EXEC_ALLOWLIST_PATHS\" ; EXEC_AGENT_ID_ENV = \"OPENMINION_AGENT_ID\" ; EXEC_SAFE_BINS_ENV = \"OPENMINION_TOOL_EXEC_SAFE_BINS\" ; EXEC_SAFE_BIN_TRUSTED_DIRS_ENV = \"OPENMINION_TOOL_EXEC_SAFE_BIN_TRUSTED_DIRS\" ; EXEC_ARTIFACT_THRESHOLD_BYTES = 4096 ; EXEC_MAX_PREVIEW_CHARS = 4000 ; EX",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const2",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "EC_SECURITY_MODE_DENY: Final[Literal[\"deny\"]] = \"deny\" ; EXEC_SECURITY_MODE_ALLOWLIST: Final[Literal[\"allowlist\"]] = \"allowlist\" ; EXEC_SECURITY_MODE_FULL: Final[Literal[\"full\"]] = \"full\" ; EXEC_ASK_MODE_OFF: Final[Literal[\"off\"]] = \"off\" ; EXEC_ASK_MODE_ON_MISS: Final[Literal[\"on-miss\"]] = \"on-miss",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const3",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "\" ; EXEC_ASK_MODE_ALWAYS: Final[Literal[\"always\"]] = \"always\" ; EXEC_PROCESS_STATUS_RUNNING: Final[Literal[\"running\"]] = \"running\" ; EXEC_PROCESS_STATUS_EXITED: Final[Literal[\"exited\"]] = \"exited\" ; EXEC_PROCESS_STATUS_KILLED: Final[Literal[\"killed\"]] = \"killed\" ; EXEC_STATUS_OK: Final[Literal[\"ok\"]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const4",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "] = \"ok\" ; EXEC_STATUS_ERROR: Final[Literal[\"error\"]] = \"error\" ; EXEC_STATUS_RUNNING: Final[Literal[\"running\"]] = \"running\" ; EXEC_STATUS_APPROVAL_PENDING: Final[Literal[\"approval-pending\"]] = \"approval-pending\" ; EXEC_STATUS_DENIED: Final[Literal[\"denied\"]] = \"denied\" ; EXEC_STATUS_TIMEOUT: Final[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "cfg0",
+        "claim": "exec config.py content",
+        "pass": true,
+        "observed": "from dataclasses import dataclass ; from .constants import EXEC_POLICY_PATH_ENV ; @dataclass(frozen=True) ; class ExecToolConfig: ; policy_path_env: str = EXEC_POLICY_PATH_ENV ; def load_config(*_args: object, **_kwargs: object) -> ExecToolConfig: ; return ExecToolConfig() ; __all__ = [\"ExecToolConf",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "cfg1",
+        "claim": "exec config.py content",
+        "pass": true,
+        "observed": "ig\", \"load_config\"]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "iface",
+        "claim": "exec interface.py content",
+        "pass": false,
+        "observed": "missing tools/exec/interface.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol0",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "import hashlib ; import re ; import shlex ; import shutil ; from collections.abc import Iterable, Mapping ; from pathlib import Path ; from typing import Any ; from openminion.base.config.parse import split_comma_tokens ; from openminion.modules.tool.errors import ToolRuntimeError ; from openminion.",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol1",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "modules.tool.runtime.context import RuntimeContext ; from openminion.modules.tool.family.events import emit_family_event ; from openminion.tools.exec.hints import READ_ONLY_DISCOVERY_HINTS ; from .command_parser import ( ; CommandParseError, ; ParseResult, ; is_read_only_exec_command, ; parse_comman",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol2",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "d, ; ) ; from .constants import ( ; EXEC_AGENT_ID_ENV, ; EXEC_ALLOWLIST_PATHS_ENV, ; EXEC_DEBUG_PARSE_EVENT_ENV, ; EXEC_DENY_HOST_ENV_PREFIXES, ; EXEC_ENABLE_HOST_EXEC_ENV, ; EXEC_SAFE_BINS_DEFAULT, ; EXEC_SAFE_BIN_TRUSTED_DIRS_DEFAULT, ; EXEC_SAFE_BINS_ENV, ; EXEC_SAFE_BIN_TRUSTED_DIRS_ENV, ; ) ; f",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol3",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "rom .process import ShellFamily, resolve_shell_family ; _CANONICAL_EXECUTABLE_ALIASES: dict[str, str] = { ; \"python3\": \"python3.11\", ; } ; _UNSUPPORTED_REDIRECTION_HINT_TOOL = \"file.list_dir\" ; _UNSUPPORTED_REDIRECTION_HINT_FIX = ( ; \"Redirections are not supported. For workspace inspection, use \" ;",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol4",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " \"file.list_dir and file.read instead of shell chains. For command output, \" ; \"run the command directly; stdout and stderr previews are captured \" ; \"separately.\" ; ) ; _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_TOOL = \"exec.run\" ; _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_FIX = ( ; \"Redirecti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol5",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "ons, pipes, and shell output truncation are not supported. Run the \" ; \"verification command directly; stdout and stderr previews are captured \" ; \"separately.\" ; ) ; _PYTEST_EXECUTABLE_HINT_TOOL = \"exec.run\" ; _PYTEST_EXECUTABLE_HINT_FIX = ( ; \"Bare `pytest` is not allowlisted. Run pytest through t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol6",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "he allowed Python \" ; \"module form instead: `python -m pytest -q tests`. Do not use pipes, \" ; \"redirections, shell chaining, or output truncation.\" ; ) ; _PACKAGE_INSTALL_HINT_TOOL = \"exec.run\" ; _PACKAGE_INSTALL_HINT_FIX = ( ; \"Package-manager install commands are not allowlisted for this executio",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol7",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "n \" ; \"surface. Do not install the project just to verify local changes. If the \" ; \"task requires Python test verification, run the allowed direct command \" ; \"`python -m pytest -q tests` from the workspace instead.\" ; ) ; _DISCOVERY_HINT_TOOL = \"exec.run\" ; _DISCOVERY_HINT_FIX = ( ; \"Run toolchain",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol8",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " discovery as a direct command such as \" ; \"`command -v nasm`, then run a separate direct version check such as \" ; \"`nasm --version` if the tool exists. Do not use pipes, redirections, \" ; \"or shell chaining.\" ; ) ; def _attach_parse_error_hint(details: dict[str, Any], code: str) -> dict[str, Any]:",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol9",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " ; if str(code or \"\").strip() == \"unsupported_redirection\": ; command = str(details.get(\"command\", \"\") or \"\").strip().lower() ; if \"pytest\" in command or \"python -m\" in command: ; details.setdefault( ; \"suggested_tool\", _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_TOOL ; ) ; details.setdefault( ; \"s",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol10",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "uggested_fix\", _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_FIX ; ) ; else: ; details.setdefault(\"suggested_tool\", _UNSUPPORTED_REDIRECTION_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _UNSUPPORTED_REDIRECTION_HINT_FIX) ; return details ; def _attach_executable_denial_hint( ; details: dict[str, ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol11",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "Any], ; executable: str, ; ) -> dict[str, Any]: ; normalized = str(executable or \"\").strip().lower() ; if normalized == \"pytest\": ; details.setdefault(\"suggested_tool\", _PYTEST_EXECUTABLE_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _PYTEST_EXECUTABLE_HINT_FIX) ; if normalized in {\"pip\", \"pip3\"}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol12",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": ": ; details.setdefault(\"suggested_tool\", _PACKAGE_INSTALL_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _PACKAGE_INSTALL_HINT_FIX) ; if normalized in {\"command\", \"which\"}: ; details.setdefault(\"suggested_tool\", _DISCOVERY_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _DISCOVERY_HINT_FIX) ; ret",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol13",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "urn details ; def _discovery_chain_detected(parsed: ParseResult) -> bool: ; if not parsed.operators: ; return False ; for segment in parsed.segments: ; argv = tuple(str(part).strip() for part in segment.argv) ; if not argv: ; continue ; if argv[0] in {\"command\", \"which\"}: ; return True ; if len(argv",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug0",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "from dataclasses import dataclass ; from typing import Any ; from collections.abc import Callable ; from openminion.modules.tool.contracts.model_ids import ( ; MODEL_EXEC_CLEAR, ; MODEL_EXEC_KILL, ; MODEL_EXEC_LIST, ; MODEL_EXEC_PASTE, ; MODEL_EXEC_POLL, ; MODEL_EXEC_RUN, ; MODEL_EXEC_SEND_KEYS, ; M",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug1",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ODEL_EXEC_SUBMIT, ; ) ; from openminion.modules.tool.family.events import emit_family_event as emit_family_event ; from openminion.modules.tool.registry import ToolRegistry, ToolSpec ; from openminion.modules.tool.runtime.context import RuntimeContext ; from .schemas import ( ; ExecRunArgs, ; ExecRu",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug2",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "nResult as ExecRunResult, ; ProcessClearArgs, ; ProcessKillArgs, ; ProcessListArgs, ; ProcessPollArgs, ; ProcessPasteArgs, ; ProcessSendKeysArgs, ; ProcessSubmitArgs, ; ) ; import shutil as shutil ; from . import handlers as _handlers ; from . import policy as _policy ; from . import results as _res",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug3",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ults ; from . import sessions as _sessions ; from .events import _declared_exec_risk_tier as _declared_exec_risk_tier ; from .process import resolve_shell_family as resolve_shell_family ; from .results import _artifactize_output as _artifactize_output ; @dataclass(frozen=True) ; class ExecToolDeclar",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug4",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ation: ; name: str ; args_model: type[Any] ; handler: Callable[[dict[str, Any], RuntimeContext], dict[str, Any]] ; min_scope: str ; dangerous: bool = False ; idempotent: bool = True ; block_under_readonly: bool = False ; availability_check: Callable[[dict[str, Any], RuntimeContext], None] | None = N",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug5",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "one ; def _sync_compat_globals() -> None: ; setattr(_policy, \"resolve_shell_family\", resolve_shell_family) ; setattr(_policy, \"shutil\", shutil) ; setattr(_handlers, \"emit_family_event\", emit_family_event) ; setattr(_results, \"emit_family_event\", emit_family_event) ; setattr(_sessions, \"emit_family_e",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug6",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "vent\", emit_family_event) ; def _plugin_validate_command_against_policy(command: str, ctx: RuntimeContext) -> Any: ; _sync_compat_globals() ; return _policy._validate_command_against_policy(command, ctx) ; def _plugin_validate_host_allowlist(command: str, ctx: RuntimeContext) -> Any: ; _sync_compat_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug7",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "globals() ; return _policy._validate_host_allowlist(command, ctx) ; def _plugin_h_exec_run(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_exec_run(args, ctx) ; def _plugin_h_process_poll(args: dict[str, Any], ctx: RuntimeContext) -> dict[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug8",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_poll(args, ctx) ; def _plugin_h_process_send_keys( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_send_keys(args, ctx) ; def _plugin_h_process_submit( ; args: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug9",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_submit(args, ctx) ; def _plugin_h_process_paste( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_paste(args, ctx",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug10",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": ") ; def _plugin_h_process_kill(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_kill(args, ctx) ; def _plugin_h_process_clear( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _han",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug11",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "dlers._h_process_clear(args, ctx) ; def _plugin_h_process_list(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_list(args, ctx) ; _validate_command_against_policy = _plugin_validate_command_against_policy ; _validate_host_allowlist ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "api",
+        "claim": "public classes and functions",
+        "pass": true,
+        "observed": "PLG.dataclass(cls=None, /, *, init=True, repr=True, eq=Tr PLG.Any(self, /, *args, **kwargs) PLG.Callable(self, /, *args, **kwargs) PLG.emit_family_event(ctx: Any, *, event: str, payload: collectio PLG.ToolRegistry(self, tools: 'Iterable[Tool] | None' = None PLG.ToolSpec(self, name: str, args_model: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "args",
+        "claim": "ExecRunArgs field names",
+        "pass": true,
+        "observed": "command workdir env yield_ms background timeout_s pty host security ask ask_fallback node include_evidence_artifact",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "argst",
+        "claim": "ExecRunArgs field types",
+        "pass": true,
+        "observed": "command:<class 'str'> workdir:typing.Optional[str] env:dict[str, str] yield_ms:<class 'int'> background:<class 'bool'> timeout_s:<class 'int'> pty:<class 'bool'> host:typing.Literal['sandbox', 'gateway', 'node'] security:typing.Literal['deny', 'allowlist', 'full'] ask:typing.Literal['off', 'on-miss'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "res",
+        "claim": "ExecRunResult field names",
+        "pass": true,
+        "observed": "status risk_tier exit_code session_id approval_id approval_response stdout_artifact stderr_artifact evidence_artifact terminated output_limited stdout_truncated stderr_truncated limit_reason stdout stderr summary metrics error stdout_preview stderr_preview",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rest",
+        "claim": "ExecRunResult field types",
+        "pass": true,
+        "observed": "status:typing.Literal['ok', 'error', 'running', 'approval-pending', 'denied', 'timeout'] risk_tier:typing.Literal['silent', 'notify', 'approve', 'halt'] exit_code:typing.Optional[int] session_id:typing.Optional[str] approval_id:typing.Optional[str] approval_response:typing.Optional[openminion.module",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "files",
+        "claim": "exec package files",
+        "pass": true,
+        "observed": "__init__.py __main__.py __pycache__ cli.py command_parser.py config.py constants.py events.py handlers.py hints.py interfaces.py plugin.py policy.py process.py registrar.py results.py schemas.py sessions.py workspace.py",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 17.2,
+    "stdout_tail": " dict[\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug8\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_poll(args, ctx) ; def _plugin_h_process_send_keys( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_send_keys(args, ctx) ; def _plugin_h_process_submit( ; args: \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug9\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_submit(args, ctx) ; def _plugin_h_process_paste( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_paste(args, ctx\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug10\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \") ; def _plugin_h_process_kill(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_kill(args, ctx) ; def _plugin_h_process_clear( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _han\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug11\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"dlers._h_process_clear(args, ctx) ; def _plugin_h_process_list(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_list(args, ctx) ; _validate_command_against_policy = _plugin_validate_command_against_policy ; _validate_host_allowlist \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"api\", \"claim\": \"public classes and functions\", \"pass\": true, \"observed\": \"PLG.dataclass(cls=None, /, *, init=True, repr=True, eq=Tr PLG.Any(self, /, *args, **kwargs) PLG.Callable(self, /, *args, **kwargs) PLG.emit_family_event(ctx: Any, *, event: str, payload: collectio PLG.ToolRegistry(self, tools: 'Iterable[Tool] | None' = None PLG.ToolSpec(self, name: str, args_model: \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"args\", \"claim\": \"ExecRunArgs field names\", \"pass\": true, \"observed\": \"command workdir env yield_ms background timeout_s pty host security ask ask_fallback node include_evidence_artifact\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"argst\", \"claim\": \"ExecRunArgs field types\", \"pass\": true, \"observed\": \"command:<class 'str'> workdir:typing.Optional[str] env:dict[str, str] yield_ms:<class 'int'> background:<class 'bool'> timeout_s:<class 'int'> pty:<class 'bool'> host:typing.Literal['sandbox', 'gateway', 'node'] security:typing.Literal['deny', 'allowlist', 'full'] ask:typing.Literal['off', 'on-miss'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"res\", \"claim\": \"ExecRunResult field names\", \"pass\": true, \"observed\": \"status risk_tier exit_code session_id approval_id approval_response stdout_artifact stderr_artifact evidence_artifact terminated output_limited stdout_truncated stderr_truncated limit_reason stdout stderr summary metrics error stdout_preview stderr_preview\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rest\", \"claim\": \"ExecRunResult field types\", \"pass\": true, \"observed\": \"status:typing.Literal['ok', 'error', 'running', 'approval-pending', 'denied', 'timeout'] risk_tier:typing.Literal['silent', 'notify', 'approve', 'halt'] exit_code:typing.Optional[int] session_id:typing.Optional[str] approval_id:typing.Optional[str] approval_response:typing.Optional[openminion.module\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"files\", \"claim\": \"exec package files\", \"pass\": true, \"observed\": \"__init__.py __main__.py __pycache__ cli.py command_parser.py config.py constants.py events.py handlers.py hints.py interfaces.py plugin.py policy.py process.py registrar.py results.py schemas.py sessions.py workspace.py\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.19",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.19\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "186d310f1ef753b058dd6e48dfc1282bcbea0e52ba7c78314f063fafc8b27436",
+    "record_ok": 2799,
+    "record_files": 2799,
+    "checks": [
+      {
+        "id": "env",
+        "claim": "release/platform/whoami resolution",
+        "pass": true,
+        "observed": "v=0.1.19 py=3.12.11 win32 link=False real=C:\\usr\\bin\\whoami",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key0",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "api\\agent.py:352:trusted_subagent_context=run_context, | api\\handoff.py:121:\"\"\"Explicit read-only memory scope requested by trusted developer code.\"\"\" | api\\runtime.py:143:trusted_subagent_context: Any | None = None, | api\\runtime.py:154:trusted_subagent_context=trusted_subagent_context, | base\\conf",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key1",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ig\\core.py:105:trusted_channels: list[str] = field(default_factory=lambda: [\"console\"]) | base\\config\\mcp.py:329:require_trust: bool = True | base\\config\\mcp.py:335:trust_reason: str = \"\" | base\\config\\mcp.py:338:self.require_trust = _normalize_boolean( | base\\config\\mcp.py:339:self.require_trust, \"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key2",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "runtime.mcp_servers[].stdio_sandbox.require_trust\" | base\\config\\mcp.py:348:self.trust_reason = str(self.trust_reason or \"\").strip() | base\\config\\mcp.py:358:require_trust=value.get(\"require_trust\", True), | base\\config\\mcp.py:364:trust_reason=value.get(\"trust_reason\", \"\"), | base\\config\\mcp.py:376:",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key3",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "trust_state: str = \"\" | base\\config\\mcp.py:385:self.trust_state = str(self.trust_state or \"\").strip().lower() | base\\config\\mcp.py:392:\"trust_state\": self.trust_state, | base\\config\\mcp.py:408:trust_state=value.get(\"trust_state\", \"\"), | base\\config\\mcp.py:574:trusted: bool = False | base\\config\\mcp.",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key4",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "py:612:self.trusted = _normalize_boolean(self.trusted, \"runtime.mcp_servers[].trusted\") | base\\config\\mcp.py:676:trusted=item.get(\"trusted\", False), | base\\config\\env\\registry.py:216:name=\"OPENMINION_TOOL_EXEC_ENABLE_HOST_EXEC\", | base\\config\\env\\registry.py:230:name=\"OPENMINION_TOOL_EXEC_SAFE_BINS\"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key5",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": ", | base\\config\\env\\registry.py:234:description=\"Safe executable names allowed in trusted dirs for host exec mode.\", | base\\config\\env\\registry.py:237:name=\"OPENMINION_TOOL_EXEC_SAFE_BIN_TRUSTED_DIRS\", | base\\config\\env\\registry.py:239:default=\"/bin,/usr/bin,/usr/local/bin,/usr/lib/cargo/bin/coreuti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key6",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ls\", | base\\config\\env\\registry.py:241:description=\"Trusted directories for safe executable names.\", | base\\config\\parser\\channels.py:33:trusted_channels = channel_authenticity_payload.get(\"trusted_channels\") | base\\config\\parser\\channels.py:38:trusted_channels = ( | base\\config\\parser\\channels.py:3",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key7",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "9:trusted_channels if isinstance(trusted_channels, list) else [\"console\"] | base\\config\\parser\\channels.py:50:\"trusted_channels\": trusted_channels, | base\\config\\parser\\security.py:75:trusted_channels=_normalized_tokens( | base\\config\\parser\\security.py:76:normalized_channel_defaults[\"trusted_channe",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key8",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "ls\"], [\"console\"] | base\\config\\parser\\security.py:146:\"trusted_channels\": list(config.channel_authenticity.trusted_channels), | cli\\main.py:257:from openminion.tools.exec.constants import EXEC_ENABLE_HOST_EXEC_ENV | cli\\main.py:260:{EXEC_ENABLE_HOST_EXEC_ENV: \"1\"}, | cli\\commands\\mcp.py:29:\"trust\":",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key9",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": " _mcp_trust, | cli\\commands\\mcp.py:30:\"untrust\": _mcp_untrust, | cli\\commands\\mcp.py:105:trusted=bool(getattr(args, \"trusted\", False)), | cli\\commands\\mcp.py:107:require_trust=getattr(args, \"sandbox_require_trust\", True), | cli\\commands\\mcp.py:113:trust_reason=getattr(args, \"sandbox_trust_reason\", \"",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key10",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "\"), | cli\\commands\\mcp.py:174:def _mcp_trust(args: argparse.Namespace) -> int: | cli\\commands\\mcp.py:175:return _mcp_set_trusted(args, trusted=True) | cli\\commands\\mcp.py:178:def _mcp_untrust(args: argparse.Namespace) -> int: | cli\\commands\\mcp.py:179:return _mcp_set_trusted(args, trusted=False) | c",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key11",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "li\\commands\\mcp.py:208:def _mcp_set_trusted(args: argparse.Namespace, *, trusted: bool) -> int: | cli\\commands\\mcp.py:216:raise RuntimeError(\"mcp trust/untrust applies only to stdio servers\") | cli\\commands\\mcp.py:217:updated = replace(server, trusted=trusted) | cli\\commands\\mcp.py:293:and server.st",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key12",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "dio_sandbox.require_trust | cli\\commands\\mcp.py:294:and not server.trusted | cli\\commands\\mcp.py:299:\"reason_code\": \"mcp_stdio_untrusted\", | cli\\commands\\mcp.py:300:\"message\": \"stdio server requires explicit trust before startup\", | cli\\commands\\mcp.py:785:trust_state=package_payload.get(\"trust_stat",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "key13",
+        "claim": "allowlist/trusted-dir settings and fix markers",
+        "pass": true,
+        "observed": "e\", \"\"), | cli\\commands\\mcp.py:808:trusted=False, | cli\\commands\\mcp.py:852:\"trusted\": server.trusted, | cli\\commands\\mcp_parser.py:103:\"--sandbox-require-trust\", action=argparse.BooleanOptionalAction, default=True | cli\\commands\\mcp_parser.py:110:parser.add_argument(\"--sandbox-trust-reason\", defaul",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const0",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "from typing import Final, Literal ; from openminion.tools.constants import ( ; OPENMINION_POLICY_PATH_ENV as EXEC_POLICY_PATH_ENV, ; ) ; EXEC_ENABLE_HOST_EXEC_ENV = \"OPENMINION_TOOL_EXEC_ENABLE_HOST_EXEC\" ; EXEC_DEBUG_PARSE_EVENT_ENV = \"OPENMINION_TOOL_EXEC_DEBUG_PARSE_EVENT\" ; EXEC_ALLOWLIST_PATHS_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const1",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "ENV = \"OPENMINION_TOOL_EXEC_ALLOWLIST_PATHS\" ; EXEC_AGENT_ID_ENV = \"OPENMINION_AGENT_ID\" ; EXEC_SAFE_BINS_ENV = \"OPENMINION_TOOL_EXEC_SAFE_BINS\" ; EXEC_SAFE_BIN_TRUSTED_DIRS_ENV = \"OPENMINION_TOOL_EXEC_SAFE_BIN_TRUSTED_DIRS\" ; EXEC_ARTIFACT_THRESHOLD_BYTES = 4096 ; EXEC_MAX_PREVIEW_CHARS = 4000 ; EX",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const2",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "EC_SECURITY_MODE_DENY: Final[Literal[\"deny\"]] = \"deny\" ; EXEC_SECURITY_MODE_ALLOWLIST: Final[Literal[\"allowlist\"]] = \"allowlist\" ; EXEC_SECURITY_MODE_FULL: Final[Literal[\"full\"]] = \"full\" ; EXEC_ASK_MODE_OFF: Final[Literal[\"off\"]] = \"off\" ; EXEC_ASK_MODE_ON_MISS: Final[Literal[\"on-miss\"]] = \"on-miss",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const3",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "\" ; EXEC_ASK_MODE_ALWAYS: Final[Literal[\"always\"]] = \"always\" ; EXEC_PROCESS_STATUS_RUNNING: Final[Literal[\"running\"]] = \"running\" ; EXEC_PROCESS_STATUS_EXITED: Final[Literal[\"exited\"]] = \"exited\" ; EXEC_PROCESS_STATUS_KILLED: Final[Literal[\"killed\"]] = \"killed\" ; EXEC_STATUS_OK: Final[Literal[\"ok\"]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "const4",
+        "claim": "constants.py content",
+        "pass": true,
+        "observed": "] = \"ok\" ; EXEC_STATUS_ERROR: Final[Literal[\"error\"]] = \"error\" ; EXEC_STATUS_RUNNING: Final[Literal[\"running\"]] = \"running\" ; EXEC_STATUS_APPROVAL_PENDING: Final[Literal[\"approval-pending\"]] = \"approval-pending\" ; EXEC_STATUS_DENIED: Final[Literal[\"denied\"]] = \"denied\" ; EXEC_STATUS_TIMEOUT: Final[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "cfg0",
+        "claim": "exec config.py content",
+        "pass": true,
+        "observed": "from dataclasses import dataclass ; from .constants import EXEC_POLICY_PATH_ENV ; @dataclass(frozen=True) ; class ExecToolConfig: ; policy_path_env: str = EXEC_POLICY_PATH_ENV ; def load_config(*_args: object, **_kwargs: object) -> ExecToolConfig: ; return ExecToolConfig() ; __all__ = [\"ExecToolConf",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "cfg1",
+        "claim": "exec config.py content",
+        "pass": true,
+        "observed": "ig\", \"load_config\"]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "iface",
+        "claim": "exec interface.py content",
+        "pass": false,
+        "observed": "missing tools/exec/interface.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol0",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "import hashlib ; import re ; import shlex ; import shutil ; from collections.abc import Iterable, Mapping ; from pathlib import Path ; from typing import Any ; from openminion.base.config.parse import split_comma_tokens ; from openminion.modules.tool.errors import ToolRuntimeError ; from openminion.",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol1",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "modules.tool.runtime.context import RuntimeContext ; from openminion.modules.tool.family.events import emit_family_event ; from openminion.tools.exec.hints import READ_ONLY_DISCOVERY_HINTS ; from .command_parser import ( ; CommandParseError, ; ParseResult, ; is_read_only_exec_command, ; parse_comman",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol2",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "d, ; ) ; from .constants import ( ; EXEC_AGENT_ID_ENV, ; EXEC_ALLOWLIST_PATHS_ENV, ; EXEC_DEBUG_PARSE_EVENT_ENV, ; EXEC_DENY_HOST_ENV_PREFIXES, ; EXEC_ENABLE_HOST_EXEC_ENV, ; EXEC_SAFE_BINS_DEFAULT, ; EXEC_SAFE_BIN_TRUSTED_DIRS_DEFAULT, ; EXEC_SAFE_BINS_ENV, ; EXEC_SAFE_BIN_TRUSTED_DIRS_ENV, ; ) ; f",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol3",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "rom .process import ShellFamily, resolve_shell_family ; _CANONICAL_EXECUTABLE_ALIASES: dict[str, str] = { ; \"python3\": \"python3.11\", ; } ; _UNSUPPORTED_REDIRECTION_HINT_TOOL = \"file.list_dir\" ; _UNSUPPORTED_REDIRECTION_HINT_FIX = ( ; \"Redirections are not supported. For workspace inspection, use \" ;",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol4",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " \"file.list_dir and file.read instead of shell chains. For command output, \" ; \"run the command directly; stdout and stderr previews are captured \" ; \"separately.\" ; ) ; _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_TOOL = \"exec.run\" ; _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_FIX = ( ; \"Redirecti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol5",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "ons, pipes, and shell output truncation are not supported. Run the \" ; \"verification command directly; stdout and stderr previews are captured \" ; \"separately.\" ; ) ; _PYTEST_EXECUTABLE_HINT_TOOL = \"exec.run\" ; _PYTEST_EXECUTABLE_HINT_FIX = ( ; \"Bare `pytest` is not allowlisted. Run pytest through t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol6",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "he allowed Python \" ; \"module form instead: `python -m pytest -q tests`. Do not use pipes, \" ; \"redirections, shell chaining, or output truncation.\" ; ) ; _PACKAGE_INSTALL_HINT_TOOL = \"exec.run\" ; _PACKAGE_INSTALL_HINT_FIX = ( ; \"Package-manager install commands are not allowlisted for this executio",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol7",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "n \" ; \"surface. Do not install the project just to verify local changes. If the \" ; \"task requires Python test verification, run the allowed direct command \" ; \"`python -m pytest -q tests` from the workspace instead.\" ; ) ; _DISCOVERY_HINT_TOOL = \"exec.run\" ; _DISCOVERY_HINT_FIX = ( ; \"Run toolchain",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol8",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " discovery as a direct command such as \" ; \"`command -v nasm`, then run a separate direct version check such as \" ; \"`nasm --version` if the tool exists. Do not use pipes, redirections, \" ; \"or shell chaining.\" ; ) ; def _attach_parse_error_hint(details: dict[str, Any], code: str) -> dict[str, Any]:",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol9",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": " ; if str(code or \"\").strip() == \"unsupported_redirection\": ; command = str(details.get(\"command\", \"\") or \"\").strip().lower() ; if \"pytest\" in command or \"python -m\" in command: ; details.setdefault( ; \"suggested_tool\", _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_TOOL ; ) ; details.setdefault( ; \"s",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol10",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "uggested_fix\", _UNSUPPORTED_COMMAND_OUTPUT_REDIRECTION_HINT_FIX ; ) ; else: ; details.setdefault(\"suggested_tool\", _UNSUPPORTED_REDIRECTION_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _UNSUPPORTED_REDIRECTION_HINT_FIX) ; return details ; def _attach_executable_denial_hint( ; details: dict[str, ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol11",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "Any], ; executable: str, ; ) -> dict[str, Any]: ; normalized = str(executable or \"\").strip().lower() ; if normalized == \"pytest\": ; details.setdefault(\"suggested_tool\", _PYTEST_EXECUTABLE_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _PYTEST_EXECUTABLE_HINT_FIX) ; if normalized in {\"pip\", \"pip3\"}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol12",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": ": ; details.setdefault(\"suggested_tool\", _PACKAGE_INSTALL_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _PACKAGE_INSTALL_HINT_FIX) ; if normalized in {\"command\", \"which\"}: ; details.setdefault(\"suggested_tool\", _DISCOVERY_HINT_TOOL) ; details.setdefault(\"suggested_fix\", _DISCOVERY_HINT_FIX) ; ret",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "pol13",
+        "claim": "policy.py content",
+        "pass": true,
+        "observed": "urn details ; def _discovery_chain_detected(parsed: ParseResult) -> bool: ; if not parsed.operators: ; return False ; for segment in parsed.segments: ; argv = tuple(str(part).strip() for part in segment.argv) ; if not argv: ; continue ; if argv[0] in {\"command\", \"which\"}: ; return True ; if len(argv",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug0",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "from dataclasses import dataclass ; from typing import Any ; from collections.abc import Callable ; from openminion.modules.tool.contracts.model_ids import ( ; MODEL_EXEC_CLEAR, ; MODEL_EXEC_KILL, ; MODEL_EXEC_LIST, ; MODEL_EXEC_PASTE, ; MODEL_EXEC_POLL, ; MODEL_EXEC_RUN, ; MODEL_EXEC_SEND_KEYS, ; M",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug1",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ODEL_EXEC_SUBMIT, ; ) ; from openminion.modules.tool.family.events import emit_family_event as emit_family_event ; from openminion.modules.tool.registry import ToolRegistry, ToolSpec ; from openminion.modules.tool.runtime.context import RuntimeContext ; from .schemas import ( ; ExecRunArgs, ; ExecRu",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug2",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "nResult as ExecRunResult, ; ProcessClearArgs, ; ProcessKillArgs, ; ProcessListArgs, ; ProcessPollArgs, ; ProcessPasteArgs, ; ProcessSendKeysArgs, ; ProcessSubmitArgs, ; ) ; import shutil as shutil ; from . import handlers as _handlers ; from . import policy as _policy ; from . import results as _res",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug3",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ults ; from . import sessions as _sessions ; from .events import _declared_exec_risk_tier as _declared_exec_risk_tier ; from .process import resolve_shell_family as resolve_shell_family ; from .results import _artifactize_output as _artifactize_output ; @dataclass(frozen=True) ; class ExecToolDeclar",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug4",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "ation: ; name: str ; args_model: type[Any] ; handler: Callable[[dict[str, Any], RuntimeContext], dict[str, Any]] ; min_scope: str ; dangerous: bool = False ; idempotent: bool = True ; block_under_readonly: bool = False ; availability_check: Callable[[dict[str, Any], RuntimeContext], None] | None = N",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug5",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "one ; def _sync_compat_globals() -> None: ; setattr(_policy, \"resolve_shell_family\", resolve_shell_family) ; setattr(_policy, \"shutil\", shutil) ; setattr(_handlers, \"emit_family_event\", emit_family_event) ; setattr(_results, \"emit_family_event\", emit_family_event) ; setattr(_sessions, \"emit_family_e",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug6",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "vent\", emit_family_event) ; def _plugin_validate_command_against_policy(command: str, ctx: RuntimeContext) -> Any: ; _sync_compat_globals() ; return _policy._validate_command_against_policy(command, ctx) ; def _plugin_validate_host_allowlist(command: str, ctx: RuntimeContext) -> Any: ; _sync_compat_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug7",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "globals() ; return _policy._validate_host_allowlist(command, ctx) ; def _plugin_h_exec_run(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_exec_run(args, ctx) ; def _plugin_h_process_poll(args: dict[str, Any], ctx: RuntimeContext) -> dict[",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug8",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_poll(args, ctx) ; def _plugin_h_process_send_keys( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_send_keys(args, ctx) ; def _plugin_h_process_submit( ; args: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug9",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_submit(args, ctx) ; def _plugin_h_process_paste( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_paste(args, ctx",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug10",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": ") ; def _plugin_h_process_kill(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_kill(args, ctx) ; def _plugin_h_process_clear( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _han",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "plug11",
+        "claim": "plugin.py content",
+        "pass": true,
+        "observed": "dlers._h_process_clear(args, ctx) ; def _plugin_h_process_list(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_list(args, ctx) ; _validate_command_against_policy = _plugin_validate_command_against_policy ; _validate_host_allowlist ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "api",
+        "claim": "public classes and functions",
+        "pass": true,
+        "observed": "PLG.dataclass(cls=None, /, *, init=True, repr=True, eq=Tr PLG.Any(self, /, *args, **kwargs) PLG.Callable(self, /, *args, **kwargs) PLG.emit_family_event(ctx: Any, *, event: str, payload: collectio PLG.ToolRegistry(self, tools: 'Iterable[Tool] | None' = None PLG.ToolSpec(self, name: str, args_model: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "args",
+        "claim": "ExecRunArgs field names",
+        "pass": true,
+        "observed": "command workdir env yield_ms background timeout_s pty host security ask ask_fallback node include_evidence_artifact",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "argst",
+        "claim": "ExecRunArgs field types",
+        "pass": true,
+        "observed": "command:<class 'str'> workdir:typing.Optional[str] env:dict[str, str] yield_ms:<class 'int'> background:<class 'bool'> timeout_s:<class 'int'> pty:<class 'bool'> host:typing.Literal['sandbox', 'gateway', 'node'] security:typing.Literal['deny', 'allowlist', 'full'] ask:typing.Literal['off', 'on-miss'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "res",
+        "claim": "ExecRunResult field names",
+        "pass": true,
+        "observed": "status risk_tier exit_code session_id approval_id approval_response stdout_artifact stderr_artifact evidence_artifact terminated output_limited stdout_truncated stderr_truncated limit_reason stdout stderr summary metrics error stdout_preview stderr_preview",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "rest",
+        "claim": "ExecRunResult field types",
+        "pass": true,
+        "observed": "status:typing.Literal['ok', 'error', 'running', 'approval-pending', 'denied', 'timeout'] risk_tier:typing.Literal['silent', 'notify', 'approve', 'halt'] exit_code:typing.Optional[int] session_id:typing.Optional[str] approval_id:typing.Optional[str] approval_response:typing.Optional[openminion.module",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "files",
+        "claim": "exec package files",
+        "pass": true,
+        "observed": "__init__.py __main__.py __pycache__ cli.py command_parser.py config.py constants.py events.py handlers.py hints.py interfaces.py plugin.py policy.py process.py registrar.py results.py schemas.py sessions.py workspace.py",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 17.5,
+    "stdout_tail": " dict[\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug8\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_poll(args, ctx) ; def _plugin_h_process_send_keys( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_send_keys(args, ctx) ; def _plugin_h_process_submit( ; args: \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug9\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_submit(args, ctx) ; def _plugin_h_process_paste( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_paste(args, ctx\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug10\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \") ; def _plugin_h_process_kill(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_kill(args, ctx) ; def _plugin_h_process_clear( ; args: dict[str, Any], ctx: RuntimeContext ; ) -> dict[str, Any]: ; _sync_compat_globals() ; return _han\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"plug11\", \"claim\": \"plugin.py content\", \"pass\": true, \"observed\": \"dlers._h_process_clear(args, ctx) ; def _plugin_h_process_list(args: dict[str, Any], ctx: RuntimeContext) -> dict[str, Any]: ; _sync_compat_globals() ; return _handlers._h_process_list(args, ctx) ; _validate_command_against_policy = _plugin_validate_command_against_policy ; _validate_host_allowlist \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"api\", \"claim\": \"public classes and functions\", \"pass\": true, \"observed\": \"PLG.dataclass(cls=None, /, *, init=True, repr=True, eq=Tr PLG.Any(self, /, *args, **kwargs) PLG.Callable(self, /, *args, **kwargs) PLG.emit_family_event(ctx: Any, *, event: str, payload: collectio PLG.ToolRegistry(self, tools: 'Iterable[Tool] | None' = None PLG.ToolSpec(self, name: str, args_model: \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"args\", \"claim\": \"ExecRunArgs field names\", \"pass\": true, \"observed\": \"command workdir env yield_ms background timeout_s pty host security ask ask_fallback node include_evidence_artifact\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"argst\", \"claim\": \"ExecRunArgs field types\", \"pass\": true, \"observed\": \"command:<class 'str'> workdir:typing.Optional[str] env:dict[str, str] yield_ms:<class 'int'> background:<class 'bool'> timeout_s:<class 'int'> pty:<class 'bool'> host:typing.Literal['sandbox', 'gateway', 'node'] security:typing.Literal['deny', 'allowlist', 'full'] ask:typing.Literal['off', 'on-miss'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"res\", \"claim\": \"ExecRunResult field names\", \"pass\": true, \"observed\": \"status risk_tier exit_code session_id approval_id approval_response stdout_artifact stderr_artifact evidence_artifact terminated output_limited stdout_truncated stderr_truncated limit_reason stdout stderr summary metrics error stdout_preview stderr_preview\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"rest\", \"claim\": \"ExecRunResult field types\", \"pass\": true, \"observed\": \"status:typing.Literal['ok', 'error', 'running', 'approval-pending', 'denied', 'timeout'] risk_tier:typing.Literal['silent', 'notify', 'approve', 'halt'] exit_code:typing.Optional[int] session_id:typing.Optional[str] approval_id:typing.Optional[str] approval_response:typing.Optional[openminion.module\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"files\", \"claim\": \"exec package files\", \"pass\": true, \"observed\": \"__init__.py __main__.py __pycache__ cli.py command_parser.py config.py constants.py events.py handlers.py hints.py interfaces.py plugin.py policy.py process.py registrar.py results.py schemas.py sessions.py workspace.py\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "c69b3d2a578f636c0d24efb8a82a792cdc9fef1b20826e41b5976bb2e41d7b3c",
+  "decided_at": "2026-12-14T19:31:49+00:00"
+}

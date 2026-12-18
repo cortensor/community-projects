@@ -1,0 +1,16 @@
+{
+  "number": 564,
+  "title": "Migration v14 fails on SQLite < 3.33 (UPDATE ... FROM), blocking first run on Ubuntu 20.04",
+  "url": "https://github.com/openminion/openminion/issues/564",
+  "acceptance_note": "Merged #565 into `dev` as `5ab79e374bdc25a19f0c5189691309c262c828cb` after all 18 exact-head hosted checks passed and the landed tree matched the independently tested integration. Thanks @SC0d3r for the focused migration correction and controls. The hosted Python 3.11 suite reports 20,835 passed, 24 skipped, 1,461 deselected and one existing xfail. The independent actual SQLite 3.31.1 runner passed all 11 migration-file tests; unchanged dev reproduced the fresh/populated failure.\n\nKeeping this issue **open, awaiting release verification**. Source and CI proof do not establish installed published-package behavior on the reported machine. After a package containing this merge is published, verify:\n\n- Install the published package in a fresh environment on the reported Ubuntu/Python setup and record package version/import path plus `sqlite3.sqlite_version` (including SQLite 3.31.1).\n- First startup with an empty storage file completes migration 14 and normal session startup.\n- Upgrade a backed-up populated pre-v14 database through the normal application path; preserve per-session ordering by timestamp then ID, including timestamp ties, multiple sessions and departed participants.\n- Confirm the unique per-session join sequence, subsequent joins and reopening/re-running migrations remain correct and idempotent.\n- Record a current-engine control and any deployment-specific failure with its actual environment and traceback.\n\nNo release was published and this issue is not closed by the merge.\n",
+  "merged_prs": [
+    {
+      "number": 565,
+      "merge_sha": "5ab79e374bdc25a19f0c5189691309c262c828cb",
+      "first_release": "0.1.18"
+    }
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "not_shipped_reason": null
+}

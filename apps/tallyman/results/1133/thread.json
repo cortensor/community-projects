@@ -1,0 +1,39 @@
+{
+  "number": 1133,
+  "title": "Cortensor provider: default session_id=1 makes the doctor session probe pass on an unconfigured config",
+  "url": "https://github.com/openminion/openminion/issues/1133",
+  "state": "OPEN",
+  "labels": [
+    "area:providers",
+    "area:config",
+    "status:awaiting-release"
+  ],
+  "body": "### Affected Version & Environment\n\n- Package/Ref: openminion 0.1.26, dev @ 8744a8a06923\n- Environment: macOS, Python 3.12, no Cortensor config or env vars set\n- Files:\n  - src/openminion/base/config/providers.py:109 — `session_id: int = 1`\n  - src/openminion/base/config/parser/providers.py:135 — `\"session_id\": (_KIND_INT, 1)`\n  - src/openminion/services/health/probes.py:164 — `probe_provider_session`\n\n### Summary\n\n`CortensorProviderConfig.session_id` defaults to `1`. `probe_provider_session` only fails when no session id candidates exist, so a config that never set a Cortensor session reports the session check as **ok**. `openminion doctor` then says the Cortensor session is configured when the user configured nothing.\n\n### Minimal repro\n\n```python\nfrom openminion.base.config import OpenMinionConfig\nfrom openminion.services.health.probes import probe_provider_session\n\nr = probe_provider_session(OpenMinionConfig(), \"cortensor\")\nprint(r.status, \"|\", r.message)\n```\n\n### Expected\n\n`fail` (or `warn`): \"no Cortensor completion session id is configured (`providers.cortensor.session_id`, ...)\" — the message the probe already has for the empty case.\n\n### Actual\n\n```\nok | Cortensor completion session ids are configured (1)\n```\n\n### Evidence\n\nRun on a clean venv from dev @ 8744a8a06923, no env vars, no config file. Output above is verbatim.\n\n### Suggested fix\n\nDefault `session_id` to `0` (meaning \"not set\") in both the dataclass and the parser defaults. `_resolve_cortensor_session_candidates` already skips ids `<= 0`, so the existing \"not configured\" branch then fires with no other change. Related but separate: #1028 / PR #1033 (probe ignores `CORTENSOR_SESSION_ID`), which keeps the default of 1.\n\nFound while building a Cortensor Hackathon 5 entry.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-13T08:55:29Z",
+      "body": "Confirmed the current default/probe output at dev `8744a8a`: OpenMinionConfig() yields session 1 and the configuration probe reports it configured. That probe does not establish session reachability, ownership or provider execution.\n\nChanging the default from 1 to 0 changes existing provider behavior; it is not authorized as a diagnostic-only correction. Please first document the intended default/fallback contract and distinguish effective configuration from explicit operator configuration. Coordinate with #1028/#1033's separate environment-precedence work, preserving explicit primary/fallback IDs and supported setup behavior. Avoid adding a second provenance/configuration owner just to make this probe fail. Wireindevice owns the decision; current core/configuration holds remain."
+    },
+    {
+      "author": "Tharun2075",
+      "created": "2026-12-14T03:19:59Z",
+      "body": "Thanks. Reworked to keep default session `1` ([diff](https://github.com/Tharun2075/quorum/blob/2f3ca002349eb641e52f62c0075867a6c668a23d/docs/patches/upstream/issue-1133.diff)):\n- `docs/getting-started.md` documents the default: `providers.cortensor.session_id` defaults to `1` in Router completion mode, and the doctor check reads configuration only.\n- `openminion doctor` warns instead of reporting \"configured\" when the built-in default session `1` is the only one that resolves. The default and the exit status are unchanged.\n- An explicit `1` reads the same as the default today, and the docs say so. I did not add a provenance owner; telling effective from explicit configuration is left to #1028/#1033.\n- The `services` row in `services_owner_layout.tsv` goes up by 18 lines, with an `Issue 1133` note.\n\nTests: two added to `tests/test_doctor_command.py`; the default-session test fails on dev 8744a8a, and all 26 pass with the diff.\n\nFull local `make ci-check` with all my proposals applied together: [log](https://github.com/Tharun2075/quorum/blob/2f3ca002349eb641e52f62c0075867a6c668a23d/docs/patches/upstream/make-ci-check.log). The remaining failures also fail on clean dev, except two size-ratchet tests, which the baseline rows in these diffs fix (re-checked after the run, as the log notes).\n\nI would like to submit this fix. If this scope is acceptable, I will open a focused PR against dev by 2026-12-16 with the CODE_QUALITY self-review and validation results.\n"
+    },
+    {
+      "author": "Tharun2075",
+      "created": "2026-12-14T03:39:50Z",
+      "body": "Thanks for the review. Correcting my earlier comment, point by point in your order:\n\n1. Default/fallback contract: my diff did not write this down. I propose to do that first, as docs only: what session 1 means when nobody set it, when the fallback ID is used, and that the probe checks configuration, not reachability or ownership.\n2. Effective vs explicit configuration: I wrongly pointed this at #1028/#1033. My diff warns whenever the value is 1, so an operator who set session 1 on purpose would now get a warning. That changes supported setup, so I am dropping that part of the diff.\n3. #1028/#1033: my diff edits `probe_provider_session`, the same function #1033 changes. I will leave that function alone until #1033 settles. Any later probe change would build on it and keep explicit primary and fallback IDs as they are.\n4. No second provenance owner: agreed. The diff adds none, the default stays 1 and the exit code is unchanged.\n\nI also withdraw the date in my earlier comment. There is no timeline; I will wait for your decision. Is a docs-only first step (point 1) an acceptable scope?\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-14T07:25:22Z",
+      "body": "Acknowledged the later docs-only revision and withdrawal of the warning proposal/date. Retain current behavior for both default and explicit session `1`; the supplied warning patch and +18 service ceiling adjustment are not accepted. Document configuration resolution and the fact that the probe does not establish session ownership/reachability. Do not add provenance machinery or duplicate #1033's active work. A future docs-only diff should omit the now-withdrawn warning claim from its guide and release note.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-14T12:33:44Z",
+      "body": "Documentation delivery verified: #1156 merged exact head `515d802299e5b38e23577269253c1d95973c6d8a` into dev as `9d06c02676dce8f4510946ecdf34e1f36371afec`. The independently tested integration and landed tree match; both parents and containment are verified. Thanks @Tharun2075 for the bounded documentation correction.\n\nThis corrects the public explanation of configured session resolution and the doctor's configuration-only check. It changes no runtime behavior, session defaults, warning policy or quality ceilings; #1033 and other core holds remain separate.\n\nKeep this issue open awaiting published documentation acceptance: verify the next published guide includes the session-id ordering/default 1 explanation and explicitly says the check does not establish existence, ownership or reachability. Record the published revision/URL here. Source delivery alone is not published acceptance or a live Cortensor check."
+    }
+  ]
+}

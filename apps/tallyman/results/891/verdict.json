@@ -1,0 +1,714 @@
+{
+  "issue": 891,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.24; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "discovery: sessions timeline --help output",
+        "pass": true,
+        "observed": "rc=2 usage: openminion sessions [-h] |                            {list,show,close,set-status,expire,delete,continue} |                            ... | openminion sessions: error: argument sessions_command: invalid choice: 'timeline' (choose from list, s",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "discovery: session alias timeline --help output",
+        "pass": true,
+        "observed": "rc=2 usage: openminion [-h] [--version] [--home-root HOME_ROOT] |                   [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] |                   [--config CONFIG] [--no-interactive] |                   [--allow-unsandboxed-exec] [--profil",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "discovery: top-level openminion --help commands",
+        "pass": true,
+        "observed": "rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] |                   [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] |                   [--config CONFIG] [--no-interactive] |                   [--allow-unsandboxed-exec] [--profil",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "discovery: debug timeline --help output",
+        "pass": true,
+        "observed": "rc=0 usage: openminion debug timeline [-h] --session SESSION_ID [--run-id RUN_ID] |                                  [--db DB_PATH] [--limit LIMIT] [--json] |  | options: |   -h, --help            show this help message and exit |   --session SESSION_ID  ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "discovery: session_timeline module public names",
+        "pass": false,
+        "observed": "ModuleNotFoundError(\"No module named 'openminion.cli.presentation.session_timeline'\")",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "discovery: session_store module public names",
+        "pass": true,
+        "observed": "['EventRecord', 'MessageRecord', 'RoomParticipant', 'RuntimeSessionTurnBusyError', 'RuntimeSessionTurnFenceError', 'RuntimeSessionTurnLease', 'RuntimeSessionTurnLeases', 'SessionContextRecord', 'SessionRecord', 'SessionStore', 'agent_id_from_session_key', 'backend', 'build_explicit_session_key', 'bu",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8_EventRecord",
+        "claim": "discovery: EventRecord dataclass fields",
+        "pass": true,
+        "observed": "id:<class 'int'> ; session_id:<class 'str'> ; event_type:<class 'str'> ; payload:dict[str, typing.Any] ; created_at:<class 'str'> ; canonical_event_id:str | None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8_MessageRecord",
+        "claim": "discovery: MessageRecord dataclass fields",
+        "pass": true,
+        "observed": "id:<class 'str'> ; session_id:<class 'str'> ; conversation_id:<class 'str'> ; thread_id:<class 'str'> ; attach_id:<class 'str'> ; role:<class 'str'> ; body:<class 'str'> ; metadata:dict[str, typing.Any] ; created_at:<class 'str'> ; rowid:<class 'int'>",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_EventRecord",
+        "claim": "discovery: session_store class EventRecord methods",
+        "pass": true,
+        "observed": "['canonical_event_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_MessageRecord",
+        "claim": "discovery: session_store class MessageRecord methods",
+        "pass": true,
+        "observed": "['rowid']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RoomParticipant",
+        "claim": "discovery: session_store class RoomParticipant methods",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnBusyError",
+        "claim": "discovery: session_store class RuntimeSessionTurnBusyError methods",
+        "pass": true,
+        "observed": "['add_note', 'args', 'code', 'with_traceback']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnFenceError",
+        "claim": "discovery: session_store class RuntimeSessionTurnFenceError methods",
+        "pass": true,
+        "observed": "['add_note', 'args', 'code', 'with_traceback']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnLease",
+        "claim": "discovery: session_store class RuntimeSessionTurnLease methods",
+        "pass": true,
+        "observed": "['from_row']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnLeases",
+        "claim": "discovery: session_store class RuntimeSessionTurnLeases methods",
+        "pass": true,
+        "observed": "['_active_row', '_renew_locked', '_row', 'acquire', 'assert_fence', 'release', 'renew']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionContextRecord",
+        "claim": "discovery: session_store class SessionContextRecord methods",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionRecord",
+        "claim": "discovery: session_store class SessionRecord methods",
+        "pass": true,
+        "observed": "['active_agent_id', 'image_generation', 'image_scope', 'owner_agent_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionStore",
+        "claim": "discovery: session_store class SessionStore methods",
+        "pass": true,
+        "observed": "['_assert_session_turn_fence_for_child', 'acquire_session_turn_lease', 'add_participant', 'add_pin', 'append_event', 'append_message', 'assert_session_turn_fence', 'close_session', 'commit_capture_result_and_release_hold', 'commit_terminal_capture_intent', 'count_events', 'count_messages', 'count_se",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d10",
+        "claim": "discovery: terminal_slash_commands() value",
+        "pass": true,
+        "observed": "tuple ('/init', '/new', '/new session', '/close', '/clear', '/cls', '/sessions', '/session', '/room', '/handoff', '/message', '/start', '/participants', '/invite', '/kick', '/activate', '/routing', '/resume', '/rename', '/agents', '/age",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d11",
+        "claim": "discovery: PROMPT_SAFE_OUTPUT_SLASHES value",
+        "pass": true,
+        "observed": "frozenset frozenset({'/review', '/context-review', '/effort', '/rename', '/normal', '/status', '/kick', '/participants', '/new', '/init', '/tasks', '/theme', '/undo', '/identity', '/goal', '/editor', '/start', '/delegate', '/graph",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d12",
+        "claim": "discovery: _handle_slash signature",
+        "pass": true,
+        "observed": "(text: str, *, runtime: Any, console: rich.console.Console, transcript: openminion.cli.interactive.terminal.transcript.TerminalTranscript, overlay: openminion.cli.interactive.terminal.overlays.TerminalOverlayPresenter, status_line: openminion.cli.int",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_1",
+        "claim": "discovery: _handle_slash source chunk 1",
+        "pass": true,
+        "observed": "async def _handle_slash(\n    text: str,\n    *,\n    runtime: Any,\n    console: Console,\n    transcript: TerminalTranscript,\n    overlay: TerminalOverlayPresenter,\n    status_line: TerminalStatusLine,\n    working_dir: str,\n    approval_callback: Callable[..., Any] | None = None,\n) ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_2",
+        "claim": "discovery: _handle_slash source chunk 2",
+        "pass": true,
+        "observed": "-> bool:\n    cmd = text.split(maxsplit=1)[0]\n    if cmd in (\"/exit\", \"/quit\"):\n        return True\n    if cmd in (\"/\", \"/help\"):\n        _print_slash_help(console)\n        return False\n    if await _handle_session_slash(\n        cmd,\n        text,\n        runtime=runtime,\n       ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_3",
+        "claim": "discovery: _handle_slash source chunk 3",
+        "pass": true,
+        "observed": " console=console,\n        transcript=transcript,\n        overlay=overlay,\n        working_dir=working_dir,\n    ):\n        return False\n    if cmd == \"/delegate\":\n        await run_slash_delegate(text, runtime, console, approval_callback, transcript)\n        return False\n    if cm",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_4",
+        "claim": "discovery: _handle_slash source chunk 4",
+        "pass": true,
+        "observed": "d == \"/project\":\n        await run_slash_project(\n            text,\n            runtime=runtime,\n            console=console,\n            approval_callback=approval_callback,\n        )\n        return False\n    if cmd in _VISIBLE_PARITY_SLASHES:\n        _handle_visible_parity_slas",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_5",
+        "claim": "discovery: _handle_slash source chunk 5",
+        "pass": true,
+        "observed": "h(\n            cmd,\n            text,\n            runtime=runtime,\n            console=console,\n            status_line=status_line,\n            working_dir=working_dir,\n        )\n        return False\n    if cmd in (\"/tools\", \"/mcp\", \"/theme\", \"/model\"):\n        await _handle_too",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_6",
+        "claim": "discovery: _handle_slash source chunk 6",
+        "pass": true,
+        "observed": "l_view_slash(cmd, text, runtime, console, overlay)\n        return False\n    if handle_debug_output_slash(\n        cmd, text, runtime=runtime, console=console, cost_renderer=_render_cost_snapshot\n    ):\n        return False\n    if cmd in {\"/agents\", \"/identity\"}:\n        handler =",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d14",
+        "claim": "discovery: shell source lines mentioning timeline",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d16",
+        "claim": "discovery: cli.commands.sessions public names",
+        "pass": true,
+        "observed": "['APIRuntime', 'Any', 'ArtifactCtl', 'ContinuationError', '_age_label', '_build_rows', '_load_runtime', '_load_session_storage', '_print_table', '_register_lifecycle_commands', '_session_agent_id', '_session_payload', '_session_turn_usage_display', 'add_json_output_flag', 'annotations', 'argparse', ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d16",
+        "claim": "discovery: cli.commands.sessions public names",
+        "pass": false,
+        "observed": "AttributeError(\"module 'openminion.cli.commands.sessions' has no attribute 'run_sessions_timeline'\")",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d19",
+        "claim": "discovery: openminion version and Agent signature",
+        "pass": true,
+        "observed": "0.1.24 (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | N",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d20",
+        "claim": "discovery: openminion.Agent public methods",
+        "pass": true,
+        "observed": "['close', 'run', 'run_stream']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d21",
+        "claim": "discovery: APIRuntime public methods",
+        "pass": true,
+        "observed": "['activate_tool_profile', 'add_agent_model', 'agent_discovery_snapshot', 'apply_provider_setup', 'capability_report', 'capability_runtime_diagnostics', 'close', 'configure_image_input', 'deactivate_tool_profile', 'evict_agent', 'evict_agent_runtime', 'from_config', 'from_config_path', 'from_manager'",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 15.9,
+    "stdout_tail": " \"claim\": \"discovery: _handle_slash source chunk 2\", \"pass\": true, \"observed\": \"-> bool:\\n    cmd = text.split(maxsplit=1)[0]\\n    if cmd in (\\\"/exit\\\", \\\"/quit\\\"):\\n        return True\\n    if cmd in (\\\"/\\\", \\\"/help\\\"):\\n        _print_slash_help(console)\\n        return False\\n    if await _handle_session_slash(\\n        cmd,\\n        text,\\n        runtime=runtime,\\n       \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d13_3\", \"claim\": \"discovery: _handle_slash source chunk 3\", \"pass\": true, \"observed\": \" console=console,\\n        transcript=transcript,\\n        overlay=overlay,\\n        working_dir=working_dir,\\n    ):\\n        return False\\n    if cmd == \\\"/delegate\\\":\\n        await run_slash_delegate(text, runtime, console, approval_callback, transcript)\\n        return False\\n    if cm\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d13_4\", \"claim\": \"discovery: _handle_slash source chunk 4\", \"pass\": true, \"observed\": \"d == \\\"/project\\\":\\n        await run_slash_project(\\n            text,\\n            runtime=runtime,\\n            console=console,\\n            approval_callback=approval_callback,\\n        )\\n        return False\\n    if cmd in _VISIBLE_PARITY_SLASHES:\\n        _handle_visible_parity_slas\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d13_5\", \"claim\": \"discovery: _handle_slash source chunk 5\", \"pass\": true, \"observed\": \"h(\\n            cmd,\\n            text,\\n            runtime=runtime,\\n            console=console,\\n            status_line=status_line,\\n            working_dir=working_dir,\\n        )\\n        return False\\n    if cmd in (\\\"/tools\\\", \\\"/mcp\\\", \\\"/theme\\\", \\\"/model\\\"):\\n        await _handle_too\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d13_6\", \"claim\": \"discovery: _handle_slash source chunk 6\", \"pass\": true, \"observed\": \"l_view_slash(cmd, text, runtime, console, overlay)\\n        return False\\n    if handle_debug_output_slash(\\n        cmd, text, runtime=runtime, console=console, cost_renderer=_render_cost_snapshot\\n    ):\\n        return False\\n    if cmd in {\\\"/agents\\\", \\\"/identity\\\"}:\\n        handler =\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d14\", \"claim\": \"discovery: shell source lines mentioning timeline\", \"pass\": true, \"observed\": \"[]\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d16\", \"claim\": \"discovery: cli.commands.sessions public names\", \"pass\": true, \"observed\": \"['APIRuntime', 'Any', 'ArtifactCtl', 'ContinuationError', '_age_label', '_build_rows', '_load_runtime', '_load_session_storage', '_print_table', '_register_lifecycle_commands', '_session_agent_id', '_session_payload', '_session_turn_usage_display', 'add_json_output_flag', 'annotations', 'argparse', \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d16\", \"claim\": \"discovery: cli.commands.sessions public names\", \"pass\": false, \"observed\": \"AttributeError(\\\"module 'openminion.cli.commands.sessions' has no attribute 'run_sessions_timeline'\\\")\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d19\", \"claim\": \"discovery: openminion version and Agent signature\", \"pass\": true, \"observed\": \"0.1.24 (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | N\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d20\", \"claim\": \"discovery: openminion.Agent public methods\", \"pass\": true, \"observed\": \"['close', 'run', 'run_stream']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d21\", \"claim\": \"discovery: APIRuntime public methods\", \"pass\": true, \"observed\": \"['activate_tool_profile', 'add_agent_model', 'agent_discovery_snapshot', 'apply_provider_setup', 'capability_report', 'capability_runtime_diagnostics', 'close', 'configure_image_input', 'deactivate_tool_profile', 'evict_agent', 'evict_agent_runtime', 'from_config', 'from_config_path', 'from_manager'\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "discovery: sessions timeline --help output",
+        "pass": true,
+        "observed": "rc=0 usage: openminion sessions timeline [-h] [--limit LIMIT] [--json] session_id |  | positional arguments: |   session_id     Session id to inspect |  | options: |   -h, --help     show this help message and exit |   --limit LIMIT  Show at most N recent",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "discovery: session alias timeline --help output",
+        "pass": true,
+        "observed": "rc=0 usage: openminion sessions timeline [-h] [--limit LIMIT] [--json] session_id |  | positional arguments: |   session_id     Session id to inspect |  | options: |   -h, --help     show this help message and exit |   --limit LIMIT  Show at most N recent",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "discovery: top-level openminion --help commands",
+        "pass": true,
+        "observed": "rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] |                   [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] |                   [--config CONFIG] [--no-interactive] |                   [--allow-unsandboxed-exec] [--profil",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "discovery: debug timeline --help output",
+        "pass": true,
+        "observed": "rc=0 usage: openminion debug timeline [-h] --session SESSION_ID [--run-id RUN_ID] |                                  [--db DB_PATH] [--limit LIMIT] [--json] |  | options: |   -h, --help            show this help message and exit |   --session SESSION_ID  ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "discovery: session_timeline module public names",
+        "pass": true,
+        "observed": "['Any', 'Final', 'Iterable', 'Iterator', 'Mapping', 'TYPE_CHECKING', 'TimelineEntry', 'UTC', '_ANSI_PATTERN', '_CONTROL_PATTERN', '_EPOCH', '_KIND_PRIORITY', '_MESSAGE_ACTORS', '_OMITTED_EVENT_TYPES', '_REPORTED_TOOL_EVENT', '_SPACE_PATTERN', '_SUMMARY_LIMIT', '_TOOL_RESULTS_KEYS', '_cut', '_event_c",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_1",
+        "claim": "discovery: session_timeline source chunk 1",
+        "pass": true,
+        "observed": "\"\"\"Compact, payload-free session timeline shared by the CLI and interactive shell.\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport re\nfrom collections.abc import Iterable, Iterator, Mapping\nfrom dataclasses import dataclass, replace\nfrom datetime import UTC, datetime\nf",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_2",
+        "claim": "discovery: session_timeline source chunk 2",
+        "pass": true,
+        "observed": "rom typing import TYPE_CHECKING, Any, Final\n\nif TYPE_CHECKING:\n    from openminion.modules.storage.runtime.session_store import (\n        EventRecord,\n        MessageRecord,\n    )\n\n_ANSI_PATTERN: Final = re.compile(\n    r\"\\x1b(?:\\[[0-?]*[ -/]*[@-~]|\\][^\\x07]*(?:\\x07|\\x1b\\\\))\"\n)\n_",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_3",
+        "claim": "discovery: session_timeline source chunk 3",
+        "pass": true,
+        "observed": "CONTROL_PATTERN: Final = re.compile(r\"[\\x00-\\x08\\x0b-\\x1f\\x7f]\")\n_SPACE_PATTERN: Final = re.compile(r\"\\s+\")\n_SUMMARY_LIMIT: Final = 160\n_EPOCH: Final = datetime.min.replace(tzinfo=UTC)\n_MESSAGE_ACTORS: Final = {\"inbound\": \"user\", \"outbound\": \"assistant\"}\n_TOOL_RESULTS_KEYS: Final",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_4",
+        "claim": "discovery: session_timeline source chunk 4",
+        "pass": true,
+        "observed": " = (\"tool_results\", \"tool_calls_cumulative\")\n# Timeline label for a recorded outbound result, not a stored runtime event.\n_REPORTED_TOOL_EVENT: Final = \"tool.result.reported\"\n# Exact duplicate/progress records only. Each names a step already represented by\n# a message row or an a",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_5",
+        "claim": "discovery: session_timeline source chunk 5",
+        "pass": true,
+        "observed": "ggregate observation, so omitting it loses no outcome fact.\n_OMITTED_EVENT_TYPES: Final = frozenset(\n    {\n        \"run.queued\",  # start transition; the inbound message row owns the turn start\n        \"run.running\",  # progress transition between queue and the next state\n       ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_6",
+        "claim": "discovery: session_timeline source chunk 6",
+        "pass": true,
+        "observed": " \"run.responding\",  # progress transition before response persistence\n        \"run.waiting_tool\",  # one aggregate post-tool observation; tool rows carry it\n        \"response.persisted\",  # delivery bookkeeping; the outbound message row covers it\n        \"response.delivered\",  # ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_7",
+        "claim": "discovery: session_timeline source chunk 7",
+        "pass": true,
+        "observed": "delivery bookkeeping; the outbound message row covers it\n    }\n)\n_KIND_PRIORITY: Final = {\n    \"tool\": 0,\n    \"approval\": 1,\n    \"handoff\": 1,\n    \"message\": 2,\n    \"event\": 3,\n}\n\n\n@dataclass(frozen=True, slots=True)\nclass TimelineEntry:\n    seq: int\n    timestamp: str\n    kind: ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_8",
+        "claim": "discovery: session_timeline source chunk 8",
+        "pass": true,
+        "observed": "str\n    actor: str\n    summary: str\n    status: str\n    event_type: str\n    event_id: str\n\n\ndef build_timeline(\n    *,\n    messages: Iterable[MessageRecord] = (),\n    events: Iterable[EventRecord] = (),\n) -> list[TimelineEntry]:\n    \"\"\"Build one chronological timeline from the fe",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_9",
+        "claim": "discovery: session_timeline source chunk 9",
+        "pass": true,
+        "observed": "tched messages and events.\"\"\"\n    event_list = sorted(events, key=lambda event: event.id)\n    candidates: list[tuple[datetime, int, int, TimelineEntry]] = []\n    for source, (entry, sort_at) in enumerate(_message_candidates(messages)):\n        candidates.append((sort_at, _KIND_PR",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_10",
+        "claim": "discovery: session_timeline source chunk 10",
+        "pass": true,
+        "observed": "IORITY[entry.kind], source, entry))\n    for source, event in enumerate(event_list, start=len(candidates)):\n        candidate = _event_candidate(event)\n        if candidate is None:\n            continue\n        entry, sort_at = candidate\n        candidates.append((sort_at, _KIND_P",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_11",
+        "claim": "discovery: session_timeline source chunk 11",
+        "pass": true,
+        "observed": "RIORITY[entry.kind], source, entry))\n    candidates.sort(key=lambda item: (item[0], item[1], item[2]))\n    return [\n        replace(entry, seq=seq)\n        for seq, (_timestamp, _priority, _source, entry) in enumerate(candidates, 1)\n    ]\n\n\ndef render_timeline(\n    *,\n    session",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6_12",
+        "claim": "discovery: session_timeline source chunk 12",
+        "pass": true,
+        "observed": "_id: str,\n    entries: Iterable[TimelineEntry],\n    total: int | None = None,\n) -> str:\n    \"\"\"Render the human timeline, or the empty marker when it has no entries.\"\"\"\n    items = list(entries)\n    session = _text(session_id)\n    if not items:\n        return f\"No events for sess",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "discovery: session_store module public names",
+        "pass": true,
+        "observed": "['EventRecord', 'MessageRecord', 'RoomParticipant', 'RuntimeSessionTurnBusyError', 'RuntimeSessionTurnFenceError', 'RuntimeSessionTurnLease', 'RuntimeSessionTurnLeases', 'SessionContextRecord', 'SessionRecord', 'SessionStore', 'agent_id_from_session_key', 'backend', 'build_explicit_session_key', 'bu",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8_EventRecord",
+        "claim": "discovery: EventRecord dataclass fields",
+        "pass": true,
+        "observed": "id:<class 'int'> ; session_id:<class 'str'> ; event_type:<class 'str'> ; payload:dict[str, typing.Any] ; created_at:<class 'str'> ; canonical_event_id:str | None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8_MessageRecord",
+        "claim": "discovery: MessageRecord dataclass fields",
+        "pass": true,
+        "observed": "id:<class 'str'> ; session_id:<class 'str'> ; conversation_id:<class 'str'> ; thread_id:<class 'str'> ; attach_id:<class 'str'> ; role:<class 'str'> ; body:<class 'str'> ; metadata:dict[str, typing.Any] ; created_at:<class 'str'> ; rowid:<class 'int'>",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_EventRecord",
+        "claim": "discovery: session_store class EventRecord methods",
+        "pass": true,
+        "observed": "['canonical_event_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_MessageRecord",
+        "claim": "discovery: session_store class MessageRecord methods",
+        "pass": true,
+        "observed": "['rowid']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RoomParticipant",
+        "claim": "discovery: session_store class RoomParticipant methods",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnBusyError",
+        "claim": "discovery: session_store class RuntimeSessionTurnBusyError methods",
+        "pass": true,
+        "observed": "['add_note', 'args', 'code', 'with_traceback']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnFenceError",
+        "claim": "discovery: session_store class RuntimeSessionTurnFenceError methods",
+        "pass": true,
+        "observed": "['add_note', 'args', 'code', 'with_traceback']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnLease",
+        "claim": "discovery: session_store class RuntimeSessionTurnLease methods",
+        "pass": true,
+        "observed": "['from_row']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_RuntimeSessionTurnLeases",
+        "claim": "discovery: session_store class RuntimeSessionTurnLeases methods",
+        "pass": true,
+        "observed": "['_active_row', '_renew_locked', '_row', 'acquire', 'assert_fence', 'release', 'renew']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionContextRecord",
+        "claim": "discovery: session_store class SessionContextRecord methods",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionRecord",
+        "claim": "discovery: session_store class SessionRecord methods",
+        "pass": true,
+        "observed": "['active_agent_id', 'image_generation', 'image_scope', 'owner_agent_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9_SessionStore",
+        "claim": "discovery: session_store class SessionStore methods",
+        "pass": true,
+        "observed": "['_assert_session_turn_fence_for_child', 'acquire_session_turn_lease', 'add_participant', 'add_pin', 'append_event', 'append_message', 'assert_session_turn_fence', 'close_session', 'commit_capture_result_and_release_hold', 'commit_terminal_capture_intent', 'count_events', 'count_messages', 'count_se",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d10",
+        "claim": "discovery: terminal_slash_commands() value",
+        "pass": true,
+        "observed": "tuple ('/init', '/new', '/new session', '/close', '/clear', '/cls', '/sessions', '/session', '/timeline', '/room', '/handoff', '/message', '/start', '/participants', '/invite', '/kick', '/activate', '/routing', '/resume', '/rename', '/a",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d11",
+        "claim": "discovery: PROMPT_SAFE_OUTPUT_SLASHES value",
+        "pass": true,
+        "observed": "frozenset frozenset({'/verbose', '/copy', '/queue', '/compact', '/context', '/tools', '/timeline', '/overview', '/context-review', '/memory', '/delegate', '/invite', '/image', '/goal', '/rename', '/undo', '/close', '/effort', '/ha",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d12",
+        "claim": "discovery: _handle_slash signature",
+        "pass": true,
+        "observed": "(text: str, *, runtime: Any, console: rich.console.Console, transcript: openminion.cli.interactive.terminal.transcript.TerminalTranscript, overlay: openminion.cli.interactive.terminal.overlays.TerminalOverlayPresenter, status_line: openminion.cli.int",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_1",
+        "claim": "discovery: _handle_slash source chunk 1",
+        "pass": true,
+        "observed": "async def _handle_slash(\n    text: str,\n    *,\n    runtime: Any,\n    console: Console,\n    transcript: TerminalTranscript,\n    overlay: TerminalOverlayPresenter,\n    status_line: TerminalStatusLine,\n    working_dir: str,\n    approval_callback: Callable[..., Any] | None = None,\n) ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_2",
+        "claim": "discovery: _handle_slash source chunk 2",
+        "pass": true,
+        "observed": "-> bool:\n    cmd = text.split(maxsplit=1)[0]\n    if cmd in (\"/exit\", \"/quit\"):\n        return True\n    if cmd in (\"/\", \"/help\"):\n        _print_slash_help(console)\n        return False\n    if await _handle_session_slash(\n        cmd,\n        text,\n        runtime=runtime,\n       ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_3",
+        "claim": "discovery: _handle_slash source chunk 3",
+        "pass": true,
+        "observed": " console=console,\n        transcript=transcript,\n        overlay=overlay,\n        working_dir=working_dir,\n    ):\n        return False\n    if cmd == \"/delegate\":\n        await run_slash_delegate(text, runtime, console, approval_callback, transcript)\n        return False\n    if cm",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_4",
+        "claim": "discovery: _handle_slash source chunk 4",
+        "pass": true,
+        "observed": "d == \"/project\":\n        await run_slash_project(\n            text,\n            runtime=runtime,\n            console=console,\n            approval_callback=approval_callback,\n        )\n        return False\n    if cmd in _VISIBLE_PARITY_SLASHES:\n        _handle_visible_parity_slas",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_5",
+        "claim": "discovery: _handle_slash source chunk 5",
+        "pass": true,
+        "observed": "h(\n            cmd,\n            text,\n            runtime=runtime,\n            console=console,\n            status_line=status_line,\n            working_dir=working_dir,\n        )\n        return False\n    if cmd in (\"/tools\", \"/mcp\", \"/theme\", \"/model\"):\n        await _handle_too",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d13_6",
+        "claim": "discovery: _handle_slash source chunk 6",
+        "pass": true,
+        "observed": "l_view_slash(cmd, text, runtime, console, overlay)\n        return False\n    if handle_debug_output_slash(\n        cmd, text, runtime=runtime, console=console, cost_renderer=_render_cost_snapshot\n    ):\n        return False\n    if cmd in {\"/agents\", \"/identity\"}:\n        handler =",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d14",
+        "claim": "discovery: shell source lines mentioning timeline",
+        "pass": true,
+        "observed": "[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d16",
+        "claim": "discovery: cli.commands.sessions public names",
+        "pass": true,
+        "observed": "['APIRuntime', 'Any', 'ArtifactCtl', 'ContinuationError', '_TIMELINE_ERRORS', '_age_label', '_build_rows', '_load_runtime', '_load_session_storage', '_print_table', '_register_lifecycle_commands', '_register_timeline_command', '_session_agent_id', '_session_payload', '_session_turn_usage_display', '",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d17_1",
+        "claim": "discovery: run_sessions_timeline source chunk 1",
+        "pass": true,
+        "observed": "def run_sessions_timeline(args: Any) -> int:\n    session_id = str(getattr(args, \"session_id\", \"\") or \"\").strip()\n    if not session_id:\n        print(\"openminion sessions timeline: missing session id\", file=sys.stderr)\n        return 2\n\n    limit = min(5000, max(1, int(getattr(ar",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d17_2",
+        "claim": "discovery: run_sessions_timeline source chunk 2",
+        "pass": true,
+        "observed": "gs, \"limit\", 500))))\n    output_json = bool(getattr(args, \"output_json\", False))\n\n    try:\n        runtime = _load_session_storage(args)\n    except _TIMELINE_ERRORS as exc:\n        print(f\"openminion sessions timeline: {exc}\", file=sys.stderr)\n        return 1\n\n    try:\n        i",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d17_3",
+        "claim": "discovery: run_sessions_timeline source chunk 3",
+        "pass": true,
+        "observed": "f runtime.sessions.get_session(session_id) is None:\n            print(\n                f\"openminion sessions timeline: unknown session {session_id!r}\",\n                file=sys.stderr,\n            )\n            return 1\n        entries = build_timeline(\n            messages=runti",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d17_4",
+        "claim": "discovery: run_sessions_timeline source chunk 4",
+        "pass": true,
+        "observed": "me.sessions.list_recent_messages(\n                session_id=session_id,\n                limit=limit,\n            ),\n            events=runtime.sessions.list_events(\n                session_id=session_id,\n                limit=limit,\n                newest_first=True,\n           ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d18_1",
+        "claim": "discovery: _load_session_storage source chunk 1",
+        "pass": true,
+        "observed": "def _load_session_storage(args: Any) -> Any:\n    manager = load_cli_manager_from_args(args)\n    config = manager.base_config\n    return build_runtime_storage(\n        config.storage.path,\n        env=manager.env,\n        record_backend=config.storage.record_backend(),\n        rec",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d18_2",
+        "claim": "discovery: _load_session_storage source chunk 2",
+        "pass": true,
+        "observed": "ord_backend_options=config.storage.record_backend_options(),\n    )\n",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d18_3",
+        "claim": "discovery: _load_session_storage source chunk 3",
+        "pass": true,
+        "observed": "",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d19",
+        "claim": "discovery: openminion version and Agent signature",
+        "pass": true,
+        "observed": "0.1.25 (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | N",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d20",
+        "claim": "discovery: openminion.Agent public methods",
+        "pass": true,
+        "observed": "['close', 'run', 'run_stream']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d21",
+        "claim": "discovery: APIRuntime public methods",
+        "pass": true,
+        "observed": "['activate_tool_profile', 'add_agent_model', 'agent_discovery_snapshot', 'apply_provider_setup', 'capability_report', 'capability_runtime_diagnostics', 'close', 'configure_image_input', 'deactivate_tool_profile', 'durable_audit_log', 'evict_agent', 'evict_agent_runtime', 'from_config', 'from_config_",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 19.8,
+    "stdout_tail": "\"d16\", \"claim\": \"discovery: cli.commands.sessions public names\", \"pass\": true, \"observed\": \"['APIRuntime', 'Any', 'ArtifactCtl', 'ContinuationError', '_TIMELINE_ERRORS', '_age_label', '_build_rows', '_load_runtime', '_load_session_storage', '_print_table', '_register_lifecycle_commands', '_register_timeline_command', '_session_agent_id', '_session_payload', '_session_turn_usage_display', '\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d17_1\", \"claim\": \"discovery: run_sessions_timeline source chunk 1\", \"pass\": true, \"observed\": \"def run_sessions_timeline(args: Any) -> int:\\n    session_id = str(getattr(args, \\\"session_id\\\", \\\"\\\") or \\\"\\\").strip()\\n    if not session_id:\\n        print(\\\"openminion sessions timeline: missing session id\\\", file=sys.stderr)\\n        return 2\\n\\n    limit = min(5000, max(1, int(getattr(ar\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d17_2\", \"claim\": \"discovery: run_sessions_timeline source chunk 2\", \"pass\": true, \"observed\": \"gs, \\\"limit\\\", 500))))\\n    output_json = bool(getattr(args, \\\"output_json\\\", False))\\n\\n    try:\\n        runtime = _load_session_storage(args)\\n    except _TIMELINE_ERRORS as exc:\\n        print(f\\\"openminion sessions timeline: {exc}\\\", file=sys.stderr)\\n        return 1\\n\\n    try:\\n        i\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d17_3\", \"claim\": \"discovery: run_sessions_timeline source chunk 3\", \"pass\": true, \"observed\": \"f runtime.sessions.get_session(session_id) is None:\\n            print(\\n                f\\\"openminion sessions timeline: unknown session {session_id!r}\\\",\\n                file=sys.stderr,\\n            )\\n            return 1\\n        entries = build_timeline(\\n            messages=runti\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d17_4\", \"claim\": \"discovery: run_sessions_timeline source chunk 4\", \"pass\": true, \"observed\": \"me.sessions.list_recent_messages(\\n                session_id=session_id,\\n                limit=limit,\\n            ),\\n            events=runtime.sessions.list_events(\\n                session_id=session_id,\\n                limit=limit,\\n                newest_first=True,\\n           \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d18_1\", \"claim\": \"discovery: _load_session_storage source chunk 1\", \"pass\": true, \"observed\": \"def _load_session_storage(args: Any) -> Any:\\n    manager = load_cli_manager_from_args(args)\\n    config = manager.base_config\\n    return build_runtime_storage(\\n        config.storage.path,\\n        env=manager.env,\\n        record_backend=config.storage.record_backend(),\\n        rec\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d18_2\", \"claim\": \"discovery: _load_session_storage source chunk 2\", \"pass\": true, \"observed\": \"ord_backend_options=config.storage.record_backend_options(),\\n    )\\n\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d18_3\", \"claim\": \"discovery: _load_session_storage source chunk 3\", \"pass\": true, \"observed\": \"\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d19\", \"claim\": \"discovery: openminion version and Agent signature\", \"pass\": true, \"observed\": \"0.1.25 (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str | None' = None, agent_id: 'str | None' = None, model: 'str | N\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d20\", \"claim\": \"discovery: openminion.Agent public methods\", \"pass\": true, \"observed\": \"['close', 'run', 'run_stream']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d21\", \"claim\": \"discovery: APIRuntime public methods\", \"pass\": true, \"observed\": \"['activate_tool_profile', 'add_agent_model', 'agent_discovery_snapshot', 'apply_provider_setup', 'capability_report', 'capability_runtime_diagnostics', 'close', 'configure_image_input', 'deactivate_tool_profile', 'durable_audit_log', 'evict_agent', 'evict_agent_runtime', 'from_config', 'from_config_\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "d76ba5b9b25badf3db10ca5336288c044898ed2c83b9ee1a452b7abb76cedf82",
+  "decided_at": "2026-12-15T05:49:42+00:00"
+}

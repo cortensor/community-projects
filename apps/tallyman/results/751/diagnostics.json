@@ -1,0 +1,124 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-751-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-751-a2",
+        "run_id": "88816d333608436784687d73ba75f530",
+        "thread_id": "tallyman-issue-751-a2:c55baf4d41084a2dab0b00559a7d3aea",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 23297,
+          "output_tokens": 2914,
+          "cache_read_tokens": 5888,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 12837
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 17,530 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "23297",
+        "total_output_tokens_used": "2914",
+        "total_tokens_used": "26211",
+        "elapsed_ms": "12837",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-751-a3",
+        "run_id": "fdc84e276f6046b59b40a9c626c20de9",
+        "thread_id": "tallyman-issue-751-a3:4ed604b7d79740e9b3e17a2f45950944",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 23307,
+          "output_tokens": 1129,
+          "cache_read_tokens": 12544,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 7278
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 17,530 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "23307",
+        "total_output_tokens_used": "1129",
+        "total_tokens_used": "24436",
+        "elapsed_ms": "7278",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 923.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 17,530 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8a345f66b91641f0a4684c93",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9bdf6759ab7c4e5fa0608bbe",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_48ebbb20cfbf424a9df6baea",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c89b362d4c794ce5ba6cc8c9",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_88a13169492e4c5eab7b5868",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_9f49f5fddb2c499ea8d90b90",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_040345bd9cca448ca18a08b1",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: v=0.1.24 status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.now\", \"details\": {\"tool\": \"time.no | PASS: v=0.1.25 status=200 body={\"ok\": true, \"trace_id\": \"7da2e567ead942d99b903340270b494d\", \"artifact_refs\": [{\"ref\": \"artifact://tool/tools/7da2e |\n| c2 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c3 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c4 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c5 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c6 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c7 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c8 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c9 | True | here | FAIL: TypeError: 'ToolRegistry' object is not iterable | FAIL: TypeError: 'ToolRegistry' object is not iterable |\n| c10 | False | here | PASS: status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.bogus_command\", \"details\": {\"tool\": \"time.b | PASS: status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time.bogus_command\", \"details\": {\"tool\": \"time.b |\n| c11 | True | here | FAIL: canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=404 keys=['error', 'meta', 'ok'] | PASS: canonical status=200 keys=['artifact_refs', 'meta', 'ok', 'tool', 'trace_id'] | time.now status=200 keys=['artifact_refs', 'meta', 'ok', 'to |\n| c12 | False | here | PASS: denied via ['tools', 'time', 'enabled'] -> status=404 body={\"ok\": false, \"error\": {\"code\": \"tool_not_found\", \"message\": \"Unknown tool: time. | FAIL: no denial knob found; cfgkeys=['action_policy', 'agents', 'channel_authenticity', 'channel_policy', 'channels', 'context', 'default_agent',  |\n| c13 | False | here | PASS: inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.ki | PASS: inv_path=/v1/tools names=agent.get,agent.list,browser,code.grep,code.patch,code.repo_index,code.repo_map,code.symbol_find,exec.clear,exec.ki |\n| c14 | False | here | PASS: neighbor=exec.clear status=400 body={\"ok\": false, \"trace_id\": \"30e5758d70894f6ca02e0b99326aa116\", \"artifact_refs\": [{\"ref\": \"artifact://tool | PASS: neighbor=exec.clear status=400 body={\"ok\": false, \"trace_id\": \"6eae5883acf84be3a729e1b952a1d81e\", \"artifact_refs\": [{\"ref\": \"artifact://tool |\n| c15 | True | here | PASS: CLI ok rc=0 out={ \"artifact_refs\": [ { \"ref\": \"artifact://tool/time-cli/time.now\", \"tool\": \"time.now\", \"type\": \"tool_result\" } ], \"ok\": true | PASS: CLI ok rc=0 out={ \"artifact_refs\": [ { \"ref\": \"artifact://tool/time-cli/time.now\", \"tool\": \"time.now\", \"type\": \"tool_result\" } ], \"ok\": true |"
+    }
+  ]
+}

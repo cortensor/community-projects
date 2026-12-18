@@ -1,0 +1,170 @@
+{
+  "issue": 767,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.22; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "prev": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffhelp rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\n",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffyaml rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\nopenminion",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffjson rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\nopenminion",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "init rc=0 out=Initialized config at C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-i4k5x12n\\ err=",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "files=cand.json,cand.yaml,probe.py,scripted_provider.py,.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "version rc=0 0.1.22",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "active=.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "activebody={\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n   ",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 13.0,
+    "stdout_tail": "CHECK {\"id\": \"d1\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffhelp rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\\n\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffyaml rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\\nopenminion\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffjson rc=2 out= err=usage: openminion config [-h] {init,show,export,import} ...\\nopenminion\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"init rc=0 out=Initialized config at C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-i4k5x12n\\\\ err=\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"files=cand.json,cand.yaml,probe.py,scripted_provider.py,.openminion\\\\agents.json\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"version rc=0 0.1.22\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"active=.openminion\\\\agents.json\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"activebody={\\n  \\\"action_policy\\\": {\\n    \\\"affirmative_tokens\\\": [\\n      \\\"yes\\\",\\n      \\\"y\\\",\\n      \\\"proceed\\\",\\n      \\\"go\\\",\\n      \\\"confirm\\\",\\n      \\\"sure\\\",\\n      \\\"affirmative\\\",\\n      \\\"sounds good\\\"\\n    ],\\n    \\\"allow_read_only_without_prompt\\\": true,\\n   \", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "d1",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffhelp rc=0 out=usage: openminion config diff [-h] [--replace] [--json] [input]\n\npositional arguments:\n  input       Path to the YAML or JSON config file to compare against the err=",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffyaml rc=2 out= err=openminion: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "diffjson rc=2 out= err=openminion: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\t",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "init rc=0 out=Initialized config at C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-d6js93pp\\ err=",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "files=cand.json,cand.yaml,probe.py,scripted_provider.py,.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "version rc=0 0.1.23",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "active=.openminion\\agents.json",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "discovery",
+        "pass": true,
+        "observed": "activebody={\n  \"action_policy\": {\n    \"affirmative_tokens\": [\n      \"yes\",\n      \"y\",\n      \"proceed\",\n      \"go\",\n      \"confirm\",\n      \"sure\",\n      \"affirmative\",\n      \"sounds good\"\n    ],\n    \"allow_read_only_without_prompt\": true,\n   ",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 76.8,
+    "stdout_tail": "CHECK {\"id\": \"d1\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffhelp rc=0 out=usage: openminion config diff [-h] [--replace] [--json] [input]\\n\\npositional arguments:\\n  input       Path to the YAML or JSON config file to compare against the err=\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffyaml rc=2 out= err=openminion: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"diffjson rc=2 out= err=openminion: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\t\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"init rc=0 out=Initialized config at C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\tallyman-probe-d6js93pp\\\\ err=\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"files=cand.json,cand.yaml,probe.py,scripted_provider.py,.openminion\\\\agents.json\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"version rc=0 0.1.23\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"active=.openminion\\\\agents.json\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"discovery\", \"pass\": true, \"observed\": \"activebody={\\n  \\\"action_policy\\\": {\\n    \\\"affirmative_tokens\\\": [\\n      \\\"yes\\\",\\n      \\\"y\\\",\\n      \\\"proceed\\\",\\n      \\\"go\\\",\\n      \\\"confirm\\\",\\n      \\\"sure\\\",\\n      \\\"affirmative\\\",\\n      \\\"sounds good\\\"\\n    ],\\n    \\\"allow_read_only_without_prompt\\\": true,\\n   \", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "1eb80460e97e757bc415438bd656be7a557d806f99b03ecfc998a6ccb0e4fcfd",
+  "decided_at": "2026-12-14T22:26:26+00:00"
+}

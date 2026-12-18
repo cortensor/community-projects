@@ -1,0 +1,29 @@
+{
+  "number": 492,
+  "title": "file.find and file.search glob patterns match across path separators (over-matching)",
+  "url": "https://github.com/openminion/openminion/issues/492",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:tools",
+    "status:awaiting-release"
+  ],
+  "body": "## Summary\n\n`file.find(pattern=...)` and `file.search(file_glob=...)` use `fnmatch.fnmatch` on the path relative to the search root, and `fnmatch`'s `*` matches `/` characters. A pattern like `src/*.py` therefore also matches `src/deeper/b.py`, returning extra results that standard glob semantics would exclude.\n\n## Cause\n\n`src/openminion/tools/file/backends/local.py`:\n- line 284: `fnmatch.fnmatch(name, basename_pattern) or fnmatch.fnmatch(...)` in `find`.\n- line 349: `fnmatch.fnmatch(value, file_glob)` in `search`.\n\n`fnmatch` translates `*` to `.*`, which crosses `/` boundaries.\n\n## Reproduction\n\nCreate `src/a.py` and `src/deeper/b.py`, then call `find(path, pattern='src/*.py')` and `search(path, query='needle', file_glob='src/*.py')`. Both return the nested `src/deeper/b.py` too.\n\n## Expected\n\n`src/*.py` matches only `src/a.py`.\n\n## Actual\n\n`src/deeper/b.py` is also matched (both find and search).\n\n## Suggested fix\n\nUse a path-aware matcher (translate the glob to a regex where `*` -> `[^/]*` and `**` -> `.*`, or match `pathlib.PurePath` segments) so `*` does not cross directory separators.\n\n## Environment\n\nLinux, Python 3.11, openminion 0.1.14 source.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T01:36:27Z",
+      "body": "Reviewed against current dev `949e3192`. Independently reproduced for both file operations: `src/*.py` includes `src/deeper/b.py`. Please make path-containing glob patterns respect directory boundaries while preserving the existing intentional recursive basename behavior (`*.py`) and `**` behavior. Add find/search parity tests, root/deep files, hidden files and existing limits. Prefer a small established path-matching approach; do not add a broad custom glob engine.\n\nPlease submit a focused PR against `dev` and let us know your ETA. Include a regression that fails before the fix and relevant unchanged-behavior controls. Keep unrelated changes separate; merge and published-release verification remain separate gates.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-06T18:42:42Z",
+      "body": "State from the code side: PR #515 at `08d15e49`, where the negative-class separator control, newline recursion and the `[.-0]` range case are all covered at this head, including a control that fails without the `(?!/)` prefix.\n\nIt is open with your review state recorded; I am not asking for a merge in this comment. If a specific control or claim in that PR does not match what you asked for here, say which and I will fix it at that head rather than opening another branch."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-29T14:02:52Z",
+      "body": "#515 is delivered to dev as `07af8b348f9572e9711a283e5915f69326eef4b4`, exact contributor head `e41efaab5bee739d46ccb251e3891af6363e0238` on `13ba201c`. Independent tested/landed tree `522ac39f1bed8111e42ba166048e89f86aaa1060`, both parents and containment verified. Thanks @faust-dark; contributor branch and credit are preserved.\n\nFresh current-integration validation: 66 focused file controls, critical561/4 existing skips, repository Ruff check/format and make lint4282 passed. All18 exact-head hosted checks passed; seven actual relevant logs and checkout/base/head/tree/event/attempt bindings inspected. Complete final four-file diff and rebase review preserve the accepted feature, neighboring contracts and existing release history.\n\nThis issue remains OPEN, awaiting a published package containing the fix. Acceptance checklist:\n- Record installed version/artifact and verify it contains the delivered change.\n- Through actual file.find and file.search, `src/*.py` must exclude deeper directories; `src/**/*.py` must include intended descendants, and basename-only patterns must retain recursion.\n- Exercise negated and positive range classes that include the separator (`[!x]`, `[.-0]`), literal caret/descending-range behavior and newline-bearing paths where supported.\n- Preserve hidden-file, pruning, result-limit, workspace/permission and failure behavior.\n- Distinguish controlled local/hosted results from native-platform and installed-package verification. Do not close based on this dev merge alone.\n\nWireindevice retains published-acceptance accountability.\n"
+    }
+  ]
+}

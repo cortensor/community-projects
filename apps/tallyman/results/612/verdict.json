@@ -1,0 +1,268 @@
+{
+  "issue": 612,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c7 fails on published 0.1.25: An inherited deadline interrupts the brain caller's await and runs the async handler's finally cleanup. — observed: no deadline variant interrupted the await: deadline=1797308471.4385414 elapsed=2.02 finally=True err= | deadline=698131.9 elapsed=2.00 finally=True err= | deadline=0.4 elapsed=2.00 finally=True err=",
+    "c8 fails on published 0.1.25: A normal failure inside an async handler keeps the brain caller's existing error outcome. — observed: error_text=False calls=1 coroutine_leak=False body={\"status\": \"error\", \"summary\": \"Tool execution failed\", \"outputs\": {}, \"artifact_refs\": [], \"memory_refs\": [], \"metrics\"",
+    "c9 fails on published 0.1.25: A ToolRuntimeError inside an async handler keeps the brain caller's existing error outcome. — observed: error_text=False calls=5 coroutine_leak=False body=EXC ToolRuntimeError: TOOL_RUNTIME"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c0",
+        "claim": "The installed openminion release reports its published version and its installed import path.",
+        "pass": true,
+        "observed": "version=0.1.24 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api1",
+        "claim": "The published ordinary brain tool caller exposes its dispatch signature to the caller.",
+        "pass": true,
+        "observed": "run_tool_spec(*, spec: openminion.modules.tool.registry.catalog.ToolSpec, validated_args: dict[str, typing.Any], context: openminion.modules.tool.runtime.context.RuntimeContext, start_time: float, background_write_authorized: bool, tool_name: async=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api2",
+        "claim": "The published brain caller module exposes its callable surface for tool dispatch.",
+        "pass": true,
+        "observed": "module_fns=cast,raise_if_cancelled,resolve_environment_config,get_logger,preferred_artifact_ref,emit_tool_execution_event,ensure_tool_sidecar_ready,run_tool_spec,run_runtime_tool",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api3",
+        "claim": "The published brain caller uses a tool-call context type that carries a tool_call_id.",
+        "pass": true,
+        "observed": "ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_authorizati note=",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "The ordinary brain tool caller awaits a decorated async handler and returns its resolved output with the nonempty arguments preserved.",
+        "pass": false,
+        "observed": "calls=0 token_in=False coroutine_leak=True via=plain body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fast at 0x00",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The shared tool-spec execution entry returns the resolved output of a decorated async handler instead of a coroutine object.",
+        "pass": true,
+        "observed": "ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"ASYNC_RESOLVED\", \"token",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The ordinary brain tool caller still returns the resolved output of a synchronous handler.",
+        "pass": true,
+        "observed": "calls=1 coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"SYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SYNC\\\"}\", \"outputs\": {\"marker\": \"SY",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A decorated async handler completes through the ordinary brain tool caller when no event loop is running.",
+        "pass": false,
+        "observed": "no_running_loop=True coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fast at 0x00",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A decorated async handler completes through the ordinary brain tool caller when an event loop is already running.",
+        "pass": false,
+        "observed": "coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fast at 0x00",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Cancelling the brain caller's await interrupts the async handler and runs its finally cleanup.",
+        "pass": false,
+        "observed": "EXC ValueError: too many values to unpack (expected 2)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An inherited deadline interrupts the brain caller's await and runs the async handler's finally cleanup.",
+        "pass": false,
+        "observed": "no deadline variant interrupted the await: deadline=1797308471.3067567 elapsed=0.00 finally=False err= | deadline=698131.775 elapsed=0.00 finally=False err= | deadline=0.4 elapsed=0.00 finally=False err=",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A normal failure inside an async handler keeps the brain caller's existing error outcome.",
+        "pass": false,
+        "observed": "error_text=False calls=0 coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fail at 0x00",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A ToolRuntimeError inside an async handler keeps the brain caller's existing error outcome.",
+        "pass": false,
+        "observed": "error_text=False calls=0 coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fail_rt at 0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The brain caller still refuses a tool outside the turn allowlist, leaving the permission neighbour unchanged.",
+        "pass": false,
+        "observed": "no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:allowlist=EXC TypeError",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 3.6,
+    "stdout_tail": ", \"pass\": true, \"observed\": \"ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_authorizati note=\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"The ordinary brain tool caller awaits a decorated async handler and returns its resolved output with the nonempty arguments preserved.\", \"pass\": false, \"observed\": \"calls=0 token_in=False coroutine_leak=True via=plain body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"Tool executed successfully\\\", \\\"outputs\\\": {\\\"data\\\": \\\"<coroutine object async_fast at 0x00\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The shared tool-spec execution entry returns the resolved output of a decorated async handler instead of a coroutine object.\", \"pass\": true, \"observed\": \"ok=True calls=1 coroutine_leak=False body={\\\"content\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"ASYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-SHARED\\\\\\\"}\\\", \\\"data\\\": {\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The ordinary brain tool caller still returns the resolved output of a synchronous handler.\", \"pass\": true, \"observed\": \"calls=1 coroutine_leak=False via=plain body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"SYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-SYNC\\\\\\\"}\\\", \\\"outputs\\\": {\\\"marker\\\": \\\"SY\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A decorated async handler completes through the ordinary brain tool caller when no event loop is running.\", \"pass\": false, \"observed\": \"no_running_loop=True coroutine_leak=True body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"Tool executed successfully\\\", \\\"outputs\\\": {\\\"data\\\": \\\"<coroutine object async_fast at 0x00\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A decorated async handler completes through the ordinary brain tool caller when an event loop is already running.\", \"pass\": false, \"observed\": \"coroutine_leak=True body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"Tool executed successfully\\\", \\\"outputs\\\": {\\\"data\\\": \\\"<coroutine object async_fast at 0x00\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Cancelling the brain caller's await interrupts the async handler and runs its finally cleanup.\", \"pass\": false, \"observed\": \"EXC ValueError: too many values to unpack (expected 2)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An inherited deadline interrupts the brain caller's await and runs the async handler's finally cleanup.\", \"pass\": false, \"observed\": \"no deadline variant interrupted the await: deadline=1797308471.3067567 elapsed=0.00 finally=False err= | deadline=698131.775 elapsed=0.00 finally=False err= | deadline=0.4 elapsed=0.00 finally=False err=\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A normal failure inside an async handler keeps the brain caller's existing error outcome.\", \"pass\": false, \"observed\": \"error_text=False calls=0 coroutine_leak=True body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"Tool executed successfully\\\", \\\"outputs\\\": {\\\"data\\\": \\\"<coroutine object async_fail at 0x00\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A ToolRuntimeError inside an async handler keeps the brain caller's existing error outcome.\", \"pass\": false, \"observed\": \"error_text=False calls=0 coroutine_leak=True body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"Tool executed successfully\\\", \\\"outputs\\\": {\\\"data\\\": \\\"<coroutine object async_fail_rt at 0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The brain caller still refuses a tool outside the turn allowlist, leaving the permission neighbour unchanged.\", \"pass\": false, \"observed\": \"no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:allowlist=EXC TypeError\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": "C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-jwj2yc_c\\probe.py:47: RuntimeWarning: coroutine 'async_fast' was never awaited\n  ok, observed = fn()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\egori\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\asyncio\\events.py:88: RuntimeWarning: coroutine 'async_fast' was never awaited\n  self._context.run(self._callback, *self._args)\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-jwj2yc_c\\probe.py:615: RuntimeWarning: coroutine 'async_slow' was never awaited\n  result = call_brain(spec_obj, {\"token\": token}, ctx, deadline=value)\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-jwj2yc_c\\probe.py:47: RuntimeWarning: coroutine 'async_slow' was never awaited\n  ok, observed = fn()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-jwj2yc_c\\probe.py:47: RuntimeWarning: coroutine 'async_fail' was never awaited\n  ok, observed = fn()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\nC:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-jwj2yc_c\\probe.py:47: RuntimeWarning: coroutine 'async_fail_rt' was never awaited\n  ok, observed = fn()\nRuntimeWarning: Enable tracemalloc to get the object allocation traceback\n"
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c0",
+        "claim": "The installed openminion release reports its published version and its installed import path.",
+        "pass": true,
+        "observed": "version=0.1.25 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api1",
+        "claim": "The published ordinary brain tool caller exposes its dispatch signature to the caller.",
+        "pass": true,
+        "observed": "run_tool_spec(*, spec: openminion.modules.tool.registry.catalog.ToolSpec, validated_args: dict[str, typing.Any], context: openminion.modules.tool.runtime.context.RuntimeContext, start_time: float, background_write_authorized: bool, tool_name: async=False",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api2",
+        "claim": "The published brain caller module exposes its callable surface for tool dispatch.",
+        "pass": true,
+        "observed": "module_fns=cast,raise_if_cancelled,run_async_compat,resolve_environment_config,get_logger,preferred_artifact_ref,emit_tool_execution_event,ensure_tool_sidecar_ready,run_tool_spec,run_runtime_tool",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c_api3",
+        "claim": "The published brain caller uses a tool-call context type that carries a tool_call_id.",
+        "pass": true,
+        "observed": "ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_authorizati note=",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "The ordinary brain tool caller awaits a decorated async handler and returns its resolved output with the nonempty arguments preserved.",
+        "pass": true,
+        "observed": "calls=1 token_in=True coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-ARG-PRESERVED\\\"}\", \"outputs\": {\"ma",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The shared tool-spec execution entry returns the resolved output of a decorated async handler instead of a coroutine object.",
+        "pass": true,
+        "observed": "ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"ASYNC_RESOLVED\", \"token",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The ordinary brain tool caller still returns the resolved output of a synchronous handler.",
+        "pass": true,
+        "observed": "calls=1 coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"SYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SYNC\\\"}\", \"outputs\": {\"marker\": \"SY",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A decorated async handler completes through the ordinary brain tool caller when no event loop is running.",
+        "pass": true,
+        "observed": "no_running_loop=True coroutine_leak=False body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-NOLOOP\\\"}\", \"outputs\": {\"marker\":",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A decorated async handler completes through the ordinary brain tool caller when an event loop is already running.",
+        "pass": true,
+        "observed": "coroutine_leak=False body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-LOOP\\\"}\", \"outputs\": {\"marker\": \"A",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Cancelling the brain caller's await interrupts the async handler and runs its finally cleanup.",
+        "pass": false,
+        "observed": "EXC ValueError: too many values to unpack (expected 2)",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "An inherited deadline interrupts the brain caller's await and runs the async handler's finally cleanup.",
+        "pass": false,
+        "observed": "no deadline variant interrupted the await: deadline=1797308471.4385414 elapsed=2.02 finally=True err= | deadline=698131.9 elapsed=2.00 finally=True err= | deadline=0.4 elapsed=2.00 finally=True err=",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A normal failure inside an async handler keeps the brain caller's existing error outcome.",
+        "pass": false,
+        "observed": "error_text=False calls=1 coroutine_leak=False body={\"status\": \"error\", \"summary\": \"Tool execution failed\", \"outputs\": {}, \"artifact_refs\": [], \"memory_refs\": [], \"metrics\"",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A ToolRuntimeError inside an async handler keeps the brain caller's existing error outcome.",
+        "pass": false,
+        "observed": "error_text=False calls=5 coroutine_leak=False body=EXC ToolRuntimeError: TOOL_RUNTIME",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The brain caller still refuses a tool outside the turn allowlist, leaving the permission neighbour unchanged.",
+        "pass": false,
+        "observed": "no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:allowlist=EXC TypeError",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 9.8,
+    "stdout_tail": "s a tool-call context type that carries a tool_call_id.\", \"pass\": true, \"observed\": \"ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_authorizati note=\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"The ordinary brain tool caller awaits a decorated async handler and returns its resolved output with the nonempty arguments preserved.\", \"pass\": true, \"observed\": \"calls=1 token_in=True coroutine_leak=False via=plain body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"ASYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-ARG-PRESERVED\\\\\\\"}\\\", \\\"outputs\\\": {\\\"ma\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The shared tool-spec execution entry returns the resolved output of a decorated async handler instead of a coroutine object.\", \"pass\": true, \"observed\": \"ok=True calls=1 coroutine_leak=False body={\\\"content\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"ASYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-SHARED\\\\\\\"}\\\", \\\"data\\\": {\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The ordinary brain tool caller still returns the resolved output of a synchronous handler.\", \"pass\": true, \"observed\": \"calls=1 coroutine_leak=False via=plain body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"SYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-SYNC\\\\\\\"}\\\", \\\"outputs\\\": {\\\"marker\\\": \\\"SY\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A decorated async handler completes through the ordinary brain tool caller when no event loop is running.\", \"pass\": true, \"observed\": \"no_running_loop=True coroutine_leak=False body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"ASYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-NOLOOP\\\\\\\"}\\\", \\\"outputs\\\": {\\\"marker\\\":\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A decorated async handler completes through the ordinary brain tool caller when an event loop is already running.\", \"pass\": true, \"observed\": \"coroutine_leak=False body={\\\"status\\\": \\\"success\\\", \\\"summary\\\": \\\"{\\\\\\\"marker\\\\\\\": \\\\\\\"ASYNC_RESOLVED\\\\\\\", \\\\\\\"token\\\\\\\": \\\\\\\"TOKEN-LOOP\\\\\\\"}\\\", \\\"outputs\\\": {\\\"marker\\\": \\\"A\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Cancelling the brain caller's await interrupts the async handler and runs its finally cleanup.\", \"pass\": false, \"observed\": \"EXC ValueError: too many values to unpack (expected 2)\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An inherited deadline interrupts the brain caller's await and runs the async handler's finally cleanup.\", \"pass\": false, \"observed\": \"no deadline variant interrupted the await: deadline=1797308471.4385414 elapsed=2.02 finally=True err= | deadline=698131.9 elapsed=2.00 finally=True err= | deadline=0.4 elapsed=2.00 finally=True err=\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A normal failure inside an async handler keeps the brain caller's existing error outcome.\", \"pass\": false, \"observed\": \"error_text=False calls=1 coroutine_leak=False body={\\\"status\\\": \\\"error\\\", \\\"summary\\\": \\\"Tool execution failed\\\", \\\"outputs\\\": {}, \\\"artifact_refs\\\": [], \\\"memory_refs\\\": [], \\\"metrics\\\"\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A ToolRuntimeError inside an async handler keeps the brain caller's existing error outcome.\", \"pass\": false, \"observed\": \"error_text=False calls=5 coroutine_leak=False body=EXC ToolRuntimeError: TOOL_RUNTIME\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The brain caller still refuses a tool outside the turn allowlist, leaving the permission neighbour unchanged.\", \"pass\": false, \"observed\": \"no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:allowlist=EXC TypeError\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "dbf6857a3e48e9815ce8ae93f74dcdab06545c792093c2868fe0d64e05cea712",
+  "decided_at": "2026-12-15T04:21:17+00:00"
+}

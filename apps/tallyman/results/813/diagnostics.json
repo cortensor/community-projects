@@ -1,0 +1,112 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-813-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-813-a2",
+        "run_id": "79cbe993ee72427bae366733d6b06d69",
+        "thread_id": "tallyman-issue-813-a2:37cd3ff89b314ccf88b5101068dd2b34",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 19331,
+          "output_tokens": 1186,
+          "cache_read_tokens": 2560,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 9245
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 12,526 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 5,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "19331",
+        "total_output_tokens_used": "1186",
+        "total_tokens_used": "20517",
+        "elapsed_ms": "9245",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-813-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 1811.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 12,526 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3ff6c4c9d76648cfa44cc120",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2935d7f06a4d41979d9bc78a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_dec8367e5e6749788c4a3b29",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_00e1f1bd5779431e8b9d2095",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_d3d311265f42438b92202e52",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_35dabf013254481486b1bfa6",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_83f12749bc0945f9a5a0ff37",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_32227e01f40a416a85c6d04d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_03dee020a13344a684d32ad3",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| r1 | False | here | PASS: dist=0.1.23 attr=0.1.23 | PASS: dist=0.1.24 attr=0.1.24 |\n| r2 | False | here | PASS: EditOperation(op: str, old_text: str, new_text: str) -> None ; EntryInfo(name: str, path: str, entry_type: str, size: int = 0) -> None ; Fil | PASS: EditOperation(op: str, old_text: str, new_text: str) -> None ; EntryInfo(name: str, path: str, entry_type: str, size: int = 0) -> None ; Fil |\n| r3 | False | here | PASS: _collapse_alias_group(data: dict[str, typing.Any], canonical: str, aliases: tuple[str, ...]) -> None ; _entry_to_payload(entry: openminion.t | PASS: _collapse_alias_group(data: dict[str, typing.Any], canonical: str, aliases: tuple[str, ...]) -> None ; _entry_to_payload(entry: openminion.t |\n| r4 | False | here | PASS: AliasChoices<-pydantic.aliases ; Any<-typing ; BaseModel<-pydantic.main ; ConfigDict<-pydantic.config ; Field<-pydantic.fields ; RuntimeCont | PASS: AliasChoices<-pydantic.aliases ; Any<-typing ; BaseModel<-pydantic.main ; ConfigDict<-pydantic.config ; Field<-pydantic.fields ; RuntimeCont |\n| r5 | False | here | PASS: Any:_AnyMeta(len=) ; FILE_MODEL_TOOLS:tuple(len=8) ; FILE_RUNTIME_BINDINGS:tuple(len=8) ; FileRegistrar:type(len=) ; MODEL_FILE_EDIT:str(len | PASS: Any:_AnyMeta(len=) ; FILE_MODEL_TOOLS:tuple(len=10) ; FILE_RUNTIME_BINDINGS:tuple(len=10) ; FileRegistrar:type(len=) ; MODEL_FILE_COPY:str(l |\n| r6 | False | here | PASS:  | PASS: ALL_MODEL_TOOL_IDS(len=166) ; ALL_MODEL_TOOL_IDS_SET(len=166) ; DEFAULT_VISIBLE_MODEL_TOOL_IDS(len=105) ; DEFAULT_VISIBLE_MODEL_TOOL_IDS_SET |\n| r7 | False | here | PASS:  | PASS:  |\n| r8 | False | here | PASS: Any(*args, **kwargs) ; Path(*args, **kwargs) ; Policy(raw: 'dict[str, Any]') -> None ; Scope(*args, **kwargs) ; ToolRuntimeError(code: 'Erro | PASS: Any(*args, **kwargs) ; Path(*args, **kwargs) ; Policy(raw: 'dict[str, Any]') -> None ; Scope(*args, **kwargs) ; ToolRuntimeError(code: 'Erro |\n| r9 | False | here | PASS: <nosrc module, class, method, function, traceback, frame, or code object was expected, got NoneType> | PASS: <nosrc module, class, method, function, traceback, frame, or code object was expected, got NoneType> |\n| r10 | False | here | PASS: openminion.modules.tool.runtime.context.RuntimeContext init=(self, policy: 'Policy', workspace: 'Path', run_root: 'Path', scope: 'Scope', co | PASS: openminion.modules.tool.runtime.context.RuntimeContext init=(self, policy: 'Policy', workspace: 'Path', run_root: 'Path', scope: 'Scope', co |\n| r11 | False | here | PASS: a2a_delegate_api ; add_log(self, level: 'str', msg: 'str', meta: 'Optional[Dict[str, Any]]' = None) -> 'None' ; agent_id ; agent_profile ; a | PASS: a2a_delegate_api ; add_log(self, level: 'str', msg: 'str', meta: 'Optional[Dict[str, Any]]' = None) -> 'None' ; agent_id ; agent_profile ; a |\n| r12 | False | here | PASS: openminion.base.config.base.Path copy_file=False mkdir=True ; openminion.base.config.bootstrap.Path copy_file=False mkdir=True ; openminion. | PASS: openminion.base.config.base.Path copy_file=False mkdir=True ; openminion.base.config.bootstrap.Path copy_file=False mkdir=True ; openminion. |\n| r13 | False | here | PASS: openminion.tools.file.backends.memory.InMemoryStorageBackend init=(self, *, initial_files: collections.abc.Mapping[str, str] | None = None,  | PASS: openminion.tools.file.backends.memory.InMemoryStorageBackend init=(self, *, initial_files: collections.abc.Mapping[str, str] | None = None,  |\n| r14 | False | here | PASS: openminion.modules.tool.runtime.policy_paths.resolve_path (ctx: \"'RuntimeContext'\", raw_path: 'str', operation: 'str') -> 'str' | PASS: openminion.modules.tool.runtime.policy_paths.resolve_path (ctx: \"'RuntimeContext'\", raw_path: 'str', operation: 'str') -> 'str' |\n| r15 | False | here | PASS: def resolve_path(ctx: \"RuntimeContext\", raw_path: str, operation: str) -> str: workspace_root = resolve_workspace_root(ctx) relative_base_di | PASS: def resolve_path(ctx: \"RuntimeContext\", raw_path: str, operation: str) -> str: workspace_root = resolve_workspace_root(ctx) relative_base_di |\n| r16 | False | here | PASS: def _get_backend(ctx: RuntimeContext) -> StorageBackend: raw = getattr(ctx.policy, \"raw\", {}) backend_type = str( raw.get(\"file_backend\", FI | PASS: def _get_backend(ctx: RuntimeContext) -> StorageBackend: raw = getattr(ctx.policy, \"raw\", {}) backend_type = str( raw.get(\"file_backend\", FI |\n| r17 | False | here | PASS: no backend class | PASS: def mkdir(self, path: str, *, parents: bool = False) -> bool: raise ToolRuntimeError( \"INVALID_ARGUMENT\", \"directories are unavailable for t |\n| r18 | False | here | PASS: no backend class | PASS: def copy_file( self, source: str, destination: str, *, overwrite: bool = False ) -> int: raise ToolRuntimeError( \"INVALID_ARGUMENT\", \"file c |\n| r19 | False | here | PASS: LazyRepositoryHandle ; MemoryToolRuntimeService ; RuntimeContext ; RuntimeRepositories ; ToolRuntimeAuditSink ; argument_repair ; audit ; bl | PASS: LazyRepositoryHandle ; MemoryToolRuntimeService ; RuntimeContext ; RuntimeRepositories ; ToolRuntimeAuditSink ; argument_repair ; audit ; bl |\n| r20 | False | here | PASS: openminion.modules.tool.authoring.runtime.run_tool_tests(*, source_code: str, unit_tests_source: str, entry_function: str, sandbox_runner: A | PASS: openminion.modules.tool.authoring.runtime.run_tool_tests(*, source_code: str, unit_tests_source: str, entry_function: str, sandbox_runner: A |\n| r21 | False | here | PASS: APIRuntime ; Agent ; AgentOutputValidationError ; AgentRunResult ; Any ; Handoff ; ProviderError ; RuntimeTurnHandle ; ToolCallSummary ; Tur | PASS: APIRuntime ; Agent ; AgentOutputValidationError ; AgentRunResult ; Any ; Handoff ; ProviderError ; RuntimeTurnHandle ; ToolCallSummary ; Tur |\n| r22 | False | here | PASS: Any ; OPENMINION_VERSION ; PROVIDER_ERROR_PUBLIC_VERSION ; TURN_TIMEOUT_ERROR_PUBLIC_VERSION ; TYPE_CHECKING ; api ; base ; import_module ;  | PASS: Any ; OPENMINION_VERSION ; PROVIDER_ERROR_PUBLIC_VERSION ; TURN_TIMEOUT_ERROR_PUBLIC_VERSION ; TYPE_CHECKING ; api ; base ; import_module ;  |\n| r23 | False | here | PASS: openminion.base.channel.ChannelRegistry ; openminion.base.channel.registry.ChannelRegistry ; openminion.base.debug.DebugRegistry ; openminio | PASS: openminion.base.channel.ChannelRegistry ; openminion.base.channel.registry.ChannelRegistry ; openminion.base.debug.DebugRegistry ; openminio |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| x1 | False | here | PASS: openminion.modules.tool.runtime.context init=policy,workspace,run_root,scope,... | PASS: openminion.modules.tool.runtime.context init=policy,workspace,run_root,scope,... |\n| x2 | False | here | PASS: ['policy', 'run_root'] | PASS: ['policy', 'run_root'] |\n| x3 | False | here | PASS: def _get_backend(ctx: RuntimeContext) -> StorageBackend: raw = getattr(ctx.po... | PASS: def _get_backend(ctx: RuntimeContext) -> StorageBackend: raw = getattr(ctx.po... |\n| x4 | False | here | PASS: pathlib.Path(args,kwargs)[mkdir] | PASS: local.LocalStorageBackend(workspace_root)[mkdir,copy_file,trash] ; memory.InM... |\n| x5 | False | here | PASS: action.MemoryUseRef(data)[] ; afe._AfeConfigData(max_items,initial_confidence... | PASS: action.MemoryUseRef(data)[] ; afe._AfeConfigData(max_items,initial_confidence... |\n| x6 | False | here | PASS: catalog.ToolSpec['name', 'args_model', 'min_scope', 'handler', 'dangerous', '... | PASS: catalog.ToolSpec['name', 'args_model', 'min_scope', 'handler', 'dangerous', '... |\n| x7 | False | here | PASS: _app._build_registry(policy: openminion.modules.tool.runtime.policy.Policy) -... | PASS: _app._build_registry(policy: openminion.modules.tool.runtime.policy.Policy) -... |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| y1 | False | here | PASS: DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:R | PASS: DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:R |\n| y2 | False | here | PASS: CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_ca | PASS: CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_ca |\n| y3 | False | here | PASS: policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendM | PASS: policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendM |"
+    }
+  ]
+}

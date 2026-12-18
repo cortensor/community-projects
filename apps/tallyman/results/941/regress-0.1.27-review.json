@@ -1,0 +1,18 @@
+{
+  "issue": 941,
+  "release": "0.1.27",
+  "check": "c12",
+  "outcome": "flaky",
+  "runs": {
+    "0.1.26": {
+      "pass": 7,
+      "of": 7
+    },
+    "0.1.27": {
+      "pass": 5,
+      "of": 8
+    }
+  },
+  "note": "c12 asks whether the model request of a resumed turn still contains an earlier turn's text. It failed on 0.1.27 in the regression run and in two more runs made while other probes were running, then passed in five runs, so it depends on what the session's compacted memory context keeps within its budget, not on the #941 fix. The resume behaviour itself (c7, c8, c9: which thread a resumed turn joins) passed in every run. Not reported as a regression.",
+  "reviewed_at": "2026-12-16T21:10:00+00:00"
+}

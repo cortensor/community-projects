@@ -1,0 +1,16 @@
+{
+  "number": 797,
+  "title": "[0.1.23] A turn that times out during a tool call leaves the session unusable: every later run fails with 'Tool transcript invariant failed'",
+  "url": "https://github.com/openminion/openminion/issues/797",
+  "acceptance_note": "Delivered #801 into dev as a71db397364b5ef288475f7acde863f7cd499890 from exact head 2992992fd3aecd9e3f4b31cb7c7146bf3f41227d. The independently tested integration tree equals the landed tree, and both parents/containment were verified. Interrupted tool calls receive bounded canonical terminal recovery without replacing the original timeout/cancellation or skipping lifecycle cleanup. Focused controls, current critical559/4 existing skips, repository Ruff check/format, make lint4294 and all18 exact-head hosted checks passed, with actual relevant logs inspected.\n\nThis issue stays OPEN awaiting published-package acceptance. Verify the published version contains this merge; demonstrate timeout/cancellation during a tool call, subsequent same-session usability, no late duplicate terminal result, scope isolation, and truthful bounded diagnostics when recovery persistence fails. Distinguish SQLite, PostgreSQL and live-provider evidence.\n\nLBCron retains implementation credit and the contributor branch; wireindevice remains accountable. Dev delivery is not installed-package or live-provider acceptance.",
+  "merged_prs": [
+    {
+      "number": 801,
+      "merge_sha": "a71db397364b5ef288475f7acde863f7cd499890",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

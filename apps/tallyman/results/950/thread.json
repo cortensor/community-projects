@@ -1,0 +1,24 @@
+{
+  "number": 950,
+  "title": "memory: re-superseding an already-superseded record raises raw sqlite3.IntegrityError instead of InvalidArgumentError",
+  "url": "https://github.com/openminion/openminion/issues/950",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "status:awaiting-release",
+    "area:memory"
+  ],
+  "body": "## Summary\n\n`supersede_by_contradiction` only runs its stale-state guard when `expected_scope` is passed (the consolidation path). On the public path - `MemoryService.supersede_by_contradiction` passes no `expected_scope` - re-superseding a record that is already superseded dies inside the key-copy UPDATE with a raw `sqlite3.IntegrityError: UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key` instead of the documented `InvalidArgumentError`.\n\nFound while probing the memory store on the released 0.1.24. `modules/memory/storage/sqlite/write.py` is unchanged on current `dev` (4827f41d). Not a duplicate of #873 (that one is non-atomic partial writes in MemoryMerger).\n\n## Repro (one command, no API key; pure SQLite store)\n\nSave as `repro.py`, run `python repro.py`:\n\n```python\nimport datetime, tempfile\nfrom pathlib import Path\nfrom openminion.modules.memory.storage.sqlite.store import SQLiteMemoryStore\nfrom openminion.modules.memory.models import MemoryRecord\nfrom openminion.modules.memory.errors import InvalidArgumentError\n\nd = Path(tempfile.mkdtemp(prefix=\"om-repro-\"))\nnow = datetime.datetime.now(datetime.timezone.utc).isoformat()\ns = SQLiteMemoryStore(d / \"m.db\")\nfor rid in (\"old\", \"new\", \"newer\"):\n    s.put(MemoryRecord(id=rid, scope=\"agent:x\", type=\"fact\", content=f\"v {rid}\",\n                       key=f\"k_{rid}\", created_at=now, updated_at=now, source=\"user_said\"))\ns.supersede_by_contradiction(\"old\", \"new\")\ntry:\n    s.supersede_by_contradiction(\"old\", \"newer\")  # 'old' is already superseded\n    print(\"unexpected: second supersede succeeded\")\nexcept InvalidArgumentError as e:\n    print(\"OK: InvalidArgumentError -\", str(e)[:90])\nexcept Exception as e:\n    print(f\"BUG: {type(e).__module__}.{type(e).__name__} -\", str(e)[:90])\n```\n\nObserved on 0.1.24:\n\n```\nBUG: sqlite3.IntegrityError - UNIQUE constraint failed: memory_records.scope, memory_records.type, memory_records.key\n```\n\n## Expected\n\nA stale supersession (either record already superseded, deleted, or invalidated) raises `InvalidArgumentError`, matching the behavior the consolidation path already gets via `expected_scope`.\n\n## Notes\n\nThe root cause: with `expected_scope=None` the guard block is skipped entirely; `_apply_supersession` then copies the old record's `key` onto the new record while the old (deleted but still present) row keeps the same `(scope, type, key)`, tripping the UNIQUE constraint. The fix is to run the existing stale-state check unconditionally (the scope check and idempotent replay stay behind `expected_scope`). The Postgres backend has the same guard-only-under-expected_scope shape; worth the same change as a follow-up.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T05:36:19Z",
+      "body": "Current-source triage at dev `bc18c11ce065263741ddbc1f831a79cce43e1270`.\n\ndannytungadi5 has claimed the SQLite fix in #951; wireindevice remains accountable. The public stale-record path needs a typed refusal while retaining scoped replay semantics. The PR review requests a single transaction-owned predicate, unchanged durable-state assertions on both refusal paths, an Unreleased note and non-closing references. Local SQLite tests do not qualify the PostgreSQL path tracked separately in #954/#955. Keep this issue open through published acceptance."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-04T01:45:43Z",
+      "body": "SQLite fix #951 is delivered to `dev`: contributor head `6dcaf8dbb7093978146d2fefd206d4c3ff26424a`, merge `8f721b64cd44c313ba99f697ee8cdd27fb0980e9`, reviewed/tested/landed tree `43de0162adb87a9009b79d46658b790fa3947cb9`. Thank you @dannytungadi5. Both parents and containment are verified; all 18 exact-head hosted checks passed, including independently inspected SQLite/Python and quality evidence.\n\nKeep #950 open awaiting published-package verification:\n- Identify the released version and installed artifact containing this commit.\n- Exercise actual SQLite guarded supersession against already-superseded, deleted and invalidated rows; refusal must preserve rows and artifacts.\n- Verify ordinary success and exact expected-scope replay, including original error facts and no duplicate write.\n- Retain contributor credit and maintainer accountability. PostgreSQL #955 is separate; this delivery is not PostgreSQL, installed-release or live-provider certification."
+    }
+  ]
+}

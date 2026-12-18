@@ -1,0 +1,16 @@
+{
+  "number": 575,
+  "title": "cli: `run` resolves file tools against the sandbox root instead of the caller's working directory",
+  "url": "https://github.com/openminion/openminion/issues/575",
+  "acceptance_note": "Independent published-package acceptance is complete on official PyPI OpenMinion 0.1.20, Python 3.11.15 / macOS arm64. Wheel SHA256: afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19. All 2769 installed package files freshly match the wheel. The interpreter is `/Users/j/repos/base/agent-frameworks/workspace-tmp/issue-closure-triage-20261111/venv/bin/python`; isolated execution and final module-path guards confirm installed site-packages rather than checkout runtime imports.\n\nThanks @faust-dark for #579 and the earlier installed observations. The workspace and delivery acceptance is now complete:\n\n- Reuse the ten qualified official-0.1.20 workspace cases from the completed #594 acceptance: ordinary separate CLI processes through in-process and real HTTP daemon routing use explicit D, configured A with cwd B, or cwd B when the configured root is unset. Real model-directed file.read calls return the selected root's bytes, while out-of-root reads receive POLICY_DENIED and no outside content. Invalid directories exit without executing a provider request. The actual interactive entry/send_message path and root-help precedence also passed; public companion #23 source guidance was verified separately.\n- Two new installed process-contract tests execute sixteen CLI processes across both routes, retaining every original delivery/fork/resume/reset assertion and verifying selected session IDs against actual persisted history.\n- A new actual gateway/runtime/SQLite/HTTP-provider test exercises genuine pending replay, acknowledgement followed by new execution, and repeated-key idempotency without extra model calls or duplicate delivery events. Different-target access is refused. Four unchanged published pending/cached/in-flight neighbors also pass.\n\nThe pending replay assertion uses the persisted outbound message identity, not the transient response object ID; the initial harness mismatch is retained in execution-notes. All behavioral assertions remain. No product, permission or routing changes were made. This is installed scripted local HTTP evidence, not live-provider, cross-user or general exactly-once certification. The HTTP daemon API route is exercised; launcher/stop identity #616 and cross-route principal mismatch #603 remain separately open. No new website deployment is claimed.\n\nEvidence: `workspace-tmp/issue-closure-followup-20261111/{workspace-tool-request.xml,workspace-neighbors.xml,workspace-unset.xml,594-*.json}` and `workspace-tmp/issue-closure-20261111-1202/{sessions-process.xml,pending-qualified.xml,pending-delivery.xml,593-process-*.json,593-575-pending-replay.json,*-imports.json,execution-notes.json}`. Closing as completed.",
+  "merged_prs": [
+    {
+      "number": 579,
+      "merge_sha": "b0301c987192ba40b1e2db8e1a44d390b6b4b85e",
+      "first_release": "0.1.18"
+    }
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "not_shipped_reason": null
+}

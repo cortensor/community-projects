@@ -1,0 +1,322 @@
+{
+  "issue": 826,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.23 and passes on 0.1.24: The installed openminion distribution is a published release (>=0.1.24) whose installed session branch module contains the fixed implementation.",
+    "c2 fails on 0.1.23 and passes on 0.1.24: diff_session_branches reports two brand-new empty sessions as summary/working_state status 'same' instead of hashing session identity and timestamps.",
+    "c6 fails on 0.1.23 and passes on 0.1.24: diff_session_branches rejects a missing session with SessionBranchError instead of diffing a non-existent session.",
+    "c12 fails on 0.1.23 and passes on 0.1.24: carry_forward_branch_fields refuses an empty field allowlist and writes nothing.",
+    "c13 fails on 0.1.23 and passes on 0.1.24: carry_forward_branch_fields refuses a non-sequence field argument and writes nothing.",
+    "c14 fails on 0.1.23 and passes on 0.1.24: carry_forward_branch_fields fails on a missing source session and writes nothing.",
+    "c15 fails on 0.1.23 and passes on 0.1.24: carry_forward_branch_fields fails on a missing target parent session and writes nothing.",
+    "partial: c17 not verifiable here (The session CLI exposes the branch-diff and branch-carry-forward subcommands.)",
+    "unconfirmed: c3, c4, c5, c7, c8, c9, c16 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion distribution is a published release (>=0.1.24) whose installed session branch module contains the fixed implementation.",
+        "pass": false,
+        "observed": "version=0.1.23 store_mod=openminion.modules.session.cli fixed_src=False path=23\\Lib\\site-packages\\openminion\\modules\\session\\fork_restore\\branch.py",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "diff_session_branches reports two brand-new empty sessions as summary/working_state status 'same' instead of hashing session identity and timestamps.",
+        "pass": false,
+        "observed": "summary=changed working_state=same fields=['summary', 'working_state', 'message_refs']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "diff_session_branches reports a summarized session against an empty session as summary status 'added_or_removed'.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "diff_session_branches reports two distinct sessions with identical summary and working-state content as 'same' (structural reference equality).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "diff_session_branches reports two sessions with different summary text as summary status 'changed'.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "diff_session_branches rejects a missing session with SessionBranchError instead of diffing a non-existent session.",
+        "pass": false,
+        "observed": "no error; summary=changed",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "carry_forward_branch_fields copies the source summary base_ref and delta_refs to the child session.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "After carry-forward the child keeps its own local summary cursor (based_on_seq=0) while the source cursor is unchanged (child-local summary freshness).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "carry_forward_branch_fields preserves a ref-only working state (state_ref kept, empty inline not coerced to {}).",
+        "pass": false,
+        "observed": "exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "carry_forward_branch_fields refuses forbidden fields (secret/raw_transcript/encrypted_content) and writes nothing.",
+        "pass": true,
+        "observed": "secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True; encrypted_content:denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "carry_forward_branch_fields refuses a field outside the explicit allowlist before creating any child session.",
+        "pass": true,
+        "observed": "unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "carry_forward_branch_fields refuses an empty field allowlist and writes nothing.",
+        "pass": false,
+        "observed": "empty fields -> no error no_write=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "carry_forward_branch_fields refuses a non-sequence field argument and writes nothing.",
+        "pass": false,
+        "observed": "'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> wrong error TypeError: 'int' object is not iterable no_write=True; None -> wrong error TypeError: 'NoneType' object is not iterable no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "carry_forward_branch_fields fails on a missing source session and writes nothing.",
+        "pass": false,
+        "observed": "missing source -> no error no_write=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "carry_forward_branch_fields fails on a missing target parent session and writes nothing.",
+        "pass": false,
+        "observed": "missing target -> no error no_write=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "carry_forward_branch_fields leaves the source session untouched and creates exactly one new child session (source/target isolation).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The session CLI exposes the branch-diff and branch-carry-forward subcommands.",
+        "pass": false,
+        "observed": "session CLI not importable here: missing 'web3'",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 43.2,
+    "stdout_tail": "wo distinct sessions with identical summary and working-state content as 'same' (structural reference equality).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"diff_session_branches reports two sessions with different summary text as summary status 'changed'.\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"diff_session_branches rejects a missing session with SessionBranchError instead of diffing a non-existent session.\", \"pass\": false, \"observed\": \"no error; summary=changed\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"carry_forward_branch_fields copies the source summary base_ref and delta_refs to the child session.\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"After carry-forward the child keeps its own local summary cursor (based_on_seq=0) while the source cursor is unchanged (child-local summary freshness).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"carry_forward_branch_fields preserves a ref-only working state (state_ref kept, empty inline not coerced to {}).\", \"pass\": false, \"observed\": \"exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"carry_forward_branch_fields refuses forbidden fields (secret/raw_transcript/encrypted_content) and writes nothing.\", \"pass\": true, \"observed\": \"secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True; encrypted_content:denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"carry_forward_branch_fields refuses a field outside the explicit allowlist before creating any child session.\", \"pass\": true, \"observed\": \"unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"carry_forward_branch_fields refuses an empty field allowlist and writes nothing.\", \"pass\": false, \"observed\": \"empty fields -> no error no_write=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"carry_forward_branch_fields refuses a non-sequence field argument and writes nothing.\", \"pass\": false, \"observed\": \"'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> wrong error TypeError: 'int' object is not iterable no_write=True; None -> wrong error TypeError: 'NoneType' object is not iterable no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"carry_forward_branch_fields fails on a missing source session and writes nothing.\", \"pass\": false, \"observed\": \"missing source -> no error no_write=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"carry_forward_branch_fields fails on a missing target parent session and writes nothing.\", \"pass\": false, \"observed\": \"missing target -> no error no_write=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"carry_forward_branch_fields leaves the source session untouched and creates exactly one new child session (source/target isolation).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The session CLI exposes the branch-diff and branch-carry-forward subcommands.\", \"pass\": false, \"observed\": \"session CLI not importable here: missing 'web3'\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed openminion distribution is a published release (>=0.1.24) whose installed session branch module contains the fixed implementation.",
+        "pass": true,
+        "observed": "version=0.1.24 store_mod=openminion.modules.session.cli fixed_src=True path=24\\Lib\\site-packages\\openminion\\modules\\session\\fork_restore\\branch.py",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "diff_session_branches reports two brand-new empty sessions as summary/working_state status 'same' instead of hashing session identity and timestamps.",
+        "pass": true,
+        "observed": "summary=same working_state=same fields=['summary', 'working_state', 'message_refs']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "diff_session_branches reports a summarized session against an empty session as summary status 'added_or_removed'.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "diff_session_branches reports two distinct sessions with identical summary and working-state content as 'same' (structural reference equality).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "diff_session_branches reports two sessions with different summary text as summary status 'changed'.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "diff_session_branches rejects a missing session with SessionBranchError instead of diffing a non-existent session.",
+        "pass": true,
+        "observed": "raised SessionBranchError",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "carry_forward_branch_fields copies the source summary base_ref and delta_refs to the child session.",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "After carry-forward the child keeps its own local summary cursor (based_on_seq=0) while the source cursor is unchanged (child-local summary freshness).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "carry_forward_branch_fields preserves a ref-only working state (state_ref kept, empty inline not coerced to {}).",
+        "pass": false,
+        "observed": "exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "carry_forward_branch_fields refuses forbidden fields (secret/raw_transcript/encrypted_content) and writes nothing.",
+        "pass": true,
+        "observed": "secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True; encrypted_content:denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "carry_forward_branch_fields refuses a field outside the explicit allowlist before creating any child session.",
+        "pass": true,
+        "observed": "unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "carry_forward_branch_fields refuses an empty field allowlist and writes nothing.",
+        "pass": true,
+        "observed": "empty fields -> denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "carry_forward_branch_fields refuses a non-sequence field argument and writes nothing.",
+        "pass": true,
+        "observed": "'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> denied SessionBranchCarryForwardDeniedError no_write=True; None -> denied SessionBranchCarryForwardDeniedError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "carry_forward_branch_fields fails on a missing source session and writes nothing.",
+        "pass": true,
+        "observed": "missing source -> error SessionBranchError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "carry_forward_branch_fields fails on a missing target parent session and writes nothing.",
+        "pass": true,
+        "observed": "missing target -> error SessionBranchError no_write=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "carry_forward_branch_fields leaves the source session untouched and creates exactly one new child session (source/target isolation).",
+        "pass": false,
+        "observed": "exception: TypeError: missing required argument 'summary_short'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The session CLI exposes the branch-diff and branch-carry-forward subcommands.",
+        "pass": false,
+        "observed": "session CLI not importable here: missing 'web3'",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 43.2,
+    "stdout_tail": "mmary and working-state content as 'same' (structural reference equality).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"diff_session_branches reports two sessions with different summary text as summary status 'changed'.\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"diff_session_branches rejects a missing session with SessionBranchError instead of diffing a non-existent session.\", \"pass\": true, \"observed\": \"raised SessionBranchError\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"carry_forward_branch_fields copies the source summary base_ref and delta_refs to the child session.\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"After carry-forward the child keeps its own local summary cursor (based_on_seq=0) while the source cursor is unchanged (child-local summary freshness).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"carry_forward_branch_fields preserves a ref-only working state (state_ref kept, empty inline not coerced to {}).\", \"pass\": false, \"observed\": \"exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"carry_forward_branch_fields refuses forbidden fields (secret/raw_transcript/encrypted_content) and writes nothing.\", \"pass\": true, \"observed\": \"secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True; encrypted_content:denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"carry_forward_branch_fields refuses a field outside the explicit allowlist before creating any child session.\", \"pass\": true, \"observed\": \"unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"carry_forward_branch_fields refuses an empty field allowlist and writes nothing.\", \"pass\": true, \"observed\": \"empty fields -> denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"carry_forward_branch_fields refuses a non-sequence field argument and writes nothing.\", \"pass\": true, \"observed\": \"'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> denied SessionBranchCarryForwardDeniedError no_write=True; None -> denied SessionBranchCarryForwardDeniedError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"carry_forward_branch_fields fails on a missing source session and writes nothing.\", \"pass\": true, \"observed\": \"missing source -> error SessionBranchError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"carry_forward_branch_fields fails on a missing target parent session and writes nothing.\", \"pass\": true, \"observed\": \"missing target -> error SessionBranchError no_write=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"carry_forward_branch_fields leaves the source session untouched and creates exactly one new child session (source/target isolation).\", \"pass\": false, \"observed\": \"exception: TypeError: missing required argument 'summary_short'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The session CLI exposes the branch-diff and branch-carry-forward subcommands.\", \"pass\": false, \"observed\": \"session CLI not importable here: missing 'web3'\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "808987541d095bcba8210d295ceb3e04c846925a229d5adae09fcbbb6ba96959",
+  "decided_at": "2026-12-14T22:11:48+00:00"
+}

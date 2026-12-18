@@ -1,0 +1,170 @@
+{
+  "issue": 446,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.16; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.16",
+  "r_fix": "0.1.17",
+  "prev": {
+    "version": "0.1.16",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.16\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d320ede956aa85f13949d157494ad822ca4ac5f0744f763099d589e9f1b8e2ca",
+    "record_ok": 2782,
+    "record_files": 2782,
+    "checks": [
+      {
+        "id": "C1",
+        "claim": "cli ok payload",
+        "pass": true,
+        "observed": "rc=0 { \"modules\": [ { \"module_id\": \"session\", \"status\": \"ok\", \"success\": true } ] }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C2",
+        "claim": "cli error payload",
+        "pass": true,
+        "observed": "rc=1 { \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"application_id mismatch for module 'artifact': expected 1330446338, found 1330446337\" } ] }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C3",
+        "claim": "runtime fresh sqlite",
+        "pass": true,
+        "observed": "res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_json', 'created_at', 'updated_at', 'status', 'last_activity_at', 'closed_at', 'expires_at', 'active_agent_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C4",
+        "claim": "runtime with foreign sessions table",
+        "pass": true,
+        "observed": "res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea aftertabs=core_events,core_sidecar_rows,migrations,sessions,sidecar_ingest_log cols=['id', 'foreign_col']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C5",
+        "claim": "runtime after module session migration",
+        "pass": true,
+        "observed": "res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exists ; KeyError tabs=alembic_version,compression_checkpoints,core_events,core_sidecar_rows,cron_jobs,cron_runs,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C6",
+        "claim": "src ownership markers",
+        "pass": true,
+        "observed": "api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the runtime owns them, so its close() closes them on a failure. | api/routes/task_controls.py:\"task_ownership_denied\": HTTPStatus.FORBI",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C7",
+        "claim": "src namespace/collision markers",
+        "pass": true,
+        "observed": "api/core/exposure.py:isolation_mode=\"target-network-namespace\", | api/core/exposure.py:\"isolation_mode\": \"target-network-namespace\", | api/core/infrastructure.py:from types import SimpleNamespace",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C8",
+        "claim": "src version_table markers",
+        "pass": true,
+        "observed": "modules/storage/migrations/alembic.py:text(\"SELECT version_num FROM alembic_version LIMIT 1\") | modules/storage/migrations/runner.py:CREATE TABLE IF NOT EXISTS alembic_version ( | modules/storage/migrations/runner.py:connection.execute(text(\"DELETE FROM alembic_version\"",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 22.3,
+    "stdout_tail": "CHECK {\"id\": \"C1\", \"claim\": \"cli ok payload\", \"pass\": true, \"observed\": \"rc=0 { \\\"modules\\\": [ { \\\"module_id\\\": \\\"session\\\", \\\"status\\\": \\\"ok\\\", \\\"success\\\": true } ] }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C2\", \"claim\": \"cli error payload\", \"pass\": true, \"observed\": \"rc=1 { \\\"modules\\\": [ { \\\"module_id\\\": \\\"artifact\\\", \\\"status\\\": \\\"error\\\", \\\"error\\\": \\\"application_id mismatch for module 'artifact': expected 1330446338, found 1330446337\\\" } ] }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C3\", \"claim\": \"runtime fresh sqlite\", \"pass\": true, \"observed\": \"res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_json', 'created_at', 'updated_at', 'status', 'last_activity_at', 'closed_at', 'expires_at', 'active_agent_id']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C4\", \"claim\": \"runtime with foreign sessions table\", \"pass\": true, \"observed\": \"res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea aftertabs=core_events,core_sidecar_rows,migrations,sessions,sidecar_ingest_log cols=['id', 'foreign_col']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C5\", \"claim\": \"runtime after module session migration\", \"pass\": true, \"observed\": \"res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exists ; KeyError tabs=alembic_version,compression_checkpoints,core_events,core_sidecar_rows,cron_jobs,cron_runs,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C6\", \"claim\": \"src ownership markers\", \"pass\": true, \"observed\": \"api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the runtime owns them, so its close() closes them on a failure. | api/routes/task_controls.py:\\\"task_ownership_denied\\\": HTTPStatus.FORBI\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C7\", \"claim\": \"src namespace/collision markers\", \"pass\": true, \"observed\": \"api/core/exposure.py:isolation_mode=\\\"target-network-namespace\\\", | api/core/exposure.py:\\\"isolation_mode\\\": \\\"target-network-namespace\\\", | api/core/infrastructure.py:from types import SimpleNamespace\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C8\", \"claim\": \"src version_table markers\", \"pass\": true, \"observed\": \"modules/storage/migrations/alembic.py:text(\\\"SELECT version_num FROM alembic_version LIMIT 1\\\") | modules/storage/migrations/runner.py:CREATE TABLE IF NOT EXISTS alembic_version ( | modules/storage/migrations/runner.py:connection.execute(text(\\\"DELETE FROM alembic_version\\\"\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.17",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "84e50edf39044917df8f15d9ffb432af97a95ba5c6a88d5af60004a87bc9df2c",
+    "record_ok": 2787,
+    "record_files": 2787,
+    "checks": [
+      {
+        "id": "C1",
+        "claim": "cli ok payload",
+        "pass": true,
+        "observed": "rc=0 { \"modules\": [ { \"module_id\": \"session\", \"status\": \"ok\", \"success\": true } ] }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C2",
+        "claim": "cli error payload",
+        "pass": true,
+        "observed": "rc=1 { \"modules\": [ { \"module_id\": \"artifact\", \"status\": \"error\", \"error\": \"application_id mismatch for module 'artifact': expected 1330446338, found 1330446337\" } ] }",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C3",
+        "claim": "runtime fresh sqlite",
+        "pass": true,
+        "observed": "res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_json', 'created_at', 'updated_at', 'status', 'last_activity_at', 'closed_at', 'expires_at', 'active_agent_id']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C4",
+        "claim": "runtime with foreign sessions table",
+        "pass": true,
+        "observed": "res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea aftertabs=core_events,core_sidecar_rows,migrations,sessions,sidecar_ingest_log cols=['id', 'foreign_col']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C5",
+        "claim": "runtime after module session migration",
+        "pass": true,
+        "observed": "res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exists ; KeyError tabs=alembic_version,compression_checkpoints,core_events,core_sidecar_rows,cron_jobs,cron_runs,",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C6",
+        "claim": "src ownership markers",
+        "pass": true,
+        "observed": "api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the runtime owns them, so its close() closes them on a failure. | api/routes/task_controls.py:\"task_ownership_denied\": HTTPStatus.FORBI",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C7",
+        "claim": "src namespace/collision markers",
+        "pass": true,
+        "observed": "api/core/exposure.py:isolation_mode=\"target-network-namespace\", | api/core/exposure.py:\"isolation_mode\": \"target-network-namespace\", | api/core/infrastructure.py:from types import SimpleNamespace",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "C8",
+        "claim": "src version_table markers",
+        "pass": true,
+        "observed": "modules/storage/migrations/alembic.py:text(\"SELECT version_num FROM alembic_version LIMIT 1\") | modules/storage/migrations/postgres_schema.py:they shared ``alembic_version`` and ``om_meta`` and adopted each other's tables through | modules/storage/migrations/postgres_sc",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 22.3,
+    "stdout_tail": "CHECK {\"id\": \"C1\", \"claim\": \"cli ok payload\", \"pass\": true, \"observed\": \"rc=0 { \\\"modules\\\": [ { \\\"module_id\\\": \\\"session\\\", \\\"status\\\": \\\"ok\\\", \\\"success\\\": true } ] }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C2\", \"claim\": \"cli error payload\", \"pass\": true, \"observed\": \"rc=1 { \\\"modules\\\": [ { \\\"module_id\\\": \\\"artifact\\\", \\\"status\\\": \\\"error\\\", \\\"error\\\": \\\"application_id mismatch for module 'artifact': expected 1330446338, found 1330446337\\\" } ] }\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C3\", \"claim\": \"runtime fresh sqlite\", \"pass\": true, \"observed\": \"res=ok(kw=none) tabs=a2a_jobs,core_events,core_sidecar_rows,daemon_heartbeats,dae scol=['id', 'session_key', 'channel', 'target', 'metadata_json', 'created_at', 'updated_at', 'status', 'last_activity_at', 'closed_at', 'expires_at', 'active_agent_id']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C4\", \"claim\": \"runtime with foreign sessions table\", \"pass\": true, \"observed\": \"res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions alrea aftertabs=core_events,core_sidecar_rows,migrations,sessions,sidecar_ingest_log cols=['id', 'foreign_col']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C5\", \"claim\": \"runtime after module session migration\", \"pass\": true, \"observed\": \"res=KeyError:'unknown record backend: record_store' ; MigrationError:Migration v1 (bootstrap_core_tables) failed: table sessions already exists ; KeyError tabs=alembic_version,compression_checkpoints,core_events,core_sidecar_rows,cron_jobs,cron_runs,\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C6\", \"claim\": \"src ownership markers\", \"pass\": true, \"observed\": \"api/core/bootstrap.py:# No runtime object owns them: close what the start built, no runtime close. | api/core/bootstrap.py:# From here the runtime owns them, so its close() closes them on a failure. | api/routes/task_controls.py:\\\"task_ownership_denied\\\": HTTPStatus.FORBI\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C7\", \"claim\": \"src namespace/collision markers\", \"pass\": true, \"observed\": \"api/core/exposure.py:isolation_mode=\\\"target-network-namespace\\\", | api/core/exposure.py:\\\"isolation_mode\\\": \\\"target-network-namespace\\\", | api/core/infrastructure.py:from types import SimpleNamespace\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"C8\", \"claim\": \"src version_table markers\", \"pass\": true, \"observed\": \"modules/storage/migrations/alembic.py:text(\\\"SELECT version_num FROM alembic_version LIMIT 1\\\") | modules/storage/migrations/postgres_schema.py:they shared ``alembic_version`` and ``om_meta`` and adopted each other's tables through | modules/storage/migrations/postgres_sc\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "826a5edf8980b470e3e2c40be9e3b0c782e3728cc8f1778ead70622fb53ed97e",
+  "decided_at": "2026-12-14T19:20:50+00:00"
+}

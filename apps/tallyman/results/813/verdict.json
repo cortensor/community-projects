@@ -1,0 +1,90 @@
+{
+  "issue": 813,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.23; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "y1",
+        "claim": "RuntimeContext fields",
+        "pass": true,
+        "observed": "DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:RuntimeRepositories=FACT,logs:list[LogEntry]=FACT,artifacts:list[Artifact]=FACT,safety_adapter:Optional[SafetyAdapter]...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "y2",
+        "claim": "registry/catalog/context API",
+        "pass": true,
+        "observed": "CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_calls,exposure_service,get,list,list_by_capability,model_provider_specs,model_runtime_dispatch_map,model_to_runtime_bin...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "y3",
+        "claim": "policy and backend classes",
+        "pass": true,
+        "observed": "policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendMemoryStoreAdapter(?);builtin.BackendMemoryStoreAdapter(?);gc.RuntimeMemoryRetentionPolicy(?);retention.RuntimeMemoryR...",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 8.0,
+    "stdout_tail": "CHECK {\"id\": \"y1\", \"claim\": \"RuntimeContext fields\", \"pass\": true, \"observed\": \"DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:RuntimeRepositories=FACT,logs:list[LogEntry]=FACT,artifacts:list[Artifact]=FACT,safety_adapter:Optional[SafetyAdapter]...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"y2\", \"claim\": \"registry/catalog/context API\", \"pass\": true, \"observed\": \"CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_calls,exposure_service,get,list,list_by_capability,model_provider_specs,model_runtime_dispatch_map,model_to_runtime_bin...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"y3\", \"claim\": \"policy and backend classes\", \"pass\": true, \"observed\": \"policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendMemoryStoreAdapter(?);builtin.BackendMemoryStoreAdapter(?);gc.RuntimeMemoryRetentionPolicy(?);retention.RuntimeMemoryR...\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "y1",
+        "claim": "RuntimeContext fields",
+        "pass": true,
+        "observed": "DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:RuntimeRepositories=FACT,logs:list[LogEntry]=FACT,artifacts:list[Artifact]=FACT,safety_adapter:Optional[SafetyAdapter]...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "y2",
+        "claim": "registry/catalog/context API",
+        "pass": true,
+        "observed": "CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_calls,exposure_service,get,list,list_by_capability,model_provider_specs,model_runtime_dispatch_map,model_to_runtime_bin...",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "y3",
+        "claim": "policy and backend classes",
+        "pass": true,
+        "observed": "policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendMemoryStoreAdapter(?);builtin.BackendMemoryStoreAdapter(?);gc.RuntimeMemoryRetentionPolicy(?);retention.RuntimeMemoryR...",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 8.0,
+    "stdout_tail": "CHECK {\"id\": \"y1\", \"claim\": \"RuntimeContext fields\", \"pass\": true, \"observed\": \"DC context policy:Policy=REQ,workspace:Path=REQ,run_root:Path=REQ,scope:Scope=REQ,confirm:bool=REQ,env:EnvironmentConfig=FACT,repositories:RuntimeRepositories=FACT,logs:list[LogEntry]=FACT,artifacts:list[Artifact]=FACT,safety_adapter:Optional[SafetyAdapter]...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"y2\", \"claim\": \"registry/catalog/context API\", \"pass\": true, \"observed\": \"CLS agent.ToolRegistry:add,all_categories,bind_registry_manager,bind_sidecar_autostart,category_for_tool,ensure_sidecar_autostart,execute_calls,exposure_service,get,list,list_by_capability,model_provider_specs,model_runtime_dispatch_map,model_to_runtime_bin...\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"y3\", \"claim\": \"policy and backend classes\", \"pass\": true, \"observed\": \"policy.LocalPolicyAdapter(?);policy.LocalPolicyAdapter(?);local.LocalPolicyAdapter(?);policy_context.LocalPolicyAdapter(?);backends.BackendMemoryStoreAdapter(?);builtin.BackendMemoryStoreAdapter(?);gc.RuntimeMemoryRetentionPolicy(?);retention.RuntimeMemoryR...\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "136542660caa8530dfe707f077102d793dd37dc6383db65cfd07cd5d6798464d",
+  "decided_at": "2026-12-15T04:16:17+00:00"
+}

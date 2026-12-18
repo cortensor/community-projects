@@ -1,0 +1,364 @@
+{
+  "issue": 654,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c3 fails on published 0.1.24: A missing Kubernetes exec terminal status yields an explicit transport failure instead of a raw TypeError. — observed: missing terminal status did not raise a transport failure: module/client:exc; module/bytes:exc; module/none:exc",
+    "c4 fails on published 0.1.24: A malformed Kubernetes exec terminal status yields an explicit transport failure and no invented exit code. — observed: malformed status did not raise a transport failure: module/client:exc; module/bytes:exc; module/none:exc",
+    "c5 fails on published 0.1.24: The transport failure preserves the original TypeError cause of the missing terminal status. — observed: cause chain ['AttributeError'] does not preserve the original TypeError"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The probe runs against the published openminion release under test.",
+        "pass": true,
+        "observed": "openminion 0.1.23 installed (kubernetes client: controlled-stub-kubernetes-package)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The published package contains the PR #798 Kubernetes terminal-status reader.",
+        "pass": false,
+        "observed": "no terminal-status reader in the published transport module",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A missing Kubernetes exec terminal status yields an explicit transport failure instead of a raw TypeError.",
+        "pass": false,
+        "observed": "published package has no _read_return_code terminal-status reader",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A malformed Kubernetes exec terminal status yields an explicit transport failure and no invented exit code.",
+        "pass": false,
+        "observed": "published package has no _read_return_code terminal-status reader",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The transport failure preserves the original TypeError cause of the missing terminal status.",
+        "pass": false,
+        "observed": "published package has no _read_return_code terminal-status reader",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A valid zero exit status is still read as exit code 0.",
+        "pass": false,
+        "observed": "valid exit 0 not preserved: absent:None:None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A valid nonzero exit status is still read as exit code 7.",
+        "pass": false,
+        "observed": "valid exit 7 not preserved: absent:None:None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The Kubernetes transport turns a missing terminal status into an explicit transport failure.",
+        "pass": false,
+        "observed": "raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The Kubernetes transport turns a malformed terminal status into an explicit transport failure.",
+        "pass": false,
+        "observed": "raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The Kubernetes transport still returns exit code 0 for a valid zero exit status.",
+        "pass": false,
+        "observed": "valid exit 0 failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The Kubernetes transport still returns exit code 7 for a valid nonzero exit status.",
+        "pass": false,
+        "observed": "valid exit 7 failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A timing-out Kubernetes exec still yields the timeout outcome (exit code 124).",
+        "pass": false,
+        "observed": "timeout path failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "Dispatching a Kubernetes exec with a missing terminal status closes the OpsService attempt instead of letting the error escape.",
+        "pass": false,
+        "observed": "_dispatch_plan raised AttributeError('NoneType' object has no attribute 'run') instead of closing the attempt",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The job store persists exactly one terminal record for the failed attempt.",
+        "pass": false,
+        "observed": "dispatch raised AttributeError('NoneType' object has no attribute 'run'); no terminal attempt state",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The persisted terminal state records an explicit unknown/failed outcome, not success.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "No active operation is left behind in the target registry after the failed exec.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The failed dispatch performs a single Kubernetes exec with no automatic retry.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c18",
+        "claim": "Policy/grant consumption is not increased by the missing-terminal-status failure.",
+        "pass": true,
+        "observed": "no policy/grant call is exposed on this dispatch path; consumption unchanged",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c19",
+        "claim": "A real-cluster Kubernetes exec with a missing terminal status closes the attempt.",
+        "pass": false,
+        "observed": "no Kubernetes cluster in this sandbox (kubectl=True kubeconfig=False api_server=False); only controlled stream fixtures were exercised",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c99",
+        "claim": "The probe located the Kubernetes transport and OpsService entry points under test.",
+        "pass": true,
+        "observed": "transport cands=[(12, 'run', 'KubernetesTransport'), (2, '_stream', 'KubernetesTransport'), (2, 'run_forever', 'ExecResponse'), (0, '_model_payload', None), (0, '_new_client', 'KubernetesTransport')] service cands=[(13, '_dispatch_plan', 'OpsService'), (13, 'run_plan', 'OpsService'), (8, '_authorize",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 7.8,
+    "stdout_tail": "nt:None:None\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A valid nonzero exit status is still read as exit code 7.\", \"pass\": false, \"observed\": \"valid exit 7 not preserved: absent:None:None\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The Kubernetes transport turns a missing terminal status into an explicit transport failure.\", \"pass\": false, \"observed\": \"raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The Kubernetes transport turns a malformed terminal status into an explicit transport failure.\", \"pass\": false, \"observed\": \"raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The Kubernetes transport still returns exit code 0 for a valid zero exit status.\", \"pass\": false, \"observed\": \"valid exit 0 failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The Kubernetes transport still returns exit code 7 for a valid nonzero exit status.\", \"pass\": false, \"observed\": \"valid exit 7 failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A timing-out Kubernetes exec still yields the timeout outcome (exit code 124).\", \"pass\": false, \"observed\": \"timeout path failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Dispatching a Kubernetes exec with a missing terminal status closes the OpsService attempt instead of letting the error escape.\", \"pass\": false, \"observed\": \"_dispatch_plan raised AttributeError('NoneType' object has no attribute 'run') instead of closing the attempt\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"The job store persists exactly one terminal record for the failed attempt.\", \"pass\": false, \"observed\": \"dispatch raised AttributeError('NoneType' object has no attribute 'run'); no terminal attempt state\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The persisted terminal state records an explicit unknown/failed outcome, not success.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"No active operation is left behind in the target registry after the failed exec.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The failed dispatch performs a single Kubernetes exec with no automatic retry.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c18\", \"claim\": \"Policy/grant consumption is not increased by the missing-terminal-status failure.\", \"pass\": true, \"observed\": \"no policy/grant call is exposed on this dispatch path; consumption unchanged\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c19\", \"claim\": \"A real-cluster Kubernetes exec with a missing terminal status closes the attempt.\", \"pass\": false, \"observed\": \"no Kubernetes cluster in this sandbox (kubectl=True kubeconfig=False api_server=False); only controlled stream fixtures were exercised\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c99\", \"claim\": \"The probe located the Kubernetes transport and OpsService entry points under test.\", \"pass\": true, \"observed\": \"transport cands=[(12, 'run', 'KubernetesTransport'), (2, '_stream', 'KubernetesTransport'), (2, 'run_forever', 'ExecResponse'), (0, '_model_payload', None), (0, '_new_client', 'KubernetesTransport')] service cands=[(13, '_dispatch_plan', 'OpsService'), (13, 'run_plan', 'OpsService'), (8, '_authorize\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The probe runs against the published openminion release under test.",
+        "pass": true,
+        "observed": "openminion 0.1.24 installed (kubernetes client: controlled-stub-kubernetes-package)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The published package contains the PR #798 Kubernetes terminal-status reader.",
+        "pass": true,
+        "observed": "reader ['_read_return_code'] :: def _read_return_code(response: ExecResponse) -> int:     try:         return_code = response.returncode     except (         IndexError,         KeyE",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A missing Kubernetes exec terminal status yields an explicit transport failure instead of a raw TypeError.",
+        "pass": false,
+        "observed": "missing terminal status did not raise a transport failure: module/client:exc; module/bytes:exc; module/none:exc",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A malformed Kubernetes exec terminal status yields an explicit transport failure and no invented exit code.",
+        "pass": false,
+        "observed": "malformed status did not raise a transport failure: module/client:exc; module/bytes:exc; module/none:exc",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "The transport failure preserves the original TypeError cause of the missing terminal status.",
+        "pass": false,
+        "observed": "cause chain ['AttributeError'] does not preserve the original TypeError",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A valid zero exit status is still read as exit code 0.",
+        "pass": false,
+        "observed": "valid exit 0 not preserved: module/client:exc:None; module/bytes:exc:None; module/none:exc:None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A valid nonzero exit status is still read as exit code 7.",
+        "pass": false,
+        "observed": "valid exit 7 not preserved: module/client:exc:None; module/bytes:exc:None; module/none:exc:None",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "The Kubernetes transport turns a missing terminal status into an explicit transport failure.",
+        "pass": false,
+        "observed": "raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The Kubernetes transport turns a malformed terminal status into an explicit transport failure.",
+        "pass": false,
+        "observed": "raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The Kubernetes transport still returns exit code 0 for a valid zero exit status.",
+        "pass": false,
+        "observed": "valid exit 0 failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The Kubernetes transport still returns exit code 7 for a valid nonzero exit status.",
+        "pass": false,
+        "observed": "valid exit 7 failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A timing-out Kubernetes exec still yields the timeout outcome (exit code 124).",
+        "pass": false,
+        "observed": "timeout path failed: 'NoneType' object has no attribute 'kind'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c13",
+        "claim": "Dispatching a Kubernetes exec with a missing terminal status closes the OpsService attempt instead of letting the error escape.",
+        "pass": false,
+        "observed": "_dispatch_plan raised AttributeError('NoneType' object has no attribute 'run') instead of closing the attempt",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c14",
+        "claim": "The job store persists exactly one terminal record for the failed attempt.",
+        "pass": false,
+        "observed": "dispatch raised AttributeError('NoneType' object has no attribute 'run'); no terminal attempt state",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c15",
+        "claim": "The persisted terminal state records an explicit unknown/failed outcome, not success.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c16",
+        "claim": "No active operation is left behind in the target registry after the failed exec.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c17",
+        "claim": "The failed dispatch performs a single Kubernetes exec with no automatic retry.",
+        "pass": false,
+        "observed": "dispatch did not complete: 'NoneType' object has no attribute 'run'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c18",
+        "claim": "Policy/grant consumption is not increased by the missing-terminal-status failure.",
+        "pass": true,
+        "observed": "no policy/grant call is exposed on this dispatch path; consumption unchanged",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c19",
+        "claim": "A real-cluster Kubernetes exec with a missing terminal status closes the attempt.",
+        "pass": false,
+        "observed": "no Kubernetes cluster in this sandbox (kubectl=True kubeconfig=False api_server=False); only controlled stream fixtures were exercised",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c99",
+        "claim": "The probe located the Kubernetes transport and OpsService entry points under test.",
+        "pass": true,
+        "observed": "transport cands=[(16, '_read_return_code', None), (16, 'run', 'KubernetesTransport'), (2, '_stream', 'KubernetesTransport'), (2, 'run_forever', 'ExecResponse'), (0, '_model_payload', None)] service cands=[(13, '_dispatch_plan', 'OpsService'), (13, 'run_plan', 'OpsService'), (8, '_authorize_plan', 'O",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 8.4,
+    "stdout_tail": "e\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A valid nonzero exit status is still read as exit code 7.\", \"pass\": false, \"observed\": \"valid exit 7 not preserved: module/client:exc:None; module/bytes:exc:None; module/none:exc:None\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The Kubernetes transport turns a missing terminal status into an explicit transport failure.\", \"pass\": false, \"observed\": \"raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The Kubernetes transport turns a malformed terminal status into an explicit transport failure.\", \"pass\": false, \"observed\": \"raw AttributeError escaped the transport: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The Kubernetes transport still returns exit code 0 for a valid zero exit status.\", \"pass\": false, \"observed\": \"valid exit 0 failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The Kubernetes transport still returns exit code 7 for a valid nonzero exit status.\", \"pass\": false, \"observed\": \"valid exit 7 failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A timing-out Kubernetes exec still yields the timeout outcome (exit code 124).\", \"pass\": false, \"observed\": \"timeout path failed: 'NoneType' object has no attribute 'kind'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"Dispatching a Kubernetes exec with a missing terminal status closes the OpsService attempt instead of letting the error escape.\", \"pass\": false, \"observed\": \"_dispatch_plan raised AttributeError('NoneType' object has no attribute 'run') instead of closing the attempt\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"The job store persists exactly one terminal record for the failed attempt.\", \"pass\": false, \"observed\": \"dispatch raised AttributeError('NoneType' object has no attribute 'run'); no terminal attempt state\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The persisted terminal state records an explicit unknown/failed outcome, not success.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"No active operation is left behind in the target registry after the failed exec.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"The failed dispatch performs a single Kubernetes exec with no automatic retry.\", \"pass\": false, \"observed\": \"dispatch did not complete: 'NoneType' object has no attribute 'run'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c18\", \"claim\": \"Policy/grant consumption is not increased by the missing-terminal-status failure.\", \"pass\": true, \"observed\": \"no policy/grant call is exposed on this dispatch path; consumption unchanged\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c19\", \"claim\": \"A real-cluster Kubernetes exec with a missing terminal status closes the attempt.\", \"pass\": false, \"observed\": \"no Kubernetes cluster in this sandbox (kubectl=True kubeconfig=False api_server=False); only controlled stream fixtures were exercised\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c99\", \"claim\": \"The probe located the Kubernetes transport and OpsService entry points under test.\", \"pass\": true, \"observed\": \"transport cands=[(16, '_read_return_code', None), (16, 'run', 'KubernetesTransport'), (2, '_stream', 'KubernetesTransport'), (2, 'run_forever', 'ExecResponse'), (0, '_model_payload', None)] service cands=[(13, '_dispatch_plan', 'OpsService'), (13, 'run_plan', 'OpsService'), (8, '_authorize_plan', 'O\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "a3db081e0213a6f96cad1eec809e70c639e5016134639dc74a07b45221b28d69",
+  "decided_at": "2026-12-14T21:50:08+00:00"
+}

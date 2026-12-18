@@ -1,0 +1,92 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-968-a1",
+        "run_id": "46c565ce1afe4a6391da69aa5181dde5",
+        "thread_id": "tallyman-issue-968-a1:de8564c493ab415dbd32493cbcca0e47",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 202753,
+          "output_tokens": 42274,
+          "cache_read_tokens": 134400,
+          "llm_calls": 14,
+          "tool_calls": 20,
+          "tool_errors": 0,
+          "duration_ms": 528816
+        },
+        "reply": "openminion: The probe is authored, trial-run against both releases, and submitted.\n\n**What issue #968 actually was:** the global `--demo` flag was advertised as \"use the built-in demo provider without external credentials\", but `openminion run` ignored it. PR #983 (first published in 0.1.26) fixed this as a **documentation/guidance fix, not a runtime fix** — the help text now scopes `--demo` to the bare interactive launch, states that subcommands such as `run` ignore it, and points users at the explicit `openminion config init --provider echo` path for a credential-free provider.\n\n**Probe resu",
+        "stream_events": 121,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "14",
+        "tool_calls_count": "20",
+        "llm_call_counts_by_purpose": "{\"act\": 10, \"decide\": 0, \"entry\": 2, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "202753",
+        "total_output_tokens_used": "42274",
+        "total_tokens_used": "245027",
+        "elapsed_ms": "528816",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 539.5,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "The probe verifies the published acceptance contract for openminion #968 / PR #983: it asserts that release 0.1.26 is the first published release whose `openminion --help` describes --demo as covering the bare interactive launch only, says \"Subcommands such as `run` ignore it\", drops the misleading \"without external credentials\" promise, and points users at the separate explicit `openminion config init --provider echo` path; it also confirms that `--demo --no-interactive run` with no config still reports the missing config instead of selecting an echo provider and that the configured provider is still the one actually called. Checks c1, c2, c3 and c5 fail on 0.1.25 and pass on 0.1.26 (bug-specific), while c4, c6 and the scripted-provider runtime check c7 pass identically on both releases, confirming runtime behaviour and provider selection are unchanged.",
+  "reply": "openminion: The probe is authored, trial-run against both releases, and submitted.\n\n**What issue #968 actually was:** the global `--demo` flag was advertised as \"use the built-in demo provider without external credentials\", but `openminion run` ignored it. PR #983 (first published in 0.1.26) fixed this as a **documentation/guidance fix, not a runtime fix** — the help text now scopes `--demo` to the bare interactive launch, states that subcommands such as `run` ignore it, and points users at the explicit `openminion config init --provider echo` path for a credential-free provider.\n\n**Probe results (R_PREV 0.1.25 → R_FIX 0.1.26):**\n\n| id | scope | 0.1.25 | 0.1.26 | bug-specific |\n|---|---|---|---|---|\n| c1 | first release carrying corrected `--demo` help | FAIL | PASS | yes |\n| c2 | help scopes `--demo` to bare launch, says `run` ignores it | FAIL | PASS | yes |\n| c3 | old \"without external credentials\" promise removed | FAIL | PASS | yes |\n| c4 | `--demo run` with no config still errors on missing config, no echo fallback | PASS | PASS | no |\n| c5 | guidance names `openminion config init --provider echo` | FAIL | PASS | yes |\n| c6 | `config init --provider echo` writes a usable echo config | PASS | PASS | no |\n| c7 | scripted provider: configured provider is the one actually called (4 requests, reply `pong`) | PASS | PASS | no |\n\nThe discriminating checks (c1, c2, c3, c5) fail on 0.1.25 and pass on 0.1.26; the behavioural checks (c4, c6, c7) pass identically on both, which is the honest result — the fix changed documentation, not runtime behaviour or provider selection. No run-subcommand provider override was implemented and no live provider was certified, matching the stated scope.\n\n<confident_complete>\nProbe for openminion #968 written, trial-run on R_PREV 0.1.25 and R_FIX 0.1.26 with the expected fail-before/pass-after pattern, and submitted for independent re-execution.\n</confident_complete>\n\n<session_work_summary>\nRead the issue thread and the merged fix diff, located the `--demo` help text in `cli/parser/flags.py`, confirmed the wording change and the `config init --provider echo` guidance, then built a 7-check probe: four bug-specific assertions on the published help contract (version gate, corrected `--demo` scope, removal of the credential-free promise, presence of the echo-provider path) and three behaviour-invariance assertions (no-config `run` still errors, echo config is written correctly, the configured provider is the one actually contacted via a scripted provider). Trial run 2 confirmed c1/c2/c3/c5 fail on 0.1.25 and pass on 0.1.26 while c4/c6/c7 are green on both; the probe was then submitted with a two-sentence summary.\n</session_work_summary>",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c3652390c4e4498da199511e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a225e48aac9745848702724d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_e2ab1967ffe0493780824250",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_19ce37228c334f01a518ae59",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_cfba614bd46a4c9283504b5d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_bb3780bdd2444f93bec652bb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_13ecf2b0b69041d6ae2ae1fa",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: openminion.__version__=0.1.25; corrected_help_present=False | PASS: openminion.__version__=0.1.26; corrected_help_present=True |\n| c2 | True | here | FAIL: --demo help: --demo] [--no-context] [--no-update-check] [--animation-provider ANIMATION_PROVIDER] [--animation ANIMATION] [--verbosity {quie | PASS: --demo help: --demo] [--no-context] [--no-update-check] [--animation-provider ANIMATION_PROVIDER] [--animation ANIMATION] [--verbosity {quie |\n| c3 | True | here | FAIL: 'without external credentials' present=True; --demo help: --demo] [--no-context] [--no-update-check] [--animation-provider ANIMATION_PROVIDE | PASS: 'without external credentials' present=False; --demo help: --demo] [--no-context] [--no-update-check] [--animation-provider ANIMATION_PROVID |\n| c4 | False | here | PASS: rc=2; missing_config_msg=True; echo_provider_claimed=False; agents_json_written=0; err=openminion: config file not found: C:\\Users\\egori\\App | PASS: rc=2; missing_config_msg=True; echo_provider_claimed=False; agents_json_written=0; err=openminion: config file not found: C:\\Users\\egori\\App |\n| c5 | True | here | FAIL: guidance mentions 'openminion config init --provider echo'=False; --demo help: --demo] [--no-context] [--no-update-check] [--animation-provi | PASS: guidance mentions 'openminion config init --provider echo'=True; --demo help: --demo] [--no-context] [--no-update-check] [--animation-provid |\n| c6 | False | here | PASS: init_rc=0; provider_choices_include_echo=True; echo_in_written_config=True; files=['agents.json'] | PASS: init_rc=0; provider_choices_include_echo=True; echo_in_written_config=True; files=['agents.json'] |\n| c7 | False | provider-scripted | PASS: rc=0; configured_provider_requests=4; out=openminion: pong | PASS: rc=0; configured_provider_requests=4; out=openminion: pong |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.25 | 0.1.26 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: ver=0.1.25 corrected_help=False | PASS: ver=0.1.26 corrected_help=True |\n| c2 | True | here | FAIL: bare_phrase=False run_ignores=False | PASS: bare_phrase=True run_ignores=True |\n| c3 | True | here | FAIL: old_promise_present=True | PASS: old_promise_present=False |\n| c4 | False | here | PASS: rc=2 missing_cfg=True echo_claimed=False cfg_written=0 | PASS: rc=2 missing_cfg=True echo_claimed=False cfg_written=0 |\n| c5 | True | here | FAIL: echo_path_in_help=False | PASS: echo_path_in_help=True |\n| c6 | False | here | PASS: init_rc=0 choices_echo=True echo_in_cfg=True | PASS: init_rc=0 choices_echo=True echo_in_cfg=True |\n| c7 | False | provider-scripted | PASS: rc=0 provider_requests=4 | PASS: rc=0 provider_requests=4 |"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "issue": 1051,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.25; the probe does not detect the original defect",
+    "unconfirmed: c7 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)",
+    "c1 only identify the release: their observations differ by version or digest alone, so they are not evidence about the defect"
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "prev": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A1: the installed published release is the first release containing fix commit 3a2437a8 (PR #1056).",
+        "pass": false,
+        "observed": "installed published openminion=0.1.25; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source: pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip; pip download --no-build-isol",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A2: the released source fixture for the self-improvement product loop declares the context_llm_call_id field.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip); the published ",
+        "bug_specific": true,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c3",
+        "claim": "A3: the unchanged targeted self-improvement readiness test passes when run from the released source with its dependencies.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip); the unchanged ",
+        "bug_specific": true,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c4",
+        "claim": "A4: the targeted readiness test and its readiness/isolation/conflict/cleanup assertions remain in the released source.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip); the targeted t",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c5",
+        "claim": "A4: production code is unchanged - ExecutionContext still declares context_llm_call_id=None and the adaptive metadata reader still reads ctx.context_llm_call_id.",
+        "pass": true,
+        "observed": "adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; stale ctx fake -> AttributeError: 'types.SimpleNamespace' object has no attribute 'state'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A4: the released source and the installed published package carry identical production code for the adaptive context module.",
+        "pass": false,
+        "observed": "released source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip); released source can",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c7",
+        "claim": "A2: a ctx fake declaring context_llm_call_id=None (the fixed fixture shape) is accepted by production without AttributeError.",
+        "pass": false,
+        "observed": "AttributeError: 'types.SimpleNamespace' object has no attribute 'state'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A2/A3: the published release provides the targeted self-improvement readiness test source in a published artifact.",
+        "pass": false,
+        "observed": "installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Scripts\\python.exe: No module named pip",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 68.3,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A1: the installed published release is the first release containing fix commit 3a2437a8 (PR #1056).\", \"pass\": false, \"observed\": \"installed published openminion=0.1.25; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source: pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isol\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A2: the released source fixture for the self-improvement product loop declares the context_llm_call_id field.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip); the published \", \"bug_specific\": true, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A3: the unchanged targeted self-improvement readiness test passes when run from the released source with its dependencies.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip); the unchanged \", \"bug_specific\": true, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A4: the targeted readiness test and its readiness/isolation/conflict/cleanup assertions remain in the released source.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip); the targeted t\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A4: production code is unchanged - ExecutionContext still declares context_llm_call_id=None and the adaptive metadata reader still reads ctx.context_llm_call_id.\", \"pass\": true, \"observed\": \"adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; stale ctx fake -> AttributeError: 'types.SimpleNamespace' object has no attribute 'state'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A4: the released source and the installed published package carry identical production code for the adaptive context module.\", \"pass\": false, \"observed\": \"released source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip); released source can\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A2: a ctx fake declaring context_llm_call_id=None (the fixed fixture shape) is accepted by production without AttributeError.\", \"pass\": false, \"observed\": \"AttributeError: 'types.SimpleNamespace' object has no attribute 'state'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A2/A3: the published release provides the targeted self-improvement readiness test source in a published artifact.\", \"pass\": false, \"observed\": \"installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.25\\\\Scripts\\\\python.exe: No module named pip\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A1: the installed published release is the first release containing fix commit 3a2437a8 (PR #1056).",
+        "pass": true,
+        "observed": "installed published openminion=0.1.26; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source: pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip; pip download --no-build-isol",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A2: the released source fixture for the self-improvement product loop declares the context_llm_call_id field.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip); the published ",
+        "bug_specific": true,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c3",
+        "claim": "A3: the unchanged targeted self-improvement readiness test passes when run from the released source with its dependencies.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip); the unchanged ",
+        "bug_specific": true,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c4",
+        "claim": "A4: the targeted readiness test and its readiness/isolation/conflict/cleanup assertions remain in the released source.",
+        "pass": false,
+        "observed": "released test source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip); the targeted t",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c5",
+        "claim": "A4: production code is unchanged - ExecutionContext still declares context_llm_call_id=None and the adaptive metadata reader still reads ctx.context_llm_call_id.",
+        "pass": true,
+        "observed": "adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; stale ctx fake -> AttributeError: 'types.SimpleNamespace' object has no attribute 'state'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A4: the released source and the installed published package carry identical production code for the adaptive context module.",
+        "pass": false,
+        "observed": "released source not reachable (pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip); released source can",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c7",
+        "claim": "A2: a ctx fake declaring context_llm_call_id=None (the fixed fixture shape) is accepted by production without AttributeError.",
+        "pass": false,
+        "observed": "AttributeError: 'types.SimpleNamespace' object has no attribute 'state'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A2/A3: the published release provides the targeted self-improvement readiness test source in a published artifact.",
+        "pass": false,
+        "observed": "installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (default index) rc=1: C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Scripts\\python.exe: No module named pip",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 68.3,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A1: the installed published release is the first release containing fix commit 3a2437a8 (PR #1056).\", \"pass\": true, \"observed\": \"installed published openminion=0.1.26; the first release able to contain fix commit 3a2437a8 is 0.1.26 (predecessor 0.1.25); released source: pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isol\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A2: the released source fixture for the self-improvement product loop declares the context_llm_call_id field.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip); the published \", \"bug_specific\": true, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A3: the unchanged targeted self-improvement readiness test passes when run from the released source with its dependencies.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip); the unchanged \", \"bug_specific\": true, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A4: the targeted readiness test and its readiness/isolation/conflict/cleanup assertions remain in the released source.\", \"pass\": false, \"observed\": \"released test source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip); the targeted t\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A4: production code is unchanged - ExecutionContext still declares context_llm_call_id=None and the adaptive metadata reader still reads ctx.context_llm_call_id.\", \"pass\": true, \"observed\": \"adaptive/context.py sha256=70b29f27194926a0; direct read ctx.context_llm_call_id=True; ExecutionContext.context_llm_call_id default=None; stale ctx fake -> AttributeError: 'types.SimpleNamespace' object has no attribute 'state'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A4: the released source and the installed published package carry identical production code for the adaptive context module.\", \"pass\": false, \"observed\": \"released source not reachable (pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip; pip download --no-build-isolation rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip); released source can\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A2: a ctx fake declaring context_llm_call_id=None (the fixed fixture shape) is accepted by production without AttributeError.\", \"pass\": false, \"observed\": \"AttributeError: 'types.SimpleNamespace' object has no attribute 'state'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A2/A3: the published release provides the targeted self-improvement readiness test source in a published artifact.\", \"pass\": false, \"observed\": \"installed wheel ships 2819 files, test source in wheel=False; targeted test source provided by: no published artifact found; pip download (default index) rc=1: C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.26\\\\Scripts\\\\python.exe: No module named pip\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "16b175fdaebacd4beede65c3fc72ddd36065d735c76ab93c2c201d88b99e29f5",
+  "decided_at": "2026-12-15T06:52:08+00:00"
+}

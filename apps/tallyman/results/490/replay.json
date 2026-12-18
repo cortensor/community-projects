@@ -1,0 +1,204 @@
+{
+  "issue": 490,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c2 fails on 0.1.17 and passes on 0.1.18: '0 ** -1' returns structured INVALID_ARGUMENT, not a raw ZeroDivisionError.",
+    "c3 fails on 0.1.17 and passes on 0.1.18: '(-1) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.",
+    "c4 fails on 0.1.17 and passes on 0.1.18: '(-8) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError."
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "prev": {
+    "version": "0.1.17",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "84e50edf39044917df8f15d9ffb432af97a95ba5c6a88d5af60004a87bc9df2c",
+    "record_ok": 2787,
+    "record_files": 2787,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Installed published openminion version and import path are recorded.",
+        "pass": true,
+        "observed": "version=0.1.17 path=site-packages/openminion/__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "'0 ** -1' returns structured INVALID_ARGUMENT, not a raw ZeroDivisionError.",
+        "pass": false,
+        "observed": "raw ZeroDivisionError escaped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "'(-1) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.",
+        "pass": false,
+        "observed": "raw TypeError escaped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "'(-8) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.",
+        "pass": false,
+        "observed": "raw TypeError escaped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "'2 ** -1' still returns 0.5.",
+        "pass": true,
+        "observed": "result=0.5 (want 0.5)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Ordinary supported arithmetic still evaluates correctly.",
+        "pass": true,
+        "observed": "7 arithmetic expressions correct",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Division by zero is still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "3 div-by-zero exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Excessive exponents are still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "3 large-exponent exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Unsupported syntax is still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "5 unsupported exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "utility.calculate_expression is registered and reached via the registered path.",
+        "pass": true,
+        "observed": "registered name=utility.calculate_expression route=plugin-handler expr_field=True",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 4.6,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Installed published openminion version and import path are recorded.\", \"pass\": true, \"observed\": \"version=0.1.17 path=site-packages/openminion/__init__.py\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"'0 ** -1' returns structured INVALID_ARGUMENT, not a raw ZeroDivisionError.\", \"pass\": false, \"observed\": \"raw ZeroDivisionError escaped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"'(-1) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.\", \"pass\": false, \"observed\": \"raw TypeError escaped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"'(-8) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.\", \"pass\": false, \"observed\": \"raw TypeError escaped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"'2 ** -1' still returns 0.5.\", \"pass\": true, \"observed\": \"result=0.5 (want 0.5)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Ordinary supported arithmetic still evaluates correctly.\", \"pass\": true, \"observed\": \"7 arithmetic expressions correct\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Division by zero is still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"3 div-by-zero exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Excessive exponents are still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"3 large-exponent exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"Unsupported syntax is still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"5 unsupported exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"utility.calculate_expression is registered and reached via the registered path.\", \"pass\": true, \"observed\": \"registered name=utility.calculate_expression route=plugin-handler expr_field=True\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.18",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169",
+    "record_ok": 2790,
+    "record_files": 2790,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Installed published openminion version and import path are recorded.",
+        "pass": true,
+        "observed": "version=0.1.18 path=site-packages/openminion/__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "'0 ** -1' returns structured INVALID_ARGUMENT, not a raw ZeroDivisionError.",
+        "pass": true,
+        "observed": "ToolRuntimeError INVALID_ARGUMENT",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "'(-1) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.",
+        "pass": true,
+        "observed": "ToolRuntimeError INVALID_ARGUMENT",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "'(-8) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.",
+        "pass": true,
+        "observed": "ToolRuntimeError INVALID_ARGUMENT",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "'2 ** -1' still returns 0.5.",
+        "pass": true,
+        "observed": "result=0.5 (want 0.5)",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Ordinary supported arithmetic still evaluates correctly.",
+        "pass": true,
+        "observed": "7 arithmetic expressions correct",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "Division by zero is still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "3 div-by-zero exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Excessive exponents are still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "3 large-exponent exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "Unsupported syntax is still rejected with INVALID_ARGUMENT.",
+        "pass": true,
+        "observed": "5 unsupported exprs -> INVALID_ARGUMENT",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "utility.calculate_expression is registered and reached via the registered path.",
+        "pass": true,
+        "observed": "registered name=utility.calculate_expression route=plugin-handler expr_field=True",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 4.6,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Installed published openminion version and import path are recorded.\", \"pass\": true, \"observed\": \"version=0.1.18 path=site-packages/openminion/__init__.py\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"'0 ** -1' returns structured INVALID_ARGUMENT, not a raw ZeroDivisionError.\", \"pass\": true, \"observed\": \"ToolRuntimeError INVALID_ARGUMENT\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"'(-1) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.\", \"pass\": true, \"observed\": \"ToolRuntimeError INVALID_ARGUMENT\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"'(-8) ** 0.5' returns structured INVALID_ARGUMENT, not a raw TypeError.\", \"pass\": true, \"observed\": \"ToolRuntimeError INVALID_ARGUMENT\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"'2 ** -1' still returns 0.5.\", \"pass\": true, \"observed\": \"result=0.5 (want 0.5)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Ordinary supported arithmetic still evaluates correctly.\", \"pass\": true, \"observed\": \"7 arithmetic expressions correct\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"Division by zero is still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"3 div-by-zero exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Excessive exponents are still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"3 large-exponent exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"Unsupported syntax is still rejected with INVALID_ARGUMENT.\", \"pass\": true, \"observed\": \"5 unsupported exprs -> INVALID_ARGUMENT\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"utility.calculate_expression is registered and reached via the registered path.\", \"pass\": true, \"observed\": \"registered name=utility.calculate_expression route=plugin-handler expr_field=True\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "ecb218d6efa0822ba2dcaa147f01f7f233fc00e476d83f536b3c5da9fc8ce8e7",
+  "decided_at": "2026-12-15T08:43:25+00:00"
+}

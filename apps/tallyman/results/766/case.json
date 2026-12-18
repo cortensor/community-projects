@@ -1,0 +1,16 @@
+{
+  "number": 766,
+  "title": "storage: empty storage.path (\"\") in agents.json resolves to data_root directory and fails with sqlite3.OperationalError",
+  "url": "https://github.com/openminion/openminion/issues/766",
+  "acceptance_note": "Thanks @pandu926. #771 is merged into dev as `3034d440d2f2d63f6e5e0c52fa3b150b648efc7d`, from reviewed head `374bc13773c4a7665f162ca484f407bfa6f99d27`. The landed tree exactly matches the independently qualified current-dev integration, with both parents and containment verified. The complete final diff and existing resolver/caller contracts were reviewed; all 18 exact-head hosted checks passed, alongside the previously recorded matching local focused, critical and quality gates.\n\nThis issue stays open with `status:awaiting-release`. The bounded fix treats literal `\"\"` like omission; whitespace-only filenames remain valid filenames, as agreed in the scope discussion. No publication or installed-package verification is claimed by this merge.\n\nPublished-package acceptance, after a release containing this commit:\n- Record the released version, installation source, Python/OS and imported package location in a clean environment.\n- Load an agents.json with `storage.path=\"\"`, bootstrap and close the actual APIRuntime, and verify that the SQLite file is `<data_root>/state/openminion.db`.\n- Verify omitted-path behavior, whitespace-only and spaced filenames, explicit relative/absolute/Path values, and the existing relative/default containment refusal remain intact. Preserve the existing absolute-path policy.\n- Record the actual commands/results and cleanup; distinguish installed-package evidence from source checkout, PostgreSQL and live-provider checks.\n\nwireindevice retains maintainer accountability for release coordination and this acceptance checkpoint. Your implementation credit and branch are preserved; no duplicate implementation or immediate rerun is requested.\n",
+  "merged_prs": [
+    {
+      "number": 771,
+      "merge_sha": "3034d440d2f2d63f6e5e0c52fa3b150b648efc7d",
+      "first_release": "0.1.23"
+    }
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "not_shipped_reason": null
+}

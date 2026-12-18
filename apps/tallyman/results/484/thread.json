@@ -1,0 +1,80 @@
+{
+  "number": 484,
+  "title": "BlobStoreFS loses content-addressability when identical content is stored under two extensions",
+  "url": "https://github.com/openminion/openminion/issues/484",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:runtime",
+    "area:artifacts",
+    "status:awaiting-release"
+  ],
+  "body": "## Summary\n\nStoring the same bytes via `put_bytes`/`put_file` with two different extensions (e.g. `ext=\"txt\"` then `ext=\"json\"`) produces two files, `<hash>.txt` and `<hash>.json`, but the sidecar metadata and hash-based lookups are keyed only by the sha256 digest. The store can no longer address either blob deterministically: `stat(hash)`/`verify(hash)`/`open(hash)`/`delete(hash)` all target whichever file sorts first lexicographically, and the first write's metadata is silently overwritten by the second.\n\n## Cause\n\n`src/openminion/modules/storage/backends/blob_store.py`:\n- `_resolve_path` (line 371) globs `f\"{hash}*\"` and returns `sorted(matches)[0]`.\n- `_meta_path` (line 391) keys metadata by hash only; `_target_path` (line 386) embeds the extension in the filename.\n\n## Reproduction\n\n`store.put_bytes(same_bytes, ext='txt', ...)` then `store.put_bytes(same_bytes, ext='json', ...)`. The two refs share a hash; on disk both `<hash>.txt` and `<hash>.json` exist. `stat(ref_txt.hash)` reports `path=<hash>.json` and `media_type='application/json'` (the `.txt` blob's metadata was overwritten); `verify(hash)`/`open(hash)` also resolve to the `.json` file, so the `.txt` blob is orphaned and unreachable by hash.\n\n## Expected\n\nThe CAS store keeps the two blobs distinct with well-defined `stat(hash)`/`open(hash)`, or the second write is a no-op for identical content.\n\n## Actual\n\n`ref_txt.hash == ref_json.hash`; metadata for the first blob is overwritten; hash addressing is ambiguous/wrong.\n\n## Suggested fix\n\nKey the content-addressed path and sidecar by `(hash, ext)` instead of hash alone, or treat a second put of identical content as idempotent and refuse/ignore a conflicting extension; make `_resolve_path` match the exact stored filename rather than a glob prefix.\n\n## Environment\n\nLinux, Python 3.11, openminion 0.1.14 source.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T01:35:51Z",
+      "body": "Reviewed against current dev `949e3192`. Independently reproduced: identical bytes with `.txt` and `.bin` share a digest but create two payload files; deletion by digest removes one and its metadata, leaving the digest resolvable through the other. Please first propose the smallest correction within `BlobStoreFS` preserving the existing digest identity/public references and existing on-disk histories. Cover repeat puts, differing extensions/metadata, hash and `BlobRef` reads, and deletion/GC. Do not switch to a new hash-plus-extension identity or destructively migrate files without an explicit compatibility plan.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-10-29T02:25:36Z",
+      "body": "Thanks. Here is the smallest correction I can see within `BlobStoreFS`, preserving the digest identity and existing on-disk histories:\n\n- Keep sha256 as the identity (no change to `BlobRef`/public references).\n- Key the sidecar metadata by `(hash, ext)` rather than `hash` alone (modules/storage/backends/blob_store.py `_meta_path`, ~line 391), so a second `put` of identical bytes under a different `ext` no longer overwrites the first blob's metadata.\n- Make `_resolve_path` (~line 371) deterministic: exact `<hash>.<ext>` first (when ext is known from the ref/metadata), keeping the current `<hash>*` glob as a legacy fallback so existing on-disk blobs stay addressable by digest.\n\nNet effect: two identical-content blobs under different extensions remain independently addressable, `stat(hash)`/`open(hash)` resolve consistently, and deletion/GC of one no longer leaves the digest dangling through the other. No hash-plus-extension identity switch, no destructive migration.\n\nCompatibility question before I write code: for a legacy blob stored today as `<hash>.<ext>` with a single hash-only sidecar, the glob fallback keeps it readable — I'll add a read-back test for that. Please confirm this direction, or tell me if you'd prefer the alternative of making the second `put` idempotent (return the existing ref) instead of storing a second file.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T03:17:24Z",
+      "body": "Please use the idempotent second-put direction, not new (hash, ext) sidecars. Public digest-only open/stat/delete cannot identify which of two independently addressable representations is intended; deterministic selection does not remove that ambiguity or prove deletion cannot leave the other payload resolvable.\n\nKeep one digest identity. A repeat put of the same bytes should reuse the existing stored representation/reference, with an explicit preserved metadata policy, rather than create another extension-specific payload or silently overwrite its metadata. Please include the existing on-disk duplicate case in the compatibility plan: existing BlobRef reads must continue to work before deletion, and digest deletion/GC must not leave that digest reachable through another owned payload. Avoid destructive migration and avoid treating arbitrary hash-prefix files as valid owned representations.\n\nCover put_bytes/put_file, different extensions and metadata, hash and BlobRef reads, repeat puts, legacy duplicate files, deletion and GC. Keep this inside BlobStoreFS, without a new storage identity/framework. Please confirm an ETA for the focused PR, or tell us if maintainers should take it over.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-10-29T05:58:44Z",
+      "body": "Implemented the idempotent second-put direction in PR #523: a repeat put of identical bytes reuses the existing representation (preserved ext/media_type/created_at) instead of creating a second extension payload or overwriting metadata, and `delete` now removes the sidecar plus every owned `<hash>.<ext>` payload so the digest is never left reachable through another file (legacy duplicate case included). Ready for review.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T06:44:09Z",
+      "body": "Thanks for submitting #523; it is now the contributor-owned implementation, and the status is updated accordingly. We will not duplicate it with a maintainer PR. Review found one remaining part of the agreed scope: legacy duplicate GC can delete the metadata while leaving the digest reachable, allowing the next put to recreate duplicate payloads. The focused reproduction and requested GC/put_file coverage are in https://github.com/openminion/openminion/pull/523#pullrequestreview-5693823487. Please continue there; this report stays open for release verification after the complete fix passes review and checks.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-01T09:08:55Z",
+      "body": "#523 merged into dev as 45263f1dd759eb384e185191450a7eec58299ee5 after all18 exact-head hosted checks and independent storage validation (382 passed,25 opt-in skips), Ruff/format/make lint. The landed tree matches the reviewed integration tree and contains the tested contributor head. Thank you for the focused corrections.\n\nKeeping this issue OPEN, status:awaiting-release. Verify a published package installed in a clean consumer environment; record package version, commands and persisted results:\n- [ ] Repeat put_bytes and put_file for identical bytes with different extensions/metadata; first-write representation and metadata remain stable.\n- [ ] Read and delete legacy same-digest sibling payloads; preserve unrelated hash-prefix files and ordinary missing/invalid-digest behavior.\n- [ ] Ordinary deletion visits only the digest shard, not every store directory.\n- [ ] GC counts and removes complete owned digest groups under max-size and max-age limits; verify dry-run and retained payloads with duplicate siblings.\n- [ ] Run normal storage consumers and any relevant enabled backend controls; report opt-in skips separately.\n\nLocal fixture/source tests and hosted checks do not replace installed published-release verification. No release is published and this issue is not closed by the source merge."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-03T08:36:27Z",
+      "body": "Installed-release verification on the published **`openminion==0.1.17`** (PyPI), clean venv outside any source checkout: Python 3.14.9, import path `.../site-packages/openminion/__init__.py`, `0.1.17` from `importlib.metadata`.\n\n**#523 fix present in this release.** `BlobStoreFS` on a temp root:\n\n- `put_bytes(b\"...\", ext=\"txt\", meta={\"src\":\"first\"})` then `put_bytes(same bytes, ext=\"json\", meta={\"src\":\"second\"})` → same path (`<digest>.txt`), `owned_payload_groups` still one file per digest; `stat()` keeps the first-write media type/`created_at`, so metadata is not rewritten.\n- `put_file()` of the same bytes → identical `hash` and `path` (no second representation).\n- Legacy same-digest sibling (`<digest>.legacy`) is counted in the same digest group (1 digest → 2 files) while `stat()` still resolves the owned payload.\n- `gc({\"dry_run\": True, \"max_total_bytes\": 0})` lists exactly both group members (46 bytes, 2 files, `deleted_files: 0`); `gc({\"dry_run\": False, ...})` deletes both (`deleted_files: 2`).\n- An unrelated `<digest>backup` file in the shard is preserved through collection and GC.\n\nNot covered: max-age GC pass, and the ordinary-delete shard-scope assertion (I only exercised read/stat after delete paths indirectly).\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-03T08:40:24Z",
+      "body": "Thanks @faust-dark. Recorded this as contributor-supplied verification of the published `openminion==0.1.17` installation on Python3.14.9; I have not independently rerun that environment. The reported repeat put_bytes/put_file, first-write metadata, legacy sibling grouping, max-size dry-run/GC and unrelated-prefix preservation are recorded as completed contributor checks.\n\nRemaining coverage is explicit hash and existing BlobRef reads/deletion with legacy siblings, ordinary digest deletion visiting only its shard, max-age GC, and an ordinary storage-consumer path. The reported indirect delete coverage does not establish the delete/shard contract. Keep already completed repeat-put/max-size runs; no need to repeat them.\n\nPlease attach the existing sanitized commands/output or script for the runs already completed, including version/import-path evidence, then add only the missing applicable controls. Keep this issue OPEN, `status:awaiting-release`; the current partial evidence does not complete its published-package checklist."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-06T18:41:37Z",
+      "body": "Closing the loop from the code side: a second put of identical content is idempotent — PR #523, merged 2026-11-01.\n\nfix(storage): make BlobStoreFS second-put idempotent (#484)\n\nThe evidence for it lives in that PR: the red-first control, the exact suite counts and the merge commit on dev. This report stays open on your side for published-package acceptance, as with the others; I am not treating the merge alone as acceptance."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-07T18:04:43Z",
+      "body": "Environment for every item: `openminion 0.1.19` from PyPI, `openminion.__file__` = `/…/rel019-venv/lib/python3.11/site-packages/openminion/__init__.py`, Python 3.11.16, CLI from that venv, `PYTHONPATH` unset and no repo path on `sys.path` (asserted per run), throwaway `OPENMINION_HOME`.\n\n- explicit-hash write returns `ref.hash == digest`; existing and rehydrated `BlobRef` reads round-trip; `delete(ref)` removes the `.txt`, the legacy `.bin` sibling and the sidecar while keeping `<digest>backup` and every other digest.\n- `delete(DIGEST)` succeeds with **all foreign shards `chmod 000`**, which is the shard-scoped traversal control.\n- max-age GC: dry run `candidates=2`, real run `deleted_files=2 deleted_bytes=34`, unrelated prefix and a newer digest preserved.\n- ordinary consumers exercised: the artifact `FileSystemCASBlobStore` path and `storage gc --root`.\nRepeat-put/max-size checks were already recorded as complete and were not re-run. Contributor-run evidence; the checklist and retirement stay with you."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-11T11:01:19Z",
+      "body": "The published acceptance pass found one remaining digest-resolution defect, so this report cannot close yet. Official PyPI openminion 0.1.20, clean Python 3.11.15/macOS arm64 install, imports guarded to site-packages. The installed blob-store module is byte-identical to current dev at 060ec95d.\n\nReproduction: put bytes as `<digest>.txt`; create an unrelated `<digest>backup` file in the same shard; delete the digest. Deletion correctly removes the owned payload/sidecar and preserves the unrelated file, but `exists(digest)` then returns true and `open(digest)` returns the unrelated bytes. `_resolve_path` still accepts arbitrary hash-prefix files, whereas deletion uses the narrower owned-payload rule. This is a local filesystem reproduction, not a claim of production data loss.\n\nThe 17 published storage/artifact controls and supplemental legacy hash/BlobRef read/delete plus ordinary artifact-consumer checks pass. Those completed checks are retained. Remaining bounded correction: make digest lookup recognize only owned representations using the existing ownership rule, preserve legacy siblings and unrelated-file retention, and add a regression asserting that deletion leaves the digest unreadable even when `<digest>backup` remains. Preserve caller-owned paths, shard-local lookup/deletion and existing metadata/idempotency contracts.\n\n@faust-dark report/fix credit and existing assignment remain; wireindevice retains maintainer accountability. No competing implementation or new storage owner is being started. Status returns to maintainer investigation for this concrete unresolved acceptance gap."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-20T10:59:24Z",
+      "body": "PR #800 by @LBCron is delivered to dev as ab51832794fbb1af893edf66d5c1ace9b0f69023, with tested and landed tree equality verified. Exact-head hosted checks and independent current-integration controls passed. The existing owner now consistently excludes unrelated hash-prefix files from digest lookup as well as deletion.\n\nKeep #484 open until a published package containing this commit is verified: exercise the BlobStoreFS and FileSystemCAS consumer lookup/read/exists path before and after deletion, confirm unrelated prefix files remain untouched and are not returned, and retain legacy owned siblings, caller-owned BlobRef paths and first-write metadata behavior. Record package version/provenance and the exercised results. This dev merge is not installed-release acceptance; contributor credit and branch remain intact."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-22T12:46:30Z",
+      "body": "Installed-package verification on `openminion==0.1.24`, wheel sha256 `d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff`, isolated venv with no source checkout.\n\n`BlobStoreFS` put the same bytes as `.txt` then `.json`: the second put reused the `.txt` path and kept `text/plain`. Delete removed the owned `.txt` and a legacy `.bin`, preserved `<hash>backup`, and `exists` and `open` stopped resolving the digest. Every assertion in the acceptance check passed.\n"
+    }
+  ]
+}

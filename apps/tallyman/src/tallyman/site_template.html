@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyman — shipped OpenMinion fixes, verified on the published wheel</title>
+<meta name="description" content="Tallyman checks shipped OpenMinion fixes against the maintainer's acceptance notes on the published PyPI wheel, with the previous release as a negative control.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='2' fill='none' stroke='%2316140f' stroke-width='1.5'/%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-5' fill='none' stroke='%231d7a4f' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ground:#f3f1ec; --paper:#fbfaf7; --ink:#16140f; --ink-2:#4a463d; --ink-3:#8a8478;
+  --hair:rgba(22,20,15,.10); --hair-2:rgba(22,20,15,.06);
+  --ok:#1d7a4f; --ok-soft:#dcefe4; --bad:#c2410c; --bad-soft:#fbe3d6; --warn:#a66a13; --warn-soft:#f6ead2;
+  --muted:#6b7280; --muted-soft:#e7e6e1; --wait:#b9b3a6;
+  --r-xs:3px; --r-s:6px; --r-m:10px;
+  --display:"Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--display);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:rgba(22,20,15,.35);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px;border-bottom:1px solid var(--hair)}
+.brand{font-weight:600;letter-spacing:-.01em;display:flex;gap:10px;align-items:center}
+.brand i{width:14px;height:14px;border:1.5px solid var(--ink);border-radius:2px;display:inline-block;position:relative}
+.brand i:after{content:"";position:absolute;left:3px;top:1px;width:4px;height:7px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+nav .links{display:flex;gap:22px;font-size:14px;color:var(--ink-2)}
+nav .links a{text-decoration:none}
+header.hero{padding:48px 0 4px}
+.eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);letter-spacing:.02em}
+h1{font-size:clamp(40px,5.4vw,76px);line-height:1;letter-spacing:-.045em;font-weight:500;margin:14px 0 0;max-width:26ch}
+h1 em{font-style:normal;color:var(--ok)}
+.sub{font-size:17.5px;line-height:1.5;color:var(--ink-2);max-width:66ch;margin:18px 0 0}
+.cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{font-size:15px;padding:11px 18px;border-radius:var(--r-s);border:1px solid var(--ink);text-decoration:none;background:var(--ink);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.proof{font-family:var(--mono);font-size:12.5px;color:var(--ink-3);margin-top:16px}
+.rail-wrap{margin:26px 0 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--paper)}
+#rail{display:block;width:100%;height:330px}
+.rail-caption{display:flex;justify-content:space-between;gap:24px;padding:12px 0 14px;font-family:var(--mono);font-size:12.5px;color:var(--ink-2);flex-wrap:wrap}
+.rail-caption b{font-weight:500;color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+section{padding:72px 0 0}
+h2{font-size:30px;letter-spacing:-.03em;font-weight:500;margin:0 0 8px}
+.lede{color:var(--ink-2);max-width:70ch;line-height:1.55;margin:0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:28px;border-top:1px solid var(--hair)}
+.step{padding:22px 24px 26px 0;border-right:1px solid var(--hair)}
+.step+.step{padding-left:24px}
+.step:last-child{border-right:0}
+.step .k{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.step h3{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:8px 0 8px}
+.step p{margin:0;color:var(--ink-2);line-height:1.55;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);margin-top:28px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.stat{padding:18px 0}
+.stat .n{font-size:40px;letter-spacing:-.04em;font-weight:500}
+.stat .l{font-family:var(--mono);font-size:12px;color:var(--ink-3);margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px}
+th{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--ink-3);text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair)}
+td{padding:12px 10px;border-bottom:1px solid var(--hair-2);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td{background:rgba(255,255,255,.55)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.pill{font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.v-ACCEPTED{background:var(--ok-soft);color:var(--ok)}
+.v-REJECTED{background:var(--bad-soft);color:var(--bad)}
+.v-VACUOUS{background:var(--warn-soft);color:var(--warn)}
+.v-NOT_VERIFIABLE_HERE,.v-NOT_SHIPPED,.v-PROBE_ERROR,.v-PROBE_REVIEWED{background:var(--muted-soft);color:var(--muted)}
+.v-INCONCLUSIVE{background:var(--warn-soft);color:var(--warn)}
+.ticks{font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.ticks .f{color:var(--bad)} .ticks .p{color:var(--ok)}
+tr.detail td{background:var(--paper);padding:0 10px 18px}
+.detail-inner{padding:14px 0 0}
+.detail-inner table{margin-top:6px;font-size:13px}
+.detail-inner td,.detail-inner th{padding:7px 8px}
+.why{color:var(--ink-2);font-size:13.5px;line-height:1.5;margin:0 0 6px}
+.filters{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.filters button{font-family:var(--mono);font-size:12px;border:1px solid var(--hair);background:transparent;padding:6px 10px;border-radius:999px;cursor:pointer;color:var(--ink-2)}
+.filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+pre.cmd{font-family:var(--mono);font-size:13px;background:var(--ink);color:#efece4;padding:18px 20px;border-radius:var(--r-m);overflow:auto;line-height:1.6;margin:22px 0 0}
+pre.cmd .c{color:#9a9384}
+footer{margin:90px 0 0;padding:26px 0 60px;border-top:1px solid var(--hair);font-family:var(--mono);font-size:12.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:860px){.steps,.stats{grid-template-columns:1fr 1fr}.step{border-right:0;padding-left:0!important}#rail{height:300px}nav .links a:not(:last-child){display:none}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><i></i>Tallyman</div>
+    <div class="links"><a href="#how">How it works</a><a href="#board">Release board</a><a href="#run">Run it</a><a href="https://github.com/RaYYeR220/tallyman">GitHub</a></div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow" id="eyebrow">OpenMinion issue tracker · status:awaiting-release</div>
+    <h1 id="headline">Shipped isn't <em>verified</em>.</h1>
+    <p class="sub" id="sub">Tallyman installs the published wheel, turns the maintainer's acceptance note into an executable probe, and runs it on the release that shipped the fix and on the release before it. The bug must reproduce on the old one and be gone on the new one.</p>
+    <div class="cta"><a class="btn" href="#board">See the release board</a><a class="btn ghost" href="#run">Replay a verdict, no keys</a></div>
+    <div class="proof" id="proof"></div>
+  </header>
+</div>
+
+<div class="rail-wrap">
+  <div class="wrap">
+    <svg id="rail" role="img" aria-label="Release rail: each mark is an issue under the release that first shipped its fix"></svg>
+    <div class="rail-caption"><div id="now">&nbsp;</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--ok)"></i>accepted</span>
+        <span><i class="dot" style="background:var(--bad)"></i>rejected</span>
+        <span><i class="dot" style="background:var(--warn)"></i>probe could not see the bug</span>
+        <span><i class="dot" style="background:var(--muted)"></i>not verifiable / probe error</span>
+        <span><i class="dot" style="background:transparent;border:1.5px solid #8a8478"></i>merged, not released</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="how" class="reveal">
+    <h2>Resolve, probe, prove.</h2>
+    <p class="lede">The maintainer closes an issue only after an independent run of the official wheel. Tallyman does that run for every issue whose fix has already shipped.</p>
+    <div class="steps">
+      <div class="step"><div class="k">01 · no model</div><h3>Resolve</h3><p>Reads the thread, finds the PRs the maintainer reported as merged, and checks tag containment to get the first published release with the fix (R_FIX) and the release before it (R_PREV).</p></div>
+      <div class="step"><div class="k">02 · OpenMinion agent</div><h3>Probe</h3><p>An OpenMinion agent reads the acceptance note and the installed source, writes a probe, and trial-runs it on both releases in sandboxes that have no keys and an empty home.</p></div>
+      <div class="step"><div class="k">03 · no model</div><h3>Prove</h3><p>The stored probe runs again from scratch. Every installed file is checked against the wheel RECORD. The result is a verdict and a closure-ready report, and anyone can replay it.</p></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="board" class="reveal">
+    <h2>Release board</h2>
+    <p class="lede">Every row was decided by running a probe. A row's defect checks read <span class="ticks"><span class="f">✕</span>→<span class="p">✓</span></span> when the original bug reproduces on R_PREV and is gone on R_FIX. Click a row to see its checks.</p>
+    <div class="filters" id="filters"></div>
+    <table id="tbl"><thead><tr><th>verdict</th><th>issue</th><th>R_PREV → R_FIX</th><th>defect checks</th><th>all checks on R_FIX</th><th>Linux</th><th>evidence</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="run" class="reveal">
+    <h2>Replay any verdict</h2>
+    <p class="lede">Replaying needs no model and no API key. It provisions the published wheels again and re-executes the stored probe.</p>
+<pre class="cmd"><span class="c"># the stored probe, run again on fresh environments</span>
+pip install git+https://github.com/RaYYeR220/tallyman
+tallyman replay 857
+<span class="c"># author a new probe with an OpenMinion agent (needs a model key)</span>
+tallyman init --preset venice
+tallyman verify 857 --show</pre>
+  </section>
+
+  <footer><span>Tallyman · built on OpenMinion 0.1.26 · MIT</span><span id="gen"></span></footer>
+</div>
+
+<script id="data" type="application/json">__TALLYMAN_DATA__</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('data').textContent);
+const rows = (D.rows || []).map(r => Object.assign(r, {
+  shown: (r.verdict === 'REJECTED' && r.review && r.review.outcome === 'probe-error') ? 'PROBE_REVIEWED'
+       : (r.verdict === 'REJECTED' && r.review && r.review.outcome === 'inconclusive') ? 'INCONCLUSIVE' : r.verdict }));
+const vkey = v => v ? v.split('.').map(Number) : [9e9];
+const cmp = (a,b) => { const x=vkey(a), y=vkey(b); for (let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0);} return 0; };
+const color = v => ({ACCEPTED:'var(--ok)',REJECTED:'var(--bad)',VACUOUS:'var(--warn)'}[v] || 'var(--muted)');
+const countShown = v => rows.filter(r => r.shown === v).length;
+const shipped = rows.filter(r => r.r_fix);
+const count = v => rows.filter(r => r.verdict === v).length;
+const acc = count('ACCEPTED'), rej = countShown('REJECTED'), rejProbe = countShown('PROBE_REVIEWED');
+const defects = r => r.checks.filter(c => c.bug_specific && (c.scope==='here'||c.scope==='provider-scripted'));
+const flipped = r => defects(r).filter(c => c.prev === false && c.fix === true).length;
+
+// headline numbers rendered from data, never typed
+if (shipped.length) {
+  const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  document.getElementById('headline').innerHTML = `${pl(shipped.length,'shipped fix','shipped fixes')}.<br><em>${acc} proven</em> on the published wheel.`;
+}
+const replays = rows.filter(r => r.replay); const sameReplay = replays.filter(r => r.replay === r.verdict).length;
+document.getElementById('proof').textContent = [
+  `${rows.length} ${rows.length===1?'issue':'issues'} checked`, `${acc} accepted`, `${rej} rejected`,
+  replays.length ? `${sameReplay}/${replays.length} verdicts reproduced by a cold replay` : null,
+  'OpenMinion 0.1.26 SDK'].filter(Boolean).join(' · ');
+document.getElementById('stats').innerHTML = [
+  [acc,'accepted on the published wheel'],[rej,'rejected: a check fails on the published fix'],[count('VACUOUS')+rejProbe,'probe could not see the bug'],
+  [count('NOT_VERIFIABLE_HERE')+count('PROBE_ERROR'),'not verifiable / probe error'],[count('NOT_SHIPPED'),'merged, not yet released']
+].map(([n,l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+document.getElementById('gen').textContent = `rendered from results/ · ${rows.length} rows`;
+
+// release rail -------------------------------------------------------------
+const svg = document.getElementById('rail'); const NS='http://www.w3.org/2000/svg';
+const el = (t,a,p) => { const e=document.createElementNS(NS,t); for (const k in a) e.setAttribute(k,a[k]); (p||svg).appendChild(e); return e; };
+let releases = [...new Set(shipped.flatMap(r => [r.r_prev, r.r_fix]).filter(Boolean))].sort(cmp);
+if (!releases.length) releases = ['0.1.24','0.1.25','0.1.26'];
+const unreleased = rows.filter(r => r.verdict === 'NOT_SHIPPED');
+if (unreleased.length) releases = releases.concat(['dev']);
+const marks = {};
+function draw(){
+  svg.innerHTML=''; const W = svg.clientWidth || 1200, H = svg.clientHeight || 330;
+  const left = 40, right = W-40, y = 92, step = (right-left)/Math.max(1,releases.length-1);
+  const X = v => left + releases.indexOf(v)*step;
+  el('line',{x1:left-20,y1:y,x2:right+20,y2:y,stroke:'rgba(22,20,15,.22)','stroke-width':1});
+  releases.forEach(v => {
+    el('line',{x1:X(v),y1:y-7,x2:X(v),y2:y+7,stroke:'#16140f','stroke-width':1.2});
+    const t=el('text',{x:X(v),y:y-18,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':12,fill:'#4a463d'}); t.textContent=v;
+  });
+  const byRel = {};
+  shipped.forEach(r => { (byRel[r.r_fix] = byRel[r.r_fix] || []).push(r); });
+  if (unreleased.length) byRel['dev'] = unreleased;
+  Object.entries(byRel).forEach(([v, list]) => {
+    list.sort((a,b)=>a.issue-b.issue);
+    const cols = Math.ceil(list.length/9);
+    list.forEach((r,i) => {
+      const col = Math.floor(i/9), row = i%9;
+      const cx = X(v) + (col-(cols-1)/2)*13, cy = y+26+row*22;
+      const g = el('g',{});
+      el('line',{x1:cx,y1:y+6,x2:cx,y2:cy-5,stroke:'rgba(22,20,15,.08)','stroke-width':1},g);
+      const hollow = !r.verdict || r.verdict === 'NOT_SHIPPED';
+      const c = el('circle',{cx,cy,r:4.6,fill: hollow ? 'none' : color(r.shown),stroke: hollow ? '#8a8478' : 'none','stroke-width':1.4},g);
+      c.style.transition='r .4s cubic-bezier(.16,1,.3,1)';
+      marks[r.issue] = {c, cx, cy};
+    });
+  });
+  return {X, y};
+}
+let geo = draw(); window.addEventListener('resize', () => { geo = draw(); });
+const featured = shipped.filter(r => r.shown==='ACCEPTED' || r.shown==='REJECTED');
+let k = 0;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(){
+  if (!featured.length) return;
+  const r = featured[k++ % featured.length]; const m = marks[r.issue]; if (!m || !r.r_prev) { setTimeout(play, 300); return; }
+  const {X, y} = geo; const x0 = X(r.r_prev), x1 = X(r.r_fix);
+  const d = defects(r); const fl = flipped(r);
+  document.getElementById('now').innerHTML = `<b>#${r.issue}</b> ${r.title.slice(0,78)}${r.title.length>78?'…':''}`;
+  const arc = el('path',{d:`M${x0},${y} Q${(x0+x1)/2},${y-58} ${x1},${y}`,fill:'none',stroke:'#16140f','stroke-width':1.2,'stroke-dasharray':'3 4',opacity:.75});
+  const probe = el('circle',{cx:x0,cy:y,r:5,fill:'#16140f'});
+  const tag0 = el('text',{x:x0,y:y+0,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':12,fill:'#c2410c',opacity:0}); tag0.textContent = `✕ ${d.length} defect check${d.length===1?'':'s'} fail`;
+  const tag1 = el('text',{x:x1,y:y+0,'text-anchor':'middle','font-family':'IBM Plex Mono','font-size':12,fill: r.verdict==='REJECTED'?'#c2410c':'#1d7a4f',opacity:0});
+  tag1.textContent = r.verdict==='REJECTED' ? '✕ fails on the published fix' : `✓ ${fl}/${d.length} gone`;
+  tag0.setAttribute('y', y+40-60); tag1.setAttribute('y', y+40-60);
+  const len = arc.getTotalLength(); const T0 = performance.now(); const dur = reduce ? 1 : 1700;
+  setTimeout(()=>{ tag0.style.transition='opacity .3s'; tag0.setAttribute('opacity',1); }, reduce?0:250);
+  function frame(t){
+    const p = Math.min(1,(t-T0)/dur); const e = 1-Math.pow(1-p,3);
+    const pt = arc.getPointAtLength(len*e); probe.setAttribute('cx',pt.x); probe.setAttribute('cy',pt.y);
+    if (p<1) return requestAnimationFrame(frame);
+    tag1.style.transition='opacity .3s'; tag1.setAttribute('opacity',1);
+    m.c.setAttribute('r',7.5); setTimeout(()=>m.c.setAttribute('r',4.6),500);
+    setTimeout(()=>{ [arc,probe,tag0,tag1].forEach(n=>n.remove()); play(); }, reduce?4000:2300);
+  }
+  requestAnimationFrame(frame);
+}
+setTimeout(play, 700);
+
+// board ----------------------------------------------------------------------
+const tbody = document.querySelector('#tbl tbody');
+const order = {REJECTED:0,ACCEPTED:1,INCONCLUSIVE:2,VACUOUS:3,PROBE_REVIEWED:4,NOT_VERIFIABLE_HERE:5,PROBE_ERROR:6,NOT_SHIPPED:7};
+const label = v => v === 'PROBE_REVIEWED' ? 'rejected by the probe · reviewed' : v === 'INCONCLUSIVE' ? 'inconclusive · reviewed' : v.replaceAll('_',' ').toLowerCase();
+let filter = 'ALL';
+function renderTable(){
+  tbody.innerHTML='';
+  rows.filter(r => filter==='ALL' || r.shown===filter || (filter==='CORTENSOR' && r.cortensor)).sort((a,b)=>(order[a.shown]-order[b.shown])||(b.issue-a.issue)).forEach(r => {
+    const d = defects(r); const passFix = r.checks.filter(c=>c.fix).length;
+    const tr = document.createElement('tr'); tr.className='row';
+    const rv = r.review ? `<div class="mono" style="margin-top:6px;color:var(--ink-3)">reviewed: ${r.review.outcome}</div>` : '';
+    tr.innerHTML = `<td><span class="pill v-${r.shown}">${label(r.shown)}</span>${rv}</td>
+      <td><a href="${r.url}" target="_blank" rel="noopener">#${r.issue}</a> ${r.title}</td>
+      <td class="mono">${r.r_prev||'—'} → ${r.r_fix||'—'}</td>
+      <td class="ticks">${d.map(c => `<span class="${c.prev===false?'f':''}">${c.prev===false?'✕':'·'}</span>→<span class="${c.fix?'p':'f'}">${c.fix?'✓':'✕'}</span>`).join(' ')||'—'}</td>
+      <td class="mono">${r.checks.length? passFix+'/'+r.checks.length : '—'}</td>
+      <td class="mono">${r.linux? r.linux.pass+'/'+r.linux.total : '—'}</td>
+      <td class="mono"><a href="r/${r.issue}/report.md">report</a>${r.has_probe?` · <a href="r/${r.issue}/probe.py">probe</a>`:''}</td>`;
+    const det = document.createElement('tr'); det.className='detail'; det.style.display='none';
+    det.innerHTML = `<td colspan="7"><div class="detail-inner">${r.review?`<p class="why"><b>Review (${r.review.outcome}):</b> ${r.review.note}</p>`:''}${r.reasons.slice(0,3).map(x=>`<p class="why">${x}</p>`).join('')}
+      ${r.checks.length?`<table><thead><tr><th>check</th><th>acceptance item</th><th>${r.r_prev||'R_PREV'}</th><th>${r.r_fix||'R_FIX'}</th><th>observed on ${r.r_fix||'R_FIX'}</th></tr></thead><tbody>
+      ${r.checks.map(c=>`<tr><td class="mono">${c.id}${c.bug_specific?' · defect':''}${c.scope!=='here'?' · '+c.scope:''}</td><td>${c.claim}</td><td class="mono">${c.prev===null?'—':c.prev?'pass':'fail'}</td><td class="mono">${c.fix?'pass':'fail'}</td><td class="mono">${(c.observed_fix||'').replace(/</g,'&lt;')}</td></tr>`).join('')}
+      </tbody></table>`:''}
+      ${r.wheel_sha256?`<p class="why mono">wheel sha256 ${r.wheel_sha256} · ${r.record?r.record[0]+'/'+r.record[1]+' installed files match RECORD':''}</p>`:''}</div></td>`;
+    tr.onclick = () => { det.style.display = det.style.display==='none' ? '' : 'none'; };
+    tbody.appendChild(tr); tbody.appendChild(det);
+  });
+}
+const fs = document.getElementById('filters');
+['ALL','ACCEPTED','REJECTED','INCONCLUSIVE','VACUOUS','PROBE_REVIEWED','NOT_VERIFIABLE_HERE','PROBE_ERROR','NOT_SHIPPED','CORTENSOR'].forEach(v => {
+  const n = v==='ALL' ? rows.length : v==='CORTENSOR' ? rows.filter(r=>r.cortensor).length : countShown(v); if (v!=='ALL' && !n) return;
+  const b = document.createElement('button'); b.textContent = v==='CORTENSOR' ? `cortensor provider ${n}` : v==='ALL' ? `all ${n}` : `${label(v)} ${n}`; b.className = v===filter?'on':'';
+  b.onclick = () => { filter=v; [...fs.children].forEach(x=>x.className=''); b.className='on'; renderTable(); };
+  fs.appendChild(b);
+});
+renderTable();
+
+// reveal with a failsafe
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), {threshold:.08}) : null;
+document.querySelectorAll('.reveal').forEach(s => io ? io.observe(s) : s.classList.add('in'));
+setTimeout(() => document.querySelectorAll('.reveal').forEach(s => s.classList.add('in')), 1500);
+})();
+</script>
+</body>
+</html>

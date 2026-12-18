@@ -1,0 +1,99 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-745-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-745-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-745-a3",
+        "run_id": "5d023c59e581485f826c763e08015b51",
+        "thread_id": "tallyman-issue-745-a3:2c75583aecc3423e981d001812261646",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 116849,
+          "output_tokens": 42323,
+          "cache_read_tokens": 79488,
+          "llm_calls": 7,
+          "tool_calls": 10,
+          "tool_errors": 0,
+          "duration_ms": 150249
+        },
+        "reply": "openminion: Policy confirmation required.\ntally_trial_run\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+        "stream_events": 61,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "7",
+        "tool_calls_count": "10",
+        "llm_call_counts_by_purpose": "{\"act\": 5, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "116849",
+        "total_output_tokens_used": "42323",
+        "total_tokens_used": "159172",
+        "elapsed_ms": "150249",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "policy_confirmation_prompt"
+      }
+    ],
+    "wall_seconds": 1956.3,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Policy confirmation required.\ntally_trial_run\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_261d61a658bb4ee487b4e641",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9a771728ab4e4a67aa4456d5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d574cb37d1cb46df8860ac6d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_651fea96985c43509e50db64",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f409f3dcd86a4d8196def83c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0666a0571cfb42079d6f0e90",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_4ffba6cc3b6249c8bca802fd",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.21 | 0.1.22 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: src=metadata_description decorator=decorator-not-a-call kwargs={} | PASS: src=metadata_description decorator=tool(min_scope='READ_ONLY', idempotent=True) kwargs={'min_scope': 'READ_ONLY', 'idempotent': True} |\n| c2 | True | here | FAIL: doc_len=99 mentions min_scope=False READ_ONLY=False WRITE_SAFE=False idempotent=False | PASS: doc_len=2809 mentions min_scope=True READ_ONLY=True WRITE_SAFE=True idempotent=True |\n| c3 | True | provider-scripted | FAIL: agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER' | FAIL: agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER' |\n| c4 | False | provider-scripted | FAIL: agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER' | FAIL: agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER' |\n| c5 | False | provider-scripted | FAIL: codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/ | FAIL: codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/ |"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-1133-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-1133-a2",
+        "run_id": "26ef4a851b95483f91abaab4c8fab998",
+        "thread_id": "tallyman-issue-1133-a2:8581dbddb1ea46599eb0241fe9596894",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 146661,
+          "output_tokens": 47919,
+          "cache_read_tokens": 99584,
+          "llm_calls": 9,
+          "tool_calls": 13,
+          "tool_errors": 0,
+          "duration_ms": 369396
+        },
+        "reply": "openminion: Policy confirmation required.\ntally_trial_run\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+        "stream_events": 73,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "9",
+        "tool_calls_count": "13",
+        "llm_call_counts_by_purpose": "{\"act\": 7, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "146661",
+        "total_output_tokens_used": "47919",
+        "total_tokens_used": "194580",
+        "elapsed_ms": "369396",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "policy_confirmation_prompt"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-1133-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 2173.2,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Policy confirmation required.\ntally_trial_run\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_12984a7d46484654b6cfcc00",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_103e3896e6284af190339908",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_64b34ca2ca264fad93a0c8dd",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ca2caf62e776402d9a3b58a6",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_da206ab10fa84c24b19652dc",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_dec69f323fb64e53a2fe5f38",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_88fa661145d841e5a7ffbcc0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_2988184ae2284f8684684b02",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_461ef151ac0e40e085f8b899",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.26 | dev |\n|---|---|---|---|---|\n| c1 | True | env-missing | FAIL: no published guide text mentioning cortensor session_id is shipped by this release (searched package tree, dist-info, venv root); confirming | FAIL: no published guide text mentioning cortensor session_id is shipped by this release (searched package tree, dist-info, venv root); confirming |\n| c2 | True | env-missing | FAIL: no published guide text mentioning cortensor session_id is shipped by this release; verifying the published guide wording needs its publishe | FAIL: no published guide text mentioning cortensor session_id is shipped by this release; verifying the published guide wording needs its publishe |\n| c3 | False | here | PASS: status=ok | message='Cortensor completion session ids are configured (1)' | dataclass default session_id=1 | result fields={'id': 'provider. | PASS: status=ok | message='Cortensor completion session ids are configured (1)' | dataclass default session_id=1 | result fields={'id': 'provider. |\n| c4 | False | env-missing | FAIL: this release ships no CHANGELOG/release-notes artifact mentioning #1133; the published release notes must be read from the published release | FAIL: this release ships no CHANGELOG/release-notes artifact mentioning #1133; the published release notes must be read from the published release |\n| c5 | False | env-missing | FAIL: live Cortensor session check impossible here: no Cortensor endpoint or credentials, no network beyond 127.0.0.1; the note requires a separat | FAIL: live Cortensor session check impossible here: no Cortensor endpoint or credentials, no network beyond 127.0.0.1; the note requires a separat |\n| c6 | False | here | FAIL: rc=2 |  | FAIL: rc=2 |  |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.26 | dev |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: status=ok message='Cortensor completion session ids are configured (1)' -> unconfigured config reported a configured Cortensor session (orig | FAIL: status=ok message='Cortensor completion session ids are configured (1)' -> unconfigured config reported a configured Cortensor session (orig |\n| c2 | False | here | PASS: dataclass default=1 field default=1 parser default='not introspectable' -> session default unchanged at 1 (no runtime/session-default change | PASS: dataclass default=1 field default=1 parser default='not introspectable' -> session default unchanged at 1 (no runtime/session-default change |\n| c3 | False | here | PASS: unconfigured probe='Cortensor completion session ids are configured (1)' default1_matches_doc=True; explicit ids resolved=['7', '8', '9', '1 | PASS: unconfigured probe='Cortensor completion session ids are configured (1)' default1_matches_doc=True; explicit ids resolved=['7', '8', '9', '1 |\n| c4 | False | here | FAIL: doctor CLI produced no Cortensor/session line (rc=2, output='\\nopenminion: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\ta | FAIL: doctor CLI produced no Cortensor/session line (rc=2, output='\\nopenminion: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\ta |\n| timeout | False | here | FAIL: killed after 600s; 4 checks reported before that | FAIL: killed after 600s; 4 checks reported before that |\n\n0.1.26 exit=-9 stderr tail:\n\n\ndev exit=-9 stderr tail:\n"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.26 | dev |\n|---|---|---|---|---|\n| c1 | True | here | PASS: adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\"se | PASS: adapter.py | default-of-1 explained=True | ordering names=session_ids,dedicated_session_ids,ephemeral_session_ids | request.metadata.get(\"se |\n| c2 | True | here | FAIL: guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not  | FAIL: guide text present (adapter.cpython-312.pyc, adapter.py, client.cpython-312.pyc) but it never states that the doctor session check does not  |\n| c3 | False | here | PASS: id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1 | PASS: id=provider.cortensor.session_id status=ok message='Cortensor completion session ids are configured (1)' dataclass default session_id=1 |\n| c4 | False | here | PASS: RECORD | openminion/modules/memory/consolidation_cli.py,sha256=hJ2oZPzWOH6C50R7-z6JFR6gY0nQsgJL-eUlaqmmmyc,11334 | PASS: RECORD | openminion/modules/session/storage/turn_leases.py,sha256=Nah7Wr0Qt3DzjyfOkgKSYT_XRFyFFrdf9gTh6c0WJX8,11334 |\n| c5 | False | env-missing | FAIL: live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a sepa | FAIL: live Cortensor check impossible here: no Cortensor endpoint/credentials and no network beyond 127.0.0.1; the maintainer note requires a sepa |\n| c6 | False | here | FAIL: rc=2 |  | FAIL: rc=2 |  |"
+    }
+  ]
+}

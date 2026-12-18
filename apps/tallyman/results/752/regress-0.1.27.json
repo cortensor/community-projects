@@ -1,0 +1,79 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "cc1",
+      "claim": "`python -m openminion replay` with no subcommand exits 2, prints a usage line naming replay_command on stderr, keeps stdout empty and raises no AttributeError traceback.",
+      "pass": true,
+      "observed": "cmd='python -m openminion replay' rc=2 stdout=0B stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind,branch} ... || openminion replay: error: the following arguments are required: replay_command' setup=config-init-echo",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "cc2",
+      "claim": "`python -m openminion replay` in an empty HOME is rejected before any config, runtime or task database is constructed: exit 2 with usage and no config/DB file created.",
+      "pass": true,
+      "observed": "cmd='python -m openminion replay' rc=2 stdout=0B files_created=none stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind,branch} ... || openminion replay: error: the following arguments are required: replay_command'",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "cc3",
+      "claim": "`python -m openminion replay --help` still exits 0, lists the subcommands checkpoints/replay/compare/rewind/branch on stdout and writes nothing to stderr.",
+      "pass": true,
+      "observed": "cmd='python -m openminion replay --help' rc=0 stdout=452B subs=5/5 stderr=0B",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "cc4",
+      "claim": "`python -m openminion replay checkpoints` with its required arguments missing still exits 2 with a usage line on stderr and empty stdout.",
+      "pass": true,
+      "observed": "cmd='python -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openminion replay checkpoints [-h] --task-db TASK_DB [--json] task_id || openminion replay checkpoints: error: the following arguments are required: task_id, --tas'",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "cc5",
+      "claim": "The sibling group `python -m openminion sessions` still rejects the bare form with exit 2, a usage line on stderr, empty stdout and no traceback.",
+      "pass": true,
+      "observed": "cmd='python -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessions [-h] ||                            {list,timeline,show,close,set-status,expire,delete,continue}'",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "cc6",
+      "claim": "The supported valid subcommands checkpoints/replay/compare/rewind/branch remain registered on the replay group and a valid invocation is dispatched to the handler rather than rejected by the parser.",
+      "pass": true,
+      "observed": "sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True)",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "cc7",
+      "claim": "The clean installation is the published distribution rather than a source checkout: the import path resolves inside site-packages and the Python version, OS and installed version are recorded.",
+      "pass": true,
+      "observed": "dist=openminion==0.1.27 py=3.12.11 os=Windows import=.../site-packages/openminion/__init__.py site-pkgs=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "cc8",
+      "claim": "The installed published release contains the merge: its cli/commands/replay.py registers the group subparsers with add_subparsers(dest='replay_command', required=True) and the installed version is 0.1.23 or newer.",
+      "pass": true,
+      "observed": "openminion==0.1.27 replay.py: add_subparsers(dest=\"replay_command\", required=True)",
+      "bug_specific": true,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 15.7,
+  "stdout_tail": "CHECK {\"id\": \"cc1\", \"claim\": \"`python -m openminion replay` with no subcommand exits 2, prints a usage line naming replay_command on stderr, keeps stdout empty and raises no AttributeError traceback.\", \"pass\": true, \"observed\": \"cmd='python -m openminion replay' rc=2 stdout=0B stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind,branch} ... || openminion replay: error: the following arguments are required: replay_command' setup=config-init-echo\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"cc2\", \"claim\": \"`python -m openminion replay` in an empty HOME is rejected before any config, runtime or task database is constructed: exit 2 with usage and no config/DB file created.\", \"pass\": true, \"observed\": \"cmd='python -m openminion replay' rc=2 stdout=0B files_created=none stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind,branch} ... || openminion replay: error: the following arguments are required: replay_command'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"cc3\", \"claim\": \"`python -m openminion replay --help` still exits 0, lists the subcommands checkpoints/replay/compare/rewind/branch on stdout and writes nothing to stderr.\", \"pass\": true, \"observed\": \"cmd='python -m openminion replay --help' rc=0 stdout=452B subs=5/5 stderr=0B\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"cc4\", \"claim\": \"`python -m openminion replay checkpoints` with its required arguments missing still exits 2 with a usage line on stderr and empty stdout.\", \"pass\": true, \"observed\": \"cmd='python -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openminion replay checkpoints [-h] --task-db TASK_DB [--json] task_id || openminion replay checkpoints: error: the following arguments are required: task_id, --tas'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"cc5\", \"claim\": \"The sibling group `python -m openminion sessions` still rejects the bare form with exit 2, a usage line on stderr, empty stdout and no traceback.\", \"pass\": true, \"observed\": \"cmd='python -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessions [-h] ||                            {list,timeline,show,close,set-status,expire,delete,continue}'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"cc6\", \"claim\": \"The supported valid subcommands checkpoints/replay/compare/rewind/branch remain registered on the replay group and a valid invocation is dispatched to the handler rather than rejected by the parser.\", \"pass\": true, \"observed\": \"sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"cc7\", \"claim\": \"The clean installation is the published distribution rather than a source checkout: the import path resolves inside site-packages and the Python version, OS and installed version are recorded.\", \"pass\": true, \"observed\": \"dist=openminion==0.1.27 py=3.12.11 os=Windows import=.../site-packages/openminion/__init__.py site-pkgs=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"cc8\", \"claim\": \"The installed published release contains the merge: its cli/commands/replay.py registers the group subparsers with add_subparsers(dest='replay_command', required=True) and the installed version is 0.1.23 or newer.\", \"pass\": true, \"observed\": \"openminion==0.1.27 replay.py: add_subparsers(dest=\\\"replay_command\\\", required=True)\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}

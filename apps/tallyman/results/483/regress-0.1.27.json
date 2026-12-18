@@ -1,0 +1,95 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "segments_to_messages emits the memory and self_awareness system blocks BEFORE the user turn_input block.",
+      "pass": true,
+      "observed": "mem=2 self=1 user=3",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "The context-to-LLM request schema accepts block_kind 'memory' and 'self_awareness'.",
+      "pass": true,
+      "observed": "missing=[]",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "Memory and self-awareness blocks carry the system role while turn_input stays the user role.",
+      "pass": true,
+      "observed": "mem=system self=system user=user",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "Memory refs and cache-invalidation provenance survive context rendering.",
+      "pass": true,
+      "observed": "refs=True cache_meta=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "The neighbour case without optional memory/self_awareness blocks still renders prefix then user turn.",
+      "pass": true,
+      "observed": "n=2 order=['prefix', 'user'] roles=['system', 'user']",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c6",
+      "claim": "Context budget accounting covers the memory and self_awareness buckets and keeps them ahead of turn_input.",
+      "pass": true,
+      "observed": "self_cov=True mem_cov=True order=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "The installed published package is the release carrying the fix (version and fixed source recorded).",
+      "pass": true,
+      "observed": "v=0.1.27 kinds_ok=True src_ok=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c8",
+      "claim": "The context-to-request layer accepts the rendered memory/self_awareness blocks and keeps their cache provenance.",
+      "pass": true,
+      "observed": "memory=1 self=1 cache_eligible=True seg_ids=['seg-mem']",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "An actual Agent run over more than one turn sends no memory/self-awareness block after the user message.",
+      "pass": true,
+      "observed": "reqs=8 hist=['one', 'two']",
+      "bug_specific": false,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c10",
+      "claim": "Live-provider evidence for memory/self_awareness ordering (needs a real provider credential).",
+      "pass": false,
+      "observed": "no live provider: sandbox has no API keys/endpoint (empty OPENMINION_HOME); all evidence here is controlled loopback via scripted_provider",
+      "bug_specific": false,
+      "scope": "env-missing"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 9.7,
+  "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"segments_to_messages emits the memory and self_awareness system blocks BEFORE the user turn_input block.\", \"pass\": true, \"observed\": \"mem=2 self=1 user=3\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The context-to-LLM request schema accepts block_kind 'memory' and 'self_awareness'.\", \"pass\": true, \"observed\": \"missing=[]\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Memory and self-awareness blocks carry the system role while turn_input stays the user role.\", \"pass\": true, \"observed\": \"mem=system self=system user=user\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Memory refs and cache-invalidation provenance survive context rendering.\", \"pass\": true, \"observed\": \"refs=True cache_meta=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The neighbour case without optional memory/self_awareness blocks still renders prefix then user turn.\", \"pass\": true, \"observed\": \"n=2 order=['prefix', 'user'] roles=['system', 'user']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Context budget accounting covers the memory and self_awareness buckets and keeps them ahead of turn_input.\", \"pass\": true, \"observed\": \"self_cov=True mem_cov=True order=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The installed published package is the release carrying the fix (version and fixed source recorded).\", \"pass\": true, \"observed\": \"v=0.1.27 kinds_ok=True src_ok=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The context-to-request layer accepts the rendered memory/self_awareness blocks and keeps their cache provenance.\", \"pass\": true, \"observed\": \"memory=1 self=1 cache_eligible=True seg_ids=['seg-mem']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"An actual Agent run over more than one turn sends no memory/self-awareness block after the user message.\", \"pass\": true, \"observed\": \"reqs=8 hist=['one', 'two']\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c10\", \"claim\": \"Live-provider evidence for memory/self_awareness ordering (needs a real provider credential).\", \"pass\": false, \"observed\": \"no live provider: sandbox has no API keys/endpoint (empty OPENMINION_HOME); all evidence here is controlled loopback via scripted_provider\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+  "stderr_tail": ""
+}

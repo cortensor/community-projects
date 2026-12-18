@@ -1,0 +1,26 @@
+{
+  "number": 541,
+  "title": "A second Agent.run on the same session does not answer a waiting tool confirmation: it is routed to a new thread",
+  "url": "https://github.com/openminion/openminion/issues/541",
+  "acceptance_note": "Independent published-package acceptance completed on the official PyPI `openminion==0.1.20` wheel (SHA256 `afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19`), Python 3.11.15 / macOS arm64. Imports were guarded to the clean installation at `issue-closure-triage-20261111/venv/lib/python3.11/site-packages/openminion`; no checkout runtime was substituted. \n\nIndependently reran the supplied real-runtime/local-provider acceptance probe: explicit-thread confirmation executes exactly once; stale replies do not execute again; omitted/empty/blank thread routing, positional result compatibility, multiple waiting threads, cross-session/cross-agent isolation, approval/denial, pre-cancelled replies, streamed before/after progress and ordinary SDK calls pass. The matching 0.1.20 published documentation example ran successfully and its bytes were verified against the release tag. Installed strict consumer typing passed; invalid message/thread-id types produced exactly the expected two errors.\n\nThe historical probe had 15 passing checks and three stale harness assumptions on 0.1.20: its hardcoded 0.1.17 whole-document hash and two new-on-settled-thread replies missing the now-required model-authored task_update. Those original results are retained. The current tag document identity was checked independently, and two targeted current-protocol controls supplied a valid explicit replacement delta and passed the same callback allow/deny and exact-handler assertions. No runtime validation was relaxed.\n\nPublished #541 acceptance is complete; closing as completed. Thanks @AliceMessi for the focused SDK correction and detailed probe/evidence. This is installed scripted-loopback evidence, not live-provider proof. The separate #527 approval/cancellation race and #524 capture semantics are not certified by this closure.",
+  "merged_prs": [
+    {
+      "number": 534,
+      "merge_sha": "fd273a393fbe02ab1d08a940367fcff78c9d659b",
+      "first_release": "0.1.17"
+    },
+    {
+      "number": 546,
+      "merge_sha": "e459ed6b0d0f58cef2981f95f1616372ce6507c6",
+      "first_release": "0.1.17"
+    },
+    {
+      "number": 545,
+      "merge_sha": "6119be2a869d63618a9e47efc286a6ea4b74e3fd",
+      "first_release": "0.1.17"
+    }
+  ],
+  "r_prev": "0.1.16",
+  "r_fix": "0.1.17",
+  "not_shipped_reason": null
+}

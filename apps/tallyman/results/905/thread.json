@@ -1,0 +1,19 @@
+{
+  "number": 905,
+  "title": "brain: fail closed when the closure judge raises",
+  "url": "https://github.com/openminion/openminion/issues/905",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:brain",
+    "status:awaiting-release"
+  ],
+  "body": "## Problem\n\n`ActLoopFinalizationMixin._finalize_success` catches every exception from `ctx.evaluate_turn_closure()` and `ctx.apply_closure_judgment()`, sets `judgment = None` and `disposition = \"\"`, then continues. Unless the typed-finalization contract is also missing, the turn reaches `ctx.respond(..., status=BRAIN_STATE_DONE)` and returns with `judgment=None`: the closure gate failed open and the turn passes without a verdict.\n\nThe blocked-outcome path (`_maybe_close_from_blocked_outcome`) has the same catch and returns `(None, blocked_action)` without marking the blocked action as unverified.\n\n## Desired behavior\n\nClosure must fail closed. On an exception from the closure judge:\n\n- mark the turn `closure.verdict=unverified` (bounded action output and telemetry payload);\n- stop the turn with a typed `act_closure_unverified` error, or retry the judge before doing so;\n- never return `BRAIN_STATE_DONE` with a missing verdict;\n- for a blocked outcome, keep the blocked/waiting-user result and attach the same unverified marker.\n\n## Acceptance criteria\n\n- A closure-judge exception on the success path returns a non-done error with `act_closure_unverified` and `closure.verdict=unverified`.\n- A closure-judge exception on a blocked outcome keeps the blocked/waiting-user result and carries `closure.verdict=unverified`.\n- The failure is visible in the action outputs without leaking the full judge exception into the user-facing summary.\n- Tests use a real adaptive execute or `_result_from_outcome` path with a raising closure service.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-01T08:09:24Z",
+      "body": "Merged #906 into dev as d1a02064c329537575dbd3c89cecfce21da29904 from faust-dark's exact25b2f111 head. Reviewed/tested/landed tree236dbee89c68ecaeff22338d7429009c4d7c947d and both parents/containment verified.149 focused passes/one existing xfail, critical561/4 existing skips, quality gates and all18 exact-head hosted checks qualified; actual relevant logs inspected. Contributor branch/fork retained.\n\nKeep this issue OPEN awaiting release. Published acceptance must identify the package/version containing the fix and verify: successful closure still completes; evaluate/apply failure yields unverified structured act_closure_unverified without raw exception text; an already blocked outcome stays blocked with its original error; earlier tool side effects are not retried automatically. Source/loopback evidence above is not an installed-package or live-provider claim.\n"
+    }
+  ]
+}

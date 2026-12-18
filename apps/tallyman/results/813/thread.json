@@ -1,0 +1,24 @@
+{
+  "number": 813,
+  "title": "tool: add file.mkdir and file.copy to the file family",
+  "url": "https://github.com/openminion/openminion/issues/813",
+  "state": "OPEN",
+  "labels": [
+    "enhancement",
+    "area:tools",
+    "status:awaiting-release"
+  ],
+  "body": "**Gap.** The file family ships `file.list_dir`, `file.read`, `file.read_range`, `file.write`, `file.find`, `file.search`, `file.edit` and `file.trash`. There is no tool that creates a directory, and none that copies a file. Workspace setup therefore needs `file.write` to a path whose parents it happens to create, or `exec.run`, and copying a file means reading it and writing the contents back through the model.\n\n**Proposal, one bounded slice.**\n\n- `file.mkdir(path, parents=false)`, creates one directory; with `parents` it creates missing parents. Returns `created: true` when it created the directory and `false` when the directory already exists. A non-directory at the path is `INVALID_ARGUMENT`, a missing parent without `parents` is `NOT_FOUND`.\n- `file.copy(source, destination, overwrite=false)`, copies one file's contents to `destination`, creating its parent directories as `file.write` already does; an existing destination without `overwrite` is `PRECONDITION_FAILED`; a directory as source or destination is `INVALID_ARGUMENT`. Returns `bytes` copied.\n\nBoth are `WRITE_SAFE`, blocked under read-only mode, resolved through the existing `resolve_path` containment (`source` as a read, `destination` as a write), and rejected by the memory backend with an explicit reason the way `file.trash` is. Both resolve through the shared path policy before the backend, so a symlinked source is followed to its target; there is no separate symlink policy here, only the existing containment. No recursive directory copy, no metadata preservation, no overwrite-by-default: those are separate decisions.\n\n**Why this shape.** `file.write` already creates parent directories, so `mkdir` exists for the case it cannot express, an empty directory or a tree with no file to write. `file.copy` is the same kind of wrapper and keeps bytes on the machine instead of round-tripping content through the model.\n\n**Validation plan.** Handler controls for create/exists/wrong-type/missing-parent, copy/refuse-existing/overwrite/directory-neighbour/parent-creation, the memory-backend rejection, and the registrar manifest listing both tools; plus the existing file and coding-mode suites, which must stay unchanged because the frozen coding allowlist does not gain either name.\n\n\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-21T10:20:06Z",
+      "body": "Delivered to dev via #814: exact contributor head `2ee7588b78bc87e180195ead9492767bbfe4df77`, merge `481aea5b03e8fd4966edf3bb45a1d53bf987edc0`, verified tested/landed tree `9381b5a37a6810c8fbb643dfe3dd258b40f291e3` and both parents/containment. Thanks @faust-dark. Fresh integration focused controls, critical559/4 existing skips, repository Ruff check/format, make lint and all18 exact-head hosted checks passed; seven actual relevant hosted logs were independently verified. No installed-package or live-provider claim.\n\nKeeping this issue OPEN awaiting release. Published acceptance must bind the installed version to the delivered source and verify real file.mkdir/file.copy registration and handler execution, independent ToolSpec instances across registries, WRITE_SAFE/read-only refusal before writes, workspace containment, exclusive no-overwrite behavior, explicit overwrite and unsupported memory-backend refusal. Preserve failure, permission, replay and cleanup neighbors. Contributor implementation credit remains with @faust-dark; wireindevice remains accountable."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-22T12:46:46Z",
+      "body": "Installed-package verification on `openminion==0.1.24`, wheel sha256 `d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff`, isolated venv with no source checkout.\n\nTwo registries produced independent `file.mkdir` specs. `file.mkdir` reported created true then false, `file.copy` moved 7 bytes, an existing destination was refused with `PRECONDITION_FAILED`, `overwrite: true` succeeded, and both names are in `readonly_blocked_tool_names()`.\n"
+    }
+  ]
+}

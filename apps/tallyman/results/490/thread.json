@@ -1,0 +1,44 @@
+{
+  "number": 490,
+  "title": "utility.calculate_expression raises raw Python exceptions for negative powers and complex results",
+  "url": "https://github.com/openminion/openminion/issues/490",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "area:tools",
+    "status:awaiting-release"
+  ],
+  "body": "## Summary\n\nThe safe arithmetic evaluator guards division-by-zero and huge exponents but not negative powers or complex results. Expressions like `0 ** -1` and `(-1) ** 0.5` escape as raw `ZeroDivisionError` / `TypeError` instead of a structured `INVALID_ARGUMENT` error.\n\n## Cause\n\n`src/openminion/tools/utility/plugin.py` `_eval_expression` (~lines 106-119) checks `right == 0` for Div/FloorDiv/Mod and `abs(right) > 64` for Pow, but not Pow with a negative exponent and zero base (`operator.pow(0.0, -1.0)` raises `ZeroDivisionError`) nor complex results (`operator.pow(-1.0, 0.5)` returns a complex, which `math.isfinite()` rejects with `TypeError`).\n\n## Reproduction\n\n```python\n_h_calculate_expression({'expression': '0 ** -1'}, ctx=None)   # ZeroDivisionError\n_h_calculate_expression({'expression': '(-1) ** 0.5'}, ctx=None)  # TypeError\n```\n\n## Expected\n\nA structured `ToolRuntimeError('INVALID_ARGUMENT', ...)` like `1 / 0` and `2 ** 100` produce.\n\n## Actual\n\nRaw `ZeroDivisionError: 0.0 cannot be raised to a negative power` and `TypeError: must be real number, not complex` propagate to the caller.\n\n## Suggested fix\n\nIn the Pow branch reject `right < 0 and left == 0`, and guard `result` with `isinstance(result, complex)` (or catch `TypeError` from `math.isfinite`) and raise `ToolRuntimeError('INVALID_ARGUMENT', ...)`.\n\n## Environment\n\nLinux, Python 3.11, openminion 0.1.14 source.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-10-29T01:36:14Z",
+      "body": "Reviewed against current dev `949e3192`. Independently reproduced: `0 ** -1` raises raw `ZeroDivisionError`; `(-1) ** 0.5` raises raw `TypeError`. The division-by-zero control already gives `ToolRuntimeError`, and `2 ** -1` succeeds. Add the smallest numeric-domain checks in the evaluator so unsupported arithmetic returns the existing `INVALID_ARGUMENT` contract. Preserve valid negative powers and existing exponent limits; do not mask unrelated exceptions.\n\nPlease submit a focused PR against `dev` and let us know your ETA. Include a regression that fails before the fix and relevant unchanged-behavior controls. Keep unrelated changes separate; merge and published-release verification remain separate gates.\n"
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-03T20:24:30Z",
+      "body": "Merged #512 as `6cc308787cfaa67efabd2c07ad5d45f29fc10b8a` after independent current-dev integration and all18 exact-head checks. Keeping this report **OPEN / awaiting-release**.\n\nPublished-release verification\n\n- Record the installed published package version and import path. Through the ordinary registered CLI/SDK tool path, verify `0 ** -1` and `(-1) ** 0.5` return structured `INVALID_ARGUMENT`, without raw `ZeroDivisionError`/`TypeError`.\n- Verify `2 ** -1` remains `0.5`, ordinary supported arithmetic works, and division-by-zero, excessive-exponent and unsupported-syntax restrictions remain intact.\n- No release has been published or installed-package qualification claimed by this merge.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-06T18:41:52Z",
+      "body": "Closing the loop from the code side: `calculate_expression` rejects unsupported arithmetic with a typed error — PR #512, merged 2026-11-03.\n\nfix(utility): reject unsupported arithmetic in calculate_expression\n\nThe evidence for it lives in that PR: the red-first control, the exact suite counts and the merge commit on dev. This report stays open on your side for published-package acceptance, as with the others; I am not treating the merge alone as acceptance."
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-07T17:53:47Z",
+      "body": "Environment for every item below: `openminion 0.1.19` installed from PyPI, import path `/…/rel019-venv/lib/python3.11/site-packages/openminion/__init__.py`, Python 3.11.16, CLI from that venv; no repo source on `PYTHONPATH` (confirmed per run), throwaway `OPENMINION_HOME`.\n\n- `0 ** -1` → `ToolRuntimeError`, code **`INVALID_ARGUMENT`**, message `Division by zero`\n- `(-1) ** 0.5` → `INVALID_ARGUMENT`, message `Expression result is not finite`\n- `2 ** -1` → `{'expression': '2 ** -1', 'result': 0.5}`; `7/2` → `3.5`\n- No raw `ZeroDivisionError`/`TypeError` escapes on any of these; the same holds for `1/0`, `5//0`, `2**65` (exponent too large), `1e308*1e308` (not finite), `1 +` (syntax) and non-numeric literals.\n\n**One checklist item is only half-covered and I am not claiming it.** The checklist says \"through the ordinary registered CLI/SDK tool path\". The SDK path passes as above, but the CLI leg is not exercisable on 0.1.19: `openminion tools list` exposes zero `utility.*` entries, `tools run` returns `tool_exposure_denied / profile_inactive`, and the tool is absent from `DEFAULT_VISIBLE_MODEL_TOOL_IDS` and the shipped exposure profiles — so there is no CLI surface to drive. Marked UNVERIFIED at the CLI boundary rather than inferred from the library result.\n\nNot covered: a live-model turn invoking the tool. Contributor-run evidence; the checklist and retirement stay with you.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-18T14:15:48Z",
+      "body": "Published-package acceptance for the arithmetic guard, on **PyPI openminion 0.1.23**.\n\nEnvironment: `openminion-0.1.23-py3-none-any.whl`, SHA256 `04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa`, fresh venv; `__version__ == \"0.1.23\"`, imported from `…/site-packages/openminion/__init__.py`; Python 3.11.16, Linux 7.2.11-arch1-1 x86_64.\n\nSeam, stated precisely: the family is registered the way the runtime registers it (`openminion.tools.utility.plugin.register(ToolRegistry())`), and each call goes through the runtime's own dispatcher for a registered spec — `execute_tool_spec_call(tool=…, arguments={\"expression\": …}, context=ToolExecutionContext(...))`, which is what performs the args-model validation and turns a `ToolRuntimeError` into a typed result. It is not the `openminion tools run` CLI: that path resolves against an exposure profile, `utility.*` is not in any shipped profile, and `tools list` reports 104 tools without the family, so the CLI route returns `tool_exposure_denied` before reaching the handler.\n\n| expression | `ok` | `error_code` | message / result |\n|---|---|---|---|\n| `0 ** -1` | false | `INVALID_ARGUMENT` | `Division by zero` |\n| `(-1) ** 0.5` | false | `INVALID_ARGUMENT` | `Expression result is not finite` |\n| `2 ** -1` | true | — | `0.5` |\n| `(2 + 3) * 4` | true | — | `20` |\n| `7 // 2` | true | — | `3` |\n| `1 / 0` | false | `INVALID_ARGUMENT` | `Division by zero` |\n| `2 ** 100000` | false | `INVALID_ARGUMENT` | `Exponent is too large` |\n| `__import__('os').getcwd()` | false | `INVALID_ARGUMENT` | `Unsupported expression element` |\n\nBoth originally-crashing forms return the structured code with no raw `ZeroDivisionError` or `TypeError` anywhere in the result payload or the process output; `2 ** -1` stays `0.5`; ordinary arithmetic, floor division, division-by-zero, excessive-exponent and unsupported-syntax restrictions all behave as reported in the fix.\n\nOne neighbouring observation, not a claim about this fix: `-3` evaluates to `-3` (a signed numeric literal), while a unary operator applied to an expression (`-(1 + 2)`) is still rejected as `Unary operator is not allowed` by the same handler. If signed literals were not intended to be accepted, that is a separate question from this report.\n"
+    },
+    {
+      "author": "faust-dark",
+      "created": "2026-11-22T12:46:31Z",
+      "body": "Installed-package verification on `openminion==0.1.24`, wheel sha256 `d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff`, isolated venv with no source checkout.\n\nThrough `execute_tool_spec_call` on the registered `utility.calculate_expression`: `0 ** -1` returned `INVALID_ARGUMENT` with \"Division by zero\", `(-1) ** 0.5` returned `INVALID_ARGUMENT` with \"Expression result is not finite\", `2 ** -1` returned 0.5, and `(2 + 3) * 4` returned 20. No raw exception escaped.\n"
+    }
+  ]
+}

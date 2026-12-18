@@ -1,0 +1,135 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-612-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-612-a2",
+        "run_id": "f2c9da69b183492aac000e76b4d7ac0e",
+        "thread_id": "tallyman-issue-612-a2:426eb577fe244cb080c081e32a3ac8e0",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 258544,
+          "output_tokens": 70859,
+          "cache_read_tokens": 192512,
+          "llm_calls": 12,
+          "tool_calls": 23,
+          "tool_errors": 0,
+          "duration_ms": 326936
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 125,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "12",
+        "tool_calls_count": "23",
+        "llm_call_counts_by_purpose": "{\"act\": 10, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "258544",
+        "total_output_tokens_used": "70859",
+        "total_tokens_used": "329403",
+        "elapsed_ms": "326936",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-612-a3",
+        "run_id": "df42f6297c1246d89e3a884bf4c65704",
+        "thread_id": "tallyman-issue-612-a3:4bf88249b5ea48b197ed3f19a432aaaf",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 31357,
+          "output_tokens": 7086,
+          "cache_read_tokens": 5760,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 38607
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "31357",
+        "total_output_tokens_used": "7086",
+        "total_tokens_used": "38443",
+        "elapsed_ms": "38607",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1267.3,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_026b574976d241b5ac6b5a16",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ee28f4a608ce41f3b5808e5f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_efc842de1e7447ba924a89c1",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_18bf8319a43640e8939bba6b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_5adb062034524dc8b13602f3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_1913afd5644e46e3b295ac2b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_2047382f07a2448992e7d313",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0b0c74ac57f74490806ebc74",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: version=0.1.24 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py | PASS: version=0.1.25 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py |\n| c1 | True | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c2 | True | here | PASS: ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"A | PASS: ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"A |\n| c3 | False | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c4 | True | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c5 | True | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c6 | True | here | FAIL: no awaitable brain entry point exposed by the published package to cancel | FAIL: no awaitable brain entry point exposed by the published package to cancel |\n| c7 | True | here | FAIL: no awaitable brain entry point exposed by the published package to time out | FAIL: no awaitable brain entry point exposed by the published package to time out |\n| c8 | True | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c9 | True | here | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' | FAIL: EXC AttributeError: 'ToolExecutionContext' object has no attribute 'tool_call_id' |\n| c10 | False | here | FAIL: no permission denial reachable: kwarg=EXC AttributeError | meta=EXC AttributeError | meta2=EXC AttributeError | FAIL: no permission denial reachable: kwarg=EXC AttributeError | meta=EXC AttributeError | meta2=EXC AttributeError |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: version=0.1.24 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py | PASS: version=0.1.25 import_path=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py |\n| c_api1 | False | here | PASS: run_tool_spec(*, spec: openminion.modules.tool.registry.catalog.ToolSpec, validated_args: dict[str, typing.Any], context: openminion.modules | PASS: run_tool_spec(*, spec: openminion.modules.tool.registry.catalog.ToolSpec, validated_args: dict[str, typing.Any], context: openminion.modules |\n| c_api2 | False | here | PASS: module_fns=cast,raise_if_cancelled,resolve_environment_config,get_logger,preferred_artifact_ref,emit_tool_execution_event,ensure_tool_sideca | PASS: module_fns=cast,raise_if_cancelled,run_async_compat,resolve_environment_config,get_logger,preferred_artifact_ref,emit_tool_execution_event,e |\n| c_api3 | False | here | PASS: ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_a | PASS: ctx_cls=RuntimeContext fields=policy,workspace,run_root,scope,confirm,env,repositories,logs,artifacts,safety_adapter,policy_adapter,policy_a |\n| c1 | True | here | FAIL: calls=0 token_in=False coroutine_leak=True via=plain body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": | PASS: calls=1 token_in=True coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TO |\n| c2 | False | here | PASS: ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"A | PASS: ok=True calls=1 coroutine_leak=False body={\"content\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SHARED\\\"}\", \"data\": {\"marker\": \"A |\n| c3 | False | here | PASS: calls=1 coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"SYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SYNC\\\"}\", \" | PASS: calls=1 coroutine_leak=False via=plain body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"SYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-SYNC\\\"}\", \" |\n| c4 | True | here | FAIL: no_running_loop=True coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine | PASS: no_running_loop=True coroutine_leak=False body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-NOLOOP\\ |\n| c5 | True | here | FAIL: coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<coroutine object async_fast at | PASS: coroutine_leak=False body={\"status\": \"success\", \"summary\": \"{\\\"marker\\\": \\\"ASYNC_RESOLVED\\\", \\\"token\\\": \\\"TOKEN-LOOP\\\"}\", \"outputs\": {\"marke |\n| c6 | True | here | FAIL: EXC ValueError: too many values to unpack (expected 2) | FAIL: EXC ValueError: too many values to unpack (expected 2) |\n| c7 | True | here | FAIL: no deadline variant interrupted the await: deadline=1797308399.4234984 elapsed=0.00 finally=False err= | deadline=698059.9 elapsed=0.00 fina | FAIL: no deadline variant interrupted the await: deadline=1797308399.529983 elapsed=2.02 finally=True err= | deadline=698059.993 elapsed=2.00 fina |\n| c8 | True | here | FAIL: error_text=False calls=0 coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<corou | FAIL: error_text=False calls=1 coroutine_leak=False body={\"status\": \"error\", \"summary\": \"Tool execution failed\", \"outputs\": {}, \"artifact_refs\": [ |\n| c9 | True | here | FAIL: error_text=False calls=0 coroutine_leak=True body={\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"<corou | FAIL: error_text=False calls=5 coroutine_leak=False body=EXC ToolRuntimeError: TOOL_RUNTIME |\n| c10 | False | here | FAIL: no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:all | FAIL: no permission denial reachable: allowlist=[]=EXC TypeError | meta:tool_allowlist=EXC TypeError | meta:allowed_tools=EXC TypeError | meta:all |"
+    }
+  ]
+}

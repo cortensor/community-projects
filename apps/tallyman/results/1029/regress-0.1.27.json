@@ -1,0 +1,143 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c0",
+      "claim": "The installed openminion artifact/version backing the session timeline is identified.",
+      "pass": true,
+      "observed": "openminion==0.1.27 timeline=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\cli\\presentation\\session_timeline.py",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c1",
+      "claim": "A durable approval.requested session event is projected as kind=approval with actor=policy, status=pending and the bounded tool_name.",
+      "pass": true,
+      "observed": "k=approval a=policy s=pending tool=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "A durable approval.resolved session event is projected as kind=approval with status=applied and the recorded decision.",
+      "pass": true,
+      "observed": "k=approval s=applied dec=True tool=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "Durable approval events project the canonical labels pending, applied, denied, expired and cancelled.",
+      "pass": true,
+      "observed": "entries=5 statuses=['pending', 'applied', 'denied', 'expired', 'cancelled']",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "Durable approval timeline entries carry the canonical approval event ids and keep requested before resolved in timeline order.",
+      "pass": true,
+      "observed": "req_id=approval:apr-1:requested@1 res_id=approval:apr-1:resolved@3 ordered=True asc=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "A legacy policy_confirmation_prompt event still projects as kind=approval next to the durable approval events.",
+      "pass": true,
+      "observed": "legacy kind=approval",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c6",
+      "claim": "An unrelated session event still projects as kind=event next to the durable approval events.",
+      "pass": true,
+      "observed": "unrelated kind=event",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "In a mixed session the unrelated, durable and legacy neighbours project in order as event, approval, approval, approval.",
+      "pass": true,
+      "observed": "kinds=['event', 'approval', 'approval', 'approval']",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c8",
+      "claim": "The rendered session timeline text shows the durable approval entries in the approval kind column with the canonical outcome labels and a pending-approval marker.",
+      "pass": true,
+      "observed": "via=render_timeline(entries=..) kind_approval_lines=5 outcome_labels=['applied', 'denied', 'expired', 'cancelled'] pending_marker='requested' tool=True pending_label_in_text=False",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "The rendered session timeline text contains no raw consent preview and no raw tool arguments.",
+      "pass": true,
+      "observed": "via=render_timeline(entries=..) leaks=[] len=194",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c10",
+      "claim": "The session timeline JSON payload path reports the durable approval event as kind=approval with status=pending and its canonical event id.",
+      "pass": true,
+      "observed": "via=timeline_payload timeline_payload(entries=..) entries=1 approval_pending=True id_match=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c11",
+      "claim": "The session timeline JSON payload path contains no raw consent preview and no raw tool arguments.",
+      "pass": true,
+      "observed": "via=timeline_payload timeline_payload(entries=..) leaks=[]",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c12",
+      "claim": "The literal reproduction from the issue report projects the durable approval.requested event as kind=approval with status=pending.",
+      "pass": true,
+      "observed": "literal: k=approval s=pending",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c13",
+      "claim": "The durable approval entry summary exposes the bounded tool_name and never carries the raw consent preview or raw tool arguments.",
+      "pass": true,
+      "observed": "tool_in_summary=True leaks=[]",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c14",
+      "claim": "Durable approval entries are recorded as approval facts and are never projected as tool execution.",
+      "pass": true,
+      "observed": "kinds=['approval', 'event'] execution_words=[]",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c15",
+      "claim": "The canonical durable approval event constants in the installed package match the approval.requested/approval.resolved event types used by the timeline.",
+      "pass": true,
+      "observed": "APPROVAL_EVENT_REQUESTED=approval.requested APPROVAL_EVENT_RESOLVED=approval.resolved",
+      "bug_specific": false,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 2.5,
+  "stdout_tail": " \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A durable approval.resolved session event is projected as kind=approval with status=applied and the recorded decision.\", \"pass\": true, \"observed\": \"k=approval s=applied dec=True tool=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Durable approval events project the canonical labels pending, applied, denied, expired and cancelled.\", \"pass\": true, \"observed\": \"entries=5 statuses=['pending', 'applied', 'denied', 'expired', 'cancelled']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Durable approval timeline entries carry the canonical approval event ids and keep requested before resolved in timeline order.\", \"pass\": true, \"observed\": \"req_id=approval:apr-1:requested@1 res_id=approval:apr-1:resolved@3 ordered=True asc=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A legacy policy_confirmation_prompt event still projects as kind=approval next to the durable approval events.\", \"pass\": true, \"observed\": \"legacy kind=approval\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An unrelated session event still projects as kind=event next to the durable approval events.\", \"pass\": true, \"observed\": \"unrelated kind=event\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"In a mixed session the unrelated, durable and legacy neighbours project in order as event, approval, approval, approval.\", \"pass\": true, \"observed\": \"kinds=['event', 'approval', 'approval', 'approval']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The rendered session timeline text shows the durable approval entries in the approval kind column with the canonical outcome labels and a pending-approval marker.\", \"pass\": true, \"observed\": \"via=render_timeline(entries=..) kind_approval_lines=5 outcome_labels=['applied', 'denied', 'expired', 'cancelled'] pending_marker='requested' tool=True pending_label_in_text=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The rendered session timeline text contains no raw consent preview and no raw tool arguments.\", \"pass\": true, \"observed\": \"via=render_timeline(entries=..) leaks=[] len=194\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The session timeline JSON payload path reports the durable approval event as kind=approval with status=pending and its canonical event id.\", \"pass\": true, \"observed\": \"via=timeline_payload timeline_payload(entries=..) entries=1 approval_pending=True id_match=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The session timeline JSON payload path contains no raw consent preview and no raw tool arguments.\", \"pass\": true, \"observed\": \"via=timeline_payload timeline_payload(entries=..) leaks=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"The literal reproduction from the issue report projects the durable approval.requested event as kind=approval with status=pending.\", \"pass\": true, \"observed\": \"literal: k=approval s=pending\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The durable approval entry summary exposes the bounded tool_name and never carries the raw consent preview or raw tool arguments.\", \"pass\": true, \"observed\": \"tool_in_summary=True leaks=[]\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"Durable approval entries are recorded as approval facts and are never projected as tool execution.\", \"pass\": true, \"observed\": \"kinds=['approval', 'event'] execution_words=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"The canonical durable approval event constants in the installed package match the approval.requested/approval.resolved event types used by the timeline.\", \"pass\": true, \"observed\": \"APPROVAL_EVENT_REQUESTED=approval.requested APPROVAL_EVENT_RESOLVED=approval.resolved\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}

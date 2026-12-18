@@ -1,0 +1,254 @@
+{
+  "issue": 805,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.24 and passes on 0.1.25: In a fresh standalone layout memctl derives its default memory configuration and store instead of aborting with FileNotFoundError for memory.yaml.",
+    "c2 fails on 0.1.24 and passes on 0.1.25: The standalone default store path is derived from the layout (same relative path in two different fresh HOMEs), not hard-coded.",
+    "c3 fails on 0.1.24 and passes on 0.1.25: The memory config API load_config() with no explicit path and no MEMCTL_CONFIG derives a default sqlite store in a fresh layout.",
+    "partial: c12 not verifiable here (A db override retains precedence over a present config: only the overridden database is created.)",
+    "unconfirmed: c10, c11 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "In a fresh standalone layout memctl derives its default memory configuration and store instead of aborting with FileNotFoundError for memory.yaml.",
+        "pass": false,
+        "observed": "rc=1 db=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallym",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The standalone default store path is derived from the layout (same relative path in two different fresh HOMEs), not hard-coded.",
+        "pass": false,
+        "observed": "no database created under c2_home_a rc=1 out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.ca",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The memory config API load_config() with no explicit path and no MEMCTL_CONFIG derives a default sqlite store in a fresh layout.",
+        "pass": false,
+        "observed": "load_config() raised FileNotFoundError: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2dr0hb8s\\c3_home\\memory.yaml",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "With OPENMINION_HOME set, memctl derives the default store under that root instead of demanding memory.yaml.",
+        "pass": false,
+        "observed": "rc=1 db=[] under_openminion_home=[] markers=['config file not found', 'FileNotFoundError']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "With only OPENMINION_DATA_ROOT set, memctl derives the default store under the data root and creates nothing under HOME.",
+        "pass": false,
+        "observed": "rc=1 data_root_dbs=[] home_dbs=[] markers=['config file not found', 'FileNotFoundError']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "An explicitly named config file that does not exist still raises FileNotFoundError instead of silently using defaults.",
+        "pass": true,
+        "observed": "FileNotFoundError as required: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2dr0hb8s\\c6_home\\absent-memory.yaml",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A MEMCTL_CONFIG path that does not exist still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.ca",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A malformed config file still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs\\om",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A config with dangling defaults (missing memctl section) still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs\\om",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A config whose store path dangles still fails and creates no database.",
+        "pass": false,
+        "observed": "no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A present config retains precedence: its store is used and the default store is not created.",
+        "pass": false,
+        "observed": "no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A db override retains precedence over a present config: only the overridden database is created.",
+        "pass": false,
+        "observed": "env-missing: memctl --help exposes no --db option in this release",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c13",
+        "claim": "The release records its package version, the selected roots and sqlite backend, and leaves no stray database outside the scenario roots.",
+        "pass": true,
+        "observed": "version=0.1.24 backend=None sqlite_path=None home=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2dr0hb8s\\c13_home data_root=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_2dr0hb8s\\c13_data cleanup=True stray_db=[]",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 23.0,
+    "stdout_tail": "──┐ │ C:\\\\Users\\\\egori\\\\.ca\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The memory config API load_config() with no explicit path and no MEMCTL_CONFIG derives a default sqlite store in a fresh layout.\", \"pass\": false, \"observed\": \"load_config() raised FileNotFoundError: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_2dr0hb8s\\\\c3_home\\\\memory.yaml\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"With OPENMINION_HOME set, memctl derives the default store under that root instead of demanding memory.yaml.\", \"pass\": false, \"observed\": \"rc=1 db=[] under_openminion_home=[] markers=['config file not found', 'FileNotFoundError']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"With only OPENMINION_DATA_ROOT set, memctl derives the default store under the data root and creates nothing under HOME.\", \"pass\": false, \"observed\": \"rc=1 data_root_dbs=[] home_dbs=[] markers=['config file not found', 'FileNotFoundError']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An explicitly named config file that does not exist still raises FileNotFoundError instead of silently using defaults.\", \"pass\": true, \"observed\": \"FileNotFoundError as required: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_2dr0hb8s\\\\c6_home\\\\absent-memory.yaml\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A MEMCTL_CONFIG path that does not exist still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.ca\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A malformed config file still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A config with dangling defaults (missing memctl section) still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A config whose store path dangles still fails and creates no database.\", \"pass\": false, \"observed\": \"no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A present config retains precedence: its store is used and the default store is not created.\", \"pass\": false, \"observed\": \"no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A db override retains precedence over a present config: only the overridden database is created.\", \"pass\": false, \"observed\": \"env-missing: memctl --help exposes no --db option in this release\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The release records its package version, the selected roots and sqlite backend, and leaves no stray database outside the scenario roots.\", \"pass\": true, \"observed\": \"version=0.1.24 backend=None sqlite_path=None home=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_2dr0hb8s\\\\c13_home data_root=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_2dr0hb8s\\\\c13_data cleanup=True stray_db=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "In a fresh standalone layout memctl derives its default memory configuration and store instead of aborting with FileNotFoundError for memory.yaml.",
+        "pass": true,
+        "observed": "rc=0 db=['.memctl\\\\memory.db'] markers=[] out=Scope: all Active records: 0 Soft-deleted records: 0 Supersession chains: 0 (max depth 0) Per-type counts:   n",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The standalone default store path is derived from the layout (same relative path in two different fresh HOMEs), not hard-coded.",
+        "pass": true,
+        "observed": "relative store paths across two fresh HOMEs: ['.memctl\\\\memory.db', '.memctl\\\\memory.db']",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The memory config API load_config() with no explicit path and no MEMCTL_CONFIG derives a default sqlite store in a fresh layout.",
+        "pass": true,
+        "observed": "backend=sqlite sqlite_path=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_65ezl6o1\\c3_home\\.memctl\\memory.db",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "With OPENMINION_HOME set, memctl derives the default store under that root instead of demanding memory.yaml.",
+        "pass": true,
+        "observed": "rc=0 db=['.openminion\\\\.openminion\\\\memory\\\\memory.db'] under_openminion_home=['.openminion\\\\.openminion\\\\memory\\\\memory.db'] markers=[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "With only OPENMINION_DATA_ROOT set, memctl derives the default store under the data root and creates nothing under HOME.",
+        "pass": true,
+        "observed": "rc=0 data_root_dbs=['memory\\\\memory.db'] home_dbs=[] markers=[]",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "An explicitly named config file that does not exist still raises FileNotFoundError instead of silently using defaults.",
+        "pass": true,
+        "observed": "FileNotFoundError as required: config file not found: C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_65ezl6o1\\c6_home\\absent-memory.yaml",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A MEMCTL_CONFIG path that does not exist still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.ca",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "A malformed config file still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs\\om",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A config with dangling defaults (missing memctl section) still fails and creates no database.",
+        "pass": true,
+        "observed": "rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\Users\\egori\\.cache\\tallyman\\envs\\om",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "A config whose store path dangles still fails and creates no database.",
+        "pass": false,
+        "observed": "no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "A present config retains precedence: its store is used and the default store is not created.",
+        "pass": false,
+        "observed": "no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "A db override retains precedence over a present config: only the overridden database is created.",
+        "pass": false,
+        "observed": "env-missing: memctl --help exposes no --db option in this release",
+        "bug_specific": false,
+        "scope": "env-missing"
+      },
+      {
+        "id": "c13",
+        "claim": "The release records its package version, the selected roots and sqlite backend, and leaves no stray database outside the scenario roots.",
+        "pass": true,
+        "observed": "version=0.1.25 backend=sqlite sqlite_path=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_65ezl6o1\\c13_data\\memory\\memory.db home=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_65ezl6o1\\c13_home data_root=C:\\Users\\egori\\AppData\\Local\\Temp\\memctl805_65ezl6o1\\c13_data cleanup=True stray_db=[]",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 25.3,
+    "stdout_tail": "\"claim\": \"The memory config API load_config() with no explicit path and no MEMCTL_CONFIG derives a default sqlite store in a fresh layout.\", \"pass\": true, \"observed\": \"backend=sqlite sqlite_path=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_65ezl6o1\\\\c3_home\\\\.memctl\\\\memory.db\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"With OPENMINION_HOME set, memctl derives the default store under that root instead of demanding memory.yaml.\", \"pass\": true, \"observed\": \"rc=0 db=['.openminion\\\\\\\\.openminion\\\\\\\\memory\\\\\\\\memory.db'] under_openminion_home=['.openminion\\\\\\\\.openminion\\\\\\\\memory\\\\\\\\memory.db'] markers=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"With only OPENMINION_DATA_ROOT set, memctl derives the default store under the data root and creates nothing under HOME.\", \"pass\": true, \"observed\": \"rc=0 data_root_dbs=['memory\\\\\\\\memory.db'] home_dbs=[] markers=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"An explicitly named config file that does not exist still raises FileNotFoundError instead of silently using defaults.\", \"pass\": true, \"observed\": \"FileNotFoundError as required: config file not found: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_65ezl6o1\\\\c6_home\\\\absent-memory.yaml\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A MEMCTL_CONFIG path that does not exist still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] markers=['config file not found', 'FileNotFoundError'] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.ca\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A malformed config file still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A config with dangling defaults (missing memctl section) still fails and creates no database.\", \"pass\": true, \"observed\": \"rc=1 db_created=[] out=┌───────────────────── Traceback (most recent call last) ─────────────────────┐ │ C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A config whose store path dangles still fails and creates no database.\", \"pass\": false, \"observed\": \"no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"A present config retains precedence: its store is used and the default store is not created.\", \"pass\": false, \"observed\": \"no acceptable config could be built: v1/sqlite_path:ConfigError; v1/db_path:ConfigError; v1/path:ConfigError; v1/database:ConfigError; v1/sqlite:ConfigError; v1/sqlite:ConfigError; v2/sqlite_path:ConfigError; v2/db_path:ConfigError\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A db override retains precedence over a present config: only the overridden database is created.\", \"pass\": false, \"observed\": \"env-missing: memctl --help exposes no --db option in this release\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c13\", \"claim\": \"The release records its package version, the selected roots and sqlite backend, and leaves no stray database outside the scenario roots.\", \"pass\": true, \"observed\": \"version=0.1.25 backend=sqlite sqlite_path=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_65ezl6o1\\\\c13_data\\\\memory\\\\memory.db home=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_65ezl6o1\\\\c13_home data_root=C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\memctl805_65ezl6o1\\\\c13_data cleanup=True stray_db=[]\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "52b14873a8d85f8ae62b4dcd13a9a9f1cdd1b8f6ec9d63f61eb0b5383ead3896",
+  "decided_at": "2026-12-15T08:45:32+00:00"
+}

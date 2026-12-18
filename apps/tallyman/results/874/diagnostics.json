@@ -1,0 +1,156 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-874-a1",
+        "run_id": "582687760dc3440287ad4b86b553f541",
+        "thread_id": "tallyman-issue-874-a1:3ae2d8a28c2e41fa97101ea713bdb4f1",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 247983,
+          "output_tokens": 62408,
+          "cache_read_tokens": 191488,
+          "llm_calls": 13,
+          "tool_calls": 22,
+          "tool_errors": 0,
+          "duration_ms": 703976
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 126,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "13",
+        "tool_calls_count": "22",
+        "llm_call_counts_by_purpose": "{\"act\": 11, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "247983",
+        "total_output_tokens_used": "62408",
+        "total_tokens_used": "310391",
+        "elapsed_ms": "703976",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-874-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-874-a3",
+        "run_id": "0770e9ff20c149df824d5210bdbbdf04",
+        "thread_id": "tallyman-issue-874-a3:f52557730d3b434cb1f4382faa4da67e",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20684,
+          "output_tokens": 2538,
+          "cache_read_tokens": 7552,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 12239
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20684",
+        "total_output_tokens_used": "2538",
+        "total_tokens_used": "23222",
+        "elapsed_ms": "12239",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1623.6,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_0aee9df9af98428cb54a5ef9",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_72771809bbbd457e8087623b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_be37fae65ca74c6aa3dd4802",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_eb83fe0bdbd74576a95f847d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_dee2d1d2dceb4e2c8d31184e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ca4a8d7fc45c4628a12a4a5f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_1f5e72c5c0ce49d688367a5c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_c8c48edb02e546d6921fbc11",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_02e24ed7865a476e8c438edf",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_ef6df628209a4094b3948959",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_a2c1b0ef8fc540d4af6be706",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: installed openminion==0.1.24 (fix expected first in 0.1.25) | PASS: installed openminion==0.1.25 (fix expected first in 0.1.25) |\n| c1 | True | here | FAIL: omitted default_channel parsed as '' (expected 'console') | PASS: omitted default_channel parsed as 'console' (expected 'console') |\n| c2 | True | here | FAIL: AgentProfileConfig().default_channel == '' (expected 'console') | PASS: AgentProfileConfig().default_channel == 'console' (expected 'console') |\n| c3 | False | here | PASS: explicit console -> 'console'; explicit cli -> 'cli' | PASS: explicit console -> 'console'; explicit cli -> 'cli' |\n| c4 | False | here | PASS: explicit values kept verbatim: ''->''; None->None; False->False; 0->0; []->[]; {}->{} | PASS: explicit values kept verbatim: ''->''; None->None; False->False; 0->0; []->[]; {}->{} |\n| c5 | False | here | PASS: explicit unknown channel kept as 'not-a-registered-channel' | PASS: explicit unknown channel kept as 'not-a-registered-channel' |\n| c6 | True | here | FAIL: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | config=agents.json agent=openminion | PASS: agent 'openminion' run('hi') completed -> AgentRunResult: AgentRunResult(output='openminion: pong', text='openminion: pong', raw={'id': '7ea |\n| c7 | False | here | PASS: explicit empty default_channel refused: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | config=agents.json a | PASS: explicit empty default_channel refused: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | config=agents.json a |\n| c8 | False | here | FAIL: require mode unsigned console -> allowed=True verified=True reason=trusted_channel mode=require (policy via direct-dataclass) | FAIL: require mode unsigned console -> allowed=True verified=True reason=trusted_channel mode=require (policy via direct-dataclass) |\n| c9 | False | here | FAIL: warn mode: empty channel allowed=False reason=invalid_channel; unknown channel allowed=True reason=warn_missing_signature (policy via direct | FAIL: warn mode: empty channel allowed=False reason=invalid_channel; unknown channel allowed=True reason=warn_missing_signature (policy via direct |\n| c10 | False | here | PASS: APIRuntime.from_config_path + close() ok; second close -> no error | PASS: APIRuntime.from_config_path + close() ok; second close -> no error |\n| c11 | False | env-missing | FAIL: env-missing: no Windows host and no live provider endpoint; only the published-package behaviour on this Linux sandbox could be checked here | FAIL: env-missing: no Windows host and no live provider endpoint; only the published-package behaviour on this Linux sandbox could be checked here |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: installed openminion==0.1.24 (fix expected in 0.1.25) | PASS: installed openminion==0.1.25 (fix expected in 0.1.25) |\n| c1 | True | here | FAIL: omitted default_channel -> '' (expected 'console') | PASS: omitted default_channel -> 'console' (expected 'console') |\n| c2 | True | here | FAIL: AgentProfileConfig().default_channel -> '' (expected 'console') | PASS: AgentProfileConfig().default_channel -> 'console' (expected 'console') |\n| c3 | False | here | PASS: explicit console -> 'console'; explicit cli -> 'cli' | PASS: explicit console -> 'console'; explicit cli -> 'cli' |\n| c4 | False | here | PASS: explicit values kept: ''->'' None->None False->False 0->0 []->[] {}->{} | PASS: explicit values kept: ''->'' None->None False->False 0->0 []->[] {}->{} |\n| c5 | False | here | PASS: explicit unknown channel kept as 'not-a-registered-channel' | PASS: explicit unknown channel kept as 'not-a-registered-channel' |\n| c6 | True | here | FAIL: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | agent=openminion | PASS: omitted-channel Agent.run('hi') completed -> AgentRunResult | agent=openminion |\n| c7 | False | here | PASS: explicit '' refused: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | agent=openminion | PASS: explicit '' refused: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | agent=openminion |\n| c8 | False | here | FAIL: require-mode unsigned console: allowed=True verified=True reason=trusted_channel mode=require (policy via cfg) | FAIL: require-mode unsigned console: allowed=True verified=True reason=trusted_channel mode=require (policy via cfg) |\n| c9 | False | here | FAIL: warn mode: empty -> invalid_channel ; unknown -> warn_missing_signature | FAIL: warn mode: empty -> invalid_channel ; unknown -> warn_missing_signature |\n| c10 | False | here | FAIL: APIRuntime resolved default_channel=''; second close ok | agent=openminion | PASS: APIRuntime resolved default_channel='console'; second close ok | agent=openminion |\n| c11 | False | env-missing | FAIL: env-missing: no Windows host and no live provider endpoint available here; only published-package behaviour on this Linux sandbox was checke | FAIL: env-missing: no Windows host and no live provider endpoint available here; only published-package behaviour on this Linux sandbox was checke |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: openminion==0.1.24 | PASS: openminion==0.1.25 |\n| c1 | True | here | FAIL: omitted->'' | PASS: omitted->'console' |\n| c2 | True | here | FAIL: dataclass default='' | PASS: dataclass default='console' |\n| c3 | False | here | PASS: console='console' cli='cli' | PASS: console='console' cli='cli' |\n| c4 | False | here | PASS: kept: ''->'' None->None False->False 0->0 []->[] {}->{} | PASS: kept: ''->'' None->None False->False 0->0 []->[] {}->{} |\n| c5 | False | here | PASS: unknown kept='not-a-registered-channel' | PASS: unknown kept='not-a-registered-channel' |\n| c6 | True | here | FAIL: RuntimeError: authenticity denied (invalid_channel) | agent=openminion | PASS: run('hi') completed, no RuntimeError | agent=openminion |\n| c7 | False | here | PASS: explicit '' refused: RuntimeError | agent=openminion | PASS: explicit '' refused: RuntimeError | agent=openminion |\n| c8 | False | here | FAIL: require console allowed=True reason=trusted_channel | FAIL: require console allowed=True reason=trusted_channel |\n| c9 | False | here | FAIL: warn empty=invalid_channel unknown=warn_missing_signature allowed | FAIL: warn empty=invalid_channel unknown=warn_missing_signature allowed |\n| c10 | False | here | FAIL: APIRuntime channel=''; 2nd close ok | agent=openminion | PASS: APIRuntime channel='console'; 2nd close ok | agent=openminion |\n| c11 | False | env-missing | FAIL: env-missing: no Windows host, no live provider endpoint here | FAIL: env-missing: no Windows host, no live provider endpoint here |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: openminion==0.1.24 | PASS: openminion==0.1.25 |\n| c1 | True | here | FAIL: omitted->'' | PASS: omitted->'console' |\n| c2 | True | here | FAIL: dataclass default='' | PASS: dataclass default='console' |\n| c3 | False | here | PASS: console='console' cli='cli' | PASS: console='console' cli='cli' |\n| c4 | False | here | PASS: kept: ''->'' None->None False->False 0->0 []->[] {}->{} | PASS: kept: ''->'' None->None False->False 0->0 []->[] {}->{} |\n| c5 | False | here | PASS: unknown kept='not-a-registered-channel' | PASS: unknown kept='not-a-registered-channel' |\n| c6 | True | provider-scripted | FAIL: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | PASS: run('hi') completed, no RuntimeError |\n| c7 | False | provider-scripted | PASS: denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn) | PASS: denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn) |\n| c8 | False | provider-scripted | FAIL: denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accept | FAIL: denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accept |\n| c9 | True | provider-scripted | FAIL: RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted) | PASS: run('hi') completed, no RuntimeError | mode NOT applied (top:accepted | agent:accepted) |\n| c10 | True | here | FAIL: APIRuntime channel='' | PASS: APIRuntime channel='console' |\n| c11 | False | here | PASS: APIRuntime close() twice raised no error | PASS: APIRuntime close() twice raised no error |\n| c12 | False | env-missing | FAIL: env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used | FAIL: env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used |"
+    }
+  ]
+}

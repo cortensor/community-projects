@@ -1,0 +1,138 @@
+{
+  "issue": 717,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "s2 fails on 0.1.23 and passes on 0.1.24: A 429 with Retry-After:2 is waited out when a finite deadline permits it."
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "s1",
+        "claim": "Public Agent.run signature.",
+        "pass": true,
+        "observed": "self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s2",
+        "claim": "A 429 with Retry-After:2 is waited out when a finite deadline permits it.",
+        "pass": false,
+        "observed": "gaps=[0.31, 0.06, 0.03] reqs=4 t=6.3 err=None code=None keys",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "s3",
+        "claim": "Without a finite deadline the rate-limit error is preserved without waiting.",
+        "pass": true,
+        "observed": "gaps=[0.31, 0.05, 0.05] reqs=4 t=2.9 err=None code=None keys=[]",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "s4",
+        "claim": "flow._hinted_wait_fits body.",
+        "pass": true,
+        "observed": "_hinted_wait_fits:MISSING",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s5",
+        "claim": "flow._hint_not_before body.",
+        "pass": true,
+        "observed": "_hint_not_before:MISSING",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s6",
+        "claim": "Config schema exposes provider/fallback and timeout fields.",
+        "pass": true,
+        "observed": "keys=['action_policy', 'agents', 'channel_authenticity', 'ch",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 26.8,
+    "stdout_tail": "CHECK {\"id\": \"s1\", \"claim\": \"Public Agent.run signature.\", \"pass\": true, \"observed\": \"self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s2\", \"claim\": \"A 429 with Retry-After:2 is waited out when a finite deadline permits it.\", \"pass\": false, \"observed\": \"gaps=[0.31, 0.06, 0.03] reqs=4 t=6.3 err=None code=None keys\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"s3\", \"claim\": \"Without a finite deadline the rate-limit error is preserved without waiting.\", \"pass\": true, \"observed\": \"gaps=[0.31, 0.05, 0.05] reqs=4 t=2.9 err=None code=None keys=[]\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"s4\", \"claim\": \"flow._hinted_wait_fits body.\", \"pass\": true, \"observed\": \"_hinted_wait_fits:MISSING\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s5\", \"claim\": \"flow._hint_not_before body.\", \"pass\": true, \"observed\": \"_hint_not_before:MISSING\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s6\", \"claim\": \"Config schema exposes provider/fallback and timeout fields.\", \"pass\": true, \"observed\": \"keys=['action_policy', 'agents', 'channel_authenticity', 'ch\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "s1",
+        "claim": "Public Agent.run signature.",
+        "pass": true,
+        "observed": "self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s2",
+        "claim": "A 429 with Retry-After:2 is waited out when a finite deadline permits it.",
+        "pass": true,
+        "observed": "gaps=[2.03, 0.03, 0.06] reqs=4 t=8.0 err=None code=None keys",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "s3",
+        "claim": "Without a finite deadline the rate-limit error is preserved without waiting.",
+        "pass": true,
+        "observed": "gaps=[2.0, 0.05, 0.05] reqs=4 t=4.4 err=None code=None keys=[]",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "s4",
+        "claim": "flow._hinted_wait_fits body.",
+        "pass": true,
+        "observed": "remaining: float = remaining_turn_timeout(math.inf) wait = max(not_be",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s5",
+        "claim": "flow._hint_not_before body.",
+        "pass": true,
+        "observed": "error = response.error if error is None or error.code not i",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "s6",
+        "claim": "Config schema exposes provider/fallback and timeout fields.",
+        "pass": true,
+        "observed": "keys=['action_policy', 'agents', 'channel_authenticity', 'ch",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 30.0,
+    "stdout_tail": "CHECK {\"id\": \"s1\", \"claim\": \"Public Agent.run signature.\", \"pass\": true, \"observed\": \"self,message,session_id,thread_id,timeout_seconds,approval_callback,cancel_event\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s2\", \"claim\": \"A 429 with Retry-After:2 is waited out when a finite deadline permits it.\", \"pass\": true, \"observed\": \"gaps=[2.03, 0.03, 0.06] reqs=4 t=8.0 err=None code=None keys\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"s3\", \"claim\": \"Without a finite deadline the rate-limit error is preserved without waiting.\", \"pass\": true, \"observed\": \"gaps=[2.0, 0.05, 0.05] reqs=4 t=4.4 err=None code=None keys=[]\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"s4\", \"claim\": \"flow._hinted_wait_fits body.\", \"pass\": true, \"observed\": \"remaining: float = remaining_turn_timeout(math.inf) wait = max(not_be\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s5\", \"claim\": \"flow._hint_not_before body.\", \"pass\": true, \"observed\": \"error = response.error if error is None or error.code not i\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"s6\", \"claim\": \"Config schema exposes provider/fallback and timeout fields.\", \"pass\": true, \"observed\": \"keys=['action_policy', 'agents', 'channel_authenticity', 'ch\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "412d011a318342c5a1a2670eba7fa61a244246e2163267fee6d81c424d115f55",
+  "decided_at": "2026-12-14T21:15:29+00:00"
+}

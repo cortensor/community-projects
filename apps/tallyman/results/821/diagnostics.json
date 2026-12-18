@@ -1,0 +1,157 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-821-a1",
+        "run_id": "5faeabc100254c388434795efdb8b9eb",
+        "thread_id": "tallyman-issue-821-a1:4e90c951b90a47f2a478d351b3db5339",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 264766,
+          "output_tokens": 56613,
+          "cache_read_tokens": 203136,
+          "llm_calls": 13,
+          "tool_calls": 22,
+          "tool_errors": 0,
+          "duration_ms": 302942
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 126,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "13",
+        "tool_calls_count": "22",
+        "llm_call_counts_by_purpose": "{\"act\": 11, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "264766",
+        "total_output_tokens_used": "56613",
+        "total_tokens_used": "321379",
+        "elapsed_ms": "302942",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-821-a2",
+        "run_id": "53c55063d39c40729ab91c2bac6a1863",
+        "thread_id": "tallyman-issue-821-a2:373bd4ddb7e941dc8513580dbac0ec74",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 273970,
+          "output_tokens": 92100,
+          "cache_read_tokens": 174336,
+          "llm_calls": 13,
+          "tool_calls": 13,
+          "tool_errors": 0,
+          "duration_ms": 559839
+        },
+        "reply": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn.",
+        "stream_events": 95,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "13",
+        "tool_calls_count": "13",
+        "llm_call_counts_by_purpose": "{\"act\": 10, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "273970",
+        "total_output_tokens_used": "92100",
+        "total_tokens_used": "366070",
+        "elapsed_ms": "559839",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 873.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a8cdd09583b54bb7b2871007",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_0fe1b61514d34c7f9753825c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a78cdd0803974d6a9623ae2d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_0230c19c035b4a9ca50173c3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_5b79497188f74c0c8b4c9f2a",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ad64c7934a564708bec8b4df",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f07f237c6ab5427e8c0b28ca",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_48c2c8f2409a41d1bc3114f0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_923500dcb91d4362ba6dcdb7",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_f670cf2d3b724250b88ad35b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_58d43567e4b4489b96dcf4fb",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed=0.1.23 join_redirect_url=False char_guard=False | PASS: installed=0.1.24 join_redirect_url=True char_guard=True |\n| c2 | True | here | FAIL: http://[::1/resource allow=False -> exception/None; http://[::1/resource allow=True -> exception/None; https://[2001:db8::1/path] allow=Fals | PASS: both malformed IPv6 URLs -> FetchPolicyError(INVALID_URL), no DNS resolution attempted |\n| c3 | True | here | FAIL: https://example.com:abc/path allow=False -> policy_error/SSRF_BLOCKED; https://example.com:abc/path allow=True -> ok/None; https://example.c | PASS: non-numeric/out-of-range/zero ports -> FetchPolicyError(INVALID_URL), never SSRF_BLOCKED, no DNS |\n| c4 | True | here | FAIL: 'http://127.0.0.1:8080/a b' allow=False -> policy_error/SSRF_BLOCKED; 'http://127.0.0.1:8080/a b' allow=True -> ok/None; 'https://example.co | PASS: embedded space/tab/newline/DEL -> FetchPolicyError(INVALID_URL), no DNS resolution attempted |\n| c5 | True | here | FAIL: 'http://[::1/x' allow=False -> exception/None; 'http://[::1/x' allow=True -> exception/None; 'https://example.com:99999/x' allow=False -> er | PASS: core_http provider returns structured error dict with code INVALID_URL for all 7 malformed URLs |\n| c6 | True | here | FAIL: space Location: exception/None InvalidURL: URL can't contain control characters. '/next path' (found at least ' ') | PASS: space Location: refused as INVALID_URL (error_dict) |\n| c7 | True | here | FAIL: tab Location: error_dict/UPSTREAM_ERROR Upstream returned HTTP 404 | PASS: tab Location: refused as INVALID_URL (error_dict) |\n| c8 | True | here | FAIL: malformed IPv6 Location: exception/None ValueError: Invalid IPv6 URL | FAIL: malformed IPv6 Location: exception/None ValueError: Invalid IPv6 URL |\n| c9 | True | here | FAIL: no redirect join guard exposed by the installed package | PASS: redirect join guard rejects space/tab/malformed-IPv6 locations with INVALID_URL |\n| c10 | True | here | FAIL: exception/None; server saw [] | PASS: whitespace URL refused with INVALID_URL before any TCP request reached the server |\n| c11 | False | here | PASS: encoded path (%20) and supported ports 8080/8443 still accepted by the policy | PASS: encoded path (%20) and supported ports 8080/8443 still accepted by the policy |\n| c12 | False | here | PASS: valid encoded-path URL fetched from local server, body 'encoded-ok' returned | PASS: valid encoded-path URL fetched from local server, body 'encoded-ok' returned |\n| c13 | False | here | PASS: valid redirect still followed to /final and body 'done' returned | PASS: valid redirect still followed to /final and body 'done' returned |\n| c14 | False | here | PASS: private hosts still blocked with SSRF_BLOCKED when allow_private_hosts=False | PASS: private hosts still blocked with SSRF_BLOCKED when allow_private_hosts=False |\n| c15 | False | here | PASS: HTTP 404 returned as a structured result (error_dict/UPSTREAM_ERROR), no exception raised | PASS: HTTP 404 returned as a structured result (error_dict/UPSTREAM_ERROR), no exception raised |\n| c16 | False | env-missing | FAIL: no callable fetch tool entry point is exposed by openminion.tools.fetch.plugin | FAIL: no callable fetch tool entry point is exposed by openminion.tools.fetch.plugin |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| v00 | False | here | PASS: version=0.1.23 core=core_http.py policy=policy.py | PASS: version=0.1.24 core=core_http.py policy=policy.py |\n| mapcore | False | here | PASS: {\"urljoin\": [296], \"ValueError\": [67, 181, 186, 191], \"enforce_url_policy\": [22, 76, 80, 267, 275, 297], \"def fetch\": [229], \"_open_once\": [ | PASS: {\"join_redirect_url\": [23, 88, 90, 306], \"ValueError\": [68, 191, 196, 201], \"enforce_url_policy\": [22, 77, 81, 277, 285, 307], \"def fetch\":  |\n| mappol | False | here | PASS: {\"INVALID_URL\": [54, 57], \"ValueError\": [71, 116], \"enforce_url_policy\": [47, 140], \"getaddrinfo\": [81]} | PASS: {\"urljoin\": [60], \"join_redirect_url\": [51, 176], \"INVALID_URL\": [55, 62, 71, 78, 82, 85, 89, 91], \"ValueError\": [61, 77, 88, 105, 151], \"en |\n| k01 | False | here | — | PASS: 17|     ProviderCapabilities,\n18|     ProviderResult,\n19| )\n20| from ..policy import (\n21|     FetchPolicyError as _FetchPolicyError,\n22|    |\n| k02 | False | here | — | PASS: solve_allow_private_hosts,\n25| )\n26| \n27| _REDIRECT_CODES = {301, 302, 303, 307, 308}\n28| _CHARSET_RE = re.compile(r\"charset=([A-Za-z0-9._-] |\n| k03 | False | here | — | PASS: G_RE = re.compile(r\"<[^>]+>\")\n33| _TITLE_RE = re.compile(r\"<title\\b[^>]*>(.*?)</title>\", flags=re.IGNORECASE | re.DOTALL)\n34| _XML_CONTENT_T |\n| k04 | False | here | — | PASS: 82|     except _FetchPolicyError as exc:\n83|         raise _FetchProviderError(\n84|             code=exc.code, message=exc.message, details= |\n| k05 | False | here | — | PASS: hared_join_redirect_url(base_url, location)\n91|     except _FetchPolicyError as exc:\n92|         raise _FetchProviderError(\n93|              |\n| k06 | False | here | — | PASS:  -> str:\n98|     charset_match = _CHARSET_RE.search(str(content_type or \"\"))\n99|     charset = charset_match.group(1).strip() if charset_mat |\n| k07 | False | here | — | PASS: ecode(\"utf-8\", errors=\"replace\")\n104|  |\n| k08 | False | here | — | PASS: 84|             code=exc.code, message=exc.message, details=dict(exc.details)\n85|         ) from exc\n86| \n87| \n88| def _join_redirect_url(ba |\n| k09 | False | here | — | PASS: exc:\n92|         raise _FetchProviderError(\n93|             code=exc.code, message=exc.message, details=dict(exc.details)\n94|         ) from |\n| k10 | False | here | — | PASS:      charset = charset_match.group(1).strip() if charset_match else \"utf-8\"\n100|     try:\n101|         return payload.decode(charset, errors |\n| k11 | False | here | — | PASS: str) -> str: |\n| p12 | False | here | PASS: tps URLs are allowed\", {\"url\": url})\n53|     if not parsed.netloc:\n54|         _fail(\"INVALID_URL\", \"URL must be absolute and include host\", | PASS: 22| \n23| def _fail(code: str, message: str, details: dict[str, Any] | None = None) -> NoReturn:\n24|     raise FetchPolicyError(code=code, me |\n| p13 | False | here | PASS: 126| \n127| def resolve_allow_private_hosts(\n128|     request: dict[str, Any] | None, ctx: Any | None\n129| ) -> bool:\n130|     policy_cfg = e | PASS: _forbidden_ip_impl(ip))\n29| \n30| \n31| def extract_fetch_policy(ctx: Any | None) -> dict[str, Any]: |\n| p14 | False | here | PASS: ool(request.get(\"allow_private_hosts\", False)):\n133|         allow_private_hosts = True\n134|     return allow_private_hosts\n135|  | PASS: 26| \n27| def _is_forbidden_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:\n28|     return bool(_is_forbidden_ip_impl(ip))\n29| |\n| p15 | False | here | — | PASS: olicy\", None)\n35|     raw = getattr(policy, \"raw\", None) |\n| p16 | False | here | — | PASS: 30| \n31| def extract_fetch_policy(ctx: Any | None) -> dict[str, Any]:\n32|     if ctx is None:\n33|         return {}\n34|     policy = getattr |\n| p17 | False | here | — | PASS: et(\"tools\")\n39|     if not isinstance(tools_cfg, dict): |\n| p18 | False | here | — | PASS: 46| \n47| def _has_disallowed_url_chars(value: str) -> bool:\n48|     return any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in value)\n49| \n50|  |\n| p19 | False | here | — | PASS: (normalized):\n54|         _fail(\n55|             \"INVALID_URL\", |\n| p20 | False | here | — | PASS: 50| \n51| def join_redirect_url(base_url: str, location: str) -> str:\n52|     normalized = str(location or \"\").strip()\n53|     if _has_disall |\n| p21 | False | here | — | PASS:          {\"url\": location},\n58|         )\n59|     try: |\n| p22 | False | here | — | PASS: 64| \n65| def enforce_url_policy(\n66|     url: str, *, allow_private_hosts: bool\n67| ) -> urllib.parse.ParseResult:\n68|     normalized = str( |\n| p23 | False | here | — | PASS: hitespace or control characters\",\n73|             {\"url\": url}, |\n| p24 | False | here | — | PASS: 161| \n162| def resolve_allow_private_hosts(\n163|     request: dict[str, Any] | None, ctx: Any | None\n164| ) -> bool:\n165|     policy_cfg = e |\n| p25 | False | here | — | PASS: ool(request.get(\"allow_private_hosts\", False)):\n168|         allow_private_hosts = True\n169|     return allow_private_hosts\n170|  |\n| f26 | False | here | PASS: modules\\brain\\adapters\\recursive\\clients.py:320| def get(self, skill_id: str) -> dict | None: | PASS: base\\channel\\registry.py:14| def get(self, name: str) -> Any: |\n| f27 | False | here | PASS: modules\\brain\\checkpoint\\stores.py:25| def get(self, key: str) -> CheckpointRecord | None: ... | PASS: base\\config\\manager.py:87| def get(self, name: str) -> Any: |\n| f28 | False | here | PASS: modules\\brain\\checkpoint\\stores.py:43| def get(self, key: str) -> CheckpointRecord | None: | PASS: base\\config\\settings.py:68| def get(self, key: str, default: Any = None) -> Any: |\n| f29 | False | here | PASS: modules\\brain\\checkpoint\\stores.py:109| def get(self, key: str) -> CheckpointRecord | None: | PASS: base\\config\\env\\snapshot.py:88| def get(self, name: str, default: str = \"\") -> str: |\n| f30 | False | here | PASS: modules\\brain\\checkpoint\\stores.py:196| def get(self, key: str) -> CheckpointRecord | None: | PASS: cli\\presentation\\animation\\registry.py:27| def get(self, name: str) -> object: ... |\n| f31 | False | here | PASS: modules\\brain\\loop\\tools\\cache.py:55| def get(self, tool_name: str, args: dict[str, Any]) -> Any | None: | PASS: cli\\presentation\\animation\\registry.py:36| def get(self, name: str) -> AnimationSpec: |\n| f32 | False | here | PASS: modules\\brain\\runtime\\approval\\registry.py:17| def get(self, tool_id: str, action: str) -> ApprovalCriteria | None: | PASS: cli\\presentation\\animation\\registry.py:95| def get( |\n| f33 | False | here | PASS: modules\\brain\\runtime\\goal\\loop.py:179| def get(self, run_id: str) -> GoalRunState | None: | PASS: modules\\providers.py:97| def get(self, provider_id: str) -> T: |\n| f34 | False | here | PASS: modules\\brain\\runtime\\improvement\\candidates.py:113| def get(self, candidate_id: str) -> ImprovementCandidate | None: | PASS: modules\\artifact\\control.py:244| def get(self, ref_or_sha: str) -> ArtifactMeta: |\n| f35 | False | here | PASS: modules\\brain\\storage\\goals\\base.py:20| def get(self, goal_id: str) -> Goal | None: ... | PASS: modules\\artifact\\interfaces.py:61| def get(self, ref_or_sha: str) -> ArtifactMeta: ... |\n| f36 | False | here | PASS: modules\\brain\\storage\\goals\\repository.py:80| def get(self, goal_id: str) -> Goal | None: | PASS: modules\\brain\\adapters\\recursive\\clients.py:204| def get(self, artifact_id: str) -> dict | None: |\n| f37 | False | here | PASS: modules\\brain\\storage\\goals\\store.py:108| def get(self, goal_id: str): | PASS: modules\\brain\\adapters\\recursive\\clients.py:320| def get(self, skill_id: str) -> dict | None: |\n| f38 | False | here | PASS: modules\\brain\\storage\\missions\\base.py:18| def get(self, mission_id: str) -> MissionState | None: ... | PASS: modules\\brain\\checkpoint\\stores.py:25| def get(self, key: str) -> CheckpointRecord | None: ... |\n| f39 | False | here | PASS: modules\\brain\\storage\\missions\\repository.py:74| def get(self, mission_id: str) -> MissionState | None: | PASS: modules\\brain\\checkpoint\\stores.py:43| def get(self, key: str) -> CheckpointRecord | None: |\n| f40 | False | here | — | PASS: modules\\brain\\checkpoint\\stores.py:109| def get(self, key: str) -> CheckpointRecord | None: |\n| f41 | False | here | — | PASS: modules\\brain\\checkpoint\\stores.py:196| def get(self, key: str) -> CheckpointRecord | None: |\n| f42 | False | here | — | PASS: modules\\brain\\loop\\tools\\cache.py:66| def get(self, tool_name: str, args: dict[str, Any]) -> Any | None: |\n| f43 | False | here | — | PASS: modules\\brain\\runtime\\approval\\registry.py:17| def get(self, tool_id: str, action: str) -> ApprovalCriteria | None: |\n| f44 | False | here | — | PASS: modules\\brain\\runtime\\goal\\loop.py:179| def get(self, run_id: str) -> GoalRunState | None: |\n| f45 | False | here | — | PASS: modules\\brain\\runtime\\improvement\\candidates.py:113| def get(self, candidate_id: str) -> ImprovementCandidate | None: |\n| f46 | False | here | — | PASS: modules\\brain\\storage\\goals\\base.py:20| def get(self, goal_id: str) -> Goal | None: ... |\n| f47 | False | here | — | PASS: modules\\brain\\storage\\goals\\repository.py:80| def get(self, goal_id: str) -> Goal | None: |\n| f48 | False | here | — | PASS: modules\\brain\\storage\\goals\\store.py:108| def get(self, goal_id: str): |\n| f49 | False | here | — | PASS: modules\\brain\\storage\\missions\\base.py:18| def get(self, mission_id: str) -> MissionState | None: ... |\n| f50 | False | here | — | PASS: modules\\brain\\storage\\missions\\repository.py:74| def get(self, mission_id: str) -> MissionState | None: |\n| j01 | False | here | PASS: 290|                     if redirect_hops >= max_redirects:\n291|                         _fail(\n292|                             \"REDIRECT_L | — |\n| j02 | False | here | PASS: urrent_url},\n295|                         )\n296|                     next_url = urllib.parse.urljoin(current_url, location)\n297|             | — |\n| j03 | False | here | PASS:            current_url = next_url\n301|                     redirect_hops += 1\n302|                     continue\n303|                 break\n3 | — |\n| j04 | False | here | PASS: sponse received from upstream\",\n309|                     {\"url\": requested_url},\n310|                 )\n311| \n312|             _raise_for_st | — |\n| p05 | False | here | PASS: 22| \n23| def _fail(code: str, message: str, details: dict[str, Any] | None = None) -> None:\n24|     raise FetchPolicyError(code=code, messag | — |\n| p06 | False | here | PASS: bidden_ip_impl(ip))\n29| \n30| \n31| def extract_fetch_policy(ctx: Any | None) -> dict[str, Any]: | — |\n| p07 | False | here | PASS: 26| \n27| def _is_forbidden_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:\n28|     return bool(_is_forbidden_ip_impl(ip))\n29| | — |\n| p08 | False | here | PASS: olicy\", None)\n35|     raw = getattr(policy, \"raw\", None) | — |\n| p09 | False | here | PASS: 30| \n31| def extract_fetch_policy(ctx: Any | None) -> dict[str, Any]:\n32|     if ctx is None:\n33|         return {}\n34|     policy = getattr | — |\n| p10 | False | here | PASS: et(\"tools\")\n39|     if not isinstance(tools_cfg, dict): | — |\n| p11 | False | here | PASS: 46| \n47| def enforce_url_policy(\n48|     url: str, *, allow_private_hosts: bool\n49| ) -> urllib.parse.ParseResult:\n50|     parsed = urllib.p | — |\n| f15 | False | here | PASS: base\\channel\\registry.py:14| def get(self, name: str) -> Any: | — |\n| f16 | False | here | PASS: base\\config\\manager.py:87| def get(self, name: str) -> Any: | — |\n| f17 | False | here | PASS: base\\config\\settings.py:68| def get(self, key: str, default: Any = None) -> Any: | — |\n| f18 | False | here | PASS: base\\config\\env\\snapshot.py:88| def get(self, name: str, default: str = \"\") -> str: | — |\n| f19 | False | here | PASS: cli\\presentation\\animation\\registry.py:27| def get(self, name: str) -> object: ... | — |\n| f20 | False | here | PASS: cli\\presentation\\animation\\registry.py:36| def get(self, name: str) -> AnimationSpec: | — |\n| f21 | False | here | PASS: cli\\presentation\\animation\\registry.py:95| def get( | — |\n| f22 | False | here | PASS: modules\\providers.py:97| def get(self, provider_id: str) -> T: | — |\n| f23 | False | here | PASS: modules\\artifact\\control.py:194| def get(self, ref_or_sha: str) -> ArtifactMeta: | — |\n| f24 | False | here | PASS: modules\\artifact\\interfaces.py:46| def get(self, ref_or_sha: str) -> ArtifactMeta: ... | — |\n| f25 | False | here | PASS: modules\\brain\\adapters\\recursive\\clients.py:204| def get(self, artifact_id: str) -> dict | None: | — |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| n3 | False | here | PASS: MISSING join_redirect_url | PASS: def join_redirect_url(base_url: str, location: str) -> str: normalized = str(location or \"\").strip() if _has_disallowed_url_chars(normalized |\n| n5 | False | here | PASS: 291:_fail(; 292:\"REDIRECT_LIMIT_EXCEEDED\",; 293:\"Redirect limit exceeded\",; 294:{\"max_redirects\": max_redirects, \"url\": current_url},; 295:) | PASS: 18:ProviderResult,; 19:); 20:from ..policy import (; 21:FetchPolicyError as _FetchPolicyError,; 22:enforce_url_policy as _shared_enforce_url |\n| n4 | False | here | PASS: def enforce_url_policy( ~ parsed = urllib.parse.urlparse(str(url or \"\").strip()) ~ _fail(\"INVALID_URL\", \"URL must be absolute and include ho | PASS: def enforce_url_policy( ~ \"INVALID_URL\", ~ \"URL contains whitespace or control characters\", ~ parsed = urllib.parse.urlparse(normalized) ~ e |\n| n1 | False | here | PASS: policy public: Any,FetchPolicyError,enforce_url_policy,extract_fetch_policy,ipaddress,resolve_allow_private_hosts,socket,urllib | PASS: policy public: Any,FetchPolicyError,NoReturn,enforce_url_policy,extract_fetch_policy,ipaddress,join_redirect_url,resolve_allow_private_hosts |\n| n2 | False | here | PASS: core public: Any,CoreHttpFetchProvider,FetchProviderProtocol,FetchRequest,ProviderCapabilities,ProviderResult,dataclass,datetime,hashlib,htm | PASS: core public: Any,CoreHttpFetchProvider,FetchProviderProtocol,FetchRequest,ProviderCapabilities,ProviderResult,dataclass,datetime,hashlib,htm |\n| n7 | False | here | PASS: files mentioning fetch.get/head: fetch\\plugin.py,fetch\\registrar.py,task\\routine\\social.py | PASS: files mentioning fetch.get/head: fetch\\plugin.py,fetch\\registrar.py,task\\routine\\social.py |\n| n6 | False | here | PASS: plugin: Any,FETCH_ARTIFACTS_SUBDIR,FETCH_BACKEND_AUTO,FETCH_PROVIDER_ID_CORE_HTTP,FETCH_PROVIDER_ID_FIRECRAWL,FETCH_PR || iface: Any,FETCH_P | PASS: plugin: Any,FETCH_ARTIFACTS_SUBDIR,FETCH_BACKEND_AUTO,FETCH_PROVIDER_ID_CORE_HTTP,FETCH_PROVIDER_ID_FIRECRAWL,FETCH_PR || iface: Any,FETCH_P |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed=0.1.23 join_redirect_url=False char_guard=False | PASS: installed=0.1.24 join_redirect_url=True char_guard=True |\n| c18 | False | here | FAIL: fetch entry points: none found | FAIL: fetch entry points: none found |\n| c2 | True | here | FAIL: 0/4 unexpected: http://[::1/resource allow=False -> None; http://[::1/resource allow=True -> None; https://[2001:db8::1/path] allow=False -> | PASS: 4/4 INVALID_URL dns=0 |\n| c3 | True | here | FAIL: 0/10 unexpected: https://example.com:abc/path allow=False -> SSRF_BLOCKED; https://example.com:abc/path allow=True -> ACCEPTED; https://exam | PASS: 10/10 INVALID_URL dns=0 |\n| c4 | True | here | FAIL: 0/8 unexpected: 'http://127.0.0.1:8080/a b' allow=False -> SSRF_BLOCKED; 'http://127.0.0.1:8080/a b' allow=True -> ACCEPTED; 'https://exampl | PASS: 8/8 INVALID_URL dns=0 |\n| c5 | True | here | FAIL: 0/14 unexpected: exception|None; exception|None; exception|None | PASS: 14/14 error_dict INVALID_URL |\n| c6 | True | here | FAIL: raised InvalidURL: URL can't contain control characters. '/next path' (found at least ' ') @ client.py:1283 in _validate_path | PASS: Location '/next path' refused as INVALID_URL |\n| c7 | True | here | FAIL: Location '/next\\tpath' -> error code UPSTREAM_ERROR (Upstream returned HTTP 404) | PASS: Location '/next\\tpath' refused as INVALID_URL |\n| c8 | True | here | FAIL: raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit | FAIL: raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit |\n| c9 | True | here | FAIL: policy.join_redirect_url is not exposed by the installed package | PASS: 3/3 INVALID_URL |\n| c10 | True | here | FAIL: exception/None server_requests_before=4 after=4 | PASS: error_dict/INVALID_URL server_requests_before=3 after=3 |\n| c11 | False | here | PASS: http://127.0.0.1:8080/a%20b -> scheme=http host=127.0.0.1 port=8080; http://127.0.0.1:8443/a%20b -> scheme=http host=127.0.0.1 port=8443; ht | PASS: http://127.0.0.1:8080/a%20b -> scheme=http host=127.0.0.1 port=8080; http://127.0.0.1:8443/a%20b -> scheme=http host=127.0.0.1 port=8443; ht |\n| c12 | False | here | FAIL: ok/None body_marker=False | FAIL: ok/None body_marker=False |\n| c13 | False | here | FAIL: ok/None body_marker=False | FAIL: ok/None body_marker=False |\n| c14 | False | here | PASS: http://127.0.0.1:50250/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED | PASS: http://127.0.0.1:64908/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED |\n| c15 | False | here | PASS: error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404) | PASS: error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404) |\n| c16 | False | here | FAIL: valid=ok/None/False/ok/None/False refused=exception/None/exception/None | PASS: valid=ok/None/False/ok/None/False refused=error_dict/INVALID_URL/error_dict/INVALID_URL |\n| c17 | False | here | FAIL: leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '0e0ee634-c970-4929-aec6-41b4b48d542b.tmp | FAIL: leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '0601addc-bc44-45df-b996-3d3cd451c9fa.tmp |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed=0.1.23 join_redirect_url=False char_guard=False | PASS: installed=0.1.24 join_redirect_url=True char_guard=True |\n| c2 | True | here | FAIL: 0/4 unexpected: http://[::1/resource allow=False -> None; http://[::1/resource allow=True -> None; https://[2001:db8::1/path] allow=False -> | PASS: 4/4 INVALID_URL dns=0 |\n| c3 | True | here | FAIL: 0/10 unexpected: https://example.com:abc/path allow=False -> SSRF_BLOCKED; https://example.com:abc/path allow=True -> ACCEPTED; https://exam | PASS: 10/10 INVALID_URL dns=0 |\n| c4 | True | here | FAIL: 0/8 unexpected: 'http://127.0.0.1:8080/a b' allow=False -> SSRF_BLOCKED; 'http://127.0.0.1:8080/a b' allow=True -> ACCEPTED; 'https://exampl | PASS: 8/8 INVALID_URL dns=0 |\n| c5 | True | here | FAIL: 0/22 unexpected: exception|None; exception|None; exception|None | PASS: 22/22 error_dict INVALID_URL |\n| c6 | True | here | FAIL: Location '/next path' raised InvalidURL: URL can't contain control characters. '/next path' (found at least ' ') @ client.py:1283 in _valida | PASS: Location '/next path' refused as INVALID_URL |\n| c7 | True | here | FAIL: Location '/next\\tpath' -> error code UPSTREAM_ERROR (Upstream returned HTTP 404) | PASS: Location '/next\\tpath' refused as INVALID_URL |\n| c8 | True | here | FAIL: Location 'http://[::1/next' raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit | FAIL: Location 'http://[::1/next' raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit |\n| c9 | True | here | FAIL: policy.join_redirect_url is not exposed by the installed package | PASS: 3/3 INVALID_URL |\n| c10 | True | here | FAIL: exception/None server_requests_before=4 after=4 | PASS: error_dict/INVALID_URL server_requests_before=3 after=3 |\n| c11 | False | here | PASS: http://127.0.0.1:80/a%20b -> ok; https://127.0.0.1:443/a%20b -> ok; http://127.0.0.1:8080/a%20b -> ok; http://127.0.0.1:8443/a%20b -> ok | PASS: http://127.0.0.1:80/a%20b -> ok; https://127.0.0.1:443/a%20b -> ok; http://127.0.0.1:8080/a%20b -> ok; http://127.0.0.1:8443/a%20b -> ok |\n| c12 | False | here | FAIL: ok/None body_marker=False | FAIL: ok/None body_marker=False |\n| c13 | False | here | FAIL: ok/None body_marker=False | FAIL: ok/None body_marker=False |\n| c14 | False | here | PASS: http://127.0.0.1:54638/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED | PASS: http://127.0.0.1:54590/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED |\n| c15 | False | here | PASS: error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404) | PASS: error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404) |\n| c16 | False | here | FAIL: valid=ok/None/False/ok/None/False refused=exception/None/exception/None | PASS: valid=ok/None/False/ok/None/False refused=error_dict/INVALID_URL/error_dict/INVALID_URL |\n| c17 | False | here | FAIL: leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '0e0ee634-c970-4929-aec6-41b4b48d542b.tmp | FAIL: leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '0e0ee634-c970-4929-aec6-41b4b48d542b.tmp |"
+    }
+  ]
+}

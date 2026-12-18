@@ -1,0 +1,17 @@
+{
+  "number": 1109,
+  "title": "docs: system-operations.md shows openminion debug module <name>, but the command requires --name",
+  "url": "https://github.com/openminion/openminion/issues/1109",
+  "state": "OPEN",
+  "labels": [
+    "status:awaiting-release"
+  ],
+  "body": "- `docs/system-operations.md` (\"Debugging evidence owners\" table) lists `openminion debug module <name>`.\n- The parser has no positional there: `src/openminion/cli/commands/debug/cli.py` declares `--name` (`dest=\"module_name\"`, `required=True`).\n- Reproduction on `dev` `8b627058`: `openminion debug module openminion-brain` exits 2 with `openminion debug module: error: the following arguments are required: --name`. `openminion debug module --name openminion-brain` parses.\n- `--name` has been required since the first commit of the command; the documentation row was added later, so the documentation is the side to correct.\n- Proposed smallest scope: correct the table cell and add one parser control in `tests/cli/test_operator_contract.py`, next to the existing `debug module` tests. No parser or handler change. I can submit it.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-12T04:59:37Z",
+      "body": "Delivered by @LBCron in #1110, merged to dev as `89c7efdca67ac32e84525d51a2a839b4e387978d`. The tested and landed tree `6cbb2e9662bf7fd98f16a52653b367bfc50ff9fa` and both parents were verified. This corrects the published-source candidate guidance and preserves existing runtime behavior.\n\nKeep this issue open until the release containing that commit is published and its source documentation shows the corrected instruction; verify the documented command against that release as applicable. Current local/hosted source checks are not a published-package claim. Contributor credit/branch are retained; @wireindevice remains accountable for release acceptance."
+    }
+  ]
+}

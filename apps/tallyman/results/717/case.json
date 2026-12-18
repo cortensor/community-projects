@@ -1,0 +1,16 @@
+{
+  "number": 717,
+  "title": "Provider retry ignores Retry-After on 429, so a per-minute rate limit always ends the turn",
+  "url": "https://github.com/openminion/openminion/issues/717",
+  "acceptance_note": "#795 is delivered to dev: AliceMessi's exact head 6c34523134722312583c85919193717d65e1c672 merged on 38b86b1d as 4204bbf024d9e85a126e0b563035890f87cf3fbd. Tested/landed tree 9edf249e703864274af16c26ac59d845c5daa6de, both parents and containment were verified. Fresh current integration: 199 focused tests, critical 559/4 existing skips, repository Ruff check/format and make lint passed; all 18 exact-head hosted checks passed with actual relevant logs inspected.\n\nThe proper bounded behavior is now implemented: a valid Retry-After floor is waited only when the inherited finite deadline permits it; without that deadline or when it cannot fit, preserve the route's rate-limit error and eligible fallback behavior. Missing/zero/past/malformed hints retain ordinary backoff. Cancellation, idle/non-idle entry, original error facts and failed-attempt accounting are covered. The contributor simplified the existing owners to fit the ratchets (retry method 104 lines, decide 591, retry file 991); no size exception was granted.\n\n#717 stays OPEN awaiting release. Published acceptance must identify an artifact/version containing this merge and exercise the actual installed transport→retry→routing path for numeric/date hints, fit/no-deadline/too-long refusal, fallback, cancellation and unchanged error/usage facts. Controlled/local and hosted evidence is not a live-provider or installed-release claim. Cross-turn/controller cooldown in #759/#760 remains a separate held design. AliceMessi retains implementation credit; wireindevice remains accountable.",
+  "merged_prs": [
+    {
+      "number": 795,
+      "merge_sha": "4204bbf024d9e85a126e0b563035890f87cf3fbd",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

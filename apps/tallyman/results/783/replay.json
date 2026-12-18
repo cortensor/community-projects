@@ -1,0 +1,224 @@
+{
+  "issue": 783,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.23 and passes on 0.1.24: A known file write invalidates cached pathless reads (code.grep, file.find), so their results are not served stale after the file changed.",
+    "c2 fails on 0.1.23 and passes on 0.1.24: A write tool outside the known writer set (exec.run, MCP tool, artifact writer) invalidates cached reads instead of leaving the loop with stale file content.",
+    "c3 fails on 0.1.23 and passes on 0.1.24: A write using the alias path argument names 'filename', 'file_path' or 'destination' invalidates the cached read of that file.",
+    "c6 fails on 0.1.23 and passes on 0.1.24: A pre-dispatch denial (blocked / needs_user) does not invalidate cached reads, because such a call never reached the tool.",
+    "c7 fails on 0.1.23 and passes on 0.1.24: A cached directory read (file.list_dir) is invalidated when a file inside that directory is written (stale-read neighbour).",
+    "partial: c11 not verifiable here (Unrelated-task isolation and truthful outcome metadata for the release are confirmed from release/CI provenance and hosted logs.)",
+    "unconfirmed: c9, c10 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A known file write invalidates cached pathless reads (code.grep, file.find), so their results are not served stale after the file changed.",
+        "pass": false,
+        "observed": "stale code.grep,file.find",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A write tool outside the known writer set (exec.run, MCP tool, artifact writer) invalidates cached reads instead of leaving the loop with stale file content.",
+        "pass": false,
+        "observed": "stale exec.run,mcp.github.create_file,artifact.write",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A write using the alias path argument names 'filename', 'file_path' or 'destination' invalidates the cached read of that file.",
+        "pass": false,
+        "observed": "stale filename,file_path,destination",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Control: a known file write with the 'path' key invalidates the cached read of the same file.",
+        "pass": true,
+        "observed": "known write invalidated",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A failed (error-status) write still invalidates cached reads, because a failed call is not proof that nothing changed.",
+        "pass": true,
+        "observed": "failed write invalidated",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A pre-dispatch denial (blocked / needs_user) does not invalidate cached reads, because such a call never reached the tool.",
+        "pass": false,
+        "observed": "cache wrongly dropped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A cached directory read (file.list_dir) is invalidated when a file inside that directory is written (stale-read neighbour).",
+        "pass": false,
+        "observed": "stale list_dir",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Invalidating before caching the tool's own fresh result keeps the fresh read available (causal order invalidate-then-put).",
+        "pass": true,
+        "observed": "fresh read served",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The installed tool call path consults the per-loop cache for reads and invalidates the cache before caching the tool's own result.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The released artifact containing the merge is identified: the installed openminion distribution (not a dev checkout) and its LoopCache invalidation API generation agree with the released version.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Unrelated-task isolation and truthful outcome metadata for the release are confirmed from release/CI provenance and hosted logs.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 4.4,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A known file write invalidates cached pathless reads (code.grep, file.find), so their results are not served stale after the file changed.\", \"pass\": false, \"observed\": \"stale code.grep,file.find\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A write tool outside the known writer set (exec.run, MCP tool, artifact writer) invalidates cached reads instead of leaving the loop with stale file content.\", \"pass\": false, \"observed\": \"stale exec.run,mcp.github.create_file,artifact.write\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A write using the alias path argument names 'filename', 'file_path' or 'destination' invalidates the cached read of that file.\", \"pass\": false, \"observed\": \"stale filename,file_path,destination\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Control: a known file write with the 'path' key invalidates the cached read of the same file.\", \"pass\": true, \"observed\": \"known write invalidated\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A failed (error-status) write still invalidates cached reads, because a failed call is not proof that nothing changed.\", \"pass\": true, \"observed\": \"failed write invalidated\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A pre-dispatch denial (blocked / needs_user) does not invalidate cached reads, because such a call never reached the tool.\", \"pass\": false, \"observed\": \"cache wrongly dropped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A cached directory read (file.list_dir) is invalidated when a file inside that directory is written (stale-read neighbour).\", \"pass\": false, \"observed\": \"stale list_dir\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Invalidating before caching the tool's own fresh result keeps the fresh read available (causal order invalidate-then-put).\", \"pass\": true, \"observed\": \"fresh read served\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The installed tool call path consults the per-loop cache for reads and invalidates the cache before caching the tool's own result.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The released artifact containing the merge is identified: the installed openminion distribution (not a dev checkout) and its LoopCache invalidation API generation agree with the released version.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Unrelated-task isolation and truthful outcome metadata for the release are confirmed from release/CI provenance and hosted logs.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "A known file write invalidates cached pathless reads (code.grep, file.find), so their results are not served stale after the file changed.",
+        "pass": true,
+        "observed": "grep+find dropped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A write tool outside the known writer set (exec.run, MCP tool, artifact writer) invalidates cached reads instead of leaving the loop with stale file content.",
+        "pass": true,
+        "observed": "exec+mcp+artifact invalidated",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "A write using the alias path argument names 'filename', 'file_path' or 'destination' invalidates the cached read of that file.",
+        "pass": true,
+        "observed": "aliases invalidated",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Control: a known file write with the 'path' key invalidates the cached read of the same file.",
+        "pass": true,
+        "observed": "known write invalidated",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A failed (error-status) write still invalidates cached reads, because a failed call is not proof that nothing changed.",
+        "pass": true,
+        "observed": "failed write invalidated",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "A pre-dispatch denial (blocked / needs_user) does not invalidate cached reads, because such a call never reached the tool.",
+        "pass": true,
+        "observed": "cache kept",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A cached directory read (file.list_dir) is invalidated when a file inside that directory is written (stale-read neighbour).",
+        "pass": true,
+        "observed": "list_dir dropped",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Invalidating before caching the tool's own fresh result keeps the fresh read available (causal order invalidate-then-put).",
+        "pass": true,
+        "observed": "fresh read served",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "The installed tool call path consults the per-loop cache for reads and invalidates the cache before caching the tool's own result.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "The released artifact containing the merge is identified: the installed openminion distribution (not a dev checkout) and its LoopCache invalidation API generation agree with the released version.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Unrelated-task isolation and truthful outcome metadata for the release are confirmed from release/CI provenance and hosted logs.",
+        "pass": false,
+        "observed": "exception: TypeError: 'tuple' object is not callable",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 4.5,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A known file write invalidates cached pathless reads (code.grep, file.find), so their results are not served stale after the file changed.\", \"pass\": true, \"observed\": \"grep+find dropped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A write tool outside the known writer set (exec.run, MCP tool, artifact writer) invalidates cached reads instead of leaving the loop with stale file content.\", \"pass\": true, \"observed\": \"exec+mcp+artifact invalidated\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A write using the alias path argument names 'filename', 'file_path' or 'destination' invalidates the cached read of that file.\", \"pass\": true, \"observed\": \"aliases invalidated\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Control: a known file write with the 'path' key invalidates the cached read of the same file.\", \"pass\": true, \"observed\": \"known write invalidated\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A failed (error-status) write still invalidates cached reads, because a failed call is not proof that nothing changed.\", \"pass\": true, \"observed\": \"failed write invalidated\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A pre-dispatch denial (blocked / needs_user) does not invalidate cached reads, because such a call never reached the tool.\", \"pass\": true, \"observed\": \"cache kept\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A cached directory read (file.list_dir) is invalidated when a file inside that directory is written (stale-read neighbour).\", \"pass\": true, \"observed\": \"list_dir dropped\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Invalidating before caching the tool's own fresh result keeps the fresh read available (causal order invalidate-then-put).\", \"pass\": true, \"observed\": \"fresh read served\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The installed tool call path consults the per-loop cache for reads and invalidates the cache before caching the tool's own result.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The released artifact containing the merge is identified: the installed openminion distribution (not a dev checkout) and its LoopCache invalidation API generation agree with the released version.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Unrelated-task isolation and truthful outcome metadata for the release are confirmed from release/CI provenance and hosted logs.\", \"pass\": false, \"observed\": \"exception: TypeError: 'tuple' object is not callable\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "8bdb000d0a9287fef4ec7be38218f7078ba0e1b78cc008a809aefb2172b57b5f",
+  "decided_at": "2026-12-15T08:44:42+00:00"
+}

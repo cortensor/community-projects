@@ -1,0 +1,112 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-660-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-660-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-660-a3",
+        "run_id": "b344921858a74dd7bc3a4802ff4c82fe",
+        "thread_id": "tallyman-issue-660-a3:619c76674edf46e3afc072158ba7878c",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 18523,
+          "output_tokens": 949,
+          "cache_read_tokens": 3584,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 8121
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "18523",
+        "total_output_tokens_used": "949",
+        "total_tokens_used": "19472",
+        "elapsed_ms": "8121",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1809.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9b98936a74954655a21b6675",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_f09a4b35a12d4581aacfcb87",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_203c174884264ab8966dc05f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_18a341addd4f4c7ea3037c27",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_148c82233543485ba63e76a4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d9f695b762c74fe2ba075bb4",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_203b556a3e434290802dec74",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0afb50cc29ce4508bc1ac6ba",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0d39cda09d8e40f2bf8bbb4a",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.18 | 0.1.19 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: pkg=openminion ver=0.1.18 root=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion | PASS: pkg=openminion ver=0.1.19 root=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.19\\Lib\\site-packages\\openminion |\n| c21 | False | here | PASS: [0] def _duplicate_batch_answer_only_messages(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    loop_state: AdaptiveToolLoopState,\\n     | PASS: [0] def _duplicate_batch_answer_only_messages(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    loop_state: AdaptiveToolLoopState,\\n) -> |\n| c22 | False | here | PASS: [285] _finalization_messages(\\n        loop_ctx=loop_ctx,\\n        loop_state=loop_state,\\n        tool_results=tool_results,\\n        reaso | PASS: [285] ctx,\\n        loop_state=loop_state,\\n        tool_results=tool_results,\\n        reason=(\\n            \"You have repeated an identica |\n| c2s | False | here | PASS: (*, loop_ctx: 'AdaptiveToolLoopContext', loop_state: 'AdaptiveToolLoopState', tool_calls: 'list[Any]') -> 'list[Message]' | PASS: (*, loop_ctx: 'AdaptiveToolLoopContext', loop_state: 'AdaptiveToolLoopState') -> 'list[Message]' |\n| c2d | False | here | PASS: ADAPTIVE_TERM_BUDGET_EXHAUSTED,ADAPTIVE_TERM_DUPLICATE_TOOL_CALLS,ADAPTIVE_TERM_FINAL_TEXT,ADAPTIVE_TERM_LLM_ERROR,ActionError,ActionResult, | PASS: ADAPTIVE_TERM_BUDGET_EXHAUSTED,ADAPTIVE_TERM_DUPLICATE_TOOL_CALLS,ADAPTIVE_TERM_FINAL_TEXT,ADAPTIVE_TERM_LLM_ERROR,ActionError,ActionResult, |\n| c31 | False | here | PASS: [0] def _force_circular_pattern_answer_only_finalization(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    profile: AdaptiveToolLoopProf | PASS: [0] def _force_circular_pattern_answer_only_finalization(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    profile: AdaptiveToolLoopProf |\n| c32 | False | here | PASS: [285]   allowed_tools: frozenset[str],\\n    public_mode_tag: str,\\n) -> AdaptiveToolLoopOutcome | None:\\n    if not _general_profile_name(pr | PASS: [285]   allowed_tools: frozenset[str],\\n    public_mode_tag: str,\\n) -> AdaptiveToolLoopOutcome | None:\\n    if not _general_profile_name(pr |\n| c33 | False | here | PASS: [570] state,\\n        reserve_final_answer=True,\\n    ):\\n        return None\\n    tool_results = _successful_substantive_tool_results(loop_ | PASS: [570] state,\\n        reserve_final_answer=True,\\n    ):\\n        return None\\n    tool_results = _successful_substantive_tool_results(loop_ |\n| c34 | False | here | PASS: [855] essages = _circular_answer_only_messages(\\n        loop_ctx=loop_ctx,\\n        loop_state=loop_state,\\n        tool_results=tool_resul | PASS: [855] status(\\n        loop_ctx,\\n        profile=profile,\\n        loop_state=loop_state,\\n        detail_text=f\"{public_mode_tag} answer-o |\n| c35 | False | here | PASS: [1140] er-only circular-pattern finalization\",\\n        mode_state=\"circular_pattern_answer_only_finalization\",\\n    )\\n    for attempt in r | PASS: [1140] ly_turn_steering(loop_state.messages)\\n        finalization_messages = _circular_answer_only_messages(\\n            loop_ctx=loop_ctx |\n| c36 | False | here | PASS: [1425] del=model,\\n                tool_choice=\"none\",\\n                max_output_tokens=max_output_tokens,\\n                metadata=metad | PASS: [1425]           Message(role=\"system\", content=EMPTY_FINALIZATION_RETRY_PROMPT)\\n            )\\n        try:\\n            response = runtim |\n| c37 | False | here | PASS: [1710] lls += 1\\n        if getattr(response, \"empty_payload_recovered\", False) is not True:\\n            break\\n        if attempt:\\n       | PASS: [1710]             max_output_tokens=max_output_tokens,\\n                metadata=metadata,\\n            )\\n        except Exception:  # noq |\n| c38 | False | here | PASS: [1995] \\n        if not _llm_budget_available_for_answer_only(\\n            loop_ctx=loop_ctx,\\n            profile=profile,\\n            lo | PASS: [1995] d_recovered\", False) is not True:\\n            break\\n        if attempt:\\n            raise ProviderError(\\n                \"Circula |\n| c39 | False | here | PASS: [2280] eded budget\",\\n                code=\"EMPTY_PROVIDER_RESPONSE\",\\n            )\\n        finalization_messages.append(\\n            Mes | PASS: [2280] ly(\\n            loop_ctx=loop_ctx,\\n            profile=profile,\\n            loop_state=loop_state,\\n            reserve_final_answ |\n| c41 | False | here | PASS: [0] def _circular_answer_only_messages(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    loop_state: AdaptiveToolLoopState,\\n    tool_re | PASS: [0] def _circular_answer_only_messages(\\n    *,\\n    loop_ctx: AdaptiveToolLoopContext,\\n    loop_state: AdaptiveToolLoopState,\\n    tool_re |\n| c42 | False | here | PASS: [285] \\n        tool_results=tool_results,\\n        reason=(\\n            \"You have repeated the same tool pattern. Do not call more tools.  | PASS: [285] \\n        tool_results=tool_results,\\n        reason=(\\n            \"You have repeated the same tool pattern. Do not call more tools.  |\n| c3s | False | here | PASS: (*, loop_ctx: 'AdaptiveToolLoopContext', profile: 'AdaptiveToolLoopProfile', loop_state: 'AdaptiveToolLoopState', runtime: 'Any', model: 'st | PASS: (*, loop_ctx: 'AdaptiveToolLoopContext', profile: 'AdaptiveToolLoopProfile', loop_state: 'AdaptiveToolLoopState', runtime: 'Any', model: 'st |\n| c3d | False | here | PASS: ADAPTIVE_TERM_BUDGET_EXHAUSTED,ADAPTIVE_TERM_FINAL_TEXT,ADAPTIVE_TERM_NEEDS_USER,AdaptiveBudgetConfig,AdaptiveToolLoopContext,AdaptiveToolLo | PASS: ADAPTIVE_TERM_BUDGET_EXHAUSTED,ADAPTIVE_TERM_FINAL_TEXT,ADAPTIVE_TERM_NEEDS_USER,AdaptiveBudgetConfig,AdaptiveToolLoopContext,AdaptiveToolLo |\n| c50 | False | here | PASS: api\\operations\\turn_inputs.py:362:def _resolve_active_steering_scope(; modules\\brain\\loop\\adaptive\\context.py:168:def apply_turn_steering(se | PASS: api\\operations\\turn_inputs.py:362:def _resolve_active_steering_scope(; modules\\brain\\loop\\adaptive\\context.py:168:def apply_turn_steering(se |\n| c51 | False | here | PASS: services\\runtime\\turn_input\\queue.py:352:def reserve_steering(; services\\runtime\\turn_input\\queue.py:383:def complete_steering(; services\\ru | PASS: services\\runtime\\turn_input\\queue.py:352:def reserve_steering(; services\\runtime\\turn_input\\queue.py:383:def complete_steering(; services\\ru |\n| c52 | False | here | FAIL:  | FAIL:  |\n| c53 | False | here | FAIL:  | FAIL:  |\n| c54 | False | here | FAIL:  | FAIL:  |\n| c55 | False | here | FAIL:  | FAIL:  |\n| c56 | False | here | FAIL:  | FAIL:  |\n| c57 | False | here | FAIL:  | FAIL:  |\n| c6 | False | here | PASS: (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str |  | PASS: (*, instructions: 'str | None' = None, output_type: 'type[OutputT] | None' = None, runtime: 'APIRuntime | None' = None, config_path: 'str |  |\n| c71 | False | here | PASS: [0]     def __init__(\\n        self,\\n        *,\\n        instructions: str | None = None,\\n        output_type: type[OutputT] | None = None | PASS: [0]     def __init__(\\n        self,\\n        *,\\n        instructions: str | None = None,\\n        output_type: type[OutputT] | None = None |\n| c72 | False | here | PASS: [285] e,\\n        tools: list[ToolInput] | None = None,\\n        forced_tools: list[str] | None = None,\\n        handoffs: list[\"Handoff\"] | | PASS: [285] e,\\n        tools: list[ToolInput] | None = None,\\n        forced_tools: list[str] | None = None,\\n        handoffs: list[\"Handoff\"] | |\n| c73 | False | here | PASS: [570]   delegated_memory_request: \"DelegatedMemoryReadRequest | None\" = None,\\n    ) -> None:\\n        if runtime is not None and config_pat | PASS: [570]   delegated_memory_request: \"DelegatedMemoryReadRequest | None\" = None,\\n    ) -> None:\\n        if runtime is not None and config_pat |\n| c74 | False | here | PASS: [855] ut_type = output_type\\n        self.agent_id = (agent_id or \"\").strip() or None\\n        self.model = model\\n        self._tools_suppl | PASS: [855] ut_type = output_type\\n        self.agent_id = (agent_id or \"\").strip() or None\\n        self.model = model\\n        self._tools_suppl |\n| c75 | False | here | PASS: [1140]  tools or []:\\n            if isinstance(configured_tool, str):\\n                self.tools.append(configured_tool)\\n                 | PASS: [1140]  tools or []:\\n            if isinstance(configured_tool, str):\\n                self.tools.append(configured_tool)\\n                 |\n| c76 | False | here | PASS: [1425] )\\n            tool_name = str(getattr(tool_decl, \"name\", \"\") or \"\").strip()\\n            if (\\n                not callable(configur | PASS: [1425] )\\n            tool_name = str(getattr(tool_decl, \"name\", \"\") or \"\").strip()\\n            if (\\n                not callable(configur |\n| c77 | False | here | PASS: [1710]    \"Agent tools must be registered tool names or functions decorated \"\\n                    \"with openminion.tool\"\\n                ) | PASS: [1710]    \"Agent tools must be registered tool names or functions decorated \"\\n                    \"with openminion.tool\"\\n                ) |\n| c78 | False | here | PASS: [1995]       self.forced_tools = list(forced_tools) if forced_tools else []\\n        self.handoffs: list[\"Handoff\"] = list(handoffs) if hand | PASS: [1995]       self.forced_tools = list(forced_tools) if forced_tools else []\\n        self.handoffs: list[\"Handoff\"] = list(handoffs) if hand |\n| c79 | False | here | PASS: [2280] gent_context\\n        self.delegated_memory_request = delegated_memory_request\\n        self._runtime: APIRuntime | None = runtime\\n  | PASS: [2280] gent_context\\n        self.delegated_memory_request = delegated_memory_request\\n        self._runtime: APIRuntime | None = runtime\\n  |\n| c8 | False | here | PASS: __init__.py,__main__.py,__pycache__/,api/,base/,cli/,daemon.py,daemon_main.py,modules/,py.typed,services/,tools/ | PASS: __init__.py,__main__.py,__pycache__/,api/,base/,cli/,daemon.py,daemon_main.py,modules/,py.typed,services/,tools/ |\n| c9 | False | here | PASS: __init__.py,__main__.py,__pycache__,agent,blockchain,browser,cloud_ops,code,commerce,config.py,config_mgmt,constants.py,decorator.py,env.py, | PASS: __init__.py,__main__.py,__pycache__,agent,blockchain,browser,cloud_ops,code,commerce,config.py,config_mgmt,constants.py,decorator.py,env.py, |\n| c10 | False | here | PASS: __init__.py,__pycache__,budget.py,budget_answer.py,budget_control.py,budget_extension.py,budget_finalization.py,cache.py,causal.py,confirmat | PASS: __init__.py,__pycache__,budget.py,budget_answer.py,budget_control.py,budget_extension.py,budget_finalization.py,cache.py,causal.py,confirmat |\n| c11 | False | here | PASS: APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,T | PASS: APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,T |\n| c120 | False | here | PASS: api\\operations\\turn_inputs.py:139:raise ValueError(\"trace_id is required for steer_current.\") | services\\runtime\\turn_input\\queue.py:16:STEE | PASS: api\\operations\\turn_inputs.py:139:raise ValueError(\"trace_id is required for steer_current.\") | modules\\brain\\loop\\tools\\budget_control.py:8 |\n| c121 | False | here | FAIL:  | FAIL:  |\n| c122 | False | here | FAIL:  | FAIL:  |\n| c123 | False | here | FAIL:  | FAIL:  |\n| c124 | False | here | FAIL:  | FAIL:  |\n| c125 | False | here | FAIL:  | FAIL:  |\n| c126 | False | here | FAIL:  | FAIL:  |\n| c127 | False | here | FAIL:  | FAIL:  |\n| c23 | False | here | PASS: [570]  turn.\"\\n        ),\\n    )\\n | — |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.18 | 0.1.19 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: changed=2838 py=73 | MOD api/server/app.py ; MOD base/version.py ; MOD cli/commands/daemon.py ; MOD cli/commands/run.py ; MOD cli/commands/s | PASS: changed=2838 py=73 | MOD api/server/app.py ; MOD base/version.py ; MOD cli/commands/daemon.py ; MOD cli/commands/run.py ; MOD cli/commands/s |\n| c2 | False | here | PASS: budget_control.py| +    # Keep steering in the transcript when a budget extension removes closeout prompts. ;; budget_control.py| +    loop_ | PASS: budget_control.py| +    # Keep steering in the transcript when a budget extension removes closeout prompts. ;; budget_control.py| +    loop_ |\n| c3 | False | here | PASS: app.py| def do_POST(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler API) ;; app.py| -        path = urlparse(self.path).path ;; app.py| | PASS: app.py| def do_POST(self) -> None:  # noqa: N802 (BaseHTTPRequestHandler API) ;; app.py| -        path = urlparse(self.path).path ;; app.py| |\n| c4 | False | here | PASS: api.operations.turn_inputs._resolve_active_steering_scope; loop.adaptive.context.apply_turn_steering; brain.loop.services.apply_turn_steerin | PASS: api.operations.turn_inputs._resolve_active_steering_scope; loop.adaptive.context.apply_turn_steering; brain.loop.services.apply_turn_steerin |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.18 | 0.1.19 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: tests_spec=NONE api= | PASS: tests_spec=NONE api= |\n| c2 | False | here | PASS: d+\"\"\"Duplicate batch evidence, bounded recovery and answer-only closure.\"\"\" ;; d+ ;; d+from openminion.modules.brain.loop.constants import ( | PASS: d+\"\"\"Duplicate batch evidence, bounded recovery and answer-only closure.\"\"\" ;; d+ ;; d+from openminion.modules.brain.loop.constants import ( |"
+    }
+  ]
+}

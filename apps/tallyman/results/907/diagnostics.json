@@ -1,0 +1,105 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-907-a1",
+        "run_id": "4676de7a72514449be67ebacb816a9f3",
+        "thread_id": "tallyman-issue-907-a1:ab1f072a729b4b8dbc9afc5372d9f6fa",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 273570,
+          "output_tokens": 61328,
+          "cache_read_tokens": 210816,
+          "llm_calls": 14,
+          "tool_calls": 17,
+          "tool_errors": 0,
+          "duration_ms": 364721
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 115,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "14",
+        "tool_calls_count": "17",
+        "llm_call_counts_by_purpose": "{\"act\": 12, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "273570",
+        "total_output_tokens_used": "61328",
+        "total_tokens_used": "334898",
+        "elapsed_ms": "364721",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 370.0,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "This probe verifies the published openminion 0.1.25 package for issue #907: it identifies the installed artifact, asserts the sandbox factory rejects 'pyodide' as an unknown spec and no longer registers it, asserts neither the services nor modules sandbox package exports PyodideSandboxAdapter, and asserts the adapter retained at its explicit module path carries trust='untrusted', isolation='none', remote=False plus a warning docstring naming --allow-all and the trust boundary, while confirming e2b/modal provider selection and the canonical contracts owner are unchanged. On 0.1.24 the six bug-specific checks fail (factory still returns the adapter, registry still lists pyodide, both packages still export it, markers and docstring absent) and on 0.1.25 they all pass, the neighbour/contracts/artifact checks pass on both releases, and the shipped-regression-test check is reported as env-missing because the published wheel ships no test files.",
+  "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_888fcc7f34c54c4d8a2b27a2",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3bec0a8214564e04b9fa1e3b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_98ad5d8b98d84629ab3b701c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d8ac493a2d3749ec907137d3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_fcfc47ad375d42a89a314f71",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_38508af6d7d8435ca9f0aa63",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_536b3148e3e848bf939e4289",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_0f3cb67c964f4ed6a8a583e0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_84b2187afef1485a841b6909",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: dist=openminion-0.1.24.dist-info version=0.1.24 pkg_version=0.1.24 file=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\open | PASS: dist=openminion-0.1.25.dist-info version=0.1.25 pkg_version=0.1.25 file=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\open |\n| c2 | True | here | FAIL: {\"pyodide\": \"RETURNED PyodideSandboxAdapter\", \"Pyodide\": \"RETURNED PyodideSandboxAdapter\", \"  PYODIDE  \": \"RETURNED PyodideSandboxAdapter\"} | PASS: {\"pyodide\": \"ValueError: unknown sandbox spec 'pyodide'; expected one of: ['e2b', 'mo\", \"Pyodide\": \"ValueError: unknown sandbox spec 'Pyodid |\n| c3 | True | here | FAIL: registry_keys=['e2b', 'modal', 'pyodide'] | PASS: registry_keys=['e2b', 'modal'] |\n| c4 | True | here | FAIL: attr=True in_all=True direct_import=imported star_exports=True | PASS: attr=False in_all=False direct_import=ImportError star_exports=False |\n| c5 | True | here | FAIL: attr=True in_all=True direct_import=imported star_exports=True | PASS: attr=False in_all=False direct_import=ImportError star_exports=False |\n| c6 | True | here | FAIL: class_markers={'name': 'pyodide', 'trust': '<missing>', 'isolation': '<missing>', 'remote': '<missing>'} instance_markers={'trust': '<missin | PASS: class_markers={'name': 'pyodide', 'trust': 'untrusted', 'isolation': 'none', 'remote': False} instance_markers={'trust': 'untrusted', 'isola |\n| c7 | True | here | FAIL: doc_len=0 allow_all=False not_sandbox=False untrusted=False trust_warning=False | PASS: doc_len=351 allow_all=True not_sandbox=True untrusted=True trust_warning=True |\n| c8 | False | here | PASS: e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports_present=True | PASS: e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports_present=True |\n| c9 | False | here | PASS: same_object=True class_module=openminion.modules.runtime.sandboxes.contracts | PASS: same_object=True class_module=openminion.modules.runtime.sandboxes.contracts |\n| c10 | False | env-missing | FAIL: published distribution ships no test suite; the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspec | FAIL: published distribution ships no test suite; the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspec |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: trust=untrusted isolation=none remote=False | PASS: trust=untrusted isolation=none remote=False |\n| c2 | True | here | FAIL: allow-all+not-a-sandbox+untrusted+trust-boundary | PASS: allow-all+not-a-sandbox+untrusted+trust-boundary |\n| c3 | False | here | PASS: e2b->E2B.. modal->Modal.. unchanged | PASS: e2b->E2B.. modal->Modal.. unchanged |\n| c4 | False | here | PASS: canonical_module under modules.runtime.sandboxes | PASS: canonical_module under modules.runtime.sandboxes |\n| c5 | False | env-missing | FAIL: published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable | FAIL: published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable |\n| c6 | False | here | PASS: v=0.1.24 dist=openminion-0.1.24.dist-info | PASS: v=0.1.25 dist=openminion-0.1.25.dist-info |\n| c7 | True | here | FAIL: pyodide:RETURNED PyodideSandboxAdapter; pyodide:RETURNED PyodideSandboxAdapter; pyodide:RETURNED PyodideSandboxAdapter | PASS: pyodide:ValueError; pyodide:ValueError; pyodide:ValueError |\n| c8 | True | here | FAIL: keys=['e2b', 'modal', 'pyodide'] | PASS: keys=['e2b', 'modal'] |\n| c9 | True | here | FAIL: attr=True in_all=True import=imported star=True | PASS: attr=False in_all=False import=ImportError star=False |\n| c10 | True | here | FAIL: attr=True in_all=True import=imported star=True | PASS: attr=False in_all=False import=ImportError star=False |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: class={'name': 'pyodide', 'trust': '<missing>', 'isolation': '<missing>', 'remote': '<missing>'} instance={'trust': '<missing>', 'isolation' | PASS: class={'name': 'pyodide', 'trust': 'untrusted', 'isolation': 'none', 'remote': False} instance={'trust': 'untrusted', 'isolation': 'none', ' |\n| c2 | True | here | FAIL: {\"doc_len\": 0, \"allow_all\": false, \"not_sandbox\": false, \"untrusted\": false, \"trusted_source_only\": false} | PASS: {\"doc_len\": 351, \"allow_all\": true, \"not_sandbox\": true, \"untrusted\": true, \"trusted_source_only\": true} |\n| c3 | False | here | PASS: e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports={'svc_e2b': True, 'svc_modal': True, 'mod_e2b': True, 'mod_modal': True} | PASS: e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports={'svc_e2b': True, 'svc_modal': True, 'mod_e2b': True, 'mod_modal': True} |\n| c4 | False | here | PASS: same_object=True class_module=openminion.modules.runtime.sandboxes.contracts | PASS: same_object=True class_module=openminion.modules.runtime.sandboxes.contracts |\n| c5 | False | env-missing | FAIL: published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable | FAIL: published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable |\n| c6 | False | here | PASS: v=0.1.24 dist=openminion-0.1.24.dist-info | PASS: v=0.1.25 dist=openminion-0.1.25.dist-info |\n| c7 | True | here | FAIL: pyodide:RETURNED PyodideSandboxAdapter; pyodide:RETURNED PyodideSandboxAdapter; pyodide:RETURNED PyodideSandboxAdapter | PASS: pyodide:ValueError; pyodide:ValueError; pyodide:ValueError |\n| c8 | True | here | FAIL: registry_keys=['e2b', 'modal', 'pyodide'] | PASS: registry_keys=['e2b', 'modal'] |\n| c9 | True | here | FAIL: attr=True in_all=True direct_import=imported star_export=True | PASS: attr=False in_all=False direct_import=ImportError star_export=False |\n| c10 | True | here | FAIL: attr=True in_all=True direct_import=imported star_export=True | PASS: attr=False in_all=False direct_import=ImportError star_export=False |"
+    }
+  ]
+}

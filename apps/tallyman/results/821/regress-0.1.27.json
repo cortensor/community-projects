@@ -1,0 +1,151 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "The installed openminion release is the delivered 0.1.24 and exposes the delivered URL-policy guard API.",
+      "pass": false,
+      "observed": "installed=0.1.27 join_redirect_url=True char_guard=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "Malformed bracketed IPv6 URLs are refused as INVALID_URL before any DNS resolution.",
+      "pass": true,
+      "observed": "4/4 INVALID_URL dns=0",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "Non-numeric, out-of-range and reserved port 0 URLs are refused as INVALID_URL and never misclassified as SSRF_BLOCKED.",
+      "pass": true,
+      "observed": "10/10 INVALID_URL dns=0",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "URLs with embedded whitespace or ASCII control characters are refused as INVALID_URL before any DNS resolution.",
+      "pass": true,
+      "observed": "8/8 INVALID_URL dns=0",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "The core HTTP provider returns a structured INVALID_URL error for malformed IPv6, invalid port and control-character URLs instead of raising.",
+      "pass": true,
+      "observed": "22/22 error_dict INVALID_URL",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c6",
+      "claim": "A redirect Location containing a space is refused as INVALID_URL.",
+      "pass": true,
+      "observed": "Location '/next path' refused as INVALID_URL",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "A redirect Location containing a tab is refused as INVALID_URL.",
+      "pass": true,
+      "observed": "Location '/next\\tpath' refused as INVALID_URL",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c8",
+      "claim": "A redirect Location with a malformed bracketed IPv6 host is refused as INVALID_URL instead of raising.",
+      "pass": false,
+      "observed": "Location 'http://[::1/next' raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "The delivered join_redirect_url guard refuses whitespace and malformed IPv6 redirect locations with INVALID_URL.",
+      "pass": true,
+      "observed": "3/3 INVALID_URL",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c10",
+      "claim": "A URL with an embedded space is refused as INVALID_URL before any TCP connection is made.",
+      "pass": true,
+      "observed": "error_dict/INVALID_URL server_requests_before=3 after=3",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c11",
+      "claim": "Valid encoded paths and supported ports (80, 443, 8080, 8443) are still accepted by the URL policy.",
+      "pass": true,
+      "observed": "http://127.0.0.1:80/a%20b -> ok; https://127.0.0.1:443/a%20b -> ok; http://127.0.0.1:8080/a%20b -> ok; http://127.0.0.1:8443/a%20b -> ok",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c12",
+      "claim": "A valid encoded-path URL is still fetched successfully from a local server.",
+      "pass": false,
+      "observed": "ok/None body_marker=False",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c13",
+      "claim": "A valid redirect is still followed to its target and its body returned.",
+      "pass": false,
+      "observed": "ok/None body_marker=False",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c14",
+      "claim": "The SSRF private-host policy is unchanged: private hosts are blocked with SSRF_BLOCKED.",
+      "pass": true,
+      "observed": "http://127.0.0.1:62864/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c15",
+      "claim": "An upstream HTTP failure is returned as a structured error result instead of an exception.",
+      "pass": true,
+      "observed": "error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404)",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c16",
+      "claim": "Repeated identical fetches stay deterministic for both valid and refused URLs (replay neighbour).",
+      "pass": true,
+      "observed": "valid=ok/None/False/ok/None/False refused=error_dict/INVALID_URL/error_dict/INVALID_URL",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c17",
+      "claim": "No temporary or partial-download artefacts are left behind by the fetches (cleanup neighbour).",
+      "pass": false,
+      "observed": "leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '25e4a1e8-17ce-4e46-b75e-675cf09a4f2e.tmp', '2a7036f1-b610-4268-a33f-03ea48b913d5.tmp']",
+      "bug_specific": false,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 4.6,
+  "stdout_tail": "e any DNS resolution.\", \"pass\": true, \"observed\": \"4/4 INVALID_URL dns=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Non-numeric, out-of-range and reserved port 0 URLs are refused as INVALID_URL and never misclassified as SSRF_BLOCKED.\", \"pass\": true, \"observed\": \"10/10 INVALID_URL dns=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"URLs with embedded whitespace or ASCII control characters are refused as INVALID_URL before any DNS resolution.\", \"pass\": true, \"observed\": \"8/8 INVALID_URL dns=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The core HTTP provider returns a structured INVALID_URL error for malformed IPv6, invalid port and control-character URLs instead of raising.\", \"pass\": true, \"observed\": \"22/22 error_dict INVALID_URL\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"A redirect Location containing a space is refused as INVALID_URL.\", \"pass\": true, \"observed\": \"Location '/next path' refused as INVALID_URL\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A redirect Location containing a tab is refused as INVALID_URL.\", \"pass\": true, \"observed\": \"Location '/next\\\\tpath' refused as INVALID_URL\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"A redirect Location with a malformed bracketed IPv6 host is refused as INVALID_URL instead of raising.\", \"pass\": false, \"observed\": \"Location 'http://[::1/next' raised ValueError: Invalid IPv6 URL @ parse.py:514 in urlsplit\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The delivered join_redirect_url guard refuses whitespace and malformed IPv6 redirect locations with INVALID_URL.\", \"pass\": true, \"observed\": \"3/3 INVALID_URL\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"A URL with an embedded space is refused as INVALID_URL before any TCP connection is made.\", \"pass\": true, \"observed\": \"error_dict/INVALID_URL server_requests_before=3 after=3\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Valid encoded paths and supported ports (80, 443, 8080, 8443) are still accepted by the URL policy.\", \"pass\": true, \"observed\": \"http://127.0.0.1:80/a%20b -> ok; https://127.0.0.1:443/a%20b -> ok; http://127.0.0.1:8080/a%20b -> ok; http://127.0.0.1:8443/a%20b -> ok\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"A valid encoded-path URL is still fetched successfully from a local server.\", \"pass\": false, \"observed\": \"ok/None body_marker=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c13\", \"claim\": \"A valid redirect is still followed to its target and its body returned.\", \"pass\": false, \"observed\": \"ok/None body_marker=False\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c14\", \"claim\": \"The SSRF private-host policy is unchanged: private hosts are blocked with SSRF_BLOCKED.\", \"pass\": true, \"observed\": \"http://127.0.0.1:62864/x -> SSRF_BLOCKED; http://169.254.169.254/latest/meta-data/ -> SSRF_BLOCKED\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c15\", \"claim\": \"An upstream HTTP failure is returned as a structured error result instead of an exception.\", \"pass\": true, \"observed\": \"error_dict/UPSTREAM_ERROR (Upstream returned HTTP 404)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c16\", \"claim\": \"Repeated identical fetches stay deterministic for both valid and refused URLs (replay neighbour).\", \"pass\": true, \"observed\": \"valid=ok/None/False/ok/None/False refused=error_dict/INVALID_URL/error_dict/INVALID_URL\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c17\", \"claim\": \"No temporary or partial-download artefacts are left behind by the fetches (cleanup neighbour).\", \"pass\": false, \"observed\": \"leftovers=['021a9ad3-ba12-477f-8d1b-0ae60102afee.tmp', '0248d86f-bf38-4ff6-85ae-ba64bf88ffe0.tmp', '25e4a1e8-17ce-4e46-b75e-675cf09a4f2e.tmp', '2a7036f1-b610-4268-a33f-03ea48b913d5.tmp']\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}

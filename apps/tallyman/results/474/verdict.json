@@ -1,0 +1,301 @@
+{
+  "issue": 474,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c2 fails on 0.1.17 and passes on 0.1.18: A sync @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+    "c3 fails on 0.1.17 and passes on 0.1.18: An async @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+    "c4 fails on 0.1.17 and passes on 0.1.18: A @tool mixing positional-only, ordinary and keyword-only parameters is invoked correctly for each parameter kind.",
+    "c5 fails on 0.1.17 and passes on 0.1.18: A @tool with a positional-only parameter and omitted defaults (incl. an Annotated default) uses the declared defaults."
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "prev": {
+    "version": "0.1.17",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "84e50edf39044917df8f15d9ffb432af97a95ba5c6a88d5af60004a87bc9df2c",
+    "record_ok": 2787,
+    "record_files": 2787,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Installed openminion release reports its version and import path.",
+        "pass": true,
+        "observed": "openminion==0.1.17 C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.17\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A sync @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+        "pass": false,
+        "observed": "TypeError: add() got some positional-only arguments passed as keyword arguments: 'a, b'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "An async @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+        "pass": false,
+        "observed": "TypeError: aadd() got some positional-only arguments passed as keyword arguments: 'a, b'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A @tool mixing positional-only, ordinary and keyword-only parameters is invoked correctly for each parameter kind.",
+        "pass": false,
+        "observed": "TypeError: mixed() got some positional-only arguments passed as keyword arguments: 'a'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A @tool with a positional-only parameter and omitted defaults (incl. an Annotated default) uses the declared defaults.",
+        "pass": false,
+        "observed": "TypeError: defaulted() got some positional-only arguments passed as keyword arguments: 'a'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Invalid input to a positional-only tool is rejected by input validation, not by the positional-only TypeError.",
+        "pass": true,
+        "observed": "raised ValidationError: 1 validation error for addArgs\na\n  Input should be a valid integer, unable to pa",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The tool argument schema exposes positional-only parameters as named JSON properties.",
+        "pass": true,
+        "observed": "props=['a', 'b'] decl_attrs=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'description', 'handler']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d1",
+        "claim": "DISCOVERY public names",
+        "pass": true,
+        "observed": "total=10 interesting=tool,tools",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "DISCOVERY signatures",
+        "pass": true,
+        "observed": "tool(func: collections.abc.Callable[..., typing.Any] | None = None, *, name: Optional[str] = None, description: Optional[str] = None, min_scope: Optional[str] = None, dangerous: bool = False, idempotent: bool = False, tags: tuple[str, ...] = (), capabilities: tuple[str, ...] = ()) -> Any | Agent(*, ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "DISCOVERY Agent members",
+        "pass": true,
+        "observed": "close,run,run_stream",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "DISCOVERY openminion.api",
+        "pass": true,
+        "observed": "APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,TurnResponse,TurnTelemetry,TurnTimeoutErr APIRuntime(config: openminion.base.config.core.OpenMinionConfig, config_path: pathlib.Path, home_ro",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "DISCOVERY tool_decl / decorated object members",
+        "pass": true,
+        "observed": "decl=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'descrip || obj=['tool_args_model', 'tool_decl', 'tool_family_spec']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "DISCOVERY CLI --help",
+        "pass": true,
+        "observed": "rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] [--config CONFIG] [--no-interactive] [--allow-unsandboxed-exec] [--profile AGENT] [--session SESSION] [--resume RESUME_NAME] [--dir D",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "DISCOVERY CLI subcommands",
+        "pass": true,
+        "observed": "tool:rc2:usage: openminion [-h] [--version] [--home-root HOME_ROOT] [ | tools:rc0:usage: openminion tools [-h] {list,schema,run,exposure} ...  | run:rc0:usage: openminion run [-h] [--profile AGENT] [--session SESS | exec:rc2:usage: openminion [-h] [--version] [--home-root HOME_RO",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "DISCOVERY openminion.tools",
+        "pass": true,
+        "observed": "Any,build_default_tool_registry,commerce,config,constants,decorator,exec,git,github,ops,security,task",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9",
+        "claim": "DISCOVERY Agent construction + methods",
+        "pass": true,
+        "observed": "tools=[tool]:OK methods=agent_id,close,delegated_memory_request,forced_tools,handoff_tool_names,handoffs,instructi",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 101.6,
+    "stdout_tail": "nary and keyword-only parameters is invoked correctly for each parameter kind.\", \"pass\": false, \"observed\": \"TypeError: mixed() got some positional-only arguments passed as keyword arguments: 'a'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A @tool with a positional-only parameter and omitted defaults (incl. an Annotated default) uses the declared defaults.\", \"pass\": false, \"observed\": \"TypeError: defaulted() got some positional-only arguments passed as keyword arguments: 'a'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Invalid input to a positional-only tool is rejected by input validation, not by the positional-only TypeError.\", \"pass\": true, \"observed\": \"raised ValidationError: 1 validation error for addArgs\\na\\n  Input should be a valid integer, unable to pa\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The tool argument schema exposes positional-only parameters as named JSON properties.\", \"pass\": true, \"observed\": \"props=['a', 'b'] decl_attrs=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'description', 'handler']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d1\", \"claim\": \"DISCOVERY public names\", \"pass\": true, \"observed\": \"total=10 interesting=tool,tools\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"DISCOVERY signatures\", \"pass\": true, \"observed\": \"tool(func: collections.abc.Callable[..., typing.Any] | None = None, *, name: Optional[str] = None, description: Optional[str] = None, min_scope: Optional[str] = None, dangerous: bool = False, idempotent: bool = False, tags: tuple[str, ...] = (), capabilities: tuple[str, ...] = ()) -> Any | Agent(*, \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"DISCOVERY Agent members\", \"pass\": true, \"observed\": \"close,run,run_stream\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"DISCOVERY openminion.api\", \"pass\": true, \"observed\": \"APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,TurnResponse,TurnTelemetry,TurnTimeoutErr APIRuntime(config: openminion.base.config.core.OpenMinionConfig, config_path: pathlib.Path, home_ro\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"DISCOVERY tool_decl / decorated object members\", \"pass\": true, \"observed\": \"decl=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'descrip || obj=['tool_args_model', 'tool_decl', 'tool_family_spec']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"DISCOVERY CLI --help\", \"pass\": true, \"observed\": \"rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] [--config CONFIG] [--no-interactive] [--allow-unsandboxed-exec] [--profile AGENT] [--session SESSION] [--resume RESUME_NAME] [--dir D\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"DISCOVERY CLI subcommands\", \"pass\": true, \"observed\": \"tool:rc2:usage: openminion [-h] [--version] [--home-root HOME_ROOT] [ | tools:rc0:usage: openminion tools [-h] {list,schema,run,exposure} ...  | run:rc0:usage: openminion run [-h] [--profile AGENT] [--session SESS | exec:rc2:usage: openminion [-h] [--version] [--home-root HOME_RO\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"DISCOVERY openminion.tools\", \"pass\": true, \"observed\": \"Any,build_default_tool_registry,commerce,config,constants,decorator,exec,git,github,ops,security,task\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d9\", \"claim\": \"DISCOVERY Agent construction + methods\", \"pass\": true, \"observed\": \"tools=[tool]:OK methods=agent_id,close,delegated_memory_request,forced_tools,handoff_tool_names,handoffs,instructi\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.18",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "3b13cba5ef9dc196c5a83126cbeed58c900367f99234478c78ef6d3577814169",
+    "record_ok": 2790,
+    "record_files": 2790,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Installed openminion release reports its version and import path.",
+        "pass": true,
+        "observed": "openminion==0.1.18 C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.18\\Lib\\site-packages\\openminion\\__init__.py",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "A sync @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+        "pass": true,
+        "observed": "sync -> 5",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "An async @tool with positional-only parameters returns 5 for named JSON args {'a': 2, 'b': 3}.",
+        "pass": true,
+        "observed": "async -> 5",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A @tool mixing positional-only, ordinary and keyword-only parameters is invoked correctly for each parameter kind.",
+        "pass": true,
+        "observed": "full='1|2|3|4' part='1|2|3|4'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "A @tool with a positional-only parameter and omitted defaults (incl. an Annotated default) uses the declared defaults.",
+        "pass": true,
+        "observed": "defaults='1|10|20' explicit='1|5|7'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Invalid input to a positional-only tool is rejected by input validation, not by the positional-only TypeError.",
+        "pass": true,
+        "observed": "raised ValidationError: 1 validation error for addArgs\na\n  Input should be a valid integer, unable to pa",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "The tool argument schema exposes positional-only parameters as named JSON properties.",
+        "pass": true,
+        "observed": "props=['a', 'b'] decl_attrs=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'description', 'handler']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d1",
+        "claim": "DISCOVERY public names",
+        "pass": true,
+        "observed": "total=10 interesting=tool,tools",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d2",
+        "claim": "DISCOVERY signatures",
+        "pass": true,
+        "observed": "tool(func: collections.abc.Callable[..., typing.Any] | None = None, *, name: Optional[str] = None, description: Optional[str] = None, min_scope: Optional[str] = None, dangerous: bool = False, idempotent: bool = False, tags: tuple[str, ...] = (), capabilities: tuple[str, ...] = ()) -> Any | Agent(*, ",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d3",
+        "claim": "DISCOVERY Agent members",
+        "pass": true,
+        "observed": "close,run,run_stream",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d4",
+        "claim": "DISCOVERY openminion.api",
+        "pass": true,
+        "observed": "APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,TurnResponse,TurnTelemetry,TurnTimeoutErr APIRuntime(config: openminion.base.config.core.OpenMinionConfig, config_path: pathlib.Path, home_ro",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d5",
+        "claim": "DISCOVERY tool_decl / decorated object members",
+        "pass": true,
+        "observed": "decl=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'descrip || obj=['tool_args_model', 'tool_decl', 'tool_family_spec']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d6",
+        "claim": "DISCOVERY CLI --help",
+        "pass": true,
+        "observed": "rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] [--config CONFIG] [--no-interactive] [--allow-unsandboxed-exec] [--profile AGENT] [--session SESSION] [--resume RESUME_NAME] [--dir D",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d7",
+        "claim": "DISCOVERY CLI subcommands",
+        "pass": true,
+        "observed": "tool:rc2:usage: openminion [-h] [--version] [--home-root HOME_ROOT] [ | tools:rc0:usage: openminion tools [-h] {list,schema,run,exposure} ...  | run:rc0:usage: openminion run [-h] [--profile AGENT] [--session SESS | exec:rc2:usage: openminion [-h] [--version] [--home-root HOME_RO",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d8",
+        "claim": "DISCOVERY openminion.tools",
+        "pass": true,
+        "observed": "Any,build_default_tool_registry,commerce,config,constants,decorator,exec,git,github,ops,security,task",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "d9",
+        "claim": "DISCOVERY Agent construction + methods",
+        "pass": true,
+        "observed": "tools=[tool]:OK methods=agent_id,close,delegated_memory_request,forced_tools,handoff_tool_names,handoffs,instructi",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 101.3,
+    "stdout_tail": "nc -> 5\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A @tool mixing positional-only, ordinary and keyword-only parameters is invoked correctly for each parameter kind.\", \"pass\": true, \"observed\": \"full='1|2|3|4' part='1|2|3|4'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"A @tool with a positional-only parameter and omitted defaults (incl. an Annotated default) uses the declared defaults.\", \"pass\": true, \"observed\": \"defaults='1|10|20' explicit='1|5|7'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Invalid input to a positional-only tool is rejected by input validation, not by the positional-only TypeError.\", \"pass\": true, \"observed\": \"raised ValidationError: 1 validation error for addArgs\\na\\n  Input should be a valid integer, unable to pa\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The tool argument schema exposes positional-only parameters as named JSON properties.\", \"pass\": true, \"observed\": \"props=['a', 'b'] decl_attrs=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'description', 'handler']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d1\", \"claim\": \"DISCOVERY public names\", \"pass\": true, \"observed\": \"total=10 interesting=tool,tools\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d2\", \"claim\": \"DISCOVERY signatures\", \"pass\": true, \"observed\": \"tool(func: collections.abc.Callable[..., typing.Any] | None = None, *, name: Optional[str] = None, description: Optional[str] = None, min_scope: Optional[str] = None, dangerous: bool = False, idempotent: bool = False, tags: tuple[str, ...] = (), capabilities: tuple[str, ...] = ()) -> Any | Agent(*, \", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d3\", \"claim\": \"DISCOVERY Agent members\", \"pass\": true, \"observed\": \"close,run,run_stream\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d4\", \"claim\": \"DISCOVERY openminion.api\", \"pass\": true, \"observed\": \"APIRuntime,Agent,AgentOutputValidationError,AgentRunResult,Any,Handoff,ProviderError,RuntimeTurnHandle,ToolCallSummary,TurnChunk,TurnError,TurnResponse,TurnTelemetry,TurnTimeoutErr APIRuntime(config: openminion.base.config.core.OpenMinionConfig, config_path: pathlib.Path, home_ro\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d5\", \"claim\": \"DISCOVERY tool_decl / decorated object members\", \"pass\": true, \"observed\": \"decl=['aliases', 'args_model', 'block_under_readonly', 'canonical_args', 'capabilities', 'confirmation_preview', 'dangerous', 'dependencies', 'descrip || obj=['tool_args_model', 'tool_decl', 'tool_family_spec']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d6\", \"claim\": \"DISCOVERY CLI --help\", \"pass\": true, \"observed\": \"rc=0 usage: openminion [-h] [--version] [--home-root HOME_ROOT] [--data-root DATA_ROOT] [--generated-root GENERATED_ROOT] [--config CONFIG] [--no-interactive] [--allow-unsandboxed-exec] [--profile AGENT] [--session SESSION] [--resume RESUME_NAME] [--dir D\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d7\", \"claim\": \"DISCOVERY CLI subcommands\", \"pass\": true, \"observed\": \"tool:rc2:usage: openminion [-h] [--version] [--home-root HOME_ROOT] [ | tools:rc0:usage: openminion tools [-h] {list,schema,run,exposure} ...  | run:rc0:usage: openminion run [-h] [--profile AGENT] [--session SESS | exec:rc2:usage: openminion [-h] [--version] [--home-root HOME_RO\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d8\", \"claim\": \"DISCOVERY openminion.tools\", \"pass\": true, \"observed\": \"Any,build_default_tool_registry,commerce,config,constants,decorator,exec,git,github,ops,security,task\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"d9\", \"claim\": \"DISCOVERY Agent construction + methods\", \"pass\": true, \"observed\": \"tools=[tool]:OK methods=agent_id,close,delegated_memory_request,forced_tools,handoff_tool_names,handoffs,instructi\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "594b6d67c4bb9aa64f3c554a55b34b6278f32dc88f44161d5bab184f1a6cc5a3",
+  "decided_at": "2026-12-14T19:51:06+00:00"
+}

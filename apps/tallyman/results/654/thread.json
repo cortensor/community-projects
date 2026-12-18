@@ -1,0 +1,18 @@
+{
+  "number": 654,
+  "title": "Kubernetes exec can leave a dispatched attempt unfinished when the exit status is missing",
+  "url": "https://github.com/openminion/openminion/issues/654",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "status:awaiting-release"
+  ],
+  "body": "Current dev 634f2d04. Historical PR #54 introduced the Kubernetes exec return-code path that survives at `src/openminion/tools/ops/transports/kubernetes.py:119`. After the exec stream closes, reading its `returncode` can itself fail. The supported Kubernetes 36.0.3 client parses the terminal status channel inside its property. For a closed stream with no terminal status, its YAML read produces None and the property raises TypeError. The dispatch owner at `tools/ops/service.py:410–436` lets this escape before it can finish the claimed attempt with an unknown remote outcome.\n\nI exercised the current transport and `OpsService._dispatch_plan` with the unmodified WSClient class from the verified 36.0.3 wheel, controlled buffered frames and observed terminal callbacks. Success and exit 7 each reached the normal terminal callback with the matching exit code. A closed stream with the status frame missing closed the socket but escaped with TypeError and invoked neither terminal callback. This is a controlled client/transport test. Actual cluster frequency and persisted job recovery were not measured.\n\nSuggested bounded fix: interpret a missing or malformed terminal status at the Kubernetes result-read boundary and propagate a specific transport failure through the existing failed-attempt/unknown-outcome path. Preserve the original cause, valid zero/nonzero exits, timeout, grant checks and cleanup. Cover the real job-store terminal state, single dispatch and zero retries. Avoid a generic catch around all operations or inventing a remote exit code.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-20T11:03:20Z",
+      "body": "PR #798 by @LBCron is delivered to dev as 55c3600da1f168ecd4c78050a6671f7fc0e07232. Tested and landed trees match; fresh integration31 focused, critical559/4 existing skips, repository quality gates and the latest18 exact-head hosted checks passed. Missing/malformed Kubernetes exec terminal status now yields an explicit unknown outcome and closes the actual OpsService attempt once; valid statuses, timeout124, policy consumption and cleanup remain covered. Earlier executed CI cancellations are retained separately.\n\nKeep #654 open pending published acceptance: identify a package containing this commit, exercise the transport-to-OpsService/store path for missing/malformed terminal status, confirm once-only terminal persistence, preserved exception cause, active-operation cleanup and no automatic retry, and retain valid zero/nonzero/timeout neighbors. Label controlled stream fixtures separately from a real-cluster check. Preserve contributor credit; this merge is not a live-cluster or installed-package claim."
+    }
+  ]
+}

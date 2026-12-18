@@ -1,0 +1,24 @@
+{
+  "number": 947,
+  "title": "sessions continue: add --last for the most recent active session",
+  "url": "https://github.com/openminion/openminion/issues/947",
+  "state": "OPEN",
+  "labels": [
+    "enhancement",
+    "status:awaiting-release",
+    "area:cli"
+  ],
+  "body": "`sessions continue` requires a source session ID, so resuming the most recent session needs a separate `sessions list` lookup. Add `--last` to continue the most recent active session, with `--agent` optional and inferred from the session when omitted.\n\nAcceptance:\n- `sessions continue --last` picks the most recent active session.\n- `--last --agent <id>` picks the most recent active session for that agent.\n- A missing source without `--last` is a usage error; source plus `--last` is a usage error; a source without `--agent` is a usage error.\n- The explicit source path, `--target-session`, `--dry-run` and the continuation service are unchanged.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T05:36:02Z",
+      "body": "Current-source triage at dev `bc18c11ce065263741ddbc1f831a79cce43e1270`.\n\nfaust-dark owns #948; wireindevice remains accountable. The bounded explicit --last direction is under review. Remaining requirements are one argument-validation boundary before side effects, actual handler refusal controls, real-store agent filtering and current CLI guidance/validation. Preserve explicit source selection and archived/active semantics. This is not permission for automatic session inference outside that flag; the issue stays open through acceptance."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-04T08:30:53Z",
+      "body": "CLI continuation #948 is delivered to dev as `968fe5b310f2e6f6a0893d7c70ce4a1169117632`, from contributor head `0fe4038b5440fa8d13a5f183fba4ba79942a4660` on `6d9dc18ee8685eafad223da5e061aa2a0b5b79cb`. Reviewed/tested/landed tree `ffae0b52fda6581e6cf486d9f87db40df0d00ff5` and both parents/containment match. Thank you @faust-dark. Fresh 14 focused controls, critical561/4 existing skips, repository Ruff check/format, make lint, CLI documentation validation and all18 exact-head hosted checks qualify the bounded CLI change.\n\nKeep #947 open awaiting published-package acceptance:\n- Identify the released version/artifact containing this delivery.\n- Exercise sessions continue --last with inferred and explicit agent, latest active selection and archived-session exclusion.\n- Verify source-plus-last, missing source/agent and same-target refusal without creating sessions/events, plus explicit-source and dry-run neighbors.\n- Retain the scope limits: interactive /sessions and PostgreSQL integration are not added by this PR. Preserve contributor credit and maintainer accountability.\n\nThis is dev delivery, not release or installed-package certification."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "number": 709,
+  "title": "Services layout validator accepts a missing budget row",
+  "url": "https://github.com/openminion/openminion/issues/709",
+  "acceptance_note": "#716 is merged into dev as `28217999e1942993ab4e448fb9f70401ee287d49`, from faust-dark's exact head `1d435a67e5ff3780f819e1995c9462467e873198`. Both parents, base/head/merge containment and tested/landed tree equality (`53c1775fd53dc20ab442512be4c9cd893eb1601c`) are verified. The description now matches the accepted direct check. Thanks @faust-dark; contributor ownership and branch are preserved, with wireindevice accountable for release follow-through.\n\nThe matching prior integration proof was reused: 8 focused controls, critical559 passed/4 existing skips, repo-wide `ruff check .`, `ruff format --check .`, and `make lint` passed (mypy4298/services353). All18 exact-head hosted checks passed and their actual relevant logs were inspected. The exact-base validator substitution fails the missing-row control with the other7 passing. No unchanged tests or CI jobs were rerun.\n\nKeep this issue OPEN with `status:awaiting-release`. Published-source acceptance remains:\n\n- Identify a published source tag/artifact containing the merged head, record its exact revision and artifact identity, and verify that it includes the validator and existing test module.\n- On that published source, run `pytest tests/scripts/test_validate_services_layout.py -q`: missing aggregate row is rejected; valid baseline and retained over-budget sub-scope controls remain correct.\n- Run the services layout validator against its unchanged repository baseline and record its successful output and exit status.\n\nThis is a source-validator repair, not a runtime-package behavior claim. It requires only the aggregate `services` row; it does not authorize deleting tighter existing ceilings or changing any baseline. No publication or installed-package acceptance is established by this dev merge.\n",
+  "merged_prs": [
+    {
+      "number": 716,
+      "merge_sha": "28217999e1942993ab4e448fb9f70401ee287d49",
+      "first_release": "0.1.21"
+    }
+  ],
+  "r_prev": "0.1.20",
+  "r_fix": "0.1.21",
+  "not_shipped_reason": null
+}

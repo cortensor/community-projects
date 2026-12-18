@@ -1,0 +1,95 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "The adapter retained at its explicit module path carries trust='untrusted', isolation='none' and remote=False markers.",
+      "pass": true,
+      "observed": "class={'name': 'pyodide', 'trust': 'untrusted', 'isolation': 'none', 'remote': False} instance={'trust': 'untrusted', 'isolation': 'none', 'remote': False}",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "The explicit PyodideSandboxAdapter carries a warning docstring saying it runs Deno with --allow-all, is not a sandbox/isolation boundary, and is only for trusted source.",
+      "pass": true,
+      "observed": "{\"doc_len\": 351, \"allow_all\": true, \"not_sandbox\": true, \"untrusted\": true, \"trusted_source_only\": true}",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "Neighbouring sandbox provider selection is unchanged: 'e2b' and 'modal' still build their respective adapters and stay exported.",
+      "pass": true,
+      "observed": "e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports={'svc_e2b': True, 'svc_modal': True, 'mod_e2b': True, 'mod_modal': True}",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "The canonical sandbox contracts owner is preserved: SandboxExecResult still comes from openminion.modules.runtime.sandboxes.",
+      "pass": true,
+      "observed": "same_object=True class_module=openminion.modules.runtime.sandboxes.contracts",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "The published artifact contains regression tests covering the factory rejection, the removed exports and the untrusted markers.",
+      "pass": false,
+      "observed": "published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable in the released artifact",
+      "bug_specific": false,
+      "scope": "env-missing"
+    },
+    {
+      "id": "c6",
+      "claim": "The installed openminion release can be identified by version and artifact path.",
+      "pass": true,
+      "observed": "v=0.1.27 dist=openminion-0.1.27.dist-info",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "The sandbox factory rejects the 'pyodide' spec as an unknown sandbox instead of returning an adapter.",
+      "pass": true,
+      "observed": "pyodide:ValueError; pyodide:ValueError; pyodide:ValueError",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c8",
+      "claim": "The sandbox factory registry lists only the real isolation providers (e2b, modal) and no longer contains 'pyodide'.",
+      "pass": true,
+      "observed": "registry_keys=['e2b', 'modal']",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "The openminion.services.runtime.sandboxes package no longer exports PyodideSandboxAdapter through its public sandbox API.",
+      "pass": true,
+      "observed": "attr=False in_all=False direct_import=ImportError star_export=False",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c10",
+      "claim": "The openminion.modules.runtime.sandboxes package no longer exports PyodideSandboxAdapter through its public sandbox API.",
+      "pass": true,
+      "observed": "attr=False in_all=False direct_import=ImportError star_export=False",
+      "bug_specific": true,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 4.6,
+  "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The adapter retained at its explicit module path carries trust='untrusted', isolation='none' and remote=False markers.\", \"pass\": true, \"observed\": \"class={'name': 'pyodide', 'trust': 'untrusted', 'isolation': 'none', 'remote': False} instance={'trust': 'untrusted', 'isolation': 'none', 'remote': False}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The explicit PyodideSandboxAdapter carries a warning docstring saying it runs Deno with --allow-all, is not a sandbox/isolation boundary, and is only for trusted source.\", \"pass\": true, \"observed\": \"{\\\"doc_len\\\": 351, \\\"allow_all\\\": true, \\\"not_sandbox\\\": true, \\\"untrusted\\\": true, \\\"trusted_source_only\\\": true}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Neighbouring sandbox provider selection is unchanged: 'e2b' and 'modal' still build their respective adapters and stay exported.\", \"pass\": true, \"observed\": \"e2b->E2BSandboxAdapter modal->ModalSandboxAdapter exports={'svc_e2b': True, 'svc_modal': True, 'mod_e2b': True, 'mod_modal': True}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The canonical sandbox contracts owner is preserved: SandboxExecResult still comes from openminion.modules.runtime.sandboxes.\", \"pass\": true, \"observed\": \"same_object=True class_module=openminion.modules.runtime.sandboxes.contracts\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The published artifact contains regression tests covering the factory rejection, the removed exports and the untrusted markers.\", \"pass\": false, \"observed\": \"published wheel ships no test_*.py, so the #907 regression tests (factory rejection, removed exports, untrusted markers) are not inspectable in the released artifact\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The installed openminion release can be identified by version and artifact path.\", \"pass\": true, \"observed\": \"v=0.1.27 dist=openminion-0.1.27.dist-info\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The sandbox factory rejects the 'pyodide' spec as an unknown sandbox instead of returning an adapter.\", \"pass\": true, \"observed\": \"pyodide:ValueError; pyodide:ValueError; pyodide:ValueError\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The sandbox factory registry lists only the real isolation providers (e2b, modal) and no longer contains 'pyodide'.\", \"pass\": true, \"observed\": \"registry_keys=['e2b', 'modal']\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The openminion.services.runtime.sandboxes package no longer exports PyodideSandboxAdapter through its public sandbox API.\", \"pass\": true, \"observed\": \"attr=False in_all=False direct_import=ImportError star_export=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"The openminion.modules.runtime.sandboxes package no longer exports PyodideSandboxAdapter through its public sandbox API.\", \"pass\": true, \"observed\": \"attr=False in_all=False direct_import=ImportError star_export=False\", \"bug_specific\": true, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}

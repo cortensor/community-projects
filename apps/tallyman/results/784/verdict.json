@@ -1,0 +1,239 @@
+{
+  "issue": 784,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.23 and passes on 0.1.24: Verb-plus-tool-noun prose is not routed to the direct-tool bypass by the installed freshness classifier.",
+    "c2 fails on 0.1.23 and passes on 0.1.24: The installed artifact implements an explicit-form-only bypass (no verb-form matcher, only the `tool <name>` form).",
+    "c4 fails on 0.1.23 and passes on 0.1.24: A message that opens with a verb plus a tool-shaped noun now reaches the freshness classifier instead of being skipped.",
+    "c5 fails on 0.1.23 and passes on 0.1.24: Dotted verb prose reaches the freshness classifier rather than the skipped direct-tool contract.",
+    "c6 fails on 0.1.23 and passes on 0.1.24: Dotted verb prose reaches the real entry fallback and the freshness classifier (provider seam substituted only).",
+    "unconfirmed: c7 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "prev": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Verb-plus-tool-noun prose is not routed to the direct-tool bypass by the installed freshness classifier.",
+        "pass": false,
+        "observed": "'run time estimates for the crawl'->'time'; 'call time on this project'->'time'; normalize(time)='time'; normalize(search)=None",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed artifact implements an explicit-form-only bypass (no verb-form matcher, only the `tool <name>` form).",
+        "pass": false,
+        "observed": "verb_matcher_present=True explicit_tool_form_present=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The explicit `tool <name>` request form still bypasses classification and records the tool as intent.",
+        "pass": true,
+        "observed": "mode=skipped_direct_tool_request intent='time' classifier_calls=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A message that opens with a verb plus a tool-shaped noun now reaches the freshness classifier instead of being skipped.",
+        "pass": false,
+        "observed": "'run time estimates for the crawl': mode=skipped_direct_tool_request calls=0; 'call time on this project': mode=skipped_direct_tool_request calls=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Dotted verb prose reaches the freshness classifier rather than the skipped direct-tool contract.",
+        "pass": false,
+        "observed": "mode=skipped_direct_tool_request classifier_calls=0",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Dotted verb prose reaches the real entry fallback and the freshness classifier (provider seam substituted only).",
+        "pass": false,
+        "observed": "dotted prose did not reach classifier: mode=skipped_direct_tool_request sdk=2",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c7",
+        "claim": "A valid typed freshness contract returned by the classifier still produces the live-data freshness obligations.",
+        "pass": false,
+        "observed": "live_data=True require_live_data=True answer_mode=FreshnessAnswerMode.BROWSE_THEN_ANSWER notes=['LLM classified the request as freshness-sensitive; runtime obligations were enabled.']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Empty input retention is unchanged: no classifier call and the neutral empty freshness obligations.",
+        "pass": true,
+        "observed": "mode=skipped_empty_request classifier_calls=0 neutral_match=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A failing freshness classifier is contained and leaves the turn with the neutral contract instead of crashing.",
+        "pass": true,
+        "observed": "mode=classifier_failed live_data=False notes=['classifier_error=probe: simulated classifier failure']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "No new keyword-based freshness classifier was introduced in the installed artifact.",
+        "pass": true,
+        "observed": "keyword_identifiers=[] keyword_lists=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The installed published release is 0.1.24, the first release that can contain the fix merge (a predating release cannot establish delivery).",
+        "pass": false,
+        "observed": "published_version=0.1.23 artifact=freshness_classify.py sha256=33306cf4df5d405e",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "Neighbouring messages that never matched a tool name still leave the classifier running.",
+        "pass": true,
+        "observed": "'invoke search to find the docs'->None; 'what time is it right now'->None; 'use the wall clock please'->None; \"please don't use the time tool\"->None",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 8.5,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Verb-plus-tool-noun prose is not routed to the direct-tool bypass by the installed freshness classifier.\", \"pass\": false, \"observed\": \"'run time estimates for the crawl'->'time'; 'call time on this project'->'time'; normalize(time)='time'; normalize(search)=None\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed artifact implements an explicit-form-only bypass (no verb-form matcher, only the `tool <name>` form).\", \"pass\": false, \"observed\": \"verb_matcher_present=True explicit_tool_form_present=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The explicit `tool <name>` request form still bypasses classification and records the tool as intent.\", \"pass\": true, \"observed\": \"mode=skipped_direct_tool_request intent='time' classifier_calls=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A message that opens with a verb plus a tool-shaped noun now reaches the freshness classifier instead of being skipped.\", \"pass\": false, \"observed\": \"'run time estimates for the crawl': mode=skipped_direct_tool_request calls=0; 'call time on this project': mode=skipped_direct_tool_request calls=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Dotted verb prose reaches the freshness classifier rather than the skipped direct-tool contract.\", \"pass\": false, \"observed\": \"mode=skipped_direct_tool_request classifier_calls=0\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Dotted verb prose reaches the real entry fallback and the freshness classifier (provider seam substituted only).\", \"pass\": false, \"observed\": \"dotted prose did not reach classifier: mode=skipped_direct_tool_request sdk=2\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A valid typed freshness contract returned by the classifier still produces the live-data freshness obligations.\", \"pass\": false, \"observed\": \"live_data=True require_live_data=True answer_mode=FreshnessAnswerMode.BROWSE_THEN_ANSWER notes=['LLM classified the request as freshness-sensitive; runtime obligations were enabled.']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Empty input retention is unchanged: no classifier call and the neutral empty freshness obligations.\", \"pass\": true, \"observed\": \"mode=skipped_empty_request classifier_calls=0 neutral_match=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A failing freshness classifier is contained and leaves the turn with the neutral contract instead of crashing.\", \"pass\": true, \"observed\": \"mode=classifier_failed live_data=False notes=['classifier_error=probe: simulated classifier failure']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"No new keyword-based freshness classifier was introduced in the installed artifact.\", \"pass\": true, \"observed\": \"keyword_identifiers=[] keyword_lists=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The installed published release is 0.1.24, the first release that can contain the fix merge (a predating release cannot establish delivery).\", \"pass\": false, \"observed\": \"published_version=0.1.23 artifact=freshness_classify.py sha256=33306cf4df5d405e\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"Neighbouring messages that never matched a tool name still leave the classifier running.\", \"pass\": true, \"observed\": \"'invoke search to find the docs'->None; 'what time is it right now'->None; 'use the wall clock please'->None; \\\"please don't use the time tool\\\"->None\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "Verb-plus-tool-noun prose is not routed to the direct-tool bypass by the installed freshness classifier.",
+        "pass": true,
+        "observed": "'run time estimates for the crawl'->None; 'call time on this project'->None; normalize(time)='time'; normalize(search)=None",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed artifact implements an explicit-form-only bypass (no verb-form matcher, only the `tool <name>` form).",
+        "pass": true,
+        "observed": "verb_matcher_present=False explicit_tool_form_present=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "The explicit `tool <name>` request form still bypasses classification and records the tool as intent.",
+        "pass": true,
+        "observed": "mode=skipped_direct_tool_request intent='time' classifier_calls=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "A message that opens with a verb plus a tool-shaped noun now reaches the freshness classifier instead of being skipped.",
+        "pass": true,
+        "observed": "'run time estimates for the crawl': mode=llm calls=1; 'call time on this project': mode=llm calls=1",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "Dotted verb prose reaches the freshness classifier rather than the skipped direct-tool contract.",
+        "pass": true,
+        "observed": "mode=llm classifier_calls=1",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "Dotted verb prose reaches the real entry fallback and the freshness classifier (provider seam substituted only).",
+        "pass": true,
+        "observed": "SDK turn: freshness classifier request observed (4 provider requests)",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c7",
+        "claim": "A valid typed freshness contract returned by the classifier still produces the live-data freshness obligations.",
+        "pass": false,
+        "observed": "live_data=True require_live_data=True answer_mode=FreshnessAnswerMode.BROWSE_THEN_ANSWER notes=['LLM classified the request as freshness-sensitive; runtime obligations were enabled.']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c8",
+        "claim": "Empty input retention is unchanged: no classifier call and the neutral empty freshness obligations.",
+        "pass": true,
+        "observed": "mode=skipped_empty_request classifier_calls=0 neutral_match=True",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c9",
+        "claim": "A failing freshness classifier is contained and leaves the turn with the neutral contract instead of crashing.",
+        "pass": true,
+        "observed": "mode=classifier_failed live_data=False notes=['classifier_error=probe: simulated classifier failure']",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c10",
+        "claim": "No new keyword-based freshness classifier was introduced in the installed artifact.",
+        "pass": true,
+        "observed": "keyword_identifiers=[] keyword_lists=0",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "The installed published release is 0.1.24, the first release that can contain the fix merge (a predating release cannot establish delivery).",
+        "pass": true,
+        "observed": "published_version=0.1.24 artifact=freshness_classify.py sha256=02148187592b44d1",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "Neighbouring messages that never matched a tool name still leave the classifier running.",
+        "pass": true,
+        "observed": "'invoke search to find the docs'->None; 'what time is it right now'->None; 'use the wall clock please'->None; \"please don't use the time tool\"->None",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 8.2,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"Verb-plus-tool-noun prose is not routed to the direct-tool bypass by the installed freshness classifier.\", \"pass\": true, \"observed\": \"'run time estimates for the crawl'->None; 'call time on this project'->None; normalize(time)='time'; normalize(search)=None\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed artifact implements an explicit-form-only bypass (no verb-form matcher, only the `tool <name>` form).\", \"pass\": true, \"observed\": \"verb_matcher_present=False explicit_tool_form_present=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The explicit `tool <name>` request form still bypasses classification and records the tool as intent.\", \"pass\": true, \"observed\": \"mode=skipped_direct_tool_request intent='time' classifier_calls=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"A message that opens with a verb plus a tool-shaped noun now reaches the freshness classifier instead of being skipped.\", \"pass\": true, \"observed\": \"'run time estimates for the crawl': mode=llm calls=1; 'call time on this project': mode=llm calls=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"Dotted verb prose reaches the freshness classifier rather than the skipped direct-tool contract.\", \"pass\": true, \"observed\": \"mode=llm classifier_calls=1\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"Dotted verb prose reaches the real entry fallback and the freshness classifier (provider seam substituted only).\", \"pass\": true, \"observed\": \"SDK turn: freshness classifier request observed (4 provider requests)\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A valid typed freshness contract returned by the classifier still produces the live-data freshness obligations.\", \"pass\": false, \"observed\": \"live_data=True require_live_data=True answer_mode=FreshnessAnswerMode.BROWSE_THEN_ANSWER notes=['LLM classified the request as freshness-sensitive; runtime obligations were enabled.']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Empty input retention is unchanged: no classifier call and the neutral empty freshness obligations.\", \"pass\": true, \"observed\": \"mode=skipped_empty_request classifier_calls=0 neutral_match=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"A failing freshness classifier is contained and leaves the turn with the neutral contract instead of crashing.\", \"pass\": true, \"observed\": \"mode=classifier_failed live_data=False notes=['classifier_error=probe: simulated classifier failure']\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c10\", \"claim\": \"No new keyword-based freshness classifier was introduced in the installed artifact.\", \"pass\": true, \"observed\": \"keyword_identifiers=[] keyword_lists=0\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"The installed published release is 0.1.24, the first release that can contain the fix merge (a predating release cannot establish delivery).\", \"pass\": true, \"observed\": \"published_version=0.1.24 artifact=freshness_classify.py sha256=02148187592b44d1\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"Neighbouring messages that never matched a tool name still leave the classifier running.\", \"pass\": true, \"observed\": \"'invoke search to find the docs'->None; 'what time is it right now'->None; 'use the wall clock please'->None; \\\"please don't use the time tool\\\"->None\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "e4ab35a36c14e0c8437b83b530ef4cdab4476e7b47839c33c7d4bb1c1f7d4a42",
+  "decided_at": "2026-12-15T04:25:34+00:00"
+}

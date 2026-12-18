@@ -1,0 +1,124 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-826-a1",
+        "run_id": "f97f2df25a5347759dd981761bd43349",
+        "thread_id": "tallyman-issue-826-a1:b399a37387e14ab5927071959d657f8b",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 15896,
+          "output_tokens": 880,
+          "cache_read_tokens": 3712,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 8258
+        },
+        "reply": "openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "15896",
+        "total_output_tokens_used": "880",
+        "total_tokens_used": "16776",
+        "elapsed_ms": "8258",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-826-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-826-a3",
+        "run_id": "23aa98c15c5147649bb7dc5601200548",
+        "thread_id": "tallyman-issue-826-a3:00c2f0088441407995aa372318216f3f",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 22172,
+          "output_tokens": 1290,
+          "cache_read_tokens": 5632,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 9020
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 16,860 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "22172",
+        "total_output_tokens_used": "1290",
+        "total_tokens_used": "23462",
+        "elapsed_ms": "9020",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 929.3,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 16,860 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9dfe46fcf57f4a538a591bfe",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_91de496f1fef41e8ba5b49ab",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_c3191fc20119430d95f3b9c9",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_1c7f431e1774433cbcd17ebb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_6105adcedfdf4c6483e7812b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_880e7a8f0e3543b0adc127bf",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0b4d062059054d7a87ccd65d",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: version=0.1.23 store_mod=openminion.modules.session.cli fixed_src=False path=23\\Lib\\site-packages\\openminion\\modules\\session\\fork_restore\\br | PASS: version=0.1.24 store_mod=openminion.modules.session.cli fixed_src=True path=24\\Lib\\site-packages\\openminion\\modules\\session\\fork_restore\\bra |\n| c2 | True | here | FAIL: summary=changed working_state=same fields=['summary', 'working_state', 'message_refs'] | PASS: summary=same working_state=same fields=['summary', 'working_state', 'message_refs'] |\n| c3 | True | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c4 | True | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c5 | False | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c6 | True | here | FAIL: no error; summary=changed | PASS: raised SessionBranchError |\n| c7 | True | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c8 | True | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c9 | True | here | FAIL: exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id' | FAIL: exception: TypeError: SQLiteSessionStore.put_working_state() got multiple values for argument 'session_id' |\n| c10 | False | here | PASS: secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True;  | PASS: secret:denied SessionBranchCarryForwardDeniedError no_write=True; raw_transcript:denied SessionBranchCarryForwardDeniedError no_write=True;  |\n| c11 | True | here | PASS: unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True | PASS: unknown field -> denied SessionBranchCarryForwardDeniedError no_write=True |\n| c12 | True | here | FAIL: empty fields -> no error no_write=False | PASS: empty fields -> denied SessionBranchCarryForwardDeniedError no_write=True |\n| c13 | True | here | FAIL: 'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> wrong error TypeError: 'int' object is not iterable no_write=T | PASS: 'summary' -> denied SessionBranchCarryForwardDeniedError no_write=True; 42 -> denied SessionBranchCarryForwardDeniedError no_write=True; Non |\n| c14 | True | here | FAIL: missing source -> no error no_write=False | PASS: missing source -> error SessionBranchError no_write=True |\n| c15 | True | here | FAIL: missing target -> no error no_write=False | PASS: missing target -> error SessionBranchError no_write=True |\n| c16 | False | here | FAIL: exception: TypeError: missing required argument 'summary_short' | FAIL: exception: TypeError: missing required argument 'summary_short' |\n| c17 | False | env-missing | FAIL: session CLI not importable here: missing 'web3' | FAIL: session CLI not importable here: missing 'web3' |"
+    }
+  ]
+}

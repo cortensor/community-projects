@@ -1,0 +1,16 @@
+{
+  "number": 915,
+  "title": "memory: add a manual memctl consolidate command over the existing cycle",
+  "url": "https://github.com/openminion/openminion/issues/915",
+  "acceptance_note": "#916 is delivered to dev as b22b9181b01189ebc11b8205115564be05d5898f from faust-dark's exact2f27b02abb101573801cb6d4d3a9f278c6ce9e46. Tested/landed tree67474a66bf188cc58527d190a3284bb82c6344d9 and both parents/containment verified. Fresh post-#911 integration36focused,critical561/4 existing skips,Ruff check/format,make lint4282 and CLI docs115 passed. All18 exact-head hosted checks passed; their seven actual relevant logs retain the stated pre-#911 integration binding. Contributor credit and branch are retained.\n\nKeep #915 OPEN awaiting published-package acceptance. Verify the published identity contains this change, then use the actual CLI to check successful manual consolidation, provider/model selection, invalid/missing configuration refusal before provider construction, store-read failure reporting, no-write refusal/eligibility neighbors, handle cleanup and truthful exit/output facts. Repeated keep invocations may call the model again; fresh working state does not provide a durable once-only marker. There is no live rate-limit probe or end-to-end serialization of concurrent invocations, and partial writes can be reconsidered later. Scheduled maintenance remains separate. These bounds are intentional, not a claim of full maintenance idempotency or production provider qualification.",
+  "merged_prs": [
+    {
+      "number": 916,
+      "merge_sha": "b22b9181b01189ebc11b8205115564be05d5898f",
+      "first_release": "0.1.25"
+    }
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "not_shipped_reason": null
+}

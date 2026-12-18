@@ -1,0 +1,21 @@
+{
+  "number": 868,
+  "title": "Security repair child scope overwrites concurrently committed task metadata",
+  "url": "https://github.com/openminion/openminion/issues/868",
+  "acceptance_note": "Delivered to dev through #964, merge `c80605e13eb22fa2280f6c1cfbe9ca65676b8bef`, from head `af019d759fd8e1ea1bc15fc09496c994ad2374e1` on `75575ce67fc210fa421b9dc2878494e354b405f4`. The independently tested and landed tree is `9a8d06ab440de79875bc2a4a7da00ac720210997`; both parents and containment verified.\n\nThe existing scope now uses transactional metadata mutation on entry and conditional cleanup. The three real-SQLite interleaving controls fail on the original owner and pass with the fix. Seven new controls, 161 focused/caller checks, 561 critical checks (four existing skips), quality gates and all 18 exact-head hosted checks pass. Actual hosted Python: 22,674 passed, 24 skipped, 1,793 deselected, one existing xfail. The local full run's four missing-interpreter-path setup failures are retained in the PR evidence; all 11 affected env-guard tests passed after correcting the isolated checkout setup, without source/assertion changes.\n\nKeep this issue OPEN, awaiting release. Published acceptance:\n- Identify an official wheel/sdist containing this exact fix and verify the artifact/version provenance.\n- Exercise scope admission and cleanup through two managers on the same SQLite database: preserve a peer field on entry, preserve a peer field on cleanup, and preserve a newer child binding.\n- Confirm normal and failing child cleanup, checkpoint/parent/target/workspace identity and read-only review restrictions on that published package.\n\nThis is dev delivery and controlled source/caller evidence, not installed-package or live-provider acceptance. wireindevice retains follow-through.\n",
+  "merged_prs": [
+    {
+      "number": 860,
+      "merge_sha": "1d842a4cd4106a9adb19dfb154ac1a57a0144f65",
+      "first_release": "0.1.25"
+    },
+    {
+      "number": 964,
+      "merge_sha": "c80605e13eb22fa2280f6c1cfbe9ca65676b8bef",
+      "first_release": "0.1.26"
+    }
+  ],
+  "r_prev": "0.1.25",
+  "r_fix": "0.1.26",
+  "not_shipped_reason": null
+}

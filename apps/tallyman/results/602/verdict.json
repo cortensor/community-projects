@@ -1,0 +1,107 @@
+{
+  "issue": 602,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.22; the probe does not detect the original defect",
+    "unconfirmed: c1, c2, c3 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.22",
+  "r_fix": "0.1.23",
+  "prev": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "scripted provider can express a provider finish_reason other than stop",
+        "pass": false,
+        "observed": "full:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | msg:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | nested:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "CLI --json turn reports the provider finish reason for a truncated answer",
+        "pass": false,
+        "observed": "no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c3",
+        "claim": "CLI --json turn reports the provider finish reason for a safety-filtered answer",
+        "pass": false,
+        "observed": "no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "internal execution-result and public StepOutput field names",
+        "pass": true,
+        "observed": "ER:status,working_state,message,action_result,judgment,kind SO:session_id,status,message,working_state,action_result,terminal_capture_intent_receipt,memory_capture_bundle_result,pae_idle_tick_noop,kind",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 51.1,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"scripted provider can express a provider finish_reason other than stop\", \"pass\": false, \"observed\": \"full:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio | msg:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio | nested:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"CLI --json turn reports the provider finish reason for a truncated answer\", \"pass\": false, \"observed\": \"no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c3\", \"claim\": \"CLI --json turn reports the provider finish reason for a safety-filtered answer\", \"pass\": false, \"observed\": \"no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"internal execution-result and public StepOutput field names\", \"pass\": true, \"observed\": \"ER:status,working_state,message,action_result,judgment,kind SO:session_id,status,message,working_state,action_result,terminal_capture_intent_receipt,memory_capture_bundle_result,pae_idle_tick_noop,kind\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.23",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "04e5e0a8af9645b74fac1b74adb680508ce3de367739f23eac4ffa220d53affa",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "scripted provider can express a provider finish_reason other than stop",
+        "pass": false,
+        "observed": "full:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | msg:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio | nested:{\"id\": \"chatcmpl-1\", \"object\": \"chat.completio",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "CLI --json turn reports the provider finish reason for a truncated answer",
+        "pass": false,
+        "observed": "no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c3",
+        "claim": "CLI --json turn reports the provider finish reason for a safety-filtered answer",
+        "pass": false,
+        "observed": "no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "internal execution-result and public StepOutput field names",
+        "pass": true,
+        "observed": "ER:status,working_state,message,action_result,judgment,kind,accepted_finish_reason SO:session_id,status,message,working_state,action_result,terminal_capture_intent_receipt,memory_capture_bundle_result,pae_idle_tick_noop,kind",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 49.6,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"scripted provider can express a provider finish_reason other than stop\", \"pass\": false, \"observed\": \"full:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio | msg:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio | nested:{\\\"id\\\": \\\"chatcmpl-1\\\", \\\"object\\\": \\\"chat.completio\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"CLI --json turn reports the provider finish reason for a truncated answer\", \"pass\": false, \"observed\": \"no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c3\", \"claim\": \"CLI --json turn reports the provider finish reason for a safety-filtered answer\", \"pass\": false, \"observed\": \"no json payload; rc=2 err=TY_PROVIDER_RESPONSE: Provider returned no usable entry response after configured retries\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"internal execution-result and public StepOutput field names\", \"pass\": true, \"observed\": \"ER:status,working_state,message,action_result,judgment,kind,accepted_finish_reason SO:session_id,status,message,working_state,action_result,terminal_capture_intent_receipt,memory_capture_bundle_result,pae_idle_tick_noop,kind\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "63e6f3ad779f30af0a05acf9c499804cede4d9585f4be015d3d5d69742497244",
+  "decided_at": "2026-12-15T02:59:29+00:00"
+}

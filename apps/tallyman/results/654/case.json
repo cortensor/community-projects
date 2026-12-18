@@ -1,0 +1,16 @@
+{
+  "number": 654,
+  "title": "Kubernetes exec can leave a dispatched attempt unfinished when the exit status is missing",
+  "url": "https://github.com/openminion/openminion/issues/654",
+  "acceptance_note": "PR #798 by @LBCron is delivered to dev as 55c3600da1f168ecd4c78050a6671f7fc0e07232. Tested and landed trees match; fresh integration31 focused, critical559/4 existing skips, repository quality gates and the latest18 exact-head hosted checks passed. Missing/malformed Kubernetes exec terminal status now yields an explicit unknown outcome and closes the actual OpsService attempt once; valid statuses, timeout124, policy consumption and cleanup remain covered. Earlier executed CI cancellations are retained separately.\n\nKeep #654 open pending published acceptance: identify a package containing this commit, exercise the transport-to-OpsService/store path for missing/malformed terminal status, confirm once-only terminal persistence, preserved exception cause, active-operation cleanup and no automatic retry, and retain valid zero/nonzero/timeout neighbors. Label controlled stream fixtures separately from a real-cluster check. Preserve contributor credit; this merge is not a live-cluster or installed-package claim.",
+  "merged_prs": [
+    {
+      "number": 798,
+      "merge_sha": "55c3600da1f168ecd4c78050a6671f7fc0e07232",
+      "first_release": "0.1.24"
+    }
+  ],
+  "r_prev": "0.1.23",
+  "r_fix": "0.1.24",
+  "not_shipped_reason": null
+}

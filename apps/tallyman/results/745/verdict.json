@@ -1,0 +1,122 @@
+{
+  "issue": 745,
+  "verdict": "REJECTED",
+  "reasons": [
+    "c3 fails on published 0.1.22: Under the default action policy the README-declared lookup_order runs and its return value reaches the next model request with no policy confirmation prompt. — observed: agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER'"
+  ],
+  "r_prev": "0.1.21",
+  "r_fix": "0.1.22",
+  "prev": {
+    "version": "0.1.21",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.21\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "6e444c362dbf880e865f278b38370a915297c457cabc145ebdc233ab93aa4833",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed distribution's README/description declares lookup_order with min_scope=READ_ONLY and idempotent=True (not a bare @tool).",
+        "pass": false,
+        "observed": "src=metadata_description decorator=decorator-not-a-call kwargs={}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed @tool decorator documents its risk options (min_scope READ_ONLY / WRITE_SAFE classification and idempotent) so readers are not left at the unknown-risk default.",
+        "pass": false,
+        "observed": "doc_len=99 mentions min_scope=False READ_ONLY=False WRITE_SAFE=False idempotent=False",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Under the default action policy the README-declared lookup_order runs and its return value reaches the next model request with no policy confirmation prompt.",
+        "pass": false,
+        "observed": "agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "An undeclared bare @tool is still held by the default action policy: no successful tool result and the turn stops at the policy confirmation.",
+        "pass": false,
+        "observed": "agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER'",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "The installed policy runtime keeps the two decisions apart: the declared lookup is ALLOW/READ_ONLY_ALLOW while the undeclared one is REQUIRE_CONFIRM/UNKNOWN_REVERSIBILITY.",
+        "pass": false,
+        "observed": "codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/none/reversible bare=read/none/reversible",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 65.5,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The installed distribution's README/description declares lookup_order with min_scope=READ_ONLY and idempotent=True (not a bare @tool).\", \"pass\": false, \"observed\": \"src=metadata_description decorator=decorator-not-a-call kwargs={}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed @tool decorator documents its risk options (min_scope READ_ONLY / WRITE_SAFE classification and idempotent) so readers are not left at the unknown-risk default.\", \"pass\": false, \"observed\": \"doc_len=99 mentions min_scope=False READ_ONLY=False WRITE_SAFE=False idempotent=False\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Under the default action policy the README-declared lookup_order runs and its return value reaches the next model request with no policy confirmation prompt.\", \"pass\": false, \"observed\": \"agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"An undeclared bare @tool is still held by the default action policy: no successful tool result and the turn stops at the policy confirmation.\", \"pass\": false, \"observed\": \"agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER'\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The installed policy runtime keeps the two decisions apart: the declared lookup is ALLOW/READ_ONLY_ALLOW while the undeclared one is REQUIRE_CONFIRM/UNKNOWN_REVERSIBILITY.\", \"pass\": false, \"observed\": \"codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/none/reversible bare=read/none/reversible\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.22",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5f3ec671b74febf07818350aadcd4bfbf4c54d0706fcbfba6572605781683f4b",
+    "record_ok": 2804,
+    "record_files": 2804,
+    "checks": [
+      {
+        "id": "c1",
+        "claim": "The installed distribution's README/description declares lookup_order with min_scope=READ_ONLY and idempotent=True (not a bare @tool).",
+        "pass": true,
+        "observed": "src=metadata_description decorator=tool(min_scope='READ_ONLY', idempotent=True) kwargs={'min_scope': 'READ_ONLY', 'idempotent': True}",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The installed @tool decorator documents its risk options (min_scope READ_ONLY / WRITE_SAFE classification and idempotent) so readers are not left at the unknown-risk default.",
+        "pass": true,
+        "observed": "doc_len=2809 mentions min_scope=True READ_ONLY=True WRITE_SAFE=True idempotent=True",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "Under the default action policy the README-declared lookup_order runs and its return value reaches the next model request with no policy confirmation prompt.",
+        "pass": false,
+        "observed": "agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER'",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c4",
+        "claim": "An undeclared bare @tool is still held by the default action policy: no successful tool result and the turn stops at the policy confirmation.",
+        "pass": false,
+        "observed": "agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER'",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c5",
+        "claim": "The installed policy runtime keeps the two decisions apart: the declared lookup is ALLOW/READ_ONLY_ALLOW while the undeclared one is REQUIRE_CONFIRM/UNKNOWN_REVERSIBILITY.",
+        "pass": false,
+        "observed": "codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/none/reversible bare=read/none/reversible",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 68.8,
+    "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The installed distribution's README/description declares lookup_order with min_scope=READ_ONLY and idempotent=True (not a bare @tool).\", \"pass\": true, \"observed\": \"src=metadata_description decorator=tool(min_scope='READ_ONLY', idempotent=True) kwargs={'min_scope': 'READ_ONLY', 'idempotent': True}\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The installed @tool decorator documents its risk options (min_scope READ_ONLY / WRITE_SAFE classification and idempotent) so readers are not left at the unknown-risk default.\", \"pass\": true, \"observed\": \"doc_len=2809 mentions min_scope=True READ_ONLY=True WRITE_SAFE=True idempotent=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"Under the default action policy the README-declared lookup_order runs and its return value reaches the next model request with no policy confirmation prompt.\", \"pass\": false, \"observed\": \"agent=tools=list reached=False(no tool-call request seen) text='openminion: FINAL_ANSWER'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"An undeclared bare @tool is still held by the default action policy: no successful tool result and the turn stops at the policy confirmation.\", \"pass\": false, \"observed\": \"agent=tools=list tool_ran=False text='openminion: FINAL_ANSWER'\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The installed policy runtime keeps the two decisions apart: the declared lookup is ALLOW/READ_ONLY_ALLOW while the undeclared one is REQUIRE_CONFIRM/UNKNOWN_REVERSIBILITY.\", \"pass\": false, \"observed\": \"codes={'REQUIRE_CONFIRM': True, 'READ_ONLY_ALLOW': True, 'UNKNOWN_REVERSIBILITY': True} | callback not invoked (tools=list) | declared=read/none/reversible bare=read/none/reversible\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "920d2aa8a68aea3b87680fd4c61901b2739b70f5144d8cbfb60d3cbe0c42de5c",
+  "decided_at": "2026-12-14T21:49:38+00:00"
+}

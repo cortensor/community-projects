@@ -1,0 +1,16 @@
+{
+  "number": 384,
+  "title": "Agent.run returns run_state=\"completed\" when the runtime hits an internal error",
+  "url": "https://github.com/openminion/openminion/issues/384",
+  "acceptance_note": "Thanks for the additional installed-package results. The serialization failure, recoverable tool error and normal-success cases are useful, but they do not yet satisfy the full closure checklist.\n\nPlease make the probe self-contained (include or pin the `_mockenv` helper) and assert the result of each case with a nonzero exit on failure. The current database scan catches every read exception and then takes the last unordered `event_run_facts` row without filtering the actual run/session; that can hide a read failure or attribute another run’s state to this case. Read the exact session/run through the public reader and correlate its persisted terminal event, asserting the expected state/error and the successful controls.\n\nPlease also run the remaining cancellation, timeout and approval-pause cases from the existing checklist and attach their assertions/output. No production change is requested based only on these probe gaps. Keeping #384 OPEN awaiting release verification.\n",
+  "merged_prs": [
+    {
+      "number": 405,
+      "merge_sha": "f9c4f65b35fa59e23b0093b60cf3f75aafce396f",
+      "first_release": "0.1.12"
+    }
+  ],
+  "r_prev": "0.1.11",
+  "r_fix": "0.1.12",
+  "not_shipped_reason": null
+}

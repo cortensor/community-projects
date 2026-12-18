@@ -1,0 +1,114 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-678-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-678-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-678-a3",
+        "run_id": "5a724d815959425ca1005615f44a3f52",
+        "thread_id": "tallyman-issue-678-a3:bbce8fef30a347b4bce30bbb511e3fbf",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 65921,
+          "output_tokens": 2905,
+          "cache_read_tokens": 25856,
+          "llm_calls": 4,
+          "tool_calls": 6,
+          "tool_errors": 0,
+          "duration_ms": 37570
+        },
+        "reply": "openminion: Policy confirmation required.\ntally_explore\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+        "stream_events": 5,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "4",
+        "tool_calls_count": "6",
+        "llm_call_counts_by_purpose": "{\"act\": 2, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "65921",
+        "total_output_tokens_used": "2905",
+        "total_tokens_used": "68826",
+        "elapsed_ms": "37570",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "policy_confirmation_prompt"
+      }
+    ],
+    "wall_seconds": 1839.3,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: Policy confirmation required.\ntally_explore\nRisk: write\nSide effects: local\nReversibility: unknown\nReason: UNKNOWN_REVERSIBILITY\nChoices: allow_once, allow_session, deny\nReply exactly yes or allow_once to allow once, session or allow_session to allow this tool for the session, or no or deny to cancel.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_492f95674d8248299351c8af",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_69092c24a6834b6e807ca62c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8fa7a469b6a5403ca0c60194",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_73bf970bc8244183a9d52cd3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_b9e9aebaa07c45e8a273fe6b",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_a6f9b7cf166b4cd9b239cc16",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9804312f21114c5e90c2131f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_9eb86b4f34ef42edabb7171c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_9a5c2bd433024a80afd54bcd",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_8d4279cd51db4db1924d40c6",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.20 | 0.1.21 |\n|---|---|---|---|---|\n| d_version | False | here | PASS: 0.1.20 | PASS: 0.1.21 |\n| d_init_doc | False | here | PASS: Pre-action approval verifier exports for destructive tool gates.\n\nThis package has no in-tree production caller: nothing under ``src/`` cons | PASS: Pre-action approval verifier exports for destructive tool gates.\n\nThis package has no in-tree production caller: nothing under ``src/`` cons |\n| d_init_all | False | here | PASS: ['ActionApprovalConfig', 'ActionApprovalVerifier', 'ApprovalCriteria', 'ApprovalCriteriaRegistry', 'ApprovalVerdict', 'LLMActionApprovalVeri | PASS: ['ActionApprovalConfig', 'ActionApprovalVerifier', 'ApprovalCriteria', 'ApprovalCriteriaRegistry', 'ApprovalVerdict', 'LLMActionApprovalVeri |\n| d_cfg | False | here | PASS: enabled=False; model_name='claude-haiku-3.5'; timeout_seconds=3; escalate_on_timeout=True | PASS: enabled=False; model_name='claude-haiku-3.5'; timeout_seconds=3; escalate_on_timeout=True |\n| d_verdict | False | here | PASS: decision='REQ'; rationale='REQ'; model=''; latency_ms=0 | PASS: decision='REQ'; rationale='REQ'; model=''; latency_ms=0 |\n| d_criteria | False | here | PASS: tool_id='REQ'; action='REQ'; criteria_text='REQ'; metadata={} | PASS: tool_id='REQ'; action='REQ'; criteria_text='REQ'; metadata={} |\n| d_verifier | False | here | PASS: client='REQ'; model_name='claude-haiku-3.5'; timeout_seconds=3; escalate_on_timeout=True | PASS: client='REQ'; model_name='claude-haiku-3.5'; timeout_seconds=3; escalate_on_timeout=True |\n| d_verifier_meth | False | here | PASS: ['escalate_on_timeout', 'model_name', 'timeout_seconds', 'verify'] | PASS: ['escalate_on_timeout', 'model_name', 'timeout_seconds', 'verify'] |\n| d_gate_src_0 | False | here | PASS: def gate_destructive_action(\n    *,\n    tool_id: str,\n    action: str,\n    action_args: dict[str, Any],\n    state: dict[str, Any],\n    verif | PASS: def gate_destructive_action(\n    *,\n    tool_id: str,\n    action: str,\n    action_args: dict[str, Any],\n    state: dict[str, Any],\n    verif |\n| d_gate_src_1 | False | here | PASS: ovalVerdict:\n    \"\"\"Run the verifier against the named `(tool_id, action)` pair.\"\"\"\n\n    cfg = config or ActionApprovalConfig()\n    if not c | PASS: ovalVerdict:\n    \"\"\"Run the verifier against the named `(tool_id, action)` pair.\"\"\"\n\n    cfg = config or ActionApprovalConfig()\n    if not c |\n| d_gate_src_2 | False | here | PASS:        model=\"\",\n            latency_ms=0,\n        )\n\n    active_registry = registry or default_criteria_registry()\n    criteria: ApprovalCr | PASS:        model=\"\",\n            latency_ms=0,\n        )\n\n    active_registry = registry or default_criteria_registry()\n    criteria: ApprovalCr |\n| d_gate_src_3 | False | here | PASS: \",\n            rationale=\"missing_approval_criteria\",\n            model=\"\",\n            latency_ms=0,\n        )\n    return verifier.verify(\n | PASS: \",\n            rationale=\"missing_approval_criteria\",\n            model=\"\",\n            latency_ms=0,\n        )\n    return verifier.verify(\n |\n| d_gate_src_4 | False | here | PASS: )\n | PASS: )\n |\n| d_llm_src_0 | False | here | PASS: @dataclass\nclass LLMActionApprovalVerifier:\n    \"\"\"Call a small-model client and enforce a hard timeout.\"\"\"\n\n    client: _SmallModelClient\n  | PASS: @dataclass\nclass LLMActionApprovalVerifier:\n    \"\"\"Call a small-model client and enforce a hard timeout.\"\"\"\n\n    client: _SmallModelClient\n  |\n| d_llm_src_1 | False | here | PASS:  verify(\n        self,\n        *,\n        action: dict[str, Any],\n        state: dict[str, Any],\n        criteria: ApprovalCriteria,\n    ) - | PASS:  verify(\n        self,\n        *,\n        action: dict[str, Any],\n        state: dict[str, Any],\n        criteria: ApprovalCriteria,\n    ) - |\n| d_llm_src_2 | False | here | PASS: ry:\n            response = self.client.call(\n                prompt=prompt, timeout_seconds=self.timeout_seconds\n            )\n        excep | PASS: ry:\n            response = self.client.call(\n                prompt=prompt, timeout_seconds=self.timeout_seconds\n            )\n        excep |\n| d_llm_src_3 | False | here | PASS:        rationale=VGD_TIMEOUT_ESCALATE_RATIONALE,\n                model=self.model_name,\n                latency_ms=int((time.monotonic() - s | PASS:        rationale=VGD_TIMEOUT_ESCALATE_RATIONALE,\n                model=self.model_name,\n                latency_ms=int((time.monotonic() - s |\n| d_llm_src_4 | False | here | PASS: escalate\",\n                rationale=f\"verifier_error:{exc}\",\n                model=self.model_name,\n                latency_ms=int((time.mo | PASS: escalate\",\n                rationale=f\"verifier_error:{exc}\",\n                model=self.model_name,\n                latency_ms=int((time.mo |\n| d_llm_src_5 | False | here | PASS: onse.get(\"rationale\", \"\")).strip()\n        if decision not in {\"approve\", \"reject\", \"escalate\"}:\n            decision = \"escalate\"\n          | PASS: onse.get(\"rationale\", \"\")).strip()\n        if decision not in {\"approve\", \"reject\", \"escalate\"}:\n            decision = \"escalate\"\n          |\n| d_llm_src_6 | False | here | PASS: ecision,  # type: ignore[arg-type]\n            rationale=rationale,\n            model=self.model_name,\n            latency_ms=int((time.mono | PASS: ecision,  # type: ignore[arg-type]\n            rationale=rationale,\n            model=self.model_name,\n            latency_ms=int((time.mono |\n| d_llm_mod_0 | False | here | PASS: \"\"\"Small-model implementation of the action approval verifier.\"\"\"\n\nimport time\nfrom dataclasses import dataclass\nfrom typing import Any, Pro | PASS: \"\"\"Small-model implementation of the action approval verifier.\"\"\"\n\nimport time\nfrom dataclasses import dataclass\nfrom typing import Any, Pro |\n| d_llm_mod_1 | False | here | PASS: l import ApprovalCriteria, ApprovalVerdict\n\n\nclass _SmallModelClient(Protocol):\n    \"\"\"Small-model client protocol used by the verifier.\"\"\"\n | PASS: l import ApprovalCriteria, ApprovalVerdict\n\n\nclass _SmallModelClient(Protocol):\n    \"\"\"Small-model client protocol used by the verifier.\"\"\"\n |\n| d_llm_mod_2 | False | here | PASS: f _format_prompt(\n    *, action: dict[str, Any], state: dict[str, Any], criteria: ApprovalCriteria\n) -> str:\n    return (\n        \"[ACTION A | PASS: f _format_prompt(\n    *, action: dict[str, Any], state: dict[str, Any], criteria: ApprovalCriteria\n) -> str:\n    return (\n        \"[ACTION A |\n| d_llm_mod_3 | False | here | PASS: ia.criteria_text}\\n\"\n        \"[REQUESTED ACTION]\\n\"\n        f\"{action}\\n\"\n        \"[STATE]\\n\"\n        f\"{state}\\n\"\n        \"Return one of: a | PASS: ia.criteria_text}\\n\"\n        \"[REQUESTED ACTION]\\n\"\n        f\"{action}\\n\"\n        \"[STATE]\\n\"\n        f\"{state}\\n\"\n        \"Return one of: a |\n| d_llm_mod_4 | False | here | PASS:  a hard timeout.\"\"\"\n\n    client: _SmallModelClient\n    model_name: str = \"claude-haiku-3.5\"\n    timeout_seconds: int = VGD_DEFAULT_TIMEOUT_S | PASS:  a hard timeout.\"\"\"\n\n    client: _SmallModelClient\n    model_name: str = \"claude-haiku-3.5\"\n    timeout_seconds: int = VGD_DEFAULT_TIMEOUT_S |\n| d_llm_mod_5 | False | here | PASS: r, Any],\n        criteria: ApprovalCriteria,\n    ) -> ApprovalVerdict:\n        prompt = _format_prompt(action=action, state=state, criteria= | PASS: r, Any],\n        criteria: ApprovalCriteria,\n    ) -> ApprovalVerdict:\n        prompt = _format_prompt(action=action, state=state, criteria= |\n| d_llm_mod_6 | False | here | PASS: nds=self.timeout_seconds\n            )\n        except TimeoutError:\n            return ApprovalVerdict(\n                decision=\"escalate\"  | PASS: nds=self.timeout_seconds\n            )\n        except TimeoutError:\n            return ApprovalVerdict(\n                decision=\"escalate\"  |\n| d_llm_mod_7 | False | here | PASS:                 latency_ms=int((time.monotonic() - start) * 1000),\n            )\n        except Exception as exc:  # noqa: BLE001\n           | PASS:                 latency_ms=int((time.monotonic() - start) * 1000),\n            )\n        except Exception as exc:  # noqa: BLE001\n           |\n| d_llm_mod_8 | False | here | PASS: .model_name,\n                latency_ms=int((time.monotonic() - start) * 1000),\n            )\n\n        decision = str(response.get(\"decision | PASS: .model_name,\n                latency_ms=int((time.monotonic() - start) * 1000),\n            )\n\n        decision = str(response.get(\"decision |\n| d_llm_mod_9 | False | here | PASS: alate\"}:\n            decision = \"escalate\"\n            if not rationale:\n                rationale = \"verifier_returned_invalid_decision\"\n   | PASS: alate\"}:\n            decision = \"escalate\"\n            if not rationale:\n                rationale = \"verifier_returned_invalid_decision\"\n   |\n| d_llm_mod_10 | False | here | PASS: lf.model_name,\n            latency_ms=int((time.monotonic() - start) * 1000),\n        )\n\n\n__all__ = [\"LLMActionApprovalVerifier\"]\n | PASS: lf.model_name,\n            latency_ms=int((time.monotonic() - start) * 1000),\n        )\n\n\n__all__ = [\"LLMActionApprovalVerifier\"]\n |\n| d_reg_src_0 | False | here | PASS: from pathlib import Path\nfrom typing import Iterable\n\nfrom .protocol import ApprovalCriteria\n\n\n_CRITERIA_DIR = Path(__file__).parent / \"crit | PASS: from pathlib import Path\nfrom typing import Iterable\n\nfrom .protocol import ApprovalCriteria\n\n\n_CRITERIA_DIR = Path(__file__).parent / \"crit |\n| d_reg_src_1 | False | here | PASS: \n\n    def register(self, criteria: ApprovalCriteria) -> None:\n        self._criteria[(criteria.tool_id, criteria.action)] = criteria\n\n    de | PASS: \n\n    def register(self, criteria: ApprovalCriteria) -> None:\n        self._criteria[(criteria.tool_id, criteria.action)] = criteria\n\n    de |\n| d_reg_src_2 | False | here | PASS: -> Iterable[tuple[str, str]]:\n        return self._criteria.keys()\n\n\ndef default_criteria_registry() -> ApprovalCriteriaRegistry:\n    regist | PASS: -> Iterable[tuple[str, str]]:\n        return self._criteria.keys()\n\n\ndef default_criteria_registry() -> ApprovalCriteriaRegistry:\n    regist |\n| d_reg_src_3 | False | here | PASS: branch_force_delete\", \"git_branch_force_delete.md\"),\n        (\"git\", \"stash_drop\", \"git_stash_drop.md\"),\n        (\"git\", \"stash_clear\", \"git | PASS: branch_force_delete\", \"git_branch_force_delete.md\"),\n        (\"git\", \"stash_drop\", \"git_stash_drop.md\"),\n        (\"git\", \"stash_clear\", \"git |\n| d_reg_src_4 | False | here | PASS: ction,\n                criteria_text=(_CRITERIA_DIR / filename).read_text(encoding=\"utf-8\"),\n                metadata={\"file\": filename},\n   | PASS: ction,\n                criteria_text=(_CRITERIA_DIR / filename).read_text(encoding=\"utf-8\"),\n                metadata={\"file\": filename},\n   |\n| d_constants | False | here | PASS: {'VGD_DEFAULT_TIMEOUT_SECONDS': 3, 'VGD_TIMEOUT_ESCALATE_RATIONALE': 'verifier_timeout_escalate'} | PASS: {'VGD_DEFAULT_TIMEOUT_SECONDS': 3, 'VGD_TIMEOUT_ESCALATE_RATIONALE': 'verifier_timeout_escalate'} |\n| d_reg_dir | False | here | — | PASS: ['get', 'keys', 'register'] |\n| d_reg_attr | False | here | — | FAIL: none of the known attributes yielded criteria |\n| d_reg_count | False | here | — | PASS: 0 |\n| d_reg_pairs | False | here | — | PASS: [] |\n| d_claude_llm | False | here | — | PASS: True |\n| d_claude_gate | False | here | — | PASS: True |\n\n0.1.20 exit=1 stderr tail:\nne 36, in default_criteria_registry\n    criteria_text=(_CRITERIA_DIR / filename).read_text(encoding=\"utf-8\"),\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\egori\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\egori\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\egori\\\\.cache\\\\tallyman\\\\envs\\\\om-0.1.20\\\\Lib\\\\site-packages\\\\openminion\\\\modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_reset_hard.md'\n"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.20 | 0.1.21 |\n|---|---|---|---|---|\n| x1 | False | here | PASS: 0.1.20 __init__.py:628da2 __main__.py:7babec api:4a9dd6 base:8853a5 cli:5d7a92 daemon.py:2ad395 | PASS: 0.1.21 __init__.py:628da2 __main__.py:7babec api:d07527 base:aa03dd cli:3faa76 daemon.py:2ad395 |\n| x2 | False | here | PASS: __init__.py:e3b0c4 a2a:3a7574 artifact:e98821 base.py:18bc63 brain:ca671a cli_common.py:09a4bd confi | PASS: __init__.py:e3b0c4 a2a:3a7574 artifact:e98821 base.py:18bc63 brain:31c230 cli_common.py:09a4bd confi |\n| x3 | False | here | PASS: __init__.py:3c5f22 __main__.py:307299 act_profiles.py:4c3840 adapters:72c536 bootstrap:da7764 checkp | PASS: __init__.py:3c5f22 __main__.py:307299 act_profiles.py:4c3840 adapters:d4c484 bootstrap:da7764 checkp |\n| x4 | False | here | PASS: __init__.py:adb027 gate.py:d8745b llm.py:58c75b protocol.py:b908dd registry.py:1903eb | PASS: __init__.py:adb027 criteria:b899c2 gate.py:d8745b llm.py:58c75b protocol.py:b908dd registry.py:1903e |"
+    }
+  ]
+}

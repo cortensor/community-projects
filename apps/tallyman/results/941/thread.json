@@ -1,0 +1,29 @@
+{
+  "number": 941,
+  "title": "api: Agent.run() has no resume option, so a new Agent on an existing session_id always starts a new thread",
+  "url": "https://github.com/openminion/openminion/issues/941",
+  "state": "OPEN",
+  "labels": [
+    "enhancement",
+    "area:sdk",
+    "status:awaiting-release"
+  ],
+  "body": "**Version:** openminion 0.1.24 (PyPI), Python 3.11\n\n**Summary**\nThe CLI can continue a session's latest thread with `openminion run --session X --resume`. The Python SDK cannot: `Agent.run()` (src/openminion/api/agent.py, L384-392) accepts only `message, session_id, thread_id, timeout_seconds, approval_callback, cancel_event`. Without a `thread_id`, every `run()` starts a new thread, so an agent in a new process cannot continue its own session even though the session and transcript are persisted. The docs describe `session_id` as session continuity, which makes this easy to hit (related: #896, #556, #930).\n\n**Repro**\n```python\nfrom openminion import Agent\n\nwith Agent(name=\"demo\", session_id=\"demo\") as a:\n    a.run(\"Remember: the staging database is orchid_staging.\")\n\nwith Agent(name=\"demo\", session_id=\"demo\") as b:\n    r = b.run(\"What is the staging database named?\")\n    # new thread: the model cannot see the first turn\n```\n`examples/sdk/sessions.py` shows the same shape. Passing `thread_id` from the previous `AgentRunResult` works, but is impossible to discover from the docs and differs from the CLI.\n\n**Why it matters**\nEvery long-running Python service restarts. After a restart the agent silently loses its conversation, and smaller models confabulate instead of admitting it (#896).\n\n**Proposed fix**\nThe gateway routing already honors `inbound_metadata[\"resume\"]` (services/gateway/turn/flow_routing.py), which is what the CLI sends for --resume. Expose it: add `resume: bool = False` to `Agent.run()` and `Agent.run_stream()` and pass it through `_build_payload`. Explicit `thread_id` keeps precedence. I have a patch with tests (payload metadata, cross-instance resume, thread_id precedence) and a one-command repro, happy to open a PR.",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-12-03T05:35:35Z",
+      "body": "Current-source triage at dev `bc18c11ce065263741ddbc1f831a79cce43e1270`.\n\ndannytungadi5 owns #942; wireindevice remains accountable. The explicit resume=True option uses the current gateway mechanism, but the review still requires actual streaming/history continuation evidence, public guidance and the existing quality gates. Preserve explicit thread precedence, fresh-run defaults and approval/replay isolation. This does not authorize automatic resume or changing session selection defaults. Keep this issue open through published acceptance."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-04T10:45:28Z",
+      "body": "#942 is delivered to dev from @dannytungadi5's exact head `518f73e8da26dc8a305dba9d8bc367259d900b60`, as merge `d7e39f1e4eec7ca7cdd7246b883b0a713de48899` on base `968fe5b310f2e6f6a0893d7c70ce4a1169117632`. Reviewed/tested/landed tree `435c941b619e43d05c49b733395cc564284f1f59`, both parents and containment are verified. Current integration has 124 focused controls, critical 561/4 existing skips, repository Ruff check/format, make lint and CLI-documentation 104 passing. All 18 exact-head hosted checks pass; seven actual relevant logs match the same integration.\n\nKeep this issue OPEN awaiting published acceptance. After a containing release, record version/artifact/import path and test the public SDK: resume a prior session through run and run_stream; verify earlier history reaches the model, a plain run stays fresh, explicit thread_id wins, and approval allow/deny and cross-thread isolation remain intact. Preserve callback, provider failure and cleanup behavior. Scripted-provider source evidence here is not installed-package or live-provider proof. Contributor credit/branch are preserved and @wireindevice remains accountable."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-12-08T13:54:16Z",
+      "body": "Documentation follow-up #1041 is merged into `dev` as `278d7978240163da68a870a926342bf3e71979c9`, preserving @dannytungadi5's contribution. It clarifies the existing source contracts for `session_id`, `resume=True`, and explicit `thread_id`; it changes no runtime behavior.\n\nThe independently tested integration and landed tree match (`f895a0d5740a44e9429855f9cef9581b2016eaf9`), with 7 SDK resume controls, CLI documentation validation (104 documents), repo-wide Ruff check/format, make lint, critical-path 561 passed / 4 existing skips, and all 18 exact-head hosted checks verified. This is dev documentation delivery, not published-package acceptance. #941 remains open with its existing release checklist; published 0.1.25 still must not be described as exposing the new `resume` parameter. No brain/core hold is lifted."
+    }
+  ]
+}

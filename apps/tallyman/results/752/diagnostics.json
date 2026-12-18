@@ -1,0 +1,96 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-752-a1",
+        "run_id": "40cc659a991c406f8c37e62c66563277",
+        "thread_id": "tallyman-issue-752-a1:38d5a25dc0c5427da3d5207dd24c8bf2",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 290945,
+          "output_tokens": 63097,
+          "cache_read_tokens": 212608,
+          "llm_calls": 15,
+          "tool_calls": 19,
+          "tool_errors": 0,
+          "duration_ms": 638347
+        },
+        "reply": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn.",
+        "stream_events": 124,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "19",
+        "llm_call_counts_by_purpose": "{\"act\": 12, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 1, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "290945",
+        "total_output_tokens_used": "63097",
+        "total_tokens_used": "354042",
+        "elapsed_ms": "638347",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 644.8,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": null,
+  "summary": "This probe verifies on the installed published releases that bare `python -m openminion replay` exits 2 with a usage line naming `replay_command` on stderr, empty stdout, no traceback and no config/runtime/task-DB construction, while `replay --help`, missing-required-argument behaviour, the five valid subcommands and the sibling `sessions` rejection contract are all retained. It also records the clean installation's Python version, OS, import path and installed distribution version and confirms the published package carries the merge via add_subparsers(dest=\"replay_command\", required=True).",
+  "reply": "openminion: I couldn't continue safely because the decision context exceeded the available token budget for this turn.",
+  "approvals": [
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_b37fc30f310c43b991e07f14",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_50e970a8c33548a5bcf611d0",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_3f27a043bdfc480f9e6e86fe",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_44ae5bd9e5304226b9bb5e2f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_5f4550e7e8e24b888559fc1f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_submit_probe",
+      "approval_id": "call_464881dac13049beafd36f0d",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| cc1 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B stderr='Traceback (most recent ca | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B stderr='usage: openminion replay  |\n| cc2 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B created=none stderr='Traceback (m | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B created=none stderr='usage: openm |\n| cc3 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' |\n| cc4 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi |\n| cc5 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi |\n| cc6 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa |\n| cc7 | False | here | FAIL: dist=openminion==0.1.22 py=3.12.11 os=Windows 11 import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__. | PASS: dist=openminion==0.1.23 py=3.12.11 os=Windows 11 import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__. |\n| cc8 | False | here | FAIL: replay.py:add_subparsers(dest=\"replay_command\") | PASS: replay.py:add_subparsers(dest=\"replay_command\", required=True) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| cc1 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B setup=config-init-echo stderr='Tr | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B setup=config-init-echo stderr='us |\n| cc2 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B files_created=none stderr='Traceb | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B files_created=none stderr='usage: |\n| cc3 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' |\n| cc4 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi |\n| cc5 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi |\n| cc6 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa |\n| cc7 | False | here | PASS: dist=openminion==0.1.22 py=3.12.11 os=Windows 11 import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib\\site-packages\\openminion\\__init__. | PASS: dist=openminion==0.1.23 py=3.12.11 os=Windows 11 import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib\\site-packages\\openminion\\__init__. |\n| cc8 | True | here | FAIL: openminion==0.1.22 replay.py: add_subparsers(dest=\"replay_command\") | PASS: openminion==0.1.23 replay.py: add_subparsers(dest=\"replay_command\", required=True) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| cc1 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B setup=config-init-echo stderr='Tr | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B setup=config-init-echo stderr='us |\n| cc2 | True | here | FAIL: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay' rc=1 stdout=0B files_created=none stderr='Traceb | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay' rc=2 stdout=0B files_created=none stderr='usage: |\n| cc3 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay --help' rc=0 stdout=452B missing=none stderr='' |\n| cc4 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openmi |\n| cc5 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessi |\n| cc6 | False | here | PASS: subcommand --help exit codes={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} bad=none | PASS: subcommand --help exit codes={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} bad=none |\n| cc7 | False | here | PASS: dist=openminion==0.1.22 py=3.12.11 os=Windows 11 site_packages=True git_above=False import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Lib | PASS: dist=openminion==0.1.23 py=3.12.11 os=Windows 11 site_packages=True git_above=False import=C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Lib |\n| cc8 | True | here | FAIL: openminion==0.1.22 replay.py: add_subparsers(dest=\"replay_command\") | PASS: openminion==0.1.23 replay.py: add_subparsers(dest=\"replay_command\", required=True) |\n| cc9 | False | here | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.22\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa | PASS: cmd='C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.23\\Scripts\\python.exe -m openminion replay checkpoints task-1 --task-db C:\\Users\\egori\\AppDa |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| cc1 | True | here | FAIL: rc=1 stdout=0B err=usage/replay_command no-traceback setup=config-init-echo | PASS: rc=2 stdout=0B err=usage/replay_command no-traceback setup=config-init-echo |\n| cc2 | True | here | FAIL: rc=1 stdout=0B err=usage/replay_command files_created=none | PASS: rc=2 stdout=0B err=usage/replay_command files_created=none |\n| cc3 | False | here | PASS: rc=0 stdout=452B subs=5/5 stderr=0B | PASS: rc=0 stdout=452B subs=5/5 stderr=0B |\n| cc4 | False | here | PASS: rc=2 stdout=0B err=usage: required task_id,--task-db | PASS: rc=2 stdout=0B err=usage: required task_id,--task-db |\n| cc5 | False | here | PASS: rc=2 stdout=0B err=usage: openminion sessions | PASS: rc=2 stdout=0B err=usage: openminion sessions |\n| cc6 | False | here | PASS: sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True) | PASS: sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True) |\n| cc7 | False | here | PASS: dist=openminion==0.1.22 py=3.12.11 os=Windows import=.../Lib/site-packages/openminion/__init__.py site-pkgs=True | PASS: dist=openminion==0.1.23 py=3.12.11 os=Windows import=.../Lib/site-packages/openminion/__init__.py site-pkgs=True |\n| cc8 | True | here | FAIL: openminion==0.1.22 replay.py: add_subparsers(dest=\"replay_command\") | PASS: openminion==0.1.23 replay.py: add_subparsers(dest=\"replay_command\", required=True) |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.22 | 0.1.23 |\n|---|---|---|---|---|\n| cc1 | True | here | FAIL: cmd='python -m openminion replay' rc=1 stdout=0B stderr='Traceback (most recent call last): ||   File \"<frozen runpy>\", line 198, in _run_mo | PASS: cmd='python -m openminion replay' rc=2 stdout=0B stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind,branch} ... || ope |\n| cc2 | True | here | FAIL: cmd='python -m openminion replay' rc=1 stdout=0B files_created=none stderr='Traceback (most recent call last): ||   File \"<frozen runpy>\", l | PASS: cmd='python -m openminion replay' rc=2 stdout=0B files_created=none stderr='usage: openminion replay [-h] {checkpoints,replay,compare,rewind |\n| cc3 | False | here | PASS: cmd='python -m openminion replay --help' rc=0 stdout=452B subs=5/5 stderr=0B | PASS: cmd='python -m openminion replay --help' rc=0 stdout=452B subs=5/5 stderr=0B |\n| cc4 | False | here | PASS: cmd='python -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openminion replay checkpoints [-h] --task-db TASK_DB [--json] ta | PASS: cmd='python -m openminion replay checkpoints' rc=2 stdout=0B stderr='usage: openminion replay checkpoints [-h] --task-db TASK_DB [--json] ta |\n| cc5 | False | here | PASS: cmd='python -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessions [-h] ||                            {list,show,close,se | PASS: cmd='python -m openminion sessions' rc=2 stdout=0B stderr='usage: openminion sessions [-h] ||                            {list,show,close,se |\n| cc6 | False | here | PASS: sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True) | PASS: sub-help rc={'checkpoints': 0, 'replay': 0, 'compare': 0, 'rewind': 0, 'branch': 0} dispatch(rc=1,no-usage=True) |\n| cc7 | False | here | PASS: dist=openminion==0.1.22 py=3.12.11 os=Windows import=.../site-packages/openminion/__init__.py site-pkgs=True | PASS: dist=openminion==0.1.23 py=3.12.11 os=Windows import=.../site-packages/openminion/__init__.py site-pkgs=True |\n| cc8 | True | here | FAIL: openminion==0.1.22 replay.py: add_subparsers(dest=\"replay_command\") | PASS: openminion==0.1.23 replay.py: add_subparsers(dest=\"replay_command\", required=True) |"
+    }
+  ]
+}

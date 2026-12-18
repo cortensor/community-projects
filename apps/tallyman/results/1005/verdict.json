@@ -1,0 +1,170 @@
+{
+  "issue": 1005,
+  "verdict": "VACUOUS",
+  "reasons": [
+    "no bug-specific check fails on 0.1.26; the probe does not detect the original defect"
+  ],
+  "r_prev": "0.1.26",
+  "r_fix": "0.1.27",
+  "prev": {
+    "version": "0.1.26",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.26\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "5979610bb7039f402bfa4342901661c106db22bb54736da506723ff53e168d5d",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "e1",
+        "claim": "Discovery: signatures of the published-tool entry points.",
+        "pass": true,
+        "observed": "build_runtime_published_tools(runtime: Any, *, publish_config: openminion.base.config.mcp.MCPPublishConfig | dict[str, typing.Any] | None = None) -> list[openminion.tools.mcp.server.published.PublishedTool] | render_tools_list_payload(tools: list[openminion.tools.mcp.server.published.PublishedTool])",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e2",
+        "claim": "Discovery: source of the include/exclude filter used when building published tools.",
+        "pass": true,
+        "observed": "def coerce_mcp_publish_config(value: object) -> MCPPublishConfig: ;;     if value is None: ;;         return MCPPublishConfig() ;;     if isinstance(value, MCPPublishConfig): ;;         return value ;;     if isinstance(value, Mapping): ;;         return MCPPublishConfig( ;;             en",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e3",
+        "claim": "Discovery: location and source of requires_policy_service (policy-service exclusion).",
+        "pass": true,
+        "observed": "modules\\tool\\runtime\\registry_toolspec.py :: def requires_policy_service(tool: Any) -> bool: return bool(getattr(tool, \"dangerous\", False)) and callable( getattr(tool, \"confirmation_preview\", None) ) def _context_confirm_requested(context: ToolExecutionContext) -> bool: if bool(geta",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e4",
+        "claim": "Discovery: module-level functions of openminion.base.config.mcp (candidate contract controls).",
+        "pass": true,
+        "observed": "_bounded_number,_coerce_mcp_approval_config,_coerce_mcp_authorization_config,_coerce_mcp_package_metadata_config,_coerce_mcp_stdio_sandbox_config,_coerce_mcp_tool_risk_overrides,_normalize_boolean,_normalize_mcp_command,_normalize_mcp_url,_normalize_non_empty_string_map,_normalize_pattern_list,coerc",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e5",
+        "claim": "Discovery: module-level functions of openminion.tools.mcp.server.published.",
+        "pass": true,
+        "observed": "_coerce_text,_has_client_capabilities,_initialize_result,_jsonrpc_error,_jsonrpc_result,_missing_client_capabilities_error,_modern_server_meta,_published_tool_annotations,_published_tool_name,_request_protocol_version,_resolve_publish_config,_runtime_tool_handler,_runtime_tool_output_schema,_tool_al",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e6",
+        "claim": "Discovery: non-Python files shipped in the installed artifact (published documentation).",
+        "pass": true,
+        "observed": "count=7 sample=['cli\\\\presentation\\\\bundled_commands\\\\fix.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_branch_force_delete.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_reset_hard.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_stash_clear.md', 'modules\\\\brain\\\\runtime\\\\app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e7",
+        "claim": "Discovery: MCPPublishConfig fields and defaults.",
+        "pass": true,
+        "observed": "enabled=False, transport='stdio', include_tools=[], exclude_tools=[], name_prefix='openminion.tool.'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e8",
+        "claim": "Discovery: per-function source digests of publish-related helpers in base.config.mcp.",
+        "pass": true,
+        "observed": "coerce_mcp_publish_config=654c78 mcp_publish_config_to_dict=25792e",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 9.0,
+    "stdout_tail": "CHECK {\"id\": \"e1\", \"claim\": \"Discovery: signatures of the published-tool entry points.\", \"pass\": true, \"observed\": \"build_runtime_published_tools(runtime: Any, *, publish_config: openminion.base.config.mcp.MCPPublishConfig | dict[str, typing.Any] | None = None) -> list[openminion.tools.mcp.server.published.PublishedTool] | render_tools_list_payload(tools: list[openminion.tools.mcp.server.published.PublishedTool])\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e2\", \"claim\": \"Discovery: source of the include/exclude filter used when building published tools.\", \"pass\": true, \"observed\": \"def coerce_mcp_publish_config(value: object) -> MCPPublishConfig: ;;     if value is None: ;;         return MCPPublishConfig() ;;     if isinstance(value, MCPPublishConfig): ;;         return value ;;     if isinstance(value, Mapping): ;;         return MCPPublishConfig( ;;             en\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e3\", \"claim\": \"Discovery: location and source of requires_policy_service (policy-service exclusion).\", \"pass\": true, \"observed\": \"modules\\\\tool\\\\runtime\\\\registry_toolspec.py :: def requires_policy_service(tool: Any) -> bool: return bool(getattr(tool, \\\"dangerous\\\", False)) and callable( getattr(tool, \\\"confirmation_preview\\\", None) ) def _context_confirm_requested(context: ToolExecutionContext) -> bool: if bool(geta\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e4\", \"claim\": \"Discovery: module-level functions of openminion.base.config.mcp (candidate contract controls).\", \"pass\": true, \"observed\": \"_bounded_number,_coerce_mcp_approval_config,_coerce_mcp_authorization_config,_coerce_mcp_package_metadata_config,_coerce_mcp_stdio_sandbox_config,_coerce_mcp_tool_risk_overrides,_normalize_boolean,_normalize_mcp_command,_normalize_mcp_url,_normalize_non_empty_string_map,_normalize_pattern_list,coerc\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e5\", \"claim\": \"Discovery: module-level functions of openminion.tools.mcp.server.published.\", \"pass\": true, \"observed\": \"_coerce_text,_has_client_capabilities,_initialize_result,_jsonrpc_error,_jsonrpc_result,_missing_client_capabilities_error,_modern_server_meta,_published_tool_annotations,_published_tool_name,_request_protocol_version,_resolve_publish_config,_runtime_tool_handler,_runtime_tool_output_schema,_tool_al\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e6\", \"claim\": \"Discovery: non-Python files shipped in the installed artifact (published documentation).\", \"pass\": true, \"observed\": \"count=7 sample=['cli\\\\\\\\presentation\\\\\\\\bundled_commands\\\\\\\\fix.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_branch_force_delete.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_reset_hard.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_stash_clear.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e7\", \"claim\": \"Discovery: MCPPublishConfig fields and defaults.\", \"pass\": true, \"observed\": \"enabled=False, transport='stdio', include_tools=[], exclude_tools=[], name_prefix='openminion.tool.'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e8\", \"claim\": \"Discovery: per-function source digests of publish-related helpers in base.config.mcp.\", \"pass\": true, \"observed\": \"coerce_mcp_publish_config=654c78 mcp_publish_config_to_dict=25792e\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "fix": {
+    "version": "0.1.27",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "e1",
+        "claim": "Discovery: signatures of the published-tool entry points.",
+        "pass": true,
+        "observed": "build_runtime_published_tools(runtime: Any, *, publish_config: openminion.base.config.mcp.MCPPublishConfig | dict[str, typing.Any] | None = None) -> list[openminion.tools.mcp.server.published.PublishedTool] | render_tools_list_payload(tools: list[openminion.tools.mcp.server.published.PublishedTool])",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e2",
+        "claim": "Discovery: source of the include/exclude filter used when building published tools.",
+        "pass": true,
+        "observed": "def coerce_mcp_publish_config(value: object) -> MCPPublishConfig: ;;     if value is None: ;;         return MCPPublishConfig() ;;     if isinstance(value, MCPPublishConfig): ;;         return value ;;     if isinstance(value, Mapping): ;;         return MCPPublishConfig( ;;             en",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e3",
+        "claim": "Discovery: location and source of requires_policy_service (policy-service exclusion).",
+        "pass": true,
+        "observed": "modules\\tool\\runtime\\registry_toolspec.py :: def requires_policy_service(tool: Any) -> bool: return bool(getattr(tool, \"dangerous\", False)) and callable( getattr(tool, \"confirmation_preview\", None) ) def _context_confirm_requested(context: ToolExecutionContext) -> bool: if bool(geta",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e4",
+        "claim": "Discovery: module-level functions of openminion.base.config.mcp (candidate contract controls).",
+        "pass": true,
+        "observed": "_bounded_number,_coerce_mcp_approval_config,_coerce_mcp_authorization_config,_coerce_mcp_package_metadata_config,_coerce_mcp_stdio_sandbox_config,_coerce_mcp_tool_risk_overrides,_normalize_boolean,_normalize_mcp_command,_normalize_mcp_url,_normalize_non_empty_string_map,_normalize_pattern_list,coerc",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e5",
+        "claim": "Discovery: module-level functions of openminion.tools.mcp.server.published.",
+        "pass": true,
+        "observed": "_coerce_text,_has_client_capabilities,_initialize_result,_jsonrpc_error,_jsonrpc_result,_missing_client_capabilities_error,_modern_server_meta,_published_tool_annotations,_published_tool_name,_request_protocol_version,_resolve_publish_config,_runtime_tool_handler,_runtime_tool_output_schema,_tool_al",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e6",
+        "claim": "Discovery: non-Python files shipped in the installed artifact (published documentation).",
+        "pass": true,
+        "observed": "count=7 sample=['cli\\\\presentation\\\\bundled_commands\\\\fix.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_branch_force_delete.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_reset_hard.md', 'modules\\\\brain\\\\runtime\\\\approval\\\\criteria\\\\git_stash_clear.md', 'modules\\\\brain\\\\runtime\\\\app",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e7",
+        "claim": "Discovery: MCPPublishConfig fields and defaults.",
+        "pass": true,
+        "observed": "enabled=False, transport='stdio', include_tools=[], exclude_tools=[], name_prefix='openminion.tool.'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "e8",
+        "claim": "Discovery: per-function source digests of publish-related helpers in base.config.mcp.",
+        "pass": true,
+        "observed": "coerce_mcp_publish_config=654c78 mcp_publish_config_to_dict=25792e",
+        "bug_specific": false,
+        "scope": "here"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 2.9,
+    "stdout_tail": "CHECK {\"id\": \"e1\", \"claim\": \"Discovery: signatures of the published-tool entry points.\", \"pass\": true, \"observed\": \"build_runtime_published_tools(runtime: Any, *, publish_config: openminion.base.config.mcp.MCPPublishConfig | dict[str, typing.Any] | None = None) -> list[openminion.tools.mcp.server.published.PublishedTool] | render_tools_list_payload(tools: list[openminion.tools.mcp.server.published.PublishedTool])\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e2\", \"claim\": \"Discovery: source of the include/exclude filter used when building published tools.\", \"pass\": true, \"observed\": \"def coerce_mcp_publish_config(value: object) -> MCPPublishConfig: ;;     if value is None: ;;         return MCPPublishConfig() ;;     if isinstance(value, MCPPublishConfig): ;;         return value ;;     if isinstance(value, Mapping): ;;         return MCPPublishConfig( ;;             en\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e3\", \"claim\": \"Discovery: location and source of requires_policy_service (policy-service exclusion).\", \"pass\": true, \"observed\": \"modules\\\\tool\\\\runtime\\\\registry_toolspec.py :: def requires_policy_service(tool: Any) -> bool: return bool(getattr(tool, \\\"dangerous\\\", False)) and callable( getattr(tool, \\\"confirmation_preview\\\", None) ) def _context_confirm_requested(context: ToolExecutionContext) -> bool: if bool(geta\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e4\", \"claim\": \"Discovery: module-level functions of openminion.base.config.mcp (candidate contract controls).\", \"pass\": true, \"observed\": \"_bounded_number,_coerce_mcp_approval_config,_coerce_mcp_authorization_config,_coerce_mcp_package_metadata_config,_coerce_mcp_stdio_sandbox_config,_coerce_mcp_tool_risk_overrides,_normalize_boolean,_normalize_mcp_command,_normalize_mcp_url,_normalize_non_empty_string_map,_normalize_pattern_list,coerc\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e5\", \"claim\": \"Discovery: module-level functions of openminion.tools.mcp.server.published.\", \"pass\": true, \"observed\": \"_coerce_text,_has_client_capabilities,_initialize_result,_jsonrpc_error,_jsonrpc_result,_missing_client_capabilities_error,_modern_server_meta,_published_tool_annotations,_published_tool_name,_request_protocol_version,_resolve_publish_config,_runtime_tool_handler,_runtime_tool_output_schema,_tool_al\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e6\", \"claim\": \"Discovery: non-Python files shipped in the installed artifact (published documentation).\", \"pass\": true, \"observed\": \"count=7 sample=['cli\\\\\\\\presentation\\\\\\\\bundled_commands\\\\\\\\fix.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_branch_force_delete.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_reset_hard.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\approval\\\\\\\\criteria\\\\\\\\git_stash_clear.md', 'modules\\\\\\\\brain\\\\\\\\runtime\\\\\\\\app\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e7\", \"claim\": \"Discovery: MCPPublishConfig fields and defaults.\", \"pass\": true, \"observed\": \"enabled=False, transport='stdio', include_tools=[], exclude_tools=[], name_prefix='openminion.tool.'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"e8\", \"claim\": \"Discovery: per-function source digests of publish-related helpers in base.config.mcp.\", \"pass\": true, \"observed\": \"coerce_mcp_publish_config=654c78 mcp_publish_config_to_dict=25792e\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+    "stderr_tail": ""
+  },
+  "linux_fix": null,
+  "probe_sha256": "1929fb8d30f12cb2be17b6797226fbec420380ae5eb446e86ae2b4e0b6d6a23f",
+  "decided_at": "2026-12-16T21:55:06+00:00"
+}

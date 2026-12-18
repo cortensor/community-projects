@@ -1,0 +1,29 @@
+{
+  "number": 857,
+  "title": "session: SQLiteSessionStore(\":memory:\").close() leaks temporary storage directory on disk",
+  "url": "https://github.com/openminion/openminion/issues/857",
+  "state": "OPEN",
+  "labels": [
+    "bug",
+    "status:awaiting-release",
+    "area:storage"
+  ],
+  "body": "When instantiating `SQLiteSessionStore(\":memory:\")` in `src/openminion/modules/session/storage/store.py`, `_build_default_hybrid_store` creates a temporary directory (`tempfile.mkdtemp(prefix=\"openminion-session-store-\")`) at lines 163-166 and saves it as `self._temp_root`.\n\nCalling `store.close()` (lines 470-479) closes the SQLite connection and any owned `artifactctl`, but never removes `self._temp_root`. In addition, if initialization fails in `_migrate()`, `_finalize_module_metadata()`, or `_initialize_store_components()` (lines 285-287) after `_init_hybrid_store_and_temp_root()` runs, both `self._temp_root` and `self._record_store` remain open/uncleaned.\n\nEvery `:memory:` session store instantiated across test suites or ephemeral runtime checks leaves an `openminion-session-store-*` directory behind on disk.\n\nMinimal repro (verified on `origin/main` `9204d66a`):\n\n```python\nfrom openminion.modules.session.storage.store import SQLiteSessionStore\n\nstore = SQLiteSessionStore(\":memory:\")\ntemp_root = store._temp_root\nprint(\"before close:\", temp_root.exists(), temp_root.name.startswith(\"openminion-session-store-\"))\nstore.close()\nprint(\"after close:\", temp_root.exists())\n```\n\nOutput:\n```text\nbefore close: True True\nafter close: True\n```\n\nExpected behavior: `store.close()` should remove `self._temp_root` (clearing the reference so repeated `close()` calls are idempotent), and failed `__init__()` attempts after `_init_hybrid_store_and_temp_root()` should run `close()` cleanup before re-raising.\n\nI have a scoped fix and regression tests ready on `princejain756/openminion` (`fix/session-memory-temp-root-cleanup`) if you confirm this is in scope for a PR.\n",
+  "comments": [
+    {
+      "author": "wireindevice",
+      "created": "2026-11-24T12:00:08Z",
+      "body": "Confirmed on current dev 1d842a4cd4106a9adb19dfb154ac1a57a0144f65: an actual SQLiteSessionStore(\":memory:\") leaves its owned temporary directory after close(). Injecting a migration failure after temporary-store creation also leaves that directory and a usable SQLite connection. The probe cleaned only the resources it created.\n\n@princejain756 your bounded existing-owner cleanup is in scope. Remove only the temporary root this instance created; preserve caller-supplied hybrid stores, persistent paths and existing resource ownership contracts. Cover normal close, repeated close, and partial-construction failure with the original exception preserved, including failures before all components exist. Cleanup must not mask a failed close or delete arbitrary supplied paths. Reuse the existing construction/session fixtures rather than adding a generic lifecycle manager or blanket exception suppression. Include an accurate Unreleased note with non-closing Refs #857 and current focused/critical/quality evidence. Please link the PR and expected revision time. This confirms the local resource leak, not a production data-loss incident."
+    },
+    {
+      "author": "princejain756",
+      "created": "2026-11-25T01:58:57Z",
+      "body": "Opened https://github.com/openminion/openminion/pull/871 against `dev` covering owned temp-root cleanup, caller-supplied path/resource preservation, partial-init cleanup in both `SQLiteSessionStore` and `PostgresSessionStore`, non-masking `close()` handling, the `Unreleased` changelog entry (`Refs #857`), and local focused/critical/quality checks. Happy to turn around any review feedback within 24 hours."
+    },
+    {
+      "author": "wireindevice",
+      "created": "2026-11-27T11:32:22Z",
+      "body": "Thanks @princejain756. #871 is merged into dev as `73bf8bdfd62cb6f3515e20f59ae63dbbdb0b36f9` from exact `de62edfa0fa56324f042f26a577944d5d7686582`. Reviewed/tested/landed tree `15b77e481e76cbddb729ea7ed187a6388caee30b` and both parents/containment are verified. All 18 exact-head hosted checks passed; independent source qualification at the identical head/base/tree passed 11 construction controls, critical 561 with 4 existing skips, repository Ruff check/format and make lint.\n\nKeep #857 open awaiting release. Published acceptance should identify the package version/artifact and exercise memory-store create/close/repeated-close, owned construction-failure cleanup, caller-supplied persistent paths, and deletion failure followed by a later explicit close. PostgreSQL-shaped injected-store controls are not live PostgreSQL qualification. Implementation credit remains with princejain756 and maintainer accountability with wireindevice; no branch deletion or installed-release claim."
+    }
+  ]
+}

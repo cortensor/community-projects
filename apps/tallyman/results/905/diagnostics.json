@@ -1,0 +1,151 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-905-a1",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-905-a2",
+        "run_id": "6b1145e7ca61484e812dee85179d5e76",
+        "thread_id": "tallyman-issue-905-a2:86dbda6c1b3342be844eb4ad0fc27b67",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 182560,
+          "output_tokens": 106266,
+          "cache_read_tokens": 125696,
+          "llm_calls": 11,
+          "tool_calls": 16,
+          "tool_errors": 0,
+          "duration_ms": 425980
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 100,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "11",
+        "tool_calls_count": "16",
+        "llm_call_counts_by_purpose": "{\"act\": 9, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "182560",
+        "total_output_tokens_used": "106266",
+        "total_tokens_used": "288826",
+        "elapsed_ms": "425980",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-905-a3",
+        "run_id": "aed0c6d6b5d34cb98e3da9a4b869145e",
+        "thread_id": "tallyman-issue-905-a3:8acf35f48db243058340ef737be308b8",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 20143,
+          "output_tokens": 977,
+          "cache_read_tokens": 4480,
+          "llm_calls": 2,
+          "tool_calls": 0,
+          "tool_errors": 0,
+          "duration_ms": 6146
+        },
+        "reply": "openminion: This request is too long to start as a task: it has 13,548 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+        "stream_events": 9,
+        "stream_kinds": [
+          "PhaseStatus"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "2",
+        "tool_calls_count": "0",
+        "llm_call_counts_by_purpose": "{\"act\": 0, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "20143",
+        "total_output_tokens_used": "977",
+        "total_tokens_used": "21120",
+        "elapsed_ms": "6146",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      }
+    ],
+    "wall_seconds": 1337.7,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: This request is too long to start as a task: it has 13,548 characters, and the task context holds a new request word for word only up to 12,000. Please shorten it or split it into smaller requests.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_7cb1cc46290f47479003aecb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_b943507f1ca94ab6a9c5bd04",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_56e867c7425c478f917c314e",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_555a4f03fb664c739b0f56eb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_2e15b1e5000243949072dba5",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_936982a1cae0479f924c3904",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_b755ad43ee04423eb558838c",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_9074af78225749a59376aaaf",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_0fd678423e064d838d4dc963",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_e21b1454d73847c7b758d0f4",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | True | here | FAIL: installed openminion==0.1.24 (fix shipped from 0.1.25) | PASS: installed openminion==0.1.25 (fix shipped from 0.1.25) |\n| c2 | True | here | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' |\n| c3 | True | here | FAIL: EXC RuntimeError: probe cannot supply required parameter 'telemetry_payload'; signature=(ctx: openminion.modules.brain.execution.loop_contra | FAIL: EXC RuntimeError: probe cannot supply required parameter 'telemetry_payload'; signature=(ctx: openminion.modules.brain.execution.loop_contra |\n| c4 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' |\n| c5 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' |\n| c6 | False | here | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' | FAIL: EXC AttributeError: 'str' object has no attribute 'direct_tool_turn' |\n| c7 | False | here | FAIL: EXC RuntimeError: probe cannot supply required parameter 'telemetry_payload'; signature=(ctx: openminion.modules.brain.execution.loop_contra | FAIL: EXC RuntimeError: probe cannot supply required parameter 'telemetry_payload'; signature=(ctx: openminion.modules.brain.execution.loop_contra |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | FAIL: installed openminion==0.1.24 (fix first shipped in 0.1.25) | PASS: installed openminion==0.1.25 (fix first shipped in 0.1.25) |\n| c2 | True | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: |\n| c3 | True | here | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod |\n| c4 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: |\n| c5 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: |\n| c6 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: RecursionError: maximum recursion depth exceeded | _result_from_outcome: |\n| c7 | False | here | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| c1 | False | here | PASS: installed openminion==0.1.24 (fix first published in 0.1.25); finalization module=found | PASS: installed openminion==0.1.25 (fix first published in 0.1.25); finalization module=found |\n| c2 | True | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ |\n| c3 | True | here | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod |\n| c4 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ |\n| c5 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ |\n| c6 | False | here | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ | FAIL: EXC RuntimeError: no success entry point worked: _finalize_success: TypeError: 'Recorder' object does not support item assignment | _result_ |\n| c7 | False | here | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod | FAIL: EXC RuntimeError: no blocked entry point worked: _maybe_close_from_blocked_outcome: ValidationError: 2 validation errors for ActionError cod |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.24 | 0.1.25 |\n|---|---|---|---|---|\n| crash | False | here | FAIL: Traceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-bfmw6ygs\\probe.py\", line 27, in <module>\n    fro | FAIL: Traceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-cu4cj2lx\\probe.py\", line 27, in <module>\n    fro |\n\n0.1.24 exit=1 stderr tail:\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-bfmw6ygs\\probe.py\", line 27, in <module>\n    from dataclasses import MISSING, dataclasses, fields, is_dataclass\nImportError: cannot import name 'dataclasses' from 'dataclasses' (C:\\Users\\egori\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\dataclasses.py). Did you mean: 'dataclass'?\n\n\n0.1.25 exit=1 stderr tail:\nTraceback (most recent call last):\n  File \"C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-cu4cj2lx\\probe.py\", line 27, in <module>\n    from dataclasses import MISSING, dataclasses, fields, is_dataclass\nImportError: cannot import name 'dataclasses' from 'dataclasses' (C:\\Users\\egori\\AppData\\Roaming\\uv\\python\\cpython-3.12-windows-x86_64-none\\Lib\\dataclasses.py). Did you mean: 'dataclass'?\n"
+    }
+  ]
+}

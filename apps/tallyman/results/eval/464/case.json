@@ -1,0 +1,16 @@
+{
+  "number": 464,
+  "title": "[0.1.14] `examples/sdk/tool_agent.py` stops at a policy confirmation since 0.1.11: `lookup_order` declares no risk, so it is classified `write` / unknown reversibility",
+  "url": "https://github.com/openminion/openminion/issues/464",
+  "acceptance_note": "Independent published-package acceptance completed on the official PyPI `openminion==0.1.20` wheel (SHA256 `afde81e7b3ed086b897b6a5a2850c9d274213f8444cf0a5edeb0f261cfa21e19`), Python 3.11.15 / macOS arm64. Imports were guarded to the clean installation at `issue-closure-triage-20261111/venv/lib/python3.11/site-packages/openminion`; no checkout runtime was substituted. \n\nRan the matching published tool-agent example main with the installed Agent and a real runtime pointed at a scripted localhost provider. Default action policy was retained. The distributed declaration is READ_ONLY/idempotent; observed policy was ALLOW / READ_ONLY_ALLOW, the real lookup returned order A-104: ready, and the example exited 0. An undeclared neighboring tool remained REQUIRE_CONFIRM / UNKNOWN_REVERSIBILITY and never executed. This is installed example/SDK and policy evidence, not live-provider evidence.\n\nThe acceptance for this bounded correction is satisfied; closing as completed. Thanks @0xmago77 for the focused fix. Original report and ownership are preserved.",
+  "merged_prs": [
+    {
+      "number": 514,
+      "merge_sha": "43158b4390f90da9b60a5022a490db53d06adb5c",
+      "first_release": "0.1.19"
+    }
+  ],
+  "r_prev": "0.1.18",
+  "r_fix": "0.1.19",
+  "not_shipped_reason": null
+}

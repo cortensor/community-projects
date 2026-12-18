@@ -1,0 +1,87 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "A reply whose wrapped JSON object fails the schema reports the schema error ('missing', ('summary',)) and names the field, instead of a JSON parse error.",
+      "pass": true,
+      "observed": "errs=[missing['summary']] msg names 'summary'",
+      "bug_specific": true,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c2",
+      "claim": "A reply that is raw JSON failing the schema still reports the schema error ('missing', ('summary',)).",
+      "pass": true,
+      "observed": "errs=[missing['summary']]",
+      "bug_specific": true,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c3",
+      "claim": "A reply that is not JSON still reports the json_invalid parse error ('json_invalid', ()).",
+      "pass": true,
+      "observed": "errs=[json_invalid[]]",
+      "bug_specific": false,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c4",
+      "claim": "Every failing reply preserves the original reply text in AgentOutputValidationError.raw_text.",
+      "pass": true,
+      "observed": "raw_text kept 3/3",
+      "bug_specific": false,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c5",
+      "claim": "The raised AgentOutputValidationError chains a pydantic ValidationError as its cause.",
+      "pass": true,
+      "observed": "cause=3/3 ctx_only=0/3",
+      "bug_specific": false,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c6",
+      "claim": "The chained ValidationError is the same failing validation that is reported in validation_error.",
+      "pass": true,
+      "observed": "chained==reported 3/3",
+      "bug_specific": true,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c7",
+      "claim": "A healthy JSON reply parses successfully through Agent.run without raising AgentOutputValidationError.",
+      "pass": true,
+      "observed": "summary='ok' sentiment='neutral'",
+      "bug_specific": false,
+      "scope": "provider-scripted"
+    },
+    {
+      "id": "c8",
+      "claim": "Both healthy objects (wrapped and raw JSON) parse into the output model through the output coercion path.",
+      "pass": true,
+      "observed": "parsed 2/2",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "The probe runs against the pinned published release, and the published 0.1.24 api/agent.py digest matches the maintainer-verified SHA-256 prefix 497de46baa39f534.",
+      "pass": false,
+      "observed": "version=0.1.27 agent.py sha256=ba7eff06871705cf unexpected release",
+      "bug_specific": false,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 16.8,
+  "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"A reply whose wrapped JSON object fails the schema reports the schema error ('missing', ('summary',)) and names the field, instead of a JSON parse error.\", \"pass\": true, \"observed\": \"errs=[missing['summary']] msg names 'summary'\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c2\", \"claim\": \"A reply that is raw JSON failing the schema still reports the schema error ('missing', ('summary',)).\", \"pass\": true, \"observed\": \"errs=[missing['summary']]\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c3\", \"claim\": \"A reply that is not JSON still reports the json_invalid parse error ('json_invalid', ()).\", \"pass\": true, \"observed\": \"errs=[json_invalid[]]\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Every failing reply preserves the original reply text in AgentOutputValidationError.raw_text.\", \"pass\": true, \"observed\": \"raw_text kept 3/3\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The raised AgentOutputValidationError chains a pydantic ValidationError as its cause.\", \"pass\": true, \"observed\": \"cause=3/3 ctx_only=0/3\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The chained ValidationError is the same failing validation that is reported in validation_error.\", \"pass\": true, \"observed\": \"chained==reported 3/3\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c7\", \"claim\": \"A healthy JSON reply parses successfully through Agent.run without raising AgentOutputValidationError.\", \"pass\": true, \"observed\": \"summary='ok' sentiment='neutral'\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c8\", \"claim\": \"Both healthy objects (wrapped and raw JSON) parse into the output model through the output coercion path.\", \"pass\": true, \"observed\": \"parsed 2/2\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The probe runs against the pinned published release, and the published 0.1.24 api/agent.py digest matches the maintainer-verified SHA-256 prefix 497de46baa39f534.\", \"pass\": false, \"observed\": \"version=0.1.27 agent.py sha256=ba7eff06871705cf unexpected release\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}

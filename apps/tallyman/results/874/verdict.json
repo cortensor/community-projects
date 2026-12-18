@@ -1,0 +1,256 @@
+{
+  "issue": 874,
+  "verdict": "ACCEPTED",
+  "reasons": [
+    "c1 fails on 0.1.24 and passes on 0.1.25: An omitted agent.default_channel is parsed as \"console\" by OpenMinionConfig.from_dict (merged test contract).",
+    "c2 fails on 0.1.24 and passes on 0.1.25: The existing dataclass owner AgentProfileConfig defaults an omitted default_channel to \"console\" (merged test contract).",
+    "c6 fails on 0.1.24 and passes on 0.1.25: The original reproduction - an agent whose config omits default_channel runs without the RuntimeError \"inbound authenticity denied\".",
+    "c9 fails on 0.1.24 and passes on 0.1.25: With channel_authenticity.mode set to the strict/required mode, an omitted default_channel resolves to the trusted console channel and is not denied.",
+    "c10 fails on 0.1.24 and passes on 0.1.25: APIRuntime built from a config that omits default_channel resolves the channel to \"console\" and closes cleanly (twice).",
+    "partial: c12 not verifiable here (An installed-Windows / live-provider qualification (as opposed to the hosted checks) is required by the acceptance note.)",
+    "unconfirmed: c8 fail on both releases without discriminating (not defect checks, or the same crash before and after; not evidence about this fix)"
+  ],
+  "r_prev": "0.1.24",
+  "r_fix": "0.1.25",
+  "prev": {
+    "version": "0.1.24",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.24\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "d93caac70fa0daed97bc32362dd9769ef607a5c75ab34e9c240dc59ce016c2ff",
+    "record_ok": 2812,
+    "record_files": 2812,
+    "checks": [
+      {
+        "id": "c0",
+        "claim": "The release under test is the published openminion 0.1.24/0.1.25 wheel identified as containing the fix.",
+        "pass": true,
+        "observed": "openminion==0.1.24",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "An omitted agent.default_channel is parsed as \"console\" by OpenMinionConfig.from_dict (merged test contract).",
+        "pass": false,
+        "observed": "omitted->''",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The existing dataclass owner AgentProfileConfig defaults an omitted default_channel to \"console\" (merged test contract).",
+        "pass": false,
+        "observed": "dataclass default=''",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "An explicit default_channel of \"console\" or \"cli\" keeps its value.",
+        "pass": true,
+        "observed": "console='console' cli='cli'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Explicit empty/invalid default_channel values (\"\", null, false, 0, [], {}) keep their original typed values.",
+        "pass": true,
+        "observed": "kept: ''->'' None->None False->False 0->0 []->[] {}->{}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An explicit unknown default_channel string keeps its value and is not rewritten to \"console\".",
+        "pass": true,
+        "observed": "unknown kept='not-a-registered-channel'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The original reproduction - an agent whose config omits default_channel runs without the RuntimeError \"inbound authenticity denied\".",
+        "pass": false,
+        "observed": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c7",
+        "claim": "An explicitly empty default_channel is still refused with the authenticity denial (refusal behaviour unchanged).",
+        "pass": true,
+        "observed": "denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c8",
+        "claim": "With channel_authenticity.mode set to the strict/required mode, an invalid channel is still denied and the denial reports that mode (enforcement unchanged).",
+        "pass": false,
+        "observed": "denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c9",
+        "claim": "With channel_authenticity.mode set to the strict/required mode, an omitted default_channel resolves to the trusted console channel and is not denied.",
+        "pass": false,
+        "observed": "RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c10",
+        "claim": "APIRuntime built from a config that omits default_channel resolves the channel to \"console\" and closes cleanly (twice).",
+        "pass": false,
+        "observed": "APIRuntime channel=''",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Runtime cleanup is unchanged: APIRuntime.close() may be called twice without error.",
+        "pass": true,
+        "observed": "APIRuntime close() twice raised no error",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "An installed-Windows / live-provider qualification (as opposed to the hosted checks) is required by the acceptance note.",
+        "pass": false,
+        "observed": "env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 51.5,
+    "stdout_tail": "CHECK {\"id\": \"c0\", \"claim\": \"The release under test is the published openminion 0.1.24/0.1.25 wheel identified as containing the fix.\", \"pass\": true, \"observed\": \"openminion==0.1.24\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"An omitted agent.default_channel is parsed as \\\"console\\\" by OpenMinionConfig.from_dict (merged test contract).\", \"pass\": false, \"observed\": \"omitted->''\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The existing dataclass owner AgentProfileConfig defaults an omitted default_channel to \\\"console\\\" (merged test contract).\", \"pass\": false, \"observed\": \"dataclass default=''\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"An explicit default_channel of \\\"console\\\" or \\\"cli\\\" keeps its value.\", \"pass\": true, \"observed\": \"console='console' cli='cli'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Explicit empty/invalid default_channel values (\\\"\\\", null, false, 0, [], {}) keep their original typed values.\", \"pass\": true, \"observed\": \"kept: ''->'' None->None False->False 0->0 []->[] {}->{}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An explicit unknown default_channel string keeps its value and is not rewritten to \\\"console\\\".\", \"pass\": true, \"observed\": \"unknown kept='not-a-registered-channel'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The original reproduction - an agent whose config omits default_channel runs without the RuntimeError \\\"inbound authenticity denied\\\".\", \"pass\": false, \"observed\": \"RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn)\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An explicitly empty default_channel is still refused with the authenticity denial (refusal behaviour unchanged).\", \"pass\": true, \"observed\": \"denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn)\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c8\", \"claim\": \"With channel_authenticity.mode set to the strict/required mode, an invalid channel is still denied and the denial reports that mode (enforcement unchanged).\", \"pass\": false, \"observed\": \"denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c9\", \"claim\": \"With channel_authenticity.mode set to the strict/required mode, an omitted default_channel resolves to the trusted console channel and is not denied.\", \"pass\": false, \"observed\": \"RuntimeError: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c10\", \"claim\": \"APIRuntime built from a config that omits default_channel resolves the channel to \\\"console\\\" and closes cleanly (twice).\", \"pass\": false, \"observed\": \"APIRuntime channel=''\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Runtime cleanup is unchanged: APIRuntime.close() may be called twice without error.\", \"pass\": true, \"observed\": \"APIRuntime close() twice raised no error\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"An installed-Windows / live-provider qualification (as opposed to the hosted checks) is required by the acceptance note.\", \"pass\": false, \"observed\": \"env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": "on.tools.search.providers.brave)\n2026-12-14 23:13:33,188 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-14 23:13:33,188 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-14 23:13:33,189 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-14 23:13:33,189 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-14 23:13:33,189 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-14 23:13:33,189 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-14 23:13:33,190 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-14 23:13:33,190 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-14 23:13:33,190 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-14 23:13:33,190 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 23:13:33,190 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 23:13:33,192 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 23:13:33,193 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 23:13:33,193 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 23:13:33,298 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 23:13:33,329 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 23:13:33,335 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-14 23:13:33,439 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:13:33,439 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:13:33,493 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:13:33,496 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:13:33,560 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:13:33,560 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:13:33,605 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 23:13:33,620 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-49dqskl3 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 23:13:33,630 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 23:13:33,633 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-14T22:13:33.633777+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-14T22:13:33.633777+00:00\"}\n2026-12-14 23:13:33,634 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "fix": {
+    "version": "0.1.25",
+    "platform": "Windows 11 (AMD64)",
+    "python": "3.12.11",
+    "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.25\\Lib\\site-packages\\openminion\\__init__.py",
+    "wheel_sha256": "f3afb96cb733505a3a85a8ca1c4bdecf283fd9b33d91e6c21a02fed1ddea21ce",
+    "record_ok": 2818,
+    "record_files": 2818,
+    "checks": [
+      {
+        "id": "c0",
+        "claim": "The release under test is the published openminion 0.1.24/0.1.25 wheel identified as containing the fix.",
+        "pass": true,
+        "observed": "openminion==0.1.25",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c1",
+        "claim": "An omitted agent.default_channel is parsed as \"console\" by OpenMinionConfig.from_dict (merged test contract).",
+        "pass": true,
+        "observed": "omitted->'console'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c2",
+        "claim": "The existing dataclass owner AgentProfileConfig defaults an omitted default_channel to \"console\" (merged test contract).",
+        "pass": true,
+        "observed": "dataclass default='console'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c3",
+        "claim": "An explicit default_channel of \"console\" or \"cli\" keeps its value.",
+        "pass": true,
+        "observed": "console='console' cli='cli'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c4",
+        "claim": "Explicit empty/invalid default_channel values (\"\", null, false, 0, [], {}) keep their original typed values.",
+        "pass": true,
+        "observed": "kept: ''->'' None->None False->False 0->0 []->[] {}->{}",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c5",
+        "claim": "An explicit unknown default_channel string keeps its value and is not rewritten to \"console\".",
+        "pass": true,
+        "observed": "unknown kept='not-a-registered-channel'",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c6",
+        "claim": "The original reproduction - an agent whose config omits default_channel runs without the RuntimeError \"inbound authenticity denied\".",
+        "pass": true,
+        "observed": "run('hi') completed, no RuntimeError",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c7",
+        "claim": "An explicitly empty default_channel is still refused with the authenticity denial (refusal behaviour unchanged).",
+        "pass": true,
+        "observed": "denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn)",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c8",
+        "claim": "With channel_authenticity.mode set to the strict/required mode, an invalid channel is still denied and the denial reports that mode (enforcement unchanged).",
+        "pass": false,
+        "observed": "denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)",
+        "bug_specific": false,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c9",
+        "claim": "With channel_authenticity.mode set to the strict/required mode, an omitted default_channel resolves to the trusted console channel and is not denied.",
+        "pass": true,
+        "observed": "run('hi') completed, no RuntimeError | mode NOT applied (top:accepted | agent:accepted)",
+        "bug_specific": true,
+        "scope": "provider-scripted"
+      },
+      {
+        "id": "c10",
+        "claim": "APIRuntime built from a config that omits default_channel resolves the channel to \"console\" and closes cleanly (twice).",
+        "pass": true,
+        "observed": "APIRuntime channel='console'",
+        "bug_specific": true,
+        "scope": "here"
+      },
+      {
+        "id": "c11",
+        "claim": "Runtime cleanup is unchanged: APIRuntime.close() may be called twice without error.",
+        "pass": true,
+        "observed": "APIRuntime close() twice raised no error",
+        "bug_specific": false,
+        "scope": "here"
+      },
+      {
+        "id": "c12",
+        "claim": "An installed-Windows / live-provider qualification (as opposed to the hosted checks) is required by the acceptance note.",
+        "pass": false,
+        "observed": "env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used",
+        "bug_specific": false,
+        "scope": "env-missing"
+      }
+    ],
+    "exit_code": 0,
+    "seconds": 42.4,
+    "stdout_tail": "CHECK {\"id\": \"c0\", \"claim\": \"The release under test is the published openminion 0.1.24/0.1.25 wheel identified as containing the fix.\", \"pass\": true, \"observed\": \"openminion==0.1.25\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c1\", \"claim\": \"An omitted agent.default_channel is parsed as \\\"console\\\" by OpenMinionConfig.from_dict (merged test contract).\", \"pass\": true, \"observed\": \"omitted->'console'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The existing dataclass owner AgentProfileConfig defaults an omitted default_channel to \\\"console\\\" (merged test contract).\", \"pass\": true, \"observed\": \"dataclass default='console'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"An explicit default_channel of \\\"console\\\" or \\\"cli\\\" keeps its value.\", \"pass\": true, \"observed\": \"console='console' cli='cli'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"Explicit empty/invalid default_channel values (\\\"\\\", null, false, 0, [], {}) keep their original typed values.\", \"pass\": true, \"observed\": \"kept: ''->'' None->None False->False 0->0 []->[] {}->{}\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"An explicit unknown default_channel string keeps its value and is not rewritten to \\\"console\\\".\", \"pass\": true, \"observed\": \"unknown kept='not-a-registered-channel'\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The original reproduction - an agent whose config omits default_channel runs without the RuntimeError \\\"inbound authenticity denied\\\".\", \"pass\": true, \"observed\": \"run('hi') completed, no RuntimeError\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c7\", \"claim\": \"An explicitly empty default_channel is still refused with the authenticity denial (refusal behaviour unchanged).\", \"pass\": true, \"observed\": \"denied as expected: inbound authenticity denied (reason=invalid_channel, mode=warn)\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c8\", \"claim\": \"With channel_authenticity.mode set to the strict/required mode, an invalid channel is still denied and the denial reports that mode (enforcement unchanged).\", \"pass\": false, \"observed\": \"denied but mode not applied: inbound authenticity denied (reason=invalid_channel, mode=warn) | mode NOT applied (top:accepted | agent:accepted)\", \"bug_specific\": false, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c9\", \"claim\": \"With channel_authenticity.mode set to the strict/required mode, an omitted default_channel resolves to the trusted console channel and is not denied.\", \"pass\": true, \"observed\": \"run('hi') completed, no RuntimeError | mode NOT applied (top:accepted | agent:accepted)\", \"bug_specific\": true, \"scope\": \"provider-scripted\"}\nCHECK {\"id\": \"c10\", \"claim\": \"APIRuntime built from a config that omits default_channel resolves the channel to \\\"console\\\" and closes cleanly (twice).\", \"pass\": true, \"observed\": \"APIRuntime channel='console'\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c11\", \"claim\": \"Runtime cleanup is unchanged: APIRuntime.close() may be called twice without error.\", \"pass\": true, \"observed\": \"APIRuntime close() twice raised no error\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c12\", \"claim\": \"An installed-Windows / live-provider qualification (as opposed to the hosted checks) is required by the acceptance note.\", \"pass\": false, \"observed\": \"env-missing: no Windows host and no live provider endpoint in this Linux container; only the scripted local endpoint is used\", \"bug_specific\": false, \"scope\": \"env-missing\"}\nDONE\n",
+    "stderr_tail": "on.tools.search.providers.brave)\n2026-12-14 23:13:26,852 INFO openminion.modules.tool.bootstrap: SerpApi Search: registered via REGISTRAR (openminion.tools.search.providers.serpapi)\n2026-12-14 23:13:26,852 INFO openminion.modules.tool.bootstrap: Serper Search: registered via REGISTRAR (openminion.tools.search.providers.serper)\n2026-12-14 23:13:26,852 INFO openminion.modules.tool.bootstrap: TinyFish Search: registered via REGISTRAR (openminion.tools.search.providers.tinyfish)\n2026-12-14 23:13:26,853 INFO openminion.modules.tool.bootstrap: Firecrawl Search: registered via REGISTRAR (openminion.tools.search.providers.firecrawl)\n2026-12-14 23:13:26,854 INFO openminion.modules.tool.bootstrap: DuckDuckGo Search: registered via REGISTRAR (openminion.tools.search.providers.duckduckgo)\n2026-12-14 23:13:26,854 INFO openminion.modules.tool.bootstrap: Tool Catalog: registered via REGISTRAR (openminion.tools.tool_catalog)\n2026-12-14 23:13:26,854 INFO openminion.modules.tool.bootstrap: Skill: registered via REGISTRAR (openminion.tools.skill)\n2026-12-14 23:13:26,855 INFO openminion.modules.tool.bootstrap: Memory: registered via REGISTRAR (openminion.tools.memory)\n2026-12-14 23:13:26,855 INFO openminion.modules.tool.bootstrap: Graph: registered via REGISTRAR (openminion.tools.graph)\n2026-12-14 23:13:26,855 INFO openminion.modules.tool.bootstrap: Tool Authoring: registered via REGISTRAR (openminion.tools.tool_authoring)\n2026-12-14 23:13:26,855 INFO openminion.modules.tool.bootstrap: Task: registered via REGISTRAR (openminion.tools.task)\n2026-12-14 23:13:26,856 INFO openminion.modules.tool.bootstrap: Plan: registered via REGISTRAR (openminion.tools.todo)\n2026-12-14 23:13:26,856 INFO openminion.modules.tool.bootstrap: Git: registered via REGISTRAR (openminion.tools.git)\n2026-12-14 23:13:26,857 INFO openminion.modules.tool.bootstrap: Agent Delegation: registered via REGISTRAR (openminion.tools.agent)\n2026-12-14 23:13:27,008 INFO openminion.modules.tool.bootstrap: tool.contract_drift=clean\n2026-12-14 23:13:27,028 INFO openminion: extension event=ext.discovery payload={'plugins': 1, 'tool_plugins': 0, 'providers': 1, 'channels': 1}\n2026-12-14 23:13:27,032 INFO openminion: extension event=ext.activation payload={'plugins_loaded': 1, 'tools_loaded': 106, 'providers_loaded': 11}\n2026-12-14 23:13:27,112 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:13:27,112 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:13:27,197 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:13:27,201 INFO openminion.storage: storage_provider_selected module=retrieve provider=sqlite path_mode=integrated_runtime\n2026-12-14 23:13:27,312 INFO alembic.runtime.migration: Context impl SQLiteImpl.\n2026-12-14 23:13:27,313 INFO alembic.runtime.migration: Will assume non-transactional DDL.\n2026-12-14 23:13:27,383 INFO openminion.modules.tool.selection: selection.mode_resolved\n2026-12-14 23:13:27,397 INFO openminion.agent: BrainBridgeService initialized with home_root=C:\\Users\\egori\\AppData\\Local\\Temp\\tallyman-probe-0bwg1gz7 path_mode=integrated_runtime path_source=explicit_workspace\n2026-12-14 23:13:27,429 INFO openminion.lifecycle: event=component.started component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n2026-12-14 23:13:27,440 INFO openminion.runtimectl: event=runtime.manager.shutdown payload={\"at\": \"2026-12-14T22:13:27.440631+00:00\", \"native_lifecycle_emitted\": true, \"ts\": \"2026-12-14T22:13:27.440631+00:00\"}\n2026-12-14 23:13:27,442 INFO openminion.lifecycle: event=component.stopped component={\"capabilities\": [\"turn_dispatch\", \"heartbeat\"], \"component_id\": \"primary\", \"component_kind\": \"runtime_manager\", \"labels\": {\"runtime_mode\": \"hot\"}, \"owner_module\": \"openminion-runtime\", \"scope\": \"system\"}\n"
+  },
+  "linux_fix": null,
+  "probe_sha256": "013d0f34d010fe60f0cfd21161809983c0dc57ef60eb6871d89bc80c70cf241a",
+  "decided_at": "2026-12-14T22:13:38+00:00"
+}

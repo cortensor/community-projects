@@ -1,0 +1,16 @@
+{
+  "number": 474,
+  "title": "@tool handler crashes with TypeError for functions with positional-only parameters",
+  "url": "https://github.com/openminion/openminion/issues/474",
+  "acceptance_note": "#500 is merged as `bad3e99be5d40f448e8694900be25cfdd53bc867` after all 18 exact-head checks. Fresh integration with #590 passed 92 focused tests plus one existing expected failure, including the unchanged real PTY resize case and six regression controls; Ruff, format and make lint (mypy 4300) passed. Actual hosted Python, lint, Postgres and macOS PTY logs were inspected; tested and landed trees match with head/base/merge containment verified.\n\nKeep this report open for the next published package. Record its version/import path and verify registered sync and async positional-only tools through ordinary CLI/SDK tool execution: named JSON arguments `{\"a\": 2, \"b\": 3}` for `def add(a: int, b: int, /)` return `5` without the positional-only keyword TypeError. Include mixed positional/ordinary/keyword-only parameters, omitted defaults (including Annotated defaults), invalid-input validation, and normal permission/approval controls. Direct handler fixtures alone do not establish this installed-package result. No release or installed/live qualification is claimed here.",
+  "merged_prs": [
+    {
+      "number": 500,
+      "merge_sha": "bad3e99be5d40f448e8694900be25cfdd53bc867",
+      "first_release": "0.1.18"
+    }
+  ],
+  "r_prev": "0.1.17",
+  "r_fix": "0.1.18",
+  "not_shipped_reason": null
+}

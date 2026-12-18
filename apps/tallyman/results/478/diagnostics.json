@@ -1,0 +1,141 @@
+{
+  "author": {
+    "attempts": [
+      {
+        "attempt": 1,
+        "session_id": "tallyman-issue-478-a1",
+        "run_id": "bb60f3de4d164107acc96443ea74f744",
+        "thread_id": "tallyman-issue-478-a1:6a40d89a9b684df3925f0833620dfb6b",
+        "run_state": "completed",
+        "stats": {
+          "input_tokens": 265457,
+          "output_tokens": 85276,
+          "cache_read_tokens": 199936,
+          "llm_calls": 15,
+          "tool_calls": 24,
+          "tool_errors": 0,
+          "duration_ms": 522915
+        },
+        "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+        "stream_events": 140,
+        "stream_kinds": [
+          "PhaseStatus",
+          "budget_event",
+          "tool_completed",
+          "tool_started"
+        ],
+        "provider": "openai",
+        "model": "brain-orchestrator",
+        "llm_calls_count": "15",
+        "tool_calls_count": "24",
+        "llm_call_counts_by_purpose": "{\"act\": 13, \"decide\": 0, \"entry\": 1, \"follow_up\": 0, \"freshness_classify\": 1, \"judge\": 0, \"plan\": 0, \"reflect\": 0, \"self_compaction\": 0, \"skill_selection\": 0, \"summarize\": 0, \"tool_shortlist\": 0}",
+        "total_input_tokens_used": "265457",
+        "total_output_tokens_used": "85276",
+        "total_tokens_used": "350733",
+        "elapsed_ms": "522915",
+        "tool_loop_termination_reason": "model_final",
+        "finish_reason": "stop",
+        "respond_kind": "assistant"
+      },
+      {
+        "attempt": 2,
+        "session_id": "tallyman-issue-478-a2",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      },
+      {
+        "attempt": 3,
+        "session_id": "tallyman-issue-478-a3",
+        "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds."
+      }
+    ],
+    "wall_seconds": 2324.9,
+    "requested_model": "minimax-m3-1-flash"
+  },
+  "error": "TurnTimeoutError:  Turn execution timed out after 900.00 seconds.",
+  "summary": "(not submitted by the agent; last trial-run script)",
+  "reply": "openminion: The task, messages and tool schemas exceed the remaining token budget. Split the task or increase its budget before continuing.",
+  "approvals": [
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_515ed6ac81a74e38ba13e267",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_8fc26e0733e149358be0175d",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_58ea6adc61154385984debbb",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_3ee2b02799af480db2560759",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_d56793a4c5444120b973e019",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_2559714919454494aa6ff30f",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_d26b97791d9a4839a0d40495",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_cc5befff44544e2fa6ba63ba",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_113ea50e6da243d1bdd6b3a3",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_085fc68669434bd8b0d08907",
+      "allowed": true
+    },
+    {
+      "tool": "tally_explore",
+      "approval_id": "call_74ed00bcb5274c24913e7dff",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_ba5b23ba4ef74ffaa530a3ee",
+      "allowed": true
+    },
+    {
+      "tool": "tally_trial_run",
+      "approval_id": "call_349b2bedbc994824915118f6",
+      "allowed": true
+    }
+  ],
+  "trials": [
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: version=0.1.23 policy=policy.py sha256=98ec193a167e domain_map_consts=none news_refs=['modules\\\\brain\\\\loop\\\\entry.py@224', 'modules\\\\brain\\ | PASS: version=0.1.24 policy=policy.py sha256=98ec193a167e domain_map_consts=none news_refs=['modules\\\\brain\\\\loop\\\\entry.py@224', 'modules\\\\brain\\ |\n| c1 | True | here | FAIL: news memory_refs-only reasons=[] | FAIL: news memory_refs-only reasons=[] |\n| c2 | True | here | FAIL: finance=NO-REASON(passed); regulation=NO-REASON(passed); shopping=NO-REASON(passed); sports=NO-REASON(passed) | FAIL: finance=NO-REASON(passed); regulation=NO-REASON(passed); shopping=NO-REASON(passed); sports=NO-REASON(passed) |\n| c3 | True | here | FAIL: news with only weather result reasons=NO-REASON(passed) | FAIL: news with only weather result reasons=NO-REASON(passed) |\n| c8 | True | here | FAIL: news with failed web.search result reasons=NO-REASON(passed) | FAIL: news with failed web.search result reasons=NO-REASON(passed) |\n| c4 | False | here | PASS: news with successful web.search result reasons=[] | PASS: news with successful web.search result reasons=[] |\n| c5 | False | here | PASS: weather with successful weather result reasons=[] | PASS: weather with successful weather result reasons=[] |\n| c6 | False | here | PASS: weather memory_refs-only reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] | PASS: weather memory_refs-only reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] |\n| c7 | False | here | PASS: news require_live_data=False reasons=[] | PASS: news require_live_data=False reasons=[] |\n| c9 | False | here | PASS: news mixed batch (failed+successful web.search) reasons=[] | PASS: news mixed batch (failed+successful web.search) reasons=[] |\n| c10 | False | here | PASS: denial_source=modules\\tool\\sidecars.py@123,services\\agent\\execution\\policy.py@163; blocked_kind=modules\\tool\\sidecars.py@124,services\\brain\\ | PASS: denial_source=modules\\tool\\executor.py@278,modules\\tool\\sidecars.py@123; blocked_kind=modules\\tool\\executor.py@278,modules\\tool\\sidecars.py@ |\n| c11 | False | env-missing | FAIL: env-missing: needs the hosted gateway stack with PostgreSQL and real upstream endpoints; the published sandbox exposes only the verification | FAIL: env-missing: needs the hosted gateway stack with PostgreSQL and real upstream endpoints; the published sandbox exposes only the verification |\n| c12 | False | env-missing | FAIL: env-missing: needs the hosted gateway service and its approval store; unavailable in the published-package sandbox and must not be faked wit | FAIL: env-missing: needs the hosted gateway service and its approval store; unavailable in the published-package sandbox and must not be faked wit |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: version=0.1.23 policy_sha=98ec193a167e tool_ids=164 relevant=['file.search', 'memory.search', 'weather', 'web.fetch', 'web.search'] | PASS: version=0.1.24 policy_sha=98ec193a167e tool_ids=166 relevant=['file.search', 'memory.search', 'weather', 'web.fetch', 'web.search'] |\n| c1 | True | here | FAIL: news memory_only reasons=[] | FAIL: news memory_only reasons=[] |\n| c2 | True | here | FAIL: finance=PASSED(no reason); regulation=PASSED(no reason); shopping=PASSED(no reason); sports=PASSED(no reason); general=PASSED(no reason); ot | FAIL: finance=PASSED(no reason); regulation=PASSED(no reason); shopping=PASSED(no reason); sports=PASSED(no reason); general=PASSED(no reason); ot |\n| c3 | True | here | FAIL: news with only weather reasons=PASSED(no reason) | FAIL: news with only weather reasons=PASSED(no reason) |\n| c8 | True | here | FAIL: news with failed web.search reasons=PASSED(no reason) | FAIL: news with failed web.search reasons=PASSED(no reason) |\n| c4 | False | here | PASS: news with successful web.search reasons=[] | PASS: news with successful web.search reasons=[] |\n| c5 | False | here | PASS: weather with successful weather reasons=[] | PASS: weather with successful weather reasons=[] |\n| c6 | False | here | PASS: weather memory_only reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] | PASS: weather memory_only reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] |\n| c7 | False | here | PASS: news require_live_data=False reasons=[] | PASS: news require_live_data=False reasons=[] |\n| c9 | False | here | PASS: news mixed batch reasons=[] | PASS: news mixed batch reasons=[] |\n| c10 | False | here | PASS: denial_source_files=['modules\\\\tool\\\\sidecars.py', 'services\\\\agent\\\\execution\\\\policy.py'] blocked_kind_files=['modules\\\\tool\\\\sidecars.py' | PASS: denial_source_files=['modules\\\\tool\\\\executor.py', 'modules\\\\tool\\\\sidecars.py', 'services\\\\agent\\\\execution\\\\policy.py', 'services\\\\brain\\\\ |\n| c11 | False | here | PASS: executor_candidates=[] | PASS: executor_candidates=['_hidden_tool_result _hidden_tool_result(', '_stamp_execution_facts _stamp_execution_facts('] |\n| c12 | False | here | PASS: pkg_candidates=['modules/tool/sidecars.py:sidecar_for_tool sidecar_for_tool(tools: Any, tool_name: str) -> str:'] | PASS: pkg_candidates=['modules/tool/executor.py:_hidden_tool_result _hidden_tool_result(', 'modules/tool/sidecars.py:sidecar_for_tool sidecar_for_ |\n| c13 | False | here | PASS: executor_callables=[] | PASS: executor_callables=[] |\n| c14 | False | here | PASS: brain_consumers=[] | PASS: brain_consumers=['services/brain/post_execution/postprocess_metadata.py:_attach_session_task_plan_metadata _attach_session_task_plan_metadat |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: v=0.1.23 policy_sha=98ec193a167e tools=164 | PASS: v=0.1.24 policy_sha=98ec193a167e tools=166 |\n| c1 | True | here | FAIL: news mem_only -> reasons=[] | FAIL: news mem_only -> reasons=[] |\n| c2 | True | here | FAIL: fin/reg/shop/sports mem_only -> finance=PASSED; regulation=PASSED; shopping=PASSED; sports=PASSED | FAIL: fin/reg/shop/sports mem_only -> finance=PASSED; regulation=PASSED; shopping=PASSED; sports=PASSED |\n| c3 | True | here | FAIL: news+weather_tool -> PASSED | FAIL: news+weather_tool -> PASSED |\n| c8 | True | here | FAIL: news+failed_web.search -> PASSED | FAIL: news+failed_web.search -> PASSED |\n| c10 | False | here | FAIL: no denial_source/blocked_kind classifier in tool executor | PASS: classifier _stamp_execution_facts present, vocab(denied/approval)=True |\n| c11 | False | here | FAIL: no denial classifier: ordinary vs denial forms undistinguishable | FAIL: no classifier separates ordinary failures from policy/budget/approval denials |\n| c5 | False | here | PASS: weather+weather_tool -> reasons=[] | PASS: weather+weather_tool -> reasons=[] |\n| c6 | False | here | PASS: weather mem_only -> reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] | PASS: weather mem_only -> reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] |\n| c2b | True | here | FAIL: general/other mem_only -> general=PASSED; other=PASSED | FAIL: general/other mem_only -> general=PASSED; other=PASSED |\n| c4 | False | here | PASS: news+web.search -> reasons=[] | PASS: news+web.search -> reasons=[] |\n| c7 | False | here | PASS: news require_live_data=False -> reasons=[] | PASS: news require_live_data=False -> reasons=[] |\n| c9 | False | here | PASS: news mixed batch -> reasons=[] | PASS: news mixed batch -> reasons=[] |\n| c12 | False | here | PASS: sidecars denial forms=['approval_required', 'policy_denied'] missing=none | PASS: sidecars denial forms=['approval_required', 'policy_denied'] missing=none |\n| c13 | False | env-missing | FAIL: env-missing: needs the hosted gateway service with its event store (PostgreSQL); not available in the published-package sandbox and must not | FAIL: env-missing: needs the hosted gateway service with its event store (PostgreSQL); not available in the published-package sandbox and must not |\n| c14 | False | env-missing | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable here. | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable here. |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: v=0.1.23 verify_freshness_answer@policy.py policy_sha=98ec193a167e executor_sha=42c39f552182 sidecars_sha=514efd3396b4 | PASS: v=0.1.24 verify_freshness_answer@policy.py policy_sha=98ec193a167e executor_sha=320156d25138 sidecars_sha=514efd3396b4 |\n| c1 | True | here | FAIL: news mem_only -> reasons=[] | FAIL: news mem_only -> reasons=[] |\n| c2 | True | here | FAIL: fin/reg/shop/sports mem_only -> finance=PASSED; regulation=PASSED; shopping=PASSED; sports=PASSED | FAIL: fin/reg/shop/sports mem_only -> finance=PASSED; regulation=PASSED; shopping=PASSED; sports=PASSED |\n| c2b | True | here | FAIL: general/other mem_only -> general=PASSED; other=PASSED | FAIL: general/other mem_only -> general=PASSED; other=PASSED |\n| c3 | True | here | FAIL: news+only_weather -> PASSED | FAIL: news+only_weather -> PASSED |\n| c8 | True | here | FAIL: news+failed_web.search -> PASSED | FAIL: news+failed_web.search -> PASSED |\n| c5 | False | here | PASS: weather+successful_weather -> reasons=[] | PASS: weather+successful_weather -> reasons=[] |\n| c6 | False | here | PASS: weather mem_only -> reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] | PASS: weather mem_only -> reasons=['Missing weather-domain live-data evidence for a freshness-sensitive answer.'] |\n| c4 | False | here | PASS: news+successful_web.search -> reasons=[] | PASS: news+successful_web.search -> reasons=[] |\n| c7 | False | here | PASS: news require_live_data=False -> reasons=[] | PASS: news require_live_data=False -> reasons=[] |\n| c9 | False | here | PASS: news mixed batch -> reasons=[] | PASS: news mixed batch -> reasons=[] |\n| c10 | False | here | FAIL: no denial_source/blocked_kind logic found in installed tool executor | FAIL: found _DependencyGraph._stamp_execution_facts but it could not be called with a denial payload |\n| c11 | False | here | FAIL: no denial classifier: ordinary failures are indistinguishable from denials | FAIL: denial classifier _DependencyGraph._stamp_execution_facts not callable with denial payloads |\n| c13 | False | here | FAIL: no denial classifier for mixed-batch handling | FAIL: denial classifier _DependencyGraph._stamp_execution_facts not callable |\n| c12 | False | here | PASS: sidecars literals(denial_source/blocked_kind)=True budget-vs-policy error fact=True builders=['.blocked_tool_result'] | PASS: sidecars literals(denial_source/blocked_kind)=True budget-vs-policy error fact=True builders=['.blocked_tool_result'] |\n| c14 | False | here | FAIL: no denial classifier to test legacy approval-denied form; tokens=['approval_allowed', 'approval_already_used', 'approval_args', 'approval_as | FAIL: no denial classifier to test legacy approval-denied form; tokens=['approval_allowed', 'approval_already_used', 'approval_args', 'approval_as |\n| c15 | False | env-missing | FAIL: env-missing: needs the hosted gateway service and its event store (PostgreSQL); not present in the published-package sandbox and must not be | FAIL: env-missing: needs the hosted gateway service and its event store (PostgreSQL); not present in the published-package sandbox and must not be |\n| c16 | False | env-missing | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable in this environment. | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable in this environment. |"
+    },
+    {
+      "table": "| id | bug_specific | scope | 0.1.23 | 0.1.24 |\n|---|---|---|---|---|\n| c0 | False | here | PASS: v=0.1.23 policy_sha=98ec193a167e executor_sha=42c39f552182 sidecars_sha=514efd3396b4 verify_freshness_answer=True | PASS: v=0.1.24 policy_sha=98ec193a167e executor_sha=320156d25138 sidecars_sha=514efd3396b4 verify_freshness_answer=True |\n| c1 | True | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c2 | True | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c2b | True | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c3 | True | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c8 | True | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c5 | False | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c6 | False | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c4 | False | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c7 | False | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c9 | False | here | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given | FAIL: EXC RuntimeError: cannot call verify_freshness_answer: verify_freshness_answer() takes 0 positional arguments but 1 was given |\n| c10 | False | here | FAIL: tool-layer denial facts in: none | FAIL: tool-layer denial facts in: none |\n| c11 | False | here | PASS: ordinary kinds seen=['NOT_FOUND', 'TIMEOUT', 'RATE_LIMITED', 'UPSTREAM', 'EXEC_ERROR', 'EXEC']; denial_source values=['policy']; ordinary-as | PASS: ordinary kinds seen=['NOT_FOUND', 'TIMEOUT', 'RATE_LIMITED', 'UPSTREAM', 'EXEC_ERROR', 'EXEC']; denial_source values=['policy']; ordinary-as |\n| c12 | False | here | FAIL: denial_source values=['policy']; blocked_kind values=['approval_required'] | FAIL: denial_source values=['policy']; blocked_kind values=['approval_required'] |\n| c13 | False | here | FAIL: per-item denial classification in: none | PASS: per-item denial classification in: ['modules/tool/executor.py', 'services/brain/post_execution/postprocess_metadata.py'] |\n| c14 | False | here | PASS: approval-token files=['api/queries/self_model.py', 'cli/commands/project_learning.py', 'modules/policy/runtime/security.py']; denial-fact fi | PASS: approval-token files=['api/queries/self_model.py', 'cli/commands/project_learning.py', 'modules/policy/runtime/security.py']; denial-fact fi |\n| c17 | False | here | PASS: files with redaction=114; files with session+run linkage=128 | PASS: files with redaction=115; files with session+run linkage=128 |\n| c18 | False | here | PASS: denial facts next to original error/code in: ['modules/tool/sidecars.py'] | PASS: denial facts next to original error/code in: ['modules/tool/executor.py', 'modules/tool/sidecars.py', 'services/brain/post_execution/postpro |\n| c15 | False | env-missing | FAIL: env-missing: needs the hosted gateway service and its PostgreSQL event store; not present in the published-package sandbox, so no synthetic  | FAIL: env-missing: needs the hosted gateway service and its PostgreSQL event store; not present in the published-package sandbox, so no synthetic  |\n| c16 | False | env-missing | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable in this sandbox. | FAIL: env-missing: needs the hosted gateway with real upstream endpoints and its approval store; unavailable in this sandbox. |"
+    }
+  ]
+}

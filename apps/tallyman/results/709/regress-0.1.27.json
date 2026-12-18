@@ -1,0 +1,87 @@
+{
+  "version": "0.1.27",
+  "platform": "Windows 11 (AMD64)",
+  "python": "3.12.11",
+  "import_path": "C:\\Users\\egori\\.cache\\tallyman\\envs\\om-0.1.27\\Lib\\site-packages\\openminion\\__init__.py",
+  "wheel_sha256": "801da1b7e78a13567b96212af613e6bae7441a049cee6b501a29601c1dffc1d2",
+  "record_ok": 2818,
+  "record_files": 2818,
+  "checks": [
+    {
+      "id": "c1",
+      "claim": "The published source tag for the installed release is identified by tag and exact revision, matches the installed version, and its published tree carries the services layout validator, the existing test module and the baseline.",
+      "pass": true,
+      "observed": "tag=v0.1.27 rev=0bdf9fc876 tree=3c447bd61d ver=0.1.27 artifacts=3/3",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c2",
+      "claim": "The published release tag contains the merged fix head 28217999e1942993ab4e448fb9f70401ee287d49 as an ancestor, so this release carries the fix and the previous release does not.",
+      "pass": true,
+      "observed": "head=28217999e1 in_mirror=True ancestor_of_v0.1.27=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c3",
+      "claim": "The published services layout validator exposes validate_layout(services_root, scan_roots, baseline_path) and _load_budgets, the contract the published test module exercises.",
+      "pass": true,
+      "observed": "validate_layout params=['services_root', 'scan_roots', 'baseline_path'] _load_budgets=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c4",
+      "claim": "The published tests/scripts/test_validate_services_layout.py module includes the missing-mandatory-budget-row control and its expected message added by the fix.",
+      "pass": true,
+      "observed": "n_tests=8 missing_row_ctl=True msg_literal=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c5",
+      "claim": "The published validator rejects a baseline whose mandatory aggregate 'services' budget row is absent, reporting 'Missing mandatory budget row (scope is unchecked without it): services'.",
+      "pass": true,
+      "observed": "header_only_baseline hits=1 missing_row_msg=True",
+      "bug_specific": true,
+      "scope": "here"
+    },
+    {
+      "id": "c6",
+      "claim": "The published validator still reports the file-count and LOC violations when the aggregate 'services' budget row is present with 0/0 ceilings, so the retained over-budget control is unchanged.",
+      "pass": true,
+      "observed": "services_row_0_0 hits=2 file_loc_violation=True no_missing_msg=True",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c7",
+      "claim": "The published test module's controls run green on the published source (pytest tests/scripts/test_validate_services_layout.py -q), covering the missing-row rejection plus the valid-baseline and over-budget sub-scope controls.",
+      "pass": false,
+      "observed": "direct 1 passed 1 failed 0 skipped test_validator_rejects_retired(AssertionError)",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c8",
+      "claim": "The published services layout validator run against its unchanged repository baseline reports no violations and exits with status 0, with its output and exit status recorded.",
+      "pass": false,
+      "observed": "repo baseline EXC FileNotFoundError: C:\\Users\\egori\\AppData\\Local\\Temp\\omsrc_ylmfah9h\\scripts\\baselines\\services_owner_layout.tsv",
+      "bug_specific": false,
+      "scope": "here"
+    },
+    {
+      "id": "c9",
+      "claim": "The published baseline scripts/baselines/services_owner_layout.tsv still carries the aggregate 'services' scope row, so the fix neither deleted a mandatory row nor changed the baseline.",
+      "pass": false,
+      "observed": "EXC TypeError: test_scan_text_file_treats_missing_path_as_empty.<locals>._raise_missing() got an unexpected keyword argument 'errors'",
+      "bug_specific": false,
+      "scope": "here"
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 13.3,
+  "stdout_tail": "CHECK {\"id\": \"c1\", \"claim\": \"The published source tag for the installed release is identified by tag and exact revision, matches the installed version, and its published tree carries the services layout validator, the existing test module and the baseline.\", \"pass\": true, \"observed\": \"tag=v0.1.27 rev=0bdf9fc876 tree=3c447bd61d ver=0.1.27 artifacts=3/3\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c2\", \"claim\": \"The published release tag contains the merged fix head 28217999e1942993ab4e448fb9f70401ee287d49 as an ancestor, so this release carries the fix and the previous release does not.\", \"pass\": true, \"observed\": \"head=28217999e1 in_mirror=True ancestor_of_v0.1.27=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c3\", \"claim\": \"The published services layout validator exposes validate_layout(services_root, scan_roots, baseline_path) and _load_budgets, the contract the published test module exercises.\", \"pass\": true, \"observed\": \"validate_layout params=['services_root', 'scan_roots', 'baseline_path'] _load_budgets=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c4\", \"claim\": \"The published tests/scripts/test_validate_services_layout.py module includes the missing-mandatory-budget-row control and its expected message added by the fix.\", \"pass\": true, \"observed\": \"n_tests=8 missing_row_ctl=True msg_literal=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c5\", \"claim\": \"The published validator rejects a baseline whose mandatory aggregate 'services' budget row is absent, reporting 'Missing mandatory budget row (scope is unchecked without it): services'.\", \"pass\": true, \"observed\": \"header_only_baseline hits=1 missing_row_msg=True\", \"bug_specific\": true, \"scope\": \"here\"}\nCHECK {\"id\": \"c6\", \"claim\": \"The published validator still reports the file-count and LOC violations when the aggregate 'services' budget row is present with 0/0 ceilings, so the retained over-budget control is unchanged.\", \"pass\": true, \"observed\": \"services_row_0_0 hits=2 file_loc_violation=True no_missing_msg=True\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c7\", \"claim\": \"The published test module's controls run green on the published source (pytest tests/scripts/test_validate_services_layout.py -q), covering the missing-row rejection plus the valid-baseline and over-budget sub-scope controls.\", \"pass\": false, \"observed\": \"direct 1 passed 1 failed 0 skipped test_validator_rejects_retired(AssertionError)\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c8\", \"claim\": \"The published services layout validator run against its unchanged repository baseline reports no violations and exits with status 0, with its output and exit status recorded.\", \"pass\": false, \"observed\": \"repo baseline EXC FileNotFoundError: C:\\\\Users\\\\egori\\\\AppData\\\\Local\\\\Temp\\\\omsrc_ylmfah9h\\\\scripts\\\\baselines\\\\services_owner_layout.tsv\", \"bug_specific\": false, \"scope\": \"here\"}\nCHECK {\"id\": \"c9\", \"claim\": \"The published baseline scripts/baselines/services_owner_layout.tsv still carries the aggregate 'services' scope row, so the fix neither deleted a mandatory row nor changed the baseline.\", \"pass\": false, \"observed\": \"EXC TypeError: test_scan_text_file_treats_missing_path_as_empty.<locals>._raise_missing() got an unexpected keyword argument 'errors'\", \"bug_specific\": false, \"scope\": \"here\"}\nDONE\n",
+  "stderr_tail": ""
+}
