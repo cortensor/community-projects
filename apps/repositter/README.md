@@ -5,13 +5,13 @@ RepoSitter is a GitHub issue and pull request triage agent built on the OpenMini
 1. Repository: https://github.com/Godson-droid/repositter
 2. Hosted dashboard, the default route: https://repositter-classify.onrender.com
 3. Pages dashboard: https://godson-droid.github.io/repositter/
-4. Demo video, 3:35: https://youtu.be/s-pxa3iJuQ8
+4. Demo video, 2:31: https://youtu.be/-1R9VBXWsZA
 5. DoraHacks BUIDL 51339: https://dorahacks.io/build/51339
 6. Community PR 224: https://github.com/cortensor/community-projects/pull/224
 
 ## Closure state
 
-617 tests are collected. The offline evidence verifier passes 28/28. CI run 133 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
+617 tests are collected. The offline evidence verifier passes 28/28. CI run 135 is green, deploy run 46 is green, and Pages run 52 is green. The live probe suite passes 108/108.
 
 The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 20 seconds. A live classify call returned HTTP 200 in 20.8 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
@@ -25,7 +25,7 @@ Portal Gemma is the primary classify route. Cortensor Portal Gemma is tried firs
 
 Multi router quorum classify votes Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, records ties instead of silently overwriting them, and supports deadline mode. Maintainer chat has multi turn memory, answers from recorded decisions, compares views and adds correction notes to the quorum chat flow, and never executes a write.
 
-The interactive dashboard is live on the hosted route by default. The final demo video is public at https://youtu.be/s-pxa3iJuQ8
+The interactive dashboard is live on the hosted route by default. The hosted demo video is public at https://youtu.be/-1R9VBXWsZA
 
 ## Setup
 
@@ -57,4 +57,4 @@ The findings matrix has 22 findings, with 1 confirmed merged, 2 filed upstream w
 
 ## Video
 
-https://youtu.be/s-pxa3iJuQ8
+https://youtu.be/-1R9VBXWsZA
