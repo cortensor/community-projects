@@ -5,7 +5,7 @@ from html import escape
 from triage_queue import ACTIONS, ROOT, demo, rank
 
 
-def sdk_check(row):
+def sdk_script(row):
     """Link the project's own OpenMinion reports to the matching offline checks."""
     if row["repo"].casefold() != "openminion/openminion":
         return ""
@@ -16,9 +16,16 @@ def sdk_check(row):
         script = "repro_pr_review.py"
     else:
         return ""
+    return script
+
+
+def sdk_check(row):
+    script = sdk_script(row)
+    if not script:
+        return ""
     return (
         f"<p>Offline SDK check · <code>python {script}</code> · "
-        f"Find <code>#{number}</code> in the output.</p>"
+        f"Find <code>#{row['number']}</code> in the output.</p>"
     )
 
 
@@ -66,7 +73,9 @@ def render_queue(rows):
         cards.append(f"""<article id="item-{i}" class="stage{list(ACTIONS).index(action)}">
         <div><span>{i:02d}</span><strong>{label}</strong></div>
         <div><a href="{url}">{escape(row["repo"])} #{row["number"]} ↗</a>
-        <h2>{escape(row["title"])}</h2><p>{escape(row["reason"])}</p>
+        <h2>{escape(row["title"])}</h2>
+        <p><b>Rule</b> · {escape(row["rule_basis"])}</p>
+        <p><b>Next step</b> · {escape(row["reason"])}</p>
         {change}{sdk_check(row)}{references}<details><summary>Model evidence · {escape(trail)}</summary>{"".join(proof)}</details></div>
         </article>""")
     total = sum(len(row["history"]) + 1 for row in rows)

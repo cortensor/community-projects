@@ -9,6 +9,19 @@
 
 The [updated demo](https://youtu.be/QD_oBjQeXTE) shows 53 passing tests, the live input workflow, three recorded decisions and offline review. The array comparison uses fixed responses. [OpenMinion #1218](https://github.com/openminion/openminion/issues/1218) tracks the SDK behavior separately.
 
+## Testing the model suggestions
+
+On December 18 we asked for a technical check naming an input to vary and an outcome to compare. Each new call used OpenMinion 0.1.27 and `cn:hy4flash-free` in a fresh working directory. All four completed in one SDK turn with NEEDS_INFO. Each issue had one assignee. No new timeline was requested. The dashboard keeps the original 12 decisions and their timeline evidence. Run `python verify.py` to include these four separate samples.
+
+| Model response | Earlier suggestion | Revised suggestion and independent SDK observation |
+|---|---|---|
+| [#1268](examples/suggestions/issue-1268.json) | [Check ownership](examples/assigned/issue-1268.json) | Compare complete and truncated lists. A failure at position 300 was visible. At 301 the result was success with truncation flagged. |
+| [#1269](examples/suggestions/issue-1269.json) | [Confirm assignment](examples/assigned/issue-1269.json) | The proposed omitted vs empty list comparison failed to distinguish results. Both give pending. Naming the passing test gives success only when no real pending status remains. |
+| [#1270](examples/suggestions/issue-1270.json) | [Try omitting the summary](examples/assigned/issue-1270.json) | Compare both cases. Without a summary the same approved PR reappears. With a summary it stays out of the next poll. |
+| [#1262](examples/suggestions/issue-1262.json) | No baseline | Compare list tool availability. Listing both PRs keeps them open. An unavailable tool marks both closed, just like a successful empty result. |
+
+These are separate live model calls with [local SDK controls](examples/pr-review-checks.txt). We kept the flawed suggestion unchanged. The controls use synthetic data and run independently of the model. Timing, sampling and retry paths can differ. The sample is too small to estimate accuracy or attribute every change to the prompt.
+
 ## December 18 contributor queue (UTC+8)
 
 The [queue](examples/queue.html) combines the original snapshots with new live captures. The model classified public GitHub snapshots through OpenMinion 0.1.27 and the local gateway configured for `cn:hy4flash-free`. Each CLI execution used a fresh working directory. The queue compares these files offline. It preserves the model verdict separately from label-based routing. No inference is required to inspect the evidence.

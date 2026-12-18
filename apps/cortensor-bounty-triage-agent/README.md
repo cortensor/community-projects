@@ -23,7 +23,13 @@ Two offline controls separate the model's decision from the application's rules.
 
 Prefer the dashboard? Run `python web.py`, open [the local page](http://127.0.0.1:8765) and select **Verify recorded runs and SDK findings** under **Offline checks**. The summary shows the replay count and any platform skip. Expand **Inspect command output** to see each decision.
 
-Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates twelve saved decisions across eight issues, compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
+Look for **#1236** changing from GO to NEEDS_INFO after assignment, and **#418** retaining the model's GO while the timeline changes the action to Coordinate. The command validates 16 saved decisions across nine issues (12 dashboard replays and four additional model suggestions), compares both HTML pages with their source records and runs the SDK reproductions. A mismatch exits with a nonzero status and shows the difference. Report #1240 requires Windows with China Standard Time. On other hosts, expect an explicit skip and **19 of 20**. Passing means the recorded behavior was reproduced, including known SDK problems. It does not authenticate model calls or measure accuracy.
+
+## Can the model suggest a useful test?
+
+Run `python verify.py` to see the [earlier](examples/assigned) and [revised](examples/suggestions) replies together in the output. For #1268–#1270 the saved issue fields, SDK version and model name match across prompts. #1262 is an additional case. The host checks the verdict and competition level against local rules. The model’s explanation can still be wrong.
+
+**Try #1269.** The model suggested comparing omitted and empty expected checks. Both return `pending` on a completed Actions check with no legacy statuses. Naming the passing check explicitly returns `success`. Run `python repro_pr_review.py` and find #1269 to repeat this offline. [See all four comparisons and their limitations](STATUS.md#testing-the-model-suggestions).
 
 ## Which issue should I investigate first?
 

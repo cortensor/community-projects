@@ -11,6 +11,7 @@ from pathlib import Path
 
 from agent import (
     IssueInputError,
+    explain_competition,
     fetch_github_issue,
     provider_pause,
     quota_notice,
@@ -78,6 +79,11 @@ def inspect_record(data):
         report.verdict
     ]
     reason = ACTIONS[action]
+    if action == "Coordinate" and not item["assignees"]:
+        reason = "Check the discussion for active work and ask a maintainer about scope."
+    _, _, basis = explain_competition(
+        item["state"], item["comments"], item["attempt_claim_count"], bool(item["assignees"])
+    )
     if item["state"] == "open" and report.repo.lower() == "openminion/openminion":
         if "status:awaiting-release" in labels:
             action = "Verify release"
@@ -104,6 +110,7 @@ def inspect_record(data):
         "url": f"https://github.com/{report.repo}/issues/{report.issue_number}",
         "action": action,
         "reason": reason,
+        "rule_basis": basis,
         "verdict": report.verdict,
         "summary": report.summary,
         "state": item["state"],
@@ -386,7 +393,9 @@ def main():
         for row in rows:
             trail = " -> ".join(v["verdict"] for v in row["history"] + [row])
             print(f"{row['action']} | {row['url']} | {trail} | {row['captured']}")
-            print("  " + row["reason"] + " " + row["summary"])
+            print("  Rule | " + row["rule_basis"])
+            print("  Action | " + row["reason"])
+            print("  Model suggestion | " + row["summary"])
             if "timeline" in row:
                 audit = row["timeline"]
                 print(

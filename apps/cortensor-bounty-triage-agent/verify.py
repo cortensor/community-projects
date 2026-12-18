@@ -172,6 +172,28 @@ def check_assignment_pairs(rows):
     print("Assignment pairs | #1268, #1269, #1270 | 0 comments and signals | owners 0 -> 1")
 
 
+def check_suggestions(baselines, samples):
+    """Keep prompt comparisons separate from changes in issue ownership."""
+    old = {d["issue"]["issue_number"]: d for d in baselines}
+    fresh = {d["issue"]["issue_number"]: d for d in samples}
+    if len(samples) != 4 or set(fresh) != {1262, 1268, 1269, 1270}:
+        raise ValueError("Missing or repeated suggestion record")
+    rank(samples)
+    for number, sample in sorted(fresh.items()):
+        if sample["issue"]["repo"] != "openminion/openminion":
+            raise ValueError(f"Unexpected suggestion repository for #{number}")
+        print(f"Suggestion #{number} | {sample['report']['verdict']}")
+        if number != 1262:
+            original = old[number]
+            if original["issue"] != sample["issue"] or any(
+                original["runtime"][k] != sample["runtime"][k] for k in ("sdk", "model")
+            ):
+                raise ValueError(f"Comparison inputs changed for #{number}")
+            print("  Earlier |", original["report"]["summary"])
+        print("  Revised |", sample["report"]["summary"])
+    print("Suggestion text needs review. See #1269 in examples/pr-review-checks.txt.")
+
+
 def main() -> None:
     print(
         f"Offline evidence check | {platform.system()} | Python {platform.python_version()}"
@@ -180,12 +202,13 @@ def main() -> None:
     rows = rank(captures)
     overlap = load_records(ROOT / "overlap")
     additional = rank(overlap)
-    all_records = captures + overlap
+    suggestions = load_records(ROOT / "suggestions")
+    all_records = captures + overlap + suggestions
     ids = [d["runtime"]["turns"][-1]["run_id"] for d in all_records]
     if len(ids) != len(set(ids)):
         raise ValueError("Repeated final run ID across model captures")
     print(
-        f"Replay | {len(ids)} distinct final runs | {len(rows) + len(additional)} issues"
+        f"Replay | {len(ids)} distinct final runs | {len(rank(all_records))} issues"
     )
     for row in rows + additional:
         trail = " -> ".join(item["verdict"] for item in row["history"] + [row])
@@ -194,6 +217,7 @@ def main() -> None:
         )
     check_decisions(rows, overlap)
     check_assignment_pairs(rows)
+    check_suggestions(load_records(ROOT / "assigned"), suggestions)
     for name, generated in [
         ("queue.html", render_queue(rows)),
         ("review.html", render_review()),

@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 from agent import SDK_VERSION, IssueInputError, provider_pause, quota_notice, run_triage_with_details, validate_target
 from review import render_review
-from queue_view import render_queue
+from queue_view import render_queue, sdk_script
 from pr_references import fetch_timeline
 from triage_queue import ROOT, demo, inspect_record, load_records, rank
 
@@ -652,7 +652,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       const source = data.verdict_source || 'Unknown';
       const ok = ver.status === 'verified';
       const banner = document.getElementById('verifyBanner');
-      const message = ok ? 'Model and rules agree' : ver.status === 'fallback'
+      const message = ok ? 'Verdict and competition level match local rules' : ver.status === 'fallback'
         ? 'Rule estimate only. No valid model report for this issue.'
         : `Review required. Rules predict ${ver.expected_verdict} (${ver.expected_competition}).`;
       banner.textContent = message + '  |  ' + source;
@@ -673,13 +673,24 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
       document.getElementById('metaAttempts').textContent = String(ver.rule_competition_signals ?? 0) + ' signals';
       document.getElementById('metaSource').textContent = source;
       document.getElementById('metaTime').textContent = data.runtime.elapsed_seconds + 's';
-      document.getElementById('summaryBox').textContent = report.summary;
+      const prefix = ver.status === 'fallback' ? 'Rule estimate' : 'Model suggestion · unverified text';
+      document.getElementById('summaryBox').textContent = prefix + ' — ' + report.summary;
 
       const actionText = ok && data.routing
         ? data.routing.action + ' · ' + data.routing.reason
         : 'Review the evidence and rerun before acting.';
       const action = document.getElementById('actionBox');
       action.textContent = actionText;
+      if (ok && data.routing?.rule_basis) {
+        const basis = document.createElement('div');
+        basis.textContent = 'Local rule · ' + data.routing.rule_basis;
+        action.appendChild(basis);
+        if (data.routing.sdk_check) {
+          const check = document.createElement('div');
+          check.textContent = 'Offline SDK check · ' + data.routing.sdk_check + ' · Find #' + issueData.issue_number;
+          action.appendChild(check);
+        }
+      }
       if (ok && data.timeline) {
         const info = document.createElement('div');
         info.style.marginTop = '8px';
@@ -766,7 +777,10 @@ def with_routing(data: dict) -> dict:
     if data["verification"]["status"] != "verified":
         return data
     _, row = inspect_record(data)
-    return {**data, "routing": {"action": row["action"], "reason": row["reason"]}}
+    routing = {key: row[key] for key in ("action", "reason", "rule_basis")}
+    if script := sdk_script(row):
+        routing["sdk_check"] = f"python {script}"
+    return {**data, "routing": routing}
 
 
 def recorded_runs() -> list[dict]:

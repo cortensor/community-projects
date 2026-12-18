@@ -50,7 +50,7 @@ def state_filter():
 
 
 def failed_read():
-    print("#1262 missing registry entry versus successful empty response")
+    print("#1262 source, closed PRs, ok, failures after polling")
     r = RoutinePayloadV1(
         config=dict(owner="demo", repo="test"),
         cursor=dict(seen_pr_numbers=[7, 8], consecutive_failures=2),
@@ -60,7 +60,15 @@ def failed_read():
     print(missing.invoke_tool(name="github.list_prs", args={})["error"]["code"])
     empty = Mock()
     empty.invoke_tool.return_value = {"ok": True, "data": {"open_prs": []}}
-    for ctx in (None, missing, empty):
+    listed = Mock()
+    listed.invoke_tool.return_value = {
+        "ok": True,
+        "data": {"open_prs": [{"number": n, "head_sha": "a" * 40} for n in (7, 8)]},
+    }
+    for source, ctx in (
+        ("no-context", None), ("unavailable", missing), ("empty", empty), ("listed", listed)
+    ):
+        print(source, end=" ")
         facts, error = run_routine_pre_turn(
             handler=h, routine=r, routine_id="r", context=ctx
         )
@@ -254,8 +262,9 @@ class Local(GithubRestProvider):
 def fetch(runs, combined, expected):
     p = Local()
     p.runs, p.combined = runs, combined
+    options = {} if expected is None else {"expected_checks": expected}
     args = GithubFetchChecksArgs(
-        owner="demo", repo="test", head_sha="a" * 40, expected_checks=expected
+        owner="demo", repo="test", head_sha="a" * 40, **options
     )
     return p.fetch_checks(args=args.model_dump(), ctx=None)["data"]
 
@@ -269,7 +278,7 @@ def truncated_checks():
         "state": "success",
         "statuses": [{"context": "build", "state": "success"}],
     }
-    for count, fail in [(300, 0), (301, 300), (301, 301)]:
+    for count, fail in [(300, 0), (300, 300), (301, 300), (301, 301)]:
         runs = [
             {
                 "name": f"job-{i}",
@@ -293,7 +302,7 @@ def actions_only():
 
     runs = [{"name": "test", "status": "completed", "conclusion": "success"}]
     for statuses in ([], [{"context": "build", "state": "pending"}]):
-        for expected in ([], ["test"], ["test", "docs"]):
+        for expected in (None, [], ["test"], ["test", "docs"]):
             d = fetch(
                 runs,
                 {
@@ -305,7 +314,7 @@ def actions_only():
             )
             print(
                 len(statuses),
-                expected,
+                "omitted" if expected is None else expected,
                 d["overall_result"],
                 d["missing_expected_checks"],
             )

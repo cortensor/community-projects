@@ -307,3 +307,24 @@ def test_queue_links_only_to_actions_present_in_this_export():
             continue
         assert f'href="#item-{slots[0]}">{action} ({len(slots)})' in full
         assert full.count(f'id="item-{slots[0]}"') == 1
+
+
+def test_assignee_evidence_beats_inaccurate_summary():
+    data = snapshot(1218)
+    data["report"]["summary"] = "Nobody is assigned. Start coding immediately."
+    data["raw_llm_reply"] = json.dumps(data["report"])
+    row = q.rank([data])[0]
+    assert row["summary"] == data["report"]["summary"]
+    assert row["action"] == "Coordinate"
+    assert row["rule_basis"] == "The issue has an assignee."
+    assert "Start coding" not in row["reason"]
+
+
+def test_discussion_alone_does_not_imply_an_owner():
+    data = snapshot(1218)
+    data["issue"].update(assignees=[], comments=3)
+    data["verification"]["rule_comments"] = 3
+    row = q.rank([data])[0]
+    assert row["action"] == "Coordinate" and not row["owners"]
+    assert "3 comments" in row["rule_basis"]
+    assert "ask a maintainer" in row["reason"]

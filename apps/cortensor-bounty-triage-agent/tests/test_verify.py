@@ -54,6 +54,16 @@ def test_assignment_comparison_rejects_a_changed_discussion_even_if_verdict_matc
         verify.check_assignment_pairs(rows)
 
 
+@pytest.mark.parametrize("field", ["model", "title"])
+def test_suggestion_comparison_requires_matching_inputs(field):
+    old = verify.load_records(verify.ROOT / "assigned")
+    new = verify.load_records(verify.ROOT / "suggestions")
+    record = next(d for d in new if d["issue"]["issue_number"] == 1269)
+    record["runtime" if field == "model" else "issue"][field] = "changed"
+    with pytest.raises(ValueError, match="Comparison inputs changed for #1269"):
+        verify.check_suggestions(old, new)
+
+
 def test_wrong_sdk_has_a_recovery_command(monkeypatch):
     monkeypatch.setattr(verify, "version", lambda package: "0.1.27+fixture")
     with pytest.raises(SystemExit, match=r"openminion 0.1.27\+fixture.*pip install"):
