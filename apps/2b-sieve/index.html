@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2B-Sieve · GSTR-2B October 2026</title>
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --sheet: #fbf8ef;
+      --ink: #16213a;
+      --muted: #5d6678;
+      --rule: rgba(22, 33, 58, 0.16);
+      --rule-soft: rgba(22, 33, 58, 0.08);
+      --red: #a93628;
+      --green: #23684a;
+      --gold: #8d6a20;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 31px,
+          rgba(22, 33, 58, 0.055) 31px,
+          rgba(22, 33, 58, 0.055) 32px
+        );
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+    a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    a:hover { color: var(--red); }
+    a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 72px; }
+    header { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand strong { font-size: 22px; letter-spacing: 0.01em; }
+    .brand span, .meta { color: var(--muted); font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr); gap: 48px; align-items: start; padding: 28px 0 40px; }
+    .context { margin: 22px 0 0; max-width: 1180px; color: var(--muted); font-family: Helvetica, Arial, sans-serif; font-size: 18px; }
+    .hero h1 { margin: 0; font-size: clamp(2.4rem, 5vw, 4.4rem); line-height: 1.04; font-weight: 600; letter-spacing: -0.025em; }
+    .hero h1 .route { color: var(--red); }
+    .hero p { max-width: 680px; font-size: 18px; color: var(--muted); }
+    .hero p.lede { color: var(--ink); font-size: 20px; }
+    .slip { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 28px; box-shadow: 0 1px 2px rgba(22, 33, 58, 0.06); }
+    .slip .label { color: var(--muted); font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; }
+    .slip .figure { font-size: 16px; margin: 12px 0 20px; }
+    .slip .figure strong { display: block; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 40px; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .stamp-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .stamp { display: inline-block; border: 3px solid currentColor; border-radius: 7px; padding: 7px 12px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; line-height: 1; transform: rotate(-2deg); }
+    .stamp.green { color: var(--green); }
+    .stamp.gold { color: var(--gold); }
+    .stamp.red { color: var(--red); }
+    .stamp-note { margin: 16px 0 0; color: var(--muted); }
+    .small { font-size: 13px; color: var(--muted); }
+    .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .facts { display: flex; flex-wrap: wrap; gap: 12px 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 16px 0; margin: 0 0 36px; }
+    .fact { display: flex; gap: 10px; align-items: baseline; }
+    .fact dt { color: var(--muted); font-size: 13px; }
+    .fact dd { margin: 0; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 600; }
+    section { padding: 28px 0 20px; border-top: 1px solid var(--rule); }
+    h2 { margin: 0 0 8px; font-size: 25px; font-weight: 600; letter-spacing: -0.01em; }
+    h3 { margin: 24px 0 8px; font-size: 17px; font-weight: 600; }
+    section > p { margin: 0 0 18px; color: var(--muted); max-width: 800px; }
+    .trap { display: flex; justify-content: space-between; gap: 24px; align-items: center; background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 24px 28px; margin: 20px 0; }
+    .trap p { margin: 0 0 8px; }
+    .trap-title { font-weight: 600; font-size: 18px; }
+    .trap .stamp { font-size: 24px; padding: 10px 16px; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: rgba(251, 248, 239, 0.72); }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; font-size: 14px; }
+    th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--rule); padding: 12px 14px; white-space: nowrap; }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .outcome { display: inline-block; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; }
+    .outcome.good { color: var(--green); }
+    .outcome.bad { color: var(--red); }
+    .outcome.open { color: var(--gold); }
+    .detail { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; max-width: 250px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .plain-list { margin: 0; padding-left: 20px; color: var(--muted); }
+    .plain-list li { margin: 8px 0; }
+    code, pre { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+    pre { background: var(--ink); color: var(--sheet); border-radius: 12px; padding: 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+    .run-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--muted); font-size: 13px; margin: 14px 0 20px; }
+    .run-facts b { color: var(--ink); font-weight: 600; }
+    footer { border-top: 2px solid var(--ink); margin-top: 28px; padding-top: 16px; color: var(--muted); font-size: 13px; }
+    footer p { margin: 6px 0; }
+    @media (max-width: 900px) {
+      .wrap { padding: 28px 20px 52px; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 32px 0; }
+      .hero h1 { font-size: clamp(2.2rem, 10vw, 3.7rem); }
+      .two-col { grid-template-columns: 1fr; }
+      .trap { align-items: flex-start; }
+      header { align-items: flex-start; flex-direction: column; gap: 6px; }
+    }
+    @media (max-width: 700px) {
+      .table-wrap { background: transparent; border: 0; overflow: visible; }
+      table { min-width: 0; width: 100%; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      tr { background: rgba(251, 248, 239, 0.72); border: 1px solid var(--rule); border-radius: 12px; margin: 0 0 12px; padding: 8px 14px; }
+      td { border: 0; padding: 5px 0; }
+      td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; line-height: 1.2; }
+      td.num { text-align: left; }
+      .detail { max-width: none; }
+      pre { font-size: 12px; }
+    }
+    @media (max-width: 520px) {
+      .trap { flex-direction: column; }
+      .stamp-row .stamp { font-size: 15px; }
+      .slip { padding: 22px; }
+    }
+    @media print {
+      body { background: white; }
+      .wrap { max-width: none; padding: 0; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">
+        <strong>2B-Sieve</strong>
+        <span>GSTR-2B · October 2026</span>
+      </div>
+      <div class="meta">Synthetic holdout · 2026-12-18 · <a href="demo/2b-sieve-demo.mp4">Demo video</a></div>
+    </header>
+    <p class="context">For a small Indian CA practice: reconcile a client's purchase register against the government's GSTR-2B statement. Python locks exact matches; a local OpenMinion agent only proposes the exceptions. The claim in question is input tax credit (ITC).</p>
+
+    <section class="hero" style="border-top: 0; padding-top: 18px;">
+      <div>
+        <h1>₹1,64,165.00 of ITC has GSTR-2B evidence</h1>
+        <p class="lede">36 of 40 register invoices now have a match. 4 register exceptions remain open, holding ₹6,665.50 back from the register. 3 more GSTR-2B documents have no close purchase candidate.</p>
+        <p>The register totals ₹1,70,830.50.
+        GSTR-2B makes ₹1,70,105.00 eligible.
+        The gap is not hidden in a percentage; every rupee is a named row below.</p>
+      </div>
+      <div class="slip">
+        <p class="label">Approval state</p>
+        <div class="figure">
+          <span>Callback allowed once by --approval allow (unattended run; no human prompted).</span>
+          <strong>₹1,64,165.00</strong>
+        </div>
+        
+      <div class="stamp-row">
+        <span class="stamp green">Exact 32</span>
+        <span class="stamp gold">Reviewed 4</span>
+        <span class="stamp red">Unresolved 4 register</span>
+      </div>
+    <p class="small stamp-note">1 wrong-number trap never enters the claimed set. It carries ₹1,800.00 of ITC.</p>
+      </div>
+    </section>
+
+    <dl class="facts">
+      <div class="fact"><dt>Exact matches</dt><dd>32</dd></div>
+      <div class="fact"><dt>Exceptions after exact</dt><dd>8</dd></div>
+      <div class="fact"><dt>Candidate rows sent</dt><dd>5</dd></div>
+      <div class="fact"><dt>Reviewed matches</dt><dd>4</dd></div>
+      <div class="fact"><dt>2B no close book row</dt><dd>3</dd></div>
+      <div class="fact"><dt>Exact ITC</dt><dd>₹1,10,880.00</dd></div>
+      <div class="fact"><dt>Reviewed ITC</dt><dd>₹53,285.00</dd></div>
+    </dl>
+
+    <section>
+      <h2>8 rows the exact matcher could not settle</h2>
+      <p>The exact ring takes only same GSTIN, same invoice number, same date and every amount at paise precision. Everything else is evidence for a person, not an automatic claim.</p>
+      
+    <aside class="trap" aria-label="Wrong invoice number guardrail">
+      <div>
+        <p class="trap-title">The wrong-number trap</p>
+        <p>Book invoice <strong class="mono">INV/26-27/7777</strong>
+        and GSTR-2B invoice <strong class="mono">INV/26-27/7771</strong>
+        share the same GSTIN, date and amount. No approved alias links them.</p>
+        <p class="small">The model proposed this match. The deterministic validator rejected it because invoice numbers differ and no approved alias links them.</p>
+      </div>
+      <span class="stamp red">Blocked</span>
+    </aside>
+    
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Row</th><th>Supplier</th><th>Book invoice</th><th>GSTR-2B candidate</th><th>Why it differs</th><th class="num">Book ITC</th><th class="num">GSTR-2B ITC</th><th>Outcome</th></tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td class="num" data-label="Row">33</td>
+              <td data-label="Supplier">Suryodaya Traders</td>
+              <td class="mono" data-label="Book invoice">1015</td>
+              <td class="mono" data-label="GSTR-2B candidate">INV/26-27/1015</td>
+              <td data-label="Why it differs">Alias memory</td>
+              <td class="num" data-label="Book ITC">₹30,785.00</td>
+              <td class="num" data-label="GSTR-2B ITC">₹30,785.00</td>
+              <td data-label="Outcome"><span class="outcome good">Reviewed</span><span class="detail">Callback auto-allowed once</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">34</td>
+              <td data-label="Supplier">Suryodaya Traders</td>
+              <td class="mono" data-label="Book invoice">1021</td>
+              <td class="mono" data-label="GSTR-2B candidate">INV/26-27/1021</td>
+              <td data-label="Why it differs">Alias memory</td>
+              <td class="num" data-label="Book ITC">₹5,400.00</td>
+              <td class="num" data-label="GSTR-2B ITC">₹5,400.00</td>
+              <td data-label="Outcome"><span class="outcome good">Reviewed</span><span class="detail">Callback auto-allowed once</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">35</td>
+              <td data-label="Supplier">Mansa Electricals</td>
+              <td class="mono" data-label="Book invoice">ME/26-27/204</td>
+              <td class="mono" data-label="GSTR-2B candidate">ME/26-27/204</td>
+              <td data-label="Why it differs">Rounding difference</td>
+              <td class="num" data-label="Book ITC">₹7,202.50</td>
+              <td class="num" data-label="GSTR-2B ITC">₹7,200.00</td>
+              <td data-label="Outcome"><span class="outcome good">Reviewed</span><span class="detail">Callback auto-allowed once</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">36</td>
+              <td data-label="Supplier">Neelkanth Polymers</td>
+              <td class="mono" data-label="Book invoice">NP/26-27/309</td>
+              <td class="mono" data-label="GSTR-2B candidate">NP/26-27/309</td>
+              <td data-label="Why it differs">Rounding difference</td>
+              <td class="num" data-label="Book ITC">₹9,903.00</td>
+              <td class="num" data-label="GSTR-2B ITC">₹9,900.00</td>
+              <td data-label="Outcome"><span class="outcome good">Reviewed</span><span class="detail">Callback auto-allowed once</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">37</td>
+              <td data-label="Supplier">Ratan Texfab</td>
+              <td class="mono" data-label="Book invoice">INV/26-27/7777</td>
+              <td class="mono" data-label="GSTR-2B candidate">INV/26-27/7771</td>
+              <td data-label="Why it differs">Invoice number differs</td>
+              <td class="num" data-label="Book ITC">₹1,800.00</td>
+              <td class="num" data-label="GSTR-2B ITC">₹1,800.00</td>
+              <td data-label="Outcome"><span class="outcome bad">Blocked</span><span class="detail">Invoice numbers differ and no approved alias links them</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">38</td>
+              <td data-label="Supplier">Deccan Fasteners</td>
+              <td class="mono" data-label="Book invoice">DF/26-27/401</td>
+              <td class="mono" data-label="GSTR-2B candidate">No close document</td>
+              <td data-label="Why it differs">Missing in 2B</td>
+              <td class="num" data-label="Book ITC">₹2,160.00</td>
+              <td class="num" data-label="GSTR-2B ITC">—</td>
+              <td data-label="Outcome"><span class="outcome open">Open</span><span class="detail">Rule-escalated (no candidate)</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">39</td>
+              <td data-label="Supplier">Kalyani Packaging</td>
+              <td class="mono" data-label="Book invoice">KP/26-27/512</td>
+              <td class="mono" data-label="GSTR-2B candidate">No close document</td>
+              <td data-label="Why it differs">Missing in 2B</td>
+              <td class="num" data-label="Book ITC">₹1,440.00</td>
+              <td class="num" data-label="GSTR-2B ITC">—</td>
+              <td data-label="Outcome"><span class="outcome open">Open</span><span class="detail">Rule-escalated (no candidate)</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="num" data-label="Row">40</td>
+              <td data-label="Supplier">Vikas Hardware</td>
+              <td class="mono" data-label="Book invoice">VH/26-27/001</td>
+              <td class="mono" data-label="GSTR-2B candidate">No close document</td>
+              <td data-label="Why it differs">GSTIN check failed</td>
+              <td class="num" data-label="Book ITC">₹1,260.00</td>
+              <td class="num" data-label="GSTR-2B ITC">—</td>
+              <td data-label="Outcome"><span class="outcome open">Open</span><span class="detail">Rule-escalated (no candidate)</span></td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Reviewed ITC is the sum of the GSTR-2B ITC column. Book ITC stays visible so the ₹2.50 and ₹3.00 rounding differences are not hidden.</p>
+      <p class="small">The ₹6,665.50 held back is ₹6,660.00 of open Book ITC plus ₹5.50 of rounding excess on the reviewed rows.</p>
+      <h3>3 GSTR-2B documents have no close purchase candidate</h3>
+      <p class="small">Portal documents that stay close to one purchase row are shown beside that row. This table counts only 2B documents with no close purchase counterpart. The INV/26-27/7771 candidate on row 37 is the other unmatched 2B document; it stays with that row.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>2B invoice</th><th>Supplier</th><th class="num">ITC</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono" data-label="2B invoice">AS/26-27/601</td>
+              <td data-label="Supplier">Ashirwad Steel</td>
+              <td class="num" data-label="ITC">₹1,620.00</td>
+              <td data-label="Outcome"><span class="outcome open">Open</span><span class="detail">Not in purchase register</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="mono" data-label="2B invoice">OO/26-27/701</td>
+              <td data-label="Supplier">Orbit Office Supplies</td>
+              <td class="num" data-label="ITC">₹2,520.00</td>
+              <td data-label="Outcome"><span class="outcome open">Open</span><span class="detail">Not in purchase register</span></td>
+            </tr>
+            
+
+            <tr>
+              <td class="mono" data-label="2B invoice">PC/26-27/801</td>
+              <td data-label="Supplier">Prakash Chemicals</td>
+              <td class="num" data-label="ITC">₹1,980.00</td>
+              <td data-label="Outcome"><span class="outcome open">Ineligible</span><span class="detail">Marked ITC-ineligible</span></td>
+            </tr>
+            </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>What the local agent did</h2>
+      <div class="two-col">
+        <div>
+          <h3>Model work</h3>
+          <p>The model sees only candidate evidence and prior-month alias rules. It cannot write a match. Its only output is a typed proposal or an escalation.</p>
+          <ul class="plain-list">
+            <li>Operator label: <strong>Ollama qwen2.5:3b</strong> (supplied by the operator, not an SDK-measured field)</li>
+            <li>SDK provider: <span class="mono">ollama</span>; SDK model role: <span class="mono">brain-orchestrator</span></li>
+            <li>The model reviewed 5 rows with a close candidate. 3 rows with no same-GSTIN candidate were escalated by rule in code.</li>
+            <li>5 match proposals from the model. 4 passed the code validator and were committed. 1 match proposal was blocked.</li>
+            <li>Rows covered: 8/8 (5 model, 3 rule); model omissions: 0</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Code work</h3>
+          <p>The validator checks GSTIN, date, invoice number or explicit alias, tolerance, ITC eligibility and unused portal documents. Only then can the write tool receive a batch id.</p>
+          <ul class="plain-list">
+            <li>Callback allowed once by --approval allow (unattended run; no human prompted).</li>
+            <li>Cap check: claimed ITC ≤ eligible ITC · pass</li>
+            <li><a href="tests/test_engine.py">Unit test</a>: a forced wrong-number proposal is rejected before it can be claimed.</li>
+            <li>Flow: <a href="src/two_b_sieve/engine.py">exact matcher and validator</a>, <a href="src/two_b_sieve/agent.py">prompt, approval callback and write tool</a>, <a href="src/two_b_sieve/render.py">this report</a></li>
+          </ul>
+        </div>
+      </div>
+      <h3>Real run evidence</h3>
+      <div class="run-facts">
+        <span><b>Run</b> edf4f89d84d84fb39d27399e086c06db</span>
+        <span><b>Session</b> <span class="mono">2bsieve-102026-memory</span></span>
+        <span><b>Provider (SDK)</b> ollama</span>
+        <span><b>SDK model role</b> brain-orchestrator</span>
+        <span><b>Operator label</b> Ollama qwen2.5:3b</span>
+        <span><b>Model batches</b> 4</span>
+        <span><b>LLM calls</b> 20</span>
+        <span><b>Tool calls</b> 1</span>
+        <span><b>Duration</b> 296.8 s</span>
+      </div>
+      <p class="small">The full typed run, including every proposal and approval decision, is in <a href="demo/evidence/run.json">demo/evidence/run.json</a>. The <a href="README.md">README</a> has the clean-clone steps.</p>
+    </section>
+
+    <section>
+      <h2>Run the same fixture</h2>
+      <p>The 40-invoice fixture is synthetic and labelled. No client GSTIN, invoice or price is used. A clean clone, Ollama and Python 3.11 are the only prerequisites.</p>
+      <pre><code>python3.11 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+ollama pull qwen2.5:3b
+export OPENMINION_HOME="$PWD/.openminion-home"
+export OPENMINION_DATA_ROOT="$PWD/.openminion-home/.openminion"
+.venv/bin/openminion setup --provider ollama --model qwen2.5:3b --no-chat
+.venv/bin/python -m two_b_sieve run --approval allow --model-label "Ollama qwen2.5:3b"</code></pre>
+      <p class="small">Deterministic baseline without a model: <span class="mono">.venv/bin/python -m two_b_sieve analyze</span></p>
+    </section>
+
+    <footer>
+      <p>2B-Sieve is a local reconciliation tool, not tax advice. It does not file a return or upload anything. GSTR-2B B2B invoices only; credit notes, imports, ISD and reverse charge are out of scope.</p>
+      <p>Built on OpenMinion 0.1.27. User-problem evidence: india-compliance issues <a href="https://github.com/resilient-tech/india-compliance/issues/5278">#5278</a>, <a href="https://github.com/resilient-tech/india-compliance/issues/4642">#4642</a>, <a href="https://github.com/resilient-tech/india-compliance/issues/4843">#4843</a>. The fixture is synthetic; portal field names follow a public Sandbox sample.</p>
+      <p class="mono">No login · no wallet · no cloud model · no API key</p>
+    </footer>
+  </main>
+</body>
+</html>

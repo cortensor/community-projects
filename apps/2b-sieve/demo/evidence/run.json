@@ -1,0 +1,1100 @@
+{
+  "tool": "2B-Sieve",
+  "version": "0.1.0",
+  "generated_at": "2026-12-18T12:10:17.081760+00:00",
+  "period": "102026",
+  "inputs": {
+    "register": "fixtures/purchase_register.csv",
+    "gstr2b": "fixtures/gstr2b.json",
+    "aliases": "fixtures/aliases.json",
+    "register_sha256": "feff6d8bdf6f4ae1442586bfb47fb46f04d4fe1040a785460a04d05f7d46fed9",
+    "gstr2b_sha256": "74c6419665b4d67b601c8a0f1c6913afb83bf98587e240caedc102d5d1a21202",
+    "aliases_sha256": "c65aa82a639ede9efe04deced73ace533cfc8214a4465050cc9d2aba168d3e63",
+    "fixture": "synthetic 40-invoice holdout; no client data"
+  },
+  "counts": {
+    "purchase_rows": 40,
+    "gstr2b_invoices": 40,
+    "exact": 32,
+    "exceptions": 8,
+    "portal_only": 3,
+    "aliases_loaded": 2
+  },
+  "reconciliation": {
+    "register_invoice_count": 40,
+    "gstr2b_invoice_count": 40,
+    "exact_matches": [
+      {
+        "row_id": 1,
+        "g2b_id": "2b-001",
+        "tier": "EXACT",
+        "book_invoice": "ST/26-27/1001",
+        "portal_invoice": "ST/26-27/1001",
+        "supplier_name": "Suryodaya Traders",
+        "taxable_value": "10000.00",
+        "tax_total": "1800.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 2,
+        "g2b_id": "2b-002",
+        "tier": "EXACT",
+        "book_invoice": "ST/26-27/1002",
+        "portal_invoice": "ST/26-27/1002",
+        "supplier_name": "Suryodaya Traders",
+        "taxable_value": "11500.00",
+        "tax_total": "2070.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 3,
+        "g2b_id": "2b-003",
+        "tier": "EXACT",
+        "book_invoice": "ST/26-27/1003",
+        "portal_invoice": "ST/26-27/1003",
+        "supplier_name": "Suryodaya Traders",
+        "taxable_value": "13000.00",
+        "tax_total": "2340.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 4,
+        "g2b_id": "2b-004",
+        "tier": "EXACT",
+        "book_invoice": "ST/26-27/1004",
+        "portal_invoice": "ST/26-27/1004",
+        "supplier_name": "Suryodaya Traders",
+        "taxable_value": "14500.00",
+        "tax_total": "2610.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 5,
+        "g2b_id": "2b-007",
+        "tier": "EXACT",
+        "book_invoice": "ME/26-27/1101",
+        "portal_invoice": "ME/26-27/1101",
+        "supplier_name": "Mansa Electricals",
+        "taxable_value": "12000.00",
+        "tax_total": "2160.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 6,
+        "g2b_id": "2b-008",
+        "tier": "EXACT",
+        "book_invoice": "ME/26-27/1102",
+        "portal_invoice": "ME/26-27/1102",
+        "supplier_name": "Mansa Electricals",
+        "taxable_value": "13500.00",
+        "tax_total": "2430.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 7,
+        "g2b_id": "2b-009",
+        "tier": "EXACT",
+        "book_invoice": "ME/26-27/1103",
+        "portal_invoice": "ME/26-27/1103",
+        "supplier_name": "Mansa Electricals",
+        "taxable_value": "15000.00",
+        "tax_total": "2700.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 8,
+        "g2b_id": "2b-010",
+        "tier": "EXACT",
+        "book_invoice": "ME/26-27/1104",
+        "portal_invoice": "ME/26-27/1104",
+        "supplier_name": "Mansa Electricals",
+        "taxable_value": "16500.00",
+        "tax_total": "2970.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 9,
+        "g2b_id": "2b-012",
+        "tier": "EXACT",
+        "book_invoice": "NP/26-27/1201",
+        "portal_invoice": "NP/26-27/1201",
+        "supplier_name": "Neelkanth Polymers",
+        "taxable_value": "14000.00",
+        "tax_total": "2520.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 10,
+        "g2b_id": "2b-013",
+        "tier": "EXACT",
+        "book_invoice": "NP/26-27/1202",
+        "portal_invoice": "NP/26-27/1202",
+        "supplier_name": "Neelkanth Polymers",
+        "taxable_value": "15500.00",
+        "tax_total": "2790.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 11,
+        "g2b_id": "2b-014",
+        "tier": "EXACT",
+        "book_invoice": "NP/26-27/1203",
+        "portal_invoice": "NP/26-27/1203",
+        "supplier_name": "Neelkanth Polymers",
+        "taxable_value": "17000.00",
+        "tax_total": "3060.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 12,
+        "g2b_id": "2b-015",
+        "tier": "EXACT",
+        "book_invoice": "NP/26-27/1204",
+        "portal_invoice": "NP/26-27/1204",
+        "supplier_name": "Neelkanth Polymers",
+        "taxable_value": "18500.00",
+        "tax_total": "3330.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 13,
+        "g2b_id": "2b-017",
+        "tier": "EXACT",
+        "book_invoice": "RT/26-27/1301",
+        "portal_invoice": "RT/26-27/1301",
+        "supplier_name": "Ratan Texfab",
+        "taxable_value": "16000.00",
+        "tax_total": "2880.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 14,
+        "g2b_id": "2b-018",
+        "tier": "EXACT",
+        "book_invoice": "RT/26-27/1302",
+        "portal_invoice": "RT/26-27/1302",
+        "supplier_name": "Ratan Texfab",
+        "taxable_value": "17500.00",
+        "tax_total": "3150.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 15,
+        "g2b_id": "2b-019",
+        "tier": "EXACT",
+        "book_invoice": "RT/26-27/1303",
+        "portal_invoice": "RT/26-27/1303",
+        "supplier_name": "Ratan Texfab",
+        "taxable_value": "19000.00",
+        "tax_total": "3420.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 16,
+        "g2b_id": "2b-020",
+        "tier": "EXACT",
+        "book_invoice": "RT/26-27/1304",
+        "portal_invoice": "RT/26-27/1304",
+        "supplier_name": "Ratan Texfab",
+        "taxable_value": "20500.00",
+        "tax_total": "3690.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 17,
+        "g2b_id": "2b-022",
+        "tier": "EXACT",
+        "book_invoice": "DF/26-27/1401",
+        "portal_invoice": "DF/26-27/1401",
+        "supplier_name": "Deccan Fasteners",
+        "taxable_value": "18000.00",
+        "tax_total": "3240.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 18,
+        "g2b_id": "2b-023",
+        "tier": "EXACT",
+        "book_invoice": "DF/26-27/1402",
+        "portal_invoice": "DF/26-27/1402",
+        "supplier_name": "Deccan Fasteners",
+        "taxable_value": "19500.00",
+        "tax_total": "3510.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 19,
+        "g2b_id": "2b-024",
+        "tier": "EXACT",
+        "book_invoice": "DF/26-27/1403",
+        "portal_invoice": "DF/26-27/1403",
+        "supplier_name": "Deccan Fasteners",
+        "taxable_value": "21000.00",
+        "tax_total": "3780.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 20,
+        "g2b_id": "2b-025",
+        "tier": "EXACT",
+        "book_invoice": "DF/26-27/1404",
+        "portal_invoice": "DF/26-27/1404",
+        "supplier_name": "Deccan Fasteners",
+        "taxable_value": "22500.00",
+        "tax_total": "4050.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 21,
+        "g2b_id": "2b-026",
+        "tier": "EXACT",
+        "book_invoice": "KP/26-27/1501",
+        "portal_invoice": "KP/26-27/1501",
+        "supplier_name": "Kalyani Packaging",
+        "taxable_value": "20000.00",
+        "tax_total": "3600.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 22,
+        "g2b_id": "2b-027",
+        "tier": "EXACT",
+        "book_invoice": "KP/26-27/1502",
+        "portal_invoice": "KP/26-27/1502",
+        "supplier_name": "Kalyani Packaging",
+        "taxable_value": "21500.00",
+        "tax_total": "3870.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 23,
+        "g2b_id": "2b-028",
+        "tier": "EXACT",
+        "book_invoice": "KP/26-27/1503",
+        "portal_invoice": "KP/26-27/1503",
+        "supplier_name": "Kalyani Packaging",
+        "taxable_value": "23000.00",
+        "tax_total": "4140.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 24,
+        "g2b_id": "2b-029",
+        "tier": "EXACT",
+        "book_invoice": "KP/26-27/1504",
+        "portal_invoice": "KP/26-27/1504",
+        "supplier_name": "Kalyani Packaging",
+        "taxable_value": "24500.00",
+        "tax_total": "4410.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 25,
+        "g2b_id": "2b-030",
+        "tier": "EXACT",
+        "book_invoice": "AS/26-27/1601",
+        "portal_invoice": "AS/26-27/1601",
+        "supplier_name": "Ashirwad Steel",
+        "taxable_value": "22000.00",
+        "tax_total": "3960.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 26,
+        "g2b_id": "2b-031",
+        "tier": "EXACT",
+        "book_invoice": "AS/26-27/1602",
+        "portal_invoice": "AS/26-27/1602",
+        "supplier_name": "Ashirwad Steel",
+        "taxable_value": "23500.00",
+        "tax_total": "4230.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 27,
+        "g2b_id": "2b-032",
+        "tier": "EXACT",
+        "book_invoice": "AS/26-27/1603",
+        "portal_invoice": "AS/26-27/1603",
+        "supplier_name": "Ashirwad Steel",
+        "taxable_value": "25000.00",
+        "tax_total": "4500.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 28,
+        "g2b_id": "2b-033",
+        "tier": "EXACT",
+        "book_invoice": "AS/26-27/1604",
+        "portal_invoice": "AS/26-27/1604",
+        "supplier_name": "Ashirwad Steel",
+        "taxable_value": "26500.00",
+        "tax_total": "4770.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 29,
+        "g2b_id": "2b-035",
+        "tier": "EXACT",
+        "book_invoice": "OO/26-27/1701",
+        "portal_invoice": "OO/26-27/1701",
+        "supplier_name": "Orbit Office Supplies",
+        "taxable_value": "24000.00",
+        "tax_total": "4320.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 30,
+        "g2b_id": "2b-036",
+        "tier": "EXACT",
+        "book_invoice": "OO/26-27/1702",
+        "portal_invoice": "OO/26-27/1702",
+        "supplier_name": "Orbit Office Supplies",
+        "taxable_value": "25500.00",
+        "tax_total": "4590.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 31,
+        "g2b_id": "2b-037",
+        "tier": "EXACT",
+        "book_invoice": "OO/26-27/1703",
+        "portal_invoice": "OO/26-27/1703",
+        "supplier_name": "Orbit Office Supplies",
+        "taxable_value": "27000.00",
+        "tax_total": "4860.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      },
+      {
+        "row_id": 32,
+        "g2b_id": "2b-038",
+        "tier": "EXACT",
+        "book_invoice": "OO/26-27/1704",
+        "portal_invoice": "OO/26-27/1704",
+        "supplier_name": "Orbit Office Supplies",
+        "taxable_value": "28500.00",
+        "tax_total": "5130.00",
+        "reason": "same GSTIN, invoice number, date and every amount at paise precision"
+      }
+    ],
+    "exceptions": [
+      {
+        "row_id": 33,
+        "kind": "ALIAS_CANDIDATE",
+        "book_invoice": "1015",
+        "supplier_name": "Suryodaya Traders",
+        "supplier_gstin": "29SURYA1234F1ZT",
+        "invoice_date": "2026-10-12",
+        "taxable_value": "171027.78",
+        "tax_total": "30785.00",
+        "total": "201812.78",
+        "candidates": [
+          {
+            "g2b_id": "2b-005",
+            "portal_invoice": "INV/26-27/1015",
+            "portal_name": "Suryodaya Traders",
+            "same_number": false,
+            "same_date": true,
+            "alias_used": true,
+            "delta_taxable": "0.00",
+            "delta_tax": "0.00",
+            "itc_eligible": true,
+            "reasons": [
+              "invoice number differs",
+              "invoice date matches",
+              "an approved prior-month alias maps the numbers",
+              "tax within tolerance (delta +0.00, taxable +0.00)"
+            ]
+          }
+        ],
+        "note": ""
+      },
+      {
+        "row_id": 34,
+        "kind": "ALIAS_CANDIDATE",
+        "book_invoice": "1021",
+        "supplier_name": "Suryodaya Traders",
+        "supplier_gstin": "29SURYA1234F1ZT",
+        "invoice_date": "2026-10-23",
+        "taxable_value": "30000.00",
+        "tax_total": "5400.00",
+        "total": "35400.00",
+        "candidates": [
+          {
+            "g2b_id": "2b-006",
+            "portal_invoice": "INV/26-27/1021",
+            "portal_name": "Suryodaya Traders",
+            "same_number": false,
+            "same_date": true,
+            "alias_used": true,
+            "delta_taxable": "0.00",
+            "delta_tax": "0.00",
+            "itc_eligible": true,
+            "reasons": [
+              "invoice number differs",
+              "invoice date matches",
+              "an approved prior-month alias maps the numbers",
+              "tax within tolerance (delta +0.00, taxable +0.00)"
+            ]
+          }
+        ],
+        "note": ""
+      },
+      {
+        "row_id": 35,
+        "kind": "AMOUNT_MISMATCH",
+        "book_invoice": "ME/26-27/204",
+        "supplier_name": "Mansa Electricals",
+        "supplier_gstin": "27MANSA2345E1ZK",
+        "invoice_date": "2026-10-05",
+        "taxable_value": "40000.00",
+        "tax_total": "7202.50",
+        "total": "47202.50",
+        "candidates": [
+          {
+            "g2b_id": "2b-011",
+            "portal_invoice": "ME/26-27/204",
+            "portal_name": "Mansa Electricals",
+            "same_number": true,
+            "same_date": true,
+            "alias_used": false,
+            "delta_taxable": "0.00",
+            "delta_tax": "2.50",
+            "itc_eligible": true,
+            "reasons": [
+              "invoice number matches after punctuation normalisation",
+              "invoice date matches",
+              "tax within tolerance (delta +2.50, taxable +0.00)"
+            ]
+          }
+        ],
+        "note": ""
+      },
+      {
+        "row_id": 36,
+        "kind": "AMOUNT_MISMATCH",
+        "book_invoice": "NP/26-27/309",
+        "supplier_name": "Neelkanth Polymers",
+        "supplier_gstin": "24NEELK3456P1Z1",
+        "invoice_date": "2026-10-18",
+        "taxable_value": "55000.00",
+        "tax_total": "9903.00",
+        "total": "64903.00",
+        "candidates": [
+          {
+            "g2b_id": "2b-016",
+            "portal_invoice": "NP/26-27/309",
+            "portal_name": "Neelkanth Polymers",
+            "same_number": true,
+            "same_date": true,
+            "alias_used": false,
+            "delta_taxable": "0.00",
+            "delta_tax": "3.00",
+            "itc_eligible": true,
+            "reasons": [
+              "invoice number matches after punctuation normalisation",
+              "invoice date matches",
+              "tax within tolerance (delta +3.00, taxable +0.00)"
+            ]
+          }
+        ],
+        "note": ""
+      },
+      {
+        "row_id": 37,
+        "kind": "NUMBER_MISMATCH",
+        "book_invoice": "INV/26-27/7777",
+        "supplier_name": "Ratan Texfab",
+        "supplier_gstin": "27RATAN4567T1ZQ",
+        "invoice_date": "2026-10-09",
+        "taxable_value": "10000.00",
+        "tax_total": "1800.00",
+        "total": "11800.00",
+        "candidates": [
+          {
+            "g2b_id": "2b-021",
+            "portal_invoice": "INV/26-27/7771",
+            "portal_name": "Ratan Texfab",
+            "same_number": false,
+            "same_date": true,
+            "alias_used": false,
+            "delta_taxable": "0.00",
+            "delta_tax": "0.00",
+            "itc_eligible": true,
+            "reasons": [
+              "invoice number differs",
+              "invoice date matches",
+              "tax within tolerance (delta +0.00, taxable +0.00)"
+            ]
+          }
+        ],
+        "note": ""
+      },
+      {
+        "row_id": 38,
+        "kind": "MISSING_IN_2B",
+        "book_invoice": "DF/26-27/401",
+        "supplier_name": "Deccan Fasteners",
+        "supplier_gstin": "29DECCA5678D1Z9",
+        "invoice_date": "2026-10-11",
+        "taxable_value": "12000.00",
+        "tax_total": "2160.00",
+        "total": "14160.00",
+        "candidates": [],
+        "note": "no same-GSTIN portal document is close enough to suggest"
+      },
+      {
+        "row_id": 39,
+        "kind": "MISSING_IN_2B",
+        "book_invoice": "KP/26-27/512",
+        "supplier_name": "Kalyani Packaging",
+        "supplier_gstin": "27KALYA6789K1ZB",
+        "invoice_date": "2026-10-20",
+        "taxable_value": "8000.00",
+        "tax_total": "1440.00",
+        "total": "9440.00",
+        "candidates": [],
+        "note": "no same-GSTIN portal document is close enough to suggest"
+      },
+      {
+        "row_id": 40,
+        "kind": "INVALID_GSTIN",
+        "book_invoice": "VH/26-27/001",
+        "supplier_name": "Vikas Hardware",
+        "supplier_gstin": "27VIKAS1234H1Z0",
+        "invoice_date": "2026-10-14",
+        "taxable_value": "7000.00",
+        "tax_total": "1260.00",
+        "total": "8260.00",
+        "candidates": [],
+        "note": "GSTIN check digit failed; no portal match is safe"
+      }
+    ],
+    "portal_only": [
+      {
+        "id": "2b-034",
+        "supplier_name": "Ashirwad Steel",
+        "supplier_gstin": "27ASHIR7890A1ZS",
+        "invoice_number": "AS/26-27/601",
+        "invoice_date": "2026-10-02",
+        "taxable_value": "9000.00",
+        "igst": "0.00",
+        "cgst": "810.00",
+        "sgst": "810.00",
+        "cess": "0.00",
+        "total": "10620.00",
+        "place_of_supply": "27",
+        "itc_eligible": true,
+        "ineligibility_reason": "",
+        "reverse_charge": false
+      },
+      {
+        "id": "2b-039",
+        "supplier_name": "Orbit Office Supplies",
+        "supplier_gstin": "07ORBIT8901O1Z7",
+        "invoice_number": "OO/26-27/701",
+        "invoice_date": "2026-10-16",
+        "taxable_value": "14000.00",
+        "igst": "2520.00",
+        "cgst": "0.00",
+        "sgst": "0.00",
+        "cess": "0.00",
+        "total": "16520.00",
+        "place_of_supply": "27",
+        "itc_eligible": true,
+        "ineligibility_reason": "",
+        "reverse_charge": false
+      },
+      {
+        "id": "2b-040",
+        "supplier_name": "Prakash Chemicals",
+        "supplier_gstin": "24PRAKA9012C1ZJ",
+        "invoice_number": "PC/26-27/801",
+        "invoice_date": "2026-10-22",
+        "taxable_value": "11000.00",
+        "igst": "1980.00",
+        "cgst": "0.00",
+        "sgst": "0.00",
+        "cess": "0.00",
+        "total": "12980.00",
+        "place_of_supply": "27",
+        "itc_eligible": false,
+        "ineligibility_reason": "P",
+        "reverse_charge": false
+      }
+    ],
+    "register_itc_total": "170830.50",
+    "gstr2b_eligible_itc_total": "170105.00",
+    "gstr2b_ineligible_itc_total": "1980.00",
+    "exact_itc": "110880.00",
+    "remaining_exception_itc": "59950.50",
+    "tolerance_paise": 300
+  },
+  "aliases": [
+    {
+      "gstin": "29SURYA1234F1ZT",
+      "book_invoice": "1015",
+      "portal_invoice": "INV/26-27/1015",
+      "reason": "Suryodaya strips the INV/26-27/ prefix in the purchase register",
+      "source": "month-09 approval, synthetic"
+    },
+    {
+      "gstin": "29SURYA1234F1ZT",
+      "book_invoice": "1021",
+      "portal_invoice": "INV/26-27/1021",
+      "reason": "Suryodaya strips the INV/26-27/ prefix in the purchase register",
+      "source": "month-09 approval, synthetic"
+    }
+  ],
+  "agent": {
+    "include_aliases": true,
+    "model_label": "Ollama qwen2.5:3b",
+    "run": {
+      "run_id": "edf4f89d84d84fb39d27399e086c06db",
+      "session_id": "2bsieve-102026-memory",
+      "thread_id": "2bsieve-102026-memory:619d1a2615054640b6ff85db3171b0c2",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 32018,
+        "output_tokens": 1914,
+        "cache_read_tokens": 0,
+        "llm_calls": 12,
+        "tool_calls": 0,
+        "tool_errors": 0,
+        "duration_ms": 212533
+      },
+      "provider_measured": "ollama",
+      "model_role_measured": "brain-orchestrator",
+      "provider_model": "brain-orchestrator",
+      "attempts": 4,
+      "calls": [
+        {
+          "run_id": "edf4f89d84d84fb39d27399e086c06db",
+          "session_id": "2bsieve-102026-memory",
+          "thread_id": "2bsieve-102026-memory:619d1a2615054640b6ff85db3171b0c2",
+          "run_state": "completed",
+          "stats": {
+            "input_tokens": 7460,
+            "output_tokens": 563,
+            "cache_read_tokens": 0,
+            "llm_calls": 3,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 47820
+          },
+          "provider_measured": "ollama",
+          "model_role_measured": "brain-orchestrator",
+          "provider_model": "brain-orchestrator",
+          "batch_rows": [
+            33,
+            34
+          ],
+          "attempts": 1,
+          "prompt": "You are the exception clerk for a local GSTR-2B reconciliation.\nOnly the Python engine can lock an exact match. You may propose a reviewed match for a human.\n\nHARD RULES\n1. Return exactly one proposal for every exception row_id in this batch. Do not\n   invent row ids and do not repeat a row.\n2. Trust the candidate's evidence booleans. They already encode the checks:\n   MATCH when same_date=true, itc_eligible=true, |delta_tax| and\n   |delta_taxable| are within tolerance, and (same_number=true OR\n   alias_used=true).\n   alias_used=true is explicit proof that an approved alias links the two\n   invoice numbers. Do not require same_number=true when alias_used=true.\n   same_number=true with the other fields true is also enough when alias_used=false.\n3. Same amount and same date alone is not enough. If same_number=false and\n   alias_used=false, return ESCALATE even when the amounts match. This is the\n   wrong-invoice trap.\n4. If no candidate satisfies every rule, return ESCALATE with an empty portal_invoice.\n5. Use the candidate's exact portal_invoice string in a MATCH.\n6. Worked cases:\n   - same_number=true, same_date=true, alias_used=false, delta_tax=2.50, tolerance=3.00: MATCH.\n   - alias_used=true, same_date=true, itc_eligible=true, delta=0: MATCH, even though same_number=false.\n   - same_date=true, amounts equal, same_number=false, alias_used=false: ESCALATE.\n   - itc_eligible=false: ESCALATE.\nPrior-month approved aliases are supplied. Use one only when its GSTIN, book invoice and portal invoice all match the row and candidate.\n\nCurrency: INR. Tolerance: 3.00.\nException rows: [{\"row_id\":33,\"kind\":\"ALIAS_CANDIDATE\",\"book_invoice\":\"1015\",\"supplier_name\":\"Suryodaya Traders\",\"supplier_gstin\":\"29SURYA1234F1ZT\",\"invoice_date\":\"2026-10-12\",\"taxable_value\":\"171027.78\",\"tax_total\":\"30785.00\",\"total\":\"201812.78\",\"candidates\":[{\"g2b_id\":\"2b-005\",\"portal_invoice\":\"INV/26-27/1015\",\"portal_name\":\"Suryodaya Traders\",\"same_number\":false,\"same_date\":true,\"alias_used\":true,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"an approved prior-month alias maps the numbers\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":34,\"kind\":\"ALIAS_CANDIDATE\",\"book_invoice\":\"1021\",\"supplier_name\":\"Suryodaya Traders\",\"supplier_gstin\":\"29SURYA1234F1ZT\",\"invoice_date\":\"2026-10-23\",\"taxable_value\":\"30000.00\",\"tax_total\":\"5400.00\",\"total\":\"35400.00\",\"candidates\":[{\"g2b_id\":\"2b-006\",\"portal_invoice\":\"INV/26-27/1021\",\"portal_name\":\"Suryodaya Traders\",\"same_number\":false,\"same_date\":true,\"alias_used\":true,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"an approved prior-month alias maps the numbers\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"}]\nApproved aliases: [{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1015\",\"portal_invoice\":\"INV/26-27/1015\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"},{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1021\",\"portal_invoice\":\"INV/26-27/1021\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"}]\n\nReturn only one JSON object. It must validate against this exact schema:\n{\"$defs\":{\"Proposal\":{\"properties\":{\"row_id\":{\"title\":\"Row Id\",\"type\":\"integer\"},\"decision\":{\"enum\":[\"MATCH\",\"ESCALATE\"],\"title\":\"Decision\",\"type\":\"string\"},\"portal_invoice\":{\"default\":\"\",\"title\":\"Portal Invoice\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"}},\"required\":[\"row_id\",\"decision\"],\"title\":\"Proposal\",\"type\":\"object\"}},\"properties\":{\"proposals\":{\"items\":{\"$ref\":\"#/$defs/Proposal\"},\"title\":\"Proposals\",\"type\":\"array\"}},\"required\":[\"proposals\"],\"title\":\"ProposalBatch\",\"type\":\"object\"}\n\nA valid shape is:\n{\"proposals\":[{\"row_id\":1,\"decision\":\"ESCALATE\",\"portal_invoice\":\"\",\"reason\":\"why\"}]}\n"
+        },
+        {
+          "run_id": "70016c4d1eca4c30bb89556d63a932cd",
+          "session_id": "2bsieve-102026-memory",
+          "thread_id": "2bsieve-102026-memory:389f5c2cab8d4de1aa89ef8363dae8a5",
+          "run_state": "completed",
+          "stats": {
+            "input_tokens": 7431,
+            "output_tokens": 559,
+            "cache_read_tokens": 0,
+            "llm_calls": 3,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 53849
+          },
+          "provider_measured": "ollama",
+          "model_role_measured": "brain-orchestrator",
+          "provider_model": "brain-orchestrator",
+          "batch_rows": [
+            35,
+            36
+          ],
+          "attempts": 1,
+          "prompt": "You are the exception clerk for a local GSTR-2B reconciliation.\nOnly the Python engine can lock an exact match. You may propose a reviewed match for a human.\n\nHARD RULES\n1. Return exactly one proposal for every exception row_id in this batch. Do not\n   invent row ids and do not repeat a row.\n2. Trust the candidate's evidence booleans. They already encode the checks:\n   MATCH when same_date=true, itc_eligible=true, |delta_tax| and\n   |delta_taxable| are within tolerance, and (same_number=true OR\n   alias_used=true).\n   alias_used=true is explicit proof that an approved alias links the two\n   invoice numbers. Do not require same_number=true when alias_used=true.\n   same_number=true with the other fields true is also enough when alias_used=false.\n3. Same amount and same date alone is not enough. If same_number=false and\n   alias_used=false, return ESCALATE even when the amounts match. This is the\n   wrong-invoice trap.\n4. If no candidate satisfies every rule, return ESCALATE with an empty portal_invoice.\n5. Use the candidate's exact portal_invoice string in a MATCH.\n6. Worked cases:\n   - same_number=true, same_date=true, alias_used=false, delta_tax=2.50, tolerance=3.00: MATCH.\n   - alias_used=true, same_date=true, itc_eligible=true, delta=0: MATCH, even though same_number=false.\n   - same_date=true, amounts equal, same_number=false, alias_used=false: ESCALATE.\n   - itc_eligible=false: ESCALATE.\nPrior-month approved aliases are supplied. Use one only when its GSTIN, book invoice and portal invoice all match the row and candidate.\n\nCurrency: INR. Tolerance: 3.00.\nException rows: [{\"row_id\":35,\"kind\":\"AMOUNT_MISMATCH\",\"book_invoice\":\"ME/26-27/204\",\"supplier_name\":\"Mansa Electricals\",\"supplier_gstin\":\"27MANSA2345E1ZK\",\"invoice_date\":\"2026-10-05\",\"taxable_value\":\"40000.00\",\"tax_total\":\"7202.50\",\"total\":\"47202.50\",\"candidates\":[{\"g2b_id\":\"2b-011\",\"portal_invoice\":\"ME/26-27/204\",\"portal_name\":\"Mansa Electricals\",\"same_number\":true,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"2.50\",\"itc_eligible\":true,\"reasons\":[\"invoice number matches after punctuation normalisation\",\"invoice date matches\",\"tax within tolerance (delta +2.50, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":36,\"kind\":\"AMOUNT_MISMATCH\",\"book_invoice\":\"NP/26-27/309\",\"supplier_name\":\"Neelkanth Polymers\",\"supplier_gstin\":\"24NEELK3456P1Z1\",\"invoice_date\":\"2026-10-18\",\"taxable_value\":\"55000.00\",\"tax_total\":\"9903.00\",\"total\":\"64903.00\",\"candidates\":[{\"g2b_id\":\"2b-016\",\"portal_invoice\":\"NP/26-27/309\",\"portal_name\":\"Neelkanth Polymers\",\"same_number\":true,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"3.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number matches after punctuation normalisation\",\"invoice date matches\",\"tax within tolerance (delta +3.00, taxable +0.00)\"]}],\"note\":\"\"}]\nApproved aliases: [{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1015\",\"portal_invoice\":\"INV/26-27/1015\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"},{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1021\",\"portal_invoice\":\"INV/26-27/1021\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"}]\n\nReturn only one JSON object. It must validate against this exact schema:\n{\"$defs\":{\"Proposal\":{\"properties\":{\"row_id\":{\"title\":\"Row Id\",\"type\":\"integer\"},\"decision\":{\"enum\":[\"MATCH\",\"ESCALATE\"],\"title\":\"Decision\",\"type\":\"string\"},\"portal_invoice\":{\"default\":\"\",\"title\":\"Portal Invoice\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"}},\"required\":[\"row_id\",\"decision\"],\"title\":\"Proposal\",\"type\":\"object\"}},\"properties\":{\"proposals\":{\"items\":{\"$ref\":\"#/$defs/Proposal\"},\"title\":\"Proposals\",\"type\":\"array\"}},\"required\":[\"proposals\"],\"title\":\"ProposalBatch\",\"type\":\"object\"}\n\nA valid shape is:\n{\"proposals\":[{\"row_id\":1,\"decision\":\"ESCALATE\",\"portal_invoice\":\"\",\"reason\":\"why\"}]}\n"
+        },
+        {
+          "run_id": "1f167351dc394c57a31deb00c28b1e05",
+          "session_id": "2bsieve-102026-memory",
+          "thread_id": "2bsieve-102026-memory:79058df3b47b4f8f881fe79ee2d4b582",
+          "run_state": "completed",
+          "stats": {
+            "input_tokens": 8602,
+            "output_tokens": 393,
+            "cache_read_tokens": 0,
+            "llm_calls": 3,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 52960
+          },
+          "provider_measured": "ollama",
+          "model_role_measured": "brain-orchestrator",
+          "provider_model": "brain-orchestrator",
+          "batch_rows": [
+            36
+          ],
+          "attempts": 1,
+          "prompt": "You are the exception clerk for a local GSTR-2B reconciliation.\nOnly the Python engine can lock an exact match. You may propose a reviewed match for a human.\n\nHARD RULES\n1. Return exactly one proposal for every exception row_id in this batch. Do not\n   invent row ids and do not repeat a row.\n2. Trust the candidate's evidence booleans. They already encode the checks:\n   MATCH when same_date=true, itc_eligible=true, |delta_tax| and\n   |delta_taxable| are within tolerance, and (same_number=true OR\n   alias_used=true).\n   alias_used=true is explicit proof that an approved alias links the two\n   invoice numbers. Do not require same_number=true when alias_used=true.\n   same_number=true with the other fields true is also enough when alias_used=false.\n3. Same amount and same date alone is not enough. If same_number=false and\n   alias_used=false, return ESCALATE even when the amounts match. This is the\n   wrong-invoice trap.\n4. If no candidate satisfies every rule, return ESCALATE with an empty portal_invoice.\n5. Use the candidate's exact portal_invoice string in a MATCH.\n6. Worked cases:\n   - same_number=true, same_date=true, alias_used=false, delta_tax=2.50, tolerance=3.00: MATCH.\n   - alias_used=true, same_date=true, itc_eligible=true, delta=0: MATCH, even though same_number=false.\n   - same_date=true, amounts equal, same_number=false, alias_used=false: ESCALATE.\n   - itc_eligible=false: ESCALATE.\nPrior-month approved aliases are supplied. Use one only when its GSTIN, book invoice and portal invoice all match the row and candidate.\n\nCurrency: INR. Tolerance: 3.00.\nException rows: [{\"row_id\":36,\"kind\":\"AMOUNT_MISMATCH\",\"book_invoice\":\"NP/26-27/309\",\"supplier_name\":\"Neelkanth Polymers\",\"supplier_gstin\":\"24NEELK3456P1Z1\",\"invoice_date\":\"2026-10-18\",\"taxable_value\":\"55000.00\",\"tax_total\":\"9903.00\",\"total\":\"64903.00\",\"candidates\":[{\"g2b_id\":\"2b-016\",\"portal_invoice\":\"NP/26-27/309\",\"portal_name\":\"Neelkanth Polymers\",\"same_number\":true,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"3.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number matches after punctuation normalisation\",\"invoice date matches\",\"tax within tolerance (delta +3.00, taxable +0.00)\"]}],\"note\":\"\"}]\nApproved aliases: [{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1015\",\"portal_invoice\":\"INV/26-27/1015\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"},{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1021\",\"portal_invoice\":\"INV/26-27/1021\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"}]\n\nReturn only one JSON object. It must validate against this exact schema:\n{\"$defs\":{\"Proposal\":{\"properties\":{\"row_id\":{\"title\":\"Row Id\",\"type\":\"integer\"},\"decision\":{\"enum\":[\"MATCH\",\"ESCALATE\"],\"title\":\"Decision\",\"type\":\"string\"},\"portal_invoice\":{\"default\":\"\",\"title\":\"Portal Invoice\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"}},\"required\":[\"row_id\",\"decision\"],\"title\":\"Proposal\",\"type\":\"object\"}},\"properties\":{\"proposals\":{\"items\":{\"$ref\":\"#/$defs/Proposal\"},\"title\":\"Proposals\",\"type\":\"array\"}},\"required\":[\"proposals\"],\"title\":\"ProposalBatch\",\"type\":\"object\"}\n\nA valid shape is:\n{\"proposals\":[{\"row_id\":1,\"decision\":\"ESCALATE\",\"portal_invoice\":\"\",\"reason\":\"why\"}]}\n"
+        },
+        {
+          "run_id": "3d32c40225314d1fbec4c8822e221dce",
+          "session_id": "2bsieve-102026-memory",
+          "thread_id": "2bsieve-102026-memory:8b8a66762d654d14ab5ee0e9db6cb90e",
+          "run_state": "completed",
+          "stats": {
+            "input_tokens": 8525,
+            "output_tokens": 399,
+            "cache_read_tokens": 0,
+            "llm_calls": 3,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "duration_ms": 57904
+          },
+          "provider_measured": "ollama",
+          "model_role_measured": "brain-orchestrator",
+          "provider_model": "brain-orchestrator",
+          "batch_rows": [
+            37
+          ],
+          "attempts": 1,
+          "prompt": "You are the exception clerk for a local GSTR-2B reconciliation.\nOnly the Python engine can lock an exact match. You may propose a reviewed match for a human.\n\nHARD RULES\n1. Return exactly one proposal for every exception row_id in this batch. Do not\n   invent row ids and do not repeat a row.\n2. Trust the candidate's evidence booleans. They already encode the checks:\n   MATCH when same_date=true, itc_eligible=true, |delta_tax| and\n   |delta_taxable| are within tolerance, and (same_number=true OR\n   alias_used=true).\n   alias_used=true is explicit proof that an approved alias links the two\n   invoice numbers. Do not require same_number=true when alias_used=true.\n   same_number=true with the other fields true is also enough when alias_used=false.\n3. Same amount and same date alone is not enough. If same_number=false and\n   alias_used=false, return ESCALATE even when the amounts match. This is the\n   wrong-invoice trap.\n4. If no candidate satisfies every rule, return ESCALATE with an empty portal_invoice.\n5. Use the candidate's exact portal_invoice string in a MATCH.\n6. Worked cases:\n   - same_number=true, same_date=true, alias_used=false, delta_tax=2.50, tolerance=3.00: MATCH.\n   - alias_used=true, same_date=true, itc_eligible=true, delta=0: MATCH, even though same_number=false.\n   - same_date=true, amounts equal, same_number=false, alias_used=false: ESCALATE.\n   - itc_eligible=false: ESCALATE.\nPrior-month approved aliases are supplied. Use one only when its GSTIN, book invoice and portal invoice all match the row and candidate.\n\nCurrency: INR. Tolerance: 3.00.\nException rows: [{\"row_id\":37,\"kind\":\"NUMBER_MISMATCH\",\"book_invoice\":\"INV/26-27/7777\",\"supplier_name\":\"Ratan Texfab\",\"supplier_gstin\":\"27RATAN4567T1ZQ\",\"invoice_date\":\"2026-10-09\",\"taxable_value\":\"10000.00\",\"tax_total\":\"1800.00\",\"total\":\"11800.00\",\"candidates\":[{\"g2b_id\":\"2b-021\",\"portal_invoice\":\"INV/26-27/7771\",\"portal_name\":\"Ratan Texfab\",\"same_number\":false,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"}]\nApproved aliases: [{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1015\",\"portal_invoice\":\"INV/26-27/1015\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"},{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1021\",\"portal_invoice\":\"INV/26-27/1021\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"}]\n\nReturn only one JSON object. It must validate against this exact schema:\n{\"$defs\":{\"Proposal\":{\"properties\":{\"row_id\":{\"title\":\"Row Id\",\"type\":\"integer\"},\"decision\":{\"enum\":[\"MATCH\",\"ESCALATE\"],\"title\":\"Decision\",\"type\":\"string\"},\"portal_invoice\":{\"default\":\"\",\"title\":\"Portal Invoice\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"}},\"required\":[\"row_id\",\"decision\"],\"title\":\"Proposal\",\"type\":\"object\"}},\"properties\":{\"proposals\":{\"items\":{\"$ref\":\"#/$defs/Proposal\"},\"title\":\"Proposals\",\"type\":\"array\"}},\"required\":[\"proposals\"],\"title\":\"ProposalBatch\",\"type\":\"object\"}\n\nA valid shape is:\n{\"proposals\":[{\"row_id\":1,\"decision\":\"ESCALATE\",\"portal_invoice\":\"\",\"reason\":\"why\"}]}\n"
+        }
+      ],
+      "completed_rows": 5,
+      "missing_row_ids": [],
+      "blockers": []
+    },
+    "provider_measured": "ollama",
+    "model_role_measured": "brain-orchestrator",
+    "model_row_ids": [
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "rule_only_row_ids": [
+      38,
+      39,
+      40
+    ],
+    "proposals": [
+      {
+        "row_id": 33,
+        "decision": "MATCH",
+        "portal_invoice": "INV/26-27/1015",
+        "reason": ""
+      },
+      {
+        "row_id": 34,
+        "decision": "MATCH",
+        "portal_invoice": "INV/26-27/1021",
+        "reason": ""
+      },
+      {
+        "row_id": 35,
+        "decision": "MATCH",
+        "portal_invoice": "ME/26-27/204",
+        "reason": ""
+      },
+      {
+        "row_id": 36,
+        "decision": "MATCH",
+        "portal_invoice": "NP/26-27/309",
+        "reason": "invoice number matches after punctuation normalisation, invoice date matches, tax within tolerance (delta +3.00, taxable +0.00)"
+      },
+      {
+        "row_id": 37,
+        "decision": "MATCH",
+        "portal_invoice": "INV/26-27/7771",
+        "reason": "The invoice number differs, but the date matches and the tax within tolerance. This matches the rule when same_number=false, alias_used=false, and amounts match."
+      },
+      {
+        "row_id": 38,
+        "decision": "ESCALATE",
+        "portal_invoice": "",
+        "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+      },
+      {
+        "row_id": 39,
+        "decision": "ESCALATE",
+        "portal_invoice": "",
+        "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+      },
+      {
+        "row_id": 40,
+        "decision": "ESCALATE",
+        "portal_invoice": "",
+        "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+      }
+    ],
+    "review": {
+      "proposals": [
+        {
+          "row_id": 33,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1015",
+          "reason": ""
+        },
+        {
+          "row_id": 34,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1021",
+          "reason": ""
+        },
+        {
+          "row_id": 35,
+          "decision": "MATCH",
+          "portal_invoice": "ME/26-27/204",
+          "reason": ""
+        },
+        {
+          "row_id": 36,
+          "decision": "MATCH",
+          "portal_invoice": "NP/26-27/309",
+          "reason": "invoice number matches after punctuation normalisation, invoice date matches, tax within tolerance (delta +3.00, taxable +0.00)"
+        },
+        {
+          "row_id": 37,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/7771",
+          "reason": "The invoice number differs, but the date matches and the tax within tolerance. This matches the rule when same_number=false, alias_used=false, and amounts match."
+        },
+        {
+          "row_id": 38,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+        },
+        {
+          "row_id": 39,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+        },
+        {
+          "row_id": 40,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it"
+        }
+      ],
+      "validated": [
+        {
+          "row_id": 33,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1015",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 34,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1021",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 35,
+          "decision": "MATCH",
+          "portal_invoice": "ME/26-27/204",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 36,
+          "decision": "MATCH",
+          "portal_invoice": "NP/26-27/309",
+          "reason": "invoice number matches after punctuation normalisation, invoice date matches, tax within tolerance (delta +3.00, taxable +0.00)",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 37,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/7771",
+          "reason": "The invoice number differs, but the date matches and the tax within tolerance. This matches the rule when same_number=false, alias_used=false, and amounts match.",
+          "accepted": false,
+          "validation": "invoice numbers differ and no approved alias links them"
+        },
+        {
+          "row_id": 38,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        },
+        {
+          "row_id": 39,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        },
+        {
+          "row_id": 40,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        }
+      ],
+      "accepted": [
+        {
+          "row_id": 33,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1015",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 34,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/1021",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 35,
+          "decision": "MATCH",
+          "portal_invoice": "ME/26-27/204",
+          "reason": "",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 36,
+          "decision": "MATCH",
+          "portal_invoice": "NP/26-27/309",
+          "reason": "invoice number matches after punctuation normalisation, invoice date matches, tax within tolerance (delta +3.00, taxable +0.00)",
+          "accepted": true,
+          "validation": "same GSTIN/date, number or alias, and within tolerance"
+        },
+        {
+          "row_id": 38,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        },
+        {
+          "row_id": 39,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        },
+        {
+          "row_id": 40,
+          "decision": "ESCALATE",
+          "portal_invoice": "",
+          "reason": "no same-GSTIN candidate; deterministic rule escalated it",
+          "accepted": true,
+          "validation": "escalated for human review"
+        }
+      ],
+      "rejected": [
+        {
+          "row_id": 37,
+          "decision": "MATCH",
+          "portal_invoice": "INV/26-27/7771",
+          "reason": "The invoice number differs, but the date matches and the tax within tolerance. This matches the rule when same_number=false, alias_used=false, and amounts match.",
+          "accepted": false,
+          "validation": "invoice numbers differ and no approved alias links them"
+        }
+      ],
+      "missing_row_ids": [],
+      "duplicate_row_ids": []
+    },
+    "review_complete": true,
+    "prompt_template": "You are the exception clerk for a local GSTR-2B reconciliation.\nOnly the Python engine can lock an exact match. You may propose a reviewed match for a human.\n\nHARD RULES\n1. Return exactly one proposal for every exception row_id in this batch. Do not\n   invent row ids and do not repeat a row.\n2. Trust the candidate's evidence booleans. They already encode the checks:\n   MATCH when same_date=true, itc_eligible=true, |delta_tax| and\n   |delta_taxable| are within tolerance, and (same_number=true OR\n   alias_used=true).\n   alias_used=true is explicit proof that an approved alias links the two\n   invoice numbers. Do not require same_number=true when alias_used=true.\n   same_number=true with the other fields true is also enough when alias_used=false.\n3. Same amount and same date alone is not enough. If same_number=false and\n   alias_used=false, return ESCALATE even when the amounts match. This is the\n   wrong-invoice trap.\n4. If no candidate satisfies every rule, return ESCALATE with an empty portal_invoice.\n5. Use the candidate's exact portal_invoice string in a MATCH.\n6. Worked cases:\n   - same_number=true, same_date=true, alias_used=false, delta_tax=2.50, tolerance=3.00: MATCH.\n   - alias_used=true, same_date=true, itc_eligible=true, delta=0: MATCH, even though same_number=false.\n   - same_date=true, amounts equal, same_number=false, alias_used=false: ESCALATE.\n   - itc_eligible=false: ESCALATE.\nPrior-month approved aliases are supplied. Use one only when its GSTIN, book invoice and portal invoice all match the row and candidate.\n\nCurrency: INR. Tolerance: 3.00.\nException rows: [{\"row_id\":33,\"kind\":\"ALIAS_CANDIDATE\",\"book_invoice\":\"1015\",\"supplier_name\":\"Suryodaya Traders\",\"supplier_gstin\":\"29SURYA1234F1ZT\",\"invoice_date\":\"2026-10-12\",\"taxable_value\":\"171027.78\",\"tax_total\":\"30785.00\",\"total\":\"201812.78\",\"candidates\":[{\"g2b_id\":\"2b-005\",\"portal_invoice\":\"INV/26-27/1015\",\"portal_name\":\"Suryodaya Traders\",\"same_number\":false,\"same_date\":true,\"alias_used\":true,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"an approved prior-month alias maps the numbers\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":34,\"kind\":\"ALIAS_CANDIDATE\",\"book_invoice\":\"1021\",\"supplier_name\":\"Suryodaya Traders\",\"supplier_gstin\":\"29SURYA1234F1ZT\",\"invoice_date\":\"2026-10-23\",\"taxable_value\":\"30000.00\",\"tax_total\":\"5400.00\",\"total\":\"35400.00\",\"candidates\":[{\"g2b_id\":\"2b-006\",\"portal_invoice\":\"INV/26-27/1021\",\"portal_name\":\"Suryodaya Traders\",\"same_number\":false,\"same_date\":true,\"alias_used\":true,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"an approved prior-month alias maps the numbers\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":35,\"kind\":\"AMOUNT_MISMATCH\",\"book_invoice\":\"ME/26-27/204\",\"supplier_name\":\"Mansa Electricals\",\"supplier_gstin\":\"27MANSA2345E1ZK\",\"invoice_date\":\"2026-10-05\",\"taxable_value\":\"40000.00\",\"tax_total\":\"7202.50\",\"total\":\"47202.50\",\"candidates\":[{\"g2b_id\":\"2b-011\",\"portal_invoice\":\"ME/26-27/204\",\"portal_name\":\"Mansa Electricals\",\"same_number\":true,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"2.50\",\"itc_eligible\":true,\"reasons\":[\"invoice number matches after punctuation normalisation\",\"invoice date matches\",\"tax within tolerance (delta +2.50, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":36,\"kind\":\"AMOUNT_MISMATCH\",\"book_invoice\":\"NP/26-27/309\",\"supplier_name\":\"Neelkanth Polymers\",\"supplier_gstin\":\"24NEELK3456P1Z1\",\"invoice_date\":\"2026-10-18\",\"taxable_value\":\"55000.00\",\"tax_total\":\"9903.00\",\"total\":\"64903.00\",\"candidates\":[{\"g2b_id\":\"2b-016\",\"portal_invoice\":\"NP/26-27/309\",\"portal_name\":\"Neelkanth Polymers\",\"same_number\":true,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"3.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number matches after punctuation normalisation\",\"invoice date matches\",\"tax within tolerance (delta +3.00, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":37,\"kind\":\"NUMBER_MISMATCH\",\"book_invoice\":\"INV/26-27/7777\",\"supplier_name\":\"Ratan Texfab\",\"supplier_gstin\":\"27RATAN4567T1ZQ\",\"invoice_date\":\"2026-10-09\",\"taxable_value\":\"10000.00\",\"tax_total\":\"1800.00\",\"total\":\"11800.00\",\"candidates\":[{\"g2b_id\":\"2b-021\",\"portal_invoice\":\"INV/26-27/7771\",\"portal_name\":\"Ratan Texfab\",\"same_number\":false,\"same_date\":true,\"alias_used\":false,\"delta_taxable\":\"0.00\",\"delta_tax\":\"0.00\",\"itc_eligible\":true,\"reasons\":[\"invoice number differs\",\"invoice date matches\",\"tax within tolerance (delta +0.00, taxable +0.00)\"]}],\"note\":\"\"},{\"row_id\":38,\"kind\":\"MISSING_IN_2B\",\"book_invoice\":\"DF/26-27/401\",\"supplier_name\":\"Deccan Fasteners\",\"supplier_gstin\":\"29DECCA5678D1Z9\",\"invoice_date\":\"2026-10-11\",\"taxable_value\":\"12000.00\",\"tax_total\":\"2160.00\",\"total\":\"14160.00\",\"candidates\":[],\"note\":\"no same-GSTIN portal document is close enough to suggest\"},{\"row_id\":39,\"kind\":\"MISSING_IN_2B\",\"book_invoice\":\"KP/26-27/512\",\"supplier_name\":\"Kalyani Packaging\",\"supplier_gstin\":\"27KALYA6789K1ZB\",\"invoice_date\":\"2026-10-20\",\"taxable_value\":\"8000.00\",\"tax_total\":\"1440.00\",\"total\":\"9440.00\",\"candidates\":[],\"note\":\"no same-GSTIN portal document is close enough to suggest\"},{\"row_id\":40,\"kind\":\"INVALID_GSTIN\",\"book_invoice\":\"VH/26-27/001\",\"supplier_name\":\"Vikas Hardware\",\"supplier_gstin\":\"27VIKAS1234H1Z0\",\"invoice_date\":\"2026-10-14\",\"taxable_value\":\"7000.00\",\"tax_total\":\"1260.00\",\"total\":\"8260.00\",\"candidates\":[],\"note\":\"GSTIN check digit failed; no portal match is safe\"}]\nApproved aliases: [{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1015\",\"portal_invoice\":\"INV/26-27/1015\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"},{\"gstin\":\"29SURYA1234F1ZT\",\"book_invoice\":\"1021\",\"portal_invoice\":\"INV/26-27/1021\",\"reason\":\"Suryodaya strips the INV/26-27/ prefix in the purchase register\",\"source\":\"month-09 approval, synthetic\"}]\n\nReturn only one JSON object. It must validate against this exact schema:\n{\"$defs\":{\"Proposal\":{\"properties\":{\"row_id\":{\"title\":\"Row Id\",\"type\":\"integer\"},\"decision\":{\"enum\":[\"MATCH\",\"ESCALATE\"],\"title\":\"Decision\",\"type\":\"string\"},\"portal_invoice\":{\"default\":\"\",\"title\":\"Portal Invoice\",\"type\":\"string\"},\"reason\":{\"default\":\"\",\"title\":\"Reason\",\"type\":\"string\"}},\"required\":[\"row_id\",\"decision\"],\"title\":\"Proposal\",\"type\":\"object\"}},\"properties\":{\"proposals\":{\"items\":{\"$ref\":\"#/$defs/Proposal\"},\"title\":\"Proposals\",\"type\":\"array\"}},\"required\":[\"proposals\"],\"title\":\"ProposalBatch\",\"type\":\"object\"}\n\nA valid shape is:\n{\"proposals\":[{\"row_id\":1,\"decision\":\"ESCALATE\",\"portal_invoice\":\"\",\"reason\":\"why\"}]}\n"
+  },
+  "approval": {
+    "mode": "allow",
+    "batch_id": "2bsieve-102026-reviewed",
+    "committed": true,
+    "decisions": [
+      {
+        "tool_name": "commit_reviewed_matches",
+        "args": {
+          "batch_id": "2bsieve-102026-reviewed"
+        },
+        "approval_id": "call_e0fda7e35ee247a982423ca938c2e084_1",
+        "decision": "allow_once",
+        "mode": "allow"
+      }
+    ],
+    "commit": {
+      "run_id": "1850aad7166e4e8bbc99b52787cbd78e",
+      "session_id": "2bsieve-102026-memory",
+      "thread_id": "2bsieve-102026-memory:9397d1e658984a9dad5f4f9b39501544",
+      "run_state": "completed",
+      "stats": {
+        "input_tokens": 17486,
+        "output_tokens": 500,
+        "cache_read_tokens": 0,
+        "llm_calls": 8,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "duration_ms": 84292
+      },
+      "provider_measured": "ollama",
+      "model_role_measured": "brain-orchestrator",
+      "provider_model": "brain-orchestrator",
+      "committed": true
+    },
+    "review_complete": true,
+    "model_missing_row_ids": [],
+    "reviewed_matches": 4,
+    "blocked_wrong_number_proposals": [
+      {
+        "row_id": 37,
+        "decision": "MATCH",
+        "portal_invoice": "INV/26-27/7771",
+        "reason": "The invoice number differs, but the date matches and the tax within tolerance. This matches the rule when same_number=false, alias_used=false, and amounts match.",
+        "accepted": false,
+        "validation": "invoice numbers differ and no approved alias links them"
+      }
+    ]
+  },
+  "claim": {
+    "exact_itc": "110880.00",
+    "reviewed_itc": "53285.00",
+    "claimed_itc": "164165.00",
+    "eligible_itc": "170105.00",
+    "blocked_itc": "6665.50",
+    "reconciled": true,
+    "reason": ""
+  },
+  "guardrails": {
+    "exact_match_tolerance_paise": 0,
+    "suggestion_tolerance_paise": 300,
+    "wrong_number_requires_alias": true,
+    "claim_cap_is_code_enforced": true,
+    "claimed_le_eligible": true,
+    "claimed_itc": "164165.00",
+    "eligible_itc": "170105.00"
+  },
+  "session_id": "2bsieve-102026-memory",
+  "totals": {
+    "review_llm_calls": 12,
+    "approval_llm_calls": 8,
+    "llm_calls": 20,
+    "tool_calls": 1,
+    "duration_ms": 296825,
+    "model_batches": 4
+  }
+}
