@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from agent import (
+    GitHubSnapshotError,
     IssueInputError,
     explain_competition,
     fetch_github_issue,
@@ -303,7 +304,7 @@ async def collect(repo, numbers, folder, check_prs=False, resume=None):
             failure = provider_pause(exc)
             if failure:
                 model_block = failure
-            if isinstance(exc, IssueInputError):
+            if isinstance(exc, (IssueInputError, GitHubSnapshotError)):
                 stage = str(exc)
             stage = github_block or failure or stage
             errors.append(

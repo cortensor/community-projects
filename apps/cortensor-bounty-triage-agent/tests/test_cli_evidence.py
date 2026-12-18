@@ -173,3 +173,32 @@ def test_github_quota_has_the_same_recovery_time_in_cli_and_dashboard(monkeypatc
     monkeypatch.setattr(web, "JOBS", {"fixture": {"logs": []}})
     web._run_job("fixture", "demo/repo", 8)
     assert web.JOBS["fixture"]["error"] == body["reason"]
+
+
+def test_growing_comment_page_stops_before_inference(monkeypatch, capsys):
+    import httpx
+
+    def growing(self, url, **kwargs):
+        request = httpx.Request("GET", url)
+        if "/comments?" not in url:
+            return httpx.Response(200, request=request, json={
+                "title": "Busy issue", "state": "open", "comments": 100,
+            })
+        assert url.endswith("page=1")
+        return httpx.Response(
+            200, request=request, json=[{"id": i} for i in range(100)],
+            headers={"Link": f'<{url[:-1]}2>; rel="next"'},
+        )
+
+    def unexpected_model():
+        pytest.fail("Incomplete GitHub evidence reached inference")
+
+    monkeypatch.setattr(httpx.Client, "get", growing)
+    monkeypatch.setattr(agent, "create_triage_agent", unexpected_model)
+    monkeypatch.setattr(sys, "argv", ["agent.py", "--repo", "demo/repo", "--issue", "8"])
+    with pytest.raises(SystemExit) as exc:
+        agent.main()
+    assert exc.value.code == 2
+    body = json.loads(capsys.readouterr().out)
+    assert set(body) == {"error", "reason"}
+    assert body["error"] == "GitHubSnapshotError" and "Retry" in body["reason"]

@@ -194,7 +194,7 @@ python web.py
 # Open http://127.0.0.1:8765
 ```
 
-On Windows PowerShell set the same environment variables with $env:OPENMINION_MODEL, $env:OPENMINION_BASE_URL and $env:OPENMINION_API_KEY. Start the dashboard from that shell. Model calls may incur charges. The dashboard listens on localhost. Paste a GitHub issue URL in the repository field to fill both inputs. Earlier snapshots show the latest saved action and a button to replay that decision offline. Run live triage to check for changes since the last capture. Compare recorded runs opens a separate page that rechecks the local evidence without making model calls. A GitHub error or incomplete comment page stops the run.
+On Windows PowerShell set the same environment variables with $env:OPENMINION_MODEL, $env:OPENMINION_BASE_URL and $env:OPENMINION_API_KEY. Start the dashboard from that shell. Model calls may incur charges. The dashboard listens on localhost. Paste a GitHub issue URL in the repository field to fill both inputs. Earlier snapshots show the latest saved action and a button to replay that decision offline. Run live triage to check for changes since the last capture. Compare recorded runs opens a separate page that rechecks the local evidence without making model calls. If the number of unique comments fetched differs from the initial count or GitHub advertises another page after the expected last page, triage stops before inference. The CLI reports `GitHubSnapshotError` with exit code 2. Retry with a fresh snapshot so a new claim is included.
 
 ## How to inspect a verdict
 

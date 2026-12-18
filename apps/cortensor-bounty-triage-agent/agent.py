@@ -61,6 +61,10 @@ def comment_signal(body: str) -> str | None:
     return None
 
 
+class GitHubSnapshotError(RuntimeError):
+    """The GitHub response cannot support a decision. Retry with a fresh snapshot."""
+
+
 class IssueInputError(ValueError):
     """An issue selection the user can correct before calling the model."""
 
@@ -98,11 +102,19 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
         total = data["comments"]
         if data.get("state") not in {"open", "closed"}:
             raise ValueError("Unknown GitHub issue state")
+        if type(total) is not int or total < 0:
+            raise GitHubSnapshotError("Invalid GitHub comment count. Retry this issue.")
         seen = set()
-        for page in range(1, (total + 99) // 100 + 1):
+        pages = (total + 99) // 100
+        for page in range(1, pages + 1):
             response = client.get(f"{comments_url}&page={page}", headers=headers)
             response.raise_for_status()
-            for c in response.json():
+            # A new page can appear after the issue count was read. Even if we
+            # collected exactly that count, a newer claim could be on the next page.
+            comments = response.json()
+            if not isinstance(comments, list) or (page == pages and "next" in response.links):
+                raise GitHubSnapshotError("GitHub comments changed or are incomplete. Retry this issue.")
+            for c in comments:
                 if c["id"] in seen:
                     continue
                 seen.add(c["id"])
@@ -123,7 +135,7 @@ def fetch_github_issue(repo: str, issue_number: int) -> dict:
                         )
 
         if len(seen) != total:
-            raise RuntimeError("GitHub comments changed or are incomplete. Retry this issue.")
+            raise GitHubSnapshotError("GitHub comments changed or are incomplete. Retry this issue.")
 
     return {
         "repo": repo,
@@ -500,8 +512,8 @@ def main() -> None:
     try:
         with redirect_stdout(sys.stderr):
             details = asyncio.run(run_triage_with_details(args.repo, args.issue))
-    except IssueInputError as exc:
-        print(json.dumps({"error": "IssueInputError", "reason": str(exc)}))
+    except (IssueInputError, GitHubSnapshotError) as exc:
+        print(json.dumps({"error": type(exc).__name__, "reason": str(exc)}))
         raise SystemExit(2) from None
     except httpx.HTTPStatusError as exc:
         reason = quota_notice(exc)
