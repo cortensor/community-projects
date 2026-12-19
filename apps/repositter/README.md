@@ -13,7 +13,7 @@ RepoSitter is a GitHub issue and pull request triage agent built on the OpenMini
 
 646 tests are collected. The offline evidence verifier passes 28/28. CI green, deploy green, and Pages green. The live probe suite passes 108/108.
 
-The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
+The hosted dashboard is live and is the default dashboard route. Classify configures Portal Gemma first server side and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake.
 
@@ -21,9 +21,9 @@ Quorum, maintainer chat and the closed loop are live on the hosted dashboard. Th
 
 RepoSitter scans open issues and pull requests in a target repository, classifies each new item with a typed `TriageReport`, records the decision in persistent memory so later runs skip or recall it, and proposes labels or comments only through an approval gate. It never writes to GitHub without human approval.
 
-Portal Gemma is the primary classify route. Cortensor Portal Gemma is tried first (gemma4, token limit 512, retrying at 1024 if needed), with typed classification and a disclosed fallback. On the hosted dashboard the Gemini hedge starts after 5 seconds.
+Portal Gemma is configured first server side for classify; Groq is not hosted, OpenRouter code is not configured on the hosted service, and no hosted Portal completion is claimed. Cortensor Portal Gemma is configured first (gemma4, token limit 512, retrying at 1024 if needed), with typed classification and a disclosed fallback. On the hosted dashboard the Gemini hedge starts after 5 seconds.
 
-Multi router quorum classify votes Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, records ties instead of silently overwriting them, and supports deadline mode. Maintainer chat has multi turn memory, answers from recorded decisions, compares views and adds correction notes to the quorum chat flow, and never executes a write.
+Multi router quorum classify votes the configured routes (hosted: Portal Gemma plus Gemini) independently and concurrently, preserves dissent, records ties instead of silently overwriting them, and supports deadline mode. Maintainer chat has multi turn memory, answers from recorded decisions, compares views and adds correction notes to the quorum chat flow, and never executes a write.
 
 The interactive dashboard is live on the hosted route by default. The hosted demo video is public at https://youtu.be/-1R9VBXWsZA
 
@@ -31,15 +31,15 @@ The interactive dashboard is live on the hosted route by default. The hosted dem
 
 1. Clone https://github.com/Godson-droid/repositter
 2. Install the pinned SDK from `requirements.txt`, which pins `openminion==0.1.27`.
-3. Copy `config/agents.example.json` into your local config and set your Portal key for the primary classify route. Keep the key local.
+3. Copy `config/agents.example.json` into your local config and set your Portal key for the configured-first classify route. Keep the key local.
 4. For judge setup with your own key or token, use the documented judge token route in `scripts/judge_setup.py` and JUDGE.md in the source repo.
 5. Configure GitHub read access, then run the documented triage flow.
 
 ## SDK workflow
 
-Scan is deterministic and skips anything already recorded in memory. Classify is Portal primary with typed output and a disclosed fallback. Record writes decisions to persistent memory with retry and read back verification. Propose holds writes with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes.
+Scan is deterministic and skips anything already recorded in memory. Classify configures Portal Gemma first server side with typed output and a disclosed fallback. Record writes decisions to persistent memory with retry and read back verification. Propose holds writes with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes.
 
-A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
+Current real write proof: one approved bug label landed on scratch issue 1 on 19 Dec 2026, separate from the historical November scratch label proof, read back from GitHub.
 
 ## Working example
 
