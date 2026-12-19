@@ -21,7 +21,7 @@ from agent import (
     run_triage_with_details,
 )
 from replay import read_evidence, replay
-from pr_references import fetch_timeline, apply_timeline
+from pr_references import fetch_timeline, apply_timeline, reference_status
 
 ROOT = Path(__file__).resolve().parent / "examples"
 ACTIONS = {
@@ -481,7 +481,7 @@ def main():
                 )
                 for ref in audit["references"]:
                     print(
-                        f"  {ref['state']} https://github.com/{row['repo']}/pull/{ref['number']}"
+                        f"  {reference_status(ref)} https://github.com/{row['repo']}/pull/{ref['number']}"
                     )
         for error in errors:
             print(

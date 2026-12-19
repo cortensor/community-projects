@@ -12,6 +12,13 @@ class Reference(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     number: int = Field(gt=0)
     state: Literal["open", "closed", "merged"]
+    draft: bool | None = None
+
+
+def reference_status(ref):
+    if ref["state"] == "open" and ref.get("draft") is True:
+        return "open draft"
+    return ref["state"]
 
 
 class Timeline(BaseModel):
@@ -71,7 +78,10 @@ def fetch_timeline(repo, number):
                     external.add((owner_repo.casefold(), int(raw)))
                     continue
                 state = "merged" if pr.get("merged_at") else issue.get("state")
-                ref = Reference(number=int(raw), state=state)
+                ref = Reference(
+                    number=int(raw), state=state,
+                    draft=issue.get("draft") if state == "open" else None,
+                )
                 if ref.number in local and local[ref.number] != ref:
                     raise ValueError("PR state changed during pagination")
                 local[ref.number] = ref
@@ -86,7 +96,7 @@ def fetch_timeline(repo, number):
         pages=page,
         external_pr_count=len(external),
         references=sorted(local.values(), key=lambda r: r.number),
-    ).model_dump(mode="json")
+    ).model_dump(mode="json", exclude_none=True)
 
 
 def apply_timeline(row, payload):
@@ -98,7 +108,7 @@ def apply_timeline(row, payload):
         raise ValueError("Timeline is for a different issue")
     if evidence.checked_at < datetime.fromisoformat(row["captured"]):
         raise ValueError("Timeline predates issue snapshot")
-    updated = {**row, "timeline": evidence.model_dump(mode="json")}
+    updated = {**row, "timeline": evidence.model_dump(mode="json", exclude_none=True)}
     if row["action"] == "Investigate" and any(
         ref.state in ("open", "merged") for ref in evidence.references
     ):

@@ -68,6 +68,30 @@ def test_cross_references_follow_pages_and_exclude_external_mentions(monkeypatch
     ]
 
 
+def test_draft_visible_without_overriding_model(monkeypatch):
+    from queue_view import render_queue
+
+    event = cross("org/repo", 42)
+    event["source"]["issue"]["draft"] = True
+    mock_pages(monkeypatch, [[event]])
+    references = refs.fetch_timeline("org/repo", 123)["references"]
+    assert references == [{"number": 42, "state": "open", "draft": True}]
+    data = case()
+    data["timeline"] = {**audit(), "references": references}
+    row = q.rank([data])[0]
+    assert row["action"] == "Coordinate" and row["verdict"] == "GO"
+    assert "PR #42 · open draft" in render_queue([row])
+
+
+def test_draft_transition_between_pages_needs_recheck(monkeypatch):
+    pages = [[cross("org/repo", 42)] for _ in range(2)]
+    for page, flag in zip(pages, [True, False]):
+        page[0]["source"]["issue"]["draft"] = flag
+    mock_pages(monkeypatch, pages)
+    with pytest.raises(ValueError, match="changed"):
+        refs.fetch_timeline("org/repo", 123)
+
+
 def test_page_budget_never_reports_empty_success(monkeypatch):
     mock_pages(monkeypatch, [[]] * 5, True)
     with pytest.raises(ValueError, match="Incomplete timeline"):

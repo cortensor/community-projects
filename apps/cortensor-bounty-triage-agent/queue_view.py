@@ -2,6 +2,7 @@
 
 from collections import Counter
 from html import escape
+from pr_references import reference_status
 from triage_queue import ACTIONS, ROOT, demo, rank
 
 
@@ -47,7 +48,7 @@ def render_queue(rows):
         if "timeline" in row:
             audit = row["timeline"]
             links = [
-                f'<a href="https://github.com/{escape(row["repo"])}/pull/{ref["number"]}">PR #{ref["number"]} · {escape(ref["state"])} ↗</a>'
+                f'<a href="https://github.com/{escape(row["repo"])}/pull/{ref["number"]}">PR #{ref["number"]} · {escape(reference_status(ref))} ↗</a>'
                 for ref in audit["references"]
             ]
             summary = " / ".join(links) or "No same-repository PR mention found"

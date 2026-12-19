@@ -717,7 +717,7 @@ python web.py   # Opens local dashboard at http://127.0.0.1:8765</pre>
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.style.color = '#7dd3fc';
-          link.textContent = `PR #${ref.number} · ${ref.state} ↗`;
+          link.textContent = `PR #${ref.number} · ${ref.state === 'open' && ref.draft === true ? 'open draft' : ref.state} ↗`;
           action.append(document.createElement('br'), link);
         }
       }
