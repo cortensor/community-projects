@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "guardian-minion"
+version = "0.1.0"
+description = "Inbox & calendar agent on the OpenMinion 0.1 Python SDK — Cortensor Hackathon #5"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "openminion==0.1.24",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+guardian-minion = "guardian_minion.__main__:main"
