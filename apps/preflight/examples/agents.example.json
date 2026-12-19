@@ -1,0 +1,27 @@
+{
+  "default_agent": "preflight",
+  "agents": {
+    "preflight": {
+      "name": "preflight",
+      "provider": "openai",
+      "provider_config_overrides": {
+        "api_key_env": "OPENAI_API_KEY",
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4.1-mini",
+        "timeout_seconds": 180,
+        "tool_call_strategy": "native"
+      },
+      "system_prompt": "You are Preflight, a concise submission-readiness reviewer.",
+      "default_channel": "console"
+    }
+  },
+  "providers": {
+    "openai": {
+      "api_key_env": "OPENAI_API_KEY",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4.1-mini",
+      "tool_call_strategy": "native"
+    }
+  },
+  "enabled_channels": ["console"]
+}
