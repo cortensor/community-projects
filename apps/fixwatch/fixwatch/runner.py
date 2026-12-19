@@ -222,6 +222,15 @@ def check_env(tmp: str) -> dict:
     return env
 
 
+# Windows only. It will not delete a file that is still open, so `with TemporaryDirectory()` around an open sqlite file ends a
+# finished check with PermissionError (exit 1 after FIXED:). And output to a file is cp1252 there, so printing "→" crashes.
+WINDOWS_START = """import runpy, sys, tempfile
+tempfile.TemporaryDirectory.__init__.__defaults__ = (None, None, None, True)
+for s in (sys.stdout, sys.stderr): s.reconfigure(encoding="utf-8", errors="backslashreplace")
+del sys.argv[0]
+runpy.run_path(sys.argv[0], run_name="__main__")"""
+
+
 def _kill_tree(p: subprocess.Popen) -> None:
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
@@ -252,7 +261,8 @@ def run_once(script: Path, version: str, timeout: int = 300, shown: str | None =
         # The capture files live in the temp root, not in the check's cwd where it could list or clean them.
         with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as fo, \
                 tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as fe:
-            p = subprocess.Popen([str(py), "-I", str(script.resolve())], cwd=tmp, env=check_env(tmp),
+            start = ["-c", WINDOWS_START] if os.name == "nt" else []
+            p = subprocess.Popen([str(py), "-I", *start, str(script.resolve())], cwd=tmp, env=check_env(tmp),
                                  stdout=fo, stderr=fe, start_new_session=os.name != "nt")
             try:
                 rc = p.wait(timeout=timeout)

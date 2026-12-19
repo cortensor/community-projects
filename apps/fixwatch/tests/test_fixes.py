@@ -162,6 +162,15 @@ def test_scrub_removes_home_and_temp_paths(tmp_path):
     assert str(tmp_path) not in text and home not in text and text.startswith("<tmp>/x.py")
 
 
+def test_check_with_an_open_file_in_a_temp_dir_and_an_arrow_finishes_on_windows_too(tmp_path, monkeypatch):  # 766
+    monkeypatch.setattr(runner, "ensure_env", lambda v: Path(sys.executable))
+    s = tmp_path / "c.py"
+    s.write_text("import sys, tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as d:\n"
+                 "    f = open(Path(d) / 'x.db', 'w')\n    print('FIXED: a \u2192 b', sys.argv == [__file__], __name__)\n    sys.exit(0)\n", encoding="utf-8")
+    r = runner.run_once(s, "0.1.27", timeout=30)
+    assert classify(r) == "FIXED" and r.stdout_tail.strip() == "FIXED: a \u2192 b True __main__", r.stderr_tail
+
+
 def test_finished_check_with_orphan_child_keeps_its_output(tmp_path, monkeypatch):  # M1
     monkeypatch.setattr(runner, "ensure_env", lambda v: Path(sys.executable))
     s = tmp_path / "c.py"
