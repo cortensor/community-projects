@@ -1,6 +1,6 @@
 # BERTH release notes
 
-## v1.0.0 — Cortensor Hackathon #5 scope
+## v0.1.0 — Cortensor Hackathon #5 scope
 
 - Published a credential-free showcase for inspecting execution outcomes and uncertain provider usage.
 - Verified one saved OpenMinion 0.1.27 / Cortensor `oss-20b` run with a registered read-only tool, typed validation, deterministic acceptance checks, provider-reported usage, and an offline-verifiable signed receipt.
