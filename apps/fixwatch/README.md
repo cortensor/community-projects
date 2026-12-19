@@ -57,15 +57,7 @@ At first no agent run could finish there. Four things stopped it, and you'll mee
 | The SDK never resends a failed Portal call | The relay sends it again |
 | The SDK drops its session after 60 s, but calls took up to 290 s | [`lease.py`](fixwatch/lease.py) holds the session for longer |
 
-```mermaid
-flowchart LR
-    A["Your OpenMinion app"] --> R["portal/relay.py<br>retries, plain JSON, a log"]
-    R --> P["Cortensor Portal<br>oss-20b"]
-    P --> R --> A
-    A --> C{"Plain code<br>compares the answer<br>with the stored result"}
-    C -->|match| Y["ACCEPTED"]
-    C -->|no match| N["REJECTED"]
-```
+<img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/relay.png" alt="Your OpenMinion app talks to portal/relay.py, which talks to the Cortensor Portal. Plain code then accepts or rejects the answer" width="100%">
 
 The relay works for any OpenMinion app. [`portal/README.md`](portal/README.md) has the steps, every run and every reply, the failed ones included.
 
@@ -91,17 +83,18 @@ Every bug in the next picture was reported by a user of another package. The che
 
 On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer and gate together, on issues no agent had seen before. The model was OpenAI `gpt-4.1-mini`. We wrote a check by hand for each issue, scanned every release with it, and [committed the answers](https://github.com/Dakshhhhh-ops/fixwatch/commit/fa09c4b) before the first agent run.
 
-| Issue | Full runs | Accepted | Accepted script agrees with the hand-written check on every release | Releases |
-|---|---|---|---|---|
-| sqlparse [#826](https://github.com/andialbrecht/sqlparse/issues/826) | 1 | 1 of 1 | 1 of 1 | 8 |
-| pyparsing [#618](https://github.com/pyparsing/pyparsing/issues/618) | 1 | 1 of 1 | 1 of 1 | 16 |
-| cachetools [#451](https://github.com/tkem/cachetools/issues/451) | 1 | 1 of 1 | 1 of 1 | 45 |
-| click [#2897](https://github.com/pallets/click/issues/2897) | 1 | 1 of 1 | 1 of 1 | 13 |
-| Markdown [#1590](https://github.com/Python-Markdown/markdown/issues/1590) | 1 | 1 of 1 | 1 of 1 | 13 |
-| packaging [#1500](https://github.com/pypa/packaging/issues/1500) | 1 | 1 of 1 | 1 of 1 | 9 |
-| more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 1 | 1 of 1 | 1 of 1 | 7 |
+| Issue | Runs accepted | Releases where it gives the same answer as our own check |
+|---|---|---|
+| sqlparse [#826](https://github.com/andialbrecht/sqlparse/issues/826) | 1 of 1 | 8 of 8 |
+| pyparsing [#618](https://github.com/pyparsing/pyparsing/issues/618) | 1 of 1 | 16 of 16 |
+| cachetools [#451](https://github.com/tkem/cachetools/issues/451) | 1 of 1 | 45 of 45 |
+| click [#2897](https://github.com/pallets/click/issues/2897) | 1 of 1 | 13 of 13 |
+| Markdown [#1590](https://github.com/Python-Markdown/markdown/issues/1590) | 1 of 1 | 13 of 13 |
+| packaging [#1500](https://github.com/pypa/packaging/issues/1500) | 1 of 1 | 9 of 9 |
+| more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 1 of 1 | 7 of 7 |
+| typeguard [#550](https://github.com/agronholm/typeguard/issues/550) | 1 of 1 | 10 of 11 |
 
-Seven issues so far, 7 runs, 7 accepted. 7 of the 7 accepted scripts gave the same answer as ours on every release. A run takes one or two minutes and costs one to three cents. [`measure/issues.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.jsonl) has every script, quote and attempt, and [`measure/issues.py`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.py) says how the issues were picked.
+8 of 8 runs were accepted, and the scripts agree with ours on 121 of 122 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed. A run takes one to three minutes and costs one to five cents. [`measure/issues.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.jsonl) has every script, quote and attempt, and [`measure/issues.py`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.py) says how the issues were picked.
 
 Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 
@@ -134,7 +127,7 @@ Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 
 - On Cortensor, only `ask --issue` has finished. The agents that read, write and review ran on `gpt-4.1-mini`. Moving them to the Portal is the next step.
 - The Portal's models were often full on the morning of 19 December, so `ask --package` has no accepted answer there yet.
-- The seven issues above are clear reports with code to reproduce the bug, and the fix is in a release. Vague reports will do worse, and the agents can't prove a bug that is still open in the newest release. `scan` can.
+- The eight issues above are clear reports with code to reproduce the bug, and the fix is in a release. Vague reports will do worse, and the agents can't prove a bug that is still open in the newest release. `scan` can.
 - FIXED means the accepted fix works on that release. It doesn't mean the issue is ready to close.
 - Check scripts come from public issue text and run as your user. The approval prompt is not a sandbox, so read a script before you allow it.
 
@@ -413,7 +406,7 @@ To run it, use a profile with `runtime.memory_enabled` true and `self_improvemen
 - Some checks call private functions or stub a dependency. If a later release renames those, the check gives "could not run", not BUG.
 - The committed results come from Linux. On Windows we ran all 57 checks on two releases each, the last one with the bug and the newest, and all 114 runs agreed. The releases in between were not run there.
 - The gate tests two versions, so an agent's check can still be wrong on one in between. The matrix and `agree` catch that for OpenMinion.
-- The agent samples are still small: 5 OpenMinion issues, 11 issues in other packages and 12 reviewed scripts.
+- The agent samples are still small: 5 OpenMinion issues, 12 issues in other packages and 12 reviewed scripts.
 - `checks_closed/` cells are single runs, not 3.
 
 </details>
