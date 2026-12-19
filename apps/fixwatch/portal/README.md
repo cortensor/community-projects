@@ -29,7 +29,7 @@ Every run recorded with the relay and the longer lease in place, in order. 4 of 
 | [05](runs/ask_384_oss-20b_05.json) | `oss-20b` | 4 | 336.5 s | ACCEPTED |
 | [06](runs/ask_384_oss-20b_06.json) | `oss-20b` | 4 | 394.3 s | ACCEPTED |
 
-In run 02 (the one in the demo video) the model answered: `- #384: first wheel 0.1.12; accepted fix #405; BUG on 0.1.10 to 0.1.11`.
+In run 02 (the one in the [demo video](https://youtu.be/zYlQN0CZZmk)) the model answered: `- #384: first wheel 0.1.12; accepted fix #405; BUG on 0.1.10 to 0.1.11`.
 <!-- /runs -->
 
 The model's answer counts only if plain code finds every version and PR number in it in the stored result. `portal/runs/calls.jsonl` has one line per Portal call: time, model, HTTP status, seconds, response id, token counts and the reply. It holds no key and no prompt.
