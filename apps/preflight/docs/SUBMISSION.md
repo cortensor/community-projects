@@ -7,7 +7,7 @@
 - **Sample report:** https://github.com/qkrrkdhzdl-arch/preflight-openminion/blob/main/examples/sample-report.md
 - **Building Blocks Tested:** [`../BUILDING_BLOCKS_TESTED.md`](../BUILDING_BLOCKS_TESTED.md)
 - **What We Learned:** [`../WHAT_WE_LEARNED.md`](../WHAT_WE_LEARNED.md)
-- **DoraHacks Build:** submitted from the same account (`@gaonpark`) on 2026-12-19
+- **DoraHacks Build:** https://dorahacks.io/build/55447 (submitted 2026-12-19 from `@gaonpark`, status: under review)
 
 ## What it does
 
