@@ -1,0 +1,25 @@
+{
+  "note": "Sanitized summary of the 7 outgoing LLM HTTP requests in one `openminion run` turn, captured with OPENMINION_TRACE_REQUESTS=1. Messages, prompts and tool schemas are omitted; only request parameter keys are summarized. Measured 2026-12-18 on OpenMinion 0.1.27, Python 3.12, Linux.",
+  "command": "OPENMINION_TRACE_REQUESTS=1 OPENMINION_TRACE_REQUESTS_DIR=<trace-dir> openminion --home-root <home> run --runtime-source inproc --no-progress --json \"List the files in /workspace/repos using your file.list_dir tool, then reply with the count.\"",
+  "config": {
+    "agent": "openminion",
+    "provider": "openai",
+    "model": "subq-savant-1.4",
+    "base_url": "https://api.subq.ai/v1",
+    "connection": "agents.openminion.model_connections.custom-openai-compatible",
+    "provider_config_overrides.temperature": 0.2,
+    "note": "The connection entry carried provider_config_overrides.temperature: 0.2, matching the default providers.openai.temperature of 0.2. The command did not explicitly select a connection. All seven requests omitted temperature, so the trace cannot establish which configuration layer would have supplied the value."
+  },
+  "turn_result": {
+    "ok": true
+  },
+  "requests": [
+    {"step": "step01-call01", "purpose": "reflect", "model": "subq-savant-1.4", "tool_choice": {"type": "function", "function": {"name": "submit_output"}}, "temperature_field_present": false},
+    {"step": "step02-call02", "purpose": "entry", "model": "subq-savant-1.4", "tool_choice": "auto", "temperature_field_present": false},
+    {"step": "step03-call03", "purpose": "act", "model": "subq-savant-1.4", "tool_choice": "auto", "temperature_field_present": false},
+    {"step": "step04-call04", "purpose": "act", "model": "subq-savant-1.4", "tool_choice": "auto", "temperature_field_present": false},
+    {"step": "step05-call05", "purpose": "act", "model": "subq-savant-1.4", "tool_choice": "auto", "temperature_field_present": false},
+    {"step": "step06-call06", "purpose": "act", "model": "subq-savant-1.4", "tool_choice": {"type": "function", "function": {"name": "submit_output"}}, "temperature_field_present": false},
+    {"step": "step07-call07", "purpose": "judge", "model": "subq-savant-1.4", "tool_choice": {"type": "function", "function": {"name": "submit_output"}}, "temperature_field_present": false}
+  ]
+}

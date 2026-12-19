@@ -1,0 +1,23 @@
+version: 1
+llmctl:
+  default_provider: openai
+  default_model: subq-savant-1.4
+  retries:  # Record provider failures without retries for a predictable demo.
+    max_retries: 0
+    backoff_ms: 1
+  generation_defaults:
+    temperature: 0.2  # OpenMinion default, rejected by Savant
+providers:
+  openai:
+    api_key_env: OPENAI_COMPATIBLE_API_KEY
+    base_url: https://api.subq.ai/v1
+    model: subq-savant-1.4
+    provider_identity:
+      transport_adapter: openai_chat
+      wire_protocol_family: openai_chat_completions
+      service_vendor: unknown
+      model_family: unknown
+agents:
+  openminion:
+    default_provider: openai
+    default_model: subq-savant-1.4
