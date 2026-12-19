@@ -5,7 +5,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 19, 2026.
 1. Repository: https://github.com/Godson-droid/repositter
 2. Hosted dashboard, the default route: https://repositter-classify.onrender.com
 3. Pages dashboard: https://godson-droid.github.io/repositter/
-4. Hosted demo video: https://youtu.be/-1R9VBXWsZA
+4. Hosted demo video: https://youtu.be/sZb9w1C5e04
 5. DoraHacks BUIDL 51339: https://dorahacks.io/build/51339
 6. Community PR 224: https://github.com/cortensor/community-projects/pull/224
 7. SDK: `openminion==0.1.27`
@@ -36,7 +36,7 @@ Upstream: issue 1230 narrowing is on hold for the maintainer. Issue 805 remains 
 
 646 tests are collected. Visuals are in `docs/assets` in the main repo (proof at a glance, findings matrix, closed loop, hosted classify hedge; index https://github.com/Godson-droid/repositter/blob/main/docs/VISUALS.md) and shown on DoraHacks BUIDL 51339. Market and proposed pricing are in https://github.com/Godson-droid/repositter/blob/main/docs/MARKET_AND_PRICING.md (proposed pricing, not claimed revenue). Portal fallback is disclosed when the subagent route produces a report, and a question guard is included, along with silent no-op and secret hardening.
 
-Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages dashboards read back 646 tests, v6 completed 33 of 56 with 23 errors counted wrong, current video https://youtu.be/-1R9VBXWsZA. Quorum grace 15 seconds is live inside the 90 second ceiling; live quorum 200 in 15.933 seconds, closed loop 200 in 15.899 seconds, pending Portal recorded grace exceeded, not success or dissent. Review deductions closed and unclosable: https://github.com/Godson-droid/repositter/blob/main/docs/REVIEW_DEDUCTIONS_CLOSURE.md Zero external users, revenue and stars stated plainly.
+Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages dashboards read back 646 tests, v6 completed 33 of 56 with 23 errors counted wrong, current video https://youtu.be/sZb9w1C5e04. Quorum grace 15 seconds is live inside the 90 second ceiling; live quorum 200 in 15.933 seconds, closed loop 200 in 15.899 seconds, pending Portal recorded grace exceeded, not success or dissent. Review deductions closed and unclosable: https://github.com/Godson-droid/repositter/blob/main/docs/REVIEW_DEDUCTIONS_CLOSURE.md Zero external users, revenue and stars stated plainly.
 
 
 V13 guard confirmation, preregistered before fetch, ran 160 fresh rows across 16 repositories with no organisation overlap: current v10 with the question intent guard scored 89 of 160 (55.6 percent) against legacy guard off 86 of 160, prior default 83 of 160 and keyword 82 of 160. Question hits held at 11 of 20 while question false positives fell from 22 to 17, paired discordant 3 to 0, so the preregistered decision rule confirms the guard. Absolute accuracy stays modest and feature recall is 41.8 percent, stated plainly. Current count is 646 tests. Findings are 1 confirmed merged, 5 filed upstream, 14 self reported and 2 historical; F1 is a duplicate, issue 1157. No hosted Portal success is claimed.
