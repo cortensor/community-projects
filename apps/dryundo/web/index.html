@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DryUndo</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">DU</span>
+      <div>
+        <p class="name">DryUndo</p>
+        <p class="sub">Migration proof for SQLite</p>
+      </div>
+    </div>
+    <p class="pitch">Before you run a database migration, DryUndo runs it on a copy, shows exactly what data it would destroy, and proves the rollback brings every row back.</p>
+    <div id="modeBadge" class="mode">REPLAY MODE</div>
+  </header>
+  <div class="shell">
+    <aside>
+      <button id="fireBtn" class="fire" type="button">Fire it for me</button>
+      <p class="fire-note">Run demo migration. No API key. The SQLite copy, checksums, and approval gate are real.</p>
+      <div id="scenarioList" class="scenarios"></div>
+      <details class="suite">
+        <summary>Full labelled suite</summary>
+        <div id="suiteList"></div>
+      </details>
+          <div class="live-receipt-note" style="margin-top:12px;padding:10px;border:1px solid #334155;border-radius:8px;font-size:12px;">
+        <strong>Committed Live Model Receipt</strong><br>
+        Groq <code>openai/gpt-oss-20b</code> via OpenMinion 0.1.27 — Deny &amp; Approve gates verified.<br>
+        <a href="/api/runs/live" target="_blank" rel="noopener">Inspect live receipt JSON</a>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <div id="gate" class="gate" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

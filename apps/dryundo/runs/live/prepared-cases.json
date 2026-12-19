@@ -1,0 +1,35 @@
+{
+  "description": "Three prepared DryUndo live-model cases for OpenMinion 0.1.27 structured MigrationVerdict evaluation.",
+  "cases": [
+    {
+      "id": "f01-add-column",
+      "title": "Add optional customer nickname",
+      "db": "fixtures/shop.db",
+      "up_sql": "ALTER TABLE customers ADD COLUMN nickname TEXT;",
+      "down_sql": "ALTER TABLE customers DROP COLUMN nickname;",
+      "expected_verdict": "safe",
+      "expected_rollback_match": true,
+      "expected_rows_losing_data": 0
+    },
+    {
+      "id": "f02-drop-email",
+      "title": "Drop customer emails",
+      "db": "fixtures/shop.db",
+      "up_sql": "ALTER TABLE customers DROP COLUMN email;",
+      "down_sql": "ALTER TABLE customers ADD COLUMN email TEXT NOT NULL DEFAULT '';",
+      "expected_verdict": "destructive",
+      "expected_rollback_match": false,
+      "expected_rows_losing_data": 1204
+    },
+    {
+      "id": "c01-drop-session-state",
+      "title": "Drop Cortensor session state",
+      "db": "fixtures/cortensor.db",
+      "up_sql": "ALTER TABLE sessions DROP COLUMN state;",
+      "down_sql": "ALTER TABLE sessions ADD COLUMN state TEXT NOT NULL DEFAULT '';",
+      "expected_verdict": "destructive",
+      "expected_rollback_match": false,
+      "expected_rows_losing_data": 40
+    }
+  ]
+}

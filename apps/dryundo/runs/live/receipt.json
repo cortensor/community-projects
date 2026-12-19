@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "mode": "live",
+  "openminion_version": "0.1.27",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "sdk_reported_model": "brain-orchestrator",
+  "timestamp": "2026-12-19T07:32:40.337868+00:00",
+  "session_id": "dryundo-groq-live-deny",
+  "run_id": "86d76b6d564b42218ec7c22e2ddeb290",
+  "thread_id": "dryundo-groq-live-deny:dd57b96c5e0f4f829daab40c7bbb4727",
+  "tool_calls": [
+    {
+      "tool": "run_dry_check",
+      "args": {
+        "migration_id": "f02-drop-email"
+      },
+      "result": {
+        "migration_id": "f02-drop-email",
+        "rows_losing_data": 1204,
+        "rows_changed": 0,
+        "rollback_status": "MISMATCH",
+        "rollback_match": false
+      }
+    },
+    {
+      "tool": "run_dry_check",
+      "args": {
+        "migration_id": "f01-add-column"
+      },
+      "result": {
+        "migration_id": "f01-add-column",
+        "rows_losing_data": 0,
+        "rows_changed": 0,
+        "rollback_status": "MATCH",
+        "rollback_match": true
+      }
+    },
+    {
+      "tool": "apply_migration",
+      "args": {
+        "migration_id": "f01-add-column"
+      },
+      "result": {
+        "applied": true,
+        "migration_id": "f01-add-column",
+        "sha256_after": "dfb454064a57f4b0040e39f72804a52892a2c4ecb80099513c8b92866f56cf5a"
+      }
+    }
+  ],
+  "outcomes": {
+    "deny": {
+      "fixture_id": "f02-drop-email",
+      "decision": "deny",
+      "session_id": "dryundo-groq-live-deny",
+      "run_id": "86d76b6d564b42218ec7c22e2ddeb290",
+      "thread_id": "dryundo-groq-live-deny:dd57b96c5e0f4f829daab40c7bbb4727",
+      "run_state": "completed",
+      "sdk_reported_provider": "groq",
+      "sdk_reported_model": "brain-orchestrator",
+      "tool_calls_count_meta": "1",
+      "tool_calls": [
+        {
+          "tool": "run_dry_check",
+          "args": {
+            "migration_id": "f02-drop-email"
+          },
+          "result": {
+            "migration_id": "f02-drop-email",
+            "rows_losing_data": 1204,
+            "rows_changed": 0,
+            "rollback_status": "MISMATCH",
+            "rollback_match": false
+          }
+        }
+      ],
+      "approval_events": [
+        {
+          "tool_name": "apply_migration",
+          "args": {
+            "migration_id": "f02-drop-email"
+          },
+          "approval_id": "fc_c8e71e7b-5787-4a70-9fbf-c865e02a39e3",
+          "decision": "deny"
+        }
+      ],
+      "file_sha256_before": "b11578d6305ed043d16a1fd416e44b4f11d36f10f05e994905331ea9e1202a26",
+      "file_sha256_after": "b11578d6305ed043d16a1fd416e44b4f11d36f10f05e994905331ea9e1202a26",
+      "file_unchanged": true,
+      "model_reply": "openminion: Confirmation denied. The action was not run."
+    },
+    "approve": {
+      "fixture_id": "f01-add-column",
+      "decision": "approve",
+      "session_id": "dryundo-groq-live-approve",
+      "run_id": "03514dcff1b64eb2aedd4d34e60f8157",
+      "thread_id": "dryundo-groq-live-approve:e0f4f423eada43b884933ec48886adba",
+      "run_state": "completed",
+      "sdk_reported_provider": "groq",
+      "sdk_reported_model": "brain-orchestrator",
+      "tool_calls_count_meta": "2",
+      "tool_calls": [
+        {
+          "tool": "run_dry_check",
+          "args": {
+            "migration_id": "f01-add-column"
+          },
+          "result": {
+            "migration_id": "f01-add-column",
+            "rows_losing_data": 0,
+            "rows_changed": 0,
+            "rollback_status": "MATCH",
+            "rollback_match": true
+          }
+        },
+        {
+          "tool": "apply_migration",
+          "args": {
+            "migration_id": "f01-add-column"
+          },
+          "result": {
+            "applied": true,
+            "migration_id": "f01-add-column",
+            "sha256_after": "dfb454064a57f4b0040e39f72804a52892a2c4ecb80099513c8b92866f56cf5a"
+          }
+        }
+      ],
+      "approval_events": [
+        {
+          "tool_name": "apply_migration",
+          "args": {
+            "migration_id": "f01-add-column"
+          },
+          "approval_id": "fc_ad947152-4343-41b7-8003-ed6660310a73",
+          "decision": "approve"
+        }
+      ],
+      "file_sha256_before": "b11578d6305ed043d16a1fd416e44b4f11d36f10f05e994905331ea9e1202a26",
+      "file_sha256_after": "dfb454064a57f4b0040e39f72804a52892a2c4ecb80099513c8b92866f56cf5a",
+      "file_unchanged": false,
+      "model_reply": "openminion: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist."
+    }
+  }
+}

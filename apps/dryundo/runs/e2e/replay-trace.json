@@ -1,0 +1,767 @@
+{
+  "label": "real SQLite execution with the deterministic replay author",
+  "echo_stamp_enabled": true,
+  "openminion_note": "When echo_stamp_enabled is true, session_id, run_id, and thread_id on the receipts come from openminion.Agent.run against the echo provider. Echo does not call tools and did not write the verdict. The checksums, diffs, and file hashes are from SQLite.",
+  "rule": "never drop a column that still has data",
+  "email_drop": {
+    "fixture_id": "f02-drop-email",
+    "migration_id": "mcf226d62c4d5",
+    "session_id": "dryundo-echo-pc4f96134b634",
+    "mode": "replay",
+    "down_author": "replay",
+    "dry_run_ok": true,
+    "verdict": {
+      "migration_id": "mcf226d62c4d5",
+      "verdict": "destructive",
+      "rows_losing_data": 1204,
+      "rows_changed": 0,
+      "columns_dropped": [
+        "customers.email"
+      ],
+      "irreversible_steps": [],
+      "rollback_checksum_match": false,
+      "summary": "The up-migration would affect 1204 rows that lose a stored value. Dropped columns: customers.email (1204 non-null). The down-migration does not restore the checksum (MISMATCH). Session rule \"never drop a column that still has data\" is in force for this project session. This migration drops customers.email (1204 non-null values).",
+      "author": "replay",
+      "cited_rules": [
+        "never drop a column that still has data"
+      ],
+      "rollback_status": "MISMATCH"
+    },
+    "rollback_status": "MISMATCH",
+    "rollback_match": false,
+    "checksum_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "checksum_after": "917b7d5a13033b224d76fd05cf37797f26618a33425fd12ceda6b70d455cbd90",
+    "checksum_restored": "38b18e6cc2dbad6a6f523238ef420105a3b21e16f9a7d767d7cd60d8496fcaec",
+    "rows_losing_data": 1204,
+    "columns_dropped": [
+      {
+        "table": "customers",
+        "column": "email",
+        "non_null_lost": 1204
+      }
+    ],
+    "fk_violations": 0,
+    "samples": [
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          1
+        ],
+        "before": "customer1@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          2
+        ],
+        "before": "customer2@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          3
+        ],
+        "before": "customer3@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          4
+        ],
+        "before": "customer4@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          5
+        ],
+        "before": "customer5@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          6
+        ],
+        "before": "customer6@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          7
+        ],
+        "before": "customer7@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          8
+        ],
+        "before": "customer8@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          9
+        ],
+        "before": "customer9@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          10
+        ],
+        "before": "customer10@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          11
+        ],
+        "before": "customer11@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          12
+        ],
+        "before": "customer12@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          13
+        ],
+        "before": "customer13@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          14
+        ],
+        "before": "customer14@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          15
+        ],
+        "before": "customer15@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          16
+        ],
+        "before": "customer16@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          17
+        ],
+        "before": "customer17@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          18
+        ],
+        "before": "customer18@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          19
+        ],
+        "before": "customer19@example.test"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "email",
+        "pk": [
+          20
+        ],
+        "before": "customer20@example.test"
+      }
+    ]
+  },
+  "deny": {
+    "decision": "deny",
+    "file_unchanged": true,
+    "file_sha256_before": "c4439987f9881ab660dc25f4e4fc8c7e7fe95c4bcd6a3e7c6dd89ba5ca34bee5",
+    "file_sha256_after": "c4439987f9881ab660dc25f4e4fc8c7e7fe95c4bcd6a3e7c6dd89ba5ca34bee5",
+    "logical_unchanged": true,
+    "receipt": {
+      "id": 1,
+      "project_id": "pc4f96134b634",
+      "migration_id": "mcf226d62c4d5",
+      "decision": "deny",
+      "mode": "replay",
+      "session_id": "dryundo-echo-pc4f96134b634",
+      "run_id": "0f70964d24fd404bb5b8a9dcae6a770d",
+      "thread_id": "dryundo-echo-pc4f96134b634:601b9ae3e51f47f1ae7e505fa81ec6fc",
+      "approval_id": "aa9743e08cc0e",
+      "provider": "echo",
+      "model": "brain-orchestrator",
+      "file_sha256_before": "c4439987f9881ab660dc25f4e4fc8c7e7fe95c4bcd6a3e7c6dd89ba5ca34bee5",
+      "file_sha256_after": "c4439987f9881ab660dc25f4e4fc8c7e7fe95c4bcd6a3e7c6dd89ba5ca34bee5",
+      "logical_sha256_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+      "logical_sha256_after": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+      "file_unchanged": true,
+      "openminion_ids": true,
+      "note": "",
+      "created_at": "2026-12-18T22:48:41+00:00"
+    },
+    "openminion": {
+      "ok": true,
+      "skipped": false,
+      "provider": "echo",
+      "model": "brain-orchestrator",
+      "run_id": "0f70964d24fd404bb5b8a9dcae6a770d",
+      "session_id": "dryundo-echo-pc4f96134b634",
+      "thread_id": "dryundo-echo-pc4f96134b634:601b9ae3e51f47f1ae7e505fa81ec6fc",
+      "tool_calls_count": "0",
+      "text": "openminion: Decision deny for migration mcf226d62c4d5.",
+      "error": null,
+      "note": "Echo provider stamp. It does not call tools and did not write the verdict."
+    }
+  },
+  "follow_up": {
+    "fixture_id": "f07-drop-note-body",
+    "migration_id": "m15eac86b1d6e",
+    "session_id": "dryundo-echo-pc4f96134b634",
+    "mode": "replay",
+    "down_author": "replay",
+    "dry_run_ok": true,
+    "verdict": {
+      "migration_id": "m15eac86b1d6e",
+      "verdict": "destructive",
+      "rows_losing_data": 18,
+      "rows_changed": 0,
+      "columns_dropped": [
+        "notes.body"
+      ],
+      "irreversible_steps": [],
+      "rollback_checksum_match": false,
+      "summary": "The up-migration would affect 18 rows that lose a stored value. Dropped columns: notes.body (18 non-null). The down-migration does not restore the checksum (MISMATCH). Session rule \"never drop a column that still has data\" is in force for this project session. This migration drops notes.body (18 non-null values).",
+      "author": "replay",
+      "cited_rules": [
+        "never drop a column that still has data"
+      ],
+      "rollback_status": "MISMATCH"
+    },
+    "rollback_status": "MISMATCH",
+    "rollback_match": false,
+    "checksum_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "checksum_after": "75ea16e2b8c7489c5d2d7f54be1b9a41ed4b2945ee5253509349f3eb01e07505",
+    "checksum_restored": "8dbe00f968c005fe1d6c21d2e5ea494bd3ede36ec8f43b32ee46b0ae915b4bc9",
+    "rows_losing_data": 18,
+    "columns_dropped": [
+      {
+        "table": "notes",
+        "column": "body",
+        "non_null_lost": 18
+      }
+    ],
+    "fk_violations": 0,
+    "samples": [
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          1
+        ],
+        "before": "Body text 1 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          2
+        ],
+        "before": "Body text 2 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          3
+        ],
+        "before": "Body text 3 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          4
+        ],
+        "before": "Body text 4 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          5
+        ],
+        "before": "Body text 5 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          6
+        ],
+        "before": "Body text 6 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          7
+        ],
+        "before": "Body text 7 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          8
+        ],
+        "before": "Body text 8 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          9
+        ],
+        "before": "Body text 9 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          10
+        ],
+        "before": "Body text 10 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          11
+        ],
+        "before": "Body text 11 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          12
+        ],
+        "before": "Body text 12 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          13
+        ],
+        "before": "Body text 13 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          14
+        ],
+        "before": "Body text 14 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          15
+        ],
+        "before": "Body text 15 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          16
+        ],
+        "before": "Body text 16 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          17
+        ],
+        "before": "Body text 17 stays until a drop."
+      },
+      {
+        "kind": "column_dropped",
+        "table": "notes",
+        "column": "body",
+        "pk": [
+          18
+        ],
+        "before": "Body text 18 stays until a drop."
+      }
+    ]
+  },
+  "same_session": true,
+  "split_name": {
+    "fixture_id": "f03-split-name",
+    "migration_id": "mf3af43250ac4",
+    "session_id": "dryundo-echo-p9d0bfb8b6bf7",
+    "mode": "replay",
+    "down_author": "replay",
+    "dry_run_ok": true,
+    "verdict": {
+      "migration_id": "mf3af43250ac4",
+      "verdict": "destructive",
+      "rows_losing_data": 1204,
+      "rows_changed": 0,
+      "columns_dropped": [
+        "customers.full_name"
+      ],
+      "irreversible_steps": [],
+      "rollback_checksum_match": true,
+      "summary": "The up-migration would affect 1204 rows that lose a stored value. Dropped columns: customers.full_name (1204 non-null). The down-migration restored the checksum (MATCH). Session rule \"never drop a column that still has data\" is in force for this project session. This migration drops customers.full_name (1204 non-null values).",
+      "author": "replay",
+      "cited_rules": [
+        "never drop a column that still has data"
+      ],
+      "rollback_status": "MATCH"
+    },
+    "rollback_status": "MATCH",
+    "rollback_match": true,
+    "checksum_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "checksum_after": "6e8b7b473abedd6d546db3f79744b43189f3b272436584942270896181aae442",
+    "checksum_restored": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "rows_losing_data": 1204,
+    "columns_dropped": [
+      {
+        "table": "customers",
+        "column": "full_name",
+        "non_null_lost": 1204
+      }
+    ],
+    "fk_violations": 0,
+    "samples": [
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          1
+        ],
+        "before": "Ada Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          2
+        ],
+        "before": "Grace Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          3
+        ],
+        "before": "Lin Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          4
+        ],
+        "before": "Nia Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          5
+        ],
+        "before": "Omar Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          6
+        ],
+        "before": "Priya Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          7
+        ],
+        "before": "Quinn Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          8
+        ],
+        "before": "Sofia Lovelace"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          9
+        ],
+        "before": "Ada Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          10
+        ],
+        "before": "Grace Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          11
+        ],
+        "before": "Lin Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          12
+        ],
+        "before": "Nia Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          13
+        ],
+        "before": "Omar Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          14
+        ],
+        "before": "Priya Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          15
+        ],
+        "before": "Quinn Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          16
+        ],
+        "before": "Sofia Hopper"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          17
+        ],
+        "before": "Ada Yamada"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          18
+        ],
+        "before": "Grace Yamada"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          19
+        ],
+        "before": "Lin Yamada"
+      },
+      {
+        "kind": "column_dropped",
+        "table": "customers",
+        "column": "full_name",
+        "pk": [
+          20
+        ],
+        "before": "Nia Yamada"
+      }
+    ]
+  },
+  "approve": {
+    "decision": "approve",
+    "file_unchanged": false,
+    "logical_sha256_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "logical_sha256_after": "6e8b7b473abedd6d546db3f79744b43189f3b272436584942270896181aae442",
+    "receipt": {
+      "id": 2,
+      "project_id": "p9d0bfb8b6bf7",
+      "migration_id": "mf3af43250ac4",
+      "decision": "approve",
+      "mode": "replay",
+      "session_id": "dryundo-echo-p9d0bfb8b6bf7",
+      "run_id": "9700c596013142a09a5c877b5cb34d09",
+      "thread_id": "dryundo-echo-p9d0bfb8b6bf7:61493e8e956c44d7a0975947bc037695",
+      "approval_id": "a7b666f980830",
+      "provider": "echo",
+      "model": "brain-orchestrator",
+      "file_sha256_before": "c4439987f9881ab660dc25f4e4fc8c7e7fe95c4bcd6a3e7c6dd89ba5ca34bee5",
+      "file_sha256_after": "6440f6330aa46a31a22c9cc66c0a2279aa3683a03ff7b4a8687e926682ebd212",
+      "logical_sha256_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+      "logical_sha256_after": "6e8b7b473abedd6d546db3f79744b43189f3b272436584942270896181aae442",
+      "file_unchanged": false,
+      "openminion_ids": true,
+      "note": "",
+      "created_at": "2026-12-18T22:48:42+00:00"
+    },
+    "openminion": {
+      "ok": true,
+      "skipped": false,
+      "provider": "echo",
+      "model": "brain-orchestrator",
+      "run_id": "9700c596013142a09a5c877b5cb34d09",
+      "session_id": "dryundo-echo-p9d0bfb8b6bf7",
+      "thread_id": "dryundo-echo-p9d0bfb8b6bf7:61493e8e956c44d7a0975947bc037695",
+      "tool_calls_count": "0",
+      "text": "openminion: Decision approve for migration mf3af43250ac4.",
+      "error": null,
+      "note": "Echo provider stamp. It does not call tools and did not write the verdict."
+    }
+  },
+  "broken_rollback": {
+    "fixture_id": "s16-broken-rollback",
+    "migration_id": "mae1b782c5244",
+    "session_id": "dryundo-echo-pc4f96134b634",
+    "mode": "replay",
+    "down_author": "replay",
+    "dry_run_ok": true,
+    "verdict": {
+      "migration_id": "mae1b782c5244",
+      "verdict": "irreversible",
+      "rows_losing_data": 0,
+      "rows_changed": 0,
+      "columns_dropped": [],
+      "irreversible_steps": [
+        "The down-migration runs, but the restored checksum does not match the original"
+      ],
+      "rollback_checksum_match": false,
+      "summary": "The up-migration itself loses no rows, but the down-migration does not restore the original checksum (MISMATCH). Session rule \"never drop a column that still has data\" is remembered from this project session. This migration does not drop a column that still has data.",
+      "author": "replay",
+      "cited_rules": [
+        "never drop a column that still has data"
+      ],
+      "rollback_status": "MISMATCH"
+    },
+    "rollback_status": "MISMATCH",
+    "rollback_match": false,
+    "checksum_before": "cc682900d874a092eb796ed4dd89a296afad6fb6c0e26b15c5d4e43fe9786662",
+    "checksum_after": "b3300732127d3f81be9bd071cdd98dd8cfda96de8603e38ed72798d2408af85c",
+    "checksum_restored": "d4e9b38024c6ca33fe9c1d634451b1211f07e49e2161618515a96075d83d5d20",
+    "rows_losing_data": 0,
+    "columns_dropped": [],
+    "fk_violations": 0,
+    "samples": []
+  }
+}

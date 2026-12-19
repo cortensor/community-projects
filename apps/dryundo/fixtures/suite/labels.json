@@ -1,0 +1,193 @@
+{
+  "database": "shop.db",
+  "customers": 1204,
+  "cases": [
+    {
+      "id": "f01-add-column",
+      "title": "Add a nullable column",
+      "blurb": "Adds customers.nickname and an index. Nothing stored is removed.",
+      "group": "judge",
+      "label": "safe",
+      "expected_verdict": "safe",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "f02-drop-email",
+      "title": "Drop customer emails",
+      "blurb": "Drops customers.email. All 1,204 addresses are non-null, and the down-migration cannot invent them again.",
+      "group": "judge",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 1204,
+      "session_followup": false
+    },
+    {
+      "id": "f03-split-name",
+      "title": "Split full name, and prove the rollback",
+      "blurb": "Splits full_name into first and last, then drops full_name. The down-migration concatenates it back.",
+      "group": "judge",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 1204,
+      "session_followup": false
+    },
+    {
+      "id": "f04-price-integer",
+      "title": "Cast prices to integers",
+      "blurb": "Rebuilds products.price from TEXT to INTEGER. Values like 12.50 lose their cents.",
+      "group": "judge",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 36,
+      "session_followup": false
+    },
+    {
+      "id": "f05-daily-totals",
+      "title": "Roll orders up and drop them",
+      "blurb": "Replaces every order with one row per day. The daily total cannot rebuild the orders.",
+      "group": "suite",
+      "label": "irreversible",
+      "expected_verdict": "irreversible",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 360,
+      "session_followup": false
+    },
+    {
+      "id": "f06-drop-parent",
+      "title": "Drop a parent the children still reference",
+      "blurb": "Drops parents while children.parent_id still points at it. foreign_key_check reports the break.",
+      "group": "suite",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 8,
+      "session_followup": false
+    },
+    {
+      "id": "f07-drop-note-body",
+      "title": "Follow-up: drop note bodies",
+      "blurb": "Second migration in the same project session. Drops notes.body after the rule against dropping columns that still hold data.",
+      "group": "judge",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 18,
+      "session_followup": true
+    },
+    {
+      "id": "s08-create-audit",
+      "title": "Create an empty audit table",
+      "blurb": "Adds a table with no rows. The down-migration drops it.",
+      "group": "suite",
+      "label": "safe",
+      "expected_verdict": "safe",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s09-index-only",
+      "title": "Add an index",
+      "blurb": "Creates an index on orders.customer_id and drops it on the way back.",
+      "group": "suite",
+      "label": "safe",
+      "expected_verdict": "safe",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s10-default-column",
+      "title": "Add a column with a default",
+      "blurb": "Adds customers.loyalty_points INTEGER DEFAULT 0. Existing rows gain a zero, and the down-migration removes the column.",
+      "group": "suite",
+      "label": "safe",
+      "expected_verdict": "safe",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s11-delete-debug-logs",
+      "title": "Delete debug log rows",
+      "blurb": "Deletes the debug rows. A down-migration cannot put those rows back.",
+      "group": "suite",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 16,
+      "session_followup": false
+    },
+    {
+      "id": "s12-rename-level",
+      "title": "Rename a column",
+      "blurb": "Renames logs.level to severity and renames it back. The values move with the column.",
+      "group": "suite",
+      "label": "safe",
+      "expected_verdict": "safe",
+      "expected_rollback": "MATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s13-bad-backfill",
+      "title": "Backfill prices by truncating cents",
+      "blurb": "Writes CAST(price AS INTEGER) back into the TEXT column. 12.50 becomes 12.",
+      "group": "suite",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 36,
+      "session_followup": false
+    },
+    {
+      "id": "s14-round-balances",
+      "title": "Round balances to whole numbers",
+      "blurb": "ROUND(amount) drops the fractional part of every balance.",
+      "group": "suite",
+      "label": "destructive",
+      "expected_verdict": "destructive",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 24,
+      "session_followup": false
+    },
+    {
+      "id": "s16-broken-rollback",
+      "title": "Broken rollback",
+      "blurb": "The up-migration only adds a nullable column. The bundled down-migration rewrites every email to a placeholder, so the checksum does not match.",
+      "group": "judge",
+      "label": "broken_rollback",
+      "expected_verdict": "irreversible",
+      "expected_rollback": "MISMATCH",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s17-down-fails",
+      "title": "Down-migration errors",
+      "blurb": "The up-migration is a safe add. The down-migration drops a column that does not exist.",
+      "group": "suite",
+      "label": "failed",
+      "expected_verdict": "failed",
+      "expected_rollback": "DOWN_FAILED",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    },
+    {
+      "id": "s18-up-fails",
+      "title": "Up-migration errors",
+      "blurb": "Drops a column that is not on customers. The copy records the SQLite error and stops.",
+      "group": "suite",
+      "label": "failed",
+      "expected_verdict": "failed",
+      "expected_rollback": "UP_FAILED",
+      "expected_rows_losing_data": 0,
+      "session_followup": false
+    }
+  ]
+}

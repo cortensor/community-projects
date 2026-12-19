@@ -1,0 +1,4 @@
+CREATE TABLE parents (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
