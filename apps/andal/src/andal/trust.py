@@ -308,7 +308,10 @@ class TrustGate:
         if not self.receipts.exists():
             return ""
         lines = [l for l in self.receipts.read_text(encoding="utf-8").splitlines() if l.strip()]
-        return json.loads(lines[-1])["hash"] if lines else ""
+        try:
+            return json.loads(lines[-1])["hash"] if lines else ""
+        except (ValueError, KeyError, TypeError):  # a corrupt tail: keep deciding; verify_receipts flags the break
+            return "corrupt"
 
 
 def verify_receipts(path: str | Path) -> tuple[bool, int, str]:

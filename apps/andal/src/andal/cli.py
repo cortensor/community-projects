@@ -124,8 +124,22 @@ def cmd_fuzz(args) -> int:
     return 1 if t["violations"] else 0
 
 
+def _anchors_for(ledger: str, anchor_file: str) -> list[tuple[int, str]]:
+    """(chained lines, head hash) rows of an ANCHORS.md table that name this ledger."""
+    want = Path(ledger).as_posix()
+    rows = []
+    for line in Path(anchor_file).read_text(encoding="utf-8").splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) == 4 and Path(cells[1]).as_posix() == want and cells[2].isdigit():
+            rows.append((int(cells[2]), cells[3]))
+    return rows
+
+
 def cmd_verify_ledger(args) -> int:
-    chained, legacy, problems = G.verify_ledger(args.ledger)
+    anchors = _anchors_for(args.ledger, args.check_anchors) if args.check_anchors else []
+    chained, legacy, problems = G.verify_ledger(args.ledger, anchors)
+    if anchors and not problems:
+        print(f"{len(anchors)} published anchor(s) found in the chain")
     print(f"{chained} hash-chained line(s), {legacy} legacy line(s) without a hash")
     for p in problems:
         print("  " + p)
@@ -282,6 +296,13 @@ def cmd_card(args) -> int:
     return 0
 
 
+def _share(text: str) -> float:
+    value = float(text)
+    if not 0.0 <= value <= 1.0:
+        raise argparse.ArgumentTypeError(f"{text} is not a share between 0 and 1")
+    return value
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="andal", description=__doc__)
     p.add_argument("--config", default="andal.json", help="gateway config (optional)")
@@ -289,10 +310,10 @@ def main(argv: list[str] | None = None) -> int:
 
     g = sub.add_parser("gateway", help="run the reliability gateway")
     g.add_argument("--listen", default=None)
-    g.add_argument("--chaos", type=float, default=0.0,
+    g.add_argument("--chaos", type=_share, default=0.0,
                    help="replace this share of upstream attempts with a recorded Portal fault (test your agent)")
     g.add_argument("--chaos-seed", type=int, default=0)
-    g.add_argument("--chaos-slow", type=float, default=0.0,
+    g.add_argument("--chaos-slow", type=_share, default=0.0,
                    help="delay this share of upstream attempts by --chaos-slow-seconds (tests hedging and timeouts)")
     g.add_argument("--chaos-slow-seconds", type=float, default=20.0)
     g.set_defaults(fn=cmd_gateway)
@@ -333,6 +354,9 @@ def main(argv: list[str] | None = None) -> int:
     vl = sub.add_parser("verify-ledger", help="check the ledger's hash chain")
     vl.add_argument("ledger", nargs="?", default="runs/ledger.jsonl")
     vl.add_argument("--anchor", default=None, help="append the head hash to this markdown file")
+    vl.add_argument("--check-anchors", default=None, metavar="FILE",
+                    help="also require every head hash published for this ledger in FILE (e.g. evidence/ANCHORS.md) "
+                         "to still be in the chain: catches a rewritten or truncated ledger")
     vl.set_defaults(fn=cmd_verify_ledger)
 
     tp = sub.add_parser("top", help="live per-model view of the ledger")
@@ -367,7 +391,11 @@ def main(argv: list[str] | None = None) -> int:
     li.set_defaults(fn=cmd_lint)
 
     args = p.parse_args(argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except (FileNotFoundError, IsADirectoryError, PermissionError) as exc:  # a mistyped path: no traceback
+        print(f"andal {args.cmd}: {exc.strerror}: {exc.filename}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

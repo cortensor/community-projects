@@ -62,7 +62,7 @@ def _tool_defs(tree: ast.AST) -> dict[str, tuple[str, ast.FunctionDef, ast.Call 
 def _parse(path: Path, rel: str) -> ast.AST | None:
     try:
         return ast.parse(path.read_text(encoding="utf-8-sig"), filename=rel)
-    except (SyntaxError, UnicodeDecodeError, ValueError):
+    except (SyntaxError, UnicodeDecodeError, ValueError, RecursionError, MemoryError):  # hostile nesting too
         return None
 
 

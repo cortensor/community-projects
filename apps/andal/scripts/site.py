@@ -64,6 +64,7 @@ def main() -> None:
     page = TEMPLATE.replace("{{MORE}}", "\n".join(more)).replace("{{BOARD}}", "\n".join(board))
     page = page.replace("{{ROWS}}", "\n".join(rows)).replace("{{REPO}}", REPO).replace("{{VIDEO}}", VIDEO)
     (OUT / "index.html").write_text(page, encoding="utf-8")
+    (OUT / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
     print(OUT)
 
 
@@ -94,6 +95,7 @@ TEMPLATE = """<!DOCTYPE html>
   .figure { background:#fff; border-radius:14px; padding:8px; }
   .figure img { width:100%; display:block; }
   table { width:100%; border-collapse: collapse; font-size:16px; }
+  .scroll { overflow-x:auto; }  /* wide tables scroll on phones instead of zooming the page out */
   th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); vertical-align: top; }
   th { color: var(--muted); font-weight:600; }
   td small { color: var(--muted); }
@@ -137,12 +139,12 @@ TEMPLATE = """<!DOCTYPE html>
 
   <h2>Results</h2>
   <div class="figure"><img src="summary.svg" alt="Raw versus Andal with 95% Wilson intervals for Portal, the Claude Haiku control arm and OpenRouter"></div>
-  <table>
+  <div class="scroll"><table>
     <thead><tr><th>Run (click for the full report)</th><th>Counted</th><th>Raw</th><th>With Andal</th></tr></thead>
     <tbody>
 {{ROWS}}
     </tbody>
-  </table>
+  </table></div>
   <p>More reports:</p>
   <ul>
 {{MORE}}
@@ -150,17 +152,17 @@ TEMPLATE = """<!DOCTYPE html>
   <p><small>Brackets are 95% Wilson intervals. Where raw and Andal intervals overlap, that run alone does not show a difference; the reports say so. Task-level pass on Portal is still unproven: Portal was saturated while we measured.</small></p>
 
   <h2>Cortensor Portal reliability, per model</h2>
-  <table>
+  <div class="scroll"><table>
     <thead><tr><th>Model</th><th>Raw: HTTP 200, one attempt</th><th>With Andal</th><th>Raw p50 (s)</th><th>Attempts per call</th><th>Raw failures</th></tr></thead>
     <tbody>
 {{BOARD}}
     </tbody>
-  </table>
+  </table></div>
   <p><small>Every call in the committed Portal and trust-gate ledgers, recomputed by <code>andal card</code>. Raw and Andal are different calls of the same workloads, not paired samples. Measured 2026-12-17 to 12-19, mostly while Portal was saturated: this is a record of those nights, not a standing ranking.</small></p>
 
   <h2>Check it yourself, offline, without keys</h2>
 <pre>git clone {{REPO}} && cd andal
-uvx --python 3.12 --from {{REPO}}/releases/download/v0.2.2/andal-0.2.2-py3-none-any.whl andal demo   # one command, attested wheel
+uvx --python 3.12 --from {{REPO}}/releases/download/v0.2.3/andal-0.2.3-py3-none-any.whl andal demo   # one command, attested wheel
 # or a dev install:
 uv venv --python 3.12 && uv pip install -e ".[dev]"
 andal demo                     # recomputes every live number above

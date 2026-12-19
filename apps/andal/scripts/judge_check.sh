@@ -24,7 +24,7 @@ check "Portal gemma4: every rescue replays byte-identical (37/37)" "identical to
 check "Portal failover chain replays byte-identical (2/2)" "identical to the one delivered live: 2/2" "$A" replay evidence/portal-v2/traces
 check "strict-mode counterfactual on gemma4 (26/37)" "Andal, strict | 26/37" "$A" replay evidence/portal-gemma4/traces --strict
 for l in evidence/*/ledger.jsonl; do
-  check "ledger hash chain: $l" "OK" "$A" verify-ledger "$l"
+  check "ledger hash chain and published anchors: $l" "OK" "$A" verify-ledger "$l" --check-anchors evidence/ANCHORS.md
 done
 check "trust-gate receipts verify (12)" "True" "$P" -c "from andal.trust import verify_receipts; print(verify_receipts('evidence/trust-gate/receipts.jsonl'))"
 check "mixed-family trust panel: 10/12" "Panel correct 10/12" "$P" examples/trust_gate_mix.py evidence/trust-gate evidence/trust-gate-haiku portal/oss-20b portal/gemma4 claude-haiku

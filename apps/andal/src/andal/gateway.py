@@ -16,6 +16,7 @@ against, so both arms share identical transport and accounting.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import random
@@ -34,6 +35,8 @@ from . import repairs as R
 
 MAX_TOKENS_ESCALATED = "max_tokens_escalated"
 MAX_BODY_BYTES = 32 * 1024 * 1024  # an agent turn with long history; anything bigger is refused
+REFUSAL_DRAIN_BYTES = 64 * 1024  # a refused request is drained up to this, else the connection is closed
+CLIENT_SOCKET_TIMEOUT = 60  # seconds a client may stall mid-request before the gateway drops it
 PROFILE_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "consensus_samples",
                 "strict")
 QUOTA_GUARD = "andal_quota_guard"
@@ -141,8 +144,14 @@ def load_config(path: str | None) -> dict:
         for key, value in user.items():
             if isinstance(value, dict) and isinstance(cfg.get(key), dict):
                 cfg[key].update(value)
+                for name in [n for n, v in value.items() if v is None]:  # "openrouter": null removes a default
+                    del cfg[key][name]
             else:
                 cfg[key] = value
+    cfg["models"] = {a: m for a, m in cfg["models"].items() if m.get("upstream") in cfg["upstreams"]}
+    for m in cfg["models"].values():  # and no fallback into a removed model
+        if "fallbacks" in m:
+            m["fallbacks"] = [f for f in m["fallbacks"] if f in cfg["models"]]
     cfg["gateway_key"] = os.environ.get("ANDAL_GATEWAY_KEY", cfg.get("gateway_key", ""))
     return cfg
 
@@ -315,13 +324,18 @@ class Gateway:
         raw = alias.startswith("raw/")
         name = alias[4:] if raw else alias
         spec = self.config["models"].get(name)
-        if spec is None:  # unknown alias: pass the model id straight to the first upstream
-            spec = {"upstream": next(iter(self.config["upstreams"])), "model": name}
+        if spec is None:  # unknown alias: "<upstream>/<model>" goes to that upstream, anything else to the first
+            head, _, rest = name.partition("/")
+            spec = ({"upstream": head, "model": rest} if rest and head in self.config["upstreams"]
+                    else {"upstream": next(iter(self.config["upstreams"])), "model": name})
         up = self.config["upstreams"][spec["upstream"]]
         key = os.environ.get(up.get("api_key_env", ""), up.get("api_key", ""))
         if not key and up.get("api_key_file"):
             f = Path(up["api_key_file"]).expanduser()
             key = f.read_text(encoding="utf-8").strip() if f.exists() else ""
+        # a trailing CR/LF (Windows .env files) made httpx reject the header and print the key in the
+        # error, which went to the client and the ledger; strip it here and redact keys in _post
+        key = key.strip()
         return Route(alias, raw, up["base_url"].rstrip("/"), key, spec["model"], up.get("kind", "openai"))
 
     # ---- upstream ------------------------------------------------------
@@ -345,11 +359,13 @@ class Gateway:
         try:
             r = self.client.post(f"{route.base_url}/chat/completions", json=payload, headers=headers)
         except httpx.HTTPError as exc:
-            return 599, None, f"{type(exc).__name__}: {exc}"
+            return 599, None, _redact(f"{type(exc).__name__}: {exc}", route.api_key)
         try:
             body = r.json()
         except ValueError:
             body = None
+        if len(route.api_key) >= 8 and route.api_key in r.text:  # an upstream that echoes the key back
+            return r.status_code, None, _redact(r.text, route.api_key)
         return r.status_code, body, r.text
 
     def candidates(self, route: Route) -> list[Route]:
@@ -636,25 +652,58 @@ def _last_ledger_hash(path: Path) -> str:
         return ""
 
 
-def verify_ledger(path: str | Path) -> tuple[int, int, list[str]]:
-    """Check the ledger hash chain. Returns (chained lines, unchained legacy lines, problems)."""
+def _error_body(text: str) -> bytes:
+    """Upstream JSON errors pass through; a network error or plain text becomes an OpenAI-style error object."""
+    try:
+        if isinstance(json.loads(text), dict):
+            return text.encode()
+    except ValueError:
+        pass
+    return json.dumps({"error": {"message": text or "upstream failed", "type": "upstream_error"}}).encode()
+
+
+def _redact(text: str, secret: str) -> str:
+    return text.replace(secret, "***") if secret else text
+
+
+def verify_ledger(path: str | Path, anchors: list[tuple[int, str]] = ()) -> tuple[int, int, list[str]]:
+    """Check the ledger hash chain. Returns (chained lines, unchained legacy lines, problems).
+
+    The chain catches an edited, deleted or reordered line. It cannot by itself catch a ledger
+    rewritten end to end with fresh hashes, or cut short at the tail: for that, pass anchors,
+    (chained line count, head hash) pairs published earlier (evidence/ANCHORS.md, a git commit),
+    and each must still be in the chain at that position.
+    """
     chained = legacy = 0
     problems: list[str] = []
     prev = None
+    heads: dict[int, str] = {}
     for n, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not raw.strip():
             continue
-        line = json.loads(raw)
-        if "hash" not in line:
-            legacy += 1
-            prev = None
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            problems.append(f"line {n}: not JSON")
+            continue
+        if not isinstance(line, dict) or "hash" not in line:
+            if chained:  # legacy lines may only come before the chain starts
+                problems.append(f"line {n}: line without a hash inside the chain")
+            else:
+                legacy += 1
             continue
         if line["hash"] != _sha({k: v for k, v in line.items() if k != "hash"}):
             problems.append(f"line {n}: content does not match its hash")
-        if prev is not None and line.get("prev") != prev:
-            problems.append(f"line {n}: chain broken (prev does not match line {n - 1})")
+        expected = prev if prev is not None else ""
+        if line.get("prev") != expected:
+            problems.append(f"line {n}: chain broken (prev does not match "
+                            + (f"line {n - 1})" if prev is not None else "the start of the chain)"))
         prev = line["hash"]
         chained += 1
+        heads[chained] = prev
+    for count, head in anchors:
+        if heads.get(count) != head:
+            problems.append(f"anchor {head[:12]}... at line {count} is not in the chain: rewritten or truncated")
     return chained, legacy, problems
 
 
@@ -691,6 +740,8 @@ def sse_chunks(body: dict) -> list[bytes]:
 
 def make_handler(gw: Gateway):
     class Handler(BaseHTTPRequestHandler):
+        timeout = CLIENT_SOCKET_TIMEOUT  # a client that stops sending (slowloris) is dropped, not held
+
         def log_message(self, *args):  # keep the console quiet; the ledger is the log
             pass
 
@@ -702,6 +753,9 @@ def make_handler(gw: Gateway):
             self.wfile.write(payload)
 
         def do_GET(self):
+            refusal = self._refusal(check_type=False)
+            if refusal:
+                return self._send(*refusal)
             if self.path.rstrip("/").endswith("/models"):
                 names = list(gw.config["models"]) + [f"raw/{m}" for m in gw.config["models"]]
                 data = {"object": "list", "data": [{"id": n, "object": "model"} for n in names]}
@@ -710,24 +764,21 @@ def make_handler(gw: Gateway):
                 return self._send(200, b'{"ok":true}')
             self._send(404, b'{"error":"not found"}')
 
-        def _refuse(self) -> bool:
+        def _refusal(self, check_type: bool = True) -> tuple[int, bytes] | None:
             """Block browser-driven requests (CSRF, DNS rebinding) to this credentialed proxy."""
             host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
             if host not in ("127.0.0.1", "localhost", "::1") and not gw.config.get("gateway_key"):
-                self._send(403, b'{"error":"non-loopback Host; set gateway_key to serve remotely"}')
-                return True
+                return 403, b'{"error":"non-loopback Host; set gateway_key to serve remotely"}'
             if self.headers.get("Origin"):  # browsers send Origin; agent HTTP clients do not
-                self._send(403, b'{"error":"browser-origin requests are not accepted"}')
-                return True
+                return 403, b'{"error":"browser-origin requests are not accepted"}'
             ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
-            if ctype != "application/json":
-                self._send(415, b'{"error":"Content-Type must be application/json"}')
-                return True
+            if check_type and ctype != "application/json":
+                return 415, b'{"error":"Content-Type must be application/json"}'
             key = gw.config.get("gateway_key")
-            if key and self.headers.get("Authorization") != f"Bearer {key}":
-                self._send(401, b'{"error":"bad gateway key"}')
-                return True
-            return False
+            given = (self.headers.get("Authorization") or "").encode()
+            if key and not hmac.compare_digest(given, f"Bearer {key}".encode()):
+                return 401, b'{"error":"bad gateway key"}'
+            return None
 
         def do_POST(self):
             if not self.path.rstrip("/").endswith("/chat/completions"):
@@ -739,21 +790,28 @@ def make_handler(gw: Gateway):
             if not 0 <= length <= MAX_BODY_BYTES:
                 self.close_connection = True
                 return self._send(413, b'{"error":"body too large or bad Content-Length"}')
-            # read the body before any refusal: closing a socket with unread data sends a TCP
-            # reset on Windows, and the client sees a connection error instead of the 4xx
+            refusal = self._refusal()
+            if refusal:
+                # refuse on the headers alone, so an unauthenticated client cannot make the gateway
+                # buffer 32 MiB. A small body is still drained: closing a socket with unread data sends
+                # a TCP reset on Windows, and the client would see a connection error instead of the 4xx
+                if length <= REFUSAL_DRAIN_BYTES:
+                    self.rfile.read(length)
+                else:
+                    self.close_connection = True
+                return self._send(*refusal)
             raw_body = self.rfile.read(length)
-            if self._refuse():
-                return None
             started = time.monotonic()
             try:
                 request = json.loads(raw_body)
             except ValueError:
                 return self._send(400, b'{"error":"invalid JSON"}')
+            if not isinstance(request, dict):
+                return self._send(400, b'{"error":"the body must be a JSON object"}')
             out, route = gw.complete(request)
             gw.record(request, out, route, started)
             if out.body is None or out.status != 200:
-                return self._send(out.status if out.status != 599 else 502,
-                                  out.text.encode() or b'{"error":"upstream failed"}')
+                return self._send(out.status if out.status != 599 else 502, _error_body(out.text))
             if request.get("stream"):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")

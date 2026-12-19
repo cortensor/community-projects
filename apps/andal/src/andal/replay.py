@@ -66,8 +66,10 @@ def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | 
         config["strict"] = True
         for spec in (config.get("models") or {}).values():
             spec.pop("strict", None)
-    for up in config["upstreams"].values():
-        up.setdefault("api_key", "replay")
+    # a trace is untrusted input (e.g. one attached to a pull request): nothing in it may choose which
+    # secret the replay reads or route around the mock transport, so keep only each upstream's base_url
+    config["upstreams"] = {n: {"base_url": str(up.get("base_url", "")), "api_key": "replay", "kind": "openai"}
+                           for n, up in (config.get("upstreams") or {}).items()}
     gw = Gateway(config, transport=httpx.MockTransport(handler))
     hedged = any(t.get("hedge") == "backup" for t in trail)
     won = [t["alias"] for t in trail if t.get("won")]

@@ -16,7 +16,7 @@ Results that are weak or negative are listed with the rest. They are marked **(l
 
 | Claim | Evidence | Check |
 |---|---|---|
-| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 108 tests | `pytest -q` |
+| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 114 tests | `pytest -q` |
 | The whole pipeline runs end to end without keys | `andal demo`: 7 steps on committed evidence | `andal demo` |
 | Live on Cortensor Portal, oss-20b: calls delivered to the agent went from **25% to 81%**, with non-overlapping 95% intervals and **0 lenient repairs**. In SRE terms, against a 95% success SLO the raw model burned its error budget 16x over and Andal 5.8x: less than half, and still over budget, because a client cannot fix a saturated router (`evidence/PORTAL_CARD.md`) | `evidence/portal-oss-20b-t900/`, `evidence/PORTAL_CARD.md` | `andal card evidence/portal-*/ledger.jsonl` |
 | Live on Portal, gemma4, two nights: calls delivered **13/93 → 30/43**, intervals do not overlap; first reply usable **13/37 → 29/37**, replayed byte-identical | `evidence/portal-gemma4/NOTES.md`, `REPLAY.md` | `andal replay evidence/portal-gemma4/traces --strict` |
@@ -55,7 +55,7 @@ Results that are weak or negative are listed with the rest. They are marked **(l
 | Claim | Check |
 |---|---|
 | Every live rescue is replayed **byte-identical** from recorded upstream answers; CI fails if one drifts | `andal replay evidence/portal-v2/traces` |
-| Ledgers are hash-chained; head hashes are anchored in `evidence/ANCHORS.md` | `andal verify-ledger evidence/portal-gemma4/ledger.jsonl` |
+| Ledgers are hash-chained; head hashes are anchored in `evidence/ANCHORS.md` | `andal verify-ledger evidence/portal-gemma4/ledger.jsonl --check-anchors evidence/ANCHORS.md` (all 4 published heads still in the chain) |
 | The repair layer is fuzzed: 28 malformed-output mutations plus every real answer in the traces, 0 unsafe promotions | `andal fuzz --corpus evidence/*/traces --out /tmp/fuzz.md` |
 | The OTLP export is accepted by a real OpenTelemetry Collector in CI (34 spans, 0 rejected) | `.github/workflows/ci.yml`, job `otel-collector` |
 | Release files carry signed build provenance (Sigstore) | `gh attestation verify <wheel> -R PugarHuda/andal` |
