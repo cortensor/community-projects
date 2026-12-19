@@ -1,0 +1,41 @@
+name: Fixwatch scan
+description: Run one check script on every release of a PyPI package and see which release broke or fixed it.
+inputs:
+  package:
+    description: Name on PyPI
+    required: true
+  check:
+    description: "Script that prints BUG: and exits 1, or prints FIXED: and exits 0"
+    required: true
+  module:
+    description: Import name, when it differs from the package name
+    default: ""
+  since:
+    description: Oldest release to test (default, the newest 30)
+    default: ""
+  fail-on-bug:
+    description: "'true' fails the job when the newest release does not give FIXED"
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v6
+    - shell: bash
+      env:  # inputs go through the environment, never into the script text
+        PACKAGE: ${{ inputs.package }}
+        CHECK: ${{ inputs.check }}
+        MODULE: ${{ inputs.module }}
+        SINCE: ${{ inputs.since }}
+        FAIL: ${{ inputs.fail-on-bug }}
+        ACTION: ${{ github.action_path }}
+      run: |
+        set -o pipefail
+        args=("$PACKAGE" "$CHECK")
+        if [ -n "$MODULE" ]; then args+=(--module "$MODULE"); fi
+        if [ -n "$SINCE" ]; then args+=(--since "$SINCE"); fi
+        if [ "$FAIL" = "true" ]; then args+=(--fail-on-bug); fi
+        code=0
+        uvx --python 3.12 --from "$ACTION" fixwatch scan "${args[@]}" | tee scan.txt || code=$?
+        { echo '```'; cat scan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        rm scan.txt
+        exit $code

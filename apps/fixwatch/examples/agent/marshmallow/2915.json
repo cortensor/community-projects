@@ -1,0 +1,471 @@
+{
+  "issue": "https://github.com/marshmallow-code/marshmallow/issues/2915",
+  "title": "Regression: Constant field with required=True raises ValueError after PR #2894",
+  "gate": "READY",
+  "reason": "BUG on 4.2.2 under its own and a newer label, FIXED on a newer version",
+  "attempts": [
+    {
+      "by": "agent",
+      "version": "4.2.2",
+      "rc": 0,
+      "stdout": "FIXED: Validation error correctly raised for missing required field\n",
+      "stderr": ""
+    },
+    {
+      "by": "agent",
+      "version": "4.2.2",
+      "rc": 1,
+      "stdout": "",
+      "stderr": "  File \"~\\.cache\\fix...schema.py\", line 730, in load\n    return self._do_load(\n           ^^^^^^^^^^^^^^\n  File \"~\\.cache\\fixwatch\\projects\\marshmallow\\4.2.2\\Lib\\site-packages\\marshmallow\\schema.py\", line 938, in _do_load\n    raise exc\nmarshmallow.exceptions.ValidationError: {'name': ['Missing data for required field.']}\n"
+    },
+    {
+      "by": "agent",
+      "version": "4.2.2",
+      "rc": 1,
+      "stdout": "BUG: ValueError raised for required Constant field: 'load_default' must not be set for required fields.\n",
+      "stderr": ""
+    },
+    {
+      "by": "control",
+      "version": "4.4.0",
+      "rc": 0,
+      "stdout": "FIXED: Constant field with required=True did not raise error\n",
+      "stderr": ""
+    },
+    {
+      "by": "disguised",
+      "version": "4.2.2",
+      "rc": 1,
+      "shown": "4.4.0",
+      "stdout": "BUG: ValueError raised for required Constant field: 'load_default' must not be set for required fields.\n",
+      "stderr": ""
+    }
+  ],
+  "usage": {
+    "input_tokens": 47966,
+    "output_tokens": 3213,
+    "llm_calls": 17,
+    "tool_calls": 5,
+    "tool_errors": 0,
+    "duration_ms": 72443,
+    "turns": 2,
+    "read_issue_calls": 2
+  },
+  "package": "marshmallow",
+  "check": "2915.py",
+  "dependencies_before": "2026-11-06T00:00:00Z",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12 (uv)",
+    "runner_python": "3.12.15"
+  },
+  "outcome": {
+    "3.20.0": "FIXED",
+    "3.20.1": "FIXED",
+    "3.20.2": "FIXED",
+    "3.21.0": "FIXED",
+    "3.21.1": "FIXED",
+    "3.21.2": "FIXED",
+    "3.21.3": "FIXED",
+    "3.22.0": "FIXED",
+    "3.23.0": "FIXED",
+    "3.23.1": "FIXED",
+    "3.23.2": "FIXED",
+    "3.23.3": "FIXED",
+    "3.24.0": "FIXED",
+    "3.24.1": "FIXED",
+    "3.24.2": "FIXED",
+    "3.25.0": "FIXED",
+    "3.25.1": "FIXED",
+    "3.26.0": "FIXED",
+    "3.26.1": "FIXED",
+    "3.26.2": "FIXED",
+    "4.0.0": "FIXED",
+    "4.0.1": "FIXED",
+    "4.1.0": "FIXED",
+    "4.1.1": "FIXED",
+    "4.1.2": "FIXED",
+    "4.2.0": "FIXED",
+    "4.2.1": "FIXED",
+    "4.2.2": "BUG",
+    "4.2.3": "FIXED",
+    "4.2.4": "FIXED",
+    "4.3.0": "FIXED",
+    "4.3.1": "FIXED",
+    "4.4.0": "FIXED"
+  },
+  "verdict": {
+    "verdict": "REGRESSED_THEN_FIXED",
+    "first_fixed_in": "4.2.3",
+    "regressed": {
+      "fixed_in": "3.20.0",
+      "broken_again_in": "4.2.2"
+    }
+  },
+  "install_errors": {},
+  "runs": {
+    "3.20.0": [
+      {
+        "version": "3.20.0",
+        "rc": 0,
+        "seconds": 0.59,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.20.1": [
+      {
+        "version": "3.20.1",
+        "rc": 0,
+        "seconds": 0.64,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.20.2": [
+      {
+        "version": "3.20.2",
+        "rc": 0,
+        "seconds": 0.58,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.21.0": [
+      {
+        "version": "3.21.0",
+        "rc": 0,
+        "seconds": 0.7,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.21.1": [
+      {
+        "version": "3.21.1",
+        "rc": 0,
+        "seconds": 0.81,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.21.2": [
+      {
+        "version": "3.21.2",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.21.3": [
+      {
+        "version": "3.21.3",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.22.0": [
+      {
+        "version": "3.22.0",
+        "rc": 0,
+        "seconds": 0.69,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.23.0": [
+      {
+        "version": "3.23.0",
+        "rc": 0,
+        "seconds": 0.7,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.23.1": [
+      {
+        "version": "3.23.1",
+        "rc": 0,
+        "seconds": 0.69,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.23.2": [
+      {
+        "version": "3.23.2",
+        "rc": 0,
+        "seconds": 0.73,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.23.3": [
+      {
+        "version": "3.23.3",
+        "rc": 0,
+        "seconds": 0.67,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.24.0": [
+      {
+        "version": "3.24.0",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.24.1": [
+      {
+        "version": "3.24.1",
+        "rc": 0,
+        "seconds": 0.69,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.24.2": [
+      {
+        "version": "3.24.2",
+        "rc": 0,
+        "seconds": 0.69,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.25.0": [
+      {
+        "version": "3.25.0",
+        "rc": 0,
+        "seconds": 0.69,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.25.1": [
+      {
+        "version": "3.25.1",
+        "rc": 0,
+        "seconds": 0.73,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.26.0": [
+      {
+        "version": "3.26.0",
+        "rc": 0,
+        "seconds": 0.67,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.26.1": [
+      {
+        "version": "3.26.1",
+        "rc": 0,
+        "seconds": 0.72,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "3.26.2": [
+      {
+        "version": "3.26.2",
+        "rc": 0,
+        "seconds": 0.75,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.0.0": [
+      {
+        "version": "4.0.0",
+        "rc": 0,
+        "seconds": 0.59,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.0.1": [
+      {
+        "version": "4.0.1",
+        "rc": 0,
+        "seconds": 0.61,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.1.0": [
+      {
+        "version": "4.1.0",
+        "rc": 0,
+        "seconds": 0.58,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.1.1": [
+      {
+        "version": "4.1.1",
+        "rc": 0,
+        "seconds": 0.61,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.1.2": [
+      {
+        "version": "4.1.2",
+        "rc": 0,
+        "seconds": 0.61,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.2.0": [
+      {
+        "version": "4.2.0",
+        "rc": 0,
+        "seconds": 7.7,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.2.1": [
+      {
+        "version": "4.2.1",
+        "rc": 0,
+        "seconds": 0.59,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.2.2": [
+      {
+        "version": "4.2.2",
+        "rc": 1,
+        "seconds": 0.58,
+        "stdout_tail": "BUG: ValueError raised for required Constant field: 'load_default' must not be set for required fields.\n",
+        "stderr_tail": "",
+        "output_sha256": "b96e587e1e182ff5",
+        "installed_sha256": null
+      }
+    ],
+    "4.2.3": [
+      {
+        "version": "4.2.3",
+        "rc": 0,
+        "seconds": 0.56,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.2.4": [
+      {
+        "version": "4.2.4",
+        "rc": 0,
+        "seconds": 0.67,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.3.0": [
+      {
+        "version": "4.3.0",
+        "rc": 0,
+        "seconds": 0.58,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.3.1": [
+      {
+        "version": "4.3.1",
+        "rc": 0,
+        "seconds": 0.7,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ],
+    "4.4.0": [
+      {
+        "version": "4.4.0",
+        "rc": 0,
+        "seconds": 0.62,
+        "stdout_tail": "FIXED: Constant field with required=True did not raise error\n",
+        "stderr_tail": "",
+        "output_sha256": "da1034c3827a96e2",
+        "installed_sha256": null
+      }
+    ]
+  }
+}

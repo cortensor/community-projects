@@ -1,0 +1,20 @@
+[project]
+name = "fixwatch"
+version = "0.1.0"
+description = "Shows which release of a PyPI package broke or fixed a bug by running a check on every release. Agent built on the OpenMinion SDK."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["openminion==0.1.27", "pydantic>=2"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+fixwatch = "fixwatch.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["fixwatch"]
