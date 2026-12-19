@@ -15,7 +15,7 @@ python -m berth verify-receipt evidence/live/openminion-scheduled-occurrence-574
 python scripts/replay_hackathon_failure_matrix.py
 ```
 
-The receipt, sanitized observation, source revision, saved trace, exact commands, and expected output are linked in the source repository's [evidence manifest](https://github.com/ometere123/berth/blob/work/evidence/README.md). The local failure matrix is a deterministic synthetic offline replay, not three independently deployed implementations or a provider reliability test. On its tested cases the simple queue ties BERTH; the extra planner value remains unproven. See the [frozen protocol](https://github.com/ometere123/berth/blob/work/docs/benchmark-protocol-2026-12-19.md) and [current limitations](https://github.com/ometere123/berth/blob/work/docs/LIMITATIONS.md).
+The receipt, sanitized observation, source revision, saved trace, exact commands, and expected output are linked in the source repository's [evidence manifest](https://github.com/ometere123/berth/blob/work/evidence/evidence-manifest.json). The local failure matrix is a deterministic synthetic offline replay, not three independently deployed implementations or a provider reliability test. On its tested cases the simple queue ties BERTH; the extra planner value remains unproven. See the [frozen protocol](https://github.com/ometere123/berth/blob/work/docs/benchmark-protocol-2026-12-19.md) and [current limitations](https://github.com/ometere123/berth/blob/work/docs/LIMITATIONS.md).
 
 ## OpenMinion workflow and building blocks
 
