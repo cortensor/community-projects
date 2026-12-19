@@ -13,7 +13,7 @@
 > **Results.** All measured live on Portal, all committed, all re-checkable offline:
 >
 > - **Calls delivered to the agent: 25% → 81%** on oss-20b, with non-overlapping 95% intervals. This used **0 lenient repairs**: Andal re-asked, failed over and decoded, and never rewrote what the model said.
-> - **gemma4:** the first reply was usable in 4 of 11 calls; with Andal, 10 of 11. Replay is byte-identical in CI.
+> - **gemma4, two nights:** calls delivered 13/93 → 30/43 (95% intervals 8–22% vs 55–81%); the first reply was usable in 13 of 37 calls, with Andal 29 of 37. All 37 replay byte-identical in CI.
 > - **Trust gate** with 3 Portal validators: **0 of 9 bad refund calls allowed** once generic checks sit in front of the panel. The panel alone let a −40 USD refund through.
 >
 > - **A control arm on a frontier model (Claude Haiku 5.5):** 16/21 → 19/21 tasks, and pass^3 0.43 → 0.86. No failure was caused by a repair. The gain comes from one OpenMinion contract trap (openminion#927) that even a frontier model falls into.
