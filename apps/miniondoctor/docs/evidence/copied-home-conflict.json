@@ -1,0 +1,13 @@
+{
+  "note": "The session ownership error was measured on 2026-12-18 with OpenMinion 0.1.27, Python 3.12 and Linux. The following manual reproduction isolates the absolute storage.path setting. Offline tests do not create the prerequisite session.",
+  "prerequisite": "The original database contains a cli-run session owned by api-user, for example after a daemon-backed openminion run turn. The original agents.json points to that database via an absolute storage.path.",
+  "steps": [
+    "Create a fresh, empty <tmp>/.openminion directory.",
+    "Copy only <home>/.openminion/agents.json into <tmp>/.openminion, retaining the absolute storage.path. Leave the database and state directory behind.",
+    "openminion --home-root <tmp> run --runtime-source inproc --no-progress --json \"Reply with exactly: PONG\""
+  ],
+  "expected": "An isolated run would use fresh state. With the retained absolute path, the in-process cli-user encounters the existing api-user session and raises the measured error.",
+  "actual": "ValueError: Session 'cli-run' belongs to target 'api-user', not 'cli-user'",
+  "fix": "Create a fresh <tmp>/.openminion/state directory. Set storage.path in the copied agents.json to the absolute path <tmp>/.openminion/state/openminion.db, which must not exist yet. Repeat the same command. The ownership conflict disappears.",
+  "source": "openminion/modules/storage/runtime/session_store/sessions.py:70-74 (explicit session ownership check)"
+}

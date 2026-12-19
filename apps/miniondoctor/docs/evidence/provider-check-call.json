@@ -1,0 +1,20 @@
+{
+  "note": "Measured 2026-12-18 on OpenMinion 0.1.27 with SubQ Savant. This is the same SDK call that cli/commands/doctor.py:_run_provider_connection_check performs (app.llm.client.complete(..., max_output_tokens=128, temperature=0)). It is reached through `openminion setup --check-provider` (cli/commands/setup.py:501-516, 669-673, 761).",
+  "call": "app.llm.client.complete([{\"role\": \"user\", \"content\": \"Reply with exactly: openminion provider check ok\"}], max_output_tokens=128, temperature=0)",
+  "provider": "openai",
+  "model": "subq-savant-1.4",
+  "base_url": "https://api.subq.ai/v1",
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "PROVIDER_ERROR",
+      "message": "openai request failed with HTTP 400: Unsupported value: 'temperature' must be 1.",
+      "details": {
+        "status_code": 400,
+        "upstream_code": "unsupported_value",
+        "upstream_message": "Unsupported value: 'temperature' must be 1.",
+        "upstream_param": "temperature"
+      }
+    }
+  }
+}

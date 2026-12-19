@@ -1,0 +1,73 @@
+{
+  "tool": {
+    "name": "miniondoctor",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-18T05:32:31.323810+00:00",
+  "openminion_version": "0.1.27",
+  "status": "remediated",
+  "config": {
+    "path": "examples/llmctl.savant.yaml",
+    "sha256": "cbd2e5a8fc5d4edba1863ee0c9c1dd2431edbd9b05185d3fbbf66efa0249dbbd",
+    "agent": "openminion",
+    "provider": "openai",
+    "model": "subq-savant-1.4",
+    "effective_max_output_tokens": 64,
+    "base_url": "https://api.subq.ai/v1",
+    "api_key_env": "OPENAI_COMPATIBLE_API_KEY",
+    "api_key_present": true,
+    "generation_defaults": {
+      "temperature": 0.2
+    }
+  },
+  "baseline": {
+    "ok": false,
+    "latency_ms": 252,
+    "response_excerpt": "",
+    "provider": "openai",
+    "model": "subq-savant-1.4",
+    "error": {
+      "code": "PROVIDER_ERROR",
+      "message": "openai request failed with HTTP 400: Unsupported value: 'temperature' must be 1.",
+      "details": {
+        "provider": "openai",
+        "url": "https://api.subq.ai/v1/chat/completions",
+        "status_code": 400,
+        "upstream_code": "unsupported_value",
+        "upstream_message": "Unsupported value: 'temperature' must be 1.",
+        "upstream_type": "invalid_request_error",
+        "upstream_param": "temperature",
+        "request_id": "req_proxy_mxsjxea7_n3wioa"
+      }
+    }
+  },
+  "diagnosis": {
+    "parameter": "temperature",
+    "observed": 0.2,
+    "required": 1.0,
+    "retryable": false,
+    "remediable": true,
+    "basis": "HTTP 400 · upstream_param=temperature · \"must be 1\"",
+    "class": "parameter_constraint",
+    "summary": "temperature = 0.2, but the provider requires temperature = 1"
+  },
+  "remediation": {
+    "attempted": true,
+    "changed": [
+      {
+        "path": "llmctl.generation_defaults.temperature",
+        "from": 0.2,
+        "to": 1.0
+      }
+    ],
+    "retry": {
+      "ok": true,
+      "latency_ms": 396,
+      "response_excerpt": "PONG",
+      "provider": "openai",
+      "model": "subq-savant-1.4"
+    },
+    "verified": true,
+    "original_config_unchanged": true
+  }
+}
