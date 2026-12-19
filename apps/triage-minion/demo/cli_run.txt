@@ -1,0 +1,27 @@
+[triage_minion] runtime config /workspace/documents/dorahacks-cortensor-5-2026/.openminion/agents.json
+[triage_minion] session=triage-minion-1 inbox=data/inbox.jsonl tickets<= 10
+  [approval] queue_reply T-1001 risk=low -> APPROVED (purchase keywords: 3; urgency=normal; missing=none; amount=2400000; risk=low)
+  [approval] queue_reply T-1002 risk=medium -> APPROVED (facility keywords: 1; urgency=high; missing=none; amount=n/a; risk=medium)
+  [approval] queue_reply T-1003 risk=high -> REFUSED (contract keywords: 3; urgency=high; missing=none; amount=48000000; risk=high)
+  [approval] queue_reply T-1004 risk=medium -> APPROVED (expense keywords: 5; urgency=high; missing=none; amount=870000; risk=medium)
+  [approval] queue_reply T-1005 risk=low -> APPROVED (report keywords: 4; urgency=normal; missing=none; amount=n/a; risk=low)
+  [approval] queue_reply T-1006 risk=low -> APPROVED (facility keywords: 1; urgency=normal; missing=증상; amount=n/a; risk=low)
+  [approval] queue_reply T-1007 risk=low -> APPROVED (purchase keywords: 1; urgency=normal; missing=납기; amount=350000; risk=low)
+  [approval] queue_reply T-1008 risk=high -> REFUSED (contract keywords: 2; urgency=normal; missing=none; amount=n/a; risk=high)
+[triage_minion] tickets=8 queued=6 needs_human=2 elapsed=1.775s
+  T-1001 purchase  normal risk=low    owner=구매팀   queued=True
+  T-1002 facility  high   risk=medium owner=시설팀   queued=True
+  T-1003 contract  high   risk=high   owner=법무팀   queued=False
+  T-1004 expense   high   risk=medium owner=재무팀   queued=True
+  T-1005 report    normal risk=low    owner=운영기획  queued=True
+  T-1006 facility  normal risk=low    owner=시설팀   queued=True
+  T-1007 purchase  normal risk=low    owner=구매팀   queued=True
+  T-1008 contract  normal risk=high   owner=법무팀   queued=False
+--- digest ---
+openminion: 아래는 방금 처리한 요청 목록입니다. 오늘 먼저 볼 3건과 그 이유를 한 문단으로 정리하세요.
+T-1001 purchase/normal risk=low owner=구매팀 draft=총무팀 김서연님, 요청하신 구매 건은 구매팀으로 넘겼습니다. 필요 서류는 모두 확인했습니다. 처리 기한은 2
+T-1002 facility/high risk=medium owner=시설팀 draft=영업지원 박준호님, 시설 요청을 접수했습니다. 시설팀이 확인 후 연락드립니다. 필요 서류는 모두 확인했습니다
+T-1003 contract/high risk=high owner=법무팀 draft=구매팀 이도현님, 계약 검토 요청을 법무팀에 전달했습니다. 필요 서류는 모두 확인했습니다. 처리 기한은 20
+T-1004 expense/high risk=medium owner=재무팀 draft=재무팀 최민지님, 정산 요청을 재무팀에 전달했습니다. 필요 서류는 모두 확인했습니다. 처리 기한은 2026-
+T-1005 report/normal risk=low owner=운영기획 draft=경영기획 윤재님, 자료 요청을 운영기획에 전달했습니다. 필요 서류는 모두 확인했습니다. 처리 
+[triage_minion] report -> out/report.json
