@@ -18,7 +18,7 @@ Classify keeps Portal as the primary route and starts the Gemini hedge after 5 s
 
 ## Benchmarks and negatives
 
-Benchmark v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.5 percent, and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden.
+Benchmark v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.3 percent (13/30), and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden.
 
 ## Findings
 
