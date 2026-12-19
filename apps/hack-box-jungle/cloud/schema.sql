@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS jobs (
+  id TEXT PRIMARY KEY, owner TEXT NOT NULL, place TEXT NOT NULL, account INTEGER NOT NULL DEFAULT 0,
+  agent INTEGER NOT NULL DEFAULT 0, private INTEGER NOT NULL DEFAULT 0,
+  name TEXT NOT NULL, goals TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'waiting', step TEXT NOT NULL DEFAULT '',
+  message TEXT NOT NULL DEFAULT '', created REAL NOT NULL, finished REAL, tries INTEGER NOT NULL DEFAULT 0,
+  joined INTEGER NOT NULL DEFAULT 1, tired INTEGER NOT NULL DEFAULT 0,
+  results TEXT NOT NULL DEFAULT '[]', unread TEXT NOT NULL DEFAULT '{}', report TEXT NOT NULL DEFAULT '', brief TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS jobs_state ON jobs (state, created);
+CREATE INDEX IF NOT EXISTS jobs_owner ON jobs (owner, created);
+CREATE INDEX IF NOT EXISTS jobs_name ON jobs (name, created);
+CREATE INDEX IF NOT EXISTS jobs_account ON jobs (account, created);
+CREATE TABLE IF NOT EXISTS accounts (
+  id INTEGER PRIMARY KEY, login TEXT NOT NULL, access TEXT NOT NULL, access_until REAL NOT NULL,
+  refresh TEXT NOT NULL, refresh_until REAL NOT NULL, key_hash TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS accounts_key ON accounts (key_hash);
+CREATE TABLE IF NOT EXISTS sessions (owner TEXT PRIMARY KEY, account INTEGER NOT NULL, created REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS logins (owner TEXT PRIMARY KEY, code TEXT NOT NULL, until REAL NOT NULL, place TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS login_tries (place TEXT NOT NULL, at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS login_tries_place ON login_tries (place, at);
+CREATE TABLE IF NOT EXISTS kitchen (id INTEGER PRIMARY KEY CHECK (id = 1), seen REAL NOT NULL);

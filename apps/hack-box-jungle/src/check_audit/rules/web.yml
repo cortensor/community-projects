@@ -1,0 +1,86 @@
+# Our own rules for JavaScript and TypeScript. MIT, like the rest of this project.
+rules:
+  - id: js-command-from-text
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A system command is built by joining text.
+    patterns:
+      - pattern-either:
+          - pattern: $X.exec(`...${$A}...`, ...)
+          - pattern: $X.exec($A + $B, ...)
+          - pattern: $X.execSync(`...${$A}...`, ...)
+          - pattern: $X.execSync($A + $B, ...)
+          - pattern: exec(`...${$A}...`, ...)
+          - pattern: exec($A + $B, ...)
+          - pattern: execSync(`...${$A}...`, ...)
+          - pattern: execSync($A + $B, ...)
+      - pattern-inside: |
+          import "child_process"
+          ...
+  - id: js-runs-text-as-code
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Text is run as code.
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(..., $X)
+      - pattern-not: eval("...")
+      - pattern-not: new Function(..., "...")
+  - id: js-html-without-cleaning
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A value is written into the page as HTML.
+    patterns:
+      - pattern-either:
+          - pattern: $X.innerHTML = $Y
+          - pattern: $X.outerHTML = $Y
+          - pattern: document.write($Y)
+          - pattern: $X.insertAdjacentHTML($P, $Y)
+      - pattern-not: $X.innerHTML = "..."
+      - pattern-not: $X.outerHTML = "..."
+      - pattern-not: document.write("...")
+      - pattern-not: $X.insertAdjacentHTML($P, "...")
+  - id: react-html-without-cleaning
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: React is told to trust a value as HTML.
+    pattern: "<$T ... dangerouslySetInnerHTML={{__html: $X}} ... />"
+  - id: js-sql-from-text
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A database query is built by joining text.
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$M(`$SQL${...}...`, ...)
+          - pattern: $DB.$M("$SQL" + $X, ...)
+          - pattern: $DB.$M("$SQL" + $X + $Y, ...)
+      - metavariable-regex: {metavariable: $M, regex: ^(query|execute|raw|run|all|get|exec)$}
+      - metavariable-regex: {metavariable: $SQL, regex: (?i)^\s*(select|insert|update|delete)\b}
+  - id: js-tls-off
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: The check that proves who is on the other side is turned off.
+    pattern-either:
+      - pattern: "{..., rejectUnauthorized: false, ...}"
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: js-token-not-checked
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A login token is read without checking its signature.
+    pattern: jwt.decode(...)
+  - id: js-open-cors
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Any website may call this server with the visitor's session.
+    pattern: "cors({..., origin: true, ..., credentials: true, ...})"
+  - id: js-weak-random-secret
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A secret value comes from Math.random, which can be guessed.
+    patterns:
+      - pattern-either:
+          - pattern: $V = <... Math.random() ...>
+          - pattern: const $V = <... Math.random() ...>
+          - pattern: let $V = <... Math.random() ...>
+      - metavariable-regex: {metavariable: $V, regex: (?i).*(token|secret|passw|session|otp|apikey).*}

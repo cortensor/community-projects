@@ -1,0 +1,17 @@
+{
+  // The door: always open, on Cloudflare. The work is done by a computer that asks for it (check-kitchen).
+  "name": "hack-box-jungle",
+  "main": "src/door.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../src/check_audit/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/check/*", "/llms.txt", "/robots.txt"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "hack-box-jungle", "database_id": "2e895b90-c99a-4599-b6b1-4bb4db8c265c" }],
+  "vars": { "GITHUB_CLIENT_ID": "Iv23liHWYBnzMKqBbPVF", "GITHUB_APP": "hack-box-jungle" },
+  "rules": [{ "type": "Text", "globs": ["**/*.txt"], "fallthrough": true }],
+  "triggers": { "crons": ["17 * * * *"] }
+  // Secrets, with "wrangler secret put": KITCHEN_KEY (shared with check-kitchen) and VAULT_KEY (32 bytes in base64).
+}
