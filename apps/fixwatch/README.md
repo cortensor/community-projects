@@ -8,6 +8,10 @@
 
 Built for Cortensor Hackathon #5 with the OpenMinion SDK 0.1.27.
 
+| OpenMinion fixes found in a release | Agent runs on the Cortensor Portal | Agent runs on new issues, picked to be testable | SDK bugs of ours the maintainer confirmed |
+|---|---|---|---|
+| 53 of 53 checked | 4 of 6 accepted | 10 of 10 accepted | 3 |
+
 <img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/scan.png" alt="Terminal: a scan of click issue 3071 shows the bug only on release 8.3.0" width="100%">
 
 ## Try it now
@@ -44,7 +48,7 @@ Agents propose. They never decide a verdict. Step 4 is what keeps them honest:
 
 ## Running on Cortensor
 
-The question-answering agent ran on Cortensor's network through the Cortensor Portal, on `oss-20b`. Plain code accepted 4 of its 6 recorded runs. This is one of them: 4 model calls, one tool call, just under 8 minutes.
+The question-answering agent ran on Cortensor's network through the Cortensor Portal, on `oss-20b`. It is the only agent that has finished there so far. Plain code accepted 4 of its 6 recorded runs. This is one of them: 4 model calls, one tool call, just under 8 minutes.
 
 <img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/portal-run.png" alt="The recorded run on the Cortensor Portal: the agent reads the stored result for issue 384 and answers" width="100%">
 
@@ -77,16 +81,16 @@ The relay works for any OpenMinion app. [`portal/README.md`](portal/README.md) h
 
 Every bug in the next picture was reported by a user of another package. The checks behind it are hand-written, and CI runs them on Linux, Windows and macOS.
 
-<img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/packages.png" alt="Twelve bugs in nine packages, one strip of releases each: red where the bug showed, green where it did not" width="100%">
+<img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/packages.png" alt="Twelve bugs in nine packages, one strip of releases each: red where the bug showed, green where it did not, grey for no answer" width="100%">
 
 ## How good are the agents?
 
-On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer and gate together, on issues no agent had seen before. The model was OpenAI `gpt-4.1-mini`. We wrote a check by hand for each issue, scanned every release with it, and [committed the answers](https://github.com/Dakshhhhh-ops/fixwatch/commit/fa09c4b) before the first agent run.
+On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer and gate together, on issues no agent had seen before. The model was OpenAI `gpt-4.1-mini`. We picked closed issues with code that shows the bug and a fix in a release. We wrote a check by hand for each, scanned every release with it, and [committed the answers](https://github.com/Dakshhhhh-ops/fixwatch/commit/fa09c4b) before the first agent run.
 
 | Issue | Runs accepted | Releases where it gives the same answer as our own check |
 |---|---|---|
-| sqlparse [#826](https://github.com/andialbrecht/sqlparse/issues/826) | 1 of 1 | 8 of 8 |
-| pyparsing [#618](https://github.com/pyparsing/pyparsing/issues/618) | 1 of 1 | 16 of 16 |
+| sqlparse [#826](https://github.com/andialbrecht/sqlparse/issues/826) | 2 of 2 | 16 of 16 |
+| pyparsing [#618](https://github.com/pyparsing/pyparsing/issues/618) | 2 of 2 | 32 of 32 |
 | cachetools [#451](https://github.com/tkem/cachetools/issues/451) | 1 of 1 | 45 of 45 |
 | click [#2897](https://github.com/pallets/click/issues/2897) | 1 of 1 | 13 of 13 |
 | Markdown [#1590](https://github.com/Python-Markdown/markdown/issues/1590) | 1 of 1 | 13 of 13 |
@@ -94,9 +98,9 @@ On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer 
 | more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 1 of 1 | 7 of 7 |
 | typeguard [#550](https://github.com/agronholm/typeguard/issues/550) | 1 of 1 | 10 of 11 |
 
-8 of 8 runs were accepted, and the scripts agree with ours on 121 of 122 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed.
+10 of 10 runs were accepted, and the scripts agree with ours on 145 of 146 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed.
 
-**This is not an accuracy score.** It is eight issues, and we picked them because they can be tested: a clear report, code that shows the bug, pure Python, and a fix in a release. We dropped four others before the runs, because their newest release still had the behaviour or had no fix. On the four issues we tried earlier, the gate accepted only two. Expect worse results on vague reports.
+**This is not an accuracy score.** It is eight issues, all picked because they can be tested. We dropped four others before the runs, because their newest release still had the behaviour or had no fix. On the four issues we tried earlier, the gate accepted only two. Expect worse results on vague reports.
 
 A run takes one to three minutes and costs one to five cents. [`measure/issues.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.jsonl) has every script, quote and attempt, and [`measure/issues.py`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.py) says how the issues were picked.
 
@@ -104,10 +108,11 @@ Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 
 | Agent | What we tested | Result |
 |---|---|---|
-| Writer, OpenMinion issues | 5 issues, compared with the hand-written checks | 4 proved |
+| Writer, OpenMinion issues | 5 issues, compared with the hand-written checks | 4 proved. #766 counts since 19 December: its script was right, but crashed on exit on Windows until we fixed the runner |
 | Writer, before the bug reader and reviewer existed | 4 issues in other packages | 2 accepted, both right |
 | Reviewer | 12 scripts labelled beforehand, twice | First pass: 6 of 6 wrong ones rejected, but only 3 of 6 good ones approved. After we changed how answers are checked: all 6 good ones approved, and 1 wrong one let through |
-| `ask --package` | 8 questions about scanned releases, 8 about releases nobody ran | 8 right. The other 8 were wrong, and plain code rejected all 8 |
+| `ask --package` given the whole scan | 8 questions about scanned releases, 8 about releases nobody ran | 8 right. The other 8 were wrong, and plain code rejected all 8 |
+| `ask --package` looking up one release (shipped) | 3 first questions and 6 follow-ups, then we stopped for cost | 3 of 3 first questions right. In 4 of 6 follow-ups the model looked up the right release but repeated its previous answer, and plain code rejected those |
 | `ask --issue`, Cortensor Portal, `oss-20b` | 6 recorded runs on one issue | 4 accepted |
 | Triage | 9 runs on 3 issues | 8 accepted |
 | Writer, local `qwen3:8b` | 6 OpenMinion issues | 0 proved |
@@ -178,7 +183,7 @@ uv run fixwatch ask --package click --issue 3071 --version 8.3.0 --then 8.3.1
 | was scanned (4 with the bug, 4 without) | 8 of 8, after one earlier run where the SDK dropped the answer |
 | was not scanned | 0 of 8: the model said "not affected" 5 times, and "not tested" with a wrong release to move to 3 times |
 
-Plain code rejected all 8 wrong answers. These totals include 10 follow-up questions: 4 of 4 accepted on scanned releases, 0 of 6 on the others. All 17 answers are in [`measure/ask-openai/ask.jsonl`](measure/ask-openai/ask.jsonl). The lookup version passes its offline tests, but has no recorded answer from a real model yet. On the Cortensor Portal, `ask --package` has no accepted answer so far, because `oss-20b` did not reply in time.
+Plain code rejected all 8 wrong answers. These totals include 10 follow-up questions: 4 of 4 accepted on scanned releases, 0 of 6 on the others. All 17 answers are in [`measure/ask-openai/ask.jsonl`](measure/ask-openai/ask.jsonl). The lookup version got 3 of 3 first questions right, and 2 of 6 follow-ups. In the other four the model called `read_scan` for the right release and then repeated its previous answer, and plain code rejected those too ([`measure/ask-lookup/ask.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/ask-lookup/ask.jsonl)). If a follow-up is rejected, ask again without `--then`. The scan's own answer is printed either way. On the Cortensor Portal, `ask --package` has no accepted answer so far, because `oss-20b` did not reply in time.
 
 **In CI.** The scan is also a GitHub Action. With `fail-on-bug` the job fails while the newest release still has the bug.
 
@@ -302,7 +307,7 @@ Each of the 37 probes tests one behaviour on every wheel from 0.1.10 to 0.1.27 p
 | `subagent()` loses its parent's agent profile | all, and `dev` | [#949](https://github.com/openminion/openminion/issues/949) |
 | `capability_report()` marks the provider serving turns as disabled | all, and `dev` | [#1258](https://github.com/openminion/openminion/issues/1258), ours, confirmed |
 | A public `ProviderError` loses its code and is retried 9 times | all, and `dev` | [#1259](https://github.com/openminion/openminion/issues/1259), ours, confirmed |
-| HTTP 413 "request too large" is retried 9 times | 0.1.18 to `dev` | [#1074](https://github.com/openminion/openminion/issues/1074) |
+| HTTP 413 "request too large" is retried 9 times | 0.1.18 to `dev` | #1074, no longer public |
 
 A third bug of ours, found by hand, is also confirmed: `file.search` skips files over 200,000 bytes and reports no match ([#1284](https://github.com/openminion/openminion/issues/1284)). The fix is open as [PR #1297](https://github.com/openminion/openminion/pull/1297), not reviewed yet. We posted tested fix proposals for #1258 and #1259 too, and the maintainer has both on hold. We also added evidence to [#725](https://github.com/openminion/openminion/issues/725) and [#1080](https://github.com/openminion/openminion/issues/1080).
 
