@@ -28,3 +28,9 @@ Environment: Ubuntu 24.04, Python 3.12, openminion 0.1.27, local Ollama model.
    least-recently-used. Issue: https://github.com/openminion/openminion/issues/1299
    Fix PR: https://github.com/openminion/openminion/pull/1300 (33 tests pass). (Not used by this app directly; found while auditing
    session persistence for the sentinel's continuity story.)
+
+3. **Retention hold cannot be re-added after release** (session retention):
+   double-add raises a raw `IntegrityError` instead of a domain error, and a
+   released hold cannot be re-added. Issue:
+   https://github.com/openminion/openminion/issues/1301
+   Fix PR: https://github.com/openminion/openminion/pull/1302
