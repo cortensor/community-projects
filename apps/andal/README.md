@@ -188,7 +188,7 @@ Written down so you do not have to find them:
 
 - **Task-level gain on Portal is not proven.** Call-level gains are (non-overlapping intervals); whole OpenMinion turns on Portal were 3/9 raw vs 2/7 with Andal on gemma4, one run per task, while Portal was saturated.
 - **`CortensorValidator` has not run live.** Portal does not expose `/validate` (404, checked 2026-12-19), so it is tested against the documented v2 request and reply shapes only (finding 32).
-- **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls.
+- **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls. It still timed out on the morning probes of 2026-12-19 (02:10 and 02:42 UTC, an 8-token request per model), while oss-20b went from 503 to 200 between them and gemma4 answered both.
 - **The video shows first-night gemma4 numbers** (4/11 → 10/11). The two-night numbers (13/37 → 29/37 first replies usable) are in `evidence/portal-gemma4/NOTES.md` and on the site.
 
 ## Security notes
