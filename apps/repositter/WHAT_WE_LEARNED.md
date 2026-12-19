@@ -43,9 +43,9 @@ V13 guard confirmation, preregistered before fetch, ran 160 fresh rows across 16
 
 Findings remain 22 numbered findings: F9 is the maintainer confirmed finding through merged fix PR 815; 5 filed upstream including F16 as issue 1304, 14 self reported with local artifacts, and 2 historical. F1 is a duplicate of existing issue 1157 and is not confirmed.
 
-Relay: 624/50 daily, 17.96% of daily limit on average, window 15 Nov 2026 to 18 Dec 2026 UTC.
+Relay: 624 chat completions averaging 17.96 seconds, window 15 Nov 2026 to 18 Dec 2026 UTC.
 
-Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2026 and 5.68s classify plus 15.933s quorum on 18 Dec 2026, carried by Gemini; Portal completion wait attempts were three classify Gemini hedged wins around 65.7 to 66.3 seconds and a Portal-wait quorum grace exceeded after 70.848 seconds, Portal was not counted, and no hosted Portal completion is claimed.
+Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2026 and 5.68s classify plus 15.933s quorum on 19 Dec 2026, carried by Gemini; Portal completion wait attempts were three classify Gemini hedged wins around 65.7 to 66.3 seconds and a Portal-wait quorum grace exceeded after 70.848 seconds, Portal was not counted, and no hosted Portal completion is claimed.
 
 Historical local route labels: OpenRouter and Groq are historical local routes, not current hosted routes; current hosted routes are Portal plus Gemini.
 
