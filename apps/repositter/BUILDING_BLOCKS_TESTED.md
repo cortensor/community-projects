@@ -2,7 +2,7 @@
 
 Updated Dec 19, 2026. Closure state: 646 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. SDK `openminion==0.1.27`, all stages proven. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
-Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason.
+Classify configures Portal Gemma first server side and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason.
 
 ## Blocks tested
 
@@ -11,10 +11,10 @@ Classify keeps Portal as the primary route and starts the Gemini hedge after 5 s
 3. Typed outputs keep classification structured as a `TriageReport`, with JSON salvage plus orchestrator owned identity fields.
 4. Skills are ingested and admitted through the SDK skill path. F2 was narrowed in issue 1275: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned.
 5. Sessions carry the approval thread, so propose can hold with 0 writes and approved resume can execute exactly 1 mock write and 0 real GitHub writes.
-6. Policy gated dangerous writes stay behind human approval. A real write attempt did not land because the credential was stale, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
-7. Multi router quorum votes Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent, records ties, and supports deadline mode. Groq is one voter, not the primary route.
+6. Policy gated dangerous writes stay behind human approval. Current real write proof: one approved bug label landed on scratch issue 1 on 19 Dec 2026, separate from the historical November scratch label proof, read back from GitHub.
+7. Multi router quorum votes the configured routes (hosted: Portal Gemma plus Gemini) independently and concurrently, preserves dissent, records ties, and supports deadline mode. Groq is not hosted and is not a hosted voter.
 8. Maintainer chat has multi turn memory, answers from recorded decisions, compares views, adds correction notes, and never executes a write.
-9. Portal Gemma is the primary classify route. Token budget 512 returned usable bug JSON and 1024 returned usable docs JSON, while 128 stayed empty. Budget 512 or more for structured Gemma replies.
+9. Portal Gemma is configured first server side for classify; Groq is not hosted, OpenRouter code is not configured on the hosted service, and no hosted Portal completion is claimed. Token budget 512 returned usable bug JSON and 1024 returned usable docs JSON, while 128 stayed empty. Budget 512 or more for structured Gemma replies.
 
 ## Benchmarks and negatives
 
