@@ -52,9 +52,6 @@ def _bundled_fixture_dir() -> Path:
 
 
 def _default_fixture_dir() -> Path:
-    repo_fixture = _repo_root() / "tests" / "fixtures" / "live_run"
-    if (repo_fixture / "policy.db").exists() and (repo_fixture / "agents.json").exists():
-        return repo_fixture
     return _bundled_fixture_dir()
 
 

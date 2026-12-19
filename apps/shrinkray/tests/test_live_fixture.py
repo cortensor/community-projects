@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 
 from shrinkray.cli import main as cli_main
+from shrinkray.web import _bundled_fixture_dir
 
-FIXTURE = Path(__file__).parent / "fixtures" / "live_run"
+FIXTURE = _bundled_fixture_dir()
 
 
 def test_compile_and_verify_real_live_run_fixture(tmp_path):

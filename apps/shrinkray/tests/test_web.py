@@ -13,7 +13,7 @@ import pytest
 
 from shrinkray.web import WorkbenchContext, create_server, _bundled_fixture_dir, _default_fixture_dir
 
-FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "live_run"
+FIXTURE_DIR = _bundled_fixture_dir()
 
 
 def _make_context(tmp_path: Path) -> WorkbenchContext:
