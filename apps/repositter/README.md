@@ -49,7 +49,7 @@ Open the hosted dashboard and run classify, quorum, chat and the closed loop liv
 
 Benchmark v4 is frozen at 81.1 percent accuracy (73/90), with feature recall 95.0 percent (19/20), up from v1 at 68.9 percent and the keyword baseline at 52.2 percent. The frozen 36 subset scored 70.0 percent with feature recall 45.0 percent. Question and docs recall remain weak.
 
-Benchmark v5 is a mixed negative: docs recall improved to 61.5 percent, question recall stayed weak at 9.5 percent, and latency improved. Benchmark v6 was an infrastructure blocked negative and was later completed as 33 of 56, with 23 errors. Benchmark v7 question recall was 43.5 percent with a question miss rate of 65.2 percent. Benchmark v8 ran 103 rows in 16 repositories with zero promotions and the guard never fired, so no guard confirmation is claimed. The negatives are published, not hidden.
+Benchmark v5 is a mixed negative: docs recall improved to 61.5 percent, question recall stayed weak at 9.5 percent, and latency improved. Benchmark v6 was an infrastructure blocked negative and was later completed as 33 of 56, with 23 errors. Benchmark v7 question recall was 43.3 percent (13/30) with a question miss rate of 65.2 percent. Benchmark v8 ran 103 rows in 16 repositories with zero promotions and the guard never fired, so no guard confirmation is claimed. The negatives are published, not hidden.
 
 ## Findings
 
