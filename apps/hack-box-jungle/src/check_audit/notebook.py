@@ -50,34 +50,30 @@ _TASK = (
 )
 
 
-_SQLITE = b"SQLite format 3\x00"
-
-
 def mend(config_path: str, deep: bool = False) -> list[str]:
     """Set aside a state file of OpenMinion that is no longer a database, so that it makes a new one.
 
-    One restart of the computer left ``brain.db`` like that, and every turn failed until the file was
-    moved. Nothing we need lives there: each question gets a new agent. ``deep`` also reads each file,
-    for damage that the first bytes do not show.
+    ``brain.db`` was left like that twice on the live page, and every turn failed until the file was
+    moved. Nothing we need lives there: each question gets a new agent. ``deep`` also reads every page,
+    for damage that the first one does not show.
+
+    The files are only opened through SQLite. Opening one with ``open()`` and closing it would drop
+    the locks that SQLite holds on it for the agents that are working, and that damages a database.
     """
 
     moved = []
     for file in sorted(Path(config_path).resolve().parent.rglob("*.db")):
         try:
-            with file.open("rb") as handle:
-                damaged = handle.read(16) not in (b"", _SQLITE)
-            if deep and not damaged:
-                link = sqlite3.connect(f"file:{file}?mode=ro", uri=True, timeout=5)
-                try:
-                    damaged = link.execute("PRAGMA quick_check").fetchone()[0] != "ok"
-                finally:
-                    link.close()
+            link = sqlite3.connect(f"file:{file}?mode=ro", uri=True, timeout=5)
+            try:
+                link.execute("PRAGMA schema_version").fetchone()
+                damaged = deep and link.execute("PRAGMA quick_check").fetchone()[0] != "ok"
+            finally:
+                link.close()
         except sqlite3.OperationalError:
-            continue  # busy or locked: somebody is using it, so it is alive
+            continue  # busy, locked or not there any more: not ours to judge
         except sqlite3.DatabaseError:
             damaged = True
-        except OSError:
-            continue
         if not damaged:
             continue
         stamp = time.strftime("%Y%m%d-%H%M%S")

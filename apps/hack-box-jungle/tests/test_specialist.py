@@ -254,7 +254,8 @@ def test_a_damaged_state_file_is_set_aside(tmp_path):
 
     assert notebook.mend(str(config)) == [str(bad)]
     assert not bad.exists() and not (state / "brain.db-wal").exists()
-    assert len(list(state.glob("brain.db*.damaged-*"))) == 2
+    aside = {file.name.split(".damaged-")[0] for file in state.glob("brain.db*.damaged-*")}
+    assert {"brain.db", "brain.db-wal"} <= aside  # SQLite may leave a third one while it looks
     assert good.exists() and new.exists() and hidden.exists()
 
     assert notebook.mend(str(config), deep=True) == [str(hidden)]
