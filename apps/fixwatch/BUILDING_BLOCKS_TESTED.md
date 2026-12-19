@@ -56,19 +56,19 @@ Where an upstream issue already exists, the finding links it. Nothing below was 
 
 The timings and token counts for the ad hoc runs below (structured output, tools, providers) are from single runs on 2026-12-15. Those ad hoc scripts and their output were not kept. They are separate from the block probes above, which are committed with their results.
 
-The agents use all ten blocks. Memory, skills, tasks, delegation and typed output are used by `fixwatch triage`; its run records are in `data/triage/`.
+The agents use all ten blocks. Memory, skills, tasks, delegation and typed output are used by `fixwatch triage`, and `fixwatch issue` uses typed output for its bug spec and its reviewer subagent; its run records are in `data/triage/`.
 
 | Building block | In Fixwatch's agents | Evidence |
 |---|---|---|
 | Agent execution | used | `Agent(...).run_stream()` once per issue, plus up to 2 feedback turns (`fixwatch/extract.py`) |
-| Models | used | local Ollama `qwen3:8b` through `openminion setup --provider ollama`, and OpenAI `gpt-4.1-mini` for the extractor and triage, and the Cortensor Portal (`oss-20b`, preset `cortensor-portal`) for `fixwatch ask`, with a relay and a longer session lease ([portal/](portal/README.md)) |
-| Tools | used | extractor: `read_fix` (READ_ONLY) and `try_check` (`dangerous=True`); summarizer: `read_result` and `list_issues` (READ_ONLY) and `write_draft` (`dangerous=True`); all `@tool` functions |
+| Models | used | local Ollama `qwen3:8b` through `openminion setup --provider ollama`, and OpenAI `gpt-4.1-mini` for the extractor, triage, the reviewer and `ask --package`, and the Cortensor Portal (`oss-20b`, preset `cortensor-portal`) for `fixwatch ask`, with a relay and a longer session lease ([portal/](portal/README.md)) |
+| Tools | used | extractor: `read_fix` (READ_ONLY) and `try_check` (`dangerous=True`); summarizer: `read_result` and `list_issues` (READ_ONLY) and `write_draft` (`dangerous=True`); `ask`: `read_result` or `read_scan` (READ_ONLY); all `@tool` functions |
 | Permissions | used | `approval_callback` gates every `try_check` run (approvals stored in `.fixwatch/approved.json`) and every `write_draft` call (logged in `data/summarize_log.json`) |
-| Sessions | used | one `session_id` per issue. Triage continues its thread with `thread_id=` and decides from that history without tools; in the extractor, `thread_id=` follow-ups were tried and dropped (Sessions row below) |
+| Sessions | used | one `session_id` per issue. Triage continues its thread with `thread_id=` and decides from that history without tools; `fixwatch ask --then` asks about another release on the same thread (10 follow-ups on `gpt-4.1-mini`, no canned reply); in the extractor, `thread_id=` follow-ups were tried and dropped (Sessions row below) |
 | Memory | used by triage | `memory.write` behind a fact-checked approval, then `memory.search` from a new session (`--recall`). Off for the extractor (`runtime.memory_enabled: false`) after it ran implicitly (Memory row below); the 4 memory probes pass on every release |
 | Skills | used by triage | `skills/closure-policy` is ingested and admitted with `openminion skill`, and the session log shows `skill.selected` for it; the 3 skills probes pass on every release |
 | Tasks | used by triage | `task.schedule` creates a weekly re-check reminder; we checked that it is created, not that it fires. Matrix re-runs stay a CI job (`.github/workflows/matrix.yml`); the 3 tasks probes pass from 0.1.15 |
-| Delegation | used by triage | the lead hands its evidence to an auditor with `Handoff`, and the auditor's reply is typed with `output_type=Audit`; 3 of the 4 delegation probes pass on 0.1.27, and #949 is still broken |
+| Delegation | used by triage and `issue` | the lead hands its evidence to an auditor with `Handoff`, and the auditor's reply is typed with `output_type=Audit`. `fixwatch issue` also runs a typed reviewer with `subagent()` after the writer's turn (`output_type=Review`, `tools=[]`, `fixwatch/review.py`); 3 of the 4 delegation probes pass on 0.1.27, and #949 is still broken |
 | Diagnostics | used | each run's `result.stats` is summed per issue, a `ProviderError` code ends the issue and is recorded, and streamed events go to `data/traces/`; `fixwatch doctor` runs `openminion doctor` in all 22 cached venvs (0.1.4 to 0.1.27 and dev) and stores the result in `data/diagnostics.json`; 2 of the 3 diagnostics probes pass |
 
 | Block | How Fixwatch uses it | Worked | Rough edges hit (with evidence) |

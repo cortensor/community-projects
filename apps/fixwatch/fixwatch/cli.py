@@ -204,7 +204,7 @@ def cmd_issue(a) -> None:
     preflight(a.agent)
     p, issue = from_pypi(a.package, a.module), fetch_issue(a.url)
     res = extract(issue, auto_approve=a.auto_approve, agent_id=a.agent, project=p)
-    rec = {"issue": a.url, "title": issue["title"], "gate": res.status, "reason": res.reason, "attempts": res.attempts, "usage": res.usage}
+    rec = {"issue": a.url, "title": issue["title"], "gate": res.status, "reason": res.reason, "attempts": res.attempts, "usage": res.usage, "agents": res.agents}
     print(f"gate: {'ACCEPTED' if res.code else 'REFUSED'}: {res.reason}")
     name = str(issue["number"])
     save(rec, a.out / p.package, name, res.code)
@@ -319,7 +319,13 @@ def cmd_doctor(a) -> None:
 
 
 def cmd_ask(a) -> None:
-    from .ask import ask
+    from .ask import ask, ask_scan
+    if bool(a.package) != bool(a.version):
+        raise SystemExit("--package and --version go together")
+    if a.package:
+        preflight(a.agent)
+        got = ask_scan(a.package, a.issue, a.version, a.out, a.agent, then=a.then)
+        raise SystemExit(0 if len(got) == 1 + len(a.then) and all(g["status"] == "ACCEPTED" for g in got) else 1)
     raise SystemExit(0 if ask(int(a.issue), a.agent)["status"] == "ACCEPTED" else 1)
 
 
@@ -373,6 +379,10 @@ def main() -> None:
     sub.add_parser("doctor", help="openminion doctor in each cached venv -> data/diagnostics.json").set_defaults(fn=cmd_doctor)
     q = sub.add_parser("ask", help="one question to an agent over the results; its answer is checked")
     q.add_argument("--issue", required=True)
+    q.add_argument("--package", help="ask about a saved scan of any package instead, with --version")
+    q.add_argument("--version", help="the release you use: does the bug hit it, what broke it, where to move")
+    q.add_argument("--then", action="append", default=[], metavar="VERSION", help="with --package: ask about this release next, on the same thread (repeatable)")
+    q.add_argument("--out", type=Path, default=Path("fixwatch-out"), help="folder the scan was saved in (examples/results is searched too)")
     q.add_argument("--agent", help="OpenMinion agent id (default profile if omitted)")
     q.set_defaults(fn=cmd_ask)
     for name, fn, text in (("scan", cmd_scan, "any PyPI package: run one check script on every release, no model"),

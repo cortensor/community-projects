@@ -15,6 +15,11 @@ PYPI = {"info": {"name": "Demo-Pkg"}, "releases": {
     "1.9": [file("2026-02-01T10:00:00", "d" * 64, yanked=True)], "1.11rc1": [file("2026-03-05T10:00:00", "e" * 64)], "1.3": []}}
 
 
+@pytest.fixture(autouse=True)
+def no_spec(monkeypatch):
+    monkeypatch.setattr(extract, "read_spec", lambda text, agent_id: ({}, {"agent": "bug_reader", "verdict": "NO_SPEC"}))
+
+
 @pytest.fixture
 def demo():
     return project.from_pypi("demo-pkg", get=lambda url: PYPI)

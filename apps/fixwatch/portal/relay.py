@@ -19,7 +19,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORTAL = "https://api.cortensor.app"
-TRIES, WAIT_S, TIMEOUT_S = 6, 15, 420
+TRIES, WAIT_S, TIMEOUT_S = 6, 15, 300
 AGAIN = (502, 503, 504)
 
 
