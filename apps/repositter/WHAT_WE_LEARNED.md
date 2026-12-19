@@ -1,6 +1,6 @@
 # What We Learned
 
-Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
+Closure state: 634 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
 Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
 
@@ -27,3 +27,8 @@ The approval gate lesson is concrete. Writes held with 0 GitHub writes, then app
 3. Portal latency is real. A 5 second hedge with the winner disclosed beats a silent wait or an overstated Portal claim.
 4. Honest negatives protect the claims that do hold. Weak question recall, blocked runs and a guard that never fired stay in the record.
 5. Maintainer review improves the claim. F2 is narrower and truer after issue 1275 than before it.
+
+
+## Update Dec 19, 2026: visuals, market, fallback, question guard
+
+634 tests are collected. Visuals are in `docs/assets` in the main repo (proof at a glance, findings matrix, closed loop, hosted classify hedge; index https://github.com/Godson-droid/repositter/blob/main/docs/VISUALS.md) and shown on DoraHacks BUIDL 51339. Market and proposed pricing are in https://github.com/Godson-droid/repositter/blob/main/docs/MARKET_AND_PRICING.md (proposed pricing, not claimed revenue). Portal fallback is disclosed when the subagent route produces a report, and a question guard is included, along with silent no-op and secret hardening.
