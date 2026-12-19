@@ -14,6 +14,7 @@ The key claim, "these programs give different answers", is proved by running the
 | Live app | https://ancepss.vercel.app |
 | Demo video (3 min 26 s) | https://youtu.be/7Tfvy8oedro, and the file in this folder: [docs/demo/anceps-demo.mp4](docs/demo/anceps-demo.mp4), with subtitles in [docs/demo/anceps-demo.srt](docs/demo/anceps-demo.srt) |
 | OpenMinion, the SDK we build on | https://github.com/openminion/openminion |
+| Guide for judges | [JUDGES.md](JUDGES.md) |
 | Building Blocks Tested | [docs/BUILDING_BLOCKS_TESTED.md](docs/BUILDING_BLOCKS_TESTED.md) |
 | What We Learned | [docs/WHAT_WE_LEARNED.md](docs/WHAT_WE_LEARNED.md) |
 | OpenMinion SDK workflow | [docs/SDK_WORKFLOW.md](docs/SDK_WORKFLOW.md) |
