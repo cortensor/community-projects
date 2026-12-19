@@ -5,7 +5,7 @@ RepoSitter is a GitHub issue and pull request triage agent built on the OpenMini
 1. Repository: https://github.com/Godson-droid/repositter
 2. Hosted dashboard, the default route: https://repositter-classify.onrender.com
 3. Pages dashboard: https://godson-droid.github.io/repositter/
-4. Demo video, 2:31: https://youtu.be/-1R9VBXWsZA
+4. Demo video, 1:41: https://youtu.be/sZb9w1C5e04
 5. DoraHacks BUIDL 51339: https://dorahacks.io/build/51339
 6. Community PR 224: https://github.com/cortensor/community-projects/pull/224
 
@@ -25,7 +25,7 @@ Portal Gemma is configured first server side for classify; Groq is not hosted, O
 
 Multi router quorum classify votes the configured routes (hosted: Portal Gemma plus Gemini) independently and concurrently, preserves dissent, records ties instead of silently overwriting them, and supports deadline mode. Maintainer chat has multi turn memory, answers from recorded decisions, compares views and adds correction notes to the quorum chat flow, and never executes a write.
 
-The interactive dashboard is live on the hosted route by default. The hosted demo video is public at https://youtu.be/-1R9VBXWsZA
+The interactive dashboard is live on the hosted route by default. The hosted demo video is public at https://youtu.be/sZb9w1C5e04
 
 ## Setup
 
@@ -78,9 +78,9 @@ Filed upstream issues: https://github.com/openminion/openminion/issues/1230 http
 
 ## Video
 
-https://youtu.be/-1R9VBXWsZA
+https://youtu.be/sZb9w1C5e04
 
-Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages dashboards read back 646, v6 completed 33 of 56 with 23 errors counted wrong, current video https://youtu.be/-1R9VBXWsZA. Quorum grace 15 seconds is live inside the 90 second ceiling; live quorum 200 in 15.933 seconds, closed loop 200 in 15.899 seconds, pending Portal recorded grace exceeded, not success or dissent. Review deductions closed and unclosable: https://github.com/Godson-droid/repositter/blob/main/docs/REVIEW_DEDUCTIONS_CLOSURE.md Zero external users, revenue and stars stated plainly.
+Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages dashboards read back 646, v6 completed 33 of 56 with 23 errors counted wrong, current video https://youtu.be/sZb9w1C5e04. Quorum grace 15 seconds is live inside the 90 second ceiling; live quorum 200 in 15.933 seconds, closed loop 200 in 15.899 seconds, pending Portal recorded grace exceeded, not success or dissent. Review deductions closed and unclosable: https://github.com/Godson-droid/repositter/blob/main/docs/REVIEW_DEDUCTIONS_CLOSURE.md Zero external users, revenue and stars stated plainly.
 
 
 ## V13 guard confirmation
