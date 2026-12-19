@@ -1,6 +1,6 @@
 # Release
 
-RepoSitter, Cortensor Hackathon #5 entry, updated Dec 18 2026.
+RepoSitter, Cortensor Hackathon #5 entry, updated Dec 19, 2026.
 
 1. Repository: https://github.com/Godson-droid/repositter
 2. Hosted dashboard, the default route: https://repositter-classify.onrender.com
@@ -9,7 +9,7 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 18 2026.
 5. DoraHacks BUIDL 51339: https://dorahacks.io/build/51339
 6. Community PR 224: https://github.com/cortensor/community-projects/pull/224
 7. SDK: `openminion==0.1.27`
-8. Tests: 617 collected
+8. Tests: 634 collected
 9. Verifier: offline evidence verifier 28/28
 10. CI green, deploy green, Pages green
 11. Probes: live probe suite 108/108
@@ -30,3 +30,8 @@ Benchmarks and negatives: v4 scored 81.1 percent overall (73/90) with feature re
 Findings matrix: 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned: https://github.com/openminion/openminion/issues/1275
 
 Upstream: issue 1230 narrowing is on hold for the maintainer. Issue 805 remains open and PR 815 is merged.
+
+
+## Update Dec 19, 2026: visuals, market, fallback, question guard
+
+634 tests are collected. Visuals are in `docs/assets` in the main repo (proof at a glance, findings matrix, closed loop, hosted classify hedge; index https://github.com/Godson-droid/repositter/blob/main/docs/VISUALS.md) and shown on DoraHacks BUIDL 51339. Market and proposed pricing are in https://github.com/Godson-droid/repositter/blob/main/docs/MARKET_AND_PRICING.md (proposed pricing, not claimed revenue). Portal fallback is disclosed when the subagent route produces a report, and a question guard is included, along with silent no-op and secret hardening.
