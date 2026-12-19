@@ -1,0 +1,69 @@
+From 1e05dd52a20531e37eb85bb0d7f96c389ea1bed2 Mon Sep 17 00:00:00 2001
+From: theguynextd0r <theguynextd0r@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 19:32:43 +0100
+Subject: [PATCH] fix(brain): keep auto fact extraction timeout through
+ phase-hint filtering
+
+brain.auto_fact_extraction.timeout_seconds reaches the reflect call as the
+structured_timeout_seconds hint, which adapters/llm/request.py turns into the
+request's timeout_seconds metadata. The phase-hint filter allowed it for no
+purpose, so it was always dropped (context.phase_hints.filtered lists it) and
+the documented 20 s transport timeout never reached the provider.
+
+Allow the hint for every purpose and add a regression test.
+---
+ .../modules/brain/runtime/context.py          |  3 +++
+ tests/brain/test_structured_timeout_hint.py   | 27 +++++++++++++++++++
+ 2 files changed, 30 insertions(+)
+ create mode 100644 tests/brain/test_structured_timeout_hint.py
+
+diff --git a/src/openminion/modules/brain/runtime/context.py b/src/openminion/modules/brain/runtime/context.py
+index defca6cc..6422e6d0 100644
+--- a/src/openminion/modules/brain/runtime/context.py
++++ b/src/openminion/modules/brain/runtime/context.py
+@@ -55,6 +55,9 @@ _COMMON_HINT_KEYS = {
+     "gateway_memory_spans",
+     "model_capability_overrides",
+     "self_awareness",
++    # Per-call transport timeout read by adapters/llm/request.py; set by auto fact
++    # extraction (brain.auto_fact_extraction.timeout_seconds) for its reflect call.
++    "structured_timeout_seconds",
+ }
+ _THINKING_CTL = ThinkingCtl()
+ 
+diff --git a/tests/brain/test_structured_timeout_hint.py b/tests/brain/test_structured_timeout_hint.py
+new file mode 100644
+index 00000000..336c6883
+--- /dev/null
++++ b/tests/brain/test_structured_timeout_hint.py
+@@ -0,0 +1,27 @@
++"""The auto-fact-extraction timeout must survive phase-hint filtering.
++
++`brain.auto_fact_extraction.timeout_seconds` is passed to the reflect call as the
++`structured_timeout_seconds` hint, which `adapters/llm/request.py` turns into the
++request's `timeout_seconds` metadata. The hint filter used to drop it for every
++purpose, so the configured timeout never reached the provider.
++"""
++
++import pytest
++
++from openminion.modules.brain.adapters.llm.request import _request_metadata
++from openminion.modules.brain.runtime.context import _is_phase_hint_allowed
++
++
++@pytest.mark.parametrize("purpose", ["reflect", "decide", "act", "judge", "plan", "validate"])
++def test_structured_timeout_hint_is_not_filtered(purpose: str) -> None:
++    assert _is_phase_hint_allowed(purpose=purpose, key="structured_timeout_seconds")
++
++
++def test_structured_timeout_hint_becomes_request_timeout() -> None:
++    metadata = _request_metadata(
++        purpose="reflect",
++        context={},
++        hints={"structured_timeout_seconds": 20},
++        mode_name=None,
++    )
++    assert metadata["timeout_seconds"] == 20
+-- 
+2.43.0
+

@@ -1,0 +1,21 @@
+openminion: Phishing analysis of 01-bank-alert.eml:
+
+Verdict: Phishing
+Confidence: Very high (risk score 100)
+
+Key indicators:
+- DMARC: fail, SPF: fail, DKIM: none – fails core authentication.
+- Reply‑To address (support‑desk@quickreply‑mailer.example) does not match From domain (northw1ndbank‑secure.example).
+- Display name mimics "Northwind Bank Security" but domain is a look‑alike (northw1ndbank‑secure.example).
+- Visible link text shows www.northwindbank.example, actual URL points to IP 198.51.100.23 over HTTP (no TLS).
+- Urgent language urging password/one‑time code entry within 24 hours.
+- No attachments – attack relies on credential‑harvesting links.
+
+Recommended IT actions:
+1. Quarantine/delete the message for all recipients.
+2. Block the sending domain northw1ndbank‑secure.example and IP 198.51.100.23 at the mail gateway.
+3. Implement a rule to flag emails with DMARC/SPF failures, mismatched Reply‑To, or look‑alike bank domains.
+4. Send a reminder to staff not to click links or provide credentials in urgent‑style emails.
+
+Staff warning:
+Do NOT click any links or enter credentials from this email. The sender domain fails authentication and the link points to an IP address, not the bank’s official site. Report such messages to IT immediately.
