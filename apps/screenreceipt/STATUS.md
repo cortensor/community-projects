@@ -2,7 +2,7 @@
 
 ## Current Status: Active
 
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-19
 
 **Version:** v0.1.0
 
@@ -24,6 +24,7 @@ ScreenReceipt is a working scam-screening agent for marketplace listings, rental
 - Hash-chained receipts in `receipts.jsonl` with offline chain verification (`python screen.py verify`); no silent fallback from live to mock.
 - Example listings: the scam example returns `HIGH_RISK`, the legit example returns `CLEAR`, as shown in the demo video.
 - 21 unit tests covering the fact checks, judge thresholds and fact/verdict consistency, and receipt chaining/verification.
+- Live-run proof: legit-listing live run recorded with receipt b9eb59a45c44.
 
 ## Known limitations
 
