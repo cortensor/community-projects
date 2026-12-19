@@ -503,12 +503,22 @@ def test_replay_ignores_secrets_and_kinds_named_in_an_untrusted_trace(tmp_path, 
         up.update(kind="anthropic", api_key_env="ANDAL_TEST_SECRET")
     data["gateway"].update(chaos_slow=1, chaos_slow_seconds=30, max_retries=10**9)  # stall or spin the replay
     data["gateway"]["models"]["ghost"] = {"upstream": "nowhere", "model": "x"}
+    for spec in data["gateway"]["models"].values():  # per-model profiles override the global knobs
+        spec.update(max_retries=10**9, consensus_samples=10**6, hedge_after_seconds=-5)
     trace.write_text(json.dumps(data))
     (tmp_path / "traces" / "zz-broken.json").write_text('{"gateway": {"upstreams": 1}, "ledger": {}}')
     monkeypatch.setenv("ANDAL_TEST_SECRET", "should-never-be-read")
+    seen = []
+    real = replay.Gateway
+    monkeypatch.setattr(replay, "Gateway", lambda config, **kw: seen.append(config) or real(config, **kw))
     started = G.time.monotonic()
     rows = replay.replay_dir(tmp_path / "traces", str(tmp_path / "replay.jsonl"))
     assert rows and rows[0]["matches"] and G.time.monotonic() - started < 5
+    used = seen[0]
+    assert "chaos_slow" not in used and used["max_retries"] <= 10
+    for spec in used["models"].values():
+        assert spec.get("max_retries", 0) <= 10 and spec.get("consensus_samples", 0) <= 9
+        assert spec.get("hedge_after_seconds", 0) >= 0
 
 
 def test_network_errors_reach_the_client_as_openai_error_objects():

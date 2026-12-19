@@ -51,7 +51,7 @@ No keys, one command, from a clone (the attested release wheel, run against the 
 
 ```bash
 git clone https://github.com/PugarHuda/andal && cd andal
-uvx --python 3.12 --from https://github.com/PugarHuda/andal/releases/download/v0.2.4/andal-0.2.4-py3-none-any.whl andal demo
+uvx --python 3.12 --from https://github.com/PugarHuda/andal/releases/download/v0.2.5/andal-0.2.5-py3-none-any.whl andal demo
 ```
 
 To run it yourself:
@@ -98,9 +98,9 @@ andal lint path/to/an/openminion/project
 ### Use it in your own project's CI
 
 ```yaml
-- uses: PugarHuda/andal@v0.2.4        # lint your OpenMinion agent for known runtime traps
+- uses: PugarHuda/andal@v0.2.5        # lint your OpenMinion agent for known runtime traps
   with: {command: lint, path: .}
-- uses: PugarHuda/andal@v0.2.4        # replay your recorded LLM traffic as a regression gate
+- uses: PugarHuda/andal@v0.2.5        # replay your recorded LLM traffic as a regression gate
   with: {command: replay, path: traces/}
 ```
 

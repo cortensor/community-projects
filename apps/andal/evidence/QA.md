@@ -17,9 +17,9 @@ Run against tag `submission` (a935f6a) from a clean clone, then fixed in v0.2.3 
 |---|---|---|---|
 | high | An upstream key with a trailing CR/LF made httpx raise an error that quoted the key; it reached the client and the ledger | strip keys; redact keys from error text | `test_upstream_key_is_stripped_and_never_echoed_in_errors` |
 | high | The body was read before the auth check, with no socket timeout: 12 idle connections took the gateway from 31 to 415 MiB | refuse on headers; drain at most 64 KiB; 60 s client timeout | `test_handler_refuses_on_headers_before_reading_a_body` |
-| high | "any edit breaks the chain" was too strong: a cut first line, an unhashed line inside the chain, a cut tail or a full rewrite went unnoticed | first `prev` must be empty; no unhashed line after the chain starts; `--check-anchors` requires every published head to still be in the chain | `test_ledger_chain_catches_a_cut_head_an_inserted_line_and_a_rewrite` |
+| high | "any edit breaks the chain" was too strong: a cut first line, an unhashed line inside the chain, a cut tail or a full rewrite went unnoticed | first `prev` must be empty; no unhashed line after the chain starts; `--check-anchors` requires every published head to still be in the chain | `test_ledger_chain_catches_inserted_forged_and_rewritten_lines` |
 | medium | `andal replay` took `api_key_env` and `kind` from the trace, so an untrusted trace could make it read a named secret | replay keeps only each upstream's `base_url` | `test_replay_ignores_secrets_and_kinds_named_in_an_untrusted_trace` |
-| medium | A user config could not remove a default upstream; `portal/<typo>` went to OpenRouter | `"openrouter": null` removes it and its models; `<upstream>/<model>` goes to that upstream (replaced in v0.2.4, below) | `test_config_can_drop_a_default_upstream_and_prefixed_unknown_models_stay_on_their_upstream` |
+| medium | A user config could not remove a default upstream; `portal/<typo>` went to OpenRouter | `"openrouter": null` removes it and its models; `<upstream>/<model>` goes to that upstream (replaced in v0.2.4, below) | `test_config_can_drop_a_default_upstream_and_typoed_aliases_are_refused` |
 | medium | The leaderboard table forced the whole site to zoom out on phones | tables scroll inside their own box | |
 | low | Network errors came back as plain text | OpenAI-style error object | `test_network_errors_reach_the_client_as_openai_error_objects` |
 | low | Non-object JSON body, non-JSON ledger line, deeply nested lint input, corrupt receipt tail, mistyped CLI paths raised tracebacks; `--chaos 2` was accepted; GET skipped the `Host` check; the key compare was not constant-time; no `robots.txt` | each handled | |
@@ -27,7 +27,7 @@ Run against tag `submission` (a935f6a) from a clean clone, then fixed in v0.2.3 
 Every committed ledger passes `andal verify-ledger --check-anchors evidence/ANCHORS.md`, including the 38-line gemma4 head anchored on the first night, so those ledgers were only ever appended to.
 
 
-## Second pass: v0.2.3, fixed in v0.2.4 (118 tests)
+## Second pass: v0.2.3, fixed in v0.2.4 and v0.2.5 (118 tests)
 
 An independent reviewer, given the v0.2.3 diff and not our reasoning, tried to break each fix. It found two regressions we had introduced and several bypasses. Each was reproduced, and each fix has a test that fails on v0.2.3.
 
@@ -41,6 +41,7 @@ An independent reviewer, given the v0.2.3 diff and not our reasoning, tried to b
 | low | Keys escaped as `\/` or containing a line break slipped past redaction; a BOM in a key file dropped the connection; the Anthropic path was not redacted | escaped forms redacted; BOM stripped; a key a header cannot carry is refused before sending; Anthropic errors redacted | `test_escaped_and_malformed_keys_never_reach_the_client` |
 | low | The 60 s timeout was per read: one byte every few seconds held a connection | the whole body must arrive within 60 s | (as above) |
 | low | A hostile trace could turn on `chaos_slow`, set huge retries, or crash `replay_dir` | replay takes only bounded retry/timeout settings; a malformed trace is skipped | `test_replay_ignores_secrets_and_kinds_named_in_an_untrusted_trace` |
+| low (v0.2.5, from an automated security review of the v0.2.4 commit) | Per-model profiles in a trace (`max_retries`, `consensus_samples`, `hedge_after_seconds`) override the global knobs, so they escaped the replay bounds | per-model profiles get the same bounds; the test captures the config the replay really uses | (as above) |
 | low | `"gemma4": null` then `doctor --apply`, every upstream null, or a model given as a string crashed | each handled | `test_odd_configs_load_and_doctor_keeps_a_removed_model_removed` |
 
 Checked end to end after the fix: a real OpenMinion bench against a keyed gateway on Portal, its ledger slice verifying; the forged ledger above failing with exit code 1; anchors found from another directory by absolute path; the evidence replays still byte-identical (37/37, 2/2).

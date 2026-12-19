@@ -21,7 +21,23 @@ from pathlib import Path
 import httpx
 
 from . import repairs as R
-from .gateway import Gateway, content_sha, prune_models
+from .gateway import PROFILE_KEYS, Gateway, content_sha, prune_models
+
+# the most a replay will do whatever a trace asks: enough for every recorded call, never a hang
+BOUNDS = {"max_retries": 10, "consensus_samples": 9, "hedge_after_seconds": 3600, "timeout_seconds": 3600,
+          "max_tokens_floor": 1 << 20, "max_tokens_ceiling": 1 << 20}
+
+
+def _bounded(src: dict, keys) -> dict:
+    out = {}
+    for k in keys:
+        v = src.get(k)
+        if isinstance(v, bool):
+            out[k] = v
+        elif isinstance(v, (int, float)) and k in BOUNDS:
+            out[k] = type(v)(max(0, min(v, BOUNDS[k])))
+    return out
+
 
 REPLAY_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "timeout_seconds",
                "consensus_samples", "strict")
@@ -66,12 +82,14 @@ def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | 
 
     # a trace is untrusted input (e.g. one attached to a pull request): take only the settings a replay
     # needs, bounded, so it cannot turn on chaos delays, loop for ever or point a model at nothing
-    config = {k: cfg[k] for k in REPLAY_KEYS if isinstance(cfg.get(k), (int, float, bool))}
-    for k, top in (("max_retries", 10), ("consensus_samples", 9)):
-        if k in config:
-            config[k] = max(0, min(int(config[k]), top))
+    config = _bounded(cfg, REPLAY_KEYS)
     config["upstreams"] = cfg.get("upstreams") if isinstance(cfg.get("upstreams"), dict) else {}
-    config["models"] = cfg.get("models") if isinstance(cfg.get("models"), dict) else {}
+    models = cfg.get("models") if isinstance(cfg.get("models"), dict) else {}
+    # per-model profiles override the global knobs inside complete(), so they get the same bounds
+    config["models"] = {a: {"upstream": str(m.get("upstream")), "model": str(m.get("model", "")),
+                            "fallbacks": [f for f in m.get("fallbacks") or [] if isinstance(f, str)][:8],
+                            **_bounded(m, PROFILE_KEYS)}
+                        for a, m in models.items() if isinstance(m, dict)}
     config.update(ledger=ledger_path, retry_sleep=False, trace_dir="")
     if strict:
         config["strict"] = True
