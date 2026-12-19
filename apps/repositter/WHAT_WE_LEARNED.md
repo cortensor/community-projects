@@ -12,7 +12,7 @@ Benchmark v5 is a mixed negative, preregistered before any v5 fetch on a larger 
 
 Benchmark v6 was an infrastructure blocked negative, preregistered before the run, and was later completed as 33 of 56 with 23 errors and question recall 8.3 percent. The symptom question profile was bug dominated and the holdout was blocked by free tier caps. The negative is published.
 
-Benchmark v7 used a fresh holdout of 54, preregistered before the run. Question recall was 43.5 percent, feature recall was 100 percent, the question miss rate was 65.2 percent, and the secondary profile is recorded with the run. That negative is published.
+Benchmark v7 used a fresh holdout of 54, preregistered before the run. Question recall was 43.3 percent (13/30), feature recall was 100 percent, the question miss rate was 65.2 percent, and the secondary profile is recorded with the run. That negative is published.
 
 Benchmark v8 ran fresh across 103 rows in 16 repositories with zero promotions. The guard never fired, so no guard confirmation is claimed. That negative is published.
 
