@@ -94,7 +94,11 @@ On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer 
 | more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 1 of 1 | 7 of 7 |
 | typeguard [#550](https://github.com/agronholm/typeguard/issues/550) | 1 of 1 | 10 of 11 |
 
-8 of 8 runs were accepted, and the scripts agree with ours on 121 of 122 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed. A run takes one to three minutes and costs one to five cents. [`measure/issues.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.jsonl) has every script, quote and attempt, and [`measure/issues.py`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.py) says how the issues were picked.
+8 of 8 runs were accepted, and the scripts agree with ours on 121 of 122 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed.
+
+**This is not an accuracy score.** It is eight issues, and we picked them because they can be tested: a clear report, code that shows the bug, pure Python, and a fix in a release. We dropped four others before the runs, because their newest release still had the behaviour or had no fix. On the four issues we tried earlier, the gate accepted only two. Expect worse results on vague reports.
+
+A run takes one to three minutes and costs one to five cents. [`measure/issues.jsonl`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.jsonl) has every script, quote and attempt, and [`measure/issues.py`](https://github.com/Dakshhhhh-ops/fixwatch/blob/main/measure/issues.py) says how the issues were picked.
 
 Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 
@@ -102,7 +106,7 @@ Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 |---|---|---|
 | Writer, OpenMinion issues | 5 issues, compared with the hand-written checks | 4 proved |
 | Writer, before the bug reader and reviewer existed | 4 issues in other packages | 2 accepted, both right |
-| Reviewer | 12 scripts labelled beforehand | 6 of 6 wrong ones rejected. Of 6 good ones 3 approved, 3 without a usable answer until we changed how answers are checked |
+| Reviewer | 12 scripts labelled beforehand, twice | First pass: 6 of 6 wrong ones rejected, but only 3 of 6 good ones approved. After we changed how answers are checked: all 6 good ones approved, and 1 wrong one let through |
 | `ask --package` | 8 questions about scanned releases, 8 about releases nobody ran | 8 right. The other 8 were wrong, and plain code rejected all 8 |
 | `ask --issue`, Cortensor Portal, `oss-20b` | 6 recorded runs on one issue | 4 accepted |
 | Triage | 9 runs on 3 issues | 8 accepted |
@@ -127,7 +131,7 @@ Earlier results, all on `gpt-4.1-mini` unless the row says otherwise:
 
 - On Cortensor, only `ask --issue` has finished. The agents that read, write and review ran on `gpt-4.1-mini`. Moving them to the Portal is the next step.
 - The Portal's models were often full on the morning of 19 December, so `ask --package` has no accepted answer there yet.
-- The eight issues above are clear reports with code to reproduce the bug, and the fix is in a release. Vague reports will do worse, and the agents can't prove a bug that is still open in the newest release. `scan` can.
+- The eight issues above were picked to be testable, so they say nothing about the average issue. The agents also can't prove a bug that is still open in the newest release. `scan` can.
 - FIXED means the accepted fix works on that release. It doesn't mean the issue is ready to close.
 - Check scripts come from public issue text and run as your user. The approval prompt is not a sandbox, so read a script before you allow it.
 
