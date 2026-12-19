@@ -1,0 +1,36 @@
+{
+  "model": "oss-20b",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Call the tool with the greeting hello."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_output",
+        "description": "Give the greeting.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "greeting": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "greeting"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "function": {
+      "name": "submit_output"
+    }
+  }
+}

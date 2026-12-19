@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "build/**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Also run the slow suites (real processes, SIGKILL, two services over A2A): about 15 minutes"
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install (Python 3.12, openminion 0.1.27, from the lock file)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Fast tests (no keys, no network)
+        run: uv run pytest -m "not slow and not live"
+      - name: The demo (two services over A2A, a failing stand-in model, a SIGKILL in the middle)
+        run: uv run python -m examples.farmhand demo
+
+  full:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Everything that needs no keys
+        run: uv run pytest -m "not live"

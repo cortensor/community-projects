@@ -1,0 +1,97 @@
+{
+  "model": "oss-20b",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Structured output contract:\n1. Return the result required by the phase instructions using the supplied schema.\n2. Use only the `submit_output` tool. Do not call, describe, or wrap any other tool.\n3. Do not emit XML, JSON, markdown, or prose tool envelopes for task tools."
+    },
+    {
+      "role": "system",
+      "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year. Local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence."
+    },
+    {
+      "role": "user",
+      "content": "User message: \"Say ok.\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_output",
+        "description": "Submit the structured output",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "intent": {
+              "default": "",
+              "title": "Intent",
+              "type": "string"
+            },
+            "domain": {
+              "type": "string",
+              "default": "general",
+              "enum": [
+                "general",
+                "finance",
+                "news",
+                "weather",
+                "regulation",
+                "shopping",
+                "sports",
+                "other"
+              ]
+            },
+            "time_sensitive": {
+              "default": false,
+              "title": "Time Sensitive",
+              "type": "boolean"
+            },
+            "needs_live_data": {
+              "default": false,
+              "title": "Needs Live Data",
+              "type": "boolean"
+            },
+            "needs_sources": {
+              "default": false,
+              "title": "Needs Sources",
+              "type": "boolean"
+            },
+            "needs_exact_date": {
+              "default": false,
+              "title": "Needs Exact Date",
+              "type": "boolean"
+            },
+            "answer_mode": {
+              "type": "string",
+              "default": "local_only",
+              "enum": [
+                "local_only",
+                "browse_then_answer"
+              ]
+            },
+            "reason": {
+              "default": "",
+              "title": "Reason",
+              "type": "string"
+            },
+            "confidence": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number",
+              "title": "Confidence"
+            }
+          },
+          "title": "FreshnessContract",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "function": {
+      "name": "submit_output"
+    }
+  }
+}

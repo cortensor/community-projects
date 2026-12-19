@@ -1,0 +1,66 @@
+# Two more runs with --with-lock, made with a copy of the script that differs in two ways: eight trials
+# instead of four, and for each failed run one TRACE line with the exception chain and the innermost
+# frames (file:line function, innermost first, paths relative to site-packages).
+
+## first run
+
+openminion 0.1.27, 2 threads, with the proposed lock around MigrationRunner.migrate
+3 agents, one after another: 6 new snapshot files, 417792 bytes
+  .openminion/authored_tools/store.sqlite.bak
+  .openminion/policy/policy.db.bak
+trial 1: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 2: exit code 0, 79 of 80 runs answered
+  1 x OperationalError: database is locked
+  TRACE sqlite3.OperationalError <= builtins.RuntimeError | openminion/modules/task/runtime/lifecycle_repository.py:50 __init__ <- openminion/modules/task/runtime/lifecycle_manager.py:51 from_cron_repository <- openminion/services/runtime/bootstrap.py:630 _build_brain_task_manager <- openminion/services/runtime/bootstrap.py:782 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn <- openminion/services/brain/post_execution/mixin.py:546 run_turn <- openminion/services/gateway/turn/flow_agent.py:358 _execute_agent <- openminion/services/gateway/turn/__init__.py:142 run
+  one more agent in the same home afterwards: 1 x ok
+trial 3: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 4: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 5: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 6: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 7: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 8: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+runs that failed: 1 of 640; processes killed by a signal: 0 of 8; homes unusable afterwards: 0 of 8
+exit=0
+
+## second run
+
+openminion 0.1.27, 2 threads, with the proposed lock around MigrationRunner.migrate
+3 agents, one after another: 6 new snapshot files, 417792 bytes
+  .openminion/authored_tools/store.sqlite.bak
+  .openminion/policy/policy.db.bak
+trial 1: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+trial 2: exit code 0, 79 of 80 runs answered
+  1 x IntegrityError: UNIQUE constraint failed: migrations.version
+  TRACE sqlite3.IntegrityError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:479 execute_count <- openminion/modules/session/storage/store.py:554 _migrate <- openminion/modules/session/storage/store.py:256 __init__ <- openminion/modules/brain/adapters/session/runtime.py:30 __init__ <- openminion/modules/brain/adapters/factory/session.py:41 create_session_adapter <- openminion/services/brain/factory/adapter.py:28 create_session_api <- openminion/services/runtime/bootstrap.py:690 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn
+  one more agent in the same home afterwards: 1 x ok
+trial 3: exit code 0, 79 of 80 runs answered
+  1 x IntegrityError: UNIQUE constraint failed: migrations.version
+  TRACE sqlite3.IntegrityError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:479 execute_count <- openminion/modules/session/storage/store.py:554 _migrate <- openminion/modules/session/storage/store.py:256 __init__ <- openminion/modules/brain/adapters/session/runtime.py:30 __init__ <- openminion/modules/brain/adapters/factory/session.py:41 create_session_adapter <- openminion/services/brain/factory/adapter.py:28 create_session_api <- openminion/services/runtime/bootstrap.py:690 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn
+  one more agent in the same home afterwards: 1 x ok
+trial 4: exit code 0, 79 of 80 runs answered
+  1 x OperationalError: database is locked
+  TRACE sqlite3.OperationalError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:54 configure_connection <- openminion/modules/storage/record_store.py:335 __init__ <- openminion/modules/storage/backends/registry.py:157 _sqlite_record_factory <- openminion/modules/storage/backends/registry.py:149 _create_backend <- openminion/modules/storage/backends/registry.py:56 create_record <- openminion/modules/storage/engine.py:355 from_config <- openminion/modules/storage/engine.py:450 from_paths <- openminion/modules/skill/runtime/skill/__init__.py:63 __init__ <- openminion/modules/brain/adapters/factory/skill.py:23 create_skill_adapter
+  one more agent in the same home afterwards: 1 x ok
+trial 5: exit code 0, 79 of 80 runs answered
+  1 x IntegrityError: UNIQUE constraint failed: migrations.version
+  TRACE sqlite3.IntegrityError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:479 execute_count <- openminion/modules/session/storage/store.py:554 _migrate <- openminion/modules/session/storage/store.py:256 __init__ <- openminion/modules/brain/adapters/session/runtime.py:30 __init__ <- openminion/modules/brain/adapters/factory/session.py:41 create_session_adapter <- openminion/services/brain/factory/adapter.py:28 create_session_api <- openminion/services/runtime/bootstrap.py:690 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn
+  one more agent in the same home afterwards: 1 x ok
+trial 6: exit code 0, 79 of 80 runs answered
+  1 x IntegrityError: UNIQUE constraint failed: migrations.version
+  TRACE sqlite3.IntegrityError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:479 execute_count <- openminion/modules/session/storage/store.py:554 _migrate <- openminion/modules/session/storage/store.py:256 __init__ <- openminion/modules/brain/adapters/session/runtime.py:30 __init__ <- openminion/modules/brain/adapters/factory/session.py:41 create_session_adapter <- openminion/services/brain/factory/adapter.py:28 create_session_api <- openminion/services/runtime/bootstrap.py:690 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn
+  one more agent in the same home afterwards: 1 x ok
+trial 7: exit code 0, 79 of 80 runs answered
+  1 x IntegrityError: UNIQUE constraint failed: migrations.version
+  TRACE sqlite3.IntegrityError <= builtins.RuntimeError | openminion/modules/storage/record_store.py:479 execute_count <- openminion/modules/session/storage/store.py:554 _migrate <- openminion/modules/session/storage/store.py:256 __init__ <- openminion/modules/brain/adapters/session/runtime.py:30 __init__ <- openminion/modules/brain/adapters/factory/session.py:41 create_session_adapter <- openminion/services/brain/factory/adapter.py:28 create_session_api <- openminion/services/runtime/bootstrap.py:690 build_brain_runner_bundle <- openminion/services/brain/service.py:539 _get_runner <- openminion/services/brain/post_execution/mixin.py:164 _prepare_turn
+  one more agent in the same home afterwards: 1 x ok
+trial 8: exit code 0, 80 of 80 runs answered
+  one more agent in the same home afterwards: 1 x ok
+runs that failed: 6 of 640; processes killed by a signal: 0 of 8; homes unusable afterwards: 0 of 8

@@ -1,0 +1,19 @@
+{
+  "what": "One chat request to each provider with a made-up key, to see whether the 401 reply repeats the key it was sent.",
+  "when": "2026-12-19",
+  "key_sent": "sk-not-a-real-key-0123456789abcdef",
+  "replies": {
+    "portal": {
+      "url": "https://api.cortensor.app/v1/chat/completions",
+      "model": "oss-20b",
+      "status": 401,
+      "body": "{\"error\":{\"message\":\"API key is not valid.\",\"type\":\"authentication_error\",\"param\":null,\"code\":\"invalid_api_key\"}}"
+    },
+    "groq": {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "model": "openai/gpt-oss-20b",
+      "status": 401,
+      "body": "{\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}"
+    }
+  }
+}
