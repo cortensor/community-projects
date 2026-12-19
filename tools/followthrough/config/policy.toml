@@ -1,0 +1,115 @@
+# Follow-up policy. Windows come from the target repo's CONTRIBUTING guide unless marked "ours".
+# Every value here is read at run time; nothing in src/ hard-codes a window, label or association.
+
+[windows]
+follow_up_days = 7          # maintainer request to contributor open this long without reply -> FOLLOW_UP_DUE
+after_follow_up_days = 3    # last maintainer follow-up unanswered this long -> TAKEOVER_ALLOWED
+maintainer_reply_days = 7   # OURS: CONTRIBUTING sets no window for maintainer replies (digest only, no draft)
+
+[labels]
+written_for = "openminion/openminion"         # the repo whose CONTRIBUTING these windows and labels follow
+awaiting_release = "status:awaiting-release"   # READY_TO_VERIFY candidate label
+status_prefix = "status:"                      # labels used for label-agreement measurement
+# Sweep only: a thread with exactly one status label mapped below takes waiting_on from the label before the
+# reader's answer (marked "source: label" in the digest). `followthrough agree` never uses it (ADR 0019).
+label_first = true
+
+# Map of status label -> expected waiting_on (maintainer | contributor | release | nobody | unclear).
+# Used by the label-agreement measurement (`followthrough agree`) and, when label_first is on, by the sweep.
+# Labels not listed are neither measured nor used.
+[labels.waiting_on]
+"status:maintainer-investigation" = "maintainer"
+"status:contributor-in-progress" = "contributor"
+"status:awaiting-contributor" = "contributor"
+"status:awaiting-release" = "release"
+
+# Who has to act next, by action (ADR 0032). The digest's and the results page's "Waiting on" comes from here, not from
+# the reading or the status label, so it always agrees with the action. Actions not listed (NO_ACTION) keep what the
+# reading or label said. The status label is shown on its own ("Label: ...").
+[waiting_by_action]
+FOLLOW_UP_DUE = "contributor"
+TAKEOVER_ALLOWED = "contributor"
+MAINTAINER_REPLY_PENDING = "maintainer"
+READY_TO_VERIFY = "release"
+
+[roles]
+# GitHub author_association values that count as maintainer.
+maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
+# Logins of maintainers whose membership is hidden (author_association shows CONTRIBUTOR or NONE).
+maintainers_extra = []
+
+[guard]
+quote_max_chars = 200       # longest quote the reader may return in ThreadState (product requirement 4.6)
+
+[sweep]
+fixture = "fixtures/sandbox-repo.json"          # synthetic snapshot used by `sweep --fixture`
+fixture_states = "fixtures/sandbox-states.json" # hand-written readings: the offline reader for --fixture
+output_dir = "out"                              # digest files go to <output_dir>/<YYYY-MM-DD>/
+# Threads the rules decide without a reading are not sent to the model (ADR 0021): "release" = status:awaiting-release
+# with a merged pull request in the latest release; "label" = one status label mapped in [labels.waiting_on]
+# (needs label_first); "pr_activity" = an open pull request whose activity a live sweep read ([open_prs], ADR 0027).
+# A cached reading is still used for them. [] = every changed thread goes to the model.
+skip_model = ["release", "label", "pr_activity"]
+# Except: a labelled thread goes to the model when the label alone would give one of these actions. Only a reading
+# finds a date the contributor promised, and a follow-up before that date would be wrong.
+read_before = ["FOLLOW_UP_DUE"]
+# Order of the threads sent to the model: "least_recently_updated" (oldest updated_at first, where a waiting
+# window runs out) or "snapshot". When the time or money limit stops a sweep, the newest threads wait a day.
+read_order = "least_recently_updated"
+# Counts-only progress lines on standard error while the model reads: 1 = after every reader turn, 0 = none.
+progress_every = 1
+
+[readings]
+# Reading cache: only threads whose state hash changed since their last reading that passed the quote
+# guard go to the model; the others reuse that reading (guard re-run). Never tracked (state/).
+enabled = true
+cache_dir = "state/readings"
+
+[digest]
+# Actions listed thread by thread in the digest; every other action is counted only.
+list_actions = ["FOLLOW_UP_DUE", "TAKEOVER_ALLOWED", "MAINTAINER_REPLY_PENDING", "READY_TO_VERIFY"]
+html_file = "digest.html"   # one self-contained page in the --lang language, next to digest.md/json
+
+[ledger]
+# One row per thread: state hash + last action + when it was drafted. A new draft only when the hash or
+# the action changed, or the row is older than expiry_days. SQLite, not OpenMinion memory (ADR 0007).
+path = "state/ledger.db"
+expiry_days = 30            # a reminder record older than this no longer suppresses a new draft
+namespace_prefix = "followthrough"
+
+[pr_activity]
+# Pull requests linked to an issue (ADR 0026). After the first decision, threads whose action is listed here are
+# read again with their pull requests: who acted last across the issue and its open pull requests decides.
+# Windows are [windows] follow_up_days (maintainer acted last) and maintainer_reply_days (contributor acted last).
+actions = ["FOLLOW_UP_DUE", "MAINTAINER_REPLY_PENDING", "TAKEOVER_ALLOWED"]
+# Pull request events that count as acting: opened, comment, review, inline (review comment on a line),
+# commit, force-push. Remove a kind to stop counting it.
+kinds = ["opened", "comment", "review", "inline", "commit", "force-push"]
+bot_suffix = "[bot]"        # logins ending with this are ignored (CI and automation)
+
+[open_prs]
+# Open pull requests in a live sweep (ADR 0027): their activity is read first and the code decides who acted last.
+# The issue reader never reads them. When a maintainer acted last, more than follow_up_days ago, a follow-up is due if
+# their last word (word_kinds) is a review in follow_up_state; otherwise one separate reading of that maintainer's last message
+# decides ([last_message] in prompts.toml), and a follow-up needs a quote found in that message.
+enabled = true
+drafts_no_action = true                                   # a draft has not asked for a review yet
+word_kinds = ["comment", "review"]                        # events that count as the maintainer's word
+follow_up_state = "changes_requested"                     # review state that asks the author by itself
+one_line_per_pair = true    # an issue and its one open pull request are one line of the digest
+readings_cache = "state/readings/last-message.json"       # verdicts by message, prompt and model; never tracked
+
+[github]
+api_base = "https://api.github.com"
+per_page = 100
+snapshot_dir = "state/snapshots"
+etag_cache = "state/cache/etag.json"   # conditional-request cache (If-None-Match); 304s do not count against the rate limit
+timeout_s = 30
+parallel_reads = 4          # threads whose comments and timelines are read at once; 1 = one after another
+max_pages = 20              # hard stop on pagination for one list call
+token_env = "GITHUB_TOKEN"  # read from the environment only; never written to disk, logs or prompts
+# Rate limit used up: 0 = stop at once and say when it resets. Above 0 = total seconds the run may sleep until the
+# reset time (plus the margin) and ask again; the scheduled sweep workflow sets it through the variable below (ADR 0029).
+rate_limit_wait_s = 0
+rate_limit_margin_s = 30
+rate_limit_wait_env = "FOLLOWTHROUGH_RATE_LIMIT_WAIT_S"

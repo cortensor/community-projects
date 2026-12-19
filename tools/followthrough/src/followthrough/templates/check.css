@@ -1,0 +1,46 @@
+/* Check one thread (ADR 0034): the results page look, plus the form and the answer. Colours = digest tokens + site token.css. */
+.check .mast { max-width: 46rem; }
+.check .repo { font-size: clamp(2.5rem, 11vw, 6rem); }
+.ask { margin-top: 2.5rem; max-width: 40rem; }
+.ask label { display: block; font-weight: 650; }
+.ask-row {
+  margin-top: 0.5rem; display: flex; align-items: stretch; gap: 0.5rem;
+  border-bottom: 2px solid var(--ink); padding-bottom: 0.5rem;
+}
+.ask-row:focus-within { border-bottom-color: var(--aksen); }
+.hash { align-self: center; font: 600 clamp(2rem, 9vw, 3.5rem)/1 var(--mono); color: var(--ink-soft); }
+.ask input {
+  flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink);
+  font: 600 clamp(2rem, 9vw, 3.5rem)/1.1 var(--mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  padding: 0; border-radius: 0; -webkit-appearance: none; appearance: none;
+}
+.ask input::placeholder { color: var(--ink-soft); opacity: 0.55; }
+.ask input:focus { outline: none; }
+.go {
+  flex: none; align-self: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 100vmax; cursor: pointer;
+  border: 1.5px solid var(--aksen); background: var(--aksen); color: var(--aksen-teks);
+  font: 650 1rem/1 var(--sans); transition: transform .2s cubic-bezier(.16, 1, .3, 1);
+}
+.go:hover { transform: translateY(-1px); }
+.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.go[disabled] { cursor: progress; opacity: 0.7; transform: none; }
+.ask .note { margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--ink-soft); }
+.status { min-height: 1.5rem; margin: 1.25rem 0 0; max-width: 40rem; color: var(--ink-soft); }
+.status.is-error { color: var(--ink); }
+.status a { font-weight: 650; }
+.answer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 4px solid var(--tone, var(--ink)); max-width: 46rem; }
+.a-num { margin: 0; font: 600 1.25rem/1.2 var(--mono); }
+.a-num a { color: var(--tone, var(--ink)); }
+.a-action { margin: 0.25rem 0 0; font: 800 clamp(1.75rem, 7vw, 3rem)/1.05 var(--sans); letter-spacing: -0.03em; color: var(--tone, var(--ink)); }
+.answer .why { margin-top: 0.75rem; font-size: 1.125rem; }
+.answer .facts span + span::before { content: none; }
+.a-meta { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ink-soft); }
+.a-meta time { font-family: var(--mono); }
+.notes { margin-top: 3rem; max-width: 42rem; color: var(--ink-soft); }
+.notes p { margin: 0 0 0.75rem; }
+.files { margin-top: 2rem; max-width: 46rem; }
+.files h2 { margin: 0; font: 700 1.25rem/1.2 var(--sans); }
+.files p { margin: 0.5rem 0 0; color: var(--ink-soft); }
+.file-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.file-list a { font: 500 0.875rem/1.6 var(--mono); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .go { transition: none; } .go:hover { transform: none; } }
