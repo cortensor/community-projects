@@ -1,0 +1,366 @@
+{
+ "ledger": {
+  "ts": "2026-12-18T23:46:53",
+  "t": 1797612413.478,
+  "id": "9fca9b4fd383",
+  "alias": "portal/gemma4",
+  "arm": "andal",
+  "upstream_model": "gemma4",
+  "upstream": "https://api.cortensor.app/v1",
+  "status": 200,
+  "latency_ms": 219047,
+  "attempts": 3,
+  "repairs": [
+   "retry:upstream_tool_contract",
+   "forced_tool_emulated",
+   "retry:forced_tool_missing",
+   "reask_with_error",
+   "forced_tool_call_from_content"
+  ],
+  "would_repair": [],
+  "finish_reason": "tool_calls",
+  "tools_offered": 1,
+  "tool_calls": [
+   "submit_output"
+  ],
+  "content_chars": 0,
+  "empty": false,
+  "json_requested": false,
+  "max_tokens": 2048,
+  "prompt_tokens": 655,
+  "completion_tokens": 457,
+  "error": "",
+  "served_by": "portal/gemma4",
+  "trail": [
+   [
+    "portal/gemma4",
+    502,
+    89375
+   ],
+   [
+    "portal/gemma4",
+    200,
+    40907
+   ],
+   [
+    "portal/gemma4",
+    200,
+    87765
+   ]
+  ],
+  "upstream_sha": "c652579ebfd3223d8b0e538a6d2df893310d5922ed45605f3653070071aa58b8",
+  "delivered_sha": "f3adcc9f6b02eb1f4da14d7f891115acaec748d68beaeb86d1af1aefdb51028f",
+  "prev": "ddfcae733d900363b2bd915f2f148001ee974b294d849777ca6227bf3efd73d6",
+  "hash": "1eea51c2d3eb9c44ab98d3ed4bc7eecb05ea1ef77ba4b621803cc8161eafab2c"
+ },
+ "request": {
+  "model": "portal/gemma4",
+  "messages": [
+   {
+    "role": "system",
+    "content": "You are an internal freshness-routing classifier. Decide whether the user request depends on current or rapidly changing facts. Return JSON only with fields: intent, domain, time_sensitive, needs_live_data, needs_sources, needs_exact_date, answer_mode, reason, confidence. Use answer_mode='browse_then_answer' when live evidence is required before answering. Use answer_mode='local_only' when the request can be answered without live verification. Set needs_exact_date=true whenever stale calendar assumptions would materially degrade the answer quality, including requests for latest/current/recent news, market-sensitive research, live stock baskets, or any answer that must be anchored to today's date rather than an assumed month or year. Local runtime actions such as scheduling tasks and relative delays are local_only unless they depend on current external evidence."
+   },
+   {
+    "role": "system",
+    "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+   },
+   {
+    "role": "user",
+    "content": "User message: \"Remind me in 45 minutes, every day, by email and sms.\"\n\nClassify freshness sensitivity semantically. Do not rely on keyword lists. Return a JSON object only."
+   }
+  ],
+  "max_tokens": 2048,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "submit_output",
+     "description": "Submit the structured output",
+     "parameters": {
+      "$defs": {
+       "FreshnessAnswerMode": {
+        "enum": [
+         "local_only",
+         "browse_then_answer"
+        ],
+        "title": "FreshnessAnswerMode",
+        "type": "string"
+       },
+       "FreshnessDomain": {
+        "enum": [
+         "general",
+         "finance",
+         "news",
+         "weather",
+         "regulation",
+         "shopping",
+         "sports",
+         "other"
+        ],
+        "title": "FreshnessDomain",
+        "type": "string"
+       }
+      },
+      "additionalProperties": false,
+      "properties": {
+       "intent": {
+        "default": "",
+        "title": "Intent",
+        "type": "string"
+       },
+       "domain": {
+        "$ref": "#/$defs/FreshnessDomain",
+        "default": "general"
+       },
+       "time_sensitive": {
+        "default": false,
+        "title": "Time Sensitive",
+        "type": "boolean"
+       },
+       "needs_live_data": {
+        "default": false,
+        "title": "Needs Live Data",
+        "type": "boolean"
+       },
+       "needs_sources": {
+        "default": false,
+        "title": "Needs Sources",
+        "type": "boolean"
+       },
+       "needs_exact_date": {
+        "default": false,
+        "title": "Needs Exact Date",
+        "type": "boolean"
+       },
+       "answer_mode": {
+        "$ref": "#/$defs/FreshnessAnswerMode",
+        "default": "local_only"
+       },
+       "reason": {
+        "default": "",
+        "title": "Reason",
+        "type": "string"
+       },
+       "confidence": {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number",
+        "title": "Confidence"
+       }
+      },
+      "title": "FreshnessContract",
+      "type": "object"
+     }
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "function",
+   "function": {
+    "name": "submit_output"
+   }
+  }
+ },
+ "response": {
+  "choices": [
+   {
+    "finish_reason": "tool_calls",
+    "index": 0,
+    "message": {
+     "content": null,
+     "reasoning": "The user's previous response was an internal instruction/error message stating that the system must call `submit_output` and is not a user request needing classification.\n\nHowever, the current turn's input *is* the original request: \"Remind me in 45 minutes, every day, by email and sms.\"\n\nI must classify this request according to the provided system instructions and schema.\n\n1.  **Intent:** Set a recurring reminder/schedule a task.\n2.  **Domain:** General (Scheduling/Personal Assistant). `other` might also fit, but `general` is broad enough.\n3.  **Time Sensitive:** Yes, because the schedule/time is the core of the request.\n4.  **Needs Live Data:** Not strictly needing external, constantly changing data (like stock prices or weather). It's setting a *local* timer/reminder system action. False.\n5.  **Needs Sources:** No, the answer is an action execution, not a factual retrieval. False.\n6.  **Needs Exact Date:** No. The request specifies relative time (\"in 45 minutes\") and recurrence (\"every day\"), but does not require today's date for the answer itself, only the execution of the reminder mechanism. False.\n7.  **Answer Mode:** Since the action is setting a local internal reminder/scheduling mechanism, it can be handled locally without external browsing. `local_only`.\n8.  **Reason:** The request is a scheduling action ('remind me'), which is a local runtime capability (scheduling), not a query dependent on live external facts.\n9.  **Confidence:** 1.0.\n\nLet's structure the JSON output.",
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_andal_d7ce0c9b9717",
+       "type": "function",
+       "function": {
+        "name": "submit_output",
+        "arguments": "{\"intent\": \"set_reminder\", \"domain\": \"general\", \"time_sensitive\": true, \"needs_live_data\": false, \"needs_sources\": false, \"needs_exact_date\": false, \"answer_mode\": \"local_only\", \"reason\": \"The request is to set a recurring, local task/reminder (schedule management), which does not depend on real-time external data.\", \"confidence\": 1.0}"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "created": 1797612408,
+  "id": "chatcmpl-836",
+  "model": "gemma4",
+  "object": "chat.completion",
+  "system_fingerprint": "fp_ollama",
+  "usage": {
+   "completion_tokens": 457,
+   "prompt_tokens": 655,
+   "total_tokens": 1112
+  }
+ },
+ "raw_text": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\\"intent\\\": \\\"set_reminder\\\", \\\"domain\\\": \\\"general\\\", \\\"time_sensitive\\\": true, \\\"needs_live_data\\\": false, \\\"needs_sources\\\": false, \\\"needs_exact_date\\\": false, \\\"answer_mode\\\": \\\"local_only\\\", \\\"reason\\\": \\\"The request is to set a recurring, local task/reminder (schedule management), which does not depend on real-time external data.\\\", \\\"confidence\\\": 1.0}\",\"reasoning\":\"The user's previous response was an internal instruction/error message stating that the system must call `submit_output` and is not a user request needing classification.\\n\\nHowever, the current turn's input *is* the original request: \\\"Remind me in 45 minutes, every day, by email and sms.\\\"\\n\\nI must classify this request according to the provided system instructions and schema.\\n\\n1.  **Intent:** Set a recurring reminder/schedule a task.\\n2.  **Domain:** General (Scheduling/Personal Assistant). `other` might also fit, but `general` is broad enough.\\n3.  **Time Sensitive:** Yes, because the schedule/time is the core of the request.\\n4.  **Needs Live Data:** Not strictly needing external, constantly changing data (like stock prices or weather). It's setting a *local* timer/reminder system action. False.\\n5.  **Needs Sources:** No, the answer is an action execution, not a factual retrieval. False.\\n6.  **Needs Exact Date:** No. The request specifies relative time (\\\"in 45 minutes\\\") and recurrence (\\\"every day\\\"), but does not require today's date for the answer itself, only the execution of the reminder mechanism. False.\\n7.  **Answer Mode:** Since the action is setting a local internal reminder/scheduling mechanism, it can be handled locally without external browsing. `local_only`.\\n8.  **Reason:** The request is a scheduling action ('remind me'), which is a local runtime capability (scheduling), not a query dependent on live external facts.\\n9.  **Confidence:** 1.0.\\n\\nLet's structure the JSON output.\",\"role\":\"assistant\"}}],\"created\":1797612408,\"id\":\"chatcmpl-836\",\"model\":\"gemma4\",\"object\":\"chat.completion\",\"system_fingerprint\":\"fp_ollama\",\"usage\":{\"completion_tokens\":457,\"prompt_tokens\":655,\"total_tokens\":1112}}",
+ "trail": [
+  {
+   "alias": "portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 502,
+   "ms": 89375,
+   "body": {
+    "error": {
+     "message": "Model tool arguments do not match the advertised schema.",
+     "type": "server_error",
+     "param": "choices[0].message.tool_calls[0].function.arguments",
+     "code": "model_tool_contract_violation"
+    }
+   },
+   "text": "{\"error\":{\"message\":\"Model tool arguments do not match the advertised schema.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls[0].function.arguments\",\"code\":\"model_tool_contract_violation\"}}",
+   "hedge": "primary"
+  },
+  {
+   "alias": "portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 200,
+   "ms": 40907,
+   "body": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "{\"tool_calls\":[{\"name\":\"submit_output\",\"arguments\":\uc0ac}{\"intent\":null,\"answer_mode\":\"local_only\",\"confidence\":1.0,\"domain\":\"other\",\"needs_exact_date\":false,\"needs_live_data\":false,\"needs_sources\":false,\"time_sensitive\":true,\"reason\":\"This request involves setting a recurring reminder with specific local timing (45 minutes) and delivery methods (email and sms). While the core task is scheduling (local_only), the time element makes it intrinsically time-sensitive for accurate functionality. It fundamentally relies on local scheduling mechanisms rather than external, ever-changing facts.\"}}",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1797612320,
+    "id": "chatcmpl-473",
+    "model": "gemma4",
+    "object": "chat.completion",
+    "system_fingerprint": "fp_ollama",
+    "usage": {
+     "completion_tokens": 134,
+     "prompt_tokens": 619,
+     "total_tokens": 753
+    }
+   },
+   "text": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\\"tool_calls\\\":[{\\\"name\\\":\\\"submit_output\\\",\\\"arguments\\\":\uc0ac}{\\\"intent\\\":null,\\\"answer_mode\\\":\\\"local_only\\\",\\\"confidence\\\":1.0,\\\"domain\\\":\\\"other\\\",\\\"needs_exact_date\\\":false,\\\"needs_live_data\\\":false,\\\"needs_sources\\\":false,\\\"time_sensitive\\\":true,\\\"reason\\\":\\\"This request involves setting a recurring reminder with specific local timing (45 minutes) and delivery methods (email and sms). While the core task is scheduling (local_only), the time element makes it intrinsically time-sensitive for accurate functionality. It fundamentally relies on local scheduling mechanisms rather than external, ever-changing facts.\\\"}}\",\"role\":\"assistant\"}}],\"created\":1797612320,\"id\":\"chatcmpl-473\",\"model\":\"gemma4\",\"object\":\"chat.completion\",\"system_fingerprint\":\"fp_ollama\",\"usage\":{\"completion_tokens\":134,\"prompt_tokens\":619,\"total_tokens\":753}}"
+  },
+  {
+   "alias": "portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 200,
+   "ms": 87765,
+   "body": {
+    "choices": [
+     {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+       "content": "{\"intent\": \"set_reminder\", \"domain\": \"general\", \"time_sensitive\": true, \"needs_live_data\": false, \"needs_sources\": false, \"needs_exact_date\": false, \"answer_mode\": \"local_only\", \"reason\": \"The request is to set a recurring, local task/reminder (schedule management), which does not depend on real-time external data.\", \"confidence\": 1.0}",
+       "reasoning": "The user's previous response was an internal instruction/error message stating that the system must call `submit_output` and is not a user request needing classification.\n\nHowever, the current turn's input *is* the original request: \"Remind me in 45 minutes, every day, by email and sms.\"\n\nI must classify this request according to the provided system instructions and schema.\n\n1.  **Intent:** Set a recurring reminder/schedule a task.\n2.  **Domain:** General (Scheduling/Personal Assistant). `other` might also fit, but `general` is broad enough.\n3.  **Time Sensitive:** Yes, because the schedule/time is the core of the request.\n4.  **Needs Live Data:** Not strictly needing external, constantly changing data (like stock prices or weather). It's setting a *local* timer/reminder system action. False.\n5.  **Needs Sources:** No, the answer is an action execution, not a factual retrieval. False.\n6.  **Needs Exact Date:** No. The request specifies relative time (\"in 45 minutes\") and recurrence (\"every day\"), but does not require today's date for the answer itself, only the execution of the reminder mechanism. False.\n7.  **Answer Mode:** Since the action is setting a local internal reminder/scheduling mechanism, it can be handled locally without external browsing. `local_only`.\n8.  **Reason:** The request is a scheduling action ('remind me'), which is a local runtime capability (scheduling), not a query dependent on live external facts.\n9.  **Confidence:** 1.0.\n\nLet's structure the JSON output.",
+       "role": "assistant"
+      }
+     }
+    ],
+    "created": 1797612408,
+    "id": "chatcmpl-836",
+    "model": "gemma4",
+    "object": "chat.completion",
+    "system_fingerprint": "fp_ollama",
+    "usage": {
+     "completion_tokens": 457,
+     "prompt_tokens": 655,
+     "total_tokens": 1112
+    }
+   },
+   "text": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"{\\\"intent\\\": \\\"set_reminder\\\", \\\"domain\\\": \\\"general\\\", \\\"time_sensitive\\\": true, \\\"needs_live_data\\\": false, \\\"needs_sources\\\": false, \\\"needs_exact_date\\\": false, \\\"answer_mode\\\": \\\"local_only\\\", \\\"reason\\\": \\\"The request is to set a recurring, local task/reminder (schedule management), which does not depend on real-time external data.\\\", \\\"confidence\\\": 1.0}\",\"reasoning\":\"The user's previous response was an internal instruction/error message stating that the system must call `submit_output` and is not a user request needing classification.\\n\\nHowever, the current turn's input *is* the original request: \\\"Remind me in 45 minutes, every day, by email and sms.\\\"\\n\\nI must classify this request according to the provided system instructions and schema.\\n\\n1.  **Intent:** Set a recurring reminder/schedule a task.\\n2.  **Domain:** General (Scheduling/Personal Assistant). `other` might also fit, but `general` is broad enough.\\n3.  **Time Sensitive:** Yes, because the schedule/time is the core of the request.\\n4.  **Needs Live Data:** Not strictly needing external, constantly changing data (like stock prices or weather). It's setting a *local* timer/reminder system action. False.\\n5.  **Needs Sources:** No, the answer is an action execution, not a factual retrieval. False.\\n6.  **Needs Exact Date:** No. The request specifies relative time (\\\"in 45 minutes\\\") and recurrence (\\\"every day\\\"), but does not require today's date for the answer itself, only the execution of the reminder mechanism. False.\\n7.  **Answer Mode:** Since the action is setting a local internal reminder/scheduling mechanism, it can be handled locally without external browsing. `local_only`.\\n8.  **Reason:** The request is a scheduling action ('remind me'), which is a local runtime capability (scheduling), not a query dependent on live external facts.\\n9.  **Confidence:** 1.0.\\n\\nLet's structure the JSON output.\",\"role\":\"assistant\"}}],\"created\":1797612408,\"id\":\"chatcmpl-836\",\"model\":\"gemma4\",\"object\":\"chat.completion\",\"system_fingerprint\":\"fp_ollama\",\"usage\":{\"completion_tokens\":457,\"prompt_tokens\":655,\"total_tokens\":1112}}"
+  }
+ ],
+ "gateway": {
+  "max_retries": 2,
+  "max_tokens_floor": 0,
+  "max_tokens_ceiling": 8192,
+  "hedge_after_seconds": 120,
+  "timeout_seconds": 300,
+  "consensus_samples": 0,
+  "upstreams": {
+   "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "kind": "openai"
+   },
+   "hf": {
+    "base_url": "https://router.huggingface.co/v1",
+    "kind": "openai"
+   },
+   "portal": {
+    "base_url": "https://api.cortensor.app/v1",
+    "kind": "openai"
+   },
+   "claude": {
+    "base_url": "",
+    "kind": "anthropic"
+   }
+  },
+  "models": {
+   "gpt-oss-20b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-20b"
+   },
+   "gpt-oss-120b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-120b"
+   },
+   "gemma4": {
+    "upstream": "openrouter",
+    "model": "google/gemma-4-26b-a4b-it"
+   },
+   "qwen3.5-9b": {
+    "upstream": "openrouter",
+    "model": "qwen/qwen3.5-9b"
+   },
+   "hf/gpt-oss-20b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-20b:deepinfra"
+   },
+   "hf/gpt-oss-120b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-120b:deepinfra"
+   },
+   "hf/gemma4": {
+    "upstream": "hf",
+    "model": "google/gemma-4-26B-A4B-it:deepinfra"
+   },
+   "hf/qwen3.5-9b": {
+    "upstream": "hf",
+    "model": "Qwen/Qwen3.5-9B:deepinfra"
+   },
+   "portal/oss-20b": {
+    "upstream": "portal",
+    "model": "oss-20b",
+    "fallbacks": [
+     "portal/qwen",
+     "portal/gemma4"
+    ]
+   },
+   "portal/gemma4": {
+    "upstream": "portal",
+    "model": "gemma4",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/qwen"
+    ]
+   },
+   "portal/qwen": {
+    "upstream": "portal",
+    "model": "qwen",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/gemma4"
+    ]
+   },
+   "claude-haiku": {
+    "upstream": "claude",
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}

@@ -1,0 +1,262 @@
+{
+ "ledger": {
+  "ts": "2026-12-18T23:26:45",
+  "t": 1797611205.448,
+  "id": "e256d167ed38",
+  "alias": "raw/portal/gemma4",
+  "arm": "raw",
+  "upstream_model": "gemma4",
+  "upstream": "https://api.cortensor.app/v1",
+  "status": 502,
+  "latency_ms": 72672,
+  "attempts": 1,
+  "repairs": [],
+  "would_repair": [
+   "retry:upstream_tool_contract"
+  ],
+  "finish_reason": null,
+  "tools_offered": 1,
+  "tool_calls": [],
+  "content_chars": 0,
+  "empty": true,
+  "json_requested": false,
+  "max_tokens": 2048,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "error": "{\"error\":{\"message\":\"Model returned a function that was not advertised in this request.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls[0].function.name\",\"code\":\"model_tool_contract_violation\"}}",
+  "served_by": "raw/portal/gemma4",
+  "trail": [
+   [
+    "raw/portal/gemma4",
+    502,
+    72672
+   ]
+  ],
+  "upstream_sha": "05ac4d22080f832761b537f36d4f0b5d72c51432c9adad53666eec0900f1869d",
+  "delivered_sha": "05ac4d22080f832761b537f36d4f0b5d72c51432c9adad53666eec0900f1869d",
+  "prev": "1c64f062b5487f0199fffda0a205a300e9df190e4c77d6d5c671b40ab0e6cdb6",
+  "hash": "e6535e34e1728d40960a7b764d7265ae2b96aaa6b2011b0c42c1d3cea433ef66"
+ },
+ "request": {
+  "model": "raw/portal/gemma4",
+  "messages": [
+   {
+    "role": "system",
+    "content": "[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nUse schedule_reminder for reminder requests.\n\n## Runtime Grounding\nfacts:\n- cwd: C:\\Hackathons\\Cortensor Hackathon\\andal\\runs\\bench\\portal-gemma4\\homes\\portal-gemma4__raw\n- workspace_root: C:\\Hackathons\\Cortensor Hackathon\\andal\\runs\\bench\\portal-gemma4\\homes\\portal-gemma4__raw\n- enabled_tools: agent.get, agent.list, browser, code.grep, code.patch, code.repo_index, code.repo_map, code.symbol_find, exec.clear, exec.kill, exec.list, exec.paste, exec.poll, exec.run, exec.send_keys, exec.submit, file.copy, file.edit, file.find, file.list_dir, file.mkdir, file.read, file.read_range, file.search, file.trash, file.write, git.add, git.blame, git.branch, git.checkout, git.commit, git.diff, git.fetch, git.log, git.reflog, git.reset, git.show, git.stash, git.status, github.commit_files, github.fetch_checks, github.fetch_comments, github.fetch_diff, github.fetch_pr, github.list_p\n...[truncated]\n\nYou are the agent described above. Apply this persona to all responses \u2014 voice, tone, and name \u2014 unconditionally. Do not describe yourself using information outside this profile.\n\n[TOOL RESULT FORMAT]\nWhen presenting tool results, apply your identity tone and style.\nSurface only what the user needs. Never expose raw JSON, provider metadata,\nsource URLs, or license information in your response. Specific guidance:\n- weather: temperature, condition, and location only\n- time: time and timezone in one sentence\n- web.search: brief summary, cite the source\n- file/exec: confirm the action or surface the output directly\n- Default: respond naturally in your established voice\n\n[TASK HEADER]\npurpose: reflect\nquery: Remind me in 45 minutes, every day, by email and sms.\ncurrent_datetime: 2026-12-18T23:25:32.663673+07:00\nstyle_overrides: {\"auto_fact_extraction_contract\": \"Extract at most 5 candidate facts, user preferences, or tasks from the user's message. Return UserMessageCandidateReport with an `items` list; do NOT emit `session_id` or `agent_id`; those are runtime-owned transport fields and will be injected after your response. Only extract things the user explicitly stated or requested do not infer or paraphrase. For each item, provide a bounded normalized_key of the form '<kind>:<slug>' where kind is one of: fact, user_preference, task. Example keys: 'fact:user_name', 'user_preference:response_style', 'task:deploy_auth_service'. Keep title under 200 chars and content under 600 chars. If nothing worth extracting, return an empty items list.\"}\n\nActive state: {\"state_ref\":null,\"task_id\":null,\"task_description\":null,\"status\":\"active\",\"last_result\":null,\"open_questions\":[],\"declared_sub_intents\":[],\"intent_execution_states\":[],\"plan_progress\":null,\"metadata\":{\"active_goal_id\":null,\"active_mode_name\":null,\"active_skill_id\":null,\"active_skill_ids\":[],\"active_skill_version_hash\":null,\"active_workflow_kind\":null,\"active_workflow_name\":null,\"adaptive_satisfied_intent_ids\":[],\"agent_id\":\"raw-portal-gemma4\",\"awaiting_continuation_reply\":false,\"budgets_remaining\":{\"a2a_calls\":2,\"ticks\":100,\"time_ms\":300000,\"tokens\":100000,\"tool_calls\":160},\"capture_event_id\":\"turn.outcome:00c120e8fcf51489e83710a996c392d80b17dd20bc18177fe7a983ead40187b8\",\"capture_id\":\"capture:00c120e8fcf51489e83710a996c392d80b17dd20bc18177fe7a983ead40187b8\",\"child_task_order\":[],\"child_tasks\":{},\"clarify_resume_cursor\":null,\"consecutive_step_failures\":0,\"constraints\":[],\"continuation_guard_command_signature\":null,\"continuation_guard_reason\":\"\",\"decision_capability_category\":null,\"decision_context_pack_version\":null,\"decision_context_recorded_at\":null,\"decision_feasibility_report\":null,\"decision_feasibility_state\":{},\"decision_memory_refs\":[],\"decision_rationale\":\"\",\"decision_reason_code\":\"\",\"decision_success_criteria\":{},\"delegation_goal\":\"\",\"delegation_job_id\":null,\"delegation_synthesize_result\":false,\"delegation_target_agent_id\":null,\"delegation_task_id\":null,\"freshness_contract\":null,\"freshness_diagnostics\":null,\"freshness_obligations\":null,\"gateway_system_context\":\"\",\"goal\":null,\"idempotency_cache\":{},\"image_input\":null,\"inherited_task_conditions\":{},\"last_adaptive_revision_checkpoint\":null,\"last_checkpoint_cursor\":-1,\"last_command_id\":null,\"last_progress_checkpoint\":null,\"last_step_risk_assessment\":null,\"last_user_input\":\"\",\"llm_calls_max\":32,\"llm_calls_used\":0,\"local_confirmation_command_ids\":[],\"memory_candidates\":[],\"memory_capture_report\":{\"items\":[]},\"memory_capture_report_root_turn_id\":\"bc4f50a7ed8d4dc8946be4d3478d3f8e\",\"meta_logs\":[],\"meta_state\":\"NORMA\n\n[CONSTRAINTS & POLICY]\nRespond directly and stay within requested purpose.\nDo not invent unavailable facts; cite uncertainty when needed.\n\n[BUDGET TELEMETRY]\n{\n  \"budget_envelope_status\": \"comfortable\",\n  \"iteration_max\": 100,\n  \"iteration_remaining\": 100,\n  \"iteration_used\": 0,\n  \"tool_calls_max\": 160,\n  \"tool_calls_remaining\": 160,\n  \"tool_calls_used\": 0\n}"
+   },
+   {
+    "role": "system",
+    "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. You MUST call `submit_output`. Plain text responses are not valid.\nAvailable tools:\n- submit_output: Submit the structured output"
+   },
+   {
+    "role": "user",
+    "content": "Remind me in 45 minutes, every day, by email and sms."
+   }
+  ],
+  "max_tokens": 2048,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "submit_output",
+     "description": "Submit the structured output",
+     "parameters": {
+      "$defs": {
+       "UserMessageCandidateItem": {
+        "additionalProperties": false,
+        "description": "A typed fact, preference, or task candidate extracted from a user message.",
+        "properties": {
+         "kind": {
+          "enum": [
+           "fact",
+           "user_preference",
+           "task"
+          ],
+          "title": "Kind",
+          "type": "string"
+         },
+         "normalized_key": {
+          "description": "Deterministic identity key for same-key reinforcement, e.g. 'fact:user_name', 'user_preference:response_style', 'task:deploy_auth_service'. Validated against the bounded category set by runtime.",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Normalized Key",
+          "type": "string"
+         },
+         "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+         },
+         "content": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+         },
+         "tags": {
+          "items": {
+           "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+         }
+        },
+        "required": [
+         "kind",
+         "normalized_key",
+         "title",
+         "content"
+        ],
+        "title": "UserMessageCandidateItem",
+        "type": "object"
+       }
+      },
+      "additionalProperties": false,
+      "description": "Bounded schema for AFE extraction output.",
+      "properties": {
+       "session_id": {
+        "type": "string",
+        "title": "Session Id"
+       },
+       "agent_id": {
+        "type": "string",
+        "title": "Agent Id"
+       },
+       "items": {
+        "items": {
+         "$ref": "#/$defs/UserMessageCandidateItem"
+        },
+        "title": "Items",
+        "type": "array"
+       }
+      },
+      "title": "UserMessageCandidateReport",
+      "type": "object"
+     }
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "function",
+   "function": {
+    "name": "submit_output"
+   }
+  }
+ },
+ "response": {
+  "error": {
+   "message": "Model returned a function that was not advertised in this request.",
+   "type": "server_error",
+   "param": "choices[0].message.tool_calls[0].function.name",
+   "code": "model_tool_contract_violation"
+  }
+ },
+ "raw_text": "{\"error\":{\"message\":\"Model returned a function that was not advertised in this request.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls[0].function.name\",\"code\":\"model_tool_contract_violation\"}}",
+ "trail": [
+  {
+   "alias": "raw/portal/gemma4",
+   "upstream": "https://api.cortensor.app/v1",
+   "model": "gemma4",
+   "status": 502,
+   "ms": 72672,
+   "body": {
+    "error": {
+     "message": "Model returned a function that was not advertised in this request.",
+     "type": "server_error",
+     "param": "choices[0].message.tool_calls[0].function.name",
+     "code": "model_tool_contract_violation"
+    }
+   },
+   "text": "{\"error\":{\"message\":\"Model returned a function that was not advertised in this request.\",\"type\":\"server_error\",\"param\":\"choices[0].message.tool_calls[0].function.name\",\"code\":\"model_tool_contract_violation\"}}"
+  }
+ ],
+ "gateway": {
+  "max_retries": 2,
+  "max_tokens_floor": 0,
+  "max_tokens_ceiling": 8192,
+  "hedge_after_seconds": 120,
+  "timeout_seconds": 300,
+  "consensus_samples": 0,
+  "upstreams": {
+   "openrouter": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "kind": "openai"
+   },
+   "hf": {
+    "base_url": "https://router.huggingface.co/v1",
+    "kind": "openai"
+   },
+   "portal": {
+    "base_url": "https://api.cortensor.app/v1",
+    "kind": "openai"
+   },
+   "claude": {
+    "base_url": "",
+    "kind": "anthropic"
+   }
+  },
+  "models": {
+   "gpt-oss-20b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-20b"
+   },
+   "gpt-oss-120b": {
+    "upstream": "openrouter",
+    "model": "openai/gpt-oss-120b"
+   },
+   "gemma4": {
+    "upstream": "openrouter",
+    "model": "google/gemma-4-26b-a4b-it"
+   },
+   "qwen3.5-9b": {
+    "upstream": "openrouter",
+    "model": "qwen/qwen3.5-9b"
+   },
+   "hf/gpt-oss-20b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-20b:deepinfra"
+   },
+   "hf/gpt-oss-120b": {
+    "upstream": "hf",
+    "model": "openai/gpt-oss-120b:deepinfra"
+   },
+   "hf/gemma4": {
+    "upstream": "hf",
+    "model": "google/gemma-4-26B-A4B-it:deepinfra"
+   },
+   "hf/qwen3.5-9b": {
+    "upstream": "hf",
+    "model": "Qwen/Qwen3.5-9B:deepinfra"
+   },
+   "portal/oss-20b": {
+    "upstream": "portal",
+    "model": "oss-20b",
+    "fallbacks": [
+     "portal/qwen",
+     "portal/gemma4"
+    ]
+   },
+   "portal/gemma4": {
+    "upstream": "portal",
+    "model": "gemma4",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/qwen"
+    ]
+   },
+   "portal/qwen": {
+    "upstream": "portal",
+    "model": "qwen",
+    "fallbacks": [
+     "portal/oss-20b",
+     "portal/gemma4"
+    ]
+   },
+   "claude-haiku": {
+    "upstream": "claude",
+    "model": "claude-haiku-5-5"
+   }
+  }
+ }
+}
