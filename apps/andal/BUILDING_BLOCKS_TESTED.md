@@ -27,4 +27,4 @@ Cortensor Portal (`api.cortensor.app/v1`, free plan) is exercised through the `p
 
 ## Other OpenMinion building blocks checked statically
 
-`andal lint` checks `@tool(min_scope=)` values, dangerous tools without an `approval_callback`, forced tools that are never offered, and `output_type` schemas whose fields never reach the model. It was run on 14 other Hackathon #5 projects (13 findings, 9 true); see `evidence/lint-field/REPORT.md`.
+`andal lint` checks `@tool(min_scope=)` values, dangerous tools without an `approval_callback`, forced tools that are never offered, and `output_type` schemas whose fields never reach the model. It was run on 30 other Hackathon #5 projects in three passes (27 findings, 22 true; parsed only, never run); see `evidence/lint-field/REPORT.md`.

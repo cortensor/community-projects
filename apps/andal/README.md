@@ -188,7 +188,7 @@ Written down so you do not have to find them:
 
 - **Task-level gain on Portal is not proven.** Call-level gains are (non-overlapping intervals); whole OpenMinion turns on Portal were 3/9 raw vs 2/7 with Andal on gemma4, one run per task, while Portal was saturated.
 - **`CortensorValidator` has not run live.** Portal does not expose `/validate` (404, checked 2026-12-19), so it is tested against the documented v2 request and reply shapes only (finding 32).
-- **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls. It still timed out on the morning probes of 2026-12-19 (02:10 and 02:42 UTC, an 8-token request per model), while oss-20b went from 503 to 200 between them and gemma4 answered both.
+- **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls. It still timed out on the morning probes of 2026-12-19 (02:10 and 02:42 UTC, an 8-token request per model), while oss-20b went from 503 to 200 between them and gemma4 answered both. At 07:00 UTC oss-20b and gemma4 answered 200 and qwen still timed out.
 - **No overall deadline per call.** Each upstream attempt has its own timeout (300 s by default), so a call that retries and fails over can take several of them. Agents that need a hard bound should set their own client timeout.
 - **Exposing the gateway beyond your machine needs a reverse proxy.** It bounds the body, not the headers, and starts a thread per connection: a client trickling headers holds a thread until the 60 s socket timeout.
 - **An upstream that echoes a key shorter than 8 characters is not caught.** Shorter strings occur in ordinary replies; no provider issues keys that short.

@@ -45,6 +45,7 @@ All of this comes from real traffic recorded by the Andal ledger, using OpenMini
     - After a project-wide pass it reports 11 findings, 8 of them real.
     - The clearest real trap is `output_type` models whose field names never reach the model. An offline echo provider hides this.
     - A third pass on 16 more projects (2026-12-19) found 15: 13 real. One of them, #276, had already measured this trap failing on a live Qwen 2.5 3B (the model returned prose). The one fixable false positive pasted the schema in with `model_json_schema()`, which the rule now recognises. All passes: 30 projects, 27 findings, 22 real.
+    - Across all three passes: 30 projects with Python, 27 findings, 22 of them real (81%).
 
 17. **Fuzzing the repair layer found two bugs our recorded traffic had not shown** ([`evidence/fuzz/REPORT.md`](evidence/fuzz/REPORT.md)). Both are now fixed. The fuzzer runs 4 seeds and 28 mutations, all deterministic. It checks repairs (all 60 repairable outputs are now repaired) and also safety: JSON embedded in prose, junk after a tag block, and unknown tools must never become a tool call. It checks 28 such cases, with zero promotions.
     - Python `repr` arguments containing an apostrophe (`"The customer's invoice"`) failed to parse. The old quote swap also turned `None` inside string values into `null`.
