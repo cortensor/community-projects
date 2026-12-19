@@ -25,7 +25,7 @@ A real write attempt did not land because the credential was stale, the label di
 
 Quorum and chat: multi router quorum voting uses Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent and latency, shows ties instead of forcing a winner, and applies a deadline. Maintainer chat has multi turn memory and never writes. See `docs/QUORUM_CHAT.md` in the main repo.
 
-Benchmarks and negatives: v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.5 percent, and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden. See `docs/BENCHMARK.md` and `docs/PREREGISTRATION.md` in the main repo.
+Benchmarks and negatives: v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.3 percent (13/30), and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden. See `docs/BENCHMARK.md` and `docs/PREREGISTRATION.md` in the main repo.
 
 Findings matrix: 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned: https://github.com/openminion/openminion/issues/1275
 
