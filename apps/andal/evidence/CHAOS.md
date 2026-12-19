@@ -11,4 +11,4 @@
 
 With 2 retries and independent faults, the ceiling at 50% would be 87.5%. Andal stays below it on purpose: the circuit breaker cools a model after 2 consecutive failures and the retry budget caps retries at one per request per minute, so a provider having a bad night is not hit with a retry storm. Raise `max_retries` or `retry_budget` for a more patient profile.
 
-Try your own agent against it: `andal gateway --chaos 0.3`.
+Try your own agent against it: `andal gateway --chaos 0.3`. Add `--chaos-slow 0.3 --chaos-slow-seconds 160` to also delay attempts by Portal's measured cold start, which tests hedging and timeouts rather than retries (`test_chaos_slow_delays_the_primary_and_the_hedge_answers_first`).

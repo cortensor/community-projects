@@ -74,6 +74,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # to test an agent before the provider has a bad night. 0 = off. Seeded, so a run can be repeated.
     "chaos": 0.0,
     "chaos_seed": 0,
+    # chaos_slow: share of attempts that still go out but only after chaos_slow_seconds, the cold start
+    # Portal showed (~160 s). Errors test retries and failover; this tests hedging and the agent's timeouts.
+    "chaos_slow": 0.0,
+    "chaos_slow_seconds": 20,
     "max_tokens_floor": 0,
     "max_tokens_ceiling": 8192,
     # failover: a model's "fallbacks" are tried when its upstream fails (network, 5xx, 429).
@@ -327,6 +331,11 @@ class Gateway:
                 fault = self._chaos.random() < self.config["chaos"] and self._chaos.choice(CHAOS_FAULTS)
             if fault:
                 return fault
+        if self.config.get("chaos_slow"):
+            with self._lock:
+                slow = self._chaos.random() < self.config["chaos_slow"]
+            if slow:
+                time.sleep(self.config.get("chaos_slow_seconds", 20))
         if route.kind == "anthropic":
             from . import claude
             return claude.post(payload, route.model, route.alias, route.api_key, self.config["timeout_seconds"])

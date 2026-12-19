@@ -410,3 +410,19 @@ def test_chaos_injects_recorded_portal_faults_and_andal_rides_them_out(tmp_path,
     gw, seen = make([ok(tool_calls=SUBMIT, finish="tool_calls") for _ in range(5)], tmp_path, chaos=0.5, chaos_seed=1)
     out, _ = gw.complete(request())
     assert out.status == 200 and any(r.startswith("retry:") for r in out.repairs)
+
+
+def test_chaos_slow_delays_the_primary_and_the_hedge_answers_first(tmp_path):
+    def handler(req: httpx.Request):
+        return ok("slow" if json.loads(req.content)["model"] == "oss-20b" else "fast")
+
+    config = G.load_config(None)
+    # seed 1 draws 0.13 (primary delayed) then 0.85 (backup not): deterministic, the backup starts 50 ms later
+    config.update(ledger=str(tmp_path / "l.jsonl"), retry_sleep=False, hedge_after_seconds=0.05,
+                  chaos_slow=0.5, chaos_slow_seconds=0.5, chaos_seed=1)
+    config["upstreams"]["portal"]["api_key"] = "k"
+    gw = G.Gateway(config, transport=httpx.MockTransport(handler))
+    t0 = G.time.monotonic()
+    out, _ = gw.complete(dict(PLAIN))
+    assert out.body["choices"][0]["message"]["content"] == "fast" and out.served_by == "portal/qwen"
+    assert G.time.monotonic() - t0 < 0.45  # the hedge did not wait for the delayed primary

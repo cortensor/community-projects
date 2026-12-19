@@ -16,7 +16,7 @@ Results that are weak or negative are listed with the rest. They are marked **(l
 
 | Claim | Evidence | Check |
 |---|---|---|
-| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 106 tests | `pytest -q` |
+| A drop-in OpenAI-compatible gateway: repairs, retries, failover, hedging, circuit breaker, quota guard, hash-chained ledger | `src/andal/gateway.py`, 107 tests | `pytest -q` |
 | The whole pipeline runs end to end without keys | `andal demo`: 7 steps on committed evidence | `andal demo` |
 | Live on Cortensor Portal, oss-20b: calls delivered to the agent went from **25% to 81%**, with non-overlapping 95% intervals and **0 lenient repairs** | `evidence/portal-oss-20b-t900/`, `evidence/PORTAL_CARD.md` | `andal card evidence/portal-*/ledger.jsonl` |
 | Live on Portal, gemma4, two nights: calls delivered **13/93 → 30/43**, intervals do not overlap; first reply usable **13/37 → 29/37**, replayed byte-identical | `evidence/portal-gemma4/NOTES.md`, `REPLAY.md` | `andal replay evidence/portal-gemma4/traces --strict` |

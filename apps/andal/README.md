@@ -2,7 +2,7 @@
 
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-104-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-107-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -47,6 +47,15 @@ No change to OpenMinion is needed. Agents point at the gateway with ordinary `ag
 
 ## Quick start
 
+No keys, one command, from a clone (the attested release wheel, run against the committed evidence):
+
+```bash
+git clone https://github.com/PugarHuda/andal && cd andal
+uvx --python 3.12 --from https://github.com/PugarHuda/andal/releases/download/v0.2.2/andal-0.2.2-py3-none-any.whl andal demo
+```
+
+To run it yourself:
+
 ```bash
 uv venv --python 3.12 && uv pip install -e ".[dev,claude]"
 export OPENROUTER_API_KEY=...        # or CORTENSOR_API_KEY (Portal), or HF_TOKEN / `hf auth login` for the hf/ aliases
@@ -78,7 +87,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 106 tests; failure shapes come from recorded traffic
+pytest -q                                          # 107 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -89,9 +98,9 @@ andal lint path/to/an/openminion/project
 ### Use it in your own project's CI
 
 ```yaml
-- uses: PugarHuda/andal@v0.2.1        # lint your OpenMinion agent for known runtime traps
+- uses: PugarHuda/andal@v0.2.2        # lint your OpenMinion agent for known runtime traps
   with: {command: lint, path: .}
-- uses: PugarHuda/andal@v0.2.1        # replay your recorded LLM traffic as a regression gate
+- uses: PugarHuda/andal@v0.2.2        # replay your recorded LLM traffic as a regression gate
   with: {command: replay, path: traces/}
 ```
 
@@ -170,6 +179,17 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 ## Chaos: rehearse a bad night
 
 `andal gateway --chaos 0.3` replaces 30% of upstream attempts with faults Portal really produced (router_capacity 503, tool-contract 502, timeout); `--chaos-seed` repeats a run. Point your agent at it and see what survives before the provider has a bad night. Offline numbers in `evidence/CHAOS.md` (`python scripts/chaos_sim.py`): at 30% faults, 282/400 calls reach the agent raw and 387/400 through Andal.
+
+Errors are half of a bad night; the other half is silence. `--chaos-slow 0.3 --chaos-slow-seconds 160` lets 30% of attempts through only after a 160 s wait, the cold start we measured on Portal. That exercises hedging and your agent's own timeouts.
+
+## Known limits
+
+Written down so you do not have to find them:
+
+- **Task-level gain on Portal is not proven.** Call-level gains are (non-overlapping intervals); whole OpenMinion turns on Portal were 3/9 raw vs 2/7 with Andal on gemma4, one run per task, while Portal was saturated.
+- **`CortensorValidator` has not run live.** Portal does not expose `/validate` (404, checked 2026-12-19), so it is tested against the documented v2 request and reply shapes only (finding 32).
+- **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls.
+- **The video shows first-night gemma4 numbers** (4/11 → 10/11). The two-night numbers (13/37 → 29/37 first replies usable) are in `evidence/portal-gemma4/NOTES.md` and on the site.
 
 ## Security notes
 

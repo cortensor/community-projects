@@ -160,8 +160,9 @@ TEMPLATE = """<!DOCTYPE html>
 
   <h2>Check it yourself, offline, without keys</h2>
 <pre>git clone {{REPO}} && cd andal
+uvx --python 3.12 --from {{REPO}}/releases/download/v0.2.2/andal-0.2.2-py3-none-any.whl andal demo   # one command, attested wheel
+# or a dev install:
 uv venv --python 3.12 && uv pip install -e ".[dev]"
-# or just the tool: pip install {{REPO}}/releases/download/v0.2.1/andal-0.2.1-py3-none-any.whl
 andal demo                     # recomputes every live number above
 bash scripts/judge_check.sh    # every check in JUDGES.md, as a PASS/FAIL table</pre>
 
