@@ -2,7 +2,7 @@
 
 OpenMinion 0.1.27 from PyPI, Python 3.12, Linux x86_64. Models through Cortensor Portal unless noted.
 
-Sixteen findings. Three were new, and we reported them with a script that reproduces each one with no key and no network: [#1272](https://github.com/openminion/openminion/issues/1272), [#1273](https://github.com/openminion/openminion/issues/1273) and [#1274](https://github.com/openminion/openminion/issues/1274). Where a finding was already reported by someone else, we link that report. The rest is what we measured on Portal.
+Sixteen findings. Three were new, and we reported them with a script that reproduces each one with no key and no network: [#1272](https://github.com/openminion/openminion/issues/1272), [#1273](https://github.com/openminion/openminion/issues/1273) and [#1274](https://github.com/openminion/openminion/issues/1274). For #1272 the maintainers accepted a fix in the documentation, and we sent it: [#1298](https://github.com/openminion/openminion/pull/1298). For the other two they asked us to wait while they decide how it should behave. Where a finding was already reported by someone else, we link that report. The rest is what we measured on Portal.
 
 | Block | How we used it | Result |
 |---|---|---|
@@ -41,7 +41,7 @@ total_tokens=80: kept 129 characters, truncated=True, cap used=80
 total_tokens=1200: kept 647 characters, truncated=True, cap used=160
 ```
 
-Expected: 1200 fits all 1,621 characters, or loading the config warns that the value is above the limit of the purpose. The maintainers corrected our first wording, which said that a larger value changes nothing.
+Expected: 1200 fits all 1,621 characters, or loading the config warns that the value is above the limit of the purpose. The maintainers corrected our first wording, which said that a larger value changes nothing. They then scoped the fix to the documentation, with no change to the limit, and that is pull request [#1298](https://github.com/openminion/openminion/pull/1298).
 
 **3. A wrong optional `task_update` stops the tool.** Gemma4 sent `"operation": "start"` with no objective, and `read_code` never ran. Already reported as [#719](https://github.com/openminion/openminion/issues/719). Workaround: give the model the exact value to send.
 
