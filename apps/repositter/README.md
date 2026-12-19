@@ -63,3 +63,5 @@ The findings matrix has 22 findings, with 1 confirmed merged, 4 filed upstream (
 ## Video
 
 https://youtu.be/-1R9VBXWsZA
+
+Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages dashboards read back 634 tests, v6 completed 33 of 56 with 23 errors counted wrong, current video https://youtu.be/-1R9VBXWsZA. Quorum grace 15 seconds is live inside the 90 second ceiling; live quorum 200 in 15.933 seconds, closed loop 200 in 15.899 seconds, pending Portal recorded grace exceeded, not success or dissent. Review deductions closed and unclosable: https://github.com/Godson-droid/repositter/blob/main/docs/REVIEW_DEDUCTIONS_CLOSURE.md Zero external users, revenue and stars stated plainly.
