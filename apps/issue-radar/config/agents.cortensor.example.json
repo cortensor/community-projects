@@ -1,0 +1,63 @@
+{
+  "providers": {
+    "openai": {
+      "model": "oss-20b",
+      "base_url": "https://api.cortensor.app/v1",
+      "api_key": "",
+      "api_key_env": "CORTENSOR_API_KEY",
+      "timeout_seconds": 480
+    }
+  },
+  "agents": {
+    "default": {
+      "provider": "openai",
+      "default_channel": "console",
+      "action_policy": {
+        "mode": "auto",
+        "default_action": "require_confirm",
+        "rules": [
+          {
+            "match": {
+              "tool_name": "submit_triage"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "submit_release_notes"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "propose_label"
+            },
+            "mode": "auto"
+          },
+          {
+            "match": {
+              "tool_name": "apply_label"
+            },
+            "mode": "ask"
+          },
+          {
+            "match": {
+              "tool_name": "write_reply_draft"
+            },
+            "mode": "ask"
+          },
+          {
+            "match": {
+              "tool_name": "send_reply"
+            },
+            "mode": "ask"
+          }
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "log_level": "WARNING",
+    "memory_enabled": true
+  }
+}

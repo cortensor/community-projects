@@ -1,0 +1,173 @@
+{
+ "reference": "/workspace/.tmp/ir/examples/reference-decisions.json",
+ "decisions_file": "var/audit-decisions.json",
+ "reference_size": 12,
+ "decisions_in_run": 3,
+ "covered": [
+  905,
+  913,
+  922
+ ],
+ "not_covered": [
+  718,
+  724,
+  809,
+  907,
+  910,
+  912,
+  915,
+  917,
+  918
+ ],
+ "fallbacks": [
+  905,
+  913
+ ],
+ "agreement": {
+  "category": 2,
+  "severity": 0,
+  "area": 1,
+  "duplicate_of": 3,
+  "needs_info": 1
+ },
+ "agree_out_of": 3,
+ "comparisons": [
+  {
+   "number": 905,
+   "reference": {
+    "category": "bug",
+    "severity": "P1",
+    "area": "brain",
+    "duplicate_of": null,
+    "needs_info": false
+   },
+   "agent": {
+    "category": "bug",
+    "severity": "P3",
+    "area": "other",
+    "duplicate_of": null,
+    "needs_info": true
+   },
+   "confidence": 0.15,
+   "source": "fallback",
+   "agree": {
+    "category": {
+     "reference": "bug",
+     "agent": "bug"
+    },
+    "duplicate_of": {
+     "reference": null,
+     "agent": null
+    }
+   },
+   "disagree": {
+    "severity": {
+     "reference": "P1",
+     "agent": "P3",
+     "why": "The closure judge's exception is swallowed, judgment stays None and the turn still completes, so the gate fails open. That is a verification bypass rather than degraded behaviour; a case can be made for P0 (silent corruption of the completion contract), and it is P1 here because no data is written wrongly."
+    },
+    "area": {
+     "reference": "brain",
+     "agent": "other",
+     "why": "The closure judge's exception is swallowed, judgment stays None and the turn still completes, so the gate fails open. That is a verification bypass rather than degraded behaviour; a case can be made for P0 (silent corruption of the completion contract), and it is P1 here because no data is written wrongly."
+    },
+    "needs_info": {
+     "reference": false,
+     "agent": true,
+     "why": "The closure judge's exception is swallowed, judgment stays None and the turn still completes, so the gate fails open. That is a verification bypass rather than degraded behaviour; a case can be made for P0 (silent corruption of the completion contract), and it is P1 here because no data is written wrongly."
+    }
+   }
+  },
+  {
+   "number": 913,
+   "reference": {
+    "category": "enhancement",
+    "severity": "P2",
+    "area": "runtime",
+    "duplicate_of": null,
+    "needs_info": false
+   },
+   "agent": {
+    "category": "bug",
+    "severity": "P3",
+    "area": "other",
+    "duplicate_of": null,
+    "needs_info": true
+   },
+   "confidence": 0.15,
+   "source": "fallback",
+   "agree": {
+    "duplicate_of": {
+     "reference": null,
+     "agent": null
+    }
+   },
+   "disagree": {
+    "category": {
+     "reference": "enhancement",
+     "agent": "bug",
+     "why": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."
+    },
+    "severity": {
+     "reference": "P2",
+     "agent": "P3",
+     "why": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."
+    },
+    "area": {
+     "reference": "runtime",
+     "agent": "other",
+     "why": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."
+    },
+    "needs_info": {
+     "reference": false,
+     "agent": true,
+     "why": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."
+    }
+   }
+  },
+  {
+   "number": 922,
+   "reference": {
+    "category": "bug",
+    "severity": "P2",
+    "area": "config",
+    "duplicate_of": null,
+    "needs_info": false
+   },
+   "agent": {
+    "category": "bug",
+    "severity": "P1",
+    "area": "config",
+    "duplicate_of": null,
+    "needs_info": false
+   },
+   "confidence": 0.88,
+   "source": "model",
+   "agree": {
+    "category": {
+     "reference": "bug",
+     "agent": "bug"
+    },
+    "area": {
+     "reference": "config",
+     "agent": "config"
+    },
+    "duplicate_of": {
+     "reference": null,
+     "agent": null
+    },
+    "needs_info": {
+     "reference": false,
+     "agent": false
+    }
+   },
+   "disagree": {
+    "severity": {
+     "reference": "P2",
+     "agent": "P1",
+     "why": "A valid config (name differs from key) loads and constructs an Agent, then the first run raises with a message naming a profile that does not exist. Real defect, but a rename is a workaround, so P2 rather than P1."
+    }
+   }
+  }
+ ]
+}

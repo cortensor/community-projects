@@ -1,0 +1,47 @@
+{
+  "run": {
+    "run_id": "6c9a56e6b552",
+    "repo": "openminion/openminion",
+    "kind": "triage",
+    "started_at": "2026-12-02T01:04:27+00:00",
+    "finished_at": "2026-12-02T01:08:43+00:00",
+    "status": "completed",
+    "model": "openai-fast",
+    "session_id": "issue-radar:openminion-openminion:triage",
+    "triaged": 1,
+    "skipped": 0,
+    "calls": 0,
+    "tool_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "duration_ms": 0,
+    "error": ""
+  },
+  "decisions": [
+    {
+      "repo": "openminion/openminion",
+      "number": 922,
+      "issue_updated_at": "2026-12-01T22:47:32Z",
+      "issue_title": "config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"",
+      "decision": {
+        "number": 922,
+        "category": "bug",
+        "severity": "P2",
+        "area": "config",
+        "duplicate_of": null,
+        "confidence": 0.92,
+        "rationale": "The report gives version, platform, and reproducible behavior: config loading and Agent construction succeed, but Agent.run rejects a profile whose declared name differs from its mapping key. This is a config/runtime profile identity inconsistency that degrades valid configurations.",
+        "suggested_reply": "Thanks for the clear reproduction and environment details. We’ll investigate why `Agent.run` resolves the profile by its declared name rather than the `agents` key, and check whether validation should reject this mismatch earlier or resolution should consistently use the key.",
+        "needs_info": false,
+        "needs_human": false,
+        "human_reason": ""
+      },
+      "decided_at": "2026-12-02T01:06:24+00:00",
+      "run_id": "6c9a56e6b552",
+      "source": "model"
+    }
+  ],
+  "review_queue": [],
+  "tool_events": [],
+  "label_plan": null
+}

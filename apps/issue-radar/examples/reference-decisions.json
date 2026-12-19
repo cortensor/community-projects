@@ -1,0 +1,116 @@
+{
+  "repo": "openminion/openminion",
+  "snapshot": "examples/snapshot.json",
+  "method": "Written by hand from the issue text alone, in the severity vocabulary the agent is prompted with (P0 data loss/security/silent corruption, P1 core flow broken with no workaround, P2 degraded, P3 polish), and committed before the model decisions below were compared. Where a call is arguable the rationale says why.",
+  "written_at": "2026-12-11",
+  "decisions": [
+    {
+      "number": 922,
+      "category": "bug",
+      "severity": "P2",
+      "area": "config",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "A valid config (name differs from key) loads and constructs an Agent, then the first run raises with a message naming a profile that does not exist. Real defect, but a rename is a workaround, so P2 rather than P1."
+    },
+    {
+      "number": 913,
+      "category": "enhancement",
+      "severity": "P2",
+      "area": "runtime",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."
+    },
+    {
+      "number": 915,
+      "category": "enhancement",
+      "severity": "P3",
+      "area": "memory",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "The consolidation cycle exists and runs from cron; what is missing is an operator command with a dry run and eligibility reasons. Missing ergonomics, not broken behaviour: P3."
+    },
+    {
+      "number": 910,
+      "category": "enhancement",
+      "severity": "P2",
+      "area": "approvals",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "Pending approvals live only in the live TurnHandle, so a restart loses them and there is no list to inspect. Approval still works inside a live turn, which is why this is P2 rather than P1."
+    },
+    {
+      "number": 918,
+      "category": "bug",
+      "severity": "P1",
+      "area": "sdk",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "Composing tool lists (COMMON + SPECIALIST) is the documented pattern; a duplicate decorated tool is deduplicated from self.tools but still registered as a family builder, and Agent.run() then crashes. Core flow broken with no workaround short of deduplicating by hand: P1."
+    },
+    {
+      "number": 917,
+      "category": "bug",
+      "severity": "P1",
+      "area": "providers",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "Three defects in one adapter, including a config value that crashes the provider on a non-positive empty_result_max_attempts. The provider is the entry point for every turn: P1."
+    },
+    {
+      "number": 809,
+      "category": "bug",
+      "severity": "P1",
+      "area": "brain",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "A session-recall question about the session's own work is classified as a freshness question and refused with a regulation-answer message. Normal use returns the wrong answer: P1."
+    },
+    {
+      "number": 724,
+      "category": "bug",
+      "severity": "P2",
+      "area": "providers",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "forced_tools is documented as requiring the tool, and on Ollama the run finishes with zero tool calls and no warning. A prompt-level instruction is a partial workaround, so P2; it is a contract violation rather than an enhancement."
+    },
+    {
+      "number": 905,
+      "category": "bug",
+      "severity": "P1",
+      "area": "brain",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "The closure judge's exception is swallowed, judgment stays None and the turn still completes, so the gate fails open. That is a verification bypass rather than degraded behaviour; a case can be made for P0 (silent corruption of the completion contract), and it is P1 here because no data is written wrongly."
+    },
+    {
+      "number": 912,
+      "category": "enhancement",
+      "severity": "P2",
+      "area": "providers",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "A provider that needs its own request header cannot be used at all through the SDK. It is a missing capability (no header field is read), so enhancement; the impact is a whole provider being unusable, which is why P2 rather than P3."
+    },
+    {
+      "number": 907,
+      "category": "bug",
+      "severity": "P0",
+      "area": "runtime",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "A registered sandbox runs user Python through deno --allow-all with the runtime fetched from a CDN, so it is not an isolation boundary. Security plus silent wrong classification of the sandbox contract: P0 under this project's own definition."
+    },
+    {
+      "number": 718,
+      "category": "bug",
+      "severity": "P2",
+      "area": "providers",
+      "duplicate_of": null,
+      "needs_info": false,
+      "rationale": "Groq validates tool arguments server-side, so a schema-bound call can 400 and either burn the turn budget or end the turn. It is filed as a question and is provider-specific with a model-workaround, so P2."
+    }
+  ]
+}

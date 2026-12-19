@@ -1,0 +1,24 @@
+reference: /workspace/.tmp/ir/examples/reference-decisions.json (12 issues)
+run:       var/audit-decisions.json (3 decisions)
+compared:  3 of 12
+no decision for: #718, #724, #809, #907, #910, #912, #915, #917, #918 (coverage, not accuracy)
+fallback decisions (kept, counted as coverage, not as model judgment): #905, #913
+
+field         agree   of
+category          2    3
+severity          0    3
+area              1    3
+duplicate_of      3    3
+needs_info        1    3
+
+#905  differs  confidence 0.15  source fallback
+   - severity: reference 'P1' vs agent 'P3'
+   - area: reference 'brain' vs agent 'other'
+   - needs_info: reference False vs agent True
+#913  differs  confidence 0.15  source fallback
+   - category: reference 'enhancement' vs agent 'bug'
+   - severity: reference 'P2' vs agent 'P3'
+   - area: reference 'runtime' vs agent 'other'
+   - needs_info: reference False vs agent True
+#922  differs  confidence 0.88  source model
+   - severity: reference 'P2' vs agent 'P1'

@@ -1,0 +1,81 @@
+{
+ "generated_at": "2026-12-19T04:40:00Z",
+ "repository": "https://github.com/hhddyhiid/issue-radar",
+ "commit": "4e4a8e9",
+ "environment": {
+  "os": "Linux x86_64",
+  "python": "3.12.16",
+  "openminion_pin": "0.1.22 (pyproject: >=0.1.22,<0.2)",
+  "openminion_checked": [
+   "0.1.22",
+   "0.1.24",
+   "0.1.25",
+   "0.1.26",
+   "0.1.27"
+  ],
+  "openminion_installed_for_this_check": "0.1.27",
+  "openminion_note": "each release checked in its own venv on 2026-12-19; see evidence/verification/tests-matrix-2026-12-19.txt"
+ },
+ "commands": [
+  {
+   "command": "PYTHONPATH=src python -m pytest",
+   "exit": 0,
+   "result": "38 passed on each of openminion 0.1.22, 0.1.24, 0.1.25, 0.1.26, 0.1.27 (Python 3.12.16)",
+   "evidence": "evidence/verification/tests-matrix-2026-12-19.txt"
+  },
+  {
+   "command": "PYTHONPATH=src:probes .venv/bin/python probes/run_probes.py",
+   "exit": 0,
+   "result": "10 probes: 3 confirmed-bug, 3 improvement, 4 pass on 0.1.27 (2026-12-19); identical verdicts to 0.1.26",
+   "evidence": "evidence/probes/versions/0.1.27/probes.md"
+  },
+  {
+   "command": "PYTHONPATH=src:probes .venv/bin/python scripts/demo_offline.py",
+   "exit": 0,
+   "result": "1 scripted model turn, 1 decision (#922) + 2 staged proposals, 6 mock provider requests",
+   "evidence": "artifacts/ (gitignored)"
+  },
+  {
+   "command": "PYTHONPATH=src:probes .venv/bin/python scripts/demo_gate.py",
+   "exit": 0,
+   "result": "1 scripted model turn, 3 approval questions: apply_label allow_once -> applied, write_reply_draft allow_once -> applied, send_reply deny -> denied; renders docs/index.html",
+   "evidence": "docs/index.html"
+  },
+  {
+   "command": "PYTHONPATH=src python3 tools/evaluate_recorded_run.py evidence/outcome/audit-decisions.json",
+   "exit": 0,
+   "result": "3 of 12 compared, 1 model decision, 2 fallbacks",
+   "evidence": "evidence/outcome/evaluation.txt"
+  }
+ ],
+ "hashes": {
+  "examples/snapshot.json": "d365fbefdea2cba7995c41c1b9a6d61f9cb432631c12f8476fb445d79b780002",
+  "examples/reference-decisions.json": "188af8b07e9d0b7ff2b8c7ca8bf34e02f46c62a9bc86067a6a151cdde9fc9577",
+  "evidence/outcome/audit-decisions.json": "e731b01868ef07b124381f8f2159920e8f9da30105c83a76f3d1fd6af5829a79",
+  "demo/issue-radar-demo.mp4": "da2986f3d9018f968780646ad1038da8285a5c812f222e135c51ecfbb50518e9",
+  "evidence/probes/versions/0.1.27/probes.json": "28ab0540a72835ecc990c10067c3abcee21144f2d0a2f34ecb8fcd990944610e",
+  "evidence/verification/tests-matrix-2026-12-19.txt": "f8fd3253518b5717044129a92e4fd61ef5994ef0427ce2a86d23f4ca745e3887",
+  "docs/index.html": "3b13612a7886a0de807ba452941aa10b7f9ed36d635ae082d059d25ea8349245",
+  "docs/img/dashboard.png": "b9f077de36ab6368da1c8181174bd35769a567da64ad91f51938cafdc678f58a",
+  "docs/img/dashboard-tour.mp4": "212db5408c8c878141a1b3e0f287f9cb81fd7aaa87b4dc46e33308b7cdeafc15"
+ },
+ "demo_video": {
+  "file": "demo/issue-radar-demo.mp4",
+  "seconds": 92,
+  "url": "https://check.amerb.com/issue-radar/demo.mp4",
+  "note": "run footage recorded 2026-12-02 on a real free-tier run; re-rendered 2026-12-19 with the 0.1.27 probe panel and the current test count (38). Earlier cuts stay in git history and on the host as demo-2026-12-02.mp4 and demo-2026-12-13.mp4."
+ },
+ "dashboard": {
+  "file": "docs/index.html",
+  "url": "https://check.amerb.com/issue-radar/index.html",
+  "note": "single file, no CDN; holds the 3 decisions of the recorded 2026-12-11 free-tier run plus the offline gate demo (run approval-gate-demo shown per proposal in the Run column); rendered by scripts/demo_gate.py from var/gate-demo.db",
+  "url_tour": "https://check.amerb.com/issue-radar/dashboard.mp4"
+ },
+ "not_verified_here": [
+  "Cortensor Portal",
+  "Gemma4",
+  "a provider without the 16,000-character cap",
+  "Windows",
+  "Python 3.11 (CI matrix only; this check ran on 3.12.16)"
+ ]
+}

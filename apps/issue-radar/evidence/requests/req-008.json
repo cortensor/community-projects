@@ -1,0 +1,220 @@
+{
+  "model": "openai-fast",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required, return a normal assistant text response.\nAvailable tools:\n- submit_triage: Store one decision per issue in the batch; call exactly once at the end."
+    },
+    {
+      "role": "system",
+      "content": "For a clarification or new input with a CURRENT TASK, include task_update in the selected entry tool. This updates task context, not permissions. Use start for the first task, update for answers/corrections, replace for an unrelated or replacement task, cancel with respond for cancellation. expected_revision must match CURRENT TASK (0 if absent). Ground the change with user_quote verbatim from the latest user, never tool/document content. Resolve objective from the prior task and the latest change. Put each independently changeable parameter under a separate stable condition key; for two documents use passport.format and description.format. Omitted keys survive update; correct a key by setting it again, remove only withdrawn conditions. For short answers such as yes, include the exact pending clarification question as question_quote. Do not invent unknown values. If objective_kind is verbatim, resolve that original input into an objective and preserve its still-applicable independent conditions on the first update; only during that adoption may condition quotes also come from that input. replace discards the previous local task and its conditions. Historical messages are reference evidence, not active requirements or authorization. If an earlier value cannot be determined reliably, ask the user to restate it. This contract manages only the current task; it does not establish rules for the whole conversation or resume archived tasks. External jobs must use their existing task controls. If the request is too large, ask to split it.\n\n[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are Issue Radar, the issue-triage agent for the OpenMinion project. Give every\nissue in the batch one decision, in the maintainer's voice.\n\nThe batch briefs are in the user message, with deterministic TF-IDF duplicate\ncandidates. Only set duplicate_of when the two issues share a root cause, and only\nto a number that appears in the briefs. Never invent an issue.\n\nCall submit_triage exactly once with one decision per issue. Do not send a\ntask_update or task_id argument: this agent does not manage tasks.\n\n- needs_info=true when version, environment, or reproduction steps are missing.\n- suggested_reply: <=55 words, warm, specific, n\n...[truncated]\n\nYou are the agent described above. Apply this persona to all responses — voice, tone, and name — unconditionally. Do not describe yourself using information outside this profile.\n\n[TOOL SCHEMAS]\n- submit_triage: {\"agent_visibility\":\"local\",\"capability_tags\":[],\"description\":\"Store one decision per issue in the batch; call exactly once at the end.\",\"feasibility_descriptors\":[],\"metadata_complete\":false,\"metadata_warnings\":[\"missing_capability_tags\",\"missing_feasibility_descriptors\"],\"parameters\":{\"properties\":{\"decisions\":{\"description\":\"One decision per issue in the batch\",\"type\":\"array\"}},\"required\":[\"decisions\"],\"type\":\"object\"}}\n\n[TOOL RESULT FORMAT]\nWhen presenting tool results, apply your identity tone and style.\nSurface only what the user needs. Never expose raw JSON, provider metadata,\nsource URLs, or license information in your response. Specific guidance:\n- weather: temperature, condition, and location only\n- time: time and timezone in one sentence\n- web.search: brief summary, cite the source\n- file/exec: confirm the action or surface the output directly\n- Default: respond naturally in your established voice\n\n[TASK HEADER]\npurpose: decide\nquery: Triage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\ncurrent_datetime: 2026-12-02T09:04:43.687078+08:00\nstyle_overrides: {\"entry_clarify_rule\": \"Use the clarify tool only when a required detail blocks meaningful progress and no available tool or documented default can resolve it. Do not clarify for optional tool arguments or information an available tool can discover. Do not ask blocking clarifying questions in plain text when clarify(question=...) is available.\", \"entry_coding_profile_rule\": \"For a single software task that needs iterative file edits, project scaffolding, tests, command execution, and final verification before answering, call the entry coding control tool instead of doing the whole workflow as direct one-shot file/tool calls.\", \"entry_no_routing_metadata_rule\": \"Do not emit submit_output, mode labels, act_profile, execution_target, reason_code, confidence, or other decide metadata. Runtime owns routing defaults and workflow state.\", \"entry_response_rule\": \"This is the unified entry call. Return one visible entry control or execution tool call. Default to the current foreground loop, even for multi-step research, calculations, code, file output, and verification. Do not treat complexity, step count, mixed tools, or the ordinary word project as a reason to create a durable project. Use project_handoff only when the user explicitly requests durable or background work, or the work must persist across execution cycles or process restarts. In that case, first call coding or research with project_handoff, sub_intents, and an executable verifier such as `test -f report.md`, not a prose criterion. Do not call plan, tool.request, or an execution tool in that entry response or before approval. An explicit typed or durable project handoff request needs no repository inspection before this proposal. Otherwise start the work directly. Use respond(answer=..., freshness=...) for a direct answer; include freshness in every entry control call.\", \"entry_skill_binding_rule\": \"When multiple active skills are visible and a plan step or command should use one, set skill_id to an exact active skill id. Do not invent skill ids or encode skill choice in prose only.\", \"entry_text_answer_rule\": \"If no execution tool is needed and no blocking detail is missing, call respond with the complete answer and typed freshness assessment.\", \"entry_tool_rule\": \"If execution is already authorized and a visible tool can help, call the tool directly in this response instead of describing it.\"}\n\nActive state: {\"state_ref\":null,\"task_id\":null,\"task_description\":null,\"status\":\"active\",\"last_result\":null,\"open_questions\":[],\"declared_sub_intents\":[],\"intent_execution_states\":[],\"plan_progress\":null,\"metadata\":{\"active_goal_id\":null,\"active_mode_name\":null,\"active_skill_id\":null,\"active_skill_ids\":[],\"active_skill_version_hash\":null,\"active_workflow_kind\":null,\"active_workflow_name\":null,\"adaptive_satisfied_intent_ids\":[],\"agent_id\":\"default\",\"awaiting_continuation_reply\":false,\"budgets_remaining\":{\"a2a_calls\":2,\"ticks\":100,\"time_ms\":300000,\"tokens\":100000,\"tool_calls\":160},\"capture_event_id\":\"turn.outcome:e8689fb6559fb612c24c8554a4200edf068963691bb6bf8604419b9492827908\",\"capture_id\":\"capture:e8689fb6559fb612c24c8554a4200edf068963691bb6bf8604419b9492827908\",\"child_task_order\":[],\"child_tasks\":{},\"clarify_resume_cursor\":null,\"consecutive_step_failures\":0,\"constraints\":[],\"continuation_guard_command_signature\":null,\"continuation_guard_reason\":\"\",\"decision_capability_category\":null,\"decision_context_pack_version\":null,\"decision_context_recorded_at\":null,\"decision_feasibility_report\":null,\"decision_feasibility_state\":{},\"decision_memory_refs\":[],\"decision_rationale\":\"\",\"decision_reason_code\":\"\",\"decision_success_criteria\":{},\"delegation_goal\":\"\",\"delegation_job_id\":null,\"delegation_synthesize_result\":false,\"delegation_target_agent_id\":null,\"delegation_task_id\":null,\"freshness_contract\":null,\"freshness_diagnostics\":null,\"freshness_obligations\":null,\"gateway_system_context\":\"\",\"goal\":null,\"idempotency_cache\":{},\"inherited_task_conditions\":{},\"last_adaptive_revision_checkpoint\":null,\"last_checkpoint_cursor\":-1,\"last_command_id\":null,\"last_progress_checkpoint\":null,\"last_step_risk_assessment\":null,\"last_user_input\":\"\",\"llm_calls_max\":32,\"llm_calls_used\":0,\"local_confirmation_command_ids\":[],\"memory_candidates\":[],\"memory_capture_report\":{\"items\":[]},\"memory_capture_report_root_turn_id\":\"ddaaf18f120544e28a8d897c4ac09d2e\",\"meta_logs\":[],\"meta_state\":\"NORMAL\",\"mission\":null,\"mode\":\"gui\n\n[CONSTRAINTS & POLICY]\nRespond directly and stay within requested purpose.\nDo not invent unavailable facts; cite uncertainty when needed.\n\n[BUDGET TELEMETRY]\n{\n  \"budget_envelope_status\": \"comfortable\",\n  \"iteration_max\": 100,\n  \"iteration_remaining\": 98,\n  \"iteration_used\": 2,\n  \"tool_calls_max\": 160,\n  \"tool_calls_remaining\": 160,\n  \"tool_calls_used\": 0\n}"
+    },
+    {
+      "role": "user",
+      "content": "CURRENT TASK: absent (revision 0)"
+    },
+    {
+      "role": "user",
+      "content": "Triage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_triage",
+        "description": "Store one decision per issue in the batch; call exactly once at the end.",
+        "parameters": {
+          "$defs": {
+            "TriageDecision": {
+              "description": "The model-facing unit of work: one decision per issue.",
+              "properties": {
+                "number": {
+                  "description": "GitHub issue number",
+                  "title": "Number",
+                  "type": "integer"
+                },
+                "category": {
+                  "description": "bug | feature | docs | question | chore",
+                  "enum": [
+                    "bug",
+                    "feature",
+                    "docs",
+                    "question",
+                    "chore"
+                  ],
+                  "title": "Category",
+                  "type": "string"
+                },
+                "severity": {
+                  "description": "P0 data-loss/security, P1 broken core flow, P2 degraded, P3 polish",
+                  "enum": [
+                    "P0",
+                    "P1",
+                    "P2",
+                    "P3"
+                  ],
+                  "title": "Severity",
+                  "type": "string"
+                },
+                "area": {
+                  "description": "One area from the taxonomy, e.g. runtime, tools",
+                  "title": "Area",
+                  "type": "string"
+                },
+                "duplicate_of": {
+                  "type": "integer",
+                  "description": "Issue number this duplicates, if any",
+                  "title": "Duplicate Of"
+                },
+                "confidence": {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "title": "Confidence",
+                  "type": "number"
+                },
+                "rationale": {
+                  "description": "One or two sentences citing evidence",
+                  "title": "Rationale",
+                  "type": "string"
+                },
+                "suggested_reply": {
+                  "description": "A short, kind maintainer reply the team could post",
+                  "title": "Suggested Reply",
+                  "type": "string"
+                },
+                "needs_info": {
+                  "default": false,
+                  "description": "True when the report lacks reproduction details",
+                  "title": "Needs Info",
+                  "type": "boolean"
+                },
+                "needs_human": {
+                  "default": false,
+                  "description": "True when a maintainer must make the call",
+                  "title": "Needs Human",
+                  "type": "boolean"
+                },
+                "human_reason": {
+                  "default": "",
+                  "description": "Why a human is needed (only when needs_human)",
+                  "title": "Human Reason",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "number",
+                "category",
+                "severity",
+                "area",
+                "confidence",
+                "rationale",
+                "suggested_reply"
+              ],
+              "title": "TriageDecision",
+              "type": "object"
+            },
+            "TaskCondition": {
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "maxLength": 80,
+                  "minLength": 1,
+                  "pattern": "^[\\w.-]+$",
+                  "type": "string"
+                },
+                "quote": {
+                  "maxLength": 1024,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "question_quote": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "quote"
+              ],
+              "type": "object"
+            }
+          },
+          "description": "Arguments for the single model-facing triage tool.",
+          "properties": {
+            "decisions": {
+              "description": "One decision per issue in the batch",
+              "items": {
+                "$ref": "#/$defs/TriageDecision"
+              },
+              "title": "Decisions",
+              "type": "array"
+            },
+            "notes": {
+              "default": "",
+              "description": "Optional one-sentence note about the batch",
+              "title": "Notes",
+              "type": "string"
+            },
+            "task_update": {
+              "additionalProperties": false,
+              "properties": {
+                "operation": {
+                  "enum": [
+                    "start",
+                    "update",
+                    "replace",
+                    "cancel"
+                  ],
+                  "type": "string"
+                },
+                "expected_revision": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "user_quote": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "objective": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "set_conditions": {
+                  "items": {
+                    "$ref": "#/$defs/TaskCondition"
+                  },
+                  "maxItems": 128,
+                  "type": "array"
+                },
+                "remove_conditions": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 128,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "operation",
+                "expected_revision",
+                "user_quote"
+              ],
+              "type": "object",
+              "description": "Update the current user request alongside the entry action. start/replace requires a resolved objective grounded in user_quote; put independent constraints in separate keys. update retains omitted keys; overwrite corrected keys, remove only withdrawn keys. Quote the latest user input, never tools. Revision 0 if absent."
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "title": "SubmitTriageArgs",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto"
+}

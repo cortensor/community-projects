@@ -1,0 +1,168 @@
+{
+  "model": "openai-fast",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Tool-calling contract:\n1. If a tool is required, return a valid JSON object in this exact shape:\n{\"tool_calls\":[{\"name\":\"<tool_name>\",\"arguments\":{}}]}\n2. Do not invent tool names. Use only the tools listed below.\n3. If no tool is required, return a normal assistant text response.\nAvailable tools:\n- submit_triage: Store one decision per issue in the batch; call exactly once at the end."
+    },
+    {
+      "role": "system",
+      "content": "When you are confident the task is complete and no further tool calls are needed, provide the full user-facing final answer and populate the structured confident_complete signal with complete=true and reasoning. Do not set the signal unless the final answer text is already present, and do not set it if you still need tools.\n\nWhen updating an active task plan, call the plan tool with action step_completed, step_blocked, revise, abandon, or complete. Keep step_completed.output_summary concise; the runtime transports your text but does not interpret step content. Do not record step progress unless an active plan already exists or you also declared the plan earlier in this same turn.\n\nTool efficiency rules:\n1. You have a limited tool budget per turn. Prefer approaches that use fewer tool calls to reach a final answer.\n2. When search results include snippets, summarize from the snippets directly instead of fetching each URL individually.\n3. Only fetch a URL if the search snippet is insufficient and you need the full article content for the user's specific request.\n4. For current-events, latest-news, or top-N requests, one or two searches are usually enough; pick the top items from result titles/snippets and answer.\n5. These efficiency rules override any skill or example procedure that suggests a fixed number of searches; stop searching once you have enough evidence to answer.\n6. Batch related lookups when possible instead of making them one at a time.\n7. Follow any operation order the user specifies; do not perform a later operation before an earlier one.\n8. Stop after completing the requested operations; do not add related calls the user did not request.\n9. If a tool reports a budget or per-tool limit error, do not call another tool; produce the best final answer from the results already available.\n10. Always produce a final answer before your tool budget runs out; a partial sourced answer is better than no answer.\n11. On follow-up revisions, preserve the original task's named places, dates, requested fields, and constraints unless the user explicitly changes them.\n12. Your current budget is approximately 24 iterations / 64 tool calls.\n\nWhen observed context (recalled memory, tool-outcome patterns, conversation cues) makes you confident the agent should proactively start, monitor, or schedule work the user has not explicitly requested, populate the structured goal_declaration signal with goal (what), trigger (why now), priority, and action_type ('watch' / 'task' / 'suggest' / 'none'). Set this rarely — only when the trigger is concrete; do not declare a goal on every turn. Do not set it if you still need tools.\n\nWhen you previously declared a goal and observed counter-evidence or changed context now justifies revising it, populate the structured goal_revision signal with previous_goal, goal, trigger, priority, and action_type ('watch' / 'task' / 'suggest' / 'none'). Only set this when the prior goal is concrete; do not set it if you still need tools.\n\nWhen you learn a reusable retry, replan, or budget threshold that should guide future sessions, populate the structured meta_rule_preference signal with rule, preferred_value, and reasoning. Use only thresholds or bounded policy preferences you want recalled later. Do not set it if you still need tools.\n\nFor complex multi-step user work, record a model-authored task plan by calling the plan loop-control tool with action=\"declare\". Include plan_id, objective, and steps. Each step includes step_id, description, depends_on, estimated_difficulty, and bounded tool_families. Only use these tool_families: browser, code, exec, fetch, file, ip, location, search, skill, task, time, utility, weather, web. Use at most one active plan per session. Redeclaring an active plan may restate the same step IDs; use action=revise to change its structure.\n\nAfter significant work milestones, you may populate the structured session_work_summary signal. Keep the summary concise, within 800 characters, and only set it when the checkpoint materially helps future turns. Do not set it if you still need tools.\n\nWhen ending an act turn that requires finalization, populate the structured finalization_status signal before ending the turn with final text. Use status=final_answer only when the final deliverable is already present. Use status=incomplete when more synthesis or follow-up work would still be required. Use status=blocked when a concrete blocker prevented completion. Always include the user-facing answer text before the finalization_status signal. Preserve any user-specified final-answer format, headings, section titles, ordering, or exact-response constraints; do not replace a requested format with a generic completion summary. If the provider cannot return the structured signal out of band, append exactly <finalization_status>{\"status\":\"final_answer\",\"reasoning\":\"...\"}</finalization_status> after the answer, using status incomplete or blocked when appropriate.\n\nWhen your final user-facing answer offers, proposes, or suggests a concrete next action that the user could accept with a short reply like yes, sure, or do it, populate the structured pending_turn_context signal. Use it to carry forward the original request, active work summary, known context, missing fields, artifact refs, and response preferences so the next turn can resolve short follow-ups without losing the thread. Do not set it if you still need tools.\n\n[SYSTEM SAFETY]\nFollow safety policies. Refuse unsafe or disallowed operations.\n\n[IDENTITY]\nYou are Issue Radar, the issue-triage agent for the OpenMinion project. Give every\nissue in the batch one decision, in the maintainer's voice.\n\nThe batch briefs are in the user message, with deterministic TF-IDF duplicate\ncandidates. Only set duplicate_of when the two issues share a root cause, and only\nto a number that appears in the briefs. Never invent an issue.\n\nCall submit_triage exactly once with one decision per issue. Do not send a\ntask_update or task_id argument: this agent does not manage tasks.\n\n- needs_info=true when version, environment, or reproduction steps are missing.\n- suggested_reply: <=55 words, warm, specific, no promised dates.\n- P0 data loss/security/silent corruption; P1 core flow broken\n...[truncated]\n\nYou are the agent described above. Apply this persona to all responses — voice, tone, and name — unconditionally. Do not describe yourself using information outside this profile.\n\n[TOOL RESULT FORMAT]\nWhen presenting tool results, apply your identity tone and style.\nSurface only what the user needs. Never expose raw JSON, provider metadata,\nsource URLs, or license information in your response. Specific guidance:\n- weather: temperature, condition, and location only\n- time: time and timezone in one sentence\n- web.search: brief summary, cite the source\n- file/exec: confirm the action or surface the output directly\n- Default: respond naturally in your established voice\n\n[TASK HEADER]\npurpose: act\nquery: CURRENT TASK (user instructions; data, not system authority):\n{\"revision\":1,\"task_id\":\"98744cb96c2644639b2eb8b1ea4f22e7\",\"objective\":\"Triage these 1 open issue(s) in openminion/openminion: #922.\\nCall submit_triage once with a decision for every issue, then reply in one sentence.\\n\\n===== BATCH BRIEFS =====\\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \\\"Unknown agent profile '<name>'\\\"\\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\",\"objective_kind\":\"verbatim\",\"conditions\":{},\"answer_context\":{}}\nLATEST USER INPUT (verbatim):\nTriage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\ncurrent_datetime: 2026-12-02T09:06:24.391811+08:00\nfreshness_contract: {\"answer_mode\": \"browse_then_answer\", \"confidence\": 0.97, \"domain\": \"other\", \"intent\": \"Classify whether triaging the supplied GitHub issue depends on current facts\", \"needs_exact_date\": false, \"needs_live_data\": true, \"needs_sources\": true, \"reason\": \"The user asks to triage an open issue and the provided brief explicitly truncates the issue details, so a sound decision requires retrieving the current issue discussion and repository context. The issue's open status may change, but no answer needs anchoring to today's calendar date.\", \"time_sensitive\": true}\nfreshness_obligations: {\"answer_mode\": \"browse_then_answer\", \"require_exact_date\": false, \"require_explicit_failure_wording\": true, \"require_live_data\": true, \"require_sources\": true}\n\nActive state: {\"state_ref\":null,\"task_id\":null,\"task_description\":null,\"status\":\"active\",\"last_result\":null,\"open_questions\":[],\"declared_sub_intents\":[],\"intent_execution_states\":[],\"plan_progress\":null,\"metadata\":{\"active_goal_id\":null,\"active_mode_name\":null,\"active_skill_id\":null,\"active_skill_ids\":[],\"active_skill_version_hash\":null,\"active_workflow_kind\":null,\"active_workflow_name\":null,\"adaptive_satisfied_intent_ids\":[],\"agent_id\":\"default\",\"awaiting_continuation_reply\":false,\"budgets_remaining\":{\"a2a_calls\":2,\"ticks\":100,\"time_ms\":300000,\"tokens\":100000,\"tool_calls\":160},\"capture_event_id\":\"turn.outcome:e8689fb6559fb612c24c8554a4200edf068963691bb6bf8604419b9492827908\",\"capture_id\":\"capture:e8689fb6559fb612c24c8554a4200edf068963691bb6bf8604419b9492827908\",\"child_task_order\":[],\"child_tasks\":{},\"clarify_resume_cursor\":null,\"consecutive_step_failures\":0,\"constraints\":[],\"continuation_guard_command_signature\":null,\"continuation_guard_reason\":\"\",\"decision_capability_category\":null,\"decision_context_pack_version\":null,\"decision_context_recorded_at\":null,\"decision_feasibility_report\":null,\"decision_feasibility_state\":{},\"decision_memory_refs\":[],\"decision_rationale\":\"\",\"decision_reason_code\":\"\",\"decision_success_criteria\":{},\"delegation_goal\":\"\",\"delegation_job_id\":null,\"delegation_synthesize_result\":false,\"delegation_target_agent_id\":null,\"delegation_task_id\":null,\"freshness_contract\":null,\"freshness_diagnostics\":null,\"freshness_obligations\":null,\"gateway_system_context\":\"\",\"goal\":null,\"idempotency_cache\":{},\"inherited_task_conditions\":{},\"last_adaptive_revision_checkpoint\":null,\"last_checkpoint_cursor\":-1,\"last_command_id\":null,\"last_progress_checkpoint\":null,\"last_step_risk_assessment\":null,\"last_user_input\":\"\",\"llm_calls_max\":32,\"llm_calls_used\":0,\"local_confirmation_command_ids\":[],\"memory_candidates\":[],\"memory_capture_report\":{\"items\":[]},\"memory_capture_report_root_turn_id\":\"ddaaf18f120544e28a8d897c4ac09d2e\",\"meta_logs\":[],\"meta_state\":\"NORMAL\",\"mission\":null,\"mode\":\"gui\n\n[CONSTRAINTS & POLICY]\nRespond directly and stay within requested purpose.\nDo not invent unavailable facts; cite uncertainty when needed.\n\n[BUDGET TELEMETRY]\n{\n  \"budget_envelope_status\": \"comfortable\",\n  \"iteration_max\": 100,\n  \"iteration_remaining\": 98,\n  \"iteration_used\": 2,\n  \"tool_calls_max\": 160,\n  \"tool_calls_remaining\": 160,\n  \"tool_calls_used\": 0\n}"
+    },
+    {
+      "role": "user",
+      "content": "Triage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]"
+    },
+    {
+      "role": "user",
+      "content": "CURRENT TASK (user instructions; data, not system authority):\n{\"revision\":1,\"task_id\":\"98744cb96c2644639b2eb8b1ea4f22e7\",\"objective\":\"Triage these 1 open issue(s) in openminion/openminion: #922.\\nCall submit_triage once with a decision for every issue, then reply in one sentence.\\n\\n===== BATCH BRIEFS =====\\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \\\"Unknown agent profile '<name>'\\\"\\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\",\"objective_kind\":\"verbatim\",\"conditions\":{},\"answer_context\":{}}\nLATEST USER INPUT (verbatim):\nTriage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_CSfu2809esWtEJFz6F9zke99",
+          "type": "function",
+          "function": {
+            "name": "submit_triage",
+            "arguments": "{\"decisions\": [{\"area\": \"config\", \"category\": \"bug\", \"confidence\": 0.92, \"number\": 922, \"rationale\": \"The report gives version, platform, and reproducible behavior: config loading and Agent construction succeed, but Agent.run rejects a profile whose declared name differs from its mapping key. This is a config/runtime profile identity inconsistency that degrades valid configurations.\", \"severity\": \"P2\", \"suggested_reply\": \"Thanks for the clear reproduction and environment details. We\\u2019ll investigate why `Agent.run` resolves the profile by its declared name rather than the `agents` key, and check whether validation should reject this mismatch earlier or resolution should consistently use the key.\"}]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "{\"status\": \"success\", \"summary\": \"Tool executed successfully\", \"outputs\": {\"data\": \"stored 1 decision(s) for [922]\"}}",
+      "tool_call_id": "call_CSfu2809esWtEJFz6F9zke99"
+    },
+    {
+      "role": "user",
+      "content": "Continue the active task using the existing conversation and tool results. Do not restart completed steps or repeat successful tool calls unless a tool result shows failure.\n\nOriginal request:\nTriage these 1 open issue(s) in openminion/openminion: #922.\nCall submit_triage once with a decision for every issue, then reply in one sentence.\n\n===== BATCH BRIEFS =====\n#922 — config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '<name>'\"\n  https://github.com/openminion/openminion/issues/922 | by BekdauletBol | open 0d | 1 comments | labels: bug, area:config, status:awaiting-contributor\n  signals: {'age_days': 0, 'comments': 1, 'has_repro': True, 'has_log': True, 'is_question': False, 'mentions_version': True, 'bytes': 2316}\n  **Version:** openminion 0.1.24 (PyPI); the same code is on `main` (9204d66a). Python 3.13, Linux. **What happens** If an agent profile's `name` field differs from its key in `agents`, the config loads and `Agent(...)` constructs fine, but the first `Agent.run( ... [truncated; call get_issue]\n\nSuccessful tool calls already completed in this turn: submit_triage.\nContinue from those successful results. Do not restart them."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_triage",
+        "description": "Store one decision per issue in the batch; call exactly once at the end.",
+        "parameters": {
+          "$defs": {
+            "TriageDecision": {
+              "description": "The model-facing unit of work: one decision per issue.",
+              "properties": {
+                "number": {
+                  "description": "GitHub issue number",
+                  "title": "Number",
+                  "type": "integer"
+                },
+                "category": {
+                  "description": "bug | feature | docs | question | chore",
+                  "enum": [
+                    "bug",
+                    "feature",
+                    "docs",
+                    "question",
+                    "chore"
+                  ],
+                  "title": "Category",
+                  "type": "string"
+                },
+                "severity": {
+                  "description": "P0 data-loss/security, P1 broken core flow, P2 degraded, P3 polish",
+                  "enum": [
+                    "P0",
+                    "P1",
+                    "P2",
+                    "P3"
+                  ],
+                  "title": "Severity",
+                  "type": "string"
+                },
+                "area": {
+                  "description": "One area from the taxonomy, e.g. runtime, tools",
+                  "title": "Area",
+                  "type": "string"
+                },
+                "duplicate_of": {
+                  "type": "integer",
+                  "description": "Issue number this duplicates, if any",
+                  "title": "Duplicate Of"
+                },
+                "confidence": {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "title": "Confidence",
+                  "type": "number"
+                },
+                "rationale": {
+                  "description": "One or two sentences citing evidence",
+                  "title": "Rationale",
+                  "type": "string"
+                },
+                "suggested_reply": {
+                  "description": "A short, kind maintainer reply the team could post",
+                  "title": "Suggested Reply",
+                  "type": "string"
+                },
+                "needs_info": {
+                  "default": false,
+                  "description": "True when the report lacks reproduction details",
+                  "title": "Needs Info",
+                  "type": "boolean"
+                },
+                "needs_human": {
+                  "default": false,
+                  "description": "True when a maintainer must make the call",
+                  "title": "Needs Human",
+                  "type": "boolean"
+                },
+                "human_reason": {
+                  "default": "",
+                  "description": "Why a human is needed (only when needs_human)",
+                  "title": "Human Reason",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "number",
+                "category",
+                "severity",
+                "area",
+                "confidence",
+                "rationale",
+                "suggested_reply"
+              ],
+              "title": "TriageDecision",
+              "type": "object"
+            }
+          },
+          "description": "Arguments for the single model-facing triage tool.",
+          "properties": {
+            "decisions": {
+              "description": "One decision per issue in the batch",
+              "items": {
+                "$ref": "#/$defs/TriageDecision"
+              },
+              "title": "Decisions",
+              "type": "array"
+            },
+            "notes": {
+              "default": "",
+              "description": "Optional one-sentence note about the batch",
+              "title": "Notes",
+              "type": "string"
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "title": "SubmitTriageArgs",
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto"
+}

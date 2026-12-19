@@ -1,0 +1,38 @@
+    0.0| == starting the rate-limit proxy (free tier: one reply / 45 s) ==
+    1.2| == triaging 1 real issues from examples/snapshot.json ==
+    9.4| [issue-radar] batch 1/1: triaging 1 issue(s) in session issue-radar:openminion-openminion:triage
+  257.8| 2026-12-02 14:46:13,012 WARNING openminion.gateway.default: gateway turn failed channel=console target=api-user session_id=issue-radar:openminion-openminion:triage run_id=e5cbd41067dd4cd3886d2d3f07b39f61 request_id=41cb24e881a3471385d574ce21707e92 error=PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 413: Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long p...). Please retry or switch models.
+  257.8| [issue-radar] batch 1 degraded: PROVIDER_ERROR: The configured model provider failed before it could return a decision (openai request failed with HTTP 413: Prompt too long for the free Classic API: 16,000 characters max (about 4,000 tokens), counting messages and tools. Shorten it, or use long p...). Please retry or switch models.
+  257.8| # Issue Radar report — openminion/openminion
+  257.8| _Run `e7197432f859` · 2026-12-02T06:46:13+00:00 · model `openai-fast` · session `issue-radar:openminion-openminion:triage`_
+  257.9| **1** decision(s) for **1** pending issue(s): P0 × 0, P1 × 1, P2 × 0, P3 × 0.
+  257.9| 
+  257.9| ## Triage table
+  257.9| | # | Issue | Category | Sev | Area | Dup | Conf | Needs info |
+  257.9| |---|-------|----------|-----|------|-----|------|------------|
+  257.9| | #922 | config: a profile whose `name` differs from its key fails t... | bug | P1 | config | — | 0.94 | no |
+  257.9| 
+  257.9| ## Needs attention
+  257.9| ### #922 config: a profile whose `name` differs from its key fails the first Agent.run with "Unknown agent profile '<name>'" — **P1**, bug/config
+  257.9| - Why: The report gives a reproducible config shape and version/environment: when a profile's declared name differs from its agents mapping key, construction succeeds but the first Agent.run fails with an unknown-profile error. This breaks the core agent execution path for a valid-looking configuration.
+  257.9| - Suggested reply: Thanks for the clear reproduction and version details. A profile key/name mismatch should not make the first run fail; we’ll investigate how profile identity is resolved and correct the lookup behavior.
+  257.9| 
+  257.9| ## Mix
+  257.9| bug: 1
+  257.9| 
+  257.9| ## Run notes
+  257.9| - batch 1: post-turn self-check skipped (provider context limit reached); all decisions were already stored
+  257.9| 
+  257.9| 
+  257.9| [artifacts] artifacts/triage-e7197432f859.md
+  259.1| 
+  259.1| == memory after the run ==
+  266.2| # Issue Radar status — openminion/openminion
+  266.2| - Issues with a stored decision: **1**
+  266.2| - Severity mix: P0 0, P1 1, P2 0, P3 0
+  266.2| - Runs recorded: **1**
+  266.2| - Last triage: `e7197432f859` at 2026-12-02T06:46:13+00:00 (1 decided, 0 already current)
+  266.2| 
+  266.2| 
+  266.2| artifacts: triage-e7197432f859.json triage-e7197432f859.md 
+DONE exit=0
