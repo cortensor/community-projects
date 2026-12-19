@@ -10,7 +10,7 @@ Built for Cortensor Hackathon #5 with the OpenMinion SDK 0.1.27.
 
 | OpenMinion fixes found in a release | Agent runs on the Cortensor Portal | Agent runs on new issues, picked to be testable | SDK bugs of ours the maintainer confirmed |
 |---|---|---|---|
-| 53 of 53 checked | 4 of 6 accepted | 10 of 10 accepted | 3 |
+| 53 of 53 checked | 4 of 6 accepted | 15 of 16 accepted | 3 |
 
 <img src="https://raw.githubusercontent.com/Dakshhhhh-ops/fixwatch/main/docs/images/scan.png" alt="Terminal: a scan of click issue 3071 shows the bug only on release 8.3.0" width="100%">
 
@@ -91,14 +91,14 @@ On 19 December we ran the whole pipeline, with the bug reader, writer, reviewer 
 |---|---|---|
 | sqlparse [#826](https://github.com/andialbrecht/sqlparse/issues/826) | 2 of 2 | 16 of 16 |
 | pyparsing [#618](https://github.com/pyparsing/pyparsing/issues/618) | 2 of 2 | 32 of 32 |
-| cachetools [#451](https://github.com/tkem/cachetools/issues/451) | 1 of 1 | 45 of 45 |
-| click [#2897](https://github.com/pallets/click/issues/2897) | 1 of 1 | 13 of 13 |
-| Markdown [#1590](https://github.com/Python-Markdown/markdown/issues/1590) | 1 of 1 | 13 of 13 |
-| packaging [#1500](https://github.com/pypa/packaging/issues/1500) | 1 of 1 | 9 of 9 |
-| more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 1 of 1 | 7 of 7 |
-| typeguard [#550](https://github.com/agronholm/typeguard/issues/550) | 1 of 1 | 10 of 11 |
+| cachetools [#451](https://github.com/tkem/cachetools/issues/451) | 2 of 2 | 90 of 90 |
+| click [#2897](https://github.com/pallets/click/issues/2897) | 2 of 2 | 26 of 26 |
+| Markdown [#1590](https://github.com/Python-Markdown/markdown/issues/1590) | 2 of 2 | 26 of 26 |
+| packaging [#1500](https://github.com/pypa/packaging/issues/1500) | 2 of 2 | 18 of 18 |
+| more-itertools [#1250](https://github.com/more-itertools/more-itertools/issues/1250) | 2 of 2 | 14 of 14 |
+| typeguard [#550](https://github.com/agronholm/typeguard/issues/550) | 1 of 2 | 10 of 11 |
 
-10 of 10 runs were accepted, and the scripts agree with ours on 145 of 146 release results. The difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed.
+15 of 16 runs were accepted. The one refused was the second typeguard run: all five of the writer's tries used a slightly different class, which raises the right error even on the buggy release, so the gate answered CANNOT_REPRODUCE. The accepted scripts agree with ours on 232 of 233 release results. The one difference is typeguard 4.4.0, where our own check gives no answer: that release raises no error at all, and the agent's script calls that fixed.
 
 **This is not an accuracy score.** It is eight issues, all picked because they can be tested. We dropped four others before the runs, because their newest release still had the behaviour or had no fix. On the four issues we tried earlier, the gate accepted only two. Expect worse results on vague reports.
 
