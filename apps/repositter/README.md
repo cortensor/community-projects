@@ -60,6 +60,19 @@ The findings matrix has 22 findings, with 1 confirmed merged, 5 filed upstream (
 
 646 tests are collected. Visuals are in `docs/assets` in the main repo (proof at a glance, findings matrix, closed loop, hosted classify hedge; index https://github.com/Godson-droid/repositter/blob/main/docs/VISUALS.md) and shown on DoraHacks BUIDL 51339. Market and proposed pricing are in https://github.com/Godson-droid/repositter/blob/main/docs/MARKET_AND_PRICING.md (proposed pricing, not claimed revenue). Portal fallback is disclosed when the subagent route produces a report, and a question guard is included, along with silent no-op and secret hardening.
 
+
+## Consistency update Dec 19, 2026
+
+Findings remain 22 numbered findings: F9 is the maintainer confirmed finding through merged fix PR 815; 5 filed upstream including F16 as issue 1304, 14 self reported with local artifacts, and 2 historical. F1 is a duplicate of existing issue 1157 and is not confirmed.
+
+Relay: 624/50 daily, 17.96% of daily limit on average, window 15 Nov 2026 to 18 Dec 2026 UTC.
+
+Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2026 and 5.68s classify plus 15.933s quorum on 18 Dec 2026, carried by Gemini; Portal completion wait attempts were three classify Gemini hedged wins around 65.7 to 66.3 seconds and a Portal-wait quorum grace exceeded after 70.848 seconds, Portal was not counted, and no hosted Portal completion is claimed.
+
+Historical local route labels: OpenRouter and Groq are historical local routes, not current hosted routes; current hosted routes are Portal plus Gemini.
+
+Filed upstream issues: https://github.com/openminion/openminion/issues/1230 https://github.com/openminion/openminion/issues/1275 https://github.com/openminion/openminion/issues/1280 https://github.com/openminion/openminion/issues/1281 https://github.com/openminion/openminion/issues/1304
+
 ## Video
 
 https://youtu.be/-1R9VBXWsZA
