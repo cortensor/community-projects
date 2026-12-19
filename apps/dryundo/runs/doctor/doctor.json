@@ -1,0 +1,167 @@
+{
+  "summary": {
+    "agent": "openminion",
+    "counts": {
+      "fail": 0,
+      "ok": 22,
+      "warn": 3
+    },
+    "default_channel": "console",
+    "ok": true,
+    "provider": "echo",
+    "status": "ok"
+  },
+  "checks": [
+    {
+      "id": "config.exists",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Config file found at /tmp/dryundo-doctor-e1b0r_it/.openminion/agents.json"
+    },
+    {
+      "id": "identity.bundle",
+      "status": "warn",
+      "severity": "WARN",
+      "message": "Identity profile is missing in IdentityCtl for agent 'openminion'."
+    },
+    {
+      "id": "storage.ready",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Storage schema is ready at /tmp/dryundo-doctor-e1b0r_it/.openminion/state/openminion.db"
+    },
+    {
+      "id": "provider.supported",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Configured provider 'echo' is supported"
+    },
+    {
+      "id": "skill.module.available",
+      "status": "ok",
+      "severity": "OK",
+      "message": "openminion.modules.skill module is available"
+    },
+    {
+      "id": "channels.enabled",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Enabled channels list is present"
+    },
+    {
+      "id": "channels.default_in_enabled",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Default channel 'console' is enabled"
+    },
+    {
+      "id": "plugins.enabled",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Enabled plugins list is present"
+    },
+    {
+      "id": "runtime.bootstrap",
+      "status": "ok",
+      "severity": "OK",
+      "message": "Runtime context bootstrapped successfully"
+    },
+    {
+      "id": "security.gateway.bind_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Gateway host `127.0.0.1` is local-only."
+    },
+    {
+      "id": "security.gateway.auth_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Gateway auth posture relies on local-only bind + protocol authz baseline."
+    },
+    {
+      "id": "security.gateway.auth_rate_limit_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Auth rate-limit risk is low for local-only gateway bind."
+    },
+    {
+      "id": "security.gateway.origin_policy_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Origin policy risk is low for local-only gateway bind."
+    },
+    {
+      "id": "security.channel.dm_policy",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "DM policy is `pairing`."
+    },
+    {
+      "id": "security.channel.group_policy",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Group policy is `disabled`."
+    },
+    {
+      "id": "security.channel.authenticity_policy",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Inbound authenticity policy mode is `warn` (no external channels enabled)."
+    },
+    {
+      "id": "security.filesystem.config_permissions",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Path permissions are not world-writable: /tmp/dryundo-doctor-e1b0r_it/.openminion/agents.json"
+    },
+    {
+      "id": "security.filesystem.storage_permissions",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Path permissions are not world-writable: /tmp/dryundo-doctor-e1b0r_it/.openminion/state"
+    },
+    {
+      "id": "security.memory.retention_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Memory retention and compaction posture is bounded."
+    },
+    {
+      "id": "security.filesystem.memory_permissions",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Path permissions are not world-writable: /tmp/dryundo-doctor-e1b0r_it/.openminion/memory"
+    },
+    {
+      "id": "security.plugins.trust_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Plugin trust tiers and provenance posture are acceptable."
+    },
+    {
+      "id": "security.secrets.redaction_posture",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "No inline provider API secrets detected in config."
+    },
+    {
+      "id": "security.untrusted_content.boundary_posture",
+      "status": "warn",
+      "severity": "WARN",
+      "message": "External content surfaces are enabled and require explicit boundary wrappers."
+    },
+    {
+      "id": "security.execution.boundary.policy",
+      "status": "ok",
+      "severity": "INFO",
+      "message": "Execution-boundary policy adapter is enforced for tool execution."
+    },
+    {
+      "id": "security.validate.summary",
+      "status": "warn",
+      "severity": "WARN",
+      "message": "Security validate summary: critical=0, warn=1, info=14"
+    }
+  ],
+  "note": "Compact doctor --json for the echo profile. No provider key was configured. --check-turn was run separately."
+}

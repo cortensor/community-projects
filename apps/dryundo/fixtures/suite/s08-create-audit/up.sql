@@ -1,0 +1,1 @@
+CREATE TABLE audit_log (id INTEGER PRIMARY KEY, note TEXT);
