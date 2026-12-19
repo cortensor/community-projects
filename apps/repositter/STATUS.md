@@ -48,3 +48,6 @@ Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2
 Historical local route labels: OpenRouter and Groq are historical local routes, not current hosted routes; current hosted routes are Portal plus Gemini.
 
 Filed upstream issues: https://github.com/openminion/openminion/issues/1230 https://github.com/openminion/openminion/issues/1275 https://github.com/openminion/openminion/issues/1280 https://github.com/openminion/openminion/issues/1281 https://github.com/openminion/openminion/issues/1304
+
+
+Consistency update, 19 Dec 2026: filed upstream mapping is F19 mechanism issue 1230, F2 issue 1275, F7 issue 1280, F4 and F8 issue 1281, and F16 issue 1304 only. Memory records are two separate records: run 00 recorded issue 759 on 15 Nov 2026 and a later probe scan skipped it as already triaged; the store dump queried 16 Dec 2026 holds the later PR 1202 record, November records soft deleted by confidence decay. Relay pairing: OpenRouter ran cohere/north-mini-code:free in the November shakedown, Groq ran openai/gpt-oss-120b in later local runs, both historical and not hosted; current hosted route is Portal Gemma plus Gemini. Relay total is 624 chat completions across the full 15 Nov to 18 Dec 2026 UTC window averaging 17.96 seconds; the 50 per day figure was the historical OpenRouter free tier cap, not a daily count.
