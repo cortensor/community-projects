@@ -56,3 +56,5 @@ Consistency update, 19 Dec 2026: filed upstream mapping is F19 mechanism issue 1
 
 
 Consistency update, 19 Dec 2026: current proof wording is 646 collected tests passing. F19 is a compound finding covering the daily token wall, search not census, and invented tool mechanism; the tool name leak is the invented tool mechanism component of compound F19 filed as issue 1230, not the whole F19 finding.
+
+Portal completion update, 19 Dec 2026: a genuine hosted Portal completion landed, request 585f82e266c04223, winner portal-gemma, portal_completion_achieved true, 71.753 seconds, completion chatcmpl-889, gateway request gw-5db51578-d85f-4410-a391-620155919fba, HTTP 200 finish stop, 313 characters at max_tokens 768, category docs, priority medium, suggested label documentation, Gemini not started, fallback false, and health counted it in the verdict. Earlier fast calls and wait attempts carried by Gemini remain dated history. Current demo video: https://youtu.be/sZb9w1C5e04
