@@ -15,15 +15,15 @@ RepoSitter, Cortensor Hackathon #5 entry, updated Dec 19, 2026.
 11. Probes: live probe suite 108/108
 12. Findings: 22 findings, F1 to F22
 
-The hosted dashboard is live and is the default dashboard route. Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
+The hosted dashboard is live and is the default dashboard route. Classify configures Portal Gemma first server side and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake.
 
-This release state includes scan, classify, record and propose proof on SDK 0.1.27, with all stages proven. Approved resume executed exactly 1 mock write and 0 real GitHub writes. Portal Gemma is the primary classify route and its recorded quorum vote is preserved. Portal evidence includes usable JSON at token budget 512 and 1024, empty output at 128, pipeline classify via Portal Gemma when the key is set, and subagent fallback (F21 and F22).
+This release state includes scan, classify, record and propose proof on SDK 0.1.27, with all stages proven. Approved resume executed exactly 1 mock write and 0 real GitHub writes. Portal Gemma is configured first server side for classify; Groq is not hosted, OpenRouter code is not configured on the hosted service, and no hosted Portal completion is claimed. Portal evidence includes usable JSON at token budget 512 and 1024, empty output at 128, pipeline classify via Portal Gemma when the key is set, and subagent fallback (F21 and F22).
 
-A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
+Current real write proof: one approved bug label landed on scratch issue 1 on 19 Dec 2026, separate from the historical November scratch label proof, read back from GitHub.
 
-Quorum and chat: multi router quorum voting uses Portal Gemma, Gemini and Groq independently and concurrently, preserves dissent and latency, shows ties instead of forcing a winner, and applies a deadline. Maintainer chat has multi turn memory and never writes. See `docs/QUORUM_CHAT.md` in the main repo.
+Quorum and chat: multi router quorum voting uses the configured routes (hosted: Portal Gemma plus Gemini) independently and concurrently, preserves dissent and latency, shows ties instead of forcing a winner, and applies a deadline. Maintainer chat has multi turn memory and never writes. See `docs/QUORUM_CHAT.md` in the main repo.
 
 Benchmarks and negatives: v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percent (19/20). Benchmark v5 is a mixed negative, v6 was an infrastructure blocked negative later completed as 33 of 56, v7 question recall was 43.3 percent (13/30), and v8 ran 103 rows with zero promotions and the guard never fired. The negatives are published, not hidden. See `docs/BENCHMARK.md` and `docs/PREREGISTRATION.md` in the main repo.
 
