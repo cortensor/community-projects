@@ -77,7 +77,8 @@ Point at:
 
 > “One `@tool` with a nested Pydantic model, a typed release-notes tool,
 > sessions per repository, a subagent for duplicate audits, and an approval gate in
-> front of the only dangerous tool.”
+> front of every write: triage stages proposals, and gated write tools ask a human
+> (allow once or deny) before anything is applied.”
 
 ## 4:10–4:40 — what we found
 

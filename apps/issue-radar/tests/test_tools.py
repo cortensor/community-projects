@@ -108,8 +108,14 @@ def test_propose_label_rejects_a_label_outside_the_taxonomy(tmp_path: Path) -> N
     else:  # pragma: no cover
         raise AssertionError("a label outside the taxonomy was accepted")
 
-    assert propose(1, "bug") == "queued label 'bug' for #1 in the review plan"
-    assert ctx.applied == [{"number": "1", "label": "bug"}]
+    assert propose(1, "bug").startswith("staged label 'bug' for #1")
+    # propose_label only stages a proposal; applying it needs the gated write tool
+    assert ctx.applied == []
+    proposal = next(
+        p for p in ctx.store.proposals_for("o/r") if p.kind == "label"
+    )
+    assert proposal.status == "staged"
+    assert proposal.payload == {"label": "bug"}
 
 
 def test_prompts_declare_issue_text_as_untrusted_data() -> None:

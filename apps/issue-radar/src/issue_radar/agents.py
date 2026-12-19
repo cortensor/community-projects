@@ -38,8 +38,9 @@ def triage_agent(
     *,
     tools: list[Any],
     session_id: str,
+    extra_instructions: str = "",
 ) -> Agent[Any, str]:
-    instructions = TRIAGE_INSTRUCTIONS
+    instructions = TRIAGE_INSTRUCTIONS + (("\n" + extra_instructions) if extra_instructions else "")
     return Agent(
         runtime=runtime,
         agent_id="default",

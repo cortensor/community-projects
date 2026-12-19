@@ -37,7 +37,8 @@ from .models import (
     TriageSummary,
     utc_now,
 )
-from .prompts import RELEASE_PLAN_PROMPT, retry_prompt, triage_prompt
+from .prompts import APPLY_INSTRUCTIONS, RELEASE_PLAN_PROMPT, retry_prompt, triage_prompt
+from .proposals import ApprovalGate
 from .report import render_status, render_triage_report, write_run_artifacts
 from .signals import IssueIndex
 from .store import Store
@@ -102,6 +103,7 @@ class RadarWorkflow:
         self.turn_timeout_seconds = turn_timeout_seconds
         self.batch_size = batch_size
         self.approval = approval
+        self.gate = ApprovalGate(store=store, operator=approval, echo=echo)
         self.echo = echo
 
     # -- helpers -------------------------------------------------------
@@ -112,12 +114,14 @@ class RadarWorkflow:
         return f"issue-radar:{slug}:{kind}"
 
     def _approval_callback(self, name: str, payload: dict[str, Any], reason: str) -> bool:
-        self.echo(f"[approval] {name} requested: {reason}")
-        self.echo(json.dumps(payload, ensure_ascii=False, indent=2)[:1200])
-        if self.approval is None:
-            self.echo("[approval] denied (no operator present)")
-            return False
-        return bool(self.approval(name, payload, reason))
+        """OpenMinion's approval_callback for a gated write tool.
+
+        ``reason`` is the approval id the runtime generated. The gate records the
+        allow-once/deny answer and marks a denied proposal; returning False makes
+        OpenMinion answer DENY so the tool handler never runs.
+        """
+
+        return self.gate(name, payload, reason)
 
     def _record_stats(self, run: RunRecord, result: Any) -> None:
         stats = getattr(result, "stats", {}) or {}
@@ -171,6 +175,8 @@ class RadarWorkflow:
                 decisions=sorted(decisions, key=lambda row: row.number),
                 pending_before=0,
                 review_queue=[],
+                proposals=self.store.proposals_for(self.repo),
+                approvals=self.store.approvals(),
             )
             markdown = (
                 markdown
@@ -209,6 +215,7 @@ class RadarWorkflow:
                     run_id=run.run_id,
                     pending_numbers=numbers,
                     allow_apply=self.allow_apply,
+                    out_dir=self.out_dir,
                 )
                 tools = build_triage_tools(ctx, include_apply=self.allow_apply)
                 self.echo(
@@ -219,6 +226,7 @@ class RadarWorkflow:
                     runtime,
                     tools=tools,
                     session_id=session_id,
+                    extra_instructions=APPLY_INSTRUCTIONS if self.allow_apply else "",
                 ) as agent:
                     briefs = "\n\n".join(ctx.brief(number) for number in numbers)
                     prompt = triage_prompt(self.repo, numbers, briefs)
@@ -283,6 +291,8 @@ class RadarWorkflow:
         self.store.finish_run(run)
 
         label_plan = label_plan_rows if self.allow_apply else None
+        proposals = self.store.proposals_for(self.repo)
+        approvals = self.store.approvals()
         markdown = render_triage_report(
             repo=self.repo,
             run=run,
@@ -290,6 +300,8 @@ class RadarWorkflow:
             pending_before=len(pending),
             review_queue=review_queue,
             label_plan=label_plan,
+            proposals=proposals,
+            approvals=approvals,
         )
         if fallback_used:
             markdown += (
@@ -308,6 +320,8 @@ class RadarWorkflow:
                 "review_queue": review_queue,
                 "tool_events": tool_events,
                 "label_plan": label_plan,
+                "proposals": [item.model_dump() for item in proposals],
+                "approvals": [item.model_dump() for item in approvals],
             },
         )
         return TriageOutcome(

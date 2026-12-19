@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable
 
-from .models import RunRecord, Severity, StoredDecision
+from .models import ApprovalEvent, Proposal, RunRecord, Severity, StoredDecision
 from .store import Store
 
 SEVERITY_ORDER = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
@@ -31,6 +31,55 @@ def _table(rows: Iterable[StoredDecision]) -> str:
     return "\n".join(lines)
 
 
+def _proposal_detail(proposal: Proposal) -> str:
+    if proposal.kind == "label":
+        return f"label `{proposal.payload.get('label', '')}`"
+    body = " ".join(str(proposal.payload.get("body", "")).split())
+    if len(body) > 72:
+        body = body[:69] + "..."
+    return f"reply: {body}"
+
+
+def _proposals_section(proposals: list[Proposal]) -> list[str]:
+    lines = ["## Staged proposals (human approval gate)"]
+    if not proposals:
+        lines.append("_No write proposals were staged in this run._")
+        lines.append("")
+        return lines
+    lines.append("| Proposal | # | Kind | Status | Detail |")
+    lines.append("|---|---|---|---|---|")
+    for proposal in proposals:
+        lines.append(
+            f"| `{proposal.proposal_id}` | #{proposal.number} | {proposal.kind} | "
+            f"**{proposal.status}** | {_proposal_detail(proposal).replace('|', '|\\|')} |"
+        )
+    counts: dict[str, int] = {}
+    for proposal in proposals:
+        counts[proposal.status] = counts.get(proposal.status, 0) + 1
+    lines.append("")
+    lines.append(
+        "Counts: "
+        + " · ".join(f"{status}: {counts.get(status, 0)}" for status in ("staged", "applied", "denied"))
+        + ". Applying a proposal requires the gated write tool and an allow-once answer "
+        "from the approval callback; nothing is written to GitHub."
+    )
+    lines.append("")
+    return lines
+
+
+def _approvals_section(approvals: list[ApprovalEvent]) -> list[str]:
+    if not approvals:
+        return []
+    lines = ["## Approval decisions"]
+    for event in reversed(approvals):
+        lines.append(
+            f"- `{event.approval_id}` — {event.tool} `{event.proposal_id}` -> "
+            f"**{event.decision}** ({event.reason})"
+        )
+    lines.append("")
+    return lines
+
+
 def render_triage_report(
     *,
     repo: str,
@@ -39,6 +88,8 @@ def render_triage_report(
     pending_before: int,
     review_queue: list[dict[str, str]],
     label_plan: list[dict[str, str]] | None = None,
+    proposals: list[Proposal] | None = None,
+    approvals: list[ApprovalEvent] | None = None,
 ) -> str:
     counts = Counter(row.decision.severity for row in decisions)
     categories = Counter(row.decision.category for row in decisions)
@@ -114,6 +165,11 @@ def render_triage_report(
         for item in review_queue:
             parts.append(f"- #{item['number']}: {item['reason']}")
         parts.append("")
+
+    if proposals is not None:
+        parts.extend(_proposals_section(proposals))
+    if approvals:
+        parts.extend(_approvals_section(approvals))
 
     if label_plan is not None:
         parts.append("## Label plan (not applied)")

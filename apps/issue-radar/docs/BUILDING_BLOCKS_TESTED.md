@@ -2,16 +2,23 @@
 
 **Project:** Issue Radar — a repeatable issue-triage and release-notes agent.
 **SDK:** `openminion>=0.1.22,<0.2` (Python 3.12, Linux x86_64). The suite was re-run
-on **0.1.22, 0.1.24, 0.1.25 and 0.1.26** (0.1.25 on 2026-12-03, 0.1.26 on 2026-12-13) and
-the 23 offline tests pass on all four.
+on **0.1.22, 0.1.24, 0.1.25, 0.1.26 and 0.1.27** (0.1.25 on 2026-12-03, 0.1.26 on
+2026-12-13, 0.1.27 on 2026-12-19) and the 38 offline tests pass on all five
+(`evidence/verification/tests-matrix-2026-12-19.txt`: 38 passed in each of 0.1.22,
+0.1.24, 0.1.25, 0.1.26 and 0.1.27).
 
 **What changed between releases — read this before trusting a verdict:**
 
-| Verdict | 0.1.22 | 0.1.24 | 0.1.25 | 0.1.26 |
-|---|---|---|---|---|
-| confirmed-bug | 5 | 5 | **3** | **3** |
-| improvement | 3 | 3 | 3 | 3 |
-| pass | 2 | 2 | 4 | 4 |
+| Verdict | 0.1.22 | 0.1.24 | 0.1.25 | 0.1.26 | 0.1.27 |
+|---|---|---|---|---|---|
+| confirmed-bug | 5 | 5 | **3** | **3** | **3** |
+| improvement | 3 | 3 | 3 | 3 | 3 |
+| pass | 2 | 2 | 4 | 4 | 4 |
+
+0.1.27 (2026-12-15) is a small release: adaptive Brain recovery now carries a
+missing-plan outcome as a typed result, plus notes on Cortensor Router session-ID
+resolution and MCP tool publication; behaviour is otherwise unchanged. All ten
+probe verdicts are identical to 0.1.26 (`evidence/probes/versions/0.1.27/`).
 
 P02 (a turn without `default_channel` is refused) and P03 (a failed turn binds the
 session to `channel=''` for good) **were fixed in 0.1.25** by
@@ -19,7 +26,7 @@ session to `channel=''` for good) **were fixed in 0.1.25** by
 back to `console`. Both probes pass there and fail on 0.1.22/0.1.24, which is why the
 probe suite now prints and stores the version it ran on
 (`evidence/probes/versions/0.1.25/probes.meta.json`). Three findings still reproduce on the
-two latest releases checked, 0.1.25 and 0.1.26: P04, P09 and P10. P07 and P08 are recorded as rough edges rather than
+latest releases checked, 0.1.25, 0.1.26 and 0.1.27: P04, P09 and P10. P07 and P08 are recorded as rough edges rather than
 defects, because measuring the full turn showed a well-formed call is not lost: the
 runtime repairs the injected control key before dispatch, and `forced_tools` only
 narrows the *entry* request (§2, §3).
@@ -43,7 +50,7 @@ Verdicts: **works** = behaved as documented; **bug** = reproducible defect;
 | 4 | `output_type` | attempted for release notes and duplicate verdict | bug | schema never sent (P09); agent-id prefix breaks JSON (#567) |
 | 5 | Sessions | stable per-repo session, per-batch isolation | bug on ≤0.1.24, fixed in 0.1.25 | failed turn poisoned the session (P03) |
 | 6 | Memory | SQLite decisions keyed by issue revision + runtime memory | rough | 1,600-char capsule, silent truncation |
-| 7 | Action policy / approvals | `submit_triage` auto, `propose_label` asks a human | works | — |
+| 7 | Action policy / approvals | 3 gated write tools (`WRITE_SAFE`, `ask`) behind `approval_callback`; `submit_triage` stages proposals | works | allow_once runs once, deny never runs, no operator never applies (§7) |
 | 8 | Delegation | `subagent()` duplicate auditor (verified live) | rough | `Handoff` unbounded (#774), so not wired |
 | 9 | Cortensor Portal | preset + config included, not exercised | not tested | no access — documented honestly |
 | 10 | Diagnostics | `runtime_posture`, `capability_report`, `tool_inventory_report` | works | undocumented shapes (P01) |
@@ -190,17 +197,40 @@ re-keying (`new_revision_makes_issue_pending_again`).
 
 ## 7. Action policy and approvals
 
-`config/agents.json` marks `submit_triage` as `idempotent` and grants it `auto`
-through an exact-tool rule; `propose_label` is `dangerous=True` and stays `ask`.
+Triage separates deciding from writing. `submit_triage` (rule `auto`) stores the
+decision and stages `label`, `reply_draft` and `send_reply` proposals with status
+`staged`. Only the three gated write tools apply them:
 
-- `submit_triage` runs unattended (rule match works).
-- `propose_label` is omitted unless `--apply`; when present, `Agent.run` pauses on
-  the confirmation and our `_approval_callback` prints the request and denies it
-  when no operator is present (`[approval] denied (no operator present)` in the run
-  log). The plan is written to `label-plan.json` only after approval.
-- Note: `approval_callback` is not invoked for tools whose policy resolves to
-  `auto`; this is correct but worth documenting, since a builder may expect the
-  callback to be a universal audit hook.
+| Tool | Declaration | Config rule | Writes |
+|---|---|---|---|
+| `apply_label` | `min_scope="WRITE_SAFE"`, `dangerous=True`, `idempotent=False` | `ask` | label plan row |
+| `write_reply_draft` | `min_scope="WRITE_SAFE"`, `idempotent=False` | `ask` | `artifacts/replies/<proposal>.md` |
+| `send_reply` | `min_scope="WRITE_SAFE"`, `idempotent=False` | `ask` | `artifacts/outbox/<proposal>.md` |
+
+Measured on 0.1.27 with a scripted mock model through the shipped
+`config/agents.json` (`tests/test_approval_gate.py`, `scripts/demo_gate.py`):
+
+- **deny** — `approval_callback` returns False. OpenMinion answers *"Confirmation
+  denied. The action was not run."*; the handler never runs; the proposal is recorded
+  `denied` with an approval event.
+- **allow_once** — callback returns True. OpenMinion creates a one-time grant
+  (`max_uses=1`) and runs the handler once; the proposal becomes `applied`. A second
+  gated call is a new question and asks again (measured: first `apply_label` applied,
+  second `apply_label` denied).
+- **no callback** — the turn reports `Policy confirmation required. … Risk:
+  destructive … Reason: CONFIG_RULE_ASK … Choices: allow_once`; nothing is applied.
+- `propose_label` (with `--apply`) only stages a label proposal (rule `auto`);
+  applying it still needs `apply_label` + approval.
+- **Handler check (defence in depth):** each gated handler looks up the proposal's
+  recorded approval event and refuses unless it is an `allow_once` answer for that
+  tool (`tests/test_approval_gate.py::test_handlers_refuse_a_staged_proposal_without_an_allow_once_approval`).
+  A direct call that bypasses the runtime cannot apply a staged proposal.
+
+Note: `approval_callback` is not invoked for tools whose policy resolves to `auto`
+(`submit_triage`, `submit_release_notes`); this is correct but worth documenting,
+since a builder may expect the callback to be a universal audit hook. The approval
+trail lives in the `approvals` table and appears in the report, the JSON artifacts
+and the dashboard.
 
 ---
 
@@ -288,9 +318,11 @@ probe evidence.
 | Evidence | Path |
 |---|---|
 | Probe results (JSON + Markdown), current pin | `evidence/probes/probes.json`, `probes.md` |
-| Probe results per release, with the version each ran on | `evidence/probes/versions/{0.1.22,0.1.24,0.1.25}/` |
+| Probe results per release, with the version each ran on | `evidence/probes/versions/{0.1.22,0.1.24,0.1.25,0.1.26,0.1.27}/` |
+| Approval-gate turns (real Agent.run, scripted mock model) | `tests/test_approval_gate.py`, `scripts/demo_gate.py` |
+| Single-file dashboard built from the store | `docs/index.html` |
 | Raw request/response for the live run | `evidence/requests/` |
 | Provider call log (status, latency, sizes) | `evidence/provider-calls.jsonl` |
 | Run report + decisions | `artifacts/triage-*.md`, `.json` |
-| Unit tests | `tests/` (23 tests, no model) |
+| Unit tests | `tests/` (38 tests, no model) |
 | The 2026-12-03 measurements behind the re-scoped findings | `evidence/review/measure_variants.py` |

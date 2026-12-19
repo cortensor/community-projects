@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue Radar — triage dashboard — openminion/openminion</title>
+<style>
+:root {
+  --bg: #f5f7fb; --panel: #ffffff; --ink: #172033; --muted: #5b6780;
+  --line: #dfe5f0; --accent: #4c3fd1; --accent-soft: #ecebff;
+  --p0: #b42318; --p0-bg: #fde7e5; --p1: #b54708; --p1-bg: #fef0c7;
+  --p2: #175cd3; --p2-bg: #e6f0ff; --p3: #475467; --p3-bg: #eef1f6;
+  --ok: #087443; --ok-bg: #dcfae6; --deny: #b42318; --deny-bg: #fde7e5;
+  --staged: #6941c6; --staged-bg: #f1e9ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1320; --panel: #151c2c; --ink: #e8edf7; --muted: #98a4bd;
+    --line: #273149; --accent: #a79bff; --accent-soft: #23224a;
+    --p0-bg: #4a1714; --p1-bg: #452a08; --p2-bg: #14294f; --p3-bg: #222938;
+    --ok-bg: #0d3b26; --deny-bg: #4a1714; --staged-bg: #2b1d55;
+    --p0: #ffb4ab; --p1: #ffd68a; --p2: #a9c8ff; --p3: #c4ccdb;
+    --ok: #8be3b4; --deny: #ffb4ab; --staged: #ccb9ff;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  "Helvetica Neue", Arial, "Noto Sans", sans-serif; background: var(--bg); color: var(--ink);
+  line-height: 1.45; }
+header { padding: 28px 32px 18px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.01em; }
+header .sub { color: var(--muted); font-size: 13px; }
+header .source { margin-top: 8px; font-size: 12.5px; color: var(--muted); max-width: 980px; }
+main { padding: 20px 32px 60px; max-width: 1280px; margin: 0 auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.card .num { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; position: sticky; top: 0; z-index: 5; }
+.toolbar input[type=search] { flex: 1 1 240px; min-width: 180px; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 14px; }
+.toolbar select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-size: 13px; }
+.toolbar label.check { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.toolbar button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--accent-soft);
+  color: var(--accent); font-weight: 600; cursor: pointer; }
+.toolbar .count { margin-left: auto; font-size: 13px; color: var(--muted); }
+h2 { font-size: 16px; margin: 26px 0 10px; letter-spacing: 0.01em; }
+h2 .hint { font-weight: 400; font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+.decision { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.decision summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.decision summary::-webkit-details-marker { display: none; }
+.decision summary .num { font-weight: 700; color: var(--accent); min-width: 56px; }
+.decision summary .title { flex: 1 1 320px; font-weight: 600; }
+.decision[open] summary { border-bottom: 1px solid var(--line); background: var(--accent-soft); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.sev-P0 { color: var(--p0); background: var(--p0-bg); }
+.sev-P1 { color: var(--p1); background: var(--p1-bg); }
+.sev-P2 { color: var(--p2); background: var(--p2-bg); }
+.sev-P3 { color: var(--p3); background: var(--p3-bg); }
+.cat { background: var(--accent-soft); color: var(--accent); }
+.area { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.status-staged { color: var(--staged); background: var(--staged-bg); }
+.status-applied { color: var(--ok); background: var(--ok-bg); }
+.status-denied { color: var(--deny); background: var(--deny-bg); }
+.decision .detail { padding: 14px 16px 16px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .decision .detail { grid-template-columns: 1fr; } }
+.detail h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.detail p { margin: 0 0 10px; font-size: 14px; }
+.detail .reply { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: none; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.empty { color: var(--muted); font-size: 13.5px; padding: 14px; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
+.trail { list-style: none; padding: 0; margin: 0; }
+.trail li { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font-size: 13px; }
+.trail .allow { color: var(--ok); font-weight: 700; }
+.trail .deny { color: var(--deny); font-weight: 700; }
+footer { color: var(--muted); font-size: 12px; padding: 0 32px 30px; max-width: 1280px; margin: 0 auto; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="heading">Issue Radar — triage dashboard</h1>
+  <div class="sub" id="subline"></div>
+  <div class="source" id="source"></div>
+</header>
+<main>
+  <section class="stats" id="stats" aria-label="Summary"></section>
+
+  <div class="toolbar" role="search">
+    <input type="search" id="q" placeholder="Search issue number, title, rationale, reply…" aria-label="Search decisions">
+    <select id="f-category" aria-label="Filter by category"><option value="">All categories</option></select>
+    <select id="f-severity" aria-label="Filter by severity"><option value="">All severities</option></select>
+    <select id="f-status" aria-label="Filter by approval status"><option value="">Any approval status</option>
+      <option value="staged">staged</option><option value="applied">applied</option><option value="denied">denied</option>
+      <option value="none">no proposals</option></select>
+    <label class="check"><input type="checkbox" id="f-needs"> needs info</label>
+    <label class="check"><input type="checkbox" id="f-p01"> P0/P1 only</label>
+    <button type="button" id="reset">Reset</button>
+    <span class="count" id="shown"></span>
+  </div>
+
+  <h2>Decisions <span class="hint">click a row for the evidence and the staged proposals it produced</span></h2>
+  <section id="decisions"></section>
+
+  <h2>Proposals — human approval gate (local writes) <span class="hint">staged by triage; applied only after an allow-once answer from the approval callback; "run" shows which run staged it</span></h2>
+  <section id="proposals"></section>
+
+  <h2>Approval trail <span class="hint">every question OpenMinion's ActionPolicy asked the approval_callback</span></h2>
+  <section id="approvals"></section>
+
+  <h2 id="reference-heading" class="hidden">Reference comparison <span class="hint">hand-written reference vs the agent's decision for the same issue text</span></h2>
+  <section id="reference" class="hidden"></section>
+
+  <h2 id="notes-heading" class="hidden">Notes</h2>
+  <ul id="notes" class="trail"></ul>
+</main>
+<footer>
+  Issue Radar · single-file report — no CDN, no network request; data is embedded in this file.
+</footer>
+<script id="dashboard-data" type="application/json">{"title": "Issue Radar — triage dashboard", "repo": "openminion/openminion", "generated_at": "2026-12-19T03:23:54+00:00", "source": "Rendered by scripts/demo_gate.py from a SQLite store: the recorded 2026-12-11 free-tier decisions (3 of the 12 snapshot issues: #922 model, #905/#913 fallback) + the offline approval-gate demo (OpenMinion 0.1.27 ActionPolicy and approval_callback, scripted mock model). No network, no API key.", "run": {"run_id": "approval-gate-demo", "repo": "openminion/openminion", "kind": "triage", "started_at": "2026-12-19T03:23:51+00:00", "finished_at": "2026-12-19T03:23:54+00:00", "status": "completed", "model": "scripted-mock (offline gate demo)", "session_id": "issue-radar-gate-demo", "triaged": 0, "skipped": 0, "calls": 0, "tool_calls": 3, "input_tokens": 0, "output_tokens": 0, "duration_ms": 0, "error": ""}, "decisions": [{"repo": "openminion/openminion", "number": 905, "issue_title": "brain: fail closed when the closure judge raises", "issue_updated_at": "2026-12-01T08:09:30Z", "decided_at": "2026-12-19T03:23:51+00:00", "run_id": "52cf922a49d7", "source": "fallback", "decision": {"number": 905, "category": "bug", "severity": "P3", "area": "other", "duplicate_of": null, "confidence": 0.15, "rationale": "Deterministic fallback used because no model decision was recorded for this issue revision; treat as a placeholder and re-run triage.", "suggested_reply": "Thanks for the report — a maintainer will take a look. If you can share the version, environment, and exact steps, that would help us reproduce it.", "needs_info": true, "needs_human": false, "human_reason": ""}}, {"repo": "openminion/openminion", "number": 913, "issue_title": "runtime: persist audit events and record kill-switch interventions", "issue_updated_at": "2026-12-01T22:45:08Z", "decided_at": "2026-12-19T03:23:51+00:00", "run_id": "b25d7f02fcb5", "source": "fallback", "decision": {"number": 913, "category": "bug", "severity": "P3", "area": "other", "duplicate_of": null, "confidence": 0.15, "rationale": "Deterministic fallback used because no model decision was recorded for this issue revision; treat as a placeholder and re-run triage.", "suggested_reply": "Thanks for the report — a maintainer will take a look. If you can share the version, environment, and exact steps, that would help us reproduce it.", "needs_info": true, "needs_human": false, "human_reason": ""}}, {"repo": "openminion/openminion", "number": 922, "issue_title": "config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '\u003cname\u003e'\"", "issue_updated_at": "2026-12-01T22:47:32Z", "decided_at": "2026-12-19T03:23:51+00:00", "run_id": "0423818bc1c7", "source": "model", "decision": {"number": 922, "category": "bug", "severity": "P1", "area": "config", "duplicate_of": null, "confidence": 0.88, "rationale": "The report provides a reproducible configuration that loads and constructs successfully but fails on the first Agent.run with an unknown-profile error when the profile name differs from its mapping key. That breaks agent execution for this configuration; the brief truncates the full reproduction details.", "suggested_reply": "Thanks for the reproduction and version details. A profile name differing from its configuration key should not cause the first run to fail; we’ll investigate the profile lookup path.", "needs_info": false, "needs_human": false, "human_reason": ""}}], "proposals": [{"proposal_id": "label-922-35b4a8", "repo": "openminion/openminion", "number": 922, "issue_updated_at": "2026-12-01T22:47:32Z", "issue_title": "config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '\u003cname\u003e'\"", "kind": "label", "payload": {"label": "bug"}, "rationale": "The report provides a reproducible configuration that loads and constructs successfully but fails on the first Agent.run with an unknown-profile error when the profile name differs from its mapping key. That breaks agent execution for this configuration; the brief truncates the full reproduction details.", "status": "applied", "reason": "label applied to the review plan after allow-once approval", "created_at": "2026-12-19T03:23:51+00:00", "decided_at": "2026-12-19T03:23:54+00:00", "approval_id": "gate-call-1", "run_id": "approval-gate-demo"}, {"proposal_id": "reply_draft-922-5a0d51", "repo": "openminion/openminion", "number": 922, "issue_updated_at": "2026-12-01T22:47:32Z", "issue_title": "config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '\u003cname\u003e'\"", "kind": "reply_draft", "payload": {"body": "Thanks for the reproduction and version details. A profile name differing from its configuration key should not cause the first run to fail; we’ll investigate the profile lookup path."}, "rationale": "The report provides a reproducible configuration that loads and constructs successfully but fails on the first Agent.run with an unknown-profile error when the profile name differs from its mapping key. That breaks agent execution for this configuration; the brief truncates the full reproduction details.", "status": "applied", "reason": "reply draft written to reply_draft-922-5a0d51.md after allow-once approval", "created_at": "2026-12-19T03:23:51+00:00", "decided_at": "2026-12-19T03:23:54+00:00", "approval_id": "gate-call-2", "run_id": "approval-gate-demo"}, {"proposal_id": "send_reply-922-7d8f41", "repo": "openminion/openminion", "number": 922, "issue_updated_at": "2026-12-01T22:47:32Z", "issue_title": "config: a profile whose `name` differs from its key fails the first Agent.run with \"Unknown agent profile '\u003cname\u003e'\"", "kind": "send_reply", "payload": {"body": "Thanks for the reproduction and version details. A profile name differing from its configuration key should not cause the first run to fail; we’ll investigate the profile lookup path."}, "rationale": "The report provides a reproducible configuration that loads and constructs successfully but fails on the first Agent.run with an unknown-profile error when the profile name differs from its mapping key. That breaks agent execution for this configuration; the brief truncates the full reproduction details.", "status": "denied", "reason": "send_reply denied by approval_callback", "created_at": "2026-12-19T03:23:51+00:00", "decided_at": "2026-12-19T03:23:54+00:00", "approval_id": "gate-call-3", "run_id": "approval-gate-demo"}], "approvals": [{"approval_id": "gate-call-3", "tool": "send_reply", "proposal_id": "send_reply-922-7d8f41", "decision": "deny", "reason": "send_reply denied by approval_callback", "operator": "operator", "created_at": "2026-12-19T03:23:54+00:00"}, {"approval_id": "gate-call-2", "tool": "write_reply_draft", "proposal_id": "reply_draft-922-5a0d51", "decision": "allow_once", "reason": "write_reply_draft allowed once by approval_callback", "operator": "operator", "created_at": "2026-12-19T03:23:54+00:00"}, {"approval_id": "gate-call-1", "tool": "apply_label", "proposal_id": "label-922-35b4a8", "decision": "allow_once", "reason": "apply_label allowed once by approval_callback", "operator": "operator", "created_at": "2026-12-19T03:23:54+00:00"}], "reference": [{"number": 922, "category": "bug", "severity": "P2", "area": "config", "duplicate_of": null, "needs_info": false, "rationale": "A valid config (name differs from key) loads and constructs an Agent, then the first run raises with a message naming a profile that does not exist. Real defect, but a rename is a workaround, so P2 rather than P1."}, {"number": 913, "category": "enhancement", "severity": "P2", "area": "runtime", "duplicate_of": null, "needs_info": false, "rationale": "Typed audit events are only kept in memory, so the causal chain of a kill or preemption is lost on restart. No wrong output is produced, so not P1; the effect is diagnostic, hence P2."}, {"number": 915, "category": "enhancement", "severity": "P3", "area": "memory", "duplicate_of": null, "needs_info": false, "rationale": "The consolidation cycle exists and runs from cron; what is missing is an operator command with a dry run and eligibility reasons. Missing ergonomics, not broken behaviour: P3."}, {"number": 910, "category": "enhancement", "severity": "P2", "area": "approvals", "duplicate_of": null, "needs_info": false, "rationale": "Pending approvals live only in the live TurnHandle, so a restart loses them and there is no list to inspect. Approval still works inside a live turn, which is why this is P2 rather than P1."}, {"number": 918, "category": "bug", "severity": "P1", "area": "sdk", "duplicate_of": null, "needs_info": false, "rationale": "Composing tool lists (COMMON + SPECIALIST) is the documented pattern; a duplicate decorated tool is deduplicated from self.tools but still registered as a family builder, and Agent.run() then crashes. Core flow broken with no workaround short of deduplicating by hand: P1."}, {"number": 917, "category": "bug", "severity": "P1", "area": "providers", "duplicate_of": null, "needs_info": false, "rationale": "Three defects in one adapter, including a config value that crashes the provider on a non-positive empty_result_max_attempts. The provider is the entry point for every turn: P1."}, {"number": 809, "category": "bug", "severity": "P1", "area": "brain", "duplicate_of": null, "needs_info": false, "rationale": "A session-recall question about the session's own work is classified as a freshness question and refused with a regulation-answer message. Normal use returns the wrong answer: P1."}, {"number": 724, "category": "bug", "severity": "P2", "area": "providers", "duplicate_of": null, "needs_info": false, "rationale": "forced_tools is documented as requiring the tool, and on Ollama the run finishes with zero tool calls and no warning. A prompt-level instruction is a partial workaround, so P2; it is a contract violation rather than an enhancement."}, {"number": 905, "category": "bug", "severity": "P1", "area": "brain", "duplicate_of": null, "needs_info": false, "rationale": "The closure judge's exception is swallowed, judgment stays None and the turn still completes, so the gate fails open. That is a verification bypass rather than degraded behaviour; a case can be made for P0 (silent corruption of the completion contract), and it is P1 here because no data is written wrongly."}, {"number": 912, "category": "enhancement", "severity": "P2", "area": "providers", "duplicate_of": null, "needs_info": false, "rationale": "A provider that needs its own request header cannot be used at all through the SDK. It is a missing capability (no header field is read), so enhancement; the impact is a whole provider being unusable, which is why P2 rather than P3."}, {"number": 907, "category": "bug", "severity": "P0", "area": "runtime", "duplicate_of": null, "needs_info": false, "rationale": "A registered sandbox runs user Python through deno --allow-all with the runtime fetched from a CDN, so it is not an isolation boundary. Security plus silent wrong classification of the sandbox contract: P0 under this project's own definition."}, {"number": 718, "category": "bug", "severity": "P2", "area": "providers", "duplicate_of": null, "needs_info": false, "rationale": "Groq validates tool arguments server-side, so a schema-bound call can 400 and either burn the turn budget or end the turn. It is filed as a question and is provider-specific with a model-workaround, so P2."}], "notes": ["Decisions #922 (model) and #905/#913 (transparent fallbacks) are the rows the recorded 2026-12-11 free-tier run stored (evidence/outcome/audit-decisions.json); #922 is from run 0423818bc1c7.", "Row-level provenance: the proposals and the approval trail for #922 come from run approval-gate-demo — one scripted mock-model turn on OpenMinion 0.1.27 through the shipped config/agents.json ActionPolicy (apply_label and write_reply_draft allowed once each, send_reply denied, its handler never ran). The Run column of the proposals table shows this.", "Triage stages proposals (status staged) and never applies them; nothing in Issue Radar posts to GitHub. Applying writes a local label-plan row or a file under artifacts/replies/ or artifacts/outbox/.", "The reference column is the hand-written reference decision set from examples/reference-decisions.json."]}</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("dashboard-data").textContent);
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function badge(text, cls) { return el("span", "badge " + cls, text); }
+  var decisions = D.decisions || [];
+  var proposals = D.proposals || [];
+  var approvals = D.approvals || [];
+  var reference = D.reference || [];
+
+  document.getElementById("heading").textContent = D.title || "Issue Radar — triage dashboard";
+  var sub = [];
+  if (D.repo) sub.push(D.repo);
+  if (D.generated_at) sub.push("generated " + D.generated_at);
+  document.getElementById("subline").textContent = sub.join(" · ");
+  document.getElementById("source").textContent = D.source || "";
+  document.title = (D.title || "Issue Radar") + (D.repo ? " — " + D.repo : "");
+
+  var propsByNumber = {};
+  proposals.forEach(function (p) { (propsByNumber[p.number] = propsByNumber[p.number] || []).push(p); });
+  var approvalsByProposal = {};
+  approvals.forEach(function (a) { (approvalsByProposal[a.proposal_id] = approvalsByProposal[a.proposal_id] || []).push(a); });
+
+  // summary cards
+  var counts = { P0: 0, P1: 0, P2: 0, P3: 0, dup: 0, info: 0, model: 0, fallback: 0 };
+  decisions.forEach(function (d) {
+    var dec = d.decision || d;
+    if (counts[dec.severity] !== undefined) counts[dec.severity] += 1;
+    if (dec.duplicate_of) counts.dup += 1;
+    if (dec.needs_info) counts.info += 1;
+    if (d.source === "fallback") counts.fallback += 1; else counts.model += 1;
+  });
+  var pCounts = { staged: 0, applied: 0, denied: 0 };
+  proposals.forEach(function (p) { pCounts[p.status] = (pCounts[p.status] || 0) + 1; });
+  var aCounts = { allow_once: 0, deny: 0 };
+  approvals.forEach(function (a) { aCounts[a.decision] = (aCounts[a.decision] || 0) + 1; });
+  var cards = [
+    ["Issues", decisions.length],
+    ["P0 / P1", counts.P0 + " / " + counts.P1],
+    ["P2 / P3", counts.P2 + " / " + counts.P3],
+    ["Duplicates", counts.dup],
+    ["Needs info", counts.info],
+    ["Proposals", proposals.length],
+    ["Applied", pCounts.applied || 0],
+    ["Denied", pCounts.denied || 0],
+    ["Approvals allow / deny", aCounts.allow_once + " / " + aCounts.deny]
+  ];
+  var stats = document.getElementById("stats");
+  cards.forEach(function (c) {
+    var card = el("div", "card");
+    card.appendChild(el("div", "num", c[1]));
+    card.appendChild(el("div", "label", c[0]));
+    stats.appendChild(card);
+  });
+
+  // filter option lists
+  var cats = {}, sevs = {};
+  decisions.forEach(function (d) {
+    var dec = d.decision || d;
+    if (dec.category) cats[dec.category] = 1;
+    if (dec.severity) sevs[dec.severity] = 1;
+  });
+  var selCat = document.getElementById("f-category");
+  Object.keys(cats).sort().forEach(function (c) { var o = el("option", null, c); o.value = c; selCat.appendChild(o); });
+  var selSev = document.getElementById("f-severity");
+  Object.keys(sevs).sort().forEach(function (s) { var o = el("option", null, s); o.value = s; selSev.appendChild(o); });
+
+  function proposalTable(list) {
+    if (!list.length) return el("div", "empty", "No proposals match.");
+    var table = el("table");
+    var thead = el("thead");
+    var hr = el("tr");
+    ["Proposal", "#", "Kind", "Status", "Detail", "Run", "Approval trail"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tbody = el("tbody");
+    list.forEach(function (p) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, p.proposal_id));
+      tr.appendChild(el("td", null, "#" + p.number));
+      tr.appendChild(el("td", null, p.kind));
+      var st = el("td"); st.appendChild(badge(p.status, "status-" + p.status)); tr.appendChild(st);
+      var detail = p.kind === "label" ? ("label: " + ((p.payload || {}).label || ""))
+        : ((p.payload || {}).body || "");
+      tr.appendChild(el("td", null, detail));
+      tr.appendChild(el("td", null, p.run_id || "—"));
+      var trail = approvalsByProposal[p.proposal_id] || [];
+      tr.appendChild(el("td", null, trail.length ? trail.map(function (a) {
+        return a.tool + " → " + a.decision + " (" + a.approval_id + ")";
+      }).join("; ") : "—"));
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    return table;
+  }
+
+  var decisionsEl = document.getElementById("decisions");
+  function renderDecisions() {
+    var q = document.getElementById("q").value.trim().toLowerCase();
+    var cat = selCat.value, sev = selSev.value, status = document.getElementById("f-status").value;
+    var needs = document.getElementById("f-needs").checked;
+    var p01 = document.getElementById("f-p01").checked;
+    decisionsEl.textContent = "";
+    var shown = 0;
+    decisions.slice().sort(function (a, b) {
+      var da = a.decision || a, db = b.decision || b;
+      var order = { P0: 0, P1: 1, P2: 2, P3: 3 };
+      return (order[da.severity] - order[db.severity]) || (a.number - b.number);
+    }).forEach(function (d) {
+      var dec = d.decision || d;
+      var mine = propsByNumber[d.number] || [];
+      var st = mine.length ? mine.map(function (p) { return p.status; }) : ["none"];
+      var text = [d.number, d.issue_title || "", dec.rationale || "", dec.suggested_reply || "", dec.area || ""].join(" ").toLowerCase();
+      if (q && text.indexOf(q) === -1) return;
+      if (cat && dec.category !== cat) return;
+      if (sev && dec.severity !== sev) return;
+      if (needs && !dec.needs_info) return;
+      if (p01 && dec.severity !== "P0" && dec.severity !== "P1") return;
+      if (status) {
+        if (status === "none") { if (mine.length) return; }
+        else if (st.indexOf(status) === -1) return;
+      }
+      shown += 1;
+      var det = el("details", "decision");
+      var sum = el("summary");
+      sum.appendChild(el("span", "num", "#" + d.number));
+      sum.appendChild(el("span", "title", d.issue_title || "(untitled)"));
+      sum.appendChild(badge(dec.severity, "sev-" + dec.severity));
+      sum.appendChild(badge(dec.category, "cat"));
+      sum.appendChild(badge(dec.area || "other", "area"));
+      sum.appendChild(badge("conf " + Number(dec.confidence || 0).toFixed(2), "area"));
+      if (d.source === "fallback") sum.appendChild(badge("fallback", "area"));
+      if (dec.duplicate_of) sum.appendChild(badge("dup #" + dec.duplicate_of, "cat"));
+      if (dec.needs_info) sum.appendChild(badge("needs info", "area"));
+      if (dec.needs_human) sum.appendChild(badge("needs human", "area"));
+      mine.forEach(function (p) { sum.appendChild(badge(p.kind + ": " + p.status, "status-" + p.status)); });
+      det.appendChild(sum);
+
+      var body = el("div", "detail");
+      var left = el("div");
+      left.appendChild(el("h4", null, "Why (evidence)"));
+      left.appendChild(el("p", null, dec.rationale || "—"));
+      left.appendChild(el("h4", null, "Suggested reply"));
+      left.appendChild(el("p", "reply", dec.suggested_reply || "—"));
+      if (dec.human_reason) {
+        left.appendChild(el("h4", null, "Why a human is needed"));
+        left.appendChild(el("p", null, dec.human_reason));
+      }
+      var right = el("div");
+      right.appendChild(el("h4", null, "Staged proposals"));
+      if (!mine.length) {
+        right.appendChild(el("p", null, "No write proposal was staged for this issue."));
+      } else {
+        mine.forEach(function (p) {
+          var wrap = el("p");
+          wrap.appendChild(badge(p.kind + " · " + p.status, "status-" + p.status));
+          wrap.appendChild(document.createTextNode(" " + p.proposal_id + " · staged by run " + (p.run_id || "?") + (p.reason ? " — " + p.reason : "")));
+          right.appendChild(wrap);
+        });
+      }
+      right.appendChild(el("h4", null, "Decision source"));
+      right.appendChild(el("p", null, (d.source || "model") + " · run " + (d.run_id || "?") + " · " + (d.decided_at || "")));
+      body.appendChild(left); body.appendChild(right);
+      det.appendChild(body);
+      decisionsEl.appendChild(det);
+    });
+    if (!shown) decisionsEl.appendChild(el("div", "empty", "No decisions match the current filters."));
+    document.getElementById("shown").textContent = "showing " + shown + " of " + decisions.length + " decisions · " + proposals.length + " proposals · " + approvals.length + " approvals";
+    var fstatus = document.getElementById("f-status").value;
+    var list = proposals.filter(function (p) { return !fstatus || fstatus === "none" ? true : p.status === fstatus; });
+    var pel = document.getElementById("proposals");
+    pel.textContent = "";
+    pel.appendChild(proposalTable(list));
+    if (D.notes && D.notes.length) {
+      document.getElementById("notes-heading").classList.remove("hidden");
+      var notes = document.getElementById("notes");
+      notes.textContent = "";
+      D.notes.forEach(function (n) { notes.appendChild(el("li", null, n)); });
+    }
+  }
+
+  ["q", "f-category", "f-severity", "f-status", "f-needs", "f-p01"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", renderDecisions);
+    document.getElementById(id).addEventListener("change", renderDecisions);
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    document.getElementById("q").value = "";
+    document.getElementById("f-category").value = "";
+    document.getElementById("f-severity").value = "";
+    document.getElementById("f-status").value = "";
+    document.getElementById("f-needs").checked = false;
+    document.getElementById("f-p01").checked = false;
+    renderDecisions();
+  });
+
+  // approval trail
+  var trail = document.getElementById("approvals");
+  if (!approvals.length) {
+    trail.appendChild(el("div", "empty", "No gated write was proposed in this run, so the approval callback was never asked."));
+  } else {
+    var ul = el("ul", "trail");
+    approvals.slice().reverse().forEach(function (a) {
+      var li = el("li");
+      li.appendChild(el("span", a.decision === "allow_once" ? "allow" : "deny", a.decision));
+      li.appendChild(document.createTextNode(" · " + a.tool + " · proposal " + (a.proposal_id || "—") + " · approval_id " + a.approval_id + " · " + (a.operator || "") + " · " + (a.created_at || "")));
+      ul.appendChild(li);
+    });
+    trail.appendChild(ul);
+  }
+
+  // reference comparison
+  if (reference.length) {
+    document.getElementById("reference-heading").classList.remove("hidden");
+    var rel = document.getElementById("reference");
+    rel.classList.remove("hidden");
+    var t = el("table"); var th = el("thead"); var hr = el("tr");
+    ["#", "Agent", "Reference", "Agreement", "Reference rationale"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+    th.appendChild(hr); t.appendChild(th);
+    var tb = el("tbody");
+    var byNum = {};
+    decisions.forEach(function (d) { byNum[d.number] = d.decision || d; });
+    reference.forEach(function (r) {
+      var a = byNum[r.number] || null;
+      var tr = el("tr");
+      tr.appendChild(el("td", null, "#" + r.number));
+      tr.appendChild(el("td", null, a ? ((a.severity || "—") + " / " + (a.category || "—") + " / " + (a.area || "—")) : "not triaged"));
+      tr.appendChild(el("td", null, (r.severity || "—") + " / " + (r.category || "—") + " / " + (r.area || "—")));
+      var agree = a ? ((a.severity === r.severity ? "sev ✓" : "sev ✗") + " · " + (a.category === r.category ? "cat ✓" : "cat ✗")) : "—";
+      tr.appendChild(el("td", null, agree));
+      tr.appendChild(el("td", null, r.rationale || ""));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); rel.appendChild(t);
+  }
+
+  renderDecisions();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Project Status – Issue Radar
 
 **Maintainer:** @hhddyhiid
-**Current Version:** v1.0.0
+**Current Version:** v1.1.0
 **Status:** Active
 
 ---
@@ -9,17 +9,29 @@
 ## ✅ Current State
 
 - Runs end to end on OpenMinion `0.1.22` (Python 3.12, Linux x86_64) with a real
-  model-backed run; tests and probes were re-run on `0.1.24`, `0.1.25` and `0.1.26`
-  (most recently 2026-12-13) and the verdicts per release are stored with the results.
-- 23 offline tests (`pytest -q`) and 10 deterministic SDK probes in about 10
+  model-backed run; tests and probes were re-run on `0.1.24`, `0.1.25`, `0.1.26` and
+  `0.1.27` (most recently 2026-12-19) and the verdicts per release are stored with
+  the results (`evidence/probes/versions/`).
+- 38 offline tests (`pytest -q`) and 10 deterministic SDK probes in about 10
   seconds; no model or network needed for either. Both are re-run on Python
-  3.11 and 3.12 and against the pinned and the latest `0.1.x` release before a
+  3.12 in this check (a 3.11 leg is declared in CI) and against the pinned and the latest `0.1.x` release before a
   change is published; the commands are the two in the README, and each probe
   records the release it ran on.
 - One recorded free-tier run triaged issue #922 from a public snapshot, wrote the
   report, and a second run added zero decisions (idempotent, no model calls).
 - Release-note drafting from merged PRs, a bounded `subagent()` duplicate auditor
-  and an approval-gated `propose_label` are wired and covered by the tests.
+  are wired and covered by the tests.
+- **Human approval gate:** `submit_triage` stages `label` / `reply_draft` /
+  `send_reply` proposals (table `proposals`). The three gated write tools
+  (`apply_label`, `write_reply_draft`, `send_reply`) are `min_scope="WRITE_SAFE"`
+  (`apply_label` also `dangerous=True`) with `ask` rules in `config/agents.json`;
+  OpenMinion ActionPolicy routes them to `approval_callback` — allow once runs the
+  handler once, deny leaves the proposal `denied`, no operator never applies.
+  `tests/test_approval_gate.py` drives real `Agent.run` turns for all paths.
+- **Single-file dashboard:** `docs/index.html` (inline CSS/JS + embedded JSON, no
+  CDN) with filters, decision evidence, proposal/approval status and reference
+  comparison. Rendered by `make demo-gate` (`scripts/demo_gate.py`) or
+  `issue-radar dashboard`. `issue-radar proposals` prints the approval trail.
 - Published at https://github.com/hhddyhiid/issue-radar (MIT).
 
 ## 🔧 Next Steps
@@ -43,3 +55,5 @@
 - `Handoff` is evaluated but not wired: upstream #774 makes the delegated run
   unbounded.
 - Portal and Gemma4 are untested for lack of access — no claim is made about them.
+- On 0.1.27 the same three probe findings still reproduce (P04 #918, P09 #853,
+  P10 #719); 0.1.27 is a small recovery/typing fix release and changed none of them.

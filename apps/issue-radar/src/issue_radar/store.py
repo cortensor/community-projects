@@ -15,7 +15,9 @@ from pathlib import Path
 from typing import Iterator
 
 from .models import (
+    ApprovalEvent,
     IssueSnapshot,
+    Proposal,
     RunRecord,
     StoredDecision,
     TriageDecision,
@@ -64,7 +66,35 @@ CREATE TABLE IF NOT EXISTS release_notes (
     run_id TEXT NOT NULL,
     PRIMARY KEY (repo, version)
 );
+CREATE TABLE IF NOT EXISTS proposals (
+    proposal_id TEXT PRIMARY KEY,
+    repo TEXT NOT NULL,
+    number INTEGER NOT NULL,
+    issue_updated_at TEXT NOT NULL DEFAULT '',
+    issue_title TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    rationale TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    decided_at TEXT NOT NULL DEFAULT '',
+    approval_id TEXT NOT NULL DEFAULT '',
+    run_id TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS approvals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    approval_id TEXT NOT NULL,
+    tool TEXT NOT NULL,
+    proposal_id TEXT NOT NULL DEFAULT '',
+    decision TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    operator TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS decisions_repo ON decisions (repo, number, decided_at);
+CREATE INDEX IF NOT EXISTS proposals_repo ON proposals (repo, number, status);
+CREATE INDEX IF NOT EXISTS approvals_tool ON approvals (tool, created_at);
 """
 
 
@@ -254,7 +284,224 @@ class Store:
             ).fetchall()
         return [row["version"] for row in rows]
 
+    # -- proposals (staged writes) -------------------------------------
+    def stage_proposal(self, proposal: Proposal) -> Proposal:
+        """Insert a staged proposal, or return the existing one.
+
+        Idempotent by ``proposal_id`` (which hashes the issue revision and the
+        payload). A proposal a human denied goes back to ``staged`` when a later
+        run stages the same content again, so a fresh run asks again instead of
+        silently staying denied forever. An applied proposal stays applied.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM proposals WHERE proposal_id = ?", (proposal.proposal_id,)
+            ).fetchone()
+            if row is None:
+                stored = proposal.model_copy(
+                    update={"created_at": proposal.created_at or utc_now()}
+                )
+                conn.execute(
+                    "INSERT INTO proposals (proposal_id, repo, number, issue_updated_at, "
+                    "issue_title, kind, payload_json, rationale, status, reason, "
+                    "created_at, decided_at, approval_id, run_id) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        stored.proposal_id,
+                        stored.repo,
+                        stored.number,
+                        stored.issue_updated_at,
+                        stored.issue_title,
+                        stored.kind,
+                        json.dumps(stored.payload, ensure_ascii=False),
+                        stored.rationale,
+                        stored.status,
+                        stored.reason,
+                        stored.created_at,
+                        stored.decided_at,
+                        stored.approval_id,
+                        stored.run_id,
+                    ),
+                )
+                return stored
+            existing = self._row_to_proposal(row)
+            if existing.status == "denied":
+                reopened = existing.model_copy(
+                    update={
+                        "status": "staged",
+                        "reason": "",
+                        "decided_at": "",
+                        "approval_id": "",
+                        "run_id": proposal.run_id or existing.run_id,
+                    }
+                )
+                conn.execute(
+                    "UPDATE proposals SET status = ?, reason = ?, decided_at = ?, "
+                    "approval_id = ?, run_id = ? WHERE proposal_id = ?",
+                    (
+                        reopened.status,
+                        reopened.reason,
+                        reopened.decided_at,
+                        reopened.approval_id,
+                        reopened.run_id,
+                        reopened.proposal_id,
+                    ),
+                )
+                return reopened
+            return existing
+
+    def proposal(self, proposal_id: str) -> Proposal | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM proposals WHERE proposal_id = ?", (proposal_id,)
+            ).fetchone()
+        return self._row_to_proposal(row) if row else None
+
+    def proposals_for(self, repo: str) -> list[Proposal]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM proposals WHERE repo = ? ORDER BY number, kind, proposal_id",
+                (repo,),
+            ).fetchall()
+        return [self._row_to_proposal(row) for row in rows]
+
+    def update_proposal(
+        self,
+        proposal_id: str,
+        *,
+        status: str,
+        reason: str = "",
+        approval_id: str = "",
+    ) -> Proposal | None:
+        existing = self.proposal(proposal_id)
+        if existing is None:
+            return None
+        decided_at = utc_now() if status in {"applied", "denied"} else existing.decided_at
+        updated = existing.model_copy(
+            update={
+                "status": status,
+                "reason": reason or existing.reason,
+                "decided_at": decided_at,
+                "approval_id": approval_id or existing.approval_id,
+            }
+        )
+        with self._connect() as conn:
+            conn.execute(
+                "UPDATE proposals SET status = ?, reason = ?, decided_at = ?, "
+                "approval_id = ? WHERE proposal_id = ?",
+                (
+                    updated.status,
+                    updated.reason,
+                    updated.decided_at,
+                    updated.approval_id,
+                    updated.proposal_id,
+                ),
+            )
+        return updated
+
+    def proposal_counts(self, repo: str) -> dict[str, int]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT status, COUNT(*) AS c FROM proposals WHERE repo = ? GROUP BY status",
+                (repo,),
+            ).fetchall()
+        return {row["status"]: int(row["c"]) for row in rows}
+
+    # -- approval events (the approval_callback's answers) ------------
+    def record_approval(
+        self,
+        *,
+        approval_id: str,
+        tool: str,
+        proposal_id: str = "",
+        decision: str = "deny",
+        reason: str = "",
+        operator: str = "",
+    ) -> ApprovalEvent:
+        event = ApprovalEvent(
+            approval_id=approval_id,
+            tool=tool,
+            proposal_id=proposal_id,
+            decision=decision,  # type: ignore[arg-type]
+            reason=reason,
+            operator=operator,
+            created_at=utc_now(),
+        )
+        with self._connect() as conn:
+            conn.execute(
+                "INSERT INTO approvals (approval_id, tool, proposal_id, decision, "
+                "reason, operator, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    event.approval_id,
+                    event.tool,
+                    event.proposal_id,
+                    event.decision,
+                    event.reason,
+                    event.operator,
+                    event.created_at,
+                ),
+            )
+        return event
+
+    def approval(self, approval_id: str) -> ApprovalEvent | None:
+        if not approval_id:
+            return None
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM approvals WHERE approval_id = ? ORDER BY id DESC LIMIT 1",
+                (approval_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return ApprovalEvent(
+            approval_id=row["approval_id"],
+            tool=row["tool"],
+            proposal_id=row["proposal_id"],
+            decision=row["decision"],
+            reason=row["reason"],
+            operator=row["operator"],
+            created_at=row["created_at"],
+        )
+
+    def approvals(self, *, limit: int = 200) -> list[ApprovalEvent]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM approvals ORDER BY id DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return [
+            ApprovalEvent(
+                approval_id=row["approval_id"],
+                tool=row["tool"],
+                proposal_id=row["proposal_id"],
+                decision=row["decision"],
+                reason=row["reason"],
+                operator=row["operator"],
+                created_at=row["created_at"],
+            )
+            for row in rows
+        ]
+
     # -- helpers -------------------------------------------------------
+    @staticmethod
+    def _row_to_proposal(row: sqlite3.Row) -> Proposal:
+        return Proposal(
+            proposal_id=row["proposal_id"],
+            repo=row["repo"],
+            number=row["number"],
+            issue_updated_at=row["issue_updated_at"],
+            issue_title=row["issue_title"],
+            kind=row["kind"],
+            payload=json.loads(row["payload_json"] or "{}"),
+            rationale=row["rationale"],
+            status=row["status"],
+            reason=row["reason"],
+            created_at=row["created_at"],
+            decided_at=row["decided_at"],
+            approval_id=row["approval_id"],
+            run_id=row["run_id"],
+        )
+
     @staticmethod
     def _row_to_decision(row: sqlite3.Row) -> StoredDecision:
         return StoredDecision(

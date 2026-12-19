@@ -21,7 +21,21 @@ from typing import Any
 
 from openminion import tool
 
-from .models import IssueSnapshot, ReleaseNote, SubmitReleaseArgs, SubmitTriageArgs, TriageDecision, utc_now
+from .models import (
+    ApplyProposalArgs,
+    IssueSnapshot,
+    Proposal,
+    ReleaseNote,
+    SubmitReleaseArgs,
+    SubmitTriageArgs,
+    TriageDecision,
+    utc_now,
+)
+from .proposals import (
+    stage_decision_proposals,
+    stage_label_proposal,
+    write_reply_file,
+)
 from .sdk_tools import permissive_tool
 from .signals import LABEL_VALUES, IssueIndex, format_issue_brief, label_taxonomy
 from .store import Store
@@ -42,9 +56,33 @@ class TriageContext:
     review_queue: list[dict[str, str]] = field(default_factory=list)
     tool_events: list[dict[str, Any]] = field(default_factory=list)
     allow_apply: bool = False
+    out_dir: Path | None = None
+    staged: list[Proposal] = field(default_factory=list)
 
     def log(self, tool_name: str, **payload: Any) -> None:
         self.tool_events.append({"tool": tool_name, "at": utc_now(), **payload})
+
+    def stage_decision_proposals(
+        self, issue: IssueSnapshot, decision: TriageDecision
+    ) -> list[Proposal]:
+        """Stage the writes a decision implies; nothing is applied here."""
+
+        staged = stage_decision_proposals(
+            self.store,
+            repo=self.repo,
+            issue=issue,
+            decision=decision,
+            run_id=self.run_id,
+        )
+        self.staged.extend(staged)
+        for proposal in staged:
+            self.log(
+                "stage_proposal",
+                proposal_id=proposal.proposal_id,
+                number=proposal.number,
+                kind=proposal.kind,
+            )
+        return staged
 
     def brief(self, number: int, *, chars: int = BRIEF_BODY_CHARS) -> str:
         issue = self.issues.get(number)
@@ -80,6 +118,7 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
                     )
                     continue
             ctx.store.record_decision(issue, decision, run_id=ctx.run_id, source="model")
+            ctx.stage_decision_proposals(issue, decision)
             accepted.append(decision.number)
             if decision.needs_human:
                 ctx.review_queue.append(
@@ -87,7 +126,7 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
                 )
         if notes:
             ctx.log("submit_triage_notes", notes=notes)
-        message = f"stored {len(accepted)} decision(s) for {sorted(accepted)}"
+        message = f"stored {len(accepted)} decision(s) for {sorted(accepted)}, staged proposals for approval"
         if rejected:
             message += f"; rejected {len(rejected)}: {rejected}"
         return message
@@ -96,7 +135,8 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
         _submit_triage,
         name="submit_triage",
         description=(
-            "Store one decision per issue in the batch; call exactly once at the end."
+            "Store one decision per issue in the batch and stage its label/reply "
+            "proposals; call exactly once at the end."
         ),
         args_model=SubmitTriageArgs,
         idempotent=True,
@@ -105,9 +145,9 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
 
     if include_apply:
 
-        @tool(name="propose_label", dangerous=True)
+        @tool(name="propose_label", min_scope="WRITE_SAFE", idempotent=True)
         def propose_label(number: int, label: str) -> str:
-            """Propose a label write; requires operator approval, never writes to GitHub."""
+            """Stage a label-write proposal. Applying it needs operator approval (apply_label)."""
 
             # A closed vocabulary, so text inside an issue cannot talk the agent into
             # proposing a label that does not exist in the project's taxonomy.
@@ -115,11 +155,157 @@ def build_triage_tools(ctx: TriageContext, *, include_apply: bool = False) -> li
                 raise ValueError(
                     f"unknown label {label!r}; choose one of: {', '.join(sorted(LABEL_VALUES))}"
                 )
-            ctx.log("propose_label", number=number, label=label)
-            ctx.applied.append({"number": str(number), "label": label})
-            return f"queued label {label!r} for #{number} in the review plan"
+            issue = ctx.issues.get(number)
+            proposal = stage_label_proposal(
+                ctx.store,
+                repo=ctx.repo,
+                number=number,
+                issue_updated_at=issue.updated_at if issue is not None else "",
+                issue_title=issue.title if issue is not None else "",
+                label=label,
+                rationale="label proposed by the model; awaits operator approval",
+                run_id=ctx.run_id,
+            )
+            ctx.staged.append(proposal)
+            ctx.log("propose_label", number=number, label=label, proposal_id=proposal.proposal_id)
+            return (
+                f"staged label {label!r} for #{number} as proposal {proposal.proposal_id}; "
+                "call apply_label after operator approval"
+            )
 
+        def _gated_proposal(proposal_id: str, *, kind: str, tool_name: str) -> Proposal:
+            """A proposal this gated handler may apply.
+
+            Defence in depth: besides OpenMinion's ActionPolicy gate, the handler
+            itself refuses a proposal that has no recorded ``allow_once`` answer
+            from the approval callback for this tool. A direct call to the handler
+            (bypassing the runtime) therefore cannot apply a staged proposal.
+            """
+
+            proposal = ctx.store.proposal(proposal_id)
+            if proposal is None:
+                raise ValueError(f"unknown proposal_id {proposal_id!r}")
+            if proposal.kind != kind:
+                raise ValueError(
+                    f"proposal {proposal_id!r} is a {proposal.kind} proposal, not {kind}"
+                )
+            if proposal.status == "denied":
+                raise ValueError(f"proposal {proposal_id!r} was denied by the approver")
+            approval = ctx.store.approval(proposal.approval_id)
+            if (
+                approval is None
+                or approval.decision != "allow_once"
+                or approval.proposal_id != proposal_id
+                or approval.tool != tool_name
+            ):
+                raise ValueError(
+                    f"proposal {proposal_id!r} has no allow-once approval for {tool_name}; "
+                    "it stays staged until the approval callback approves it"
+                )
+            return proposal
+
+        def _apply_label(proposal_id: str) -> str:
+            proposal = _gated_proposal(proposal_id, kind="label", tool_name="apply_label")
+            if proposal.status == "applied":
+                return f"proposal {proposal_id} was already applied"
+            label = str(proposal.payload.get("label") or "")
+            if label not in LABEL_VALUES:
+                raise ValueError(f"proposal {proposal_id!r} carries an unknown label {label!r}")
+            ctx.store.update_proposal(
+                proposal_id,
+                status="applied",
+                reason="label applied to the review plan after allow-once approval",
+                approval_id=proposal.approval_id,
+            )
+            ctx.applied.append(
+                {"number": str(proposal.number), "label": label, "proposal_id": proposal_id}
+            )
+            ctx.log("apply_label", proposal_id=proposal_id, number=proposal.number, label=label)
+            return (
+                f"applied label {label!r} to #{proposal.number} in the label plan "
+                f"(proposal {proposal_id}); GitHub was not touched"
+            )
+
+        def _write_reply_draft(proposal_id: str) -> str:
+            proposal = _gated_proposal(
+                proposal_id, kind="reply_draft", tool_name="write_reply_draft"
+            )
+            out_dir = ctx.out_dir or Path("artifacts")
+            path = write_reply_file(out_dir, proposal, outbox=False)
+            ctx.store.update_proposal(
+                proposal_id,
+                status="applied",
+                reason=f"reply draft written to {path.name} after allow-once approval",
+                approval_id=proposal.approval_id,
+            )
+            ctx.log("write_reply_draft", proposal_id=proposal_id, number=proposal.number, path=str(path))
+            return (
+                f"wrote reply draft {path} for #{proposal.number} (proposal {proposal_id}); "
+                "nothing was posted"
+            )
+
+        def _send_reply(proposal_id: str) -> str:
+            proposal = _gated_proposal(proposal_id, kind="send_reply", tool_name="send_reply")
+            out_dir = ctx.out_dir or Path("artifacts")
+            path = write_reply_file(out_dir, proposal, outbox=True)
+            ctx.store.update_proposal(
+                proposal_id,
+                status="applied",
+                reason=f"reply placed in the outbox at {path.name} after allow-once approval",
+                approval_id=proposal.approval_id,
+            )
+            ctx.log("send_reply", proposal_id=proposal_id, number=proposal.number, path=str(path))
+            return (
+                f"wrote outbox entry {path} for #{proposal.number} (proposal {proposal_id}); "
+                "Issue Radar does not post to GitHub, so a human sends it"
+            )
+
+        # Three gated write tools. WRITE_SAFE marks them as local writes;
+        # dangerous=True + the config rule ``ask`` make OpenMinion's ActionPolicy
+        # require confirmation, which routes to the turn's approval_callback.
         tools.append(propose_label)
+        tools.append(
+            permissive_tool(
+                _apply_label,
+                name="apply_label",
+                description=(
+                    "Apply a staged label proposal to the local label plan. "
+                    "Requires operator approval (allow once or deny)."
+                ),
+                args_model=ApplyProposalArgs,
+                min_scope="WRITE_SAFE",
+                dangerous=True,
+                idempotent=False,
+            )
+        )
+        tools.append(
+            permissive_tool(
+                _write_reply_draft,
+                name="write_reply_draft",
+                description=(
+                    "Write a staged reply proposal as a formal draft file. "
+                    "Requires operator approval (allow once or deny)."
+                ),
+                args_model=ApplyProposalArgs,
+                min_scope="WRITE_SAFE",
+                dangerous=False,
+                idempotent=False,
+            )
+        )
+        tools.append(
+            permissive_tool(
+                _send_reply,
+                name="send_reply",
+                description=(
+                    "Put a staged reply proposal into the local outbox for a human to send. "
+                    "Requires operator approval (allow once or deny)."
+                ),
+                args_model=ApplyProposalArgs,
+                min_scope="WRITE_SAFE",
+                dangerous=False,
+                idempotent=False,
+            )
+        )
 
     return tools
 

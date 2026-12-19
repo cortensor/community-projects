@@ -39,6 +39,15 @@ task_update or task_id argument: this agent does not manage tasks.
 After submit_triage returns, reply with one short sentence.
 """
 
+APPLY_INSTRUCTIONS = """
+Write proposals (only when the write tools are listed):
+- submit_triage only stages proposals (a label and a reply draft); nothing is applied.
+- To act on a staged proposal, call the gated write tool with its proposal_id:
+  apply_label, write_reply_draft, or send_reply.
+- Each gated call asks a human for approval (allow once or deny). If a call is
+  denied, do not retry it and do not call another write for that proposal.
+"""
+
 RELEASE_INSTRUCTIONS = """\
 You are Issue Radar's release writer. Using only merged pull requests from
 list_recent_prs, write release notes a maintainer could publish after a light edit.

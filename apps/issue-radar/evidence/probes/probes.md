@@ -1,6 +1,6 @@
 # Probe run
 
-openminion **0.1.26**, Python 3.12.16, generated 2026-12-13T12:00:17Z — 3 confirmed-bug, 3 improvement, 4 pass.
+openminion **0.1.27**, Python 3.12.16, generated 2026-12-19T03:06:18Z — 3 confirmed-bug, 3 improvement, 4 pass.
 
 ## P01 — Runtime posture, capabilities and tool inventory are inspectable offline
 - block: diagnostics

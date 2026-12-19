@@ -1,22 +1,23 @@
 # What we learned
 
 Actionable feedback from building **Issue Radar**, a two-tool maintainer agent, on
-OpenMinion `0.1.22` (2026-12-02), re-checked on `0.1.24` and on **`0.1.25`
-(2026-12-03)**. Every item has a reproduction we ran ourselves and an evidence file.
+OpenMinion `0.1.22` (2026-12-02), re-checked on `0.1.24`, on **`0.1.25`
+(2026-12-03)**, `0.1.26` (2026-12-13) and **`0.1.27` (2026-12-19)**. Every item has a reproduction we ran ourselves and an evidence file.
 Items marked **new** were not in the upstream issue tracker when we checked; known ones
 are cross-referenced.
 
-**Status on 0.1.25:** two of the findings below were fixed upstream between 0.1.24 and
+**Status on 0.1.27:** two of the findings below were fixed upstream between 0.1.24 and
 0.1.25 — §3 (missing `default_channel` refused the turn) by
 [PR #864](https://github.com/openminion/openminion/pull/864), which also cured §4 (the
 poisoned session), because the turn no longer fails before the session is bound.
-Both probes now pass on 0.1.25 and on 0.1.26 (re-checked 2026-12-13). The remaining
-findings still reproduce on both; the per-release verdicts are in
-`evidence/probes/versions/`.
+Both probes now pass on 0.1.25, 0.1.26 and 0.1.27. The remaining
+findings still reproduce on all three; the per-release verdicts are in
+`evidence/probes/versions/`. 0.1.27 is a small adaptive-recovery/typing release and
+changed none of the ten probe verdicts.
 
 Environment: Python 3.12, OpenAI-compatible provider (Pollinations free tier) behind a
-45 s throttle proxy, Linux x86_64. Every probe was re-run on `0.1.24`, `0.1.25` and
-`0.1.26` (2026-12-13); the fixes suggested below are still absent from those releases
+45 s throttle proxy, Linux x86_64. Every probe was re-run on `0.1.24`, `0.1.25`,
+`0.1.26` and `0.1.27` (2026-12-19); the fixes suggested below are still absent from those releases
 except where noted.
 
 ---
@@ -29,7 +30,7 @@ section that carries the reproduction.
 
 | # | Finding | What it costs a builder | Upstream | Evidence here | Suggested fix |
 |---|---|---|---|---|---|
-| 1 | An imperfect *optional* `task_update` throws away a correct tool call (§1) | A correct-looking call silently never runs, and the caller sees a canned sentence; only a store reconciliation reveals it | known #719, reproduced on 0.1.22–0.1.26 | P10, three variants, per release | apply the tool first, then the task update |
+| 1 | An imperfect *optional* `task_update` throws away a correct tool call (§1) | A correct-looking call silently never runs, and the caller sees a canned sentence; only a store reconciliation reveals it | known #719, reproduced on 0.1.22–0.1.27 | P10, three variants, per release | apply the tool first, then the task update |
 | 2 | The `task_update` contract is stated three ways, and a tool that declares it is refused before any model call (§1) | One undiscoverable refusal path, and no way to make the contract explicit in the tool signature | new (measured) | P07, three facets | one description of the key, and a schema that shows it |
 | 3 | `output_type` validates output the model was never shown (§5) | First attempt fails *after* the tool work is paid for; with the console channel the agent-id prefix also breaks the JSON | known #853 / #567 | P09, whole serialised request searched | send the schema, or a compact field list |
 | 4 | Two `@tool` functions may share one name in one Agent (§9) | One silently shadows the other; the wrong function answers | known #918 | P04 | fail at `Agent.__init__` and name both |
@@ -40,8 +41,10 @@ section that carries the reproduction.
 | 9 | Tool schemas are paid for twice (§7) | ~1.5k characters per tool before any content: 13,054 (1 tool) → 25,303 (7 tools) | measured | request sizes on one prompt | prefer the native `tools` array for OpenAI-compatible providers |
 | 10 | Provider limits arrive as one opaque `ProviderError` (§6) | "retry in 32 s" and "shrink the prompt" look identical; the 413 also hits the post-tool call | measured | request/response dumps | map 402/429 and 413 to distinct codes with the limit |
 | 11 | The runtime memory capsule truncates at 1,600 characters, silently (§6, §9) | Context disappears with no signal in the prompt or the run record | measured | request metadata | expose the cap and log truncation |
-| 12 | Diagnostics payloads are undocumented and their keys move between releases (§10) | Anything pinned to them breaks quietly; we diff ours in CI | measured | P01 (`posture_keys=9 capabilities=7 tools=106` on 0.1.26) | publish the schemas |
+| 12 | Diagnostics payloads are undocumented and their keys move between releases (§10) | Anything pinned to them breaks quietly; we diff ours in CI | measured | P01 (`posture_keys=9 capabilities=7 tools=106` on 0.1.26 and 0.1.27) | publish the schemas |
 | 13 | `Handoff` runs the peer without a timeout or approval callback (§8) | A delegated run cannot be bounded, so we keep delegation on `subagent()` | known #774 | `docs/BUILDING_BLOCKS_TESTED.md` §8 | pass the caller's limits through |
+| 14 | `approval_callback` is only reached for `REQUIRE_CONFIRMATION` decisions — an `auto` rule skips it, so it is not a universal audit hook (§10) | A builder that wires the callback as its audit log sees only the gated calls; auto tools leave no callback event | measured on 0.1.27 | `tests/test_approval_gate.py` | document it, or emit a decision event for auto-allowed tools too |
+| 15 | With `action_policy.mode: "auto"` (→ `enforce_safe`) every non-READ tool needs confirmation unless an exact-tool `auto` rule matches; the reason code is `ENFORCE_SAFE_CONFIRM`, not `DEFAULT_CONFIRM` (§10) | A quickstart config with one tool but no `auto` rule pauses on the first call with “Policy confirmation required” | measured on 0.1.27 | `scripts/demo_gate.py` | document the `auto` → `enforce_safe` mapping next to `mode` |
 
 Version note: the reference Patch for #1 lives in `docs/PATCH_PROPOSAL.md`, including the
 correction of our own first draft — the runtime repairs a *valid* `task_update` before
@@ -239,6 +242,43 @@ change; the call count is the evidence, and the cost figure is a hypothesis.
 | Nested Pydantic models survive `@tool`, but only through `$defs` | P06 | document the required conversion for GBNF/flat-schema providers |
 | The memory capsule is capped at 1,600 characters and truncates quietly | request metadata `memory_envelope_limit_chars=1600` | expose the cap in config and log truncation to the run record |
 | `runtime_posture()` / `capability_report()` are useful but undocumented | P01 | publish their schemas; we diff them in CI |
+
+---
+
+## 10. The approval path (`WRITE_SAFE`, ActionPolicy, `approval_callback`)
+
+We wired the human gate for real writes in v1.1.0 and measured the path on 0.1.27.
+Facts a builder should know before relying on it:
+
+- **Risk classification comes from the tool declaration.** `@tool(dangerous=True)`
+  is classified destructive/irreversible (`Risk: destructive` in the confirmation
+  text); `min_scope="WRITE_SAFE"` with `idempotent=False` is a local write with
+  unknown reversibility; `idempotent=True` alone does not make a write
+  confirmation-free.
+- **`mode: "auto"` maps to `enforce_safe`.** In that mode every non-READ tool
+  resolves to `REQUIRE_CONFIRMATION` unless an exact-tool rule says `auto`. Our
+  shipped config therefore lists `auto` for `submit_triage` / `submit_release_notes`
+  and `ask` for the gated writes.
+- **The callback is only called for a confirmation.** A tool resolved by an `auto`
+  rule never calls `approval_callback`, so it cannot double as a full audit log
+  (ledger #14).
+- **`allow_once` is a one-time grant.** `approval_callback(name, args, approval_id)`
+  returning True creates a grant with `max_uses=1`: the handler runs once, and the
+  next gated call asks the callback again (measured with two `apply_label` calls:
+  the first applied, the second denied when the operator said no).
+- **A deny is clean.** Returning False yields *"Confirmation denied. The action was
+  not run."* and the handler never runs; with no callback at all the turn ends with
+  *"Policy confirmation required. … Choices: allow_once"* and nothing is applied.
+- **The `approval_id` is the tool call id** (`call-1`), which is handy for joining
+  the approval trail to the provider request dump.
+- **The runtime gate does not protect a handler called directly.** Python can call the
+  decorated function without `Agent.run`; a builder who wants defence in depth must
+  check the recorded approval in the handler itself. We do: a handler refuses a
+  proposal with no recorded `allow_once` answer for that tool.
+
+Reproduce: `PYTHONPATH=src:probes .venv/bin/python scripts/demo_gate.py` (one
+scripted model turn, three approval questions, writes the dashboard) or
+`.venv/bin/python -m pytest -q tests/test_approval_gate.py`.
 
 ---
 

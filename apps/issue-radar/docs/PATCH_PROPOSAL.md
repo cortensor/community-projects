@@ -1,7 +1,7 @@
 # Patch proposal — do not drop a turn's tool calls for a bad optional `task_update`
 
 **Target:** `openminion/modules/brain/loop/context/task_entry.py::apply_entry_task_context`
-(0.1.22 / 0.1.24 / 0.1.25 — same `except ValueError` branch)
+(0.1.22 / 0.1.24 / 0.1.25 / 0.1.26 / 0.1.27 — same `except ValueError` branch)
 **Upstream report:** #719 (open) describes the same first-turn failure; #895 is the
 neighbouring "canned clarify replaces the turn's tool calls" case.
 **Status:** prepared locally, **not submitted**. The hackathon asks the team to
@@ -12,7 +12,7 @@ up with the user's approval and against the existing issue.
 
 Our first reading of this was "`@tool`'s `extra="forbid"` rejects the injected
 `task_update`, so the tool never runs". Three measurements show that is **not** what
-happens in a real turn on 0.1.22, 0.1.24 or 0.1.25:
+happens in a real turn on 0.1.22, 0.1.24, 0.1.25, 0.1.26 or 0.1.27:
 
 | Facet | Result |
 |---|---|
@@ -91,7 +91,7 @@ warning would degrade gracefully; refusing the request does not.
 
 - `probes/run_probes.py` → P07 (three facets, one run) and P10 (omitted / valid /
   invalid, three turns).
-- `evidence/probes/versions/{0.1.22,0.1.24,0.1.25}/` — the same verdicts, with the
+- `evidence/probes/versions/{0.1.22,0.1.24,0.1.25,0.1.26,0.1.27}/` — the same verdicts, with the
   version recorded next to them.
 - `evidence/review/measure_variants.py` re-runs the variant table (and the P02/P03 and P08 measurements) in one command, offline.
 

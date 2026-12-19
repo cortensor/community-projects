@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -159,10 +159,58 @@ class StoredDecision(BaseModel):
     source: Literal["model", "fallback"] = "model"
 
 
+ProposalKind = Literal["label", "reply_draft", "send_reply"]
+ProposalStatus = Literal["staged", "applied", "denied"]
+
+
+class Proposal(BaseModel):
+    """A write that a triage decision proposes but a human must approve.
+
+    Triage stages proposals; a gated write tool applies one after OpenMinion's
+    ActionPolicy asks the turn's ``approval_callback`` and the operator answers
+    allow-once or deny.
+    """
+
+    proposal_id: str
+    repo: str
+    number: int
+    issue_updated_at: str = ""
+    issue_title: str = ""
+    kind: ProposalKind
+    payload: dict[str, Any] = Field(default_factory=dict)
+    rationale: str = ""
+    status: ProposalStatus = "staged"
+    reason: str = ""
+    created_at: str = ""
+    decided_at: str = ""
+    approval_id: str = ""
+    run_id: str = ""
+
+
+class ApprovalEvent(BaseModel):
+    """One answer the approval callback gave to OpenMinion for a gated write."""
+
+    approval_id: str
+    tool: str
+    proposal_id: str = ""
+    decision: Literal["allow_once", "deny"]
+    reason: str = ""
+    operator: str = ""
+    created_at: str = ""
+
+
+class ApplyProposalArgs(BaseModel):
+    """Arguments for the gated write tools (apply_label / write_reply_draft / send_reply)."""
+
+    proposal_id: str = Field(
+        description="Proposal id returned by submit_triage or propose_label"
+    )
+
+
 class RunRecord(BaseModel):
     run_id: str
     repo: str
-    kind: Literal["triage", "release-notes"]
+    kind: Literal["triage", "release-notes", "proposals"]
     started_at: str
     finished_at: str = ""
     status: str = "running"

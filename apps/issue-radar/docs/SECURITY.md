@@ -1,6 +1,6 @@
 # Security and threat model
 
-**Scope:** `issue-radar` v1.0.0 (this folder). It reads public GitHub issues and pull
+**Scope:** `issue-radar` v1.1.0 (this folder). It reads public GitHub issues and pull
 requests and writes local files. It never writes to GitHub, never spends money, and
 never sends data anywhere except the model provider you configure.
 
@@ -35,21 +35,29 @@ The tool surface is the security boundary, so it is small on purpose.
 
 | Tool | Effect | Gate |
 |---|---|---|
-| `submit_triage` | validates and stores decisions in SQLite | auto (idempotent, local only) |
+| `submit_triage` | validates and stores decisions in SQLite and stages `label` / `reply_draft` / `send_reply` proposals (status `staged`) | auto (local only, no write applied) |
 | `submit_release_notes` | validates and stores a draft in a local file | auto (local only) |
-| `propose_label` | builds `label-plan.json` from a decision | `dangerous=True` → human approval; **and** only runs with `--apply` |
+| `propose_label` | stages one label proposal (no write applied); only present with `--apply` | `WRITE_SAFE`, rule `auto` |
+| `apply_label` | adds an approved label proposal to the local label plan | `WRITE_SAFE` + `dangerous=True`, rule `ask` → `approval_callback`; only with `--apply` |
+| `write_reply_draft` | writes an approved reply draft to `artifacts/replies/<proposal>.md` | `WRITE_SAFE`, rule `ask` → `approval_callback`; only with `--apply` |
+| `send_reply` | writes an approved reply to the local outbox `artifacts/outbox/<proposal>.md` (a human sends it) | `WRITE_SAFE`, rule `ask` → `approval_callback`; only with `--apply` |
 | duplicate auditor (`subagent`) | returns a typed verdict | read-only, local |
 
 There is **no tool** that comments, labels, closes, merges, pushes, opens a URL, or
 executes a shell command. `issue_radar.github` only issues `GET` requests
-(`GitHubClient.get_json` is the single entry point). The one place that would write to
-GitHub — applying the label plan — is intentionally not implemented in v1.0.0; the
-plan is a file a human reads and acts on.
+(`GitHubClient.get_json` is the single entry point). Applying a proposal is local:
+a label-plan row or a file under `artifacts/`. The gated tools run only after
+OpenMinion's ActionPolicy asks the turn's `approval_callback` and the operator
+answers `allow_once` (one-time grant); a deny or the absence of an operator applies
+nothing and marks the proposal `denied` / leaves it `staged`. Defence in depth: the
+handler itself refuses unless the proposal has a recorded `allow_once` approval
+event for that tool, so a direct call that bypasses the runtime cannot apply it.
 
-Consequence: a successful prompt injection can at worst produce a wrong triage row
-and a wrong draft reply. It cannot publish, label, delete, or exfiltrate through a tool.
-That is the property the hackathon's "safe evidence" requirement is about, and it is
-structural rather than a filter on model output.
+Consequence: a successful prompt injection can at worst produce a wrong triage row,
+a wrong staged proposal, and a wrong draft reply. It cannot publish, label, delete,
+or exfiltrate through a tool, and it cannot apply a proposal without a human
+answer. That is the property the hackathon's "safe evidence" requirement is about,
+and it is structural rather than a filter on model output.
 
 ## 4. Prompt injection: what is done and what remains
 
@@ -61,8 +69,13 @@ structural rather than a filter on model output.
   text never becomes a decision or a side effect.
 - The report labels every fallback decision (`source=fallback`, confidence `0.15`) so a
   manipulated or failed turn is visible to the reviewer instead of blending in.
-- `propose_label` accepts only categories and severities from a closed set, so an
-  injected "label this `good first issue`" cannot invent a label outside the taxonomy.
+- `propose_label` and `submit_triage` accept only categories and severities from a
+  closed set, so an injected "label this `good first issue`" cannot invent a label
+  outside the taxonomy; `apply_label` re-checks the stored label against the same set.
+- A model cannot apply what it staged: every applying tool is a separate, `ask`-gated
+  call that reaches `approval_callback`. A prompt injection that talks the model into
+  calling `send_reply` or `apply_label` surfaces as an approval question the operator
+  can deny.
 
 **Remaining risk (stated, not hidden)**
 
@@ -92,7 +105,9 @@ structural rather than a filter on model output.
 | `127.0.0.1` | `make demo` | the local throttle proxy |
 
 Nothing else is contacted. The demo path works fully offline against
-`examples/snapshot.json`; `make demo-offline` is the offline test of it.
+`examples/snapshot.json`; `make demo-offline` and `make demo-gate` are the offline
+tests of it. `docs/index.html` is a single file with no external asset: no CDN, no
+font host, no script tag pointing at a URL.
 
 ## 7. Supply chain and reproducibility
 

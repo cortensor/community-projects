@@ -211,7 +211,7 @@ def main() -> int:
                 ("issue triage and release notes on the OpenMinion 0.1 SDK", "sub", BLUE),
                 ("", "sub", FG),
                 ("Cortensor Hackathon #5  ·  real run, recorded 2026-12-02, no API key", "sub", DIM),
-                ("probes re-run 2026-12-13 on openminion 0.1.26  ·  23 tests, 3 open defects", "sub", DIM),
+                ("probes re-run 2026-12-19 on openminion 0.1.27  ·  38 tests, 3 open defects", "sub", DIM),
                 ("unedited capture, including the free tier's 16k prompt cap", "sub", DIM),
             ])
         elif t < t_report:
@@ -235,7 +235,7 @@ def main() -> int:
         elif t < t_end:
             rt = (t - t_probes) / probes_s
             budget = int(2 + rt * (len(probe_lines) + 2))
-            sc = Screen("probes/run_probes.py", "$ make probes", "10 probes · openminion 0.1.26 · 2026-12-13")
+            sc = Screen("probes/run_probes.py", "$ make probes", "10 probes · openminion 0.1.27 · 2026-12-19")
             sc.lines(probe_lines[:budget])
             img = sc.img
         else:
@@ -243,7 +243,7 @@ def main() -> int:
                 ("Everything here is reproducible", "h0", FG),
                 ("", "sub", FG),
                 ("github.com/hhddyhiid/issue-radar", "mono", BLUE),
-                ("pytest: 23 offline tests      probes: 3 open defects on 0.1.26", "mono", DIM),
+                ("pytest: 38 offline tests      probes: 3 open defects on 0.1.27", "mono", DIM),
                 ("docs/BUILDING_BLOCKS_TESTED.md  ·  docs/WHAT_WE_LEARNED.md", "mono", DIM),
                 ("make demo   (no API key, no account)", "mono", GREEN),
             ])
