@@ -70,6 +70,15 @@ def _strings(node: ast.AST) -> str:
     return " ".join(c.value for c in ast.walk(node) if isinstance(c, ast.Constant) and isinstance(c.value, str))
 
 
+SCHEMA_CALLS = {"model_json_schema", "schema_json"}  # pydantic v2 / v1: the schema is pasted in at run time
+SCHEMA_MARK = " \x00schema"
+
+
+def _embeds_schema(node: ast.AST) -> bool:
+    """True when the code pastes a generated JSON schema into the text (field run, third pass: #259)."""
+    return any(isinstance(c, ast.Call) and getattr(c.func, "attr", "") in SCHEMA_CALLS for c in ast.walk(node))
+
+
 def _index(tree: ast.AST, project: dict) -> dict:
     """Collect cross-file facts: model fields, module-level string constants, approval_callback= use.
 
@@ -86,7 +95,7 @@ def _index(tree: ast.AST, project: dict) -> dict:
             project["callback"] = True
     for node in getattr(tree, "body", []):
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            project["strings"][node.targets[0].id] = _strings(node.value)
+            project["strings"][node.targets[0].id] = _strings(node.value) + (SCHEMA_MARK if _embeds_schema(node.value) else "")
     return project
 
 
@@ -167,7 +176,10 @@ def check_python(path: Path, rel: str, project: dict | None = None) -> list[Find
         ins = _kw(node, "instructions")
         told = _strings(_scope(tree, node)) + " " + (project["strings"].get(ins.id, "") if isinstance(ins, ast.Name) else "")
         # Silent when every required field is already spelled out in instructions or the prompt text.
-        if otype is not None and not (fields and all(re.search(rf"\b{re.escape(f)}\b", told) for f in fields)):
+        if _embeds_schema(_scope(tree, node)):
+            told += SCHEMA_MARK
+        if otype is not None and SCHEMA_MARK not in told and not (
+                fields and all(re.search(rf"\b{re.escape(f)}\b", told) for f in fields)):
             findings.append(Finding(
                 "output-type-schema", "info", rel, node.lineno,
                 "output_type is validated locally, but its JSON schema is not sent to the model, so field names and "

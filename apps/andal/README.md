@@ -2,7 +2,7 @@
 
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-107-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-108-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -37,7 +37,7 @@ Andal has five parts:
 | **Gateway** | OpenAI-compatible proxy between OpenMinion and Cortensor Portal or OpenRouter. It repairs malformed responses, resamples the ones it cannot repair, **fails over** to the next model when an upstream is down, **hedges** slow calls, and writes every call to a hash-chained JSONL ledger. | `andal gateway`, `andal verify-ledger` |
 | **Bench** | A conformance suite of 7 tasks that exercises the OpenMinion SDK building blocks. Every model runs it twice: `raw` (repairs off) and `andal` (repairs on). | `andal bench`, `andal report` |
 | **Trust gate** | An `approval_callback` that asks N independent models to vote before a dangerous tool runs. Every decision goes into a hash-chained receipt log. This is Cortensor's redundant-inference idea applied to agent permissions. | `andal.trust.TrustGate` |
-| **Doctor and lint** | Doctor diagnoses each model from the ledger and writes a per-model gateway profile back into the config (`--apply`: observe → diagnose → tune). It turns on `strict` mode for any model that never needed a lenient repair. Lint statically catches OpenMinion traps that are tracked upstream, each with its issue link; it was run on 14 other Hackathon #5 projects (13 findings, 9 true). | `andal doctor --apply`, `andal lint` |
+| **Doctor and lint** | Doctor diagnoses each model from the ledger and writes a per-model gateway profile back into the config (`--apply`: observe → diagnose → tune). It turns on `strict` mode for any model that never needed a lenient repair. Lint statically catches OpenMinion traps that are tracked upstream, each with its issue link; it was run on 30 other Hackathon #5 projects (27 findings, 22 true; parsed only, never run). | `andal doctor --apply`, `andal lint` |
 | **Proof tools** | Replay re-runs recorded upstream answers through the gateway offline, so every rescue can be checked without keys; CI does this on every push. Fuzz feeds 28 deterministic malformed-output mutations, plus every real answer in the traces, through the repair layer and fails on any unsafe promotion. | `andal replay`, `andal fuzz --corpus` |
 | **Operator views** | A live per-model terminal view, an OpenTelemetry export (gen_ai semantic conventions, one child span per upstream attempt) for Jaeger, Tempo or Langfuse (CI posts it to a real OpenTelemetry Collector, which must accept every span), ledger head-hash anchoring, and `andal explain`. Given a failed turn, `explain` names the cause from the upstream calls inside it: a provider 402, a `task_update` slip, a freshness veto, or markup in a step that offers no tools. | `andal top`, `andal otel`, `andal verify-ledger --anchor`, `andal explain` |
 
@@ -87,7 +87,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 107 tests; failure shapes come from recorded traffic
+pytest -q                                          # 108 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -180,7 +180,7 @@ Two guard rails: the `raw/` arm never fails over (it is the baseline), and trust
 
 `andal gateway --chaos 0.3` replaces 30% of upstream attempts with faults Portal really produced (router_capacity 503, tool-contract 502, timeout); `--chaos-seed` repeats a run. Point your agent at it and see what survives before the provider has a bad night. Offline numbers in `evidence/CHAOS.md` (`python scripts/chaos_sim.py`): at 30% faults, 282/400 calls reach the agent raw and 387/400 through Andal.
 
-Errors are half of a bad night; the other half is silence. `--chaos-slow 0.3 --chaos-slow-seconds 160` lets 30% of attempts through only after a 160 s wait, the cold start we measured on Portal. That exercises hedging and your agent's own timeouts.
+Errors are half of a bad night; the other half is silence. `--chaos-slow 0.3 --chaos-slow-seconds 160` lets 30% of attempts through only after a 160 s wait, the cold start we measured on Portal. That exercises hedging and your agent's own timeouts. Offline at 30% delayed attempts, 129/200 calls answer before the deadline raw and 175/200 with hedging (`python scripts/chaos_sim.py --slow`). `evidence/CHAOS.md` also has a five-minute GameDay recipe.
 
 ## Known limits
 

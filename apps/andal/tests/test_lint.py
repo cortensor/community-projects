@@ -97,6 +97,18 @@ def judge():
     assert rules(lint.scan(tmp_path, env={})) == ["dangerous-without-callback", "output-type-schema"]
 
 
+def test_schema_pasted_with_model_json_schema_counts_as_described(tmp_path):
+    """Third field pass (#259): instructions built from Model.model_json_schema() name every field at run time."""
+    (tmp_path / "app.py").write_text(
+        "import json\nfrom openminion import Agent\nclass Triage:\n    label: str\n    duplicate_of: int\n"
+        "CLASSIFY = 'Return JSON matching:' + json.dumps(Triage.model_json_schema())\n"
+        "def a():\n    return Agent(instructions=CLASSIFY, output_type=Triage)\n"
+        "def b():\n    s = Triage.model_json_schema()\n    return Agent(instructions=f'Schema: {s}', output_type=Triage)\n"
+        "def c():\n    return Agent(instructions='Reply with Triage JSON.', output_type=Triage)\n")
+    found = lint.scan(tmp_path, env={})
+    assert [(f.rule, f.line) for f in found] == [("output-type-schema", 13)]  # only c(), which names no field
+
+
 def test_doctor_profile_from_ledger_rows():
     from andal import doctor
     rows = [{"alias": "m", "repairs": ["retry:upstream_tool_validation_400"], "would_repair": [], "status": 200, "latency_ms": 10, "max_tokens": None},
