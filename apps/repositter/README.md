@@ -65,6 +65,9 @@ The findings matrix has 22 findings, with 1 confirmed merged, 5 filed upstream (
 
 Findings remain 22 numbered findings: F9 is the maintainer confirmed finding through merged fix PR 815; 5 filed upstream including F16 as issue 1304, 14 self reported with local artifacts, and 2 historical. F1 is a duplicate of existing issue 1157 and is not confirmed.
 
+
+Consistency update, 19 Dec 2026: current proof wording is 646 collected tests passing. F19 is a compound finding covering the daily token wall, search not census, and invented tool mechanism; the tool name leak is the invented tool mechanism component of compound F19 filed as issue 1230, not the whole F19 finding.
+
 Relay: 624 chat completions averaging 17.96 seconds, window 15 Nov 2026 to 18 Dec 2026 UTC.
 
 Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2026 and 5.68s classify plus 15.933s quorum on 19 Dec 2026, carried by Gemini; Portal completion wait attempts were three classify Gemini hedged wins around 65.7 to 66.3 seconds and a Portal-wait quorum grace exceeded after 70.848 seconds, Portal was not counted, and no hosted Portal completion is claimed.
