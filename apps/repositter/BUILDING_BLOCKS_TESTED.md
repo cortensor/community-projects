@@ -33,3 +33,16 @@ Update Dec 19, 2026: RepoSitter main 58059b7, CI 145 green. Render and Pages das
 
 
 V13 guard confirmation, preregistered before fetch, ran 160 fresh rows across 16 repositories with no organisation overlap: current v10 with the question intent guard scored 89 of 160 (55.6 percent) against legacy guard off 86 of 160, prior default 83 of 160 and keyword 82 of 160. Question hits held at 11 of 20 while question false positives fell from 22 to 17, paired discordant 3 to 0, so the preregistered decision rule confirms the guard. Absolute accuracy stays modest and feature recall is 41.8 percent, stated plainly. Current count is 646 tests. Findings are 1 confirmed merged, 5 filed upstream, 14 self reported and 2 historical; F1 is a duplicate, issue 1157. No hosted Portal success is claimed.
+
+
+## Consistency update Dec 19, 2026
+
+Findings remain 22 numbered findings: F9 is the maintainer confirmed finding through merged fix PR 815; 5 filed upstream including F16 as issue 1304, 14 self reported with local artifacts, and 2 historical. F1 is a duplicate of existing issue 1157 and is not confirmed.
+
+Relay: 624/50 daily, 17.96% of daily limit on average, window 15 Nov 2026 to 18 Dec 2026 UTC.
+
+Portal timings together: fast dated calls were 9.965s classify smoke on 18 Dec 2026 and 5.68s classify plus 15.933s quorum on 18 Dec 2026, carried by Gemini; Portal completion wait attempts were three classify Gemini hedged wins around 65.7 to 66.3 seconds and a Portal-wait quorum grace exceeded after 70.848 seconds, Portal was not counted, and no hosted Portal completion is claimed.
+
+Historical local route labels: OpenRouter and Groq are historical local routes, not current hosted routes; current hosted routes are Portal plus Gemini.
+
+Filed upstream issues: https://github.com/openminion/openminion/issues/1230 https://github.com/openminion/openminion/issues/1275 https://github.com/openminion/openminion/issues/1280 https://github.com/openminion/openminion/issues/1281 https://github.com/openminion/openminion/issues/1304
