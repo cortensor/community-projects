@@ -1,0 +1,56 @@
+# Public CI: locked install, offline tests, and an offline fixture sweep in both languages.
+# No secrets and no network in tests; the model reader is exercised against a local fake server.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.5"
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest -q
+      - name: Fixture sweep (English)
+        run: uv run --frozen followthrough sweep --fixture --lang en
+      - name: Fixture sweep (Malay)
+        run: uv run --frozen followthrough sweep --fixture --lang ms
+      - name: Key-free demo (Docker, replayed model answers, no network at run time)
+        run: bash demo/run.sh
+  wheel-from-empty-folder:
+    # The README's one-line uvx command installs the package, not the checkout: config/ and locales/ must be in it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.5"
+      - run: uv build --wheel --out-dir "$RUNNER_TEMP/wheel"
+      - name: Fixture sweep of the installed wheel, from an empty folder, with no key
+        run: |
+          mkdir "$RUNNER_TEMP/empty" && cd "$RUNNER_TEMP/empty"
+          uvx --python 3.12 --from "$(ls "$RUNNER_TEMP"/wheel/*.whl)" followthrough sweep --fixture
+          uvx --python 3.12 --from "$(ls "$RUNNER_TEMP"/wheel/*.whl)" followthrough sweep --fixture --reader labels --lang ms
+          test -f out/2026-11-20/digest.json
+  demo-shell-bash32:
+    # demo/run.sh is the command the README gives judges; macOS still ships bash 3.2 as /bin/bash.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: demo/run.sh under bash 3.2, with a stand-in docker
+        run: docker run --rm -v "$PWD":/w:ro -w /w bash:3.2 bash scripts/check_demo_shell.sh

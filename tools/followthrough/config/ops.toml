@@ -1,0 +1,138 @@
+# Diagnostics, telemetry and the scheduling proof (product requirement 4.8).
+# Doctor's turn check and the scheduling proof run in a throw-away OpenMinion home that uses the key-free
+# "echo" provider: no model key, no spend, and the home (task, daemon, database) is deleted afterwards.
+# Production scheduling is the system cron line below; Follow-Through never installs it.
+
+[telemetry]
+file = "telemetry.json"      # written next to digest.json in out/<YYYY-MM-DD>/
+# Numeric OpenMinion run stats copied into each turn record when present (text is never copied).
+stat_keys = ["llm_calls", "tool_calls", "input_tokens", "output_tokens", "duration_ms"]
+
+[isolated]
+provider = "echo"            # OpenMinion's built-in local provider: replies with the input, no network
+profile = "scheduler"
+host = "127.0.0.1"           # the proof daemon binds here; the port is picked free at run time
+command_timeout_s = 180      # one `openminion ...` call
+# Environment variables removed before calling openminion (the proof needs none of them).
+strip_env = ["ANTHROPIC_API_KEY", "HF_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"]
+
+[doctor]
+file = "doctor.json"
+message = "doctor ping"      # turn-check input; the echo provider sends nothing anywhere
+
+[schedule]
+file = "schedule.json"
+task_name = "followthrough-daily-sweep"
+instruction = "Follow-Through daily sweep (scheduling proof)"
+tz = "UTC"
+poll_every_s = 5
+poll_max = 36                # 3 minutes for the one proof run to leave the queue
+pending_states = ["queued", "leased", "running"]
+# Printed for the maintainer's own crontab; Follow-Through does not install it.
+cron_line = "{minute} {hour} * * * cd {repo_dir} && uv run followthrough sweep --live --repo {repo} --draft >> out/cron.log 2>&1"
+
+[measure]
+# Written next to digest.json for every sweep (counts only; publishable for a third-party repo).
+file = "metrics.json"
+http_log = "http-log.json"   # method, API path, status per GitHub request; stays in out/
+max_minutes = 20             # live sweep time limit (H1): no reader turn starts after max_minutes minus the reader timeout_s; USD limit = budget.toml
+
+[agreement]
+# Label agreement (H2): open issues with exactly one mapped status label (policy.toml [labels.waiting_on]).
+# The reader never sees status labels in this run, so it cannot copy the answer from them.
+dev_parity = "odd"           # odd issue numbers = dev set (prompt tuning allowed); even = test set
+max_test_runs = 3            # the test set is read at most this many times, counted before each run starts (ADR 0020)
+max_minutes = 30             # no reader turn starts after max_minutes minus the reader timeout_s
+runs_log = "state/h2-runs.json"
+file = "agreement-{set}.json"  # counts only, written to out/<YYYY-MM-DD>/
+private_dir = "dalaman/h2"     # per-issue list (numbers + our one-line verdict); never tracked
+
+[profile]
+# scripts/turn_profile.py (ADR 0021): reader turns on the replayed fixture, no key and no spend.
+workers = [4, 6, 8]          # worker counts compared
+repeats = 3                  # runs per worker count, interleaved (4 6 8 4 6 8 ...), because one run is mostly noise
+rounds = 4                   # every fixture thread the model would read is read this many times per run
+latency_ms = 4500            # held back before every recorded answer: a live reader turn alone took 27 s for about 6 model calls (TEST-RESULTS, Live sweep)
+
+[matrix]
+# scripts/provider_matrix.py: each building block we rely on, once per provider (BUILDING_BLOCKS.md, Provider matrix).
+providers = ["echo", "anthropic-local", "anthropic", "cortensor-portal", "cortensor-portal-facts-off"]  # run in this order
+live_provider = "anthropic"  # billed; run only with --live and the model key, spend booked in the budget ledger
+placeholder_key = "not-a-real-key"  # sent to the scripted local endpoint, which ignores it
+timeout_s = 120              # one probe turn
+repeats = 3                  # each probe this many times per provider; a live model does not answer the same way twice
+file = "docs/provider-matrix.json"
+freshness_marks = ["Missing exact-date evidence"]  # the runtime's own reply when its freshness classifier answers a turn itself
+
+[matrix.presets]
+# a column that uses an openminion provider setup preset as shipped (adapter, address, model, key name from the SDK);
+# its own timeout and repeats. Runs only when the preset's key is in the environment; one request at a time.
+cortensor-portal = { preset = "cortensor-portal", timeout_s = 480, repeats = 1 }
+# The same preset with the SDK's automatic fact extraction turned off (agents.json `brain` section), only the three
+# tool probes. Measures whether the agent's own request gets through when the fact-extraction request is not sent first
+# (LEARNED.md, Cortensor Portal). `probes` limits the column; `brain` is merged into the throw-away home's agents.json.
+# `capacity_retry`: a run refused with that provider code is run again after wait_s, at most `times` more (kept in the record).
+cortensor-portal-facts-off = { preset = "cortensor-portal", timeout_s = 480, repeats = 3, probes = ["typed_tool_arguments", "dangerous_tool_approval", "freshness_classifier"], brain = { auto_fact_extraction = { enabled = false } }, capacity_retry = { code = "router_capacity_full", wait_s = 900, times = 2 } }
+
+[matrix.blocks]
+# probe -> row name in the BUILDING_BLOCKS.md provider matrix (scripts/provider_matrix.py PROBES has the same keys)
+typed_tool_arguments = "Typed tool arguments (the model calls the tool)"
+dangerous_tool_approval = "Dangerous tool + approval callback (explicit tool request, deny then allow once)"
+freshness_classifier = "Freshness classifier (plain request with a date in the payload)"
+typed_output = "Typed output (`output_type=` on `subagent`)"
+closure_judge = "Closure judge (plain turn)"
+
+[matrix.blocks_short]
+# probe -> row name in the LEARNED.md Cortensor Portal table (scripts/provider_readings.py --table)
+typed_tool_arguments = "Typed tool arguments"
+dangerous_tool_approval = "Dangerous tool, deny then allow once"
+freshness_classifier = "Freshness classifier"
+typed_output = "Typed output"
+closure_judge = "Closure judge, plain turn"
+
+[matrix.readings]
+# scripts/provider_readings.py: the real pull request job (ADR 0027) on a preset column, one fresh turn per reading.
+# The newest maintainer message of each kind among the 19 hand-checked readings of 16 December: a review that asks
+# for nothing, a review that asks, a comment that asks. The one reading where hand and model disagree is left out.
+column = "cortensor-portal"
+numbers = [1037, 980, 750]
+repeats = 1
+snapshot_dir = "state/snapshots/openminion__openminion"   # newest private snapshot; message text never leaves it
+reference = "fixtures/open-prs-2026-12-16.json"           # stored readings; a message newer than its as_of is refused
+row = "Read one real maintainer message and answer \"does it ask for something?\""
+price = { input_per_mtok = 0.0, output_per_mtok = 0.0 }  # the Portal free preview has no charge
+
+[audit]
+# scripts/follow_up_audit.py (ADR 0025): re-checks FOLLOW_UP_DUE items of one live digest against the GitHub timeline.
+# GET only; the window is policy.toml [windows] follow_up_days. The audit keeps its own maintainer set so it does not
+# share the setting it is checking (policy.toml [roles]).
+max_threads = 30             # FOLLOW_UP_DUE items audited per run, in digest order
+maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
+review_states = ["changes_requested", "commented"]  # a review in these states counts as a maintainer request; "approved" does not
+
+[check_results]
+# scripts/check_results.py (ADR 0033): every row of a frozen result file that asks someone to act is compared with the
+# GitHub record of the thread and its linked pull requests (GET only). Its own maintainer set, like [audit], so the
+# check does not share the setting it is checking. Windows come from policy.toml [windows].
+results = "docs/results/openminion-2026-12-17.json"
+output = "out/check_results.json"     # per-row file: numbers, roles and dates only; under the ignored output dir
+maintainer_associations = ["OWNER", "MEMBER", "COLLABORATOR"]
+ignore_login_suffix = "[bot]"
+gone_statuses = [404, 410]            # thread deleted or hidden since as_of: counted as "gone", cannot be checked
+
+# Per action: who must have acted last, which date in the row's `dates` names that last action (first key present),
+# and which policy.toml [windows] key the age of that action must reach.
+[check_results.actions.FOLLOW_UP_DUE]
+last_actor = "maintainer"
+date_keys = ["acted_on", "requested_on"]
+window = "follow_up_days"
+
+[check_results.actions.TAKEOVER_ALLOWED]
+last_actor = "maintainer"
+date_keys = ["followed_up_on"]
+window = "after_follow_up_days"
+
+[check_results.actions.MAINTAINER_REPLY_PENDING]
+last_actor = "contributor"
+date_keys = ["asked_on"]
+window = "maintainer_reply_days"

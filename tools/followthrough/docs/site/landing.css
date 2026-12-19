@@ -1,0 +1,267 @@
+/* Follow-Through landing page (ADR 0017). Colours, fonts, sizes and spacing come only from var(--…) in token.css,
+   which is generated from the shared design tokens. Pixel literals are allowed only for hairlines (1px, 1.5px, 2px). */
+@font-face { font-family: Figtree; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree-latin.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/geist-mono-latin.woff2") format("woff2"); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--latar); color: var(--teks); font-family: var(--fon-paparan); font-size: var(--saiz-telefon-badan);
+  line-height: 1.55; overflow-x: clip; }
+@media (min-width: 900px) { body { font-size: var(--saiz-desktop-badan); } }
+img, video { display: block; max-width: 100%; height: auto; }
+figure { margin: 0; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--aksen); }
+::selection { background: var(--aksen); color: var(--aksen-teks); }
+:focus-visible { outline: 2px solid var(--teks); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; font-weight: 750; }
+p { margin: 0; text-wrap: pretty; }
+.wrap { width: min(100% - var(--jarak-unit) * 5, var(--kandungan-maks)); margin-inline: auto; }
+.skip { position: absolute; left: var(--jarak-unit); top: calc(-1 * var(--jarak-unit) * 8); padding: var(--jarak-unit) calc(var(--jarak-unit) * 2);
+  background: var(--aksen); color: var(--aksen-teks); border-radius: var(--jejari); z-index: 2; min-height: calc(var(--jarak-unit) * 5.5);
+  display: inline-flex; align-items: center; }
+.skip:focus { top: var(--jarak-unit); }
+
+/* Masthead: the real logo mark and the name. Not sticky, no glass. */
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--jarak-unit) * 2); padding-block: calc(var(--jarak-unit) * 2); }
+.brand { display: inline-flex; align-items: center; gap: var(--jarak-unit); font-weight: 750; font-size: 1.12em; text-decoration: none;
+  letter-spacing: -0.02em; min-height: calc(var(--jarak-unit) * 5.5); white-space: nowrap; }
+.brand svg, .brand img { width: calc(var(--jarak-unit) * 4.5); height: auto; flex: none; }
+.nav { display: flex; align-items: center; gap: calc(var(--jarak-unit) * 3); font-size: 0.95em; }
+.nav a { text-decoration: none; min-height: calc(var(--jarak-unit) * 5.5); display: inline-flex; align-items: center; white-space: nowrap; }
+.nav a:hover { text-decoration: underline; text-decoration-color: var(--aksen); }
+.nav .narrow { display: none; }
+.lang { font-weight: 650; }
+@media (max-width: 759px) {
+  .nav .wide { display: none; } .nav .narrow { display: inline; } .nav { gap: calc(var(--jarak-unit) * 1.5); }
+  .lang { min-width: calc(var(--jarak-unit) * 5.5); justify-content: center; }
+}
+@media (max-width: 359px) { .brand span { display: none; } }
+.theme-switch { inline-size: calc(var(--jarak-unit) * 5.5); block-size: calc(var(--jarak-unit) * 5.5); display: grid; place-items: center; padding: 0;
+  border-radius: 50%; border: 1px solid var(--sempadan); background: transparent; color: var(--teks); cursor: pointer; flex: none; }
+.theme-switch:hover { border-color: var(--teks); }
+.theme-switch svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Light/dark: the switch icon and the screenshots follow the scheme. A frame without a dark screenshot keeps the light one. */
+.theme-switch .sun, .when-dark { display: none; }
+:root[data-tema="gelap"] .theme-switch .moon, :root[data-tema="gelap"] figure:has(.when-dark) .when-light { display: none; }
+:root[data-tema="gelap"] .theme-switch .sun, :root[data-tema="gelap"] .when-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) .theme-switch .moon, :root:not([data-tema="terang"]) figure:has(.when-dark) .when-light { display: none; }
+  :root:not([data-tema="terang"]) .theme-switch .sun, :root:not([data-tema="terang"]) .when-dark { display: block; }
+}
+
+/* Buttons: one primary (filled accent), one secondary (outlined). */
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--jarak-unit) * 1.5); margin-top: calc(var(--jarak-unit) * 4); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: calc(var(--jarak-unit) * 6);
+  padding: 0 calc(var(--jarak-unit) * 3); border-radius: 100vmax; font-weight: 650; text-decoration: none;
+  border: 1.5px solid var(--aksen); background: var(--aksen); color: var(--aksen-teks); transition: transform .2s cubic-bezier(.16, 1, .3, 1); }
+.button:hover { transform: translateY(-1px); }
+.button.secondary { background: transparent; color: var(--teks); border-color: currentColor; }
+
+/* Hero: text on the left, the real digest in a browser and a phone on the right, bleeding to the screen edge on wide screens.
+   The only motion without a user action is the stage entering once. */
+.hero { display: grid; gap: calc(var(--jarak-unit) * 7); padding-block: calc(var(--jarak-unit) * 3) var(--jarak-bahagian); }
+.hero > * { min-width: 0; }
+.hero h1 { font-size: clamp(var(--saiz-telefon-h1) * .62, 6vw, var(--saiz-desktop-h1) * .72); max-width: 15ch; letter-spacing: -0.035em; }
+.lede { margin-top: calc(var(--jarak-unit) * 3); max-width: 44ch; font-size: 1.12em; color: var(--teks-redup); }
+.note { margin-top: calc(var(--jarak-unit) * 3); max-width: 46ch; font-size: .9em; color: var(--teks-redup);
+  padding-top: calc(var(--jarak-unit) * 2); border-top: 1px solid var(--sempadan); }
+.stage { position: relative; padding: 0 0 22% 14%; isolation: isolate; }
+.stage::before { content: ""; position: absolute; inset: 10% calc(-1 * var(--jarak-unit) * 2.5) -4% 6%; z-index: -1; border-radius: calc(var(--jejari) * 2);
+  background: var(--aksen-lembut); }
+.stage .phone { position: absolute; left: 0; bottom: 0; width: 34%; min-width: calc(var(--jarak-unit) * 14); animation: enter .9s .18s cubic-bezier(.16, 1, .3, 1) backwards; }
+.stage .browser { animation: enter .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes enter { from { transform: translateY(calc(var(--jarak-unit) * 4)); opacity: .35; } }
+/* One column (phones, small tablets): headline, then the two actions, then the product, so the real digest is on the first
+   screen; the lede and the note that describes the sample follow the frames. Reading order in the markup is unchanged. */
+@media (max-width: 959px) {
+  .hero { gap: 0; }
+  .hero-text { display: contents; }
+  .hero-text > * { min-width: 0; }
+  .hero .actions { order: 1; margin-top: calc(var(--jarak-unit) * 3); }
+  .hero .stage { order: 2; margin-top: calc(var(--jarak-unit) * 5); }
+  .hero .lede { order: 3; margin-top: calc(var(--jarak-unit) * 6); }
+  .hero .note { order: 4; }
+}
+/* Phones: a smaller headline that runs the full width (four lines instead of five in Malay) and tighter steps, so the
+   browser frame starts in the upper half of the first screen and the phone frame is on it. */
+@media (max-width: 430px) {
+  .hero { padding-top: calc(var(--jarak-unit) * 2); }
+  .hero h1 { font-size: clamp(var(--saiz-telefon-h1) * .5, 7.4vw, var(--saiz-telefon-h1) * .56); max-width: none; }
+  .hero .actions { margin-top: calc(var(--jarak-unit) * 2.5); }
+  .hero .stage { margin-top: calc(var(--jarak-unit) * 3); }
+}
+@media (min-width: 960px) {
+  .hero { grid-template-columns: 6fr 6fr; align-items: center; gap: calc(var(--jarak-unit) * 8);
+    padding-block: calc(var(--jarak-unit) * 6) calc(var(--jarak-bahagian) * 1.5); }
+  .stage { margin-right: calc(-1 * max(0px, (100vw - var(--kandungan-maks)) / 2)); }
+  .stage .browser { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .stage::before { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+}
+
+/* Device frames drawn in CSS (no vendor artwork). The screen is the screenshot itself, not a card inside a card. */
+.phone { position: relative; width: 100%; max-width: calc(var(--jarak-unit) * 38); padding: calc(var(--jarak-unit) * 1.1);
+  border-radius: calc(var(--jarak-unit) * 4); background: var(--bingkai);
+  box-shadow: 0 calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 8) calc(var(--jarak-unit) * -2.5) var(--bayang), 0 0 0 1.5px var(--sempadan); }
+.phone > img { width: 100%; border-radius: calc(var(--jarak-unit) * 3); }
+.browser { width: 100%; border-radius: var(--jejari); overflow: hidden; background: var(--kertas);
+  box-shadow: 0 calc(var(--jarak-unit) * 5) calc(var(--jarak-unit) * 10) calc(var(--jarak-unit) * -4) var(--bayang), 0 0 0 1px var(--sempadan); }
+.browser > .bar { display: flex; align-items: center; gap: calc(var(--jarak-unit) * .75); height: calc(var(--jarak-unit) * 4);
+  padding: 0 calc(var(--jarak-unit) * 1.5); background: var(--bar-pelayar); font: var(--saiz-desktop-kecil)/1 var(--fon-mono); color: var(--bingkai); }
+.browser > .bar i { width: calc(var(--jarak-unit) * 1.25); height: calc(var(--jarak-unit) * 1.25); border-radius: 50%; flex: none;
+  background: color-mix(in oklab, var(--bingkai) 25%, var(--bar-pelayar)); }
+.browser > .bar span { min-width: 0; margin-left: calc(var(--jarak-unit) * 1.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.browser > img { max-height: calc(var(--jarak-unit) * 62); width: 100%; object-fit: cover; object-position: top left; }
+
+/* Sections after the hero: a hairline above each, a heading that states the point, then the content. */
+.band { padding-block: var(--jarak-bahagian); border-top: 1px solid var(--sempadan); scroll-margin-top: calc(var(--jarak-unit) * 2); }
+.band > * { min-width: 0; }
+.band h2 { font-size: clamp(var(--saiz-telefon-h2), 3.4vw, var(--saiz-desktop-h2) * 1.25); max-width: 22ch; }
+.band h3 { font-size: var(--saiz-telefon-h3); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+.band-head { display: grid; gap: calc(var(--jarak-unit) * 2); margin-bottom: calc(var(--jarak-unit) * 6); }
+.band-head p { max-width: 60ch; color: var(--teks-redup); font-size: 1.06em; }
+@media (min-width: 960px) {
+  .band { padding-block: calc(var(--jarak-bahagian) * 1.5); }
+  .band-head { grid-template-columns: 7fr 5fr; align-items: end; gap: calc(var(--jarak-unit) * 8); }
+}
+.quiet { color: var(--teks-redup); }
+
+/* The problem: the repository's own CONTRIBUTING sentences, each with the action Follow-Through turns it into. */
+.problem { display: grid; gap: calc(var(--jarak-unit) * 4); }
+.problem > * { min-width: 0; }
+.problem-text p { margin-top: calc(var(--jarak-unit) * 2.5); max-width: 56ch; color: var(--teks-redup); font-size: 1.06em; }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rules li { display: grid; gap: var(--jarak-unit); padding-block: calc(var(--jarak-unit) * 2.25); border-top: 1px solid var(--sempadan); }
+.rules li:last-child { border-bottom: 1px solid var(--sempadan); }
+.rules q { font-size: 1.12em; font-weight: 600; letter-spacing: -0.01em; max-width: 48ch; }
+.becomes { display: inline-flex; align-items: center; gap: var(--jarak-unit); font: var(--saiz-desktop-kecil)/1.3 var(--fon-mono); color: var(--teks-redup); }
+.becomes svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.problem-close { max-width: 56ch; font-weight: 600; }
+@media (min-width: 960px) {
+  .problem { grid-template-columns: 5fr 7fr; gap: calc(var(--jarak-unit) * 4) calc(var(--jarak-unit) * 8); align-items: start; }
+  .problem-close { grid-column: 2; }
+  .rules li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--jarak-unit) * 4); }
+}
+
+/* How it works: a real sequence, drawn as one timeline (dots on a line), not as cards. The last dot, the person, is the accent. */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--jarak-unit) * 5); }
+.steps > li { position: relative; min-width: 0; padding-left: calc(var(--jarak-unit) * 4); }
+.steps > li::before { content: ""; position: absolute; left: 0; top: .45em; width: calc(var(--jarak-unit) * 1.5); height: calc(var(--jarak-unit) * 1.5);
+  border-radius: 50%; background: var(--latar); border: 2px solid var(--teks); }
+.steps > li::after { content: ""; position: absolute; left: calc(var(--jarak-unit) * .75 - .5px); top: calc(.45em + var(--jarak-unit) * 1.5);
+  bottom: calc(-1 * var(--jarak-unit) * 5); width: 1px; background: color-mix(in oklab, var(--teks) 28%, var(--latar)); }
+.steps > li:last-child::after { display: none; }
+.steps > li:last-child::before { background: var(--aksen); border-color: var(--aksen); }
+.steps p { margin-top: calc(var(--jarak-unit) * 1.5); color: var(--teks-redup); max-width: 46ch; }
+.steps code { display: inline-block; margin-top: calc(var(--jarak-unit) * 2); padding: calc(var(--jarak-unit) * .75) calc(var(--jarak-unit) * 1.25);
+  border-radius: calc(var(--jejari) / 2); background: var(--aksen-lembut); font: var(--saiz-desktop-kecil)/1.45 var(--fon-mono); max-width: 100%;
+  overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--jarak-unit) * 4); }
+  .steps > li { padding: calc(var(--jarak-unit) * 4) 0 0; }
+  .steps > li::before { top: calc(-1 * var(--jarak-unit) * .75); }
+  .steps > li::after { left: calc(var(--jarak-unit) * 1.5); right: calc(-1 * var(--jarak-unit) * 4); top: 0; bottom: auto; width: auto; height: 1px; }
+}
+
+/* Proof: the live panel loads digest/summary.json (state muat | ada | kosong | ralat, ?keadaan= forces one). */
+[data-hidup] [data-keadaan] { display: none; }
+[data-hidup][data-status="muat"] [data-keadaan="muat"], [data-hidup][data-status="ada"] [data-keadaan="ada"],
+[data-hidup][data-status="kosong"] [data-keadaan="kosong"], [data-hidup][data-status="ralat"] [data-keadaan="ralat"] { display: revert; }
+[data-hidup][data-status="ada"] .tally[data-keadaan] { display: flex; }
+[data-hidup][data-status="ada"] .facts[data-keadaan] { display: grid; }
+.proof { display: grid; gap: calc(var(--jarak-unit) * 5); }
+.proof .band-head { margin: 0; grid-template-columns: none; align-items: start; gap: calc(var(--jarak-unit) * 2); }
+@media (min-width: 960px) { .proof { grid-template-columns: 5fr 7fr; gap: calc(var(--jarak-unit) * 8); align-items: start; } }
+.sweep { border: 1px solid var(--sempadan); border-radius: var(--jejari); padding: calc(var(--jarak-unit) * 3); display: grid; gap: calc(var(--jarak-unit) * 2); }
+@media (min-width: 600px) { .sweep { padding: calc(var(--jarak-unit) * 4); } }
+.sweep > * { min-width: 0; }
+.tally { height: calc(var(--jarak-unit) * 3); gap: 2px; border-radius: 100vmax; overflow: hidden; margin-top: var(--jarak-unit); }
+.tally > span { flex: var(--n, 0) 1 0; min-width: 0; }
+/* One colour per action, shared by the bar, its legend and the rules list: the accent marks what needs doing now. */
+[data-code="FOLLOW_UP_DUE"] > i, .tally > [data-code="FOLLOW_UP_DUE"] { background: var(--aksen); }
+[data-code="TAKEOVER_ALLOWED"] > i, .tally > [data-code="TAKEOVER_ALLOWED"] { background: var(--teks); }
+[data-code="MAINTAINER_REPLY_PENDING"] > i, .tally > [data-code="MAINTAINER_REPLY_PENDING"] { background: color-mix(in oklab, var(--teks) 62%, var(--latar)); }
+[data-code="READY_TO_VERIFY"] > i, .tally > [data-code="READY_TO_VERIFY"] { background: color-mix(in oklab, var(--teks) 38%, var(--latar)); }
+[data-code="NO_ACTION"] > i, .tally > [data-code="NO_ACTION"] { background: color-mix(in oklab, var(--teks) 16%, var(--latar)); }
+.legend { list-style: none; margin: 0; padding: 0; }
+.legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(var(--jarak-unit) * 1.5);
+  padding-block: calc(var(--jarak-unit) * 1.25); border-bottom: 1px solid var(--sempadan); }
+.legend i, .becomes i { width: calc(var(--jarak-unit) * 1.5); height: calc(var(--jarak-unit) * 1.5); border-radius: 3px; }
+.legend b { font: 600 1.35em/1 var(--fon-mono); font-variant-numeric: tabular-nums; }
+.facts { display: grid; gap: calc(var(--jarak-unit) * 2); margin: var(--jarak-unit) 0 0; }
+@media (min-width: 420px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.facts dt { font-size: .86em; color: var(--teks-redup); }
+.facts dd { margin: calc(var(--jarak-unit) * .5) 0 0; font-family: var(--fon-mono); font-variant-numeric: tabular-nums; }
+.measured { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 calc(var(--jarak-unit) * 5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--jarak-unit) * 36)), 1fr)); }
+.measured li { padding-block: calc(var(--jarak-unit) * 2.5); border-top: 1px solid var(--sempadan); color: var(--teks-redup); min-width: 0; }
+.measured strong { display: block; color: var(--teks); font-size: 1.18em; letter-spacing: -0.015em; font-weight: 700;
+  margin-bottom: calc(var(--jarak-unit) * .5); }
+.more { display: inline-flex; align-items: center; min-height: calc(var(--jarak-unit) * 5.5); margin-top: calc(var(--jarak-unit) * 2); font-weight: 650; }
+
+/* FAQ: native disclosure; the plus turns into a cross when open (motion follows the reader's action). */
+.faq { display: grid; gap: calc(var(--jarak-unit) * 5); }
+@media (min-width: 960px) { .faq { grid-template-columns: 5fr 7fr; gap: calc(var(--jarak-unit) * 8); align-items: start; } }
+.questions details { border-bottom: 1px solid var(--sempadan); }
+.questions details:first-child { border-top: 1px solid var(--sempadan); }
+.questions summary { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--jarak-unit) * 3); cursor: pointer;
+  list-style: none; min-height: calc(var(--jarak-unit) * 7); padding-block: calc(var(--jarak-unit) * 1.5); font-weight: 650; font-size: 1.08em; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary > span { min-width: 0; }
+.questions summary:hover > span { text-decoration: underline; text-decoration-color: var(--aksen); text-underline-offset: .22em; }
+.questions summary svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.questions details[open] summary svg { transform: rotate(45deg); }
+.questions details p { padding-bottom: calc(var(--jarak-unit) * 3); max-width: 65ch; color: var(--teks-redup); }
+
+/* Demo: the command in a dark terminal block in both schemes, with a copy button. */
+.demo { display: grid; gap: calc(var(--jarak-unit) * 5); }
+@media (min-width: 960px) { .demo { grid-template-columns: 5fr 7fr; gap: calc(var(--jarak-unit) * 8); align-items: center; } }
+.demo-text p { margin-top: calc(var(--jarak-unit) * 2.5); max-width: 56ch; color: var(--teks-redup); }
+.demo-text .links { display: flex; flex-wrap: wrap; gap: 0 calc(var(--jarak-unit) * 3); margin-top: calc(var(--jarak-unit) * 2); color: var(--teks); }
+.demo-text .links a { min-height: calc(var(--jarak-unit) * 5.5); display: inline-flex; align-items: center; font-weight: 650; }
+.terminal { background: var(--bingkai); color: var(--kertas); border: 1px solid var(--sempadan); border-radius: var(--jejari);
+  padding: calc(var(--jarak-unit) * 3); display: grid; gap: calc(var(--jarak-unit) * 3); min-width: 0;
+  box-shadow: 0 calc(var(--jarak-unit) * 3) calc(var(--jarak-unit) * 6) calc(var(--jarak-unit) * -3) var(--bayang); }
+.command { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--jarak-unit) calc(var(--jarak-unit) * 2); }
+.command > p, .terminal .aside { grid-column: 1 / -1; font-size: .86em; color: color-mix(in oklab, var(--kertas) 74%, var(--bingkai)); }
+.command pre { margin: 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 1em/1.5 var(--fon-mono); }
+.command pre code::before { content: "$ "; color: var(--aksen); }
+.copy { min-height: calc(var(--jarak-unit) * 5.5); padding: 0 calc(var(--jarak-unit) * 2); border-radius: 100vmax; cursor: pointer; font: inherit;
+  font-size: .9em; font-weight: 650; background: transparent; color: var(--kertas); border: 1px solid color-mix(in oklab, var(--kertas) 45%, var(--bingkai)); }
+.copy:hover { border-color: var(--kertas); }
+.terminal :focus-visible { outline-color: var(--kertas); }
+
+/* Demo video, its own band right after the hero: a local poster of a live sweep; the embed replaces the button on play (landing.js). */
+.watch { grid-column: 1 / -1; display: grid; gap: calc(var(--jarak-unit) * 1.5); min-width: 0; }
+.watch > .play, .watch > iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--sempadan);
+  border-radius: var(--jejari); background: var(--bingkai); overflow: hidden;
+  box-shadow: 0 calc(var(--jarak-unit) * 3) calc(var(--jarak-unit) * 6) calc(var(--jarak-unit) * -3) var(--bayang); }
+.play { position: relative; padding: 0; cursor: pointer; color: var(--kertas); font: inherit; text-align: left; }
+.play img { width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: .62; transition: opacity .3s ease-out; }
+.play:hover img { opacity: .5; }
+.play .disc { position: absolute; left: 50%; top: calc(50% - var(--jarak-unit) * 3); display: grid; place-items: center; width: calc(var(--jarak-unit) * 9);
+  aspect-ratio: 1; margin: calc(var(--jarak-unit) * -4.5) 0 0 calc(var(--jarak-unit) * -4.5); border-radius: 50%;
+  background: var(--aksen); color: var(--aksen-teks); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+.play .disc svg { fill: currentColor; margin-left: 3px; }
+.play:hover .disc { transform: scale(1.06); }
+.play .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 0 calc(var(--jarak-unit) * 1.5); padding: calc(var(--jarak-unit) * 1.5) calc(var(--jarak-unit) * 2.5);
+  background: var(--bingkai); font-weight: 700; font-size: 1.05em; }
+.play .length { font: 500 .9em/1 var(--fon-mono); color: color-mix(in oklab, var(--kertas) 74%, var(--bingkai)); }
+.play .length:empty { display: none; }
+.play:focus-visible { outline: 2px solid var(--teks); outline-offset: 3px; }
+.watch figcaption { max-width: 72ch; font-size: .92em; color: var(--teks-redup); }
+@media (max-width: 599px) { .play .disc { width: calc(var(--jarak-unit) * 7); margin: calc(var(--jarak-unit) * -5.5) 0 0 calc(var(--jarak-unit) * -3.5); } }
+
+/* Footer */
+.foot { border-top: 1px solid var(--sempadan); padding-block: calc(var(--jarak-unit) * 5); font-size: .92em; }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--jarak-unit) * 2); }
+.foot .brand img { width: calc(var(--jarak-unit) * 3.5); }
+.foot p { color: var(--teks-redup); max-width: 60ch; }
+.foot .wrap > a:last-child { min-height: calc(var(--jarak-unit) * 5.5); display: inline-flex; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}

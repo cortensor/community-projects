@@ -1,0 +1,173 @@
+# Public demo site (ADR 0016, ADR 0017): a product landing page plus the published fixture digests.
+# Page text lives in locales/*.toml under [pages] (digest description) and [landing] (the landing page).
+site_url = "https://aimanmalib.github.io/followthrough/"
+# Language -> path under site_url for the landing page. The first entry is the default page.
+paths = { en = "", ms = "ms/" }
+# Language -> path for the fixture digest pages (body unchanged, see ADR 0017).
+digest_paths = { en = "digest/", ms = "ms/digest/" }
+# The scheduled daily labels sweep (.github/workflows/sweep.yml, ADR 0029): the repository it reads and where its
+# page goes in each language. Without a finished sweep the build writes a page that says none is published yet.
+latest_repo = "openminion/openminion"
+latest_paths = { en = "openminion/latest/", ms = "ms/openminion/latest/" }
+# The frozen result (ADR 0030): one live sweep turned into tracked data by scripts/results_data.py (numbers, kind,
+# status labels, dates, actions; no thread text) and published in each language. README, video and JUDGES quote it.
+results_file = "docs/results/openminion-2026-12-17.json"
+results_paths = { en = "openminion/", ms = "ms/openminion/" }
+# Follow-up drafts for the frozen result (ADR 0035), made once by scripts/results_drafts.py from the rows whose action
+# is listed here; each shows folded under its row. Missing file = the page shows no drafts.
+results_drafts_file = "docs/results/openminion-2026-12-17.drafts.json"
+results_draft_actions = ["FOLLOW_UP_DUE", "TAKEOVER_ALLOWED"]
+# Link of every thread number: {repo}, {path} from thread_paths by kind, {number}. Unknown kind uses the issue path.
+thread_url = "https://github.com/{repo}/{path}/{number}"
+thread_paths = { issue = "issues", pr = "pull" }
+# The data file is linked from the page at <[landing] repo_url><data_link_path><results_file>.
+data_link_path = "/blob/main/"
+# Repository files copied next to the pages; social cards and the tab icon point at the copies.
+# The social card is made by scripts/shots.py from [shots.og]; keep image_width/height at the card size.
+image = "docs/images/og.png"
+image_width = 1200
+image_height = 630
+image_alt_key = "pages.image_alt"
+icon = "brand/logo-64.png"
+
+[landing]
+# Template, styles, script, fonts and screenshots of the landing page; copied to assets_out under the site.
+source_dir = "docs/site"
+template = "landing.html"
+assets_out = "assets/"
+copy = ["token.css", "landing.css", "landing.js", "check.js", "fonts", "shots"]
+logo = "brand/logo.svg"
+repo_url = "https://github.com/aimanmalib/followthrough"
+# The hero's second button goes to the demo section of the same page.
+demo_url = "#demo"
+demo_guide_url = "https://github.com/aimanmalib/followthrough/blob/main/demo/README.md"
+results_url = "https://github.com/aimanmalib/followthrough/blob/main/docs/TEST-RESULTS.md"
+# Demo video: any YouTube address of the video; empty = no video link or player on the page.
+video_url = "https://youtu.be/-dhE8pWmJqM"
+# Length in seconds, shown on the play button as m:ss; 0 = not shown.
+video_seconds = 154
+# The player is a local poster until the visitor presses play; only then is this privacy-mode embed loaded (+ video id).
+video_embed = "https://www.youtube-nocookie.com/embed/"
+# Poster image under source_dir and its size in pixels: the digest of a real live sweep, made by scripts/poster.py
+# (ADR 0023). Never one of the fixture screenshots in [landing.shots]; a frame of the video may replace it.
+video_poster = "shots/live-sweep-dark.webp"
+video_poster_width = 1600
+video_poster_height = 900
+# Start time (UTC) of the live sweep in the poster, shown under the player; scripts/poster.py checks it against metrics.json.
+video_poster_run = "2026-12-17T18:33:35Z"
+# Counts of the English fixture sweep, written next to the English digest; the proof panel loads it (no other network).
+summary_file = "summary.json"
+# Order of the actions in the proof panel; labels come from locales/<lang>.toml [actions].
+actions = ["FOLLOW_UP_DUE", "TAKEOVER_ALLOWED", "MAINTAINER_REPLY_PENDING", "READY_TO_VERIFY", "NO_ACTION"]
+# localStorage key that remembers the visitor's light/dark choice.
+theme_storage_key = "followthrough-theme"
+
+# Screenshots in the hero frames (paths under source_dir), made by scripts/shots.py at width x height pixels.
+# `dark` is optional; without it the light image shows in both schemes.
+[landing.shots.browser]
+light = "shots/digest-desktop-light.webp"
+dark = "shots/digest-desktop-dark.webp"
+width = 1440
+height = 1140
+
+[landing.shots.phone]
+light = "shots/digest-phone-light.webp"
+dark = "shots/digest-phone-dark.webp"
+width = 780
+height = 1688
+
+# scripts/shots.py (host tool): which page it photographs, how each frame is captured, and the WebP budget.
+# page = "results" is the frozen result at [results_paths]; "digest" (the default) is the fixture digest.
+[shots]
+page = "results"
+lang = "en"
+quality = 82
+max_kb = 80
+
+# A desktop window narrower than 1440 px: the digest is a 46rem column, so a 1440 px window would show it at half size.
+[shots.browser]
+viewport = { width = 960, height = 760 }
+scale = 2
+
+[shots.phone]
+device = "iPhone 13"
+
+# The screenshots in the READMEs: the first screen of the built `page` (default "digest") in `lang` and `scheme`,
+# captured on `device` or at `viewport` x `scale`, scaled to width x height and saved as a PNG within max_kb.
+# The first two are the frozen result that opens each README; the last two are the fixture digest further down.
+[[shots.readme]]
+file = "docs/images/results-desktop.png"
+page = "results"
+lang = "en"
+scheme = "light"
+viewport = { width = 880, height = 932 }
+scale = 1
+width = 880
+height = 932
+max_kb = 250
+
+[[shots.readme]]
+file = "docs/images/results-phone-ms-dark.png"
+page = "results"
+lang = "ms"
+scheme = "dark"
+device = "iPhone 13"
+width = 390
+height = 844
+max_kb = 250
+
+[[shots.readme]]
+file = "docs/images/digest-desktop.png"
+lang = "en"
+scheme = "light"
+viewport = { width = 880, height = 932 }
+scale = 1
+width = 880
+height = 932
+max_kb = 250
+
+[[shots.readme]]
+file = "docs/images/digest-phone-ms-dark.png"
+lang = "ms"
+scheme = "dark"
+device = "iPhone 13"
+width = 390
+height = 844
+max_kb = 250
+
+# The demo video poster (scripts/poster.py): first screen of a live sweep digest, scaled to video_poster_width x height.
+[shots.poster]
+viewport = { width = 1280, height = 720 }
+scale = 2
+scheme = "dark"
+max_kb = 90
+
+# The social card: a page rendered from `template` (under source_dir) at image_width x image_height, saved as `image`.
+[shots.og]
+template = "og.html"
+page = "og-card.html"
+scheme = "light"
+logo_size = 56
+max_kb = 300
+
+# Check one thread in the browser (ADR 0034): the same Python files run in Pyodide, loaded only after the visitor
+# presses the button, and read public GitHub data without a token (60 requests an hour per address).
+[check]
+repo = "openminion/openminion"
+paths = { en = "check/", ms = "ms/check/" }
+template = "check.html"
+# Pyodide from jsDelivr at a fixed version (MPL-2.0, listed in docs/DEPENDENCIES.md); packages it loads from there.
+pyodide_url = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+packages = ["pydantic"]
+# Repository files copied, byte for byte, under <assets_out><py_out> and written into Pyodide's file system at the
+# same relative paths, so `followthrough.config` finds config/ and locales/ as in a checkout.
+py_out = "py/"
+files = [
+  "src/followthrough/__init__.py", "src/followthrough/config.py", "src/followthrough/state.py",
+  "src/followthrough/rules.py", "src/followthrough/labels.py", "src/followthrough/pr_activity.py",
+  "src/followthrough/open_prs.py", "src/followthrough/decide.py", "src/followthrough/digest.py",
+  "src/followthrough/github.py", "src/followthrough/check.py",
+  "config/policy.toml", "config/pages.toml", "locales/en.toml", "locales/ms.toml",
+]
+# [github] keys replaced in the browser: no threads, and no waiting when the hourly limit runs out.
+github = { parallel_reads = 1, rate_limit_wait_s = 0, rate_limit_wait_env = "" }

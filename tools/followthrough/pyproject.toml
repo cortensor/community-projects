@@ -1,0 +1,43 @@
+[project]
+name = "followthrough"
+version = "1.2.0"
+description = "An OpenMinion agent that tells maintainers who is waiting on whom, drafts follow-ups, and waits for a human to approve them."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "openminion==0.1.27",
+]
+
+[project.scripts]
+followthrough = "followthrough.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+# The wheel carries config/, locales/ and the synthetic sample, so `uvx --from <this repo> followthrough ...`
+# runs from an empty folder (ADR 0028). config.py reads them from followthrough/_data/ when installed.
+[tool.hatch.build.targets.wheel]
+packages = ["src/followthrough"]
+exclude = ["__pycache__"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config" = "followthrough/_data/config"
+"locales" = "followthrough/_data/locales"
+"fixtures/sandbox-repo.json" = "followthrough/_data/fixtures/sandbox-repo.json"
+"fixtures/sandbox-states.json" = "followthrough/_data/fixtures/sandbox-states.json"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/followthrough", "config", "locales", "fixtures/sandbox-repo.json",
+                "fixtures/sandbox-states.json", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

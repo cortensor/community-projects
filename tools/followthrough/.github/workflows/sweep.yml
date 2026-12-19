@@ -1,0 +1,77 @@
+# Daily sweep (ADR 0029): a labels-only, key-free live sweep of the repository in config/pages.toml latest_repo,
+# published at /openminion/latest/ and /ms/openminion/latest/ next to the rest of the demo site. GET requests only,
+# with the workflow's own read token; no model key, no commit, no push. A failed sweep deploys nothing, so the
+# published site stays as it was and the red run shows here.
+name: sweep
+on:
+  schedule:
+    - cron: "37 22 * * *"  # 06:37 MYT; an odd minute keeps clear of the top-of-hour rush
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    # Runs only once the repository is public; a private copy never sweeps or deploys.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      NO_COLOR: "1"
+      GITHUB_TOKEN: ${{ github.token }}
+      # 1,000 requests an hour per repository: sleep until the reset instead of stopping, within the job's time.
+      FOLLOWTHROUGH_RATE_LIMIT_WAIT_S: "7200"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.5"
+      - run: uv sync --frozen
+      - name: Restore the conditional-request cache
+        uses: actions/cache/restore@v4
+        with:
+          path: state/cache
+          key: etag-${{ github.run_id }}
+          restore-keys: etag-
+      - name: Sweep with the labels reader (no model key)
+        run: |
+          set -euo pipefail
+          repo="$(uv run --frozen python -c 'from followthrough.config import load; print(load("pages")["latest_repo"])')"
+          uv run --frozen followthrough sweep --live --repo "$repo" --reader labels --format json --out runs-latest >/dev/null
+      - name: Save the conditional-request cache
+        if: ${{ always() }}
+        uses: actions/cache/save@v4
+        with:
+          path: state/cache
+          key: etag-${{ github.run_id }}
+      - name: Keep this sweep for the next site build
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            runs-latest/*/digest.json
+            runs-latest/*/metrics.json
+          key: latest-run-${{ github.run_id }}
+      - name: Build the whole site (Pages replaces it every time)
+        run: |
+          set -euo pipefail
+          for lang in en ms; do
+            uv run --frozen followthrough sweep --fixture --lang "$lang" --out "runs/$lang" >/dev/null
+          done
+          uv run --frozen python scripts/build_pages.py runs _site runs-latest
+          test "$(find _site -name index.html | wc -l)" = 10
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
