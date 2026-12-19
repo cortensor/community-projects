@@ -2,7 +2,7 @@
 
 Closure state: 646 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
-Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
+Classify configures Portal Gemma first server side (Groq is not hosted and OpenRouter code is not configured on the hosted service) and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. That distinction is the lesson: a disclosed hedge protects the user experience, and honesty about which leg won protects the claim.
 
 Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat. A maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason instead of repeating the old mistake. Memory without correction is only storage. Correction with read back is learning the maintainer can audit.
 
@@ -14,11 +14,11 @@ Benchmark v6 was an infrastructure blocked negative, preregistered before the ru
 
 Benchmark v7 used a fresh holdout of 54, preregistered before the run. Question recall was 43.3 percent (13/30), feature recall was 100 percent, the question miss rate was 65.2 percent, and the secondary profile is recorded with the run. That negative is published.
 
-Benchmark v8 ran fresh across 103 rows in 16 repositories with zero promotions. The guard never fired, so no guard confirmation is claimed. That negative is published.
+Benchmark v8 ran fresh across 103 rows in 16 repositories with zero promotions. The guard never fired in v8 historically. That negative is published; the V13 fresh holdout guard is confirmed by the preregistered rule (89 of 160, 55.6 percent).
 
 The findings matrix has 22 findings, with 1 confirmed merged, 5 filed upstream (issues 1230, 1275, 1280, 1281, 1304), 14 self reported, and 2 historical. F2 was narrowed in issue 1275 after maintainer review: the broad listing claim was withdrawn, and the remaining gap is the default list and versionless lookup returning no skills or NOT_FOUND without pointing to the qualified view or admission. The maintainer called that remaining slice docs only and said no API change is planned. Narrowing a claim in public is part of the evidence, not a failure to hide.
 
-The approval gate lesson is concrete. Writes held with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes. A real write attempt did not land because the credential was stale, the label did not land, and no real write success is claimed. The documented judge token route remains the path to retry that write with a fresh token under approval.
+The approval gate lesson is concrete. Writes held with 0 GitHub writes, then approved resume executed exactly 1 mock write and 0 real GitHub writes. Current real write proof: one approved bug label landed on scratch issue 1 on 19 Dec 2026, separate from the historical November scratch label proof, read back from GitHub.
 
 ## Highlights
 
