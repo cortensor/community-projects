@@ -289,7 +289,7 @@ Linux CI run [50109072892](https://github.com/Dakshhhhh-ops/fixwatch/actions/run
 - The maintainer inspected the revised #827 check, its CI log and its artifact, and [accepted that bounded evidence](https://github.com/openminion/openminion/issues/1217#issuecomment-7830700148): that one check, not the other 52, and not closure.
 - Sometimes the accepted fix is narrower than the title. The #478 title bug still reproduces on 0.1.27 and `dev`. [STILL_REPRODUCES.md](STILL_REPRODUCES.md) explains these cases.
 
-**The full run was reproduced.** On 18 December, CI run [50348097686](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50348097686) started from empty environments and gave the same outcome in all 446 issue-check cells and all 703 probe cells. It took 54 minutes.
+**The full run was reproduced twice.** On 18 December, CI run [50348097686](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50348097686) started from empty environments and gave the same outcome in all 446 issue-check cells and all 703 probe cells. On 19 December, run [50427805001](https://github.com/Dakshhhhh-ops/fixwatch/actions/runs/50427805001) did it again on the final code, with the same outcome in every cell. It took 35 minutes.
 
 Full matrix: [REPORT_GOLDEN.md](REPORT_GOLDEN.md). Raw runs: `results/golden/<issue>.json`.
 
