@@ -1,0 +1,189 @@
+{
+  "label": "qwen2.5-3b-instruct",
+  "kind": "LIVE model-backed run (OpenMinion SDK + Ollama); no test doubles",
+  "started_at": "2026-10-23T03:34:43.878287+00:00",
+  "openminion_home": "/home/hatch/workspace/hackathons/cortensor-5/project/.openminion-home",
+  "commands": {
+    "scan": "TriageWorkflow.scan() with OpenMinionClassifier (same classes as the CLI)",
+    "approve": [
+      "ISSUE-001",
+      "ISSUE-003"
+    ],
+    "reject": [
+      "ISSUE-002"
+    ],
+    "rescan": "TriageWorkflow.rescan()"
+  },
+  "scan_seconds": 840.497,
+  "rescan_seconds": 0.005,
+  "total_seconds": 840.505,
+  "per_issue_model_seconds": {
+    "ISSUE-001": 278.447,
+    "ISSUE-002": 183.259,
+    "ISSUE-003": 198.084,
+    "ISSUE-004": 180.702
+  },
+  "scan_summary": {
+    "scanned_files": 5,
+    "valid_issues": 4,
+    "invalid_issues": [
+      {
+        "source_file": "/home/hatch/workspace/hackathons/cortensor-5/project/data/inbox/ISSUE-005-malformed.json",
+        "error": "1 validation error for IssueRecord |   Invalid JSON: EOF while parsing an object at line 5 column 0 [type=json_invalid, input_value='{\\n  \"issue_id\": \"ISSUE-... must quarantine it.\"\\n', input_type=str] |     For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+    ],
+    "classification_errors": [],
+    "quarantined": [
+      "ISSUE-005-malformed.error.json"
+    ],
+    "proposals_written": [
+      "ISSUE-001",
+      "ISSUE-002",
+      "ISSUE-003",
+      "ISSUE-004"
+    ],
+    "restaged_changed": [],
+    "approved_written": [],
+    "rejected_written": [],
+    "skipped_finalized": [],
+    "changed_finalized": []
+  },
+  "decisions": {
+    "ISSUE-001": {
+      "category": "bug",
+      "severity": "high",
+      "summary": "Login page returns HTTP 500 after password reset",
+      "duplicate_of": null,
+      "duplicate_confidence": 0.0,
+      "reply_draft": "We have received your report and will investigate the issue with the login page returning HTTP 500 after a password reset.",
+      "rationale": "The provided issue details indicate that users experience a server error after resetting their password, which prevents them from signing in. This aligns with the reported problem, making it a bug in the login functionality."
+    },
+    "ISSUE-002": {
+      "category": "feature",
+      "severity": "medium",
+      "summary": "Feature request: export weekly triage report as CSV",
+      "duplicate_of": null,
+      "duplicate_confidence": 0.0,
+      "reply_draft": "Thank you for your suggestion. We'll consider adding CSV export functionality for the triage report.",
+      "rationale": "The issue describes a feature request for exporting the triage report as CSV, which aligns with a feature need. No existing issue in the list duplicates this request."
+    },
+    "ISSUE-003": {
+      "category": "bug",
+      "severity": "high",
+      "summary": "Password reset causes login page HTTP 500 error",
+      "duplicate_of": "ISSUE-001",
+      "duplicate_confidence": 0.6842,
+      "reply_draft": "Thank you for reporting this issue. It looks like it's a duplicate of another one with ID ISSUE-001. Please review the details of that issue for more information and any workarounds.",
+      "rationale": "The issue matches another reported issue with a high similarity score, indicating it's the same underlying problem."
+    },
+    "ISSUE-004": {
+      "category": "question",
+      "severity": "low",
+      "summary": "How to configure webhook retries and where to check if a delivery will be attempted again",
+      "duplicate_of": null,
+      "duplicate_confidence": 0.0,
+      "reply_draft": "Thank you for reaching out. To configure webhook retries, you can check the documentation for your specific webhook provider. You can also look for logs related to webhook deliveries to see if retries are happening. Let me know if you need more information or have further questions.",
+      "rationale": "The issue is asking for information on how to configure and check webhook retries, which is a common question related to webhooks. No underlying issues from the provided candidates are similar to this question."
+    }
+  },
+  "sanity_scores": {
+    "passed": 9,
+    "total": 9,
+    "checks": [
+      {
+        "issue_id": "ISSUE-001",
+        "check": "category",
+        "ok": true,
+        "detail": "got bug, want bug"
+      },
+      {
+        "issue_id": "ISSUE-001",
+        "check": "severity",
+        "ok": true,
+        "detail": "got high, want one of ['critical', 'high']"
+      },
+      {
+        "issue_id": "ISSUE-002",
+        "check": "category",
+        "ok": true,
+        "detail": "got feature, want feature"
+      },
+      {
+        "issue_id": "ISSUE-002",
+        "check": "severity",
+        "ok": true,
+        "detail": "got medium, want one of ['low', 'medium']"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "category",
+        "ok": true,
+        "detail": "got bug, want bug"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "severity",
+        "ok": true,
+        "detail": "got high, want one of ['critical', 'high']"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "duplicate_of",
+        "ok": true,
+        "detail": "got ISSUE-001, want ISSUE-001"
+      },
+      {
+        "issue_id": "ISSUE-004",
+        "check": "category",
+        "ok": true,
+        "detail": "got question, want question"
+      },
+      {
+        "issue_id": "ISSUE-004",
+        "check": "severity",
+        "ok": true,
+        "detail": "got low, want one of ['low', 'medium']"
+      }
+    ]
+  },
+  "gate_results": {
+    "ISSUE-001": "approved",
+    "ISSUE-003": "approved",
+    "ISSUE-002": "rejected"
+  },
+  "rescan_summary": {
+    "scanned_files": 5,
+    "valid_issues": 4,
+    "invalid_issues": [
+      {
+        "source_file": "/home/hatch/workspace/hackathons/cortensor-5/project/data/inbox/ISSUE-005-malformed.json",
+        "error": "1 validation error for IssueRecord |   Invalid JSON: EOF while parsing an object at line 5 column 0 [type=json_invalid, input_value='{\\n  \"issue_id\": \"ISSUE-... must quarantine it.\"\\n', input_type=str] |     For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+    ],
+    "classification_errors": [],
+    "quarantined": [
+      "ISSUE-005-malformed.error.json"
+    ],
+    "proposals_written": [],
+    "restaged_changed": [],
+    "approved_written": [],
+    "rejected_written": [],
+    "skipped_finalized": [
+      "ISSUE-001",
+      "ISSUE-002",
+      "ISSUE-003"
+    ],
+    "changed_finalized": []
+  },
+  "outbox_files": [
+    "ISSUE-001.json",
+    "ISSUE-002.json",
+    "ISSUE-003.json"
+  ],
+  "pending_files": [
+    "ISSUE-004.json"
+  ],
+  "quarantine_files": [
+    "ISSUE-005-malformed.error.json"
+  ]
+}

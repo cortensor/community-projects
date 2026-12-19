@@ -1,0 +1,182 @@
+{
+  "label": "qwen2.5-1.5b-instruct",
+  "kind": "LIVE model-backed run (OpenMinion SDK + Ollama); no test doubles",
+  "started_at": "2026-10-23T03:45:46.576349+00:00",
+  "openminion_home": "/home/hatch/workspace/hackathons/cortensor-5/project/.openminion-home-15b",
+  "commands": {
+    "scan": "TriageWorkflow.scan() with OpenMinionClassifier (same classes as the CLI)",
+    "approve": [
+      "ISSUE-001",
+      "ISSUE-003"
+    ],
+    "reject": [
+      "ISSUE-002"
+    ],
+    "rescan": "TriageWorkflow.rescan()"
+  },
+  "scan_seconds": 554.182,
+  "rescan_seconds": 92.844,
+  "total_seconds": 647.033,
+  "per_issue_model_seconds": {
+    "ISSUE-001": 138.973,
+    "ISSUE-002": 96.936,
+    "ISSUE-003": 107.28,
+    "ISSUE-004": 303.817
+  },
+  "scan_summary": {
+    "scanned_files": 5,
+    "valid_issues": 4,
+    "invalid_issues": [
+      {
+        "source_file": "/home/hatch/workspace/hackathons/cortensor-5/project/data/inbox/ISSUE-005-malformed.json",
+        "error": "1 validation error for IssueRecord |   Invalid JSON: EOF while parsing an object at line 5 column 0 [type=json_invalid, input_value='{\\n  \"issue_id\": \"ISSUE-... must quarantine it.\"\\n', input_type=str] |     For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+    ],
+    "classification_errors": [
+      {
+        "source_file": "/home/hatch/workspace/hackathons/cortensor-5/project/data/inbox/ISSUE-004.json",
+        "error": "ClassificationError: classification of ISSUE-004 failed after 2 attempt(s): extracted JSON failed TriageDecision validation: 1 validation error for TriageDecision | duplicate_confidence |   Input should be a valid number [type=float_type, input_value=None, input_type=NoneType] |     For further information visit https://errors.pydantic.dev/2.14/v/float_type"
+      }
+    ],
+    "quarantined": [
+      "ISSUE-005-malformed.error.json",
+      "ISSUE-004.error.json"
+    ],
+    "proposals_written": [
+      "ISSUE-001",
+      "ISSUE-002",
+      "ISSUE-003"
+    ],
+    "restaged_changed": [],
+    "approved_written": [],
+    "rejected_written": [],
+    "skipped_finalized": [],
+    "changed_finalized": []
+  },
+  "decisions": {
+    "ISSUE-001": {
+      "category": "bug",
+      "severity": "critical",
+      "summary": "Login page returns 500 after password reset",
+      "duplicate_of": null,
+      "duplicate_confidence": 0.0,
+      "reply_draft": "I'm sorry to hear that you're experiencing this issue. Could you please provide more details, such as the error message or stack trace, so we can better understand what's happening?",
+      "rationale": "The issue is specific to a password reset and the login page, making it a bug rather than a feature or documentation issue. The problem is urgent as users are unable to sign in after the reset. No other issue ID matches this specific problem, so the confidence in this duplicate claim is low."
+    },
+    "ISSUE-002": {
+      "category": "feature",
+      "severity": "medium",
+      "summary": "Feature request: Export triage report as CSV",
+      "duplicate_of": null,
+      "duplicate_confidence": 0.0,
+      "reply_draft": "Thanks for your suggestion. We will consider adding an option to export the triage report as CSV for your convenience.",
+      "rationale": "The report is a feature request related to enhancing the triage report functionality, which is not an existing issue. Therefore, it does not have a duplicate issue ID. It falls under the 'feature' category and is categorized as 'medium' severity as it is a minor feature request. The maintainer will consider adding the feature to improve the report export functionality."
+    },
+    "ISSUE-003": {
+      "category": "bug",
+      "severity": "critical",
+      "summary": "Login page shows HTTP 500 error after password reset.",
+      "duplicate_of": "ISSUE-001",
+      "duplicate_confidence": 0.6842,
+      "reply_draft": "We've identified an issue where the login page returns 500 after password reset. This seems related to the previous issue reported.",
+      "rationale": "The issue involves a login page error that occurs after a password reset, which suggests a regression or configuration change that needs investigation."
+    }
+  },
+  "sanity_scores": {
+    "passed": 7,
+    "total": 8,
+    "checks": [
+      {
+        "issue_id": "ISSUE-001",
+        "check": "category",
+        "ok": true,
+        "detail": "got bug, want bug"
+      },
+      {
+        "issue_id": "ISSUE-001",
+        "check": "severity",
+        "ok": true,
+        "detail": "got critical, want one of ['critical', 'high']"
+      },
+      {
+        "issue_id": "ISSUE-002",
+        "check": "category",
+        "ok": true,
+        "detail": "got feature, want feature"
+      },
+      {
+        "issue_id": "ISSUE-002",
+        "check": "severity",
+        "ok": true,
+        "detail": "got medium, want one of ['low', 'medium']"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "category",
+        "ok": true,
+        "detail": "got bug, want bug"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "severity",
+        "ok": true,
+        "detail": "got critical, want one of ['critical', 'high']"
+      },
+      {
+        "issue_id": "ISSUE-003",
+        "check": "duplicate_of",
+        "ok": true,
+        "detail": "got ISSUE-001, want ISSUE-001"
+      },
+      {
+        "issue_id": "ISSUE-004",
+        "check": "proposal staged",
+        "ok": false,
+        "detail": "no pending proposal file"
+      }
+    ]
+  },
+  "gate_results": {
+    "ISSUE-001": "approved",
+    "ISSUE-003": "approved",
+    "ISSUE-002": "rejected"
+  },
+  "rescan_summary": {
+    "scanned_files": 5,
+    "valid_issues": 4,
+    "invalid_issues": [
+      {
+        "source_file": "/home/hatch/workspace/hackathons/cortensor-5/project/data/inbox/ISSUE-005-malformed.json",
+        "error": "1 validation error for IssueRecord |   Invalid JSON: EOF while parsing an object at line 5 column 0 [type=json_invalid, input_value='{\\n  \"issue_id\": \"ISSUE-... must quarantine it.\"\\n', input_type=str] |     For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      }
+    ],
+    "classification_errors": [],
+    "quarantined": [
+      "ISSUE-005-malformed.error.json"
+    ],
+    "proposals_written": [
+      "ISSUE-004"
+    ],
+    "restaged_changed": [],
+    "approved_written": [],
+    "rejected_written": [],
+    "skipped_finalized": [
+      "ISSUE-001",
+      "ISSUE-002",
+      "ISSUE-003"
+    ],
+    "changed_finalized": []
+  },
+  "outbox_files": [
+    "ISSUE-001.json",
+    "ISSUE-002.json",
+    "ISSUE-003.json"
+  ],
+  "pending_files": [
+    "ISSUE-004.json"
+  ],
+  "quarantine_files": [
+    "ISSUE-004.error.json",
+    "ISSUE-005-malformed.error.json"
+  ]
+}
