@@ -1,0 +1,48 @@
+Windows 3.12.10
+#1218 single report
+OpenMinion 0.1.27 Pydantic 2.12.5
+run [541] SDK selected 541 GO | host rejected batch
+run [274, 541] SDK selected 274 SKIP | host rejected batch
+run [541, 274] SDK selected 541 GO | host rejected batch
+run [274, None] SDK selected 274 SKIP | host rejected batch
+run_stream [541] SDK selected 541 GO | host rejected batch
+run_stream [274, 541] SDK selected 274 SKIP | host rejected batch
+run_stream [541, 274] SDK selected 541 GO | host rejected batch
+run_stream [274, None] SDK selected 274 SKIP | host rejected batch
+Unexpected SDK selections: 8 of 12 cases
+Host matched single-report validation for all controls and arrays.
+GitHub fixture: all 12 fields retained
+#1233 expected index=2, observed index=1 validator inputs [3, 2]
+#1234 control {'candidates': [{'backend': 'alpha', 'regions': ['east'], 'score': 9}, {'backend': 'beta', 'regions': ['west'], 'score': 7}]}
+#1234 original {'candidates': [{'score': 9}, {'score': 7}]}
+completed delegate (ok, verified)
+#1235 MATCH expected=(True, True) observed=(True, True)
+failed delegate (ok, verified)
+#1235 DIFF expected=(False, False) observed=(True, True)
+vector (enabled, search_k, sync_batch_size), persistence = False
+#1236 DIFF expected=(True, 17, 8) observed=(False, 10, 32)
+vector (enabled, search_k, sync_batch_size), persistence = True
+#1236 DIFF expected=(True, 17, 8) observed=(False, 10, 32)
+vector save/load
+#1236 DIFF expected=(True, 17, 8) observed=(False, 10, 32)
+max_results after external edit to 17
+#1237 DIFF expected=(5, 5) observed=(17, 17)
+max_results after external edit to 21
+#1237 DIFF expected=(5, 5) observed=(21, 21)
+enabled, include_paths, include_explanations for 'false'
+#1238 DIFF expected=(False, False, False) observed=(True, True, True)
+enabled, include_paths, include_explanations for '0'
+#1238 DIFF expected=(False, False, False) observed=(True, True, True)
+#1238 DIFF watch='false' triggered unsupported refresh
+hourly due recalculated one second before the pending run
+#1239 DIFF expected=2026-12-17 10:01:23.712000+00:00 observed=2026-12-17 11:01:23.712000+00:00
+steady minute schedule gaps in seconds
+#1239 DIFF expected=[60, 60] observed=[180.0, 180.0]
+09:30 China Standard Time, UTC instants
+#1240 DIFF expected=2026-12-17 01:30:00+00:00 observed=2026-12-17 09:30:00+00:00
+shortlisting initial True system.runtime copy True
+#1260 DIFF expected=False observed=True
+shortlisting initial True system.runtime copy None
+#1260 MATCH expected=False observed=False
+shortlisting initial False system.runtime copy None
+#1260 MATCH expected=True observed=True
