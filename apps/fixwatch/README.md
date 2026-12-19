@@ -32,7 +32,7 @@ These four scripts are hand-written. They are in [`examples/`](examples), with t
 - **OpenMinion's own backlog:** 68 issues were open as `status:awaiting-release` on 2026-12-15. 53 can be checked from a wheel, and all 53 accepted fixes already ship in one. [Results](#results-on-openminion)
 - **SDK bugs:** 37 probes cover the 10 building blocks on every wheel from 0.1.10. We filed three bugs and the maintainer confirmed all three: [#1258](https://github.com/openminion/openminion/issues/1258), [#1259](https://github.com/openminion/openminion/issues/1259) and [#1284](https://github.com/openminion/openminion/issues/1284). A fix for #1284 is open as [PR #1297](https://github.com/openminion/openminion/pull/1297). [Findings](#what-works-and-what-is-broken-in-the-sdk)
 - **Runs on Cortensor's network:** `fixwatch ask --issue 384` ran through the Cortensor Portal on `oss-20b`, and 4 of 6 recorded runs were accepted. [Portal](#on-the-cortensor-portal)
-- **Links:** [demo video (3:03)](https://youtu.be/zYlQN0CZZmk) · DoraHacks BUIDL (link added when created) · live dashboard https://dakshhhhh-ops.github.io/fixwatch/ · submission PR [cortensor/community-projects#210](https://github.com/cortensor/community-projects/pull/210)
+- **Links:** [demo video (3:03)](https://youtu.be/zYlQN0CZZmk) · [DoraHacks BUIDL](https://dorahacks.io/build/55414) · live dashboard https://dakshhhhh-ops.github.io/fixwatch/ · submission PR [cortensor/community-projects#210](https://github.com/cortensor/community-projects/pull/210)
 
 ## Use it on any PyPI package
 
