@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
+import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -48,6 +50,46 @@ _TASK = (
 )
 
 
+_SQLITE = b"SQLite format 3\x00"
+
+
+def mend(config_path: str, deep: bool = False) -> list[str]:
+    """Set aside a state file of OpenMinion that is no longer a database, so that it makes a new one.
+
+    One restart of the computer left ``brain.db`` like that, and every turn failed until the file was
+    moved. Nothing we need lives there: each question gets a new agent. ``deep`` also reads each file,
+    for damage that the first bytes do not show.
+    """
+
+    moved = []
+    for file in sorted(Path(config_path).resolve().parent.rglob("*.db")):
+        try:
+            with file.open("rb") as handle:
+                damaged = handle.read(16) not in (b"", _SQLITE)
+            if deep and not damaged:
+                link = sqlite3.connect(f"file:{file}?mode=ro", uri=True, timeout=5)
+                try:
+                    damaged = link.execute("PRAGMA quick_check").fetchone()[0] != "ok"
+                finally:
+                    link.close()
+        except sqlite3.OperationalError:
+            continue  # busy or locked: somebody is using it, so it is alive
+        except sqlite3.DatabaseError:
+            damaged = True
+        except OSError:
+            continue
+        if not damaged:
+            continue
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        for extra in ("", "-wal", "-shm", "-journal"):
+            part = file.with_name(file.name + extra)
+            if part.exists():
+                part.replace(part.with_name(f"{part.name}.damaged-{stamp}"))
+        moved.append(str(file))
+        print(f"Set aside a damaged state file: {file}", file=sys.stderr, flush=True)
+    return moved
+
+
 def _turn(
     name: str, instructions: str, message: str, buttons: list[Callable], done: Event, config_path: str,
     read: Callable[[str], None], seconds: float, starts: tuple[int, ...],
@@ -74,6 +116,10 @@ def _turn(
                     read(result.text or "")
             except (ProviderError, TurnTimeoutError, RuntimeError):
                 pass
+            except Exception as error:  # noqa: BLE001  (a turn that breaks must not end the asker)
+                print(f"{name}: the turn broke with {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+                if isinstance(error, sqlite3.DatabaseError) and not isinstance(error, sqlite3.OperationalError):
+                    mend(config_path, deep=True)
             if time.monotonic() - started < PAUSE_SECONDS:
                 done.wait(pause)
                 pause = min(pause * 2, 120)  # do not spend the quota knocking on a full door
@@ -102,6 +148,7 @@ def join_same(items: list[ReviewedFinding], config_path: str) -> tuple[list[Revi
 
     if len({i.finding.tool for i in items}) < 2:
         return items, True
+    mend(config_path)
     comparer = Path(config_path).with_name(COMPARER)
     if comparer.is_file():
         groups, complete = _compare_each(items, str(comparer))

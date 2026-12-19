@@ -12,6 +12,8 @@
 
 **Read the log before blaming the model.** For a day we thought the model was failing. The log showed right answers that we lost ourselves: one behind an extra question, one written as text, one that came 21 seconds after our own limit.
 
+**Catch what you did not expect, too.** The day after the hand-in the laptop restarted three times in one afternoon, and one state file of OpenMinion was left damaged. We do not know which restart did it. `Agent.run` raised `sqlite3.DatabaseError`, which is not one of the errors we were catching, so the thread that asks simply ended. The reports still came out, because the tools do not need the AI, but nothing was joined until we read the log five hours later. Now a turn that breaks is written in one line and asked again, and a state file that is no longer a database is set aside so that OpenMinion makes a new one. Two tests keep it that way.
+
 **Do not crowd a shared network.** Two exams left running at the same time filled the five places of the model, and then every request said "capacity full". We had made our own outage.
 
 **Keep what the tools said.** The joined line is the title, and the original words stay under it. Code drops a joined line that has a number no tool said.

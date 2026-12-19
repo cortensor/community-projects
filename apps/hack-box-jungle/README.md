@@ -139,7 +139,7 @@ Any OpenMinion provider works, for example `check-configure --provider openai --
 pytest
 ```
 
-92 tests, and none needs a key. The tests that need the security tools use the ones on your computer, or the images of `docker/build.sh`. If you have neither, those 15 are skipped and say why, and the other 77 still pass. The same tests run on every push, in [GitHub Actions](.github/workflows/tests.yml).
+94 tests, and none needs a key. The tests that need the security tools use the ones on your computer, or the images of `docker/build.sh`. If you have neither, those 15 are skipped and say why, and the other 79 still pass. The same tests run on every push, in [GitHub Actions](.github/workflows/tests.yml).
 
 `cloud/test_door.py` and `cloud/test_private.py` test the public door against `wrangler dev`.
 
@@ -211,7 +211,7 @@ cloud/            the public door: a Cloudflare Worker with a D1 database
 docker/           the images of the tools, and our own probe
 evals/            questions for the real models
 examples/         two small shops, broken on purpose
-tests/            92 tests
+tests/            94 tests
 docs/             architecture, the tools we tried, scripts that reproduce three OpenMinion bugs
 ```
 

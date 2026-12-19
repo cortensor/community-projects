@@ -229,3 +229,74 @@ def test_only_questions_that_make_sense_are_asked():
     missing = page.model_copy(update={"rule": "content-security-policy-configuration"})
     assert not _can_match(code, missing) and _can_match(missing, note("Jungle probe", "headers", "/"))
     assert not _can_match(action, page) and not _can_match(action, code) and not _can_match(code, code)
+
+
+def test_a_damaged_state_file_is_set_aside(tmp_path):
+    import sqlite3
+
+    config = tmp_path / "agents.json"
+    config.write_text("{}")
+    state = tmp_path / "state" / "brain"
+    state.mkdir(parents=True)
+    good, new, bad, hidden = state / "good.db", state / "new.db", state / "brain.db", state / "deep.db"
+    for file in (good, hidden):
+        link = sqlite3.connect(file)
+        link.execute("create table t (x)")
+        link.executemany("insert into t values (?)", [("x" * 500,)] * 200)
+        link.commit()
+        link.close()
+    new.write_bytes(b"")
+    bad.write_bytes(b"SQLit" + bytes(range(200)))
+    (state / "brain.db-wal").write_bytes(b"left over")
+    whole = bytearray(hidden.read_bytes())
+    whole[4096:8192] = bytes(4096)  # the first bytes are fine, a page inside is not
+    hidden.write_bytes(whole)
+
+    assert notebook.mend(str(config)) == [str(bad)]
+    assert not bad.exists() and not (state / "brain.db-wal").exists()
+    assert len(list(state.glob("brain.db*.damaged-*"))) == 2
+    assert good.exists() and new.exists() and hidden.exists()
+
+    assert notebook.mend(str(config), deep=True) == [str(hidden)]
+    assert good.exists() and not hidden.exists()
+
+
+def test_a_turn_that_breaks_does_not_end_the_asker(monkeypatch, tmp_path, capsys):
+    import sqlite3
+
+    config = tmp_path / "agents.json"
+    config.write_text("{}")
+    bad = tmp_path / "brain.db"
+    bad.write_bytes(b"not a database at all")
+    runs = []
+
+    class Broken:
+        def __init__(self, **_):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def run(self, message, **_):
+            runs.append(message)
+            if len(runs) == 1:
+                raise sqlite3.DatabaseError("file is not a database")
+            return type("Result", (), {"text": "7"})()
+
+    monkeypatch.setattr(notebook, "Agent", Broken)
+    monkeypatch.setattr(notebook, "PAUSE_SECONDS", 0.05)
+    done = threading.Event()
+    heard = []
+
+    def read(text):
+        heard.append(text)
+        done.set()
+
+    assert notebook._turn("comparer", "", "which one?", [], done, str(config), read, 5, (0,))
+    assert heard == ["7"] and len(runs) == 2
+    assert not bad.exists()
+    assert "the turn broke with DatabaseError" in capsys.readouterr().err
+
