@@ -1,0 +1,34 @@
+openminion 0.1.27, 2 threads
+3 agents, one after another: 6 new snapshot files, 417792 bytes
+  .openminion/authored_tools/store.sqlite.bak
+  .openminion/policy/policy.db.bak
+trial 1: exit code 0, 76 of 80 runs answered
+  3 x RuntimeError: Alembic upgrade failed for module 'policy': 'config'
+  1 x RuntimeError: Alembic upgrade failed for module 'authoring': 'config'
+  one more agent in the same home afterwards: 1 x ok
+trial 2: exit code -10, 0 of 80 runs answered
+  | Fatal Python error: Bus error
+  | 
+  | Current thread 0x0000000170f67000 (most recent call first):
+  |   File ".../site-packages/openminion/modules/storage/migrations/runner.py", line 522 in _update_sqlite_metadata_after_migration
+  |   File ".../site-packages/openminion/modules/storage/migrations/runner.py", line 426 in _update_metadata_after_migration
+  |   File ".../site-packages/openminion/modules/storage/migrations/runner.py", line 282 in _migrate_impl
+  |   File ".../site-packages/openminion/modules/storage/migrations/runner.py", line 224 in migrate
+  |   File ".../site-packages/openminion/modules/storage/migrations/alembic.py", line 80 in run_module_alembic_migrations
+  |   File ".../site-packages/openminion/modules/policy/storage/migrations/__init__.py", line 17 in run_migrations
+  |   File ".../site-packages/openminion/modules/policy/runtime/service.py", line 160 in with_sqlite
+  |   File ".../site-packages/openminion/modules/policy/runtime/action_policy.py", line 104 in build_action_policy_service
+  |   File ".../site-packages/openminion/api/core/infrastructure.py", line 300 in _build_ops_services
+  |   File ".../site-packages/openminion/api/core/infrastructure.py", line 234 in _build_agent_infrastructure
+  |   File ".../site-packages/openminion/api/core/infrastructure.py", line 189 in build_runtime_infrastructure
+  one more agent in the same home afterwards: 1 x ok
+trial 3: exit code 0, 74 of 80 runs answered
+  4 x RuntimeError: Alembic upgrade failed for module 'authoring': 'config'
+  1 x RuntimeError: Alembic upgrade failed for module 'policy': 'config'
+  1 x RuntimeError: Alembic upgrade failed for module 'policy': Can't locate revision identified by '0002_blockchain_confirmations
+  one more agent in the same home afterwards: 1 x ok
+trial 4: exit code 0, 75 of 80 runs answered
+  3 x RuntimeError: Alembic upgrade failed for module 'policy': 'script'
+  2 x RuntimeError: Alembic upgrade failed for module 'authoring': 'script'
+  one more agent in the same home afterwards: 1 x ok
+runs that failed: 95 of 320; processes killed by a signal: 1 of 4; homes unusable afterwards: 0 of 4

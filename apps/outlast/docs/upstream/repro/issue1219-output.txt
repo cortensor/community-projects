@@ -1,0 +1,15 @@
+1. no output_type; the answer is 'The hens are fine.'
+  as a respond call -> 'openminion: The hens are fine.'
+                       requests: answer
+  written as text   -> 'openminion: {"answer": "The hens are fine.", "freshness": "local_only"}'
+                       requests: answer, freshness follow-up
+2. output_type=Word (word: str); the answer is the JSON {"word": "hi"}
+  as a respond call -> output=Word(word='hi')
+                       requests: answer
+  written as text   -> AgentOutputValidationError, raw_text='openminion: {"answer": "{\\"word\\": \\"hi\\"}", "freshness": "local_only"}'
+                       requests: answer, freshness follow-up
+3. output_type=Report (events: list[str] = []); the answer is the JSON {"events": ["3 birds died"]}
+  as a respond call -> output=Report(events=['3 birds died'])
+                       requests: answer
+  written as text   -> output=Report(events=[])
+                       requests: answer, freshness follow-up

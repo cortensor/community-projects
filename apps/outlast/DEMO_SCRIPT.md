@@ -1,0 +1,18 @@
+# Demo video: shot list
+
+The film in [docs/demo/outlast-demo.mp4](docs/demo/outlast-demo.mp4), [on YouTube](https://youtu.be/M0lx5_K_IOs), is a shorter cut of this list, made from one real run and the published records; [docs/demo/README.md](docs/demo/README.md) gives the source of each line. This list is for recording it by hand.
+
+About three minutes. Everything that runs on screen runs offline, so it can be recorded anywhere. Say plainly at the end what the live runs are: small.
+
+| Time | On screen | Say |
+| --- | --- | --- |
+| 0:00 | The first paragraph of [README.md](README.md) | Cortensor's own public statistics show about half of all Portal requests failing in a week, and OpenMinion's Portal preset sends each request once. Our first live run corrected what we made of that: for the three quarter hours it ran in, every failure the Portal counted was a request OpenMinion adds itself, and every answer was served. Answers were lost in other ways: some came back empty, each took a minute or two, and then the Portal had a disruption. |
+| 0:20 | Terminal: `make demo` | This is the whole application on one machine: two services over OpenMinion A2A, real agent turns, and a stand-in model that fails half its requests on purpose. |
+| 0:35 | Act 1, the line `office killed with SIGKILL` | Four reports are in flight and I kill the office process. No clean-up code runs. |
+| 0:50 | Act 2, `already received, not sent twice` and the `recorded:` lines | Staff keep reporting while it is down. It comes back, picks up where it stopped, and the message that was delivered twice is recorded once. |
+| 1:10 | Act 3, the owner lines | The first reader misread a price. Code notices that 4,800 is not in the message and that the second reading disagrees, so the owner is asked, and denies it. |
+| 1:30 | `What happened` and `PASS` | Seven reports should be in the ledger. Seven are, each exactly once. The owner's two decisions are what was recorded. The saved turn was not run again after the kill. These lines are counted from the ledger and the job store, and the run fails if any is off. |
+| 1:45 | [docs/results/long-brief-offline.md](docs/results/long-brief-offline.md), the first table | Offline, at the public failure rates: the same five-turn job run three ways, 120 times. Plain script: 11 finish. Restarted from the top, the simplest retry: 113, with 13,576 requests. As an Outlast job: all 120, with 1,790. A script that retries each turn itself would send about as many as the job; it would lose its answers when the process stops. |
+| 2:10 | [docs/results/chaos-offline.md](docs/results/chaos-offline.md), the first table | 3,000 jobs under kills, freezes and cut links. Stock A2A jobs retried the plain way record 55 %. Outlast records all of them once. A careful hand-built layer does too; Outlast needs 20 % fewer requests. |
+| 2:30 | Terminal: `uv run python docs/upstream/repro/u8_concurrent_agent_start.py` (start it before recording; it takes a minute) | Building this turned up eight things to report about OpenMinion, each with a reproduction. We found no report of this one: two agents that start at the same moment can kill the process. |
+| 2:50 | [docs/results/live-portal.md](docs/results/live-portal.md), then the `Not done` section of [README.md](README.md) | Live, on Cortensor's Portal: the model answered every answer request of the first brief, and five of six plans came back inside OpenMinion's own envelope, which a typed turn refuses. That run also found two faults in our own reading of a reply; both are fixed and tested with the model's real replies. Groq's free plan refused every request as too large. The live runs are small, and that is what is missing: scale. |

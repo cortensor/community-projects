@@ -1,0 +1,235 @@
+{
+  "settings": {
+    "profile": "stub-portal",
+    "label": "offline, stub model, Cortensor Portal preset",
+    "model": "oss-20b",
+    "live": false,
+    "provider": "built-in stub",
+    "runs": 40,
+    "modes": [
+      "one_shot",
+      "restart",
+      "durable"
+    ],
+    "lean": true,
+    "fail": "replay",
+    "seed": 3,
+    "reply": "plain",
+    "budget": 60,
+    "clock_speed": 600.0,
+    "turn_timeout": 60.0,
+    "openminion": "0.1.27",
+    "started": "2026-12-18"
+  },
+  "modes": {
+    "one_shot": {
+      "briefs": 40,
+      "completed": 3,
+      "completion_rate": 0.075,
+      "ended_by": {
+        "ProviderError": 37
+      },
+      "turn_attempts": 82,
+      "turns_ok": 45,
+      "requests": 127,
+      "requests_per_completed_brief": 42.3,
+      "requests_failed": {
+        "429": 0,
+        "other_4xx": 0,
+        "5xx": 55,
+        "no_response": 0
+      },
+      "requests_by_kind": {
+        "entry": 82,
+        "freshness_classify": 45
+      },
+      "seconds": null,
+      "request_seconds": null
+    },
+    "restart": {
+      "briefs": 40,
+      "completed": 36,
+      "completion_rate": 0.9,
+      "ended_by": {
+        "ProviderError": 4
+      },
+      "turn_attempts": 3884,
+      "turns_ok": 1711,
+      "requests": 5595,
+      "requests_per_completed_brief": 155.4,
+      "requests_failed": {
+        "429": 0,
+        "other_4xx": 0,
+        "5xx": 3144,
+        "no_response": 0
+      },
+      "requests_by_kind": {
+        "entry": 3884,
+        "freshness_classify": 1711
+      },
+      "seconds": null,
+      "request_seconds": null,
+      "tries": 2209
+    },
+    "durable": {
+      "briefs": 40,
+      "completed": 40,
+      "completion_rate": 1.0,
+      "ended_by": {},
+      "turn_attempts": 400,
+      "turns_ok": 200,
+      "requests": 600,
+      "requests_per_completed_brief": 15.0,
+      "requests_failed": {
+        "429": 0,
+        "other_4xx": 0,
+        "5xx": 318,
+        "no_response": 0
+      },
+      "requests_by_kind": {
+        "entry": 400,
+        "freshness_classify": 200
+      },
+      "seconds": null,
+      "request_seconds": null,
+      "store": {
+        "jobs": {
+          "DONE": 40
+        },
+        "steps": {
+          "plan": {
+            "runs": 40,
+            "attempts_total": 81,
+            "attempts_max": 6,
+            "failed": {
+              "ProviderError": 41
+            }
+          },
+          "section_1": {
+            "runs": 40,
+            "attempts_total": 83,
+            "attempts_max": 8,
+            "failed": {
+              "ProviderError": 43
+            }
+          },
+          "section_2": {
+            "runs": 40,
+            "attempts_total": 82,
+            "attempts_max": 6,
+            "failed": {
+              "ProviderError": 42
+            }
+          },
+          "section_3": {
+            "runs": 40,
+            "attempts_total": 68,
+            "attempts_max": 6,
+            "failed": {
+              "ProviderError": 28
+            }
+          },
+          "check": {
+            "runs": 40,
+            "attempts_total": 86,
+            "attempts_max": 6,
+            "failed": {
+              "ProviderError": 46
+            }
+          },
+          "save": {
+            "runs": 40,
+            "attempts_total": 40,
+            "attempts_max": 1,
+            "failed": {}
+          }
+        },
+        "turns": {
+          "attempted": 400,
+          "ok": 200,
+          "success_rate": 0.5,
+          "fallback_used": 0,
+          "errors": {
+            "ProviderError": 200
+          },
+          "seconds": {
+            "n": 200,
+            "p50": 0.586,
+            "p95": 1.397,
+            "max": 2.755
+          }
+        },
+        "seconds_to_done": {
+          "n": 40,
+          "p50": 3894.904,
+          "p95": 7315.615,
+          "max": 16244.138
+        },
+        "turns_not_repeated": 395,
+        "dead": {}
+      }
+    }
+  },
+  "by_share_of_requests_failing": [
+    {
+      "share_of_requests_failing": "under 5 %",
+      "one_shot": {
+        "briefs": 3,
+        "completed": 3
+      },
+      "restart": {
+        "briefs": 3,
+        "completed": 3
+      },
+      "durable": {
+        "briefs": 3,
+        "completed": 3
+      }
+    },
+    {
+      "share_of_requests_failing": "5 to 50 %",
+      "one_shot": {
+        "briefs": 6,
+        "completed": 0
+      },
+      "restart": {
+        "briefs": 6,
+        "completed": 6
+      },
+      "durable": {
+        "briefs": 6,
+        "completed": 6
+      }
+    },
+    {
+      "share_of_requests_failing": "50 to 60 %",
+      "one_shot": {
+        "briefs": 29,
+        "completed": 0
+      },
+      "restart": {
+        "briefs": 29,
+        "completed": 26
+      },
+      "durable": {
+        "briefs": 29,
+        "completed": 29
+      }
+    },
+    {
+      "share_of_requests_failing": "60 % and more",
+      "one_shot": {
+        "briefs": 2,
+        "completed": 0
+      },
+      "restart": {
+        "briefs": 2,
+        "completed": 1
+      },
+      "durable": {
+        "briefs": 2,
+        "completed": 2
+      }
+    }
+  ]
+}

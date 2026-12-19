@@ -1,0 +1,11 @@
+macOS crash reports for the office's Python process on 2026-12-18 (~/Library/Logs/DiagnosticReports, not in
+this repository). Time of the report, signal, and the crashed thread's innermost frames. The five from 18:12
+to 18:26 are the five failed runs in before-start-lock.txt: the demo gives up 120 seconds after the office
+dies. The one at 17:29 is the first death we looked at, before the repeated runs began.
+
+17:29:54  SIGBUS  _platform_memset < walIndexAppend < pagerWalFrames < sqlite3PagerCommitPhaseOne < sqlite3BtreeCommitPhaseOne
+18:12:01  SIGBUS  walIndexAppend < pagerWalFrames < sqlite3PagerCommitPhaseOne < sqlite3BtreeCommitPhaseOne < vdbeCommit      (lane 1 run 4, reported 18:14:00)
+18:14:18  SIGBUS  walIndexAppend < pagerWalFrames < sqlite3PagerCommitPhaseOne < sqlite3BtreeCommitPhaseOne < vdbeCommit      (lane 3 run 9, reported 18:16:17)
+18:15:52  SIGBUS  _platform_memset < walIndexAppend < pagerWalFrames < sqlite3PagerCommitPhaseOne < sqlite3BtreeCommitPhaseOne (lane 2 run 13, reported 18:17:41)
+18:22:09  SIGBUS  faulthandler_fatal_error < _sigtramp < walIndexAppend < pagerWalFrames                                      (lane 6 run 10, reported 18:24:08)
+18:26:07  SIGBUS  faulthandler_fatal_error < _sigtramp < walIndexReadHdr < walTryBeginRead                                    (lane 4 run 21, reported 18:28:07)
