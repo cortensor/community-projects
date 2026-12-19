@@ -2,7 +2,7 @@
 
 # Andal
 
-[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-114-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+[![ci](https://github.com/PugarHuda/andal/actions/workflows/ci.yml/badge.svg)](https://github.com/PugarHuda/andal/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-118-informational) ![openminion](https://img.shields.io/badge/openminion-0.1.27-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 **A reliability layer for OpenMinion agents on open models.** *Andal* is Indonesian for "reliable".
 
@@ -51,7 +51,7 @@ No keys, one command, from a clone (the attested release wheel, run against the 
 
 ```bash
 git clone https://github.com/PugarHuda/andal && cd andal
-uvx --python 3.12 --from https://github.com/PugarHuda/andal/releases/download/v0.2.3/andal-0.2.3-py3-none-any.whl andal demo
+uvx --python 3.12 --from https://github.com/PugarHuda/andal/releases/download/v0.2.4/andal-0.2.4-py3-none-any.whl andal demo
 ```
 
 To run it yourself:
@@ -87,7 +87,7 @@ with Agent(agent_id="andal-gpt-oss-20b", tools=[...]) as agent:
 
 ```bash
 andal demo                                         # one-minute offline tour of all the live evidence below (add --pause to record it)
-pytest -q                                          # 114 tests; failure shapes come from recorded traffic
+pytest -q                                          # 118 tests; failure shapes come from recorded traffic
 andal fuzz                                         # 88 malformed outputs: raw 4 usable -> andal 60/60 repairable, 0 unsafe promotions
 andal replay evidence/portal-v2/traces             # recorded Portal answers re-run offline: raw vs andal, byte-identical check
 andal report evidence/portal-oss-20b-t900          # re-derives every number from committed JSONL
@@ -98,9 +98,9 @@ andal lint path/to/an/openminion/project
 ### Use it in your own project's CI
 
 ```yaml
-- uses: PugarHuda/andal@v0.2.3        # lint your OpenMinion agent for known runtime traps
+- uses: PugarHuda/andal@v0.2.4        # lint your OpenMinion agent for known runtime traps
   with: {command: lint, path: .}
-- uses: PugarHuda/andal@v0.2.3        # replay your recorded LLM traffic as a regression gate
+- uses: PugarHuda/andal@v0.2.4        # replay your recorded LLM traffic as a regression gate
   with: {command: replay, path: traces/}
 ```
 
@@ -190,15 +190,17 @@ Written down so you do not have to find them:
 - **`CortensorValidator` has not run live.** Portal does not expose `/validate` (404, checked 2026-12-19), so it is tested against the documented v2 request and reply shapes only (finding 32).
 - **qwen data is thin.** Portal's qwen was down both nights, so its leaderboard rows rest on few calls. It still timed out on the morning probes of 2026-12-19 (02:10 and 02:42 UTC, an 8-token request per model), while oss-20b went from 503 to 200 between them and gemma4 answered both.
 - **No overall deadline per call.** Each upstream attempt has its own timeout (300 s by default), so a call that retries and fails over can take several of them. Agents that need a hard bound should set their own client timeout.
+- **Exposing the gateway beyond your machine needs a reverse proxy.** It bounds the body, not the headers, and starts a thread per connection: a client trickling headers holds a thread until the 60 s socket timeout.
+- **An upstream that echoes a key shorter than 8 characters is not caught.** Shorter strings occur in ordinary replies; no provider issues keys that short.
 - **Promotion matches tool names loosely.** Case and separators are ignored, and `tool`/`input` keys are accepted alongside `name`/`arguments`. It still applies only when the whole message is the call (see Security notes).
 - **The video shows first-night gemma4 numbers** (4/11 → 10/11). The two-night numbers (13/37 → 29/37 first replies usable) are in `evidence/portal-gemma4/NOTES.md` and on the site.
 
 ## Security notes
 
-- The gateway holds upstream API keys, so it only accepts `application/json` requests with a loopback `Host`. That blocks cross-site requests and DNS rebinding. Set `ANDAL_GATEWAY_KEY` to require a bearer key; it is required before the gateway will listen on a non-loopback address. A refused request is answered on its headers alone, before any body is read, and a client that stalls mid-request is dropped after 60 s. Upstream keys are stripped of stray whitespace and redacted from any error text, so a key never reaches a client, a ledger or a trace. `andal replay` takes only each upstream's `base_url` from a trace, so an untrusted trace (one attached to a pull request, say) cannot name a secret for it to read.
+- The gateway holds upstream API keys, so it only accepts `application/json` requests with a loopback `Host`. That blocks cross-site requests and DNS rebinding. Set `ANDAL_GATEWAY_KEY` to require a bearer key; it is required before the gateway will listen on a non-loopback address. `/health` answers without the key (it carries no data); everything else needs it. A refused request is answered on its headers alone, before any body is read, and the whole body must arrive within 60 s. Upstream keys are stripped of stray whitespace and a byte-order mark, a key with a line break is refused before it is sent, and keys are redacted from error text in plain and escaped form, so a key never reaches a client, a ledger or a trace. An unknown model id goes to the first upstream unchanged (an OpenRouter id such as `openai/gpt-oss-20b`), but one that starts with another upstream's name (`portal/os-20b`, `claude/...`) is refused: a typo never sends a prompt to a provider the caller did not pick. `andal replay` takes only bounded retry and timeout settings and each upstream's `base_url` from a trace, so an untrusted trace (one attached to a pull request, say) cannot name a secret, turn on chaos delays or crash the run.
 - Text is promoted to a tool call only when the whole message is the call. JSON inside prose, such as a quoted injected tool result, stays text. Dangerous tools still go through OpenMinion's approval policy.
 - Trust-gate validators must reply with exactly one JSON object, or they abstain. The task and arguments reach them JSON-encoded, with `<` and `>` escaped, inside `<untrusted>` markers. JSON repair on responses applies only to whole-message JSON, so a validator's strict parse cannot be bypassed by the gateway.
-- Every ledger line carries `prev` and `hash` (SHA-256 chain) plus `upstream_sha` and `delivered_sha`, so any repair is visible as two different content hashes. Editing, deleting, inserting or reordering a line breaks the chain (`andal verify-ledger`). A ledger rewritten end to end, or cut at the tail, still chains: `andal verify-ledger --check-anchors evidence/ANCHORS.md` catches that too, by requiring every head hash published earlier to still be in the chain.
+- Every ledger line carries `prev` and `hash` (SHA-256 chain) plus `upstream_sha` and `delivered_sha`, so any repair is visible as two different content hashes. Editing, inserting, reordering or deleting a line inside the chain breaks it, and so does any line without a hash in a hash-chained ledger (`andal verify-ledger`). A chain may start part-way, as a bench's slice of a longer gateway ledger does, and `verify-ledger` says so. A ledger cut at either end or rewritten end to end still chains: `andal verify-ledger --check-anchors evidence/ANCHORS.md` catches those by requiring every head hash published earlier to still be in the chain, counted from the start.
 - The handler reads the request body (capped at 32 MiB) before refusing it, so clients get a clean 4xx instead of a TCP reset.
 
 ## Evidence

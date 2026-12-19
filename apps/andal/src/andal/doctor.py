@@ -160,7 +160,10 @@ def apply(diag: dict, config_path: str | Path) -> Path:
     models = cfg.setdefault("models", {})
     from .gateway import DEFAULT_CONFIG
     for alias, d in diag.items():
-        base = dict(DEFAULT_CONFIG["models"].get(alias, {}), **models.get(alias, {}))
+        mine = models.get(alias, {})
+        if not isinstance(mine, dict):
+            continue  # removed in the config ("alias": null): keep it removed
+        base = dict(DEFAULT_CONFIG["models"].get(alias, {}), **mine)
         if not base:
             continue  # not a gateway alias (e.g. a model id passed straight through)
         models[alias] = dict(base, **d["profile"])

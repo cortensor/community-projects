@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -125,12 +126,16 @@ def cmd_fuzz(args) -> int:
 
 
 def _anchors_for(ledger: str, anchor_file: str) -> list[tuple[int, str]]:
-    """(chained lines, head hash) rows of an ANCHORS.md table that name this ledger."""
-    want = Path(ledger).as_posix()
+    """(chained lines, head hash) rows of an ANCHORS.md table that name this ledger.
+
+    Rows name ledgers relative to the repository root, so a row matches when it resolves to the same
+    file from the current directory or from the root above the anchor file (evidence/ANCHORS.md)."""
+    want = Path(ledger).resolve()
+    bases = [Path.cwd(), Path(anchor_file).resolve().parent.parent]
     rows = []
     for line in Path(anchor_file).read_text(encoding="utf-8").splitlines():
         cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
-        if len(cells) == 4 and Path(cells[1]).as_posix() == want and cells[2].isdigit():
+        if len(cells) == 4 and cells[2].isdigit() and any((b / cells[1]).resolve() == want for b in bases):
             rows.append((int(cells[2]), cells[3]))
     return rows
 
@@ -138,8 +143,18 @@ def _anchors_for(ledger: str, anchor_file: str) -> list[tuple[int, str]]:
 def cmd_verify_ledger(args) -> int:
     anchors = _anchors_for(args.ledger, args.check_anchors) if args.check_anchors else []
     chained, legacy, problems = G.verify_ledger(args.ledger, anchors)
-    if anchors and not problems:
-        print(f"{len(anchors)} published anchor(s) found in the chain")
+    if args.check_anchors:
+        print(f"{len(anchors)} published anchor(s) found in the chain" if anchors and not problems else
+              f"{len(anchors)} published anchor(s) checked" if anchors else
+              f"note: {args.check_anchors} publishes no anchor for this ledger, so only the chain itself is checked")
+    try:
+        first = next((json.loads(l) for l in Path(args.ledger).read_text(encoding="utf-8").splitlines()
+                      if l.strip().startswith("{") and '"hash"' in l), None)
+    except ValueError:  # a broken line: verify_ledger has reported it
+        first = None
+    if isinstance(first, dict) and first.get("prev"):
+        print(f"note: the chain starts after an earlier line (prev {first['prev'][:12]}...): "
+              "a slice of a longer ledger, such as a bench's; anchors tell a slice from a cut head")
     print(f"{chained} hash-chained line(s), {legacy} legacy line(s) without a hash")
     for p in problems:
         print("  " + p)

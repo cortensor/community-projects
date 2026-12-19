@@ -445,7 +445,7 @@ def test_upstream_key_is_stripped_and_never_echoed_in_errors(tmp_path):
     assert secret not in out.text and secret not in (tmp_path / "l.jsonl").read_text()
 
 
-def test_ledger_chain_catches_a_cut_head_an_inserted_line_and_a_rewrite(tmp_path):
+def test_ledger_chain_catches_inserted_forged_and_rewritten_lines(tmp_path):
     gw, _ = _portal({"oss-20b": [ok("a"), ok("b"), ok("c")]}, tmp_path)
     for _ in range(3):
         out, route = gw.complete(dict(PLAIN))
@@ -455,9 +455,12 @@ def test_ledger_chain_catches_a_cut_head_an_inserted_line_and_a_rewrite(tmp_path
     chained, _, problems = G.verify_ledger(path)
     head = G._last_ledger_hash(path)
     assert chained == 3 and not problems
-    path.write_text("\n".join(lines[1:]) + "\n")  # first line deleted
-    assert G.verify_ledger(path)[2]
+    path.write_text("\n".join(lines[1:]) + "\n")  # first line deleted: a valid slice, unless anchored
+    assert not G.verify_ledger(path)[2] and G.verify_ledger(path, [(3, head)])[2]
     path.write_text("\n".join([lines[0], "{}", *lines[1:]]) + "\n")  # an unhashed line inside the chain
+    assert G.verify_ledger(path)[2]
+    forged = json.dumps({k: v for k, v in json.loads(lines[0]).items() if k not in ("hash", "prev")})
+    path.write_text("\n".join([forged] * 20 + lines) + "\n")  # fabricated unhashed lines in front
     assert G.verify_ledger(path)[2]
     path.write_text("\n".join(lines[:2]) + "\n")  # tail cut: only an anchor can tell
     assert not G.verify_ledger(path)[2] and G.verify_ledger(path, [(3, head)])[2]
@@ -498,10 +501,14 @@ def test_replay_ignores_secrets_and_kinds_named_in_an_untrusted_trace(tmp_path, 
     data = json.loads(trace.read_text())
     for up in data["gateway"]["upstreams"].values():
         up.update(kind="anthropic", api_key_env="ANDAL_TEST_SECRET")
+    data["gateway"].update(chaos_slow=1, chaos_slow_seconds=30, max_retries=10**9)  # stall or spin the replay
+    data["gateway"]["models"]["ghost"] = {"upstream": "nowhere", "model": "x"}
     trace.write_text(json.dumps(data))
+    (tmp_path / "traces" / "zz-broken.json").write_text('{"gateway": {"upstreams": 1}, "ledger": {}}')
     monkeypatch.setenv("ANDAL_TEST_SECRET", "should-never-be-read")
+    started = G.time.monotonic()
     rows = replay.replay_dir(tmp_path / "traces", str(tmp_path / "replay.jsonl"))
-    assert rows and rows[0]["matches"]
+    assert rows and rows[0]["matches"] and G.time.monotonic() - started < 5
 
 
 def test_network_errors_reach_the_client_as_openai_error_objects():
@@ -511,11 +518,88 @@ def test_network_errors_reach_the_client_as_openai_error_objects():
     assert G._error_body(upstream) == upstream.encode()  # upstream JSON passes through untouched
 
 
-def test_config_can_drop_a_default_upstream_and_prefixed_unknown_models_stay_on_their_upstream(tmp_path):
+def test_config_can_drop_a_default_upstream_and_typoed_aliases_are_refused(tmp_path):
     cfg_file = tmp_path / "andal.json"
     cfg_file.write_text(json.dumps({"upstreams": {"openrouter": None}}))
     cfg = G.load_config(str(cfg_file))
     assert "openrouter" not in cfg["upstreams"] and "gpt-oss-20b" not in cfg["models"]
     gw = G.Gateway(dict(cfg, ledger=str(tmp_path / "l.jsonl")))
-    route = gw.resolve("portal/os-20b")  # a typo stays on Portal instead of going to another provider
-    assert route.base_url.startswith("https://api.cortensor") and route.model == "os-20b"
+    assert gw.unknown_model("portal/os-20b")  # a typo is refused, not sent to another provider
+    assert gw.unknown_model("raw/claude/claude-opus-5-5")  # nor can a client pick any model on another key
+    first = next(iter(gw.config["upstreams"]))
+    assert not gw.unknown_model(f"{first}/some-model") and not gw.unknown_model("openai/gpt-oss-20b")
+    assert gw.resolve("openai/gpt-oss-20b").model == "openai/gpt-oss-20b"  # ids pass through unchanged
+
+
+def test_escaped_and_malformed_keys_never_reach_the_client(tmp_path):
+    secret = "sk/or-v1-0123456789abcdef"
+    echo = lambda req: httpx.Response(401, text=json.dumps({"error": f"bad key {secret}"}).replace("/", "\\/"))
+    config = G.load_config(None)
+    config.update(ledger=str(tmp_path / "l.jsonl"), retry_sleep=False, max_retries=0)
+    config["upstreams"]["portal"]["api_key"] = secret
+    gw = G.Gateway(config, transport=httpx.MockTransport(echo))
+    out, _ = gw.complete(dict(PLAIN, andal={"pin": True}))
+    assert "0123456789abcdef" not in out.text + json.dumps(out.body)
+    sent = []
+    config["upstreams"]["portal"]["api_key"] = "sk-or-AAAA1111\nBBBB2222"  # a line break inside the key
+    gw = G.Gateway(config, transport=httpx.MockTransport(lambda r: sent.append(r) or ok("x")))
+    out, _ = gw.complete(dict(PLAIN, andal={"pin": True}))
+    assert not sent and "AAAA1111" not in out.text and "BBBB2222" not in out.text
+    key_file = tmp_path / "key"
+    key_file.write_text("\ufeffsk-bom-0123456789\r\n", encoding="utf-8")
+    config["upstreams"]["portal"].update(api_key="", api_key_file=str(key_file), api_key_env="ANDAL_NO_SUCH_VAR")
+    assert G.Gateway(config).resolve("portal/oss-20b").api_key == "sk-bom-0123456789"
+
+
+def test_odd_configs_load_and_doctor_keeps_a_removed_model_removed(tmp_path):
+    from andal import doctor
+    cfg_file = tmp_path / "andal.json"
+    cfg_file.write_text(json.dumps({"models": {"gemma4": None, "x": "not an object"}}))
+    cfg = G.load_config(str(cfg_file))
+    assert "gemma4" not in cfg["models"] and "x" not in cfg["models"]
+    doctor.apply({"gemma4": {"profile": {"max_retries": 2}}}, cfg_file)
+    assert json.loads(cfg_file.read_text())["models"]["gemma4"] is None
+    cfg_file.write_text(json.dumps({"upstreams": {n: None for n in G.DEFAULT_CONFIG["upstreams"]}}))
+    try:
+        G.load_config(str(cfg_file))
+        raise AssertionError("a config with no upstream must be refused")
+    except SystemExit as exc:
+        assert "every upstream" in str(exc)
+
+
+def test_health_needs_no_key_and_a_trickled_body_hits_the_total_deadline(tmp_path, monkeypatch):
+    import socket
+    import threading
+    monkeypatch.setattr(G, "BODY_DEADLINE_SECONDS", 1)
+    cfg = G.load_config(None)
+    cfg.update(ledger=str(tmp_path / "l.jsonl"), listen="127.0.0.1:0", gateway_key="k")
+    server = G.serve(cfg)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    try:
+        # `andal bench` and the overnight runner probe /health without the key
+        assert httpx.get(f"http://127.0.0.1:{port}/health").status_code == 200
+        assert httpx.get(f"http://127.0.0.1:{port}/v1/models").status_code == 401
+        with socket.create_connection(("127.0.0.1", port), timeout=10) as s:
+            s.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+                      b"Authorization: Bearer k\r\nContent-Length: 100\r\n\r\n")
+            started = G.time.monotonic()
+            try:
+                while G.time.monotonic() - started < 8:  # one byte every 0.3 s never trips a per-read timeout
+                    s.sendall(b" ")
+                    G.time.sleep(0.3)
+            except OSError:
+                pass
+            assert G.time.monotonic() - started < 5  # dropped at the 1 s deadline, not held for 8 s
+    finally:
+        server.shutdown()
+
+
+def test_a_bench_slice_of_a_longer_ledger_verifies(tmp_path):
+    gw, _ = _portal({"oss-20b": [ok("a"), ok("b"), ok("c")]}, tmp_path)
+    for _ in range(3):
+        out, route = gw.complete(dict(PLAIN))
+        gw.record(dict(PLAIN), out, route, G.time.monotonic())
+    lines = (tmp_path / "ledger.jsonl").read_text().splitlines()
+    (tmp_path / "slice.jsonl").write_text("\n".join(lines[1:]) + "\n")  # what `andal bench` keeps
+    assert G.verify_ledger(tmp_path / "slice.jsonl") == (2, 0, [])

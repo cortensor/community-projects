@@ -36,6 +36,7 @@ from . import repairs as R
 MAX_TOKENS_ESCALATED = "max_tokens_escalated"
 MAX_BODY_BYTES = 32 * 1024 * 1024  # an agent turn with long history; anything bigger is refused
 REFUSAL_DRAIN_BYTES = 64 * 1024  # a refused request is drained up to this, else the connection is closed
+BODY_DEADLINE_SECONDS = 60  # the whole request body must arrive within this
 CLIENT_SOCKET_TIMEOUT = 60  # seconds a client may stall mid-request before the gateway drops it
 PROFILE_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "consensus_samples",
                 "strict")
@@ -136,6 +137,15 @@ DEFAULT_CONFIG: dict[str, Any] = {
 }
 
 
+def prune_models(cfg: dict) -> None:
+    """Drop models that are not objects or name an upstream that is not configured, and fallbacks to them."""
+    cfg["models"] = {a: m for a, m in cfg["models"].items()
+                     if isinstance(m, dict) and m.get("upstream") in cfg["upstreams"]}
+    for m in cfg["models"].values():
+        if "fallbacks" in m:
+            m["fallbacks"] = [f for f in m["fallbacks"] if f in cfg["models"]]
+
+
 def load_config(path: str | None) -> dict:
     cfg = json.loads(json.dumps(DEFAULT_CONFIG))
     if path and Path(path).exists():
@@ -148,10 +158,9 @@ def load_config(path: str | None) -> dict:
                     del cfg[key][name]
             else:
                 cfg[key] = value
-    cfg["models"] = {a: m for a, m in cfg["models"].items() if m.get("upstream") in cfg["upstreams"]}
-    for m in cfg["models"].values():  # and no fallback into a removed model
-        if "fallbacks" in m:
-            m["fallbacks"] = [f for f in m["fallbacks"] if f in cfg["models"]]
+    if not cfg["upstreams"]:
+        raise SystemExit(f"{path}: every upstream was removed; keep at least one")
+    prune_models(cfg)
     cfg["gateway_key"] = os.environ.get("ANDAL_GATEWAY_KEY", cfg.get("gateway_key", ""))
     return cfg
 
@@ -320,14 +329,25 @@ class Gateway:
             return limit - sum(t for _, t in q) - others
 
     # ---- routing -------------------------------------------------------
+    def unknown_model(self, alias: str) -> str:
+        """Why this model name is refused, or "". An unknown name goes to the first upstream unchanged
+        (an OpenRouter id like ``openai/gpt-oss-20b``), except one that starts with the name of another
+        upstream: ``portal/os-20b`` is a typo, and sending it to a different provider would hand the prompt
+        to a service the caller did not pick."""
+        name = alias[4:] if alias.startswith("raw/") else alias
+        head = name.split("/", 1)[0]
+        if name in self.config["models"] or "/" not in name or head not in self.config["upstreams"]:
+            return ""
+        if head == next(iter(self.config["upstreams"])):
+            return ""
+        return f"unknown model {alias!r}: not an alias of upstream {head!r} (GET /v1/models lists them)"
+
     def resolve(self, alias: str) -> Route:
         raw = alias.startswith("raw/")
         name = alias[4:] if raw else alias
         spec = self.config["models"].get(name)
-        if spec is None:  # unknown alias: "<upstream>/<model>" goes to that upstream, anything else to the first
-            head, _, rest = name.partition("/")
-            spec = ({"upstream": head, "model": rest} if rest and head in self.config["upstreams"]
-                    else {"upstream": next(iter(self.config["upstreams"])), "model": name})
+        if spec is None:  # unknown alias: pass the model id unchanged to the first upstream (see unknown_model)
+            spec = {"upstream": next(iter(self.config["upstreams"])), "model": name}
         up = self.config["upstreams"][spec["upstream"]]
         key = os.environ.get(up.get("api_key_env", ""), up.get("api_key", ""))
         if not key and up.get("api_key_file"):
@@ -335,7 +355,7 @@ class Gateway:
             key = f.read_text(encoding="utf-8").strip() if f.exists() else ""
         # a trailing CR/LF (Windows .env files) made httpx reject the header and print the key in the
         # error, which went to the client and the ledger; strip it here and redact keys in _post
-        key = key.strip()
+        key = key.strip().lstrip("\ufeff").strip()  # PowerShell 5 writes key files with a BOM
         return Route(alias, raw, up["base_url"].rstrip("/"), key, spec["model"], up.get("kind", "openai"))
 
     # ---- upstream ------------------------------------------------------
@@ -350,9 +370,15 @@ class Gateway:
                 slow = self._chaos.random() < self.config["chaos_slow"]
             if slow:
                 time.sleep(self.config.get("chaos_slow_seconds", 20))
+        if route.api_key and not (route.api_key.isascii() and route.api_key.isprintable()):
+            # refused before httpx sees it: httpx would raise outside HTTPError, or quote the key in its error
+            return 599, None, (f"the API key for {route.alias} has characters an HTTP header cannot carry "
+                               "(a line break or a byte-order mark?): check how the key was saved")
         if route.kind == "anthropic":
             from . import claude
-            return claude.post(payload, route.model, route.alias, route.api_key, self.config["timeout_seconds"])
+            status, body, text = claude.post(payload, route.model, route.alias, route.api_key,
+                                             self.config["timeout_seconds"])
+            return status, body, _redact(text, route.api_key)
         headers = {"Content-Type": "application/json"}
         if route.api_key:
             headers["Authorization"] = f"Bearer {route.api_key}"
@@ -364,7 +390,9 @@ class Gateway:
             body = r.json()
         except ValueError:
             body = None
-        if len(route.api_key) >= 8 and route.api_key in r.text:  # an upstream that echoes the key back
+        # an upstream that echoes the key back (8+ characters: shorter strings occur in ordinary text, and
+        # no provider issues keys that short)
+        if len(route.api_key) >= 8 and any(f in r.text for f in _secret_forms(route.api_key)):
             return r.status_code, None, _redact(r.text, route.api_key)
         return r.status_code, body, r.text
 
@@ -662,8 +690,15 @@ def _error_body(text: str) -> bytes:
     return json.dumps({"error": {"message": text or "upstream failed", "type": "upstream_error"}}).encode()
 
 
+def _secret_forms(secret: str) -> set[str]:
+    """The key as it may appear in error text: plain, JSON-escaped (``\\/``, ``\\n``) or repr-escaped."""
+    return {f for f in (secret, json.dumps(secret)[1:-1], repr(secret)[1:-1], secret.replace("/", "\\/")) if f}
+
+
 def _redact(text: str, secret: str) -> str:
-    return text.replace(secret, "***") if secret else text
+    for form in sorted(_secret_forms(secret), key=len, reverse=True) if secret else ():
+        text = text.replace(form, "***")
+    return text
 
 
 def verify_ledger(path: str | Path, anchors: list[tuple[int, str]] = ()) -> tuple[int, int, list[str]]:
@@ -678,6 +713,7 @@ def verify_ledger(path: str | Path, anchors: list[tuple[int, str]] = ()) -> tupl
     problems: list[str] = []
     prev = None
     heads: dict[int, str] = {}
+    unhashed: list[int] = []
     for n, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         if not raw.strip():
             continue
@@ -687,20 +723,20 @@ def verify_ledger(path: str | Path, anchors: list[tuple[int, str]] = ()) -> tupl
             problems.append(f"line {n}: not JSON")
             continue
         if not isinstance(line, dict) or "hash" not in line:
-            if chained:  # legacy lines may only come before the chain starts
-                problems.append(f"line {n}: line without a hash inside the chain")
-            else:
-                legacy += 1
+            legacy += 1
+            unhashed.append(n)
             continue
         if line["hash"] != _sha({k: v for k, v in line.items() if k != "hash"}):
             problems.append(f"line {n}: content does not match its hash")
-        expected = prev if prev is not None else ""
-        if line.get("prev") != expected:
-            problems.append(f"line {n}: chain broken (prev does not match "
-                            + (f"line {n - 1})" if prev is not None else "the start of the chain)"))
+        # the first line may point before itself: a bench keeps the slice of a longer gateway ledger.
+        # `andal verify-ledger` says so, and anchors (counted from the real start) catch a cut head.
+        if prev is not None and line.get("prev") != prev:
+            problems.append(f"line {n}: chain broken (prev does not match line {n - 1})")
         prev = line["hash"]
         chained += 1
         heads[chained] = prev
+    if chained and unhashed:  # only a ledger written entirely before 0.2 may lack hashes; else it is a forgery
+        problems.append(f"{len(unhashed)} line(s) without a hash in a hash-chained ledger (first: line {unhashed[0]})")
     for count, head in anchors:
         if heads.get(count) != head:
             problems.append(f"anchor {head[:12]}... at line {count} is not in the chain: rewritten or truncated")
@@ -753,6 +789,8 @@ def make_handler(gw: Gateway):
             self.wfile.write(payload)
 
         def do_GET(self):
+            if self.path.rstrip("/") in ("", "/health"):  # liveness only, no data: bench and overnight probe it
+                return self._send(200, b'{"ok":true}')
             refusal = self._refusal(check_type=False)
             if refusal:
                 return self._send(*refusal)
@@ -760,9 +798,28 @@ def make_handler(gw: Gateway):
                 names = list(gw.config["models"]) + [f"raw/{m}" for m in gw.config["models"]]
                 data = {"object": "list", "data": [{"id": n, "object": "model"} for n in names]}
                 return self._send(200, json.dumps(data).encode())
-            if self.path.rstrip("/") in ("", "/health"):
-                return self._send(200, b'{"ok":true}')
             self._send(404, b'{"error":"not found"}')
+
+        def _read_body(self, length: int) -> bytes | None:
+            """Read the body within BODY_DEADLINE_SECONDS in total: a client trickling one byte at a time
+            resets a per-read timeout forever, so the deadline is for the whole body."""
+            deadline = time.monotonic() + BODY_DEADLINE_SECONDS
+            chunks, left = [], length
+            while left:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return None
+                self.connection.settimeout(min(remaining, CLIENT_SOCKET_TIMEOUT))
+                try:
+                    chunk = self.rfile.read1(min(left, 65536))
+                except OSError:
+                    return None
+                if not chunk:
+                    return None
+                chunks.append(chunk)
+                left -= len(chunk)
+            self.connection.settimeout(CLIENT_SOCKET_TIMEOUT)
+            return b"".join(chunks)
 
         def _refusal(self, check_type: bool = True) -> tuple[int, bytes] | None:
             """Block browser-driven requests (CSRF, DNS rebinding) to this credentialed proxy."""
@@ -800,7 +857,10 @@ def make_handler(gw: Gateway):
                 else:
                     self.close_connection = True
                 return self._send(*refusal)
-            raw_body = self.rfile.read(length)
+            raw_body = self._read_body(length)
+            if raw_body is None:
+                self.close_connection = True
+                return None
             started = time.monotonic()
             try:
                 request = json.loads(raw_body)
@@ -808,6 +868,10 @@ def make_handler(gw: Gateway):
                 return self._send(400, b'{"error":"invalid JSON"}')
             if not isinstance(request, dict):
                 return self._send(400, b'{"error":"the body must be a JSON object"}')
+            why = gw.unknown_model(str(request.get("model", "")))
+            if why:
+                return self._send(404, json.dumps({"error": {"message": why, "type": "invalid_request_error",
+                                                             "code": "model_not_found"}}).encode())
             out, route = gw.complete(request)
             gw.record(request, out, route, started)
             if out.body is None or out.status != 200:

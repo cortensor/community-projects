@@ -14,13 +14,17 @@ back through a fresh ``Gateway`` (same config, no sleeping) and compares:
 from __future__ import annotations
 
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import httpx
 
 from . import repairs as R
-from .gateway import Gateway, content_sha
+from .gateway import Gateway, content_sha, prune_models
+
+REPLAY_KEYS = ("max_retries", "max_tokens_floor", "max_tokens_ceiling", "hedge_after_seconds", "timeout_seconds",
+               "consensus_samples", "strict")
 
 
 def _usable(request: dict, status: int, body) -> bool:
@@ -60,7 +64,14 @@ def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | 
             return httpx.Response(t["status"], json=t["body"])
         return httpx.Response(t["status"], text=t["text"])
 
-    config = json.loads(json.dumps(cfg))
+    # a trace is untrusted input (e.g. one attached to a pull request): take only the settings a replay
+    # needs, bounded, so it cannot turn on chaos delays, loop for ever or point a model at nothing
+    config = {k: cfg[k] for k in REPLAY_KEYS if isinstance(cfg.get(k), (int, float, bool))}
+    for k, top in (("max_retries", 10), ("consensus_samples", 9)):
+        if k in config:
+            config[k] = max(0, min(int(config[k]), top))
+    config["upstreams"] = cfg.get("upstreams") if isinstance(cfg.get("upstreams"), dict) else {}
+    config["models"] = cfg.get("models") if isinstance(cfg.get("models"), dict) else {}
     config.update(ledger=ledger_path, retry_sleep=False, trace_dir="")
     if strict:
         config["strict"] = True
@@ -69,7 +80,8 @@ def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | 
     # a trace is untrusted input (e.g. one attached to a pull request): nothing in it may choose which
     # secret the replay reads or route around the mock transport, so keep only each upstream's base_url
     config["upstreams"] = {n: {"base_url": str(up.get("base_url", "")), "api_key": "replay", "kind": "openai"}
-                           for n, up in (config.get("upstreams") or {}).items()}
+                           for n, up in config["upstreams"].items() if isinstance(up, dict)}
+    prune_models(config)
     gw = Gateway(config, transport=httpx.MockTransport(handler))
     hedged = any(t.get("hedge") == "backup" for t in trail)
     won = [t["alias"] for t in trail if t.get("won")]
@@ -98,7 +110,11 @@ def replay_trace(trace: dict, ledger_path: str, strict: bool = False) -> dict | 
 def replay_dir(trace_dir: str | Path, ledger_path: str = "runs/replay-ledger.jsonl", strict: bool = False) -> list[dict]:
     rows = []
     for f in sorted(Path(trace_dir).glob("*.json")):
-        row = replay_trace(json.loads(f.read_text(encoding="utf-8")), ledger_path, strict)
+        try:
+            row = replay_trace(json.loads(f.read_text(encoding="utf-8")), ledger_path, strict)
+        except (KeyError, TypeError, ValueError, AttributeError, StopIteration) as exc:  # one bad trace, not the run
+            print(f"skipped {f.name}: malformed trace ({type(exc).__name__}: {exc})", file=sys.stderr)
+            continue
         if row:
             rows.append(row)
     return rows
