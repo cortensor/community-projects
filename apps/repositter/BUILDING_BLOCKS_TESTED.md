@@ -1,6 +1,6 @@
 # Building Blocks Tested
 
-Updated Dec 18 2026. Closure state: 617 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. SDK `openminion==0.1.27`, all stages proven. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
+Updated Dec 19, 2026. Closure state: 634 tests are collected, the offline evidence verifier passes 28/28, CI green, deploy green, Pages green, and the live probe suite passes 108/108. The hosted dashboard is live at https://repositter-classify.onrender.com and is the default dashboard route. SDK `openminion==0.1.27`, all stages proven. Hosted demo video: https://youtu.be/-1R9VBXWsZA DoraHacks: https://dorahacks.io/build/51339 Repo: https://github.com/Godson-droid/repositter
 
 Classify keeps Portal as the primary route and starts the Gemini hedge after 5 seconds. A live classify call returned HTTP 200 in 9.965 seconds with Gemini as the winner. Portal was hedged out in that call, so that result is not claimed as a Portal success. Quorum, maintainer chat and the closed loop are live on the hosted dashboard. The closed loop is the moat: a maintainer correction becomes durable memory, the next similar case retrieves that correction, and the new proposal shows the changed stance with its reason.
 
@@ -23,3 +23,8 @@ Benchmark v4 scored 81.1 percent overall (73/90) with feature recall 95.0 percen
 ## Findings
 
 The findings matrix has 22 findings, with 1 confirmed merged, 4 filed upstream (issues 1230, 1275, 1280, and 1281), 15 self reported, and 2 historical. F2 is narrowed as described above in https://github.com/openminion/openminion/issues/1275
+
+
+## Update Dec 19, 2026: visuals, market, fallback, question guard
+
+634 tests are collected. Visuals are in `docs/assets` in the main repo (proof at a glance, findings matrix, closed loop, hosted classify hedge; index https://github.com/Godson-droid/repositter/blob/main/docs/VISUALS.md) and shown on DoraHacks BUIDL 51339. Market and proposed pricing are in https://github.com/Godson-droid/repositter/blob/main/docs/MARKET_AND_PRICING.md (proposed pricing, not claimed revenue). Portal fallback is disclosed when the subagent route produces a report, and a question guard is included, along with silent no-op and secret hardening.
