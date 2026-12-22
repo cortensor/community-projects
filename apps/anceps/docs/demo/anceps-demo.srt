@@ -1,0 +1,188 @@
+1
+00:00:00,300 --> 00:00:01,835
+Hello, this is Anceps,
+
+2
+00:00:01,885 --> 00:00:08,754
+a tool that finds the unclear sentences in a written specification before anyone builds from it.
+
+3
+00:00:08,804 --> 00:00:14,375
+When independent programmers read the same text and produce different answers,
+
+4
+00:00:14,425 --> 00:00:17,185
+the text allowed more than one meaning.
+
+5
+00:00:17,235 --> 00:00:22,662
+Anceps runs that experiment with four AI agents that use the OpenMinion SDK,
+
+6
+00:00:22,712 --> 00:00:25,905
+and it shows you exactly where they disagree.
+
+7
+00:00:26,755 --> 00:00:32,966
+I open Test a spec and load the sample, a library late-fees rule of five sentences.
+
+8
+00:00:33,016 --> 00:00:38,472
+A book is due after fourteen days, each late day costs twenty-five cents,
+
+9
+00:00:38,522 --> 00:00:44,205
+fees under one dollar are waived, a fee never exceeds the price of the book,
+
+10
+00:00:44,255 --> 00:00:45,789
+and members pay half.
+
+11
+00:00:45,839 --> 00:00:53,257
+The worked example says that a member who returns a twelve-dollar book after ten days owes nothing,
+
+12
+00:00:53,307 --> 00:00:56,501
+and any program that fails it is discarded.
+
+13
+00:00:56,551 --> 00:00:58,462
+Then I start the live run.
+
+14
+00:00:59,312 --> 00:01:03,440
+First, a framer agent lists the inputs and outputs,
+
+15
+00:01:03,490 --> 00:01:09,010
+and I confirm them so that every program answers in the same format.
+
+16
+00:01:09,060 --> 00:01:15,727
+Four builders then work in separate sessions, so none of them sees another's code.
+
+17
+00:01:15,777 --> 00:01:18,266
+Builder A uses Claude Sonnet 5.
+
+18
+00:01:18,316 --> 00:01:20,888
+5, builders B and D use Haiku 5.
+
+19
+00:01:20,938 --> 00:01:23,345
+5, and builder C uses Haiku 4.
+
+20
+00:01:23,395 --> 00:01:23,509
+5.
+
+21
+00:01:23,559 --> 00:01:30,308
+Each one writes a program, a prober proposes inputs that our code expands to sixty,
+
+22
+00:01:30,358 --> 00:01:37,926
+and every program runs on every input inside a sandbox while plain code compares the answers.
+
+23
+00:01:37,976 --> 00:01:42,268
+This takes a couple of minutes, so I have sped it up.
+
+24
+00:01:43,118 --> 00:01:44,955
+Round one found one split.
+
+25
+00:01:45,005 --> 00:01:48,657
+Builders A and C say that the person pays one cent,
+
+26
+00:01:48,707 --> 00:01:52,722
+while builders B and D say that the person pays nothing.
+
+27
+00:01:52,772 --> 00:01:58,457
+The simplest input is a non-member who keeps a one-cent book for eighteen days,
+
+28
+00:01:58,507 --> 00:02:03,320
+which is four days late, so the fee before any limit is one dollar.
+
+29
+00:02:03,370 --> 00:02:08,329
+Builders A and C check the waiver on that dollar and do not waive it,
+
+30
+00:02:08,379 --> 00:02:11,596
+and the price limit then cuts it to one cent.
+
+31
+00:02:11,646 --> 00:02:17,984
+Builders B and D apply the limit first, so the fee is one cent, which is under a dollar,
+
+32
+00:02:18,034 --> 00:02:19,290
+and they waive it.
+
+33
+00:02:19,340 --> 00:02:21,250
+Both readings fit the text,
+
+34
+00:02:21,300 --> 00:02:27,130
+and our code confirms that the quoted sentence appears word for word in the spec.
+
+35
+00:02:27,980 --> 00:02:34,376
+The decision is mine and not the models', so I choose the reading in which the fee is charged.
+
+36
+00:02:34,426 --> 00:02:38,422
+An editor agent proposes new wording as a before and after,
+
+37
+00:02:38,472 --> 00:02:41,576
+and the spec cannot change until I approve it,
+
+38
+00:02:41,626 --> 00:02:45,897
+which is where the OpenMinion approval callback pauses the run.
+
+39
+00:02:47,980 --> 00:02:53,025
+Round two starts four new builders who see only the corrected spec,
+
+40
+00:02:53,075 --> 00:02:55,611
+so they are not told what changed.
+
+41
+00:02:55,661 --> 00:03:00,478
+They run on seventy inputs, and the split is marked as fix held,
+
+42
+00:03:00,528 --> 00:03:03,672
+after twenty-four model requests in total.
+
+43
+00:03:05,894 --> 00:03:12,201
+The report shows one split settled and none open, the corrected spec to copy or download,
+
+44
+00:03:12,251 --> 00:03:13,415
+and what was run.
+
+45
+00:03:13,465 --> 00:03:20,415
+Settled means only that the new programs agreed with my answer on the input that caused the split,
+
+46
+00:03:20,465 --> 00:03:23,987
+so it does not prove that the whole spec is clear.
+
+47
+00:03:24,037 --> 00:03:25,630
+Thank you for watching.
+
